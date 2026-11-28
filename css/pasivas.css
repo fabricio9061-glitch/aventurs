@@ -222,6 +222,9 @@
   filter: drop-shadow(0 0 10px rgba(127, 224, 255, .7)) drop-shadow(0 6px 0 rgba(0, 0, 0, .35));
 }
 .pv-ship2 svg { animation: pv-ship-bob 1200ms ease-in-out infinite; }
+/* v3.28.2: las luces de la nave titilan */
+.pv-ship2 .pv-lt { animation: pv-lt 720ms steps(2) infinite; }
+@keyframes pv-lt { 50% { fill: #ff8a2a; } }
 .pv-ship2.is-leaving { animation: pv-ship-out 650ms cubic-bezier(.5, 0, .8, .4) both; }
 @keyframes pv-ship-in {
   0% { opacity: 0; transform: translate(-50%, -260%) scale(.5); }

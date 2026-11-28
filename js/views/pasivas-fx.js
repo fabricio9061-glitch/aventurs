@@ -41,7 +41,7 @@
     horns: '<svg viewBox="0 0 80 40"><g fill="currentColor"><path d="M30 34 C14 34 4 22 2 4 C12 18 22 22 34 24 Z"/><path d="M50 34 C66 34 76 22 78 4 C68 18 58 22 46 24 Z"/></g></svg>',
     claw: '<svg viewBox="0 0 60 80"><g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"><path d="M10 6 L22 74"/><path d="M28 2 L34 76"/><path d="M46 6 L44 74"/></g></svg>',
     bat: '<svg viewBox="0 0 40 20"><path fill="currentColor" d="M20 6 l3 -4 1 4 c4 -4 10 -5 16 -2 c-4 2 -6 6 -6 10 c-3 -3 -6 -3 -8 0 c-2 -2 -4 -2 -6 0 c-2 -3 -5 -3 -8 0 c0 -4 -2 -8 -6 -10 c6 -3 12 -2 16 2 l1 -4 z"/></svg>',
-    ship: '<svg viewBox="0 0 160 60"><ellipse cx="80" cy="40" rx="76" ry="14" fill="#5e6a86"/><ellipse cx="80" cy="36" rx="76" ry="12" fill="#a7b4cf"/><ellipse cx="80" cy="24" rx="34" ry="20" fill="#7fe0ff" opacity=".85"/><ellipse cx="72" cy="16" rx="12" ry="6" fill="#e6fbff" opacity=".8"/><g fill="#ffe46a"><circle cx="22" cy="40" r="4"/><circle cx="50" cy="45" r="4"/><circle cx="80" cy="47" r="4"/><circle cx="110" cy="45" r="4"/><circle cx="138" cy="40" r="4"/></g></svg>',
+    ship: '', // v3.28.2: pixel art (shipSvg más abajo)
     moon: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#f3efd8"/><g fill="#d9d2b0"><circle cx="34" cy="38" r="9"/><circle cx="62" cy="62" r="12"/><circle cx="66" cy="30" r="5"/><circle cx="36" cy="70" r="5"/></g></svg>',
     feather: '<svg viewBox="0 0 20 40"><path fill="currentColor" d="M10 0 C18 10 18 26 10 34 C2 26 2 10 10 0 Z"/><path d="M10 4 V40" stroke="#c8a84a" stroke-width="1.4"/></svg>',
     thorn: '<svg viewBox="0 0 20 60"><path fill="currentColor" d="M10 0 L18 60 H2 Z"/></svg>',
@@ -50,6 +50,54 @@
     coin: '<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="13" fill="#f2c14e" stroke="#a87a1a" stroke-width="2.5"/><path d="M15 8 V22 M11 11 H18 M11 19 H18" stroke="#a87a1a" stroke-width="2.5" fill="none"/></svg>',
     crack: '<svg viewBox="0 0 160 40" preserveAspectRatio="none"><path d="M80 2 L70 14 L54 18 L40 30 L18 34 M70 14 L74 26 L64 38 M80 2 L92 16 L108 18 L120 30 L144 32 M92 16 L90 30 L100 38" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   };
+
+  // v3.28.2: la nave nodriza en pixel art (cada letra es un píxel; '.' = vacío)
+  // la mitad izquierda; la derecha es su espejo (con sombra en vez de brillo)
+  const SHIP_HALF = [
+    '..............oooooo',
+    '............ooDDhhhD',
+    '...........oDDhhhDkk',
+    '..........oDDhhDDDek',
+    '..........oDDDDDDDkk',
+    '......oooooorrrrrrrr',
+    '...ooogggggggggggggg',
+    '..ogghhggggggggggggg',
+    '.ogghggggggggggggggg',
+    'osmmmmmmmmmmmmmmmmmm',
+    'osYyssYyssYyssYyssYy',
+    '.ossssssssssssssssss',
+    '..oooossssssssssssss',
+    '.....ooooooaaaaoooaa',
+    '...........oaao..oaa',
+  ];
+  const SHIP_PX = SHIP_HALF.map((row, y) => row + row.split('').reverse().map((ch, x) => {
+    if (ch === 'h') return y <= 4 ? 'd' : 'm';
+    if (ch === 'g' && x >= 14 && y >= 6 && y <= 8) return 'm'; // el borde derecho, en sombra
+    return ch;
+  }).join(''));
+  const SHIP_PAL = {
+    o: '#1a1c2c', D: '#5fd0f0', d: '#2a8ab8', h: '#e6fbff', r: '#6a7490',
+    g: '#b8c4dc', m: '#8090b0', s: '#4a5470', Y: '#fff6b0', y: '#ffc83a', a: '#7fe0ff',
+    k: '#7ad04a', e: '#101010',
+  };
+  /** Dibuja una grilla de letras como SVG de cuadraditos (se ve nítido a cualquier tamaño). */
+  function pixelSvg(rows, pal) {
+    const w = rows[0].length;
+    const h = rows.length;
+    let out = '';
+    rows.forEach((row, y) => {
+      let x = 0;
+      while (x < row.length) {
+        const ch = row[x];
+        let n = 1;
+        while (x + n < row.length && row[x + n] === ch) n++;
+        if (ch !== '.' && pal[ch]) out += `<rect x="${x}" y="${y}" width="${n}" height="1" fill="${pal[ch]}"${ch === 'Y' ? ` class="pv-lt" style="animation-delay:${(x % 6) * 120}ms"` : ''}/>`;
+        x += n;
+      }
+    });
+    return `<svg viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">${out}</svg>`;
+  }
+  SVG.ship = pixelSvg(SHIP_PX, SHIP_PAL);
 
   // ---------- Piezas ----------
   function at(key) { const k = K(); return k ? k.centerOf(key) : null; }

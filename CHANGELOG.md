@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.28.2: la nave nodriza en pixel art
+
+- **La nave del alienígena ahora es pixel art,** como el resto del juego: cúpula de vidrio con un alien verde adentro, casco de metal con brillo y sombra, una fila de luces que titilan y tres propulsores abajo.
+- Se ve nítida en la compu y en el celular (se dibuja con cuadraditos, no se borronea al agrandar).
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.28.1: ojos parejos
 
 - **Arreglado:** en los personajes jugables, el ojo derecho quedaba un píxel corrido (se notaba en el infernal, el goliat y el orco). Ahora los dos ojos, los colmillos del orco y del vampiro quedan simétricos en todas las razas.
