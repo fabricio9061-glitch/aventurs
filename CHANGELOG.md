@@ -9,6 +9,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Las dos cosas aparecen en "Qué te da".
 - Cambian reglas: el grupo pide que los dos actualicen.
 
+## Versión 3.31.2: la comida de mascota la venden los que tienen sentido
+
+- **El sabio de la Torre, la boticaria de Velmora y la capitana del Puerto ya no venden comida para animales.** La druida del Santuario sigue con semillas y bayas, pero no carne ni pescado.
+- **Nuevos vendedores:** Hilda la almacenera en el Puerto (carnes, pescado, semillas, frutas) y Vasko el montero en Velmora, que cuida los animales de la condesa (carnes, carne de gigante, pescado, semillas, bayas).
+- Se sigue consiguiendo en tabernas y posadas (Pueblo inicial, Piedrahonda, Puerto Calavera, Faroles, Bastión). En la Torre del mago no hay: la más cerca es la posada de Faroles.
+
 ## Versión 3.31.1: la ficha de armas y armaduras dice todo lo que dan
 
 - **La esquiva de la armadura ahora dice que sube tu Defensa** (el número de tu ficha). Antes decía "esquiva" y no se entendía por qué subía la defensa (por ejemplo, el Tabardo arcano: +2 de armadura y +2 de defensa).
