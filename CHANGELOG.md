@@ -2,6 +2,26 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.31.0: las criaturas se mueven y cada una es lo que dice su nombre
+
+- **Todas las criaturas se mueven en loop**, como los personajes de la v3.28: respiran, parpadean, y las que vuelan o flotan aletean y suben y bajan (murciélagos, aves, dragones, polillas, medusas, fantasmas, elementales, el dron). Cada una lleva su propio ritmo, y al caer se quedan quietas.
+- **Dibujos corregidos para que sean lo que dice el nombre:**
+  - Escarabajo minero: antes era un escorpión; ahora es un escarabajo con caparazón, cuerno y vetas de mineral.
+  - Soldado de la colmena: antes escorpión; ahora una hormiga soldado con pinzas y alas.
+  - Larva de la colmena: antes serpiente; ahora una larva gorda en anillos.
+  - Gusano de arena, de la ciénaga, de cristal y lunar: antes serpientes con lengua; ahora gusanos en anillos que salen de la tierra con boca redonda y dientes.
+  - Sanguijuela gigante: antes serpiente; ahora sanguijuela arqueada con ventosa.
+  - Calamar y Calamar gigante: antes pulpos; ahora calamares (manto largo con aletas y dos tentáculos largos).
+  - Medusa abisal y Medusa estelar: antes fantasmas; ahora medusas con campana y tentáculos.
+  - Polilla onírica: antes murciélago; ahora polilla con antenas y ojos dibujados en las alas.
+  - Dron explorador: antes un robotito caminando; ahora un dron volador con hélices y lente.
+  - Elemental del rayo: ahora una nube de tormenta con rayos. Fuego fatuo: ahora una llamita flotante.
+  - Basilisco: antes una naga con tridente; ahora una serpiente grande con corona.
+  - Cocatriz: ahora gallo con cresta y cola de serpiente.
+  - Ettin: las dos cabezas ahora se ven separadas.
+- El editor tiene las formas nuevas (Escarabajo, Hormiga, Gusano, Larva, Calamar, Medusa, Polilla, Dron).
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.30.1: comida para mascotas en todos los pueblos
 
 - **Carne cruda, semillas y pescado fresco se venden en todos los lugares con tienda**: Pueblo inicial, Puerto, Torre del mago, Piedrahonda, Puerto Calavera, Santuario del roble, Velmora, Aldea de los faroles y Bastión del alba. Antes la carne cruda y las semillas estaban solo en el Pueblo inicial y el pescado solo en los dos puertos.

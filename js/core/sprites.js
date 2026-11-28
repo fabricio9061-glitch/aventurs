@@ -540,7 +540,7 @@
     const bone = far ? 'o' : 'wg~';
     const d = far ? 3.5 : 0;
     const big = o.big ? 1.1 : 1;
-    const top = Math.max(1, y - 17 * big);
+    const top = Math.max(1, y - 17 * big) + (o.breath ? 3 : 0); // v3.31: aletea
     const pts = [[x + 1 + d, y + 0.5], [x - 0.5 + d, y - 8], [x + 1.5 + d, top + 2], [x + 6 + d, top], [x + 11 * big + d, top + 3], [x + 12.5 * big + d, y - 8],
       [x + 10.5 * big + d, y - 8.5], [x + 8.5 * big + d, y - 5], [x + 6.2 + d, y - 6.5], [x + 4 + d, y - 2.5]];
     P.poly(pts, k);
@@ -560,9 +560,15 @@
     const tail = o.tail === 'flame'
       ? [[cx + 5, cy + 1], [cx + 13, cy + 7], [cx + 10, cy + 5.5], [cx + 13, cy + 10.5], [cx + 7, cy + 5]]
       : [[cx + 5, cy], [cx + 12, cy + 4.5], [cx + 11.5, cy + 6.5], [cx + 5, cy + 4]];
-    P.poly(tail, o.tail === 'flame' ? 'f' : 'b~');
+    if (o.snakeTail) {
+      const st = bez([cx + 4, cy + 2], [cx + 13, cy + 1], [cx + 14, cy + 11], [cx + 8, GY - 1.5], 14);
+      P.line(st, 2, 1, 'sn');
+      st.forEach(([x, y], i) => { if (i % 3 === 1) P.put(x, y - 1, 'sn~'); });
+      const [tx, ty] = st[st.length - 1];
+      P.ell(tx - 1.2, ty, 1.8, 1.3, 'sn'); P.put(tx - 1.8, ty - 0.6, 'e'); P.put(tx - 3.4, ty + 0.4, 'r');
+    } else P.poly(tail, o.tail === 'flame' ? 'f' : 'b~');
     if (o.tail === 'flame') P.line([[cx + 6, cy + 2.5], [cx + 11, cy + 6]], 0.8, 0.4, 'c');
-    if (o.wing === 'spread') P.poly([[cx - 1, cy - 3], [cx + 3, cy - 13], [cx + 7, cy - 15], [cx + 6.5, cy - 9], [cx + 3, cy - 3]], 'wg~');
+    if (o.wing === 'spread') { const u = o.breath ? 3 : 0; P.poly([[cx - 1, cy - 3], [cx + 3, cy - 13 + u], [cx + 7, cy - 15 + u], [cx + 6.5, cy - 9 + u * 0.6], [cx + 3, cy - 3]], 'wg~'); }
     for (const lx of [cx - 1.5, cx + 1.2]) {
       P.line([[lx, cy + 5], [lx - 0.3, GY - 1.2]], 0.5, 0.45, 'a');
       P.line([[lx - 2, GY - 0.8], [lx + 1, GY - 0.8]], 0.5, 0.5, 'a');
@@ -572,6 +578,10 @@
     if (o.chest === 'bars') for (let y = cy - 1; y < cy + 6; y += 2) P.recolor(['c'], 'b~', (x, yy) => Math.abs(yy - y) < 0.5 && (Math.floor(x) % 2 === 0));
     const hx = cx - 6, hy = cy - 6;
     P.ell(hx, hy, 4.1, 3.9, o.headKey || 'b');
+    if (o.comb) {
+      for (const [x, h] of [[hx - 1.6, 2.2], [hx, 3], [hx + 1.6, 2.4]]) P.ell(x, hy - 3.4 - h * 0.4, 1, h * 0.7, 'r');
+      P.ell(hx - 3.6, hy + 2.8, 0.9, 1.4, 'r');
+    }
     if (o.crest) {
       P.line([[hx + 1, hy - 3], [hx + 3, hy - 7], [hx + 5.5, hy - 7.5]], 0.7, 0.4, 'f');
       P.line([[hx + 2, hy - 2.5], [hx + 5, hy - 5]], 0.6, 0.35, 'c');
@@ -581,8 +591,9 @@
     P.put(hx - 4.4, hy + 0.6, 'o');
     P.put(hx - 1.4, hy - 1, 'k'); P.put(hx - 0.4, hy - 1, 'e');
     if (o.wing === 'spread') {
-      P.poly([[cx - 4, cy - 2], [cx - 1, cy - 12], [cx + 4, cy - 17], [cx + 9, cy - 16], [cx + 8, cy - 10], [cx + 5, cy - 5], [cx + 2, cy + 1]], 'wg');
-      for (let i = 0; i < 4; i++) P.line([[cx + i * 2.2, cy - 14 + i * 2], [cx + 1.5 + i * 2.2, cy - 9 + i * 2]], 0.45, 0.35, 'wg~');
+      const u = o.breath ? 3 : 0; // v3.31: aletea
+      P.poly([[cx - 4, cy - 2], [cx - 1, cy - 12 + u * 0.6], [cx + 4, cy - 17 + u], [cx + 9, cy - 16 + u], [cx + 8, cy - 10 + u * 0.6], [cx + 5, cy - 5], [cx + 2, cy + 1]], 'wg');
+      for (let i = 0; i < 4; i++) P.line([[cx + i * 2.2, cy - 14 + i * 2 + u * 0.8], [cx + 1.5 + i * 2.2, cy - 9 + i * 2 + u * 0.6]], 0.45, 0.35, 'wg~');
       if (o.tail === 'flame') P.recolor(['wg'], 'f', (x, y) => y < cy - 13);
     } else {
       P.ell(cx + 1.5, cy + 0.2, 5, 3.6, 'wg');
@@ -605,14 +616,15 @@
     for (const x of [13, 14.5, 17.5, 19]) P.put(x, 29, 'a');
   }
 
-  function planBat(P) {
+  function planBat(P, o = {}) {
+    const u = o.breath ? 4 : 0; // v3.31: aletea (las alas bajan)
     const wing = (d) => {
       const X = (v) => 16 + d * v;
-      P.poly([[X(2), 13], [X(6), 7], [X(10), 6], [X(15), 9], [X(14.5), 18], [X(12), 15.5], [X(10), 19], [X(7.5), 16], [X(5), 20], [X(3), 17]], 'wg');
-      P.line([[X(2.5), 13.5], [X(6), 7], [X(10), 6]], 0.6, 0.45, 'a');
-      P.line([[X(6), 7], [X(14.5), 17.5]], 0.45, 0.4, 'a');
-      P.line([[X(6), 7], [X(10), 18.5]], 0.45, 0.4, 'a');
-      P.line([[X(6), 7], [X(5), 19.5]], 0.45, 0.4, 'a');
+      P.poly([[X(2), 13], [X(6), 7 + u * 0.5], [X(10), 6 + u], [X(15), 9 + u * 1.4], [X(14.5), 18 + u], [X(12), 15.5 + u * 0.8], [X(10), 19 + u * 0.6], [X(7.5), 16 + u * 0.4], [X(5), 20], [X(3), 17]], 'wg');
+      P.line([[X(2.5), 13.5], [X(6), 7 + u * 0.5], [X(10), 6 + u]], 0.6, 0.45, 'a');
+      P.line([[X(6), 7 + u * 0.5], [X(14.5), 17.5 + u]], 0.45, 0.4, 'a');
+      P.line([[X(6), 7 + u * 0.5], [X(10), 18.5 + u * 0.6]], 0.45, 0.4, 'a');
+      P.line([[X(6), 7 + u * 0.5], [X(5), 19.5]], 0.45, 0.4, 'a');
     };
     wing(-1); wing(1);
     P.ell(16, 17, 3.6, 5.2, 'b');
@@ -700,8 +712,11 @@
     P.ell(hx - 2.8, hy + 0.6, 2.4, 1.9, 'b');
     P.put(hx - 0.6, hy - 1.3, 'e'); P.put(hx - 1.6, hy - 1.3, 'k');
     P.put(hx - 4.6, hy, 'k');
-    P.line([[hx - 4.8, hy + 1.5], [hx - 7, hy + 2]], 0.4, 0.4, 'r');
-    P.put(hx - 7.6, hy + 1.2, 'r'); P.put(hx - 7.6, hy + 2.8, 'r');
+    if (o.crown) for (const [x, h] of [[hx - 1.5, 3.2], [hx + 0.8, 4.2], [hx + 3, 3.2]]) P.poly([[x - 1, hy - 2], [x, hy - 2 - h], [x + 1, hy - 2]], 'a');
+    if (!o.breath) { // v3.31: la lengua entra y sale
+      P.line([[hx - 4.8, hy + 1.5], [hx - 7, hy + 2]], 0.4, 0.4, 'r');
+      P.put(hx - 7.6, hy + 1.2, 'r'); P.put(hx - 7.6, hy + 2.8, 'r');
+    }
   }
 
   // ============================================================
@@ -750,6 +765,25 @@
       P.put(13.4, 17.4, 'hl'); P.put(18.6, 17.4, 'hl');
       P.ell(16, 22.4, 1.8, 1.1, 'k');
       for (const [x, y] of [[4, 6], [27.5, 12], [3.5, 15], [28, 4]]) P.put(x, y, 'c');
+    } else if (kind === 'storm') { // v3.31: nube de tormenta con rayos
+      const zig = (pts, w) => { P.line(pts, w, w * 0.7, 'c'); };
+      zig([[12, 16], [9, 21], [12, 21.5], [8, 28.5]], 0.9);
+      zig([[20, 16], [23, 20.5], [20.5, 21], [24.5, 28.5]], 0.9);
+      zig([[16, 17], [14, 22], [17.5, 22.5], [15, 29.5]], 1.1);
+      P.line([[15.5, 18], [14.6, 21.5]], 0.4, 0.4, 'f');
+      for (const [x, y, rx, ry] of [[9, 12, 4.6, 3.8], [16, 9.5, 6, 5.2], [23, 12, 4.6, 3.8], [12.5, 14.5, 4.4, 3], [19.5, 14.5, 4.4, 3]]) P.ell(x, y, rx, ry, 'b');
+      P.recolor(['b'], 'b~', (x, y) => y > 15.5);
+      P.recolor(['b'], 'hl', (x, y) => inE(x, y, 14, 6.2, 3, 0.8));
+      P.ell(13.2, 11.6, 1.3, 1.1, 'k'); P.ell(18.8, 11.6, 1.3, 1.1, 'k');
+      P.put(13.2, 11.6, 'e'); P.put(18.8, 11.6, 'e');
+      for (const [x, y] of [[4, 6], [28, 7], [3.5, 19], [28.5, 21], [6, 26]]) P.put(x, y, 'c');
+    } else if (kind === 'wisp') { // v3.31: llamita flotante
+      P.poly([[16, 2], [19.5, 9], [22, 15], [21.5, 20.5], [16, 24.5], [10.5, 20.5], [10, 15], [12.5, 9]], 'b');
+      P.poly([[16, 7], [18.5, 12], [19.6, 17], [16, 21.5], [12.4, 17], [13.5, 12]], 'c');
+      P.ell(16, 17, 2.6, 3.2, 'f');
+      P.line([[16, 24], [15, 27], [16.5, 29.5]], 1.2, 0.3, 'b');
+      P.put(14.6, 16, 'e'); P.put(17.4, 16, 'e');
+      for (const [x, y] of [[7, 8], [25, 6], [6, 22], [26, 24]]) P.put(x, y, 'c');
     } else if (kind === 'ice') {
       P.poly([[16, 3], [21, 10], [16, 13], [11, 10]], 'c');
       P.poly([[11, 13], [21, 13], [23, 22], [16, 28.5], [9, 22]], 'b');
@@ -891,6 +925,223 @@
     P.put(3.6, big ? 16 : 18.6, 'k'); P.put(4.6, big ? 16 : 18.6, 'e');
     P.line([[2, big ? 18.4 : 20.4], [5.5, big ? 18.6 : 20.6]], 0.45, 0.45, 'o');
     if (o.fangs) { P.put(2.5, big ? 19.4 : 21.4, 't'); P.put(4.2, big ? 19.4 : 21.4, 't'); }
+  }
+
+  // ============================================================
+  // v3.31: formas nuevas para que cada bicho sea lo que dice su nombre
+  // (escarabajo, hormiga, gusano, larva, sanguijuela, calamar, medusa,
+  // polilla, dron). o.breath / o.blink = cuadros de la animación.
+  // ============================================================
+
+  /** Escarabajo de perfil: caparazón redondo, cabeza chica, 6 patas, antenas y cuerno. */
+  function planBeetle(P, o) {
+    const GY = 29.5, cx = 20, cy = 20.5;
+    const step = o.breath ? 0.8 : 0;
+    for (let i = 0; i < 3; i++) {
+      const x = 15 + i * 4.6 + 1.4;
+      P.line([[x, cy + 3], [x - 1.5 + i * 1.4, cy + 6], [x - 2.4 + i * 2.2 + (i === 1 ? step : 0), GY - 0.6]], 0.55, 0.45, 'b~');
+    }
+    P.ell(cx + 0.5, cy + 3, 9.5, 3.4, 'h');
+    for (let x = cx - 6; x < cx + 9; x += 2.2) P.recolor(['h'], 'h~', (xx) => Math.abs(xx - x) < 0.5);
+    P.ell(cx + 1, cy, 10.2, 7.8, 'b');
+    P.recolor(['b'], null, (x, y) => y > cy + 2.6);
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, cx - 2.5, cy - 4, 5, 2));
+    P.line([[cx - 8.6, cy + 2], [cx + 10.8, cy + 2]], 0.5, 0.5, 'b~');
+    P.line([[cx - 2, cy - 7.4], [cx - 6, cy - 3], [cx - 8.8, cy + 1.6]], 0.45, 0.45, 'b~');
+    if (o.ore) for (const [x, y] of [[cx + 3, cy - 4], [cx + 6.5, cy - 1.5], [cx + 1, cy - 0.5], [cx + 8, cy - 5]]) { P.put(x, y, 'a'); P.put(x + 1, y, 'a~'); }
+    const tx = cx - 9.6, ty = cy - 0.2;
+    P.ell(tx, ty, 3.6, 3.8, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, tx - 1, ty - 2.2, 1.8, 0.9));
+    const hx = tx - 3.6, hy = cy + 1;
+    P.ell(hx, hy, 2.8, 2.5, 'h');
+    if (o.horn !== false) P.line([[hx - 1.2, hy - 1.4], [hx - 3.2, hy - 3.6], [hx - 3.6, hy - 6], [hx - 2.6, hy - 8]], 1.4, 0.5, 'a');
+    P.put(hx - 2.8, hy + 1.6, 'a~'); P.put(hx - 3.4, hy + 2.4, 'a~');
+    P.line([[hx + 0.4, hy - 2], [hx + 0.2, hy - 4.2], [hx - 1.4, hy - 5.4]], 0.35, 0.35, 'b~');
+    P.put(hx - 0.8, hy - 0.4, 'e');
+    for (let i = 0; i < 3; i++) {
+      const x = 14 + i * 4.6;
+      P.line([[x, cy + 2.6], [x - 2 + i * 1.6, cy + 5.4], [x - 3.6 + i * 2.6 - (i === 0 ? step : 0), GY - 0.4]], 0.65, 0.5, 'b');
+    }
+  }
+
+  /** Hormiga soldado de perfil: cabeza grande con pinzas, tórax, abdomen alto y aguijón. */
+  function planAnt(P, o) {
+    const GY = 29.5;
+    const step = o.breath ? 0.8 : 0;
+    const legs = (far) => {
+      const k = far ? 'b~' : 'b', d = far ? 1.2 : 0;
+      P.line([[14 + d, 20], [10 + d, 22], [8.6 + d - (far ? 0 : step), GY - 0.5]], 0.5, 0.4, k);
+      P.line([[15.5 + d, 20.5], [15 + d, 24], [13.6 + d, GY - 0.5]], 0.5, 0.4, k);
+      P.line([[17 + d, 20], [20.5 + d, 23], [21.5 + d + (far ? 0 : step), GY - 0.5]], 0.5, 0.4, k);
+    };
+    legs(true);
+    if (o.wings) P.poly([[17, 16], [24, 7], [28.5, 8], [22, 16]], 'g');
+    P.ell(24.2, 18.8, 5.8, 4.8, 'b');
+    for (const x of [22, 24.4, 26.6]) P.recolor(['b'], 'b~', (xx, y) => Math.abs(xx - x) < 0.45 && y < 21 && inE(xx, y, 24.2, 18.8, 5.8, 4.8));
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 23, 16, 3, 1.4));
+    P.poly([[29.4, 20.8], [31.2, 23.6], [28.6, 22.6]], 'a');
+    P.line([[18, 20.2], [19.6, 19.6]], 0.9, 0.9, 'b~');
+    P.ell(15.6, 19.2, 3, 2.3, 'b');
+    P.ell(9.8, 15.6, 4.4, 3.8, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 9, 13.4, 2, 1));
+    P.line([[12.6, 17.4], [14.2, 18.6]], 0.8, 0.7, 'b');
+    const jaw = o.breath ? 0.8 : 0;
+    P.line([[6.6, 17.2], [3.8, 18.4 + jaw], [3.2, 20.4 + jaw], [4.6, 19.8 + jaw]], 0.6, 0.4, 'a');
+    P.line([[7.4, 18.6], [5.2, 20.6 - jaw * 0.3], [5.8, 21.8]], 0.55, 0.4, 'a~');
+    P.line([[9, 12], [8, 7.6], [4.6, 6.4]], 0.4, 0.4, 'b~');
+    P.line([[10.4, 12.2], [10.6, 8], [7.6, 5.2]], 0.4, 0.4, 'b');
+    P.put(7.2, 14.4, 'e'); P.put(8.2, 14.4, 'e');
+    legs(false);
+  }
+
+  /** Gusano gigante saliendo de la tierra: anillos, boca redonda con dientes (o ventosa). */
+  function planWorm(P, o) {
+    const GY = 29.5;
+    const leech = o.kind === 'leech';
+    const lift = o.breath ? -1 : 0;
+    const path = leech
+      ? bez([27, GY - 1.4], [28, 9 + lift], [11, 7 + lift], [6.5, GY - 4], 22)
+      : bez([22, GY + 1], [26, 16], [20, 6 + lift], [10, 8.5 + lift], 22);
+    const r0 = leech ? 3.2 : 4.6, r1 = leech ? 2.6 : 3.4;
+    if (!leech) P.ell(22, GY - 0.2, 7.6, 2, 'h');
+    path.forEach(([x, y], i) => P.dot(x, y, r0 + (r1 - r0) * i / (path.length - 1), Math.floor(i / 2) % 2 ? 'b~' : 'b'));
+    path.forEach(([x, y], i) => { if (i > 1 && i < path.length - 3) P.dot(x + 0.9, y + 1.2, 1.1, 'c'); });
+    if (leech) path.forEach(([x, y], i) => { if (i % 4 === 1 && i < path.length - 3) P.put(x - 0.2, y - 2.2, 'a'); });
+    if (!leech) {
+      P.rect(14, GY - 0.6, 3, 1, 'h'); P.rect(27.5, GY - 0.6, 2, 1, 'h');
+      P.put(13.4, GY - 2.4, 'h'); P.put(29, GY - 3, 'h');
+    }
+    const [hx, hy] = path[path.length - 1];
+    if (leech) {
+      P.ell(hx - 1, hy + 0.6, 2.8, 3, 'b');
+      P.ell(hx - 2, hy + 1.6, 1.9, 1.9, 'r');
+      P.ell(hx - 2, hy + 1.6, 0.9, 0.9, 'k');
+      for (const [dx, dy] of [[-1.6, 0], [-0.4, -0.6], [-2.6, 1.4], [-0.2, 2.8]]) P.put(hx + dx, hy + dy, 't');
+      P.put(hx + 0.6, hy - 1.8, 'e'); P.put(hx + 2, hy - 2, 'e');
+    } else {
+      const open = o.breath ? 0.5 : 0;
+      P.ell(hx - 1, hy, 3.4, 3.8 + open, 'b');
+      P.ell(hx - 2.2, hy + 0.4, 2.4, 3 + open, 'k');
+      for (let a = 0; a < 8; a++) {
+        const ang = a / 8 * Math.PI * 2;
+        P.put(hx - 2.2 + Math.cos(ang) * 1.9, hy + 0.4 + Math.sin(ang) * (2.3 + open), 't');
+      }
+      P.put(hx - 2.2, hy + 0.4, 'r');
+      if (o.eyes) { P.put(hx + 1, hy - 3, 'e'); P.put(hx + 2.2, hy - 2.4, 'e'); }
+    }
+  }
+
+  /** Larva de perfil: gorda y en anillos, cabecita con pinzas y patitas. */
+  function planLarva(P, o) {
+    const GY = 29.5;
+    const sq = o.breath ? 0.6 : 0;
+    const segs = [[25.5, 25.5, 3.6], [22, 24.4, 4.4], [18, 23.6, 5], [13.8, 23.4, 5.1], [9.8, 23.8, 4.6]];
+    segs.forEach(([x, y, r], i) => P.ell(x - (i > 2 ? sq : 0), y + sq * 0.5, r * 0.95 + sq * 0.3, r - sq * 0.4, 'b'));
+    P.recolor(['b'], 'c', (x, y) => y > 25.6);
+    for (const [x, y, r] of segs.slice(0, 4)) P.recolor(['b', 'c'], 'h', (xx, yy) => Math.abs(xx - (x - r * 0.5)) < 0.5 && Math.abs(yy - y) < r - 0.6);
+    for (const [x, y] of [[22, 21], [18, 19.4], [13.8, 19.2]]) { P.put(x, y, 'a'); P.put(x + 1, y + 0.4, 'a'); }
+    for (const x of [8, 10.6, 13.2]) P.line([[x, 27], [x - 0.8, GY - 0.4]], 0.45, 0.4, 'h');
+    const hx = 5.4, hy = 23.2;
+    P.ell(hx, hy, 3, 2.8, 'h');
+    P.line([[hx - 2.4, hy + 1.4], [hx - 3.8, hy + 2.6], [hx - 2.8, hy + 3.4]], 0.45, 0.4, 'a');
+    P.put(hx - 1.2, hy - 1, 'e');
+    P.put(hx + 0.4, hy - 1.2, 'e');
+  }
+
+  /** Calamar de frente: manto largo con aletas, ojos grandes, brazos y dos tentáculos largos. */
+  function planSquid(P, o) {
+    const sw = o.breath ? 1 : 0;
+    for (const [dx, k] of [[-5.5, 'b~'], [-3.2, 'b'], [-1.1, 'b~'], [1.1, 'b'], [3.2, 'b~'], [5.5, 'b']]) {
+      const x0 = 16 + dx * 0.7, x3 = 16 + dx * 1.25 + (dx < 0 ? -sw : sw) * 0.6;
+      P.line(bez([x0, 20], [x0 + dx * 0.2, 24], [x3 - dx * 0.2, 26], [x3, 28.4 - Math.abs(dx) * 0.25], 8), 1.1, 0.45, k);
+    }
+    for (const d of [-1, 1]) {
+      const pts = bez([16 + d * 2, 21], [16 + d * 6, 25], [16 + d * (11 + sw), 22 + sw], [16 + d * (12.5 + sw), 27.5], 12);
+      P.line(pts, 0.6, 0.5, 'b');
+      const e = pts[pts.length - 1];
+      P.ell(e[0], e[1], 1.3, 1.6, 'b');
+      P.put(e[0], e[1], 'c');
+    }
+    P.poly([[16, 1.5], [9.5, 7], [6, 9.5], [10.8, 11], [21.2, 11], [26, 9.5], [22.5, 7]], 'b');
+    P.poly([[10.8, 5], [21.2, 5], [22.6, 18.5], [16, 21.5], [9.4, 18.5]], 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 5 && y < 18 && ((Math.floor(x) * 5 + Math.floor(y) * 3) % 9 === 0));
+    P.recolor(['b'], 'b~', (x, y) => y > 4 && y < 19 && Math.abs(x - 16) < 0.6);
+    P.ell(12.4, 16.4, 2.2, 2.2, 'hl'); P.ell(19.6, 16.4, 2.2, 2.2, 'hl');
+    P.ell(12.6, 16.6, 1.3, 1.4, 'e'); P.ell(19.4, 16.6, 1.3, 1.4, 'e');
+    P.put(12.6, 16.6, 'k'); P.put(19.4, 16.6, 'k');
+  }
+
+  /** Medusa: campana translúcida con borde ondulado, brazos con volados y hilos colgando. */
+  function planJelly(P, o) {
+    const pulse = o.breath ? 1 : 0;
+    const rx = 10.5 - pulse * 0.8, ry = 10 + pulse * 0.6, cy = 15;
+    P.ell(16, cy, rx, ry, 'b');
+    P.recolor(['b'], null, (x, y) => y > cy + 0.6);
+    for (const dx of [-7.5, -4.5, 4.5, 7.5]) {
+      const pts = [];
+      for (let i = 0; i <= 9; i++) pts.push([16 + dx * (1 - pulse * 0.08) + Math.sin(i * 0.9 + dx + pulse) * 0.9, cy + 1 + i * 1.5]);
+      pts.forEach(([x, y], i) => P.put(x, y, i > 5 ? 'c~' : 'c'));
+    }
+    for (const dx of [-2.2, 2.2]) {
+      const pts = [];
+      for (let i = 0; i <= 8; i++) pts.push([16 + dx + Math.sin(i * 1.1 + dx + pulse) * 1.4, cy + 0.5 + i * 1.6]);
+      P.line(pts, 1.4, 0.6, 'a');
+      pts.forEach(([x, y], i) => { if (i % 2) P.put(x + (dx < 0 ? -1 : 1), y, 'a~'); });
+    }
+    for (let x = 16 - rx + 1; x <= 16 + rx - 1; x += 2.2) P.ell(x, cy + 0.6, 1.1, 0.9, 'b~');
+    P.ell(16, cy - 2, rx - 3.5, ry - 4.5, 'c');
+    P.recolor(['c'], 'b', (x, y) => y < cy - 7.5 || (y > cy - 0.2 && y < cy + 0.8 && Math.abs(x - 16) > 2));
+    P.line([[10, cy - 4], [12, cy - 7], [15, cy - 8.2]], 0.5, 0.45, 'hl');
+    for (const [x, y] of [[13, cy - 3], [16, cy - 1.8], [19, cy - 3]]) P.put(x, y, 'e');
+  }
+
+  /** Polilla de frente: 4 alas con ojos dibujados, cuerpo peludo y antenas de pluma. */
+  function planMoth(P, o) {
+    const up = o.breath ? -2.5 : 0;
+    const wing = (d) => {
+      const X = (v) => 16 + d * v;
+      P.poly([[X(1.5), 13], [X(4), 5 + up], [X(9), 2.5 + up], [X(14.5), 4 + up], [X(15), 9 + up * 0.6], [X(11), 14], [X(2), 16]], 'wg');
+      P.poly([[X(1.5), 16], [X(9), 15], [X(12.5), 19], [X(10.5), 24], [X(6), 25], [X(2), 21]], 'wg~');
+      P.ell(X(9.5), 8 + up * 0.8, 2.4, 2.2, 'c');
+      P.ell(X(9.5), 8 + up * 0.8, 1.3, 1.2, 'a');
+      P.put(X(9.5) - (d < 0 ? 1 : 0), 8 + up * 0.8, 'k');
+      P.line([[X(3), 12], [X(13), 6 + up]], 0.4, 0.4, 'b~');
+      P.ell(X(7.5), 20.5, 1.6, 1.5, 'c');
+      for (const v of [5, 8, 11]) P.put(X(v), 14 + (v === 8 ? -0.5 : 0), 'c');
+    };
+    wing(-1); wing(1);
+    P.ell(16, 17, 2.6, 7, 'b');
+    for (let y = 13; y < 24; y += 2) P.recolor(['b'], 'b~', (x, yy) => Math.abs(yy - y) < 0.5 && yy > 16);
+    P.ell(16, 10.5, 3.4, 2.6, 'c');
+    P.ell(16, 8, 2.6, 2.2, 'b');
+    P.put(14.6, 7.8, 'e'); P.put(17.4, 7.8, 'e');
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 1, 6], [16 + d * 3, 3], [16 + d * 5.5, 1.6]], 0.4, 0.4, 'a');
+      P.put(16 + d * 2.6, 2.6, 'a'); P.put(16 + d * 4, 1.4, 'a'); P.put(16 + d * 4.4, 3, 'a');
+    }
+  }
+
+  /** Dron explorador: esfera con lente, dos hélices arriba y un cañoncito abajo. */
+  function planDrone(P, o) {
+    const spin = !!o.breath;
+    P.line([[16, 22], [16, 26]], 0.6, 0.6, 'm~');
+    P.rect(13.5, 25.5, 5, 1.6, 'm');
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 5, 12], [16 + d * 9, 8], [16 + d * 10, 7]], 0.7, 0.6, 'm~');
+      P.rect(16 + d * 10 - 0.8, 5.6, 1.6, 1.8, 'm~');
+      if (spin) { P.rect(16 + d * 10 - 2, 4.6, 4, 1, 'a'); }
+      else { P.rect(16 + d * 10 - 5, 4.6, 10, 1, 'a'); }
+      P.line([[16 + d * 8, 15.5], [16 + d * 10.5, 19], [16 + d * 10, 22]], 0.5, 0.45, 'm~');
+    }
+    P.ell(16, 15.5, 7.4, 7, 'm');
+    P.recolor(['m'], 'm~', (x, y) => y > 18.5);
+    P.rect(8.8, 15, 14.4, 1, 'm~');
+    P.ell(16, 13.8, 3.4, 3.2, 'k');
+    P.ell(16, 13.8, 2.2, 2.1, 'e');
+    P.put(15, 12.8, 'hl');
+    P.line([[16, 8.6], [16, 4]], 0.4, 0.4, 'm~');
+    P.put(16, 3, 'a');
+    for (const x of [11, 21]) P.put(x, 18.5, 'a');
   }
 
   // ============================================================
@@ -1039,7 +1290,7 @@
     if (o.hero) heroBody(P, o, S, skinKey);
 
     // cabeza(s)
-    const heads = o.heads === 2 ? [16 - hr * 0.95, 16 + hr * 0.95] : [16];
+    const heads = o.heads === 2 ? [16 - hr * 1.3, 16 + hr * 1.3] : [16]; // v3.31: el ettin con las dos cabezas separadas
     for (const hx of heads) humanHead(P, hx, hy, hr, o, skinKey, heads.length > 1);
 
     // arma y escudo
@@ -1401,6 +1652,7 @@
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
     humanoid: planHumanoid,
+    beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
   // ============================================================
@@ -1410,7 +1662,7 @@
   const SPECIES = {
 
     // ---------- v2.1: criaturas nuevas ----------
-    escarabajo_minero: { plan: 'scorpion', s: 0.86, p: { b: '#3a4a5a', c: '#6a8aa0', a: '#c0a060', e: '#ffcc33' } },
+    escarabajo_minero: { plan: 'beetle', s: 0.9, p: { b: '#3a4a5a', c: '#7a9ab0', h: '#2a2a30', a: '#e0b050', e: '#ffcc33' }, o: { ore: true } },
     sapo_gigante: { plan: 'beast', s: 0.9, p: { b: '#5a7a2a', c: '#c8d070', a: '#e0e0a0', e: '#ffdd00' }, o: { len: 16, h: 7, leg: 3, legW: 2, head: 4.8, snout: 1.5, snoutH: 3.6, ears: 'none', tail: 'none', neck: 0, spots: true, jaw: 'open' } },
     hombre_lagarto: { plan: 'humanoid', p: { sk: '#4a8a4a', cl: '#6a4a2a', cl2: '#4a3020', h: '#2a5a2a', a: '#d0c060', m: '#b8b8c0', wd: '#5a3a1a', e: '#ffdd00' }, o: { size: 'medium', head: 'lizard', outfit: 'loincloth', weapon: 'spear', tail: 'lizard' } },
     grumete_pirata: { plan: 'humanoid', p: { sk: '#d8a07a', cl: '#e8e0d0', cl2: '#a02a2a', h: '#3a2414', m: '#c0c0c8', wd: '#5a3a1a', e: '#201510' }, o: { size: 'small', hat: 'bandana', outfit: 'rags', weapon: 'dagger' } },
@@ -1419,9 +1671,17 @@
     pirata: { plan: 'humanoid', p: { sk: '#c8906a', cl: '#e6dcc8', cl2: '#2a4a8a', h: '#5a3a1a', m: '#c8d0da', wd: '#5a3a1a', a: '#d4a42c', e: '#201510' }, o: { size: 'medium', hat: 'bandana', beard: 'short', outfit: 'tunic', weapon: 'sword' } },
     ahogado: { plan: 'humanoid', p: { sk: '#7aa0a0', cl: '#3a5a5a', cl2: '#2a3a3a', h: '#2a4a3a', e: '#a0fff0' }, o: { size: 'medium', hair: 'messy', outfit: 'rags', weapon: 'none', eyes: 'glow' } },
     momia: { plan: 'humanoid', p: { sk: '#d8ccaa', cl: '#c8bc98', cl2: '#a89c78', h: '#c8bc98', e: '#60ff60' }, o: { size: 'medium', outfit: 'rags', weapon: 'none', eyes: 'glow' } },
-    gusano_arena: { plan: 'serpent', s: 1.1, p: { b: '#b08a50', c: '#e0c890', a: '#f0e8d0', e: '#ff4020', r: '#c03020' } },
+    gusano_arena: { plan: 'worm', s: 1.04, p: { b: '#b08a50', c: '#e0c890', h: '#8a6a3a', a: '#f0e8d0', e: '#ff4020', r: '#c03020' } },
+    // v3.31: cada uno con su forma (antes eran gusano, escorpión, fantasma…)
+    larva_colmena: { plan: 'larva', p: { b: '#6a8a3a', c: '#c0e080', h: '#3a4a2a', a: '#e0ff90', e: '#ff40ff' } },
+    sanguijuela_gigante: { plan: 'worm', p: { b: '#3a2a2a', c: '#6a4a3a', a: '#a05a3a', e: '#ff3030', r: '#a02020' }, o: { kind: 'leech' } },
+    soldado_colmena: { plan: 'ant', p: { b: '#2a3a2a', c: '#5a7a4a', a: '#c0ff40', e: '#ff40ff', g: '#a0ffb0' }, o: { wings: true } },
+    medusa_abisal: { plan: 'jelly', p: { b: '#8a5ac8', c: '#e0b8ff', a: '#c080e0', e: '#ffffff' } },
+    dron: { plan: 'drone', s: 0.9, p: { m: '#9aa4b4', a: '#40e0ff', e: '#ff3030' } },
+    elem_rayo: { plan: 'elemental', p: { b: '#3a4a7a', c: '#fff070', f: '#ffffff', e: '#ffffff' }, o: { kind: 'storm' } },
+    fuego_fatuo: { plan: 'elemental', s: 0.7, p: { b: '#2a8a6a', c: '#9affc0', f: '#f0fff8', e: '#103a2a' }, o: { kind: 'wisp' } },
     hada_traviesa: { plan: 'humanoid', p: { sk: '#f0d8f0', h: '#f0a0e0', cl: '#a0e0d0', cl2: '#70c0b0', a: '#fff0a0', wg: '#d0f0ff', g: '#9af0d0', e: '#7a3ac8' }, o: { size: 'tiny', hair: 'long', outfit: 'leaves', wings: 'feather', pose: 'cast' } },
-    polilla_onirica: { plan: 'bat', s: 0.86, p: { b: '#9a8ad0', c: '#d0c8f0', wg: '#b0a0e8', a: '#f0e0a0', e: '#9af0d0' } },
+    polilla_onirica: { plan: 'moth', s: 0.9, p: { b: '#9a8ad0', c: '#d0c8f0', wg: '#b0a0e8', a: '#f0e0a0', e: '#9af0d0' } },
     yeti: { plan: 'humanoid', p: { sk: '#c8d4e0', h: '#f2f4f8', c: '#9aa8bc', cl: '#e8ecf2', a: '#b8c4d4', wd: '#6a7a8a', e: '#3a6ac8' }, o: { size: 'large', head: 'beast', hair: 'wild', outfit: 'fur', furry: true, claws: true, mouth: 'fangs', weapon: 'none' } },
     leviatan: { plan: 'serpent', p: { b: '#1a4a5a', c: '#5a9aa0', a: '#c8e8e0', e: '#ff4030', r: '#ff6060' }, o: { fin: true, big: true } },
     leon: { plan: 'beast', p: { b: '#d0a050', c: '#ecd090', h: '#8a4a1a', a: '#2a1a10', e: '#ffcc33' }, o: { len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.4, ears: 'round', mane: 'lion', tail: 'thin', tailTip: 'h', neck: 1 } },
@@ -1500,7 +1760,7 @@
     ettin: { plan: 'humanoid', p: { sk: '#a08060', h: '#4a3a2a', cl: '#5a4a3a', cl2: '#3a2a1a', a: '#6a5a4a', wd: '#5a3a1a', e: '#ff3030' }, o: { size: 'huge', heads: 2, outfit: 'loincloth', weapon: 'club', hair: 'messy', mouth: 'teeth' } },
     ent: { plan: 'tree', p: { b: '#5a4030', a: '#3a7a3a', c: '#6aaa4a', e: '#ffcc00' } },
     brightwing: { plan: 'dragon', s: 0.78, p: { b: '#c48ad6', c: '#f6d4ee', a: '#ffffff', wg: '#a6dcf4', e: '#2f9a5a' } }, // v3.11.1: Alafeliz, dragona feérica
-    tentaculo: { plan: 'tentacle', s: 0.92, p: { b: '#8a3a6a', c: '#c06a9a', e: '#ffee00' } },
+    tentaculo: { plan: 'squid', s: 0.94, p: { b: '#8a3a6a', c: '#c06a9a', e: '#ffee00' } },
     medusa: { plan: 'humanoid', p: { sk: '#8ab07a', h: '#3a7a3a', b: '#4a8a4a', c: '#c8d088', cl: '#6a4a2a', a: '#d0c060', wd: '#6a4a2a', e: '#ffee00' }, o: { size: 'medium', hair: 'snakes', lower: 'serpent', weapon: 'bow', outfit: 'tunic', eyes: 'glow' } },
     espectro: { plan: 'ghost', p: { b: '#6a6a8a', c: '#9a9ab8', cl: '#24243a', e: '#ff2040' }, o: { hood: true } },
     sucubo: { plan: 'humanoid', p: { sk: '#c06080', h: '#2a1020', cl: '#5a2a4a', wg: '#4a2a4a', a: '#f0d0f0', e: '#ff80ff' }, o: { size: 'medium', horns: 'curved', wings: 'bat', tail: 'demon', hair: 'long', outfit: 'dress', eyes: 'glow' } },
@@ -1653,11 +1913,50 @@
   // ============================================================
 
   const cache = new Map();
+  let animSeed = 0;
 
-  function renderCols(spec) {
+  // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
+  // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
+  // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
+  const FLOATERS = new Set(['bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const NO_SQUASH = new Set(['humanoid', 'worm']);
+
+  function shiftRowsDown(g, cut) {
+    for (let y = cut; y >= 1; y--) {
+      for (let x = 0; x < N; x++) {
+        const up = g[(y - 1) * N + x];
+        if (y === cut) { if (up) g[y * N + x] = up; } else g[y * N + x] = up;
+      }
+    }
+    for (let x = 0; x < N; x++) g[x] = null;
+  }
+
+  function animateGrid(g, plan, frame) {
+    if (frame === 1) {
+      if (FLOATERS.has(plan)) { g.copyWithin(0, N); g.fill(null, N * (N - 1)); return; }
+      if (NO_SQUASH.has(plan)) return;
+      let top = -1, bot = -1;
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y * N + x]) { if (top < 0) top = y; bot = y; }
+      if (top >= 0 && bot - top > 6) shiftRowsDown(g, top + Math.round((bot - top) * 0.55));
+      return;
+    }
+    // parpadeo: los ojos ('e') se tapan con el color de arriba (si son ojos chicos)
+    const eyes = [];
+    for (let i = 0; i < N * N; i++) if (g[i] === 'e') eyes.push(i);
+    if (!eyes.length || eyes.length > 14) return;
+    for (const i of eyes) {
+      const up = i >= N ? g[i - N] : null, dn = i < N * (N - 1) ? g[i + N] : null;
+      g[i] = up && up !== 'e' ? up : dn && dn !== 'e' ? dn : 'k';
+    }
+  }
+
+  function renderCols(spec, frame) {
     const g = new Array(N * N).fill(null);
     const P = makePen(g, spec.s || 1, spec.dx || 0);
-    (PLANS[spec.plan] || planBeast)(P, spec.o || {});
+    let o = spec.o || {};
+    if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 };
+    (PLANS[spec.plan] || planBeast)(P, o);
+    if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
     return finalize(g, resolvePalette(spec.p || {}));
   }
 
@@ -1701,10 +2000,10 @@
 
   // v3.21.4: la silueta se dibuja en el dibujo mismo (un filtro CSS
   // la dejaba vacía en el iPhone).
-  function urlForSpec(spec, silhouette) {
-    const key = (silhouette ? 'sil:' : '') + JSON.stringify(spec);
+  function urlForSpec(spec, silhouette, frame) {
+    const key = (silhouette ? 'sil:' : '') + (frame ? `f${frame}:` : '') + JSON.stringify(spec);
     if (cache.has(key)) return cache.get(key);
-    let cols = renderCols(spec);
+    let cols = renderCols(spec, frame);
     if (silhouette) cols = cols.map((c) => (c ? '#76644a' : null));
     const url = colsToUrl(cols);
     cache.set(key, url);
@@ -1734,7 +2033,18 @@
     const e = resolve(enemyOrId);
     if (!e) return '';
     const cls = [opts.flip ? 'is-flipped' : '', opts.cls || ''].filter(Boolean).join(' ');
-    return imgTag(urlForSpec(specFor(e), !!opts.silhouette), opts.size || 48, cls);
+    const spec = specFor(e);
+    if (opts.silhouette || opts.still) return imgTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
+    return animTag(spec, opts.size || 48, cls, e.id || e.name || '');
+  }
+
+  // v3.31: la criatura en loop, igual que los héroes (3 dibujos apilados, css/personajes.css)
+  function animTag(spec, size, cls, seed) {
+    const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
+    animSeed = (animSeed + 1) % 7;
+    const delay = -((hashStr(String(seed)) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
+    const c = ['px-sprite', cls, 'px-anim', FLOATERS.has(spec.plan) ? 'px-float' : ''].filter(Boolean).join(' ');
+    return `<span class="${c}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
   }
 
   function svg(enemyOrId) {
@@ -1809,7 +2119,6 @@
 
   // v3.28: el héroe se mueve en loop (respira, aletea, parpadea). Son 3 dibujos
   // apilados que se prenden y apagan con CSS (css/personajes.css), sin filtros.
-  let animSeed = 0;
   function heroHtml(raceId, opts = {}) {
     const size = opts.size || 48;
     const cls = ['px-hero', opts.cls || ''].filter(Boolean).join(' ');
@@ -1852,6 +2161,7 @@
     beast: 'Bestia', dragon: 'Dragón', bird: 'Ave', owl: 'Búho', bat: 'Murciélago', spider: 'Araña', scorpion: 'Escorpión',
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
+    beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

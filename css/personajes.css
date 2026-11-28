@@ -30,3 +30,7 @@
   .px-anim > img { animation: none; }
   .px-anim > img.px-f1, .px-anim > img.px-f2 { opacity: 0; }
 }
+
+/* v3.31: las criaturas usan lo mismo (A.Sprites.html). Las que vuelan
+   o flotan aletean más rápido. */
+.px-anim.px-float { --px-t: 1.8s; }
