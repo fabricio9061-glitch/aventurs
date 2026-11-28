@@ -857,7 +857,8 @@
   function voiceIcon() { return A.ItemSprites ? A.ItemSprites.icon(A.Voice && A.Voice.isOn() ? 'voice' : 'mute', { size: 22 }) : ''; }
   function voiceBtn() {
     if (!A.Voice || !A.Voice.supported()) return '';
-    return `<button type="button" class="cb-voice-btn" data-combat-voice title="${A.Voice.isOn() ? 'Apagar la voz del narrador' : 'Que el narrador lea en voz alta'}">${voiceIcon()}</button>`;
+    const snd = A.Sound ? A.Sound.button(18, 'cb-voice-btn cb-sound-btn') : '';
+    return snd + `<button type="button" class="cb-voice-btn" data-combat-voice title="${A.Voice.isOn() ? 'Apagar la voz del narrador' : 'Que el narrador lea en voz alta'}">${voiceIcon()}</button>`;
   }
 
   function narratorParts(shown) {

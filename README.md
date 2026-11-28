@@ -37,10 +37,11 @@ aventurs/
 │   ├── personajes.css      Las razas jugables se mueven en loop: respiran, parpadean, aletean (v3.28); las criaturas también (v3.31)
 │   ├── jefes.css           Cada jefe con su propia pelea: lugar, pose, criaturas y furia (v3.24)
 │   ├── pasivas.css         El dibujo de cada pasiva de raza en la pelea (v3.25)
+│   ├── sonido.css          El botón de la nota y los volúmenes del Menú (v3.33)
 │   ├── celular.css         El juego en el celular: todo entra en la pantalla (v3.21.4)
 │   └── maestros.css        Dónde vive el maestro de tu raza (v3.21.6)
 ├── js/
-│   ├── core/               utils, bus (pub/sub), balance (TODAS las fórmulas), sprites e item-sprites
+│   ├── core/               utils, bus (pub/sub), balance (TODAS las fórmulas), sprites e item-sprites; sonido.js = efectos, ambiente y música hechos con WebAudio, sin archivos (v3.33)
 │   │                       (pixel art), data (carga los seeds + cambios del editor), accounts,
 │   │                       state (la partida), survival (comida), voice (narrador), validate
 │   ├── data/               El contenido del juego, ya con todos los cambios de cada versión:

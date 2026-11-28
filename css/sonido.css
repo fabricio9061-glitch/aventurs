@@ -1,0 +1,16 @@
+/* v3.32.0: sonido y música (botón de la nota y ajustes del Menú) */
+.scene-voice, .region2-voice { display: flex; gap: 6px; }
+.travel-progress-v2 .sound-toggle { width: 30px; height: 30px; background: rgba(31, 23, 15, 0.12); border-color: rgba(140, 105, 50, 0.45); }
+.tv-head .sound-toggle { background: rgba(0, 0, 0, 0.3); border-color: rgba(232, 196, 110, 0.4); }
+.sound-toggle:not(.is-on) { opacity: 0.8; }
+
+.cb-narrator .cb-sound-btn { right: 48px; }
+.cb-narrator:has(.cb-sound-btn) { padding-right: 92px; }
+
+.menu-sound { display: flex; flex-direction: column; gap: 6px; margin-bottom: 4px; }
+.menu-sound.is-on .menu-voice-toggle { border-color: #3a7a2a; background: linear-gradient(180deg, #eef6dc, #d8e8bc); }
+.menu-sound-bars { display: flex; flex-direction: column; gap: 4px; padding: 6px 12px 8px; border-radius: 10px; background: #f6ecd2; border: 1px solid #d8c49a; }
+.menu-sound:not(.is-on) .menu-sound-bars { opacity: 0.55; }
+.menu-sound-bar { display: grid; grid-template-columns: 72px 1fr 42px; align-items: center; gap: 8px; font-size: 13px; color: #3a2a12; }
+.menu-sound-bar input[type="range"] { width: 100%; accent-color: #9a7420; }
+.menu-sound-bar b { text-align: right; font-variant-numeric: tabular-nums; color: #6b5434; }

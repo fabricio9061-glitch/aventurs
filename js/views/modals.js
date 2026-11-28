@@ -587,6 +587,28 @@
       ${on && !A.Voice.hasSpanish() ? '<p class="muted small">No encontramos una voz en español en este navegador: va a leer con la que tenga.</p>' : ''}`;
   }
 
+  /** v3.32: sonido y música: prender/apagar y volumen de cada cosa. */
+  function soundRow() {
+    if (!A.Sound || !A.Sound.supported()) return '';
+    const on = A.Sound.isOn();
+    const bar = (k, label) => {
+      const v = Math.round(A.Sound.volume(k) * 100);
+      return `<label class="menu-sound-bar"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-sound-vol="${k}" aria-label="Volumen de ${label.toLowerCase()}"><b data-sound-pct>${v}%</b></label>`;
+    };
+    return `
+      <div class="menu-sound ${on ? 'is-on' : ''}">
+        <button class="menu-voice-toggle" data-sound-toggle data-keep-html="1" aria-pressed="${on ? 'true' : 'false'}">
+          ${pxi('music', 24)}
+          <span><b>Sonido y música</b><small data-sound-state>${on ? 'Encendido: tocá para apagar' : 'Apagado: tocá para prender'}</small></span>
+        </button>
+        <div class="menu-sound-bars">
+          ${bar('music', 'Música')}
+          ${bar('sfx', 'Efectos')}
+          ${bar('amb', 'Ambiente')}
+        </div>
+      </div>`;
+  }
+
   // ---------- v3.3: tus hechizos (estaba roto: faltaba esta función) ----------
   function renderMagic() {
     const pl = A.State.player; // v3.13: los guerreros ven sus técnicas
@@ -624,6 +646,7 @@
       <div class="menu-modal">
         ${acc ? `<div class="menu-account">${pxi('user', 22)}<span>Cuenta: <b>${A.Utils.escapeHtml(acc.name)}</b>${acc.owner ? ' <span class="menu-owner">dueño</span>' : ''}</span></div>` : ''}
         ${voiceRow()}
+        ${soundRow()}
         <button class="menu-action" data-menu-action="rules">Reglas del juego</button>
         <button class="menu-action" data-menu-action="party">Jugar en grupo</button>
         <button class="menu-action" data-menu-action="export-save">Exportar partida</button>

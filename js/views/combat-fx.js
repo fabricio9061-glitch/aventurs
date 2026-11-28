@@ -531,6 +531,8 @@
     if (skillOf(entry)) skillCallout(entry, (entry._diceAt != null ? entry._diceAt : at) - t - (entry._diceAt != null ? 0 : 120));
     // v3.25: cada pasiva de raza tiene su dibujo (js/views/pasivas-fx.js)
     if (A.PassiveFx) A.PassiveFx.play(entry, at - t, me);
+    // v3.32: cada cosa suena (js/core/sonido.js)
+    if (A.Sound) A.Sound.fight(entry, { at: at - t, dice: entry._diceAt != null ? entry._diceAt - t : null, style: fx.kind === 'attack' ? (entry._style || (entry._style = attackStyle(entry))) : null });
 
     switch (fx.kind) {
       case 'attack': {

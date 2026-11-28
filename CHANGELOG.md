@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.33.0: el juego suena
+
+- **Sonidos en la pelea**: el dado al rodar, cada golpe según el arma o la boca (espada, hacha, maza, lanza, daga, flecha, mordida, zarpazo, picotazo, puño, bastón), críticos con estruendo, esquivas, pifias, hechizos por elemento (fuego, hielo, rayo, veneno, luz, oscuridad, arcano), curas, maná, mejoras, estados, aturdido, muertes, invocaciones, domar, huir y pasivas. Al ganar, perder o subir de nivel suena una musiquita.
+- **Ambiente por lugar**: viento, olas, pájaros, grillos de noche, gotas en las cuevas, cuervos, ranas en el pantano, campanas en el pueblo, crujidos en el volcán, campanitas en lo mágico… En la pelea baja solo.
+- **Música**: se va armando sola y nunca es igual. Cambia según dónde estés (pueblo, campo, noche, lugares oscuros, mágicos, mar, desierto), y hay una para pelear y otra para los jefes.
+- **Todo está hecho en el navegador** (WebAudio): no hay archivos de audio.
+- **Botón de la nota** al lado del parlante del narrador (en el lugar, el viaje, las escenas y la pelea): prende o apaga todo el sonido.
+- **En el Menú**: "Sonido y música" con volumen de música, efectos y ambiente por separado. Queda guardado en esa compu o celular.
+- En el celular arranca cuando tocás la pantalla por primera vez. Si cambiás de pestaña se calla.
+- Las reglas no cambian.
+
 ## Versión 3.32.0: las armaduras mágicas y la Matamuertos hacen lo que dicen
 
 - **Las armaduras mágicas dispersan los hechizos** (Tabardo arcano, túnicas, mantos, vestiduras: las 21 que dicen "mágica"). Los hechizos que te tiran las criaturas te hacen un 25% menos de daño (nunca menos de 1). La crónica dice cuánto dispersó tu armadura. Antes no hacían nada.
