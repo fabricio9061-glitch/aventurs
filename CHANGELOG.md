@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.39.2: los lugares reacomodados
+
+- **Reacomodé los lugares del mapa** para que se lea mejor: ningún camino se cruza con otro, ningún camino pasa por encima de un lugar y no quedan lugares pegados.
+- Los que más se movieron: Cumbre del Mundo (más arriba, cerca del Cielo y el Espacio), el Palacio de las Sombras, la Cumbre de la Tormenta, el Nido de la Reina Araña y el Desierto de Cristal. El resto quedó cerca de donde estaba.
+- Caminos, distancias y niveles: iguales.
+
 ## Versión 3.39.1: el mapa más natural y con más aire
 
 - **Las tierras de alrededor ya no parecen recortes**: el Pasado, el Futuro, el Cielo, el Espacio y el Infierno tienen orillas que ondulan, como un mapa dibujado a mano, con un borde en tinta y el color que se desvanece suave.
