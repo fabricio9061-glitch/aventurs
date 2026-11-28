@@ -25,12 +25,12 @@
   // ============================================================
 
   // v3.39: el mismo tamaño que el mapa del juego (casi cuadrado)
-  const MAP_W = (A.Views && A.Views.Map && A.Views.Map.W) || 2620;
-  const MAP_H = (A.Views && A.Views.Map && A.Views.Map.H) || 1720;
+  const MAP_W = (A.Views && A.Views.Map && A.Views.Map.W) || 3270;
+  const MAP_H = (A.Views && A.Views.Map && A.Views.Map.H) || 2370;
 
   function regionMap(d) {
     const regions = A.Data.regions.filter((r) => r.id !== d.id && r.pos);
-    const me = d.pos || { x: 1040, y: 850 };
+    const me = d.pos || { x: 1280, y: 1180 };
     const all = regions.concat([{ ...d, pos: me }]);
     const byId = new Map(all.map((r) => [r.id, r]));
     const roads = [];

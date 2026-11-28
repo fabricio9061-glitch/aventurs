@@ -16,16 +16,13 @@
 
   // v3.12: el mismo tamaño que el mapa del juego (con las Tierras Altas y los tres reinos)
   const GM = (A.Views && A.Views.Map) || {};
-  const W = GM.W || 2620;
-  const H = GM.H || 1720;
-  const OLD_W = GM.OLD_W || 1680;
-  const HIGH_W = GM.HIGH_W || 2220;
-  const DX = GM.DX || 400; // v3.39: el mapa crece para todos lados
-  const DY = GM.DY || 420;
-  const MID_H = GM.MID_H || 860;
-  const BOT_Y = GM.BOT_Y || 1280;
-  const SKY_X = GM.SKY_X || 2080;
-  const HELL_X = GM.HELL_X || 1000;
+  const W = GM.W || 3270;
+  const H = GM.H || 2370;
+  const OLD_W = GM.OLD_W || 2114;
+  const HIGH_W = GM.HIGH_W || 2816;
+  const CX = GM.CX || 450; // v3.39: el mapa crece para todos lados
+  const CY = GM.CY || 560;
+  const BOT_Y = GM.BOT_Y || 1807;
   const SIDE_OFF = { t: [0, -34], b: [0, 44], l: [-30, 6], r: [30, 6] };
   const ANCHOR = { t: 'middle', b: 'middle', l: 'end', r: 'start' };
 
@@ -198,14 +195,14 @@
     const rect = (x, y, w, h, cls) => `<rect class="ed-realm ${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
     const vline = (x, y0, y1) => `<path class="ed-map-mist" d="M ${x} ${y0} L ${x} ${y1}"/>`;
     return `<g class="ed-map-areas">
-      ${rect(0, 0, SKY_X, DY, 'is-sky')}${rect(SKY_X, 0, W - SKY_X, DY, 'is-space')}
-      ${rect(0, DY, DX, MID_H, 'is-past')}${rect(HIGH_W, DY, W - HIGH_W, MID_H, 'is-future')}
-      ${rect(HELL_X, BOT_Y, W - HELL_X, H - BOT_Y, 'is-hell')}
-      ${vline(OLD_W + 10, DY + 20, BOT_Y - 20)}
-      ${t(DX + 1450, BOT_Y - 40, 'Tierras Altas')}${t(DX + 560, BOT_Y - 40, 'Tierras Bajas')}
-      ${t(620, DY - 30, 'El Cielo', 'is-sky')}${t((SKY_X + W) / 2, DY - 30, 'El Espacio', 'is-space')}
-      ${t(DX / 2, BOT_Y - 30, 'El Pasado', 'is-past')}${t((HIGH_W + W) / 2, BOT_Y - 30, 'El Futuro', 'is-future')}
-      ${t(2300, H - 22, 'El Infierno', 'is-hell')}
+      ${rect(0, 0, 2640, CY - 40, 'is-sky')}${rect(2640, 0, W - 2640, CY - 40, 'is-space')}
+      ${rect(0, CY - 20, CX - 40, BOT_Y - CY + 80, 'is-past')}${rect(HIGH_W + 40, CY - 40, W - HIGH_W - 40, BOT_Y - CY + 80, 'is-future')}
+      ${rect(1200, BOT_Y + 50, W - 1200, H - BOT_Y - 50, 'is-hell')}
+      ${vline(OLD_W + 10, CY + 20, BOT_Y - 20)}
+      ${t(CX + 1450 * 1.3, BOT_Y - 40, 'Tierras Altas')}${t(CX + 560 * 1.3, BOT_Y - 40, 'Tierras Bajas')}
+      ${t(760, CY - 80, 'El Cielo', 'is-sky')}${t(3000, CY - 80, 'El Espacio', 'is-space')}
+      ${t(210, BOT_Y + 40, 'El Pasado', 'is-past')}${t(3070, BOT_Y + 30, 'El Futuro', 'is-future')}
+      ${t(2960, H - 30, 'El Infierno', 'is-hell')}
     </g>`;
   }
 
@@ -378,7 +375,7 @@
         const next = Ed.store.cleanEntity(r);
         S.mapUndo = { kind: 'move', before: [Ed.store.cleanEntity(r)] };
         next.pos = { x: d.now.x, y: d.now.y };
-        next.mapV = 2; // v3.39: posición en el mapa nuevo (casi cuadrado)
+        next.mapV = 3; // v3.39: posición en el mapa nuevo (casi cuadrado)
         saveRegions(S, [next]);
         S.mapSel = d.id;
         Ed.ui.toast(`${r.name}: posición guardada`);

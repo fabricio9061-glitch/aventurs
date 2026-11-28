@@ -20,18 +20,21 @@
   // v3.12: más ancho todavía: al este de las Tierras Altas, el Cielo, el Espacio y el Infierno profundo
   // v3.38: más ancho otra vez: a la derecha de los tres reinos, las tierras del pasado y del futuro
   // v3.39: el mapa ya no crece solo hacia un costado: crece para todos lados.
-  //   Al medio, las Tierras Bajas (donde empezás) y las Altas. A la izquierda, el Pasado; a la derecha, el Futuro.
-  //   Arriba, el Cielo y (en la esquina) el Espacio. Abajo, el mar y el Infierno.
-  const W = 2620;
-  const H = 1720;
-  const DX = 400; // ancho de la franja de la izquierda (la Era de los Dinosaurios)
-  const DY = 420; // alto de la franja de arriba (el Cielo y el Espacio)
-  const MID_H = 860; // alto de las Tierras Bajas y Altas
-  const BOT_Y = DY + MID_H; // donde empieza la franja de abajo (el mar y el Infierno)
-  const OLD_W = DX + 1280; // donde termina el reino de antes (ahí empieza la Bruma)
-  const HIGH_W = DX + 1820; // donde terminan las Tierras Altas (ahí empieza el Mundo de las Máquinas)
-  const SKY_X = 2080; // arriba: a la izquierda el Cielo, a la derecha el Espacio
-  const HELL_X = 1000; // abajo: a la izquierda el mar, a la derecha el Infierno
+  //   Al medio, las Tierras Bajas (donde empezás) y las Altas, más espaciadas que antes.
+  //   A la izquierda, el Pasado; a la derecha, el Futuro. Arriba, el Cielo y (en la esquina) el Espacio.
+  //   Abajo, el mar y el Infierno. Cada tierra tiene bordes que ondulan (no son recortes).
+  const W = 3270;
+  const H = 2370;
+  const CX = 450; // dónde empiezan las Tierras Bajas (a la izquierda queda el Pasado)
+  const CY = 560; // dónde empiezan las tierras del medio (arriba queda el Cielo)
+  const SX = 1.3; // las tierras del medio, más espaciadas que en el mapa viejo
+  const SY = 1.45;
+  /** Un punto del mapa viejo de las Tierras Bajas y Altas, en el mapa nuevo. */
+  const mid = (x, y) => ({ x: CX + x * SX, y: CY + y * SY });
+  const MID_H = Math.round(860 * SY); // alto de las Tierras Bajas y Altas
+  const BOT_Y = CY + MID_H; // donde terminan las tierras del medio
+  const OLD_W = CX + 1280 * SX; // donde termina el reino de antes (ahí empieza la Bruma)
+  const HIGH_W = CX + 1820 * SX; // donde terminan las Tierras Altas (ahí empieza el Futuro)
   const U = () => A.UI;
 
   let mainEl = null;
@@ -51,7 +54,7 @@
     let w = h / ASP;
     if (w > W) { w = W; h = w * ASP; }
     let cx = p ? p.x : W / 2;
-    let cy = p ? p.y : DY + MID_H / 2;
+    let cy = p ? p.y : CY + MID_H / 2;
     // v3.19.1: si todo lo que conocés entra, se centra en eso (no en el borde del mapa)
     const box = knownBox();
     if (box && box.w + 160 <= w) cx = box.cx;
@@ -126,7 +129,7 @@
     for (const r of regions) {
       const src = (r.pos && typeof r.pos.x === 'number') ? r : (seedById[r.id] && seedById[r.id].pos ? seedById[r.id] : null);
       if (src) pos[r.id] = { x: src.pos.x, y: src.pos.y, label: src.labelAt || r.labelAt || 'b' };
-      else if (FALLBACK_POS[r.id]) pos[r.id] = { x: FALLBACK_POS[r.id][0] + DX, y: FALLBACK_POS[r.id][1] + DY, label: FALLBACK_POS[r.id][2] }; // (v3.39: anotadas como antes, bajan a las tierras del medio)
+      else if (FALLBACK_POS[r.id]) pos[r.id] = { x: mid(FALLBACK_POS[r.id][0], 0).x, y: mid(0, FALLBACK_POS[r.id][1]).y, label: FALLBACK_POS[r.id][2] }; // (v3.39: anotadas como antes, bajan a las tierras del medio)
     }
     // Regiones nuevas del editor: cerca de algún vecino ya ubicado, sin pisar a nadie
     let guard = 0;
@@ -382,120 +385,157 @@
   }
 
   // ============================================================
-  // v3.39: las tierras de los costados, cada una en su rincón del mapa.
-  //   Un manchón de color que se desvanece hacia las Tierras Bajas y Altas.
+  // v3.39: las tierras de alrededor, con bordes que ondulan (como costas dibujadas a mano)
   // ============================================================
-  const FADE = 90;
-  /** Un rectángulo que se desvanece por los lados que se piden ('l', 'r', 't', 'b'). */
-  function fadedArea(id, x0, y0, x1, y1, sides, inner) {
-    const defs = [];
-    let body = inner;
-    for (const sd of sides) {
-      const g = { l: [x0, 0, x0 + FADE, 0], r: [x1, 0, x1 - FADE, 0], t: [0, y0, 0, y0 + FADE], b: [0, y1, 0, y1 - FADE] }[sd];
-      const gid = `mp-${id}-f${sd}`;
-      defs.push(`<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${g[0]}" y1="${g[1]}" x2="${g[2]}" y2="${g[3]}"><stop offset="0%" stop-color="#fff" stop-opacity="0"/><stop offset="100%" stop-color="#fff" stop-opacity="1"/></linearGradient>`);
-      defs.push(`<mask id="${gid}-m" maskUnits="userSpaceOnUse" x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#${gid})"/></mask>`);
-      body = `<g mask="url(#${gid}-m)">${body}</g>`;
-    }
-    return `<defs>${defs.join('')}</defs>${body}`;
-  }
-  /** Una línea de bruma que ondula (de arriba abajo si es vertical, de izquierda a derecha si no). */
-  function mistLine(x0, y0, x1, y1, cls) {
-    const pts = [];
-    const n = 6;
-    for (let i = 0; i <= n; i++) {
-      const k = i / n;
-      const wob = (i % 2 ? 1 : -1) * (i === 0 || i === n ? 0 : 16);
-      const x = x0 + (x1 - x0) * k + (x0 === x1 ? wob : 0);
-      const y = y0 + (y1 - y0) * k + (y0 === y1 ? wob : 0);
-      pts.push([x, y]);
-    }
-    let d = `M ${pts[0][0].toFixed(0)} ${pts[0][1].toFixed(0)}`;
+  /** Una línea que ondula suave entre los puntos (las puntas quedan fijas). */
+  function noisyEdge(pts, seed, amp = 24) {
+    const rnd = seeded(seed);
+    const ph = [rnd() * 6.28, rnd() * 6.28, rnd() * 6.28];
+    let total = 0;
+    for (let i = 1; i < pts.length; i++) total += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    const out = [];
+    let walked = 0;
     for (let i = 1; i < pts.length; i++) {
-      const [px, py] = pts[i - 1]; const [x, y] = pts[i];
-      d += ` Q ${px.toFixed(0)} ${py.toFixed(0)} ${((px + x) / 2).toFixed(0)} ${((py + y) / 2).toFixed(0)}`;
+      const [x0, y0] = pts[i - 1]; const [x1, y1] = pts[i];
+      const len = Math.hypot(x1 - x0, y1 - y0) || 1;
+      const nx = -(y1 - y0) / len; const ny = (x1 - x0) / len;
+      const n = Math.max(1, Math.round(len / 30));
+      for (let k = (i === 1 ? 0 : 1); k <= n; k++) {
+        const d = walked + (len * k) / n;
+        const t = d / (total || 1);
+        const fade = Math.sqrt(Math.max(0, Math.sin(Math.PI * t)));
+        const off = amp * fade * (0.62 * Math.sin(d / 170 + ph[0]) + 0.3 * Math.sin(d / 67 + ph[1]) + 0.12 * Math.sin(d / 23 + ph[2]));
+        out.push([x0 + (x1 - x0) * (k / n) + nx * off, y0 + (y1 - y0) * (k / n) + ny * off]);
+      }
+      walked += len;
     }
-    d += ` T ${pts[n][0].toFixed(0)} ${pts[n][1].toFixed(0)}`;
-    return `<path class="map-mist${cls ? ` ${cls}` : ''}" d="${d}"/>`;
+    return out;
+  }
+  const rev = (pts) => pts.slice().reverse();
+  /** Una línea de bruma que ondula (la que separa las Tierras Bajas de las Altas). */
+  function mistLine(x0, y0, x1, y1, cls) {
+    return `<path class="map-mist${cls ? ` ${cls}` : ''}" d="${smoothD(noisyEdge([[x0, y0], [x1, y1]], Math.round(x0 + y0), 18), false)}"/>`;
+  }
+  /** El camino SVG (suavizado) que pasa por todos los puntos. */
+  function smoothD(pts, close) {
+    let d = `M ${pts[0][0].toFixed(0)} ${pts[0][1].toFixed(0)}`;
+    for (let i = 1; i < pts.length - 1; i++) {
+      const mx = (pts[i][0] + pts[i + 1][0]) / 2; const my = (pts[i][1] + pts[i + 1][1]) / 2;
+      d += ` Q ${pts[i][0].toFixed(0)} ${pts[i][1].toFixed(0)} ${mx.toFixed(0)} ${my.toFixed(0)}`;
+    }
+    const L = pts[pts.length - 1];
+    d += ` L ${L[0].toFixed(0)} ${L[1].toFixed(0)}`;
+    return close ? `${d} Z` : d;
+  }
+  let landsCache = null;
+  /** Las orillas compartidas (cada una se calcula una vez: así dos tierras vecinas se tocan justo). */
+  function lands() {
+    if (landsCache) return landsCache;
+    const e = {
+      skyPast: noisyEdge([[0, 640], [160, 520], [300, 470], [430, 520]], 11, 40),
+      skyMid: noisyEdge([[430, 520], [700, 470], [1000, 520], [1300, 455], [1650, 500], [1950, 450], [2250, 510], [2560, 470], [2700, 520]], 12, 36),
+      skySpace: noisyEdge([[2520, 0], [2620, 150], [2580, 330], [2700, 520]], 13, 60),
+      spaceFut: noisyEdge([[2700, 520], [2900, 600], [3100, 560], [W, 640]], 14, 40),
+      futLeft: noisyEdge([[2700, 520], [2880, 700], [2860, 1000], [2920, 1250], [2860, 1520], [2950, 1880]], 15, 50),
+      futHell: noisyEdge([[2950, 1880], [3100, 1960], [W, 1930]], 16, 30),
+      pastRight: noisyEdge([[430, 520], [400, 760], [440, 1000], [380, 1250], [430, 1500], [340, 1780], [250, 1960]], 17, 45),
+      pastSea: noisyEdge([[250, 1960], [120, 2010], [0, 1990]], 18, 30),
+      hellTop: noisyEdge([[1050, H], [1120, 2180], [1300, 2000], [1600, 1930], [2000, 1990], [2350, 1900], [2700, 1960], [2950, 1880]], 19, 45),
+    };
+    landsCache = {
+      sky: [[0, 0], [2600, 0], ...e.skySpace, ...rev(e.skyMid), ...rev(e.skyPast)],
+      space: [[2600, 0], [W, 0], ...rev(e.spaceFut), ...rev(e.skySpace)],
+      future: [...e.spaceFut, [W, 1930], ...rev(e.futHell), ...rev(e.futLeft)],
+      past: [...e.skyPast, ...e.pastRight, ...e.pastSea],
+      hell: [...e.hellTop, ...e.futHell, [W, H]],
+    };
+    return landsCache;
+  }
+  /** Una tierra: su color, sus dibujitos (que no se salen) y la orilla en tinta. */
+  function landHtml(id, cls, pts, fill, inner) {
+    const d = smoothD(pts, true);
+    return `<clipPath id="mp-clip-${id}"><path d="${d}"/></clipPath>
+          <g class="map-land ${cls}">
+            <path class="land-glow" d="${d}" fill="none" stroke="${fill}"/>
+            <path class="land-fill" d="${d}" fill="${fill}"/>
+            <g clip-path="url(#mp-clip-${id})">${inner}</g>
+            <path class="land-coast" d="${d}"/>
+          </g>`;
   }
 
-  // v3.12: los tres reinos · v3.39: el Cielo arriba, el Espacio en la esquina de arriba a la derecha, el Infierno abajo
+  // v3.12: los tres reinos · v3.39: el Cielo arriba, el Espacio arriba a la derecha, el Infierno abajo
   function realmsHtml() {
+    const L = lands();
     const rnd = seeded(2401);
     const stars = [];
-    for (let i = 0; i < 46; i++) {
-      const x = SKY_X + 30 + rnd() * (W - SKY_X - 50);
-      const y = 20 + rnd() * (DY - 40);
-      const r = rnd() < 0.18 ? 1.6 : 0.9;
-      stars.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`);
+    for (let i = 0; i < 70; i++) {
+      const x = 2620 + rnd() * (W - 2630);
+      const y = 10 + rnd() * 520;
+      stars.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rnd() < 0.18 ? 1.6 : 0.9}"/>`);
     }
-    const clouds = [[90, 80], [300, 240], [520, 120], [760, 300], [980, 60], [1320, 330], [1600, 90], [1880, 200], [700, 40], [1100, 220]].map(([x, y]) =>
+    const clouds = [[120, 90], [380, 300], [640, 140], [930, 360], [1180, 70], [1560, 380], [1300, 260], [2000, 90], [2320, 230], [860, 30], [200, 420]].map(([x, y]) =>
       `<path d="M ${x - 26} ${y + 8} a 10 10 0 0 1 10 -12 a 13 13 0 0 1 23 -3 a 10 10 0 0 1 18 9 a 7 7 0 0 1 1 6 Z"/>`).join('');
-    const embers = [[1080, 1420], [1200, 1660], [1460, 1400], [1760, 1650], [2000, 1380], [2300, 1600], [2480, 1400], [2200, 1690]].map(([x, y]) =>
+    const embers = [[1300, 2200], [1450, 1990], [1820, 2330], [1900, 2050], [2250, 2300], [2550, 1980], [2700, 2260], [3000, 2000], [3150, 2250], [2950, 2330]].map(([x, y]) =>
       `<path d="M ${x - 5} ${y + 5} q -2 -8 3 -12 q 0 6 4 6 q 2 -4 1 -7 q 6 6 2 13 Z"/>`).join('');
     return `
         <defs>
           <linearGradient id="mp-sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#fff6d8" stop-opacity="0.85"/>
-            <stop offset="100%" stop-color="#cfe6f6" stop-opacity="0.6"/>
+            <stop offset="0%" stop-color="#fff6d8" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="#cfe6f6" stop-opacity="0.55"/>
           </linearGradient>
           <linearGradient id="mp-space" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#2a2450" stop-opacity="0.8"/>
-            <stop offset="100%" stop-color="#140f2a" stop-opacity="0.88"/>
+            <stop offset="0%" stop-color="#2a2450" stop-opacity="0.85"/>
+            <stop offset="100%" stop-color="#140f2a" stop-opacity="0.9"/>
           </linearGradient>
           <linearGradient id="mp-hell" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#8a2a14" stop-opacity="0.5"/>
+            <stop offset="0%" stop-color="#8a2a14" stop-opacity="0.45"/>
             <stop offset="100%" stop-color="#4a0e08" stop-opacity="0.8"/>
           </linearGradient>
         </defs>
-        <g class="map-realms">
-          ${fadedArea('sky', 0, 0, SKY_X + 30, DY + 30, ['r', 'b'], `<rect class="realm-sky" x="0" y="0" width="${SKY_X + 30}" height="${DY + 30}" fill="url(#mp-sky)"/><g class="realm-clouds">${clouds}</g>`)}
-          ${fadedArea('space', SKY_X - 10, 0, W, DY + 30, ['l', 'b'], `<rect class="realm-space" x="${SKY_X - 10}" y="0" width="${W - SKY_X + 10}" height="${DY + 30}" fill="url(#mp-space)"/><g class="realm-stars">${stars.join('')}</g>`)}
-          ${fadedArea('hell', HELL_X, BOT_Y - 30, W, H, ['l', 't'], `<rect class="realm-hell" x="${HELL_X}" y="${BOT_Y - 30}" width="${W - HELL_X}" height="${H - BOT_Y + 30}" fill="url(#mp-hell)"/><g class="realm-embers">${embers}</g>`)}
-          <text class="map-realm-title is-sky" x="620" y="${DY - 40}" text-anchor="middle">El Cielo</text>
-          <text class="map-realm-title is-space" x="2490" y="${DY - 26}" text-anchor="middle">El Espacio</text>
-          <text class="map-realm-title is-hell" x="2300" y="${H - 26}" text-anchor="middle">El Infierno</text>
-        </g>
-        ${mistLine(20, DY + 6, W - 20, DY + 6)}
-        ${mistLine(SKY_X, 20, SKY_X, DY - 20)}
-        ${mistLine(HELL_X, BOT_Y + 20, HELL_X, H - 20)}
-        ${mistLine(20, BOT_Y - 6, W - 20, BOT_Y - 6)}`;
+        <clipPath id="mp-clip-paper"><rect width="${W}" height="${H}"/></clipPath>
+        <g class="map-realms" clip-path="url(#mp-clip-paper)">
+          ${landHtml('sky', 'is-sky', L.sky, 'url(#mp-sky)', `<g class="realm-clouds">${clouds}</g>`)}
+          ${landHtml('space', 'is-space', L.space, 'url(#mp-space)', `<g class="realm-stars">${stars.join('')}</g>`)}
+          ${landHtml('hell', 'is-hell', L.hell, 'url(#mp-hell)', `<g class="realm-embers">${embers}</g>`)}
+          <text class="map-realm-title is-sky" x="760" y="470" text-anchor="middle">El Cielo</text>
+          <text class="map-realm-title is-space is-small" x="3010" y="500" text-anchor="middle">El Espacio</text>
+          <text class="map-realm-title is-hell" x="2960" y="${H - 34}" text-anchor="middle">El Infierno</text>
+        </g>`;
   }
 
   // ============================================================
   // v3.38: las tierras de las grietas · v3.39: el pasado a la izquierda, el futuro a la derecha
   // ============================================================
   function timeLandsHtml() {
+    const L = lands();
     const rnd = seeded(3802);
     const ferns = [];
-    for (let i = 0; i < 18; i++) {
-      const x = 30 + rnd() * (DX - 70), y = DY + 40 + rnd() * (MID_H - 80);
+    for (let i = 0; i < 26; i++) {
+      const x = 20 + rnd() * 380, y = 580 + rnd() * 1280;
       ferns.push(`<path d="M ${x.toFixed(1)} ${(y + 8).toFixed(1)} q -2 -10 -9 -14 M ${x.toFixed(1)} ${(y + 8).toFixed(1)} q 2 -12 9 -15 M ${x.toFixed(1)} ${(y + 8).toFixed(1)} l 0 -16"/>`);
     }
-    const volcs = [[60, 500], [340, 1060], [70, 1220]].map(([x, y]) => `<path d="M ${x - 26} ${y + 14} L ${x - 6} ${y - 14} L ${x + 6} ${y - 14} L ${x + 26} ${y + 14} Z"/><path class="tl-smoke" d="M ${x} ${y - 16} q -6 -8 0 -14 q 6 -6 0 -12"/>`).join('');
+    const volcs = [[70, 650], [350, 1560], [60, 1120], [330, 760]].map(([x, y]) => `<path d="M ${x - 26} ${y + 14} L ${x - 6} ${y - 14} L ${x + 6} ${y - 14} L ${x + 26} ${y + 14} Z"/><path class="tl-smoke" d="M ${x} ${y - 16} q -6 -8 0 -14 q 6 -6 0 -12"/>`).join('');
     const grid = [];
-    for (let x = HIGH_W + 30; x < W; x += 46) grid.push(`<path d="M ${x} ${DY} L ${x} ${BOT_Y}"/>`);
-    for (let y = DY + 16; y < BOT_Y; y += 46) grid.push(`<path d="M ${HIGH_W} ${y} L ${W - 14} ${y}"/>`);
-    const towers = [[2590, 520, 60], [2250, 700, 44], [2590, 980, 64], [2420, 1260, 50], [2250, 1000, 40], [2560, 1250, 56]].map(([x, y, h]) => `<rect x="${x - 9}" y="${y - h}" width="18" height="${h}"/><rect class="tl-lit" x="${x - 4}" y="${y - h + 8}" width="3" height="3"/><rect class="tl-lit" x="${x + 2}" y="${y - h + 20}" width="3" height="3"/>`).join('');
+    for (let x = 2690; x < W; x += 46) grid.push(`<path d="M ${x} 480 L ${x} 1900"/>`);
+    for (let y = 520; y < 1900; y += 46) grid.push(`<path d="M 2640 ${y} L ${W} ${y}"/>`);
+    const towers = [[3230, 700, 60], [2920, 760, 44], [3240, 1300, 64], [3100, 1820, 50], [2930, 1150, 40], [3220, 1830, 56], [2900, 1820, 46]].map(([x, y, h]) => `<rect x="${x - 9}" y="${y - h}" width="18" height="${h}"/><rect class="tl-lit" x="${x - 4}" y="${y - h + 8}" width="3" height="3"/><rect class="tl-lit" x="${x + 2}" y="${y - h + 20}" width="3" height="3"/>`).join('');
     return `
         <defs>
           <linearGradient id="mp-jungle" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#6a9a3a" stop-opacity="0.55"/>
-            <stop offset="100%" stop-color="#3a6a2a" stop-opacity="0.7"/>
+            <stop offset="0%" stop-color="#6a9a3a" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#3a6a2a" stop-opacity="0.65"/>
           </linearGradient>
           <linearGradient id="mp-machine" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stop-color="#3a4250" stop-opacity="0.8"/>
-            <stop offset="100%" stop-color="#1a1e26" stop-opacity="0.92"/>
+            <stop offset="100%" stop-color="#1a1e26" stop-opacity="0.9"/>
           </linearGradient>
         </defs>
-        <g class="map-timelands">
-          ${fadedArea('past', 0, DY - 20, DX + 30, BOT_Y + 20, ['r', 't', 'b'], `<rect class="tl-past" x="0" y="${DY - 20}" width="${DX + 30}" height="${MID_H + 40}" fill="url(#mp-jungle)"/><g class="tl-ferns">${ferns.join('')}</g><g class="tl-volcs">${volcs}</g>`)}
-          ${fadedArea('future', HIGH_W - 30, DY - 20, W, BOT_Y + 20, ['l', 't', 'b'], `<rect class="tl-future" x="${HIGH_W - 30}" y="${DY - 20}" width="${W - HIGH_W + 30}" height="${MID_H + 40}" fill="url(#mp-machine)"/><g class="tl-grid">${grid.join('')}</g><g class="tl-towers">${towers}</g>`)}
-          <text class="map-realm-title is-past is-small" x="${DX / 2}" y="${BOT_Y - 30}" text-anchor="middle">El Pasado</text>
-          <text class="map-realm-title is-future is-small" x="${(HIGH_W + W) / 2}" y="${BOT_Y - 30}" text-anchor="middle">El Futuro</text>
-        </g>
-        ${mistLine(DX, DY + 20, DX, BOT_Y - 20, 'is-time')}
-        ${mistLine(HIGH_W + 4, DY + 20, HIGH_W + 4, BOT_Y - 20, 'is-time')}`;
+        <g class="map-timelands" clip-path="url(#mp-clip-paper)">
+          ${landHtml('past', 'is-past', L.past, 'url(#mp-jungle)', `<g class="tl-ferns">${ferns.join('')}</g><g class="tl-volcs">${volcs}</g>`)}
+          ${landHtml('future', 'is-future', L.future, 'url(#mp-machine)', `<g class="tl-grid">${grid.join('')}</g><g class="tl-towers">${towers}</g>`)}
+          <text class="map-realm-title is-past is-small" x="210" y="1850" text-anchor="middle">El Pasado</text>
+          <text class="map-realm-title is-future is-small" x="3070" y="1835" text-anchor="middle">El Futuro</text>
+        </g>`;
   }
 
   function svgHtml() {
@@ -530,6 +570,7 @@
         const dark = DARK.includes(r.biome) || (ob && DARK.includes(ob.biome));
         // v3.38: el salto de una grieta a la otra punta del mapa va en línea de puntos que brilla
         const portal = (r.portal || (ob && ob.portal)) && Math.hypot(a.x - b.x, a.y - b.y) > 500;
+        if (portal && !bothKnown && !isRoute) continue; // v3.39: el salto largo de la grieta, solo si ya conocés las dos puntas
         roads.push(`<path class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${roadPath(a, b, key)}"/>`);
       }
     }
@@ -584,13 +625,14 @@
             <stop offset="70%" stop-color="#e6cf9c"/>
             <stop offset="100%" stop-color="#c9a76a"/>
           </radialGradient>
-          <linearGradient id="mp-sea" x1="0" y1="0" x2="0" y2="1">
+          <linearGradient id="mp-sea" gradientUnits="userSpaceOnUse" x1="0" y1="${CY + 900}" x2="0" y2="${H}">
             <stop offset="0%" stop-color="#9fb8b4" stop-opacity="0"/>
-            <stop offset="100%" stop-color="#7f9fa0" stop-opacity="0.45"/>
+            <stop offset="35%" stop-color="#8fadac" stop-opacity="0.45"/>
+            <stop offset="100%" stop-color="#5f8488" stop-opacity="0.7"/>
           </linearGradient>
           <linearGradient id="mp-deep" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#7f9fa0" stop-opacity="0.45"/>
-            <stop offset="100%" stop-color="#4f7478" stop-opacity="0.6"/>
+            <stop offset="0%" stop-color="#7f9fa0" stop-opacity="0.4"/>
+            <stop offset="100%" stop-color="#4f7478" stop-opacity="0.55"/>
           </linearGradient>
           <filter id="mp-grain" x="0" y="0" width="100%" height="100%">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
@@ -600,12 +642,12 @@
         </defs>
         <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#2a1f14"/>
         <rect width="${W}" height="${H}" fill="url(#mp-paper)"/>
-        <path class="map-sea" d="M ${DX} ${DY + 690} C ${DX + 120} ${DY + 660}, ${DX + 260} ${DY + 700}, ${DX + 380} ${DY + 730} S ${DX + 600} ${DY + 660}, ${DX + 720} ${DY + 690} S ${DX + 900} ${DY + 700}, ${DX + 1000} ${DY + 720} S ${DX + 1180} ${DY + 700}, ${DX + 1280} ${DY + 735} S ${DX + 1500} ${DY + 760}, ${DX + 1620} ${DY + 745} S ${HIGH_W} ${DY + 760}, ${HIGH_W} ${DY + 770} L ${HIGH_W} ${BOT_Y} L ${DX} ${BOT_Y} Z" fill="url(#mp-sea)"/>
-        <rect class="map-sea" x="0" y="${BOT_Y}" width="${HELL_X + 60}" height="${H - BOT_Y}" fill="url(#mp-deep)"/>
-        ${mistLine(OLD_W + 10, DY + 20, OLD_W + 10, BOT_Y - 20)}
-        <text class="map-region-title is-high" x="${DX + 1450}" y="${BOT_Y - 16}" text-anchor="middle">Tierras Altas</text>
-        <text class="map-region-title is-low" x="${DX + 560}" y="${BOT_Y - 28}" text-anchor="middle">Tierras Bajas</text>
-        <text class="map-region-title is-sea" x="${HELL_X / 2}" y="${H - 40}" text-anchor="middle">Mar del Sur</text>
+        <path class="map-sea" d="${smoothD([[0, 1560], ...[[0, 690], [120, 660], [260, 700], [380, 730], [600, 660], [720, 690], [900, 700], [1000, 720], [1180, 700], [1280, 735], [1500, 760], [1620, 745], [1820, 770]].map(([x, y]) => [mid(x, 0).x, mid(0, y).y]), [W, 1700], [W, H], [0, H]], true)}" fill="url(#mp-sea)"/>
+        ${mistLine(OLD_W + 10, CY + 30, OLD_W + 10, BOT_Y - 30)}
+        <text class="map-region-title is-high" x="${mid(1450, 0).x}" y="${BOT_Y - 16}" text-anchor="middle">Tierras Altas</text>
+        <text class="map-region-title is-low" x="${mid(560, 0).x}" y="${BOT_Y - 28}" text-anchor="middle">Tierras Bajas</text>
+        <g class="map-waves">${[[120, 2120], [420, 2200], [700, 2080], [300, 2300], [860, 2260], [560, 2330], [960, 2150], [180, 2240]].map(([x, y]) => `<path d="M ${x - 22} ${y} q 11 -9 22 0 t 22 0"/>`).join('')}</g>
+        <text class="map-region-title is-sea" x="560" y="${H - 60}" text-anchor="middle">Mar del Sur</text>
         ${realmsHtml()}
         ${timeLandsHtml()}
         <rect width="${W}" height="${H}" filter="url(#mp-grain)" opacity="0.9"/>
@@ -1072,7 +1114,7 @@
       const narrow = (container.clientWidth || window.innerWidth) < 640;
       const here = narrow && selectedId ? layout()[selectedId] : null;
       if (here) {
-        const w = 1820 * 0.62; // v3.12: el mismo acercamiento de antes (el mapa ahora es más ancho)
+        const w = 1820 * 0.62 * SX; // v3.12: el mismo acercamiento de antes
         const h = w * (MID_H / HIGH_W);
         view = { x: Math.max(0, Math.min(W - w, here.x - w / 2)), y: Math.max(0, Math.min(H - h, here.y - h / 2)), w, h };
         userMoved = true;
@@ -1101,7 +1143,7 @@
     },
     route,
     // v3.12: el editor usa el mismo tamaño de mapa
-    W, H, OLD_W, HIGH_W, DX, DY, MID_H, BOT_Y, SKY_X, HELL_X, bgHtml: () => realmsHtml() + timeLandsHtml(),
+    W, H, OLD_W, HIGH_W, CX, CY, SX, SY, MID_H, BOT_Y, bgHtml: () => realmsHtml() + timeLandsHtml(),
   };
 
   A.Views = A.Views || {};

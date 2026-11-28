@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.39.1: el mapa más natural y con más aire
+
+- **Las tierras de alrededor ya no parecen recortes**: el Pasado, el Futuro, el Cielo, el Espacio y el Infierno tienen orillas que ondulan, como un mapa dibujado a mano, con un borde en tinta y el color que se desvanece suave.
+- **Las Tierras Bajas y Altas tienen más aire**: los lugares están más separados (un 30 % más a lo ancho y un 45 % más a lo alto), así los nombres no se pisan.
+- Abajo a la izquierda, el **Mar del Sur** sigue al mar de las Tierras Bajas, con olas.
+- La línea de puntos de las grietas es más suave y solo aparece cuando ya conocés las dos puntas (antes cruzaba todo el mapa).
+- Caminos, distancias y niveles: iguales. Si habías movido zonas con el editor, se acomodan solas.
+
 ## Versión 3.39.0: el mapa crece para todos lados
 
 - **El mapa ya no crece solo hacia la derecha.** Ahora es más cuadrado y cada tierra está en su lado:

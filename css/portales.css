@@ -24,7 +24,7 @@
 .map2-svg .node-rift { animation: rift-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .map2-svg .node.is-locked .node-rift { animation: none; opacity: 0.45; }
 @keyframes rift-pulse { 0%, 100% { transform: scale(1, 1); opacity: 0.85; } 50% { transform: scale(1.12, 1.04); opacity: 1; } }
-.map2-svg .road.is-portal { stroke-dasharray: 3 10; stroke-width: 3; stroke: rgba(170, 110, 240, 0.7) !important; }
+.map2-svg .road.is-portal { stroke-dasharray: 3 12; stroke-width: 2.4; stroke: rgba(170, 110, 240, 0.45) !important; } /* v3.39: más suave (cruza el mapa) */
 .map2-svg .road.is-portal.is-fog { stroke: rgba(170, 110, 240, 0.3) !important; }
 @media (prefers-reduced-motion: reduce) { .map2-svg .node-rift { animation: none; } }
 
@@ -41,3 +41,7 @@
 /* v3.39: el mapa para todos lados (Pasado a la izquierda, Futuro a la derecha, mar abajo) */
 .map2-svg .map-realm-title.is-small { font-size: 24px; letter-spacing: 0.16em; }
 .map2-svg .map-region-title.is-sea { fill: rgba(40, 70, 80, 0.35); font-size: 28px; }
+.map2-svg .land-coast { fill: none; stroke: rgba(70, 45, 20, 0.35); stroke-width: 2.2; stroke-linejoin: round; }
+.map2-svg .map-land.is-space .land-coast, .map2-svg .map-land.is-future .land-coast { stroke: rgba(40, 30, 60, 0.5); }
+.map2-svg .land-glow { stroke-width: 70; opacity: 0.22; stroke-linejoin: round; }
+.map2-svg .map-waves path { fill: none; stroke: rgba(40, 80, 90, 0.4); stroke-width: 2; stroke-linecap: round; }

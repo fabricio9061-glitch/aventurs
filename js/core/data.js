@@ -26,21 +26,21 @@
     enemies: [], spells: [], recipes: [], npcs: [], bags: [], quests: [], events: [],
 
     /**
-     * v3.39: el mapa crece para todos lados (las Tierras Bajas y Altas se corrieron 400 a la derecha y 420 abajo).
-     * Si en el editor moviste una zona con el mapa viejo, se acomoda: las de las tierras del medio
-     * se corren igual; las del Cielo, Espacio, Infierno y las grietas toman su lugar nuevo.
+     * v3.39: el mapa crece para todos lados: las Tierras Bajas y Altas se corrieron (450 a la derecha,
+     * 560 abajo) y se espaciaron (x1.3 de ancho, x1.45 de alto). Si en el editor moviste una zona con
+     * el mapa viejo, se acomoda: las de las tierras del medio se corren igual; las del Cielo, Espacio,
+     * Infierno y las grietas toman su lugar nuevo.
      */
-    MAP_DX: 400,
-    MAP_DY: 420,
     _movePosV2(list, seedById) {
       for (const r of list) {
-        if (r._source !== 'editor' || r.mapV >= 2 || !r.pos || typeof r.pos.y !== 'number') continue;
+        if (r._source !== 'editor' || r.mapV >= 3 || !r.pos || typeof r.pos.y !== 'number') continue;
         if (!(r._patched || []).includes('pos')) continue; // la posición es la del juego (ya nueva)
         const seed = seedById.get(r.id);
-        const old = r.pos;
-        if (seed && seed.pos && old.x >= 1820) r.pos = { ...seed.pos };
-        else r.pos = { x: old.x + Data.MAP_DX, y: old.y + Data.MAP_DY };
-        r.mapV = 2;
+        let { x, y } = r.pos;
+        if (r.mapV === 2) { x -= 400; y -= 420; } // (los pocos minutos de la v3.39.0 de prueba)
+        if (seed && seed.pos && x >= 1820) r.pos = { ...seed.pos };
+        else r.pos = { x: Math.round(450 + x * 1.3), y: Math.round(560 + y * 1.45) };
+        r.mapV = 3;
       }
     },
 
