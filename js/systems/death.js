@@ -108,6 +108,22 @@
     try { return fn(); } finally { pending = prev; }
   }
 
+  // v3.25.2: una trampa (o un golpe de una escena) solo mata si ya venías con poca vida.
+  //   Con más vida, te deja en 1: así nunca te mata de golpe con la vida llena o casi llena.
+  //   Poca vida = lo mismo que avisa el juego ("Te queda poca vida: otra trampa te puede matar").
+  function lowHp(hero) {
+    if (!hero) return true;
+    const max = Number(hero.maxHp) || 0;
+    return (Number(hero.hp) || 0) <= Math.max(3, Math.round(max * 0.3));
+  }
+  /** Cuánto le saca de verdad una trampa a un héroe (nunca más que su vida, y no lo mata si no venía con poca vida). */
+  function trapDamage(hero, dmg) {
+    const hp = Math.max(0, Number(hero && hero.hp) || 0);
+    let d = Math.max(0, Math.min(Math.round(Number(dmg) || 0), hp));
+    if (d >= hp && hp > 0 && !lowHp(hero)) d = hp - 1;
+    return d;
+  }
+
   /**
    * Un héroe murió para siempre. Si es el de esta compu, sale la pantalla
    * (si hay una pelea, cuando toque Continuar). Si es un compañero jugado
@@ -130,6 +146,8 @@
       level: hero.level || 1,
       at: Date.now(),
     };
+    // v3.25.2: con cuánta vida venías antes del golpe (para entender qué pasó)
+    if (i.hpBefore != null) { hero.dead.hpBefore = i.hpBefore; hero.dead.maxHpBefore = i.maxHpBefore || hero.maxHp; }
     A.State.withHero(hero, () => {
       A.State.addChronicle({ type: 'system', text: `${hero.name} murió (${CAUSES[why].label.toLowerCase()}) en ${hero.dead.regionName}. Sobreviviste ${hero.dead.day} día${hero.dead.day > 1 ? 's' : ''}.` });
     });
@@ -172,6 +190,7 @@
         <h1 class="death-title">${esc(cause.title)}</h1>
         <div class="death-narrative">
           <p>${esc(d.text)}</p>
+          ${d.hpBefore != null ? `<p class="death-before">Antes del golpe tenías ${esc(d.hpBefore)} de ${esc(d.maxHpBefore || p.maxHp)} de vida.</p>` : ''}
           <p class="death-name">Acá termina la historia de ${esc(p.name)}.</p>
         </div>
         <div class="death-stats">
@@ -227,6 +246,8 @@
     CAUSES,
     rescueDc,
     rescueRoll,
+    lowHp,
+    trapDamage,
     rollText,
     during,
     killHero,

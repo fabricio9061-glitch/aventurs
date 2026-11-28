@@ -293,11 +293,11 @@
     if (out.hurt) {
       const amount = out.hurtFlat ? out.hurt : Math.max(1, Math.round(p.maxHp * out.hurt));
       // v3.3: las trampas y los golpes de las escenas sí pueden matar (antes te dejaban con 1)
-      const real = Math.min(amount, Math.max(0, p.hp));
+      const real = A.Death && A.Death.trapDamage ? A.Death.trapDamage(p, amount) : Math.min(amount, Math.max(0, p.hp)); // v3.25.2
       if (real > 0) {
         const hit = () => A.State.setHp(p.hp - real);
         const text = ctx.title ? `En «${ctx.title}» te quedaste sin fuerzas y no volviste a levantarte.` : '';
-        if (A.Death) A.Death.during('trap', { text }, hit); else hit();
+        if (A.Death) A.Death.during('trap', { text, hpBefore: p.hp, maxHpBefore: p.maxHp }, hit); else hit();
         chips.push({ kind: 'hurt', value: real });
       }
     }

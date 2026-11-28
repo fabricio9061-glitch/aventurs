@@ -918,13 +918,14 @@
       // v3.3: las trampas del camino pueden matar (ver A.Death)
       const hurt = (h, dmg, flavor) => {
         const hit = () => A.State.withHero(h, () => A.State.damagePlayer(dmg));
-        if (A.Death) A.Death.during('trap', { text: `${flavor}. No volviste a levantarte.` }, hit); else hit();
+        // v3.25.2: con cuánta vida venías (sale en la pantalla de muerte)
+        if (A.Death) A.Death.during('trap', { text: `${flavor}. No volviste a levantarte.`, hpBefore: h.hp, maxHpBefore: h.maxHp }, hit); else hit();
       };
       if (group) {
         // v3.3: no a todos: a algunos al azar
         const flavor = ev.effect || 'Algo los lastimó';
         const hits = unluckyTravelers().map((h) => {
-          const dmg = Math.max(0, Math.min(A.Utils.rollDice(ev.amount || '1d4'), h.hp || 0));
+          const dmg = trapDmg(h, A.Utils.rollDice(ev.amount || '1d4'));
           if (dmg > 0) hurt(h, dmg, ev.effect || 'Algo te lastimó');
           return { hero: h, dmg, dead: !!h.dead };
         });
@@ -937,7 +938,7 @@
         };
       }
       const p = State().player;
-      const dmg = Math.max(0, Math.min(A.Utils.rollDice(ev.amount || '1d4'), p.hp || 0));
+      const dmg = trapDmg(p, A.Utils.rollDice(ev.amount || '1d4'));
       const flavor = ev.effect || 'Algo te lastimó';
       if (dmg > 0) hurt(p, dmg, flavor);
       const low = p.hp > 0 && p.hp <= Math.max(3, Math.round(p.maxHp * 0.3)) ? ' Te queda poca vida: otra trampa te puede matar. Descansá o tomá una poción.' : '';
@@ -962,6 +963,11 @@
   // ---------- Helpers ----------
 
   function clamp(n, min, max) { return Math.max(min, Math.min(max, n)); }
+  // v3.25.2: lo que saca una trampa del camino (con vida de sobra no te mata: te deja en 1)
+  function trapDmg(h, roll) {
+    if (A.Death && A.Death.trapDamage) return A.Death.trapDamage(h, roll);
+    return Math.max(0, Math.min(roll, h.hp || 0));
+  }
   function State() { return A.State; }
 
   // ---------- v3.2: en grupo lo que se encuentra se reparte ----------

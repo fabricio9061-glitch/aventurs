@@ -1121,7 +1121,8 @@
     } else if (ev.type === 'damage') {
       // v3.3: las trampas pueden matar (ver A.Death)
       const p = A.State.player;
-      const dmg = Math.max(0, Math.min(A.Utils.rollDice(ev.amount || '1d4'), p.hp || 0));
+      const roll = A.Utils.rollDice(ev.amount || '1d4');
+      const dmg = A.Death && A.Death.trapDamage ? A.Death.trapDamage(p, roll) : Math.max(0, Math.min(roll, p.hp || 0));
       const flavor = ev.effect || 'Algo te lastimó';
       const hit = () => A.State.damagePlayer(dmg);
       if (dmg > 0) { if (A.Death) A.Death.during('trap', { text: `${flavor}. No volviste a levantarte.` }, hit); else hit(); }

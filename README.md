@@ -279,6 +279,10 @@ arma o hechizo).
   tréboles del mediano, la luna del licántropo, las espinas de la dríade…). Solo visual.
   `A.PassiveFx` en `js/views/pasivas-fx.js` (tabla `FX` por pasiva), llamado desde `A.CombatFx.play`
   con los ayudantes de `A.CombatFx.kit`; estilos en `css/pasivas.css`.
+- **Las trampas no matan con vida de sobra (v3.25.3)**: una trampa del camino o un golpe de una
+  escena solo te puede matar si ya venías con poca vida (la misma que avisa "otra trampa te puede
+  matar": 30% de la vida o 3). Si no, te deja en 1. La pantalla de muerte por trampa ahora dice con
+  cuánta vida venías antes del golpe. `A.Death.trapDamage`/`lowHp` en `js/systems/death.js`.
 - **Narrador** (`js/systems/narrator.js`): cada acción se cuenta con una frase
   ("El lobo se lanza y te muerde: 5 de daño."), distinta según el arma, la criatura y
   el resultado. Aparece cuando cae el dado; hasta entonces no se adelanta ni la vida
