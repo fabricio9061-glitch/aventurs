@@ -612,7 +612,9 @@
     armor(level) { return Math.floor((Math.max(1, level) - 1) / 3); },
     /** XP para que la mascota suba de nivel (recibe la mitad de la XP del jugador). */
     xpToNext(level) { return Math.round(Progression.xpToNext(level) / 2); },
-    MAX_FOOD: 10,
+    MAX_FOOD: 18, // v3.30.0: si una criatura no tiene tamaño, aguanta como una mediana (antes todas tenían 10)
+    /** v3.30.0: saciedad máxima según el tamaño de la criatura (las grandes aguantan más sin comer). */
+    SIZE_FOOD: { chica: 14, mediana: 18, grande: 24, enorme: 30 },
   };
 
   // ---------- Economía ----------

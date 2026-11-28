@@ -50,6 +50,44 @@
   };
   const DIET_BY_TAME_ITEM = { carne_cruda: 'carnivoro', pescado_fresco: 'pescado', semillas: 'herbivoro', manzana: 'herbivoro' }; // v3.9
 
+  // v3.30.0: tamaño de cada mascota → cuánta saciedad aguanta (A.Balance.Pet.SIZE_FOOD)
+  const PET_SIZE = {
+    cuervo: 'chica', murcielago: 'chica', rata: 'chica', buho: 'chica', arana: 'chica', gato: 'chica',
+    halcon: 'chica', loro_pirata: 'chica', serpiente: 'chica',
+    zorro: 'mediana', perro_salvaje: 'mediana', rata_gigante: 'mediana', lobo: 'mediana', jabali: 'mediana',
+    slime: 'mediana', aguila: 'mediana', escorpion: 'mediana', sapo_gigante: 'mediana', salamandra: 'mediana',
+    polilla_onirica: 'mediana', kitsune: 'mediana',
+    tortuga: 'grande', cangrejo: 'grande', oso: 'grande', leon: 'grande', panda: 'grande', ciervo_astral: 'grande',
+    huargo: 'grande', unicornio: 'grande', fenix: 'grande',
+    tiburon: 'enorme', manticora: 'enorme', quimera: 'enorme', grifo: 'enorme',
+  };
+  const SIZE_BY_CATEGORY = { weak: 'chica', normal: 'mediana', strong: 'grande', boss: 'enorme' };
+  const SIZE_LABEL = { chica: 'chica', mediana: 'mediana', grande: 'grande', enorme: 'enorme' };
+
+  function petSize(entity) {
+    if (!entity) return 'mediana';
+    const id = entity.species || entity.id;
+    if (PET_SIZE[id]) return PET_SIZE[id];
+    const enemy = A.Data && A.Data.getById ? A.Data.getById('enemies', id) : null;
+    return (enemy && SIZE_BY_CATEGORY[enemy.category]) || 'mediana';
+  }
+  /** Saciedad máxima de esa criatura (o mascota). */
+  function maxFoodFor(entity) {
+    const t = (B().Pet.SIZE_FOOD || {});
+    return t[petSize(entity)] || B().Pet.MAX_FOOD;
+  }
+  /** Mascotas que ya tenías: les pone la saciedad nueva y les suma lo que ganaron. */
+  function syncMaxFood(pet) {
+    if (!pet) return pet;
+    const max = maxFoodFor(pet);
+    if (pet.maxFood !== max) {
+      const gain = Math.max(0, max - (pet.maxFood || 10));
+      pet.maxFood = max;
+      pet.food = Math.min(max, (pet.food != null ? pet.food : max) + gain);
+    }
+    return pet;
+  }
+
   function B() { return A.Balance; }
   function player() { return A.State.player; }
 
@@ -227,8 +265,8 @@
       profile: speciesProfile(enemy),
       tameItem: requiredItem(enemy),
       diet: dietOf(enemy),
-      food: B().Pet.MAX_FOOD,
-      maxFood: B().Pet.MAX_FOOD,
+      food: maxFoodFor(enemy),
+      maxFood: maxFoodFor(enemy),
       effects: [],
       since: Date.now(),
       health: 1,
@@ -241,14 +279,15 @@
 
   /** Mascotas de partidas viejas: les completa los campos nuevos. */
   function upgradeLegacyPet(pet) {
+    if (pet) syncMaxFood(pet);
     if (!pet || pet.profile) return pet;
     const enemy = A.Data.getById('enemies', pet.species);
     pet.level = Math.max(1, Math.min(pet.level || 1, (player() && player().level) || 1));
     pet.profile = enemy ? speciesProfile(enemy) : { hp: 1, dmg: 1, armor: 0 };
     pet.tameItem = pet.tameItem || requiredItem(enemy);
     pet.diet = pet.diet || dietOf(enemy || pet);
-    if (pet.food == null) pet.food = B().Pet.MAX_FOOD;
-    pet.maxFood = B().Pet.MAX_FOOD;
+    pet.maxFood = maxFoodFor(pet);
+    if (pet.food == null) pet.food = pet.maxFood;
     pet.effects = [];
     pet.xp = Math.min(pet.xp || 0, B().Pet.xpToNext(pet.level) - 1);
     applyPetLevelStats(pet);
@@ -380,7 +419,10 @@
     const item = A.Data.getById('items', slot.itemId);
     A.State.removeItem(slot.itemId, 1);
     const before = pet.food;
-    pet.food = Math.min(pet.maxFood || B().Pet.MAX_FOOD, pet.food + foodPoints(item));
+    // v3.30.0: las grandes comen bocados más grandes (así no hace falta el doble de comida para llenarlas)
+    const max = pet.maxFood || maxFoodFor(pet);
+    const bite = Math.round(foodPoints(item) * (1 + Math.max(0, max - 10) / 20));
+    pet.food = Math.min(max, pet.food + bite);
     const healed = Math.min(pet.maxHealth - pet.health, Math.ceil(pet.maxHealth * 0.25));
     pet.health += Math.max(0, healed);
     A.State.persist();
@@ -446,6 +488,9 @@
     reasonText,
     createPet,
     upgradeLegacyPet,
+    petSize,
+    maxFoodFor,
+    sizeLabel: (e) => SIZE_LABEL[petSize(e)],
     addPetXp,
     consumePetFood,
     onTravelStep,

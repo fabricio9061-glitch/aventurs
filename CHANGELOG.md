@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.30.0: las mascotas aguantan más sin comer
+
+- **La saciedad depende del tamaño de la criatura** (antes todas tenían 10):
+  - Chicas (cuervo, murciélago, rata, búho, araña, gato, halcón, loro, serpiente): **14**.
+  - Medianas (zorro, perro, rata gigante, lobo, jabalí, slime, águila, escorpión, sapo, salamandra, polilla, kitsune): **18**.
+  - Grandes (tortuga, cangrejo, oso, león, panda, ciervo astral, huargo, unicornio, fénix): **24**.
+  - Enormes (tiburón, mantícora, quimera, grifo): **30**.
+- Siguen gastando igual: 1 por pelea y 1 cada 2 pasos de viaje. Así una grande aguanta más del doble que antes.
+- Las grandes comen bocados más grandes: cada comida les llena más, para no tener que darles el doble.
+- La mascota que ya tenés se actualiza sola al entrar y gana la saciedad que le falta.
+- En la barra de comida de la mascota (pasando el mouse) dice de qué tamaño es y cuánto aguanta.
+
 ## Versión 3.29.0: cada jefe con su lugar en pixel art
 
 - **Los 26 jefes y el Kraken tienen fondo dibujado en pixel art**, como los lugares de la v3.26: la cueva de chatarra del Rey Goblin, la guarida con capullos de la Reina Araña, el claro con troncos gigantes del Ent, la cubierta del barco en la tormenta (Leviatán y Kraken), el santuario con torii y cerezos del Kitsune, la terraza de la torre con libros del Archimago, el mausoleo del Lich, el salón con ventanal y alfombra roja del Vampiro, el puente sobre el fuego del Balrog, el palacio de hielo con aurora del Rey de la Escarcha, el laboratorio de la Mente Colmena, el portón de huesos de Satanás y el resto.

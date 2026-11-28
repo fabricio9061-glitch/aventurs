@@ -156,6 +156,11 @@
         A.Tame.upgradeLegacyPet(p.pet);
         dirty = true;
       }
+      // v3.30.0: saciedad según el tamaño de la criatura
+      if (p.pet && A.Tame && A.Tame.maxFoodFor && p.pet.maxFood !== A.Tame.maxFoodFor(p.pet)) {
+        A.Tame.upgradeLegacyPet(p.pet);
+        dirty = true;
+      }
       if (typeof p.travelSteps === 'undefined') { p.travelSteps = 0; dirty = true; }
 
       // v2.4: las mejoras y los efectos son de una pelea: al cargar no hay pelea en curso

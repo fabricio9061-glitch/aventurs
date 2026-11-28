@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.29.0</span>
+            <span class="version-pill" title="Versión del juego">v3.30.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -403,7 +403,7 @@
         <div class="pc-foot">
           <div class="pc-vitals">
             ${petBar('is-hp', 'heart', isKO ? 'Inconsciente. Vida' : 'Vida', pet.health, pet.maxHealth)}
-            ${petBar('is-food', 'food', `Comida${diet ? ` (come ${diet.eats})` : ''}`, food, maxFood)}
+            ${petBar('is-food', 'food', `Comida${diet ? ` (come ${diet.eats})` : ''}${A.Tame && A.Tame.sizeLabel ? ` · criatura ${A.Tame.sizeLabel(pet)}: aguanta ${maxFood}` : ''}`, food, maxFood)}
             <div class="sb-pv is-xp" title="Experiencia de ${escH(pet.name)}: ${xp} de ${xpNeeded} para subir al nivel ${lvl + 1}"><span class="sb-pv-ic">${ic('xp', 12)}</span><span class="sb-pv-track pc-xp-track"><span style="width:${pct(xp, xpNeeded)}%"></span></span><span class="sb-pv-text num">${xp}<i>/${xpNeeded}</i></span></div>
           </div>
           <div class="pc-actions">
