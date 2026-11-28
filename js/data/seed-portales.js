@@ -6,6 +6,8 @@
    al Bastión del Alba; el del futuro cuando cae el Gólem Primordial.
    Todo lo nuevo está acá (lugares, criaturas, objetos, gente y
    misiones); lo de antes no cambia, solo se le suman caminos.
+   v3.39.3: cada grieta junto a su tierra: la del pasado sale de la
+   Fortaleza Caída (oeste) y la del futuro del Desierto de Cristal (este).
    ============================================================ */
 
 (function (A) {
@@ -30,53 +32,58 @@
   // ============================================================
   const regions = [
     // --- los dos portales (en el mapa de siempre) ---
-    { id: 'grieta_pasado', name: 'Grieta del Pasado', type: 'road', biome: 'portal', portal: 'past', tier: [12, 12], connections: ['bastion_alba', 'campamento_ambar'], distance: 1, pos: { x: 2224, y: 1287 }, labelAt: 'l', icon: '',
+    { id: 'grieta_pasado', name: 'Grieta del Pasado', type: 'road', biome: 'portal', portal: 'past', tier: [12, 12], connections: ['fortaleza_caida', 'campamento_ambar'], distance: 1, pos: { x: 438, y: 1375 }, labelAt: 'l', icon: '',
       description: 'Un tajo en el aire, del alto de una torre, que huele a selva mojada. Del otro lado se oyen rugidos que no son de este mundo... ni de este tiempo.',
-      unlockConditions: { minLevel: 12, requiredQuests: ['mq7b_heraldo'], warningText: 'La grieta todavía está cerrada. Se abre cuando termines con el Heraldo de la Ceniza y llegues al Bastión del Alba.' }, encounter: NO_FIGHT },
-    { id: 'grieta_futuro', name: 'Grieta del Futuro', type: 'road', biome: 'portal', portal: 'future', tier: [17, 17], connections: ['cienaga_primordial', 'refugio_resistencia'], distance: 1, pos: { x: 2374, y: 1652 }, labelAt: 'b', icon: '',
+      unlockConditions: { minLevel: 12, requiredQuests: ['mq7b_heraldo'], warningText: 'La grieta todavía está cerrada. Se abre cuando termines con el Heraldo de la Ceniza. Está junto a la Fortaleza Caída, en el oeste.' }, encounter: NO_FIGHT },
+    { id: 'grieta_futuro', name: 'Grieta del Futuro', type: 'road', biome: 'portal', portal: 'future', tier: [17, 17], connections: ['desierto_cristal', 'refugio_resistencia'], distance: 1, pos: { x: 2800, y: 1407 }, labelAt: 'b', icon: '',
       description: 'Un tajo en el aire que zumba como mil abejas de metal. Del otro lado brillan luces rojas que se prenden y se apagan.',
       unlockConditions: { minLevel: 17, requiredQuests: ['mq9c_golem'], warningText: 'La grieta todavía está cerrada. Se abre cuando cae el Gólem Primordial.' }, encounter: NO_FIGHT },
 
     // --- La Era de los Dinosaurios (arriba, a la derecha del mapa) ---
-    { id: 'campamento_ambar', name: 'Campamento del Ámbar', type: 'safe', biome: 'jungle', tier: [12, 12], connections: ['grieta_pasado', 'selva_helechos', 'pantano_brea'], distance: 1, pos: { x: 320, y: 1078 }, labelAt: 'b', icon: '',
+    { id: 'campamento_ambar', name: 'Campamento del Ámbar', type: 'safe', biome: 'jungle', tier: [12, 12], connections: ['grieta_pasado', 'selva_helechos', 'pantano_brea'], distance: 1, pos: { x: 322, y: 1074 }, labelAt: 'b', icon: '',
       description: 'Unas chozas de hueso y hojas gigantes, al lado de donde se abre la grieta. Acá viven los de la tribu del Ámbar y una exploradora que cruzó antes que vos.',
       unlockConditions: { minLevel: 12 }, encounter: FIGHT },
-    { id: 'selva_helechos', name: 'Selva de Helechos', type: 'combat', biome: 'jungle', tier: [12, 13], connections: ['campamento_ambar', 'pantano_brea', 'valle_volcanes'], distance: 2, pos: { x: 165, y: 995 }, labelAt: 't', icon: '',
+    { id: 'selva_helechos', name: 'Selva de Helechos', type: 'combat', biome: 'jungle', tier: [12, 13], connections: ['campamento_ambar', 'pantano_brea', 'valle_volcanes'], distance: 2, pos: { x: 142, y: 1111 }, labelAt: 't', icon: '',
       description: 'Helechos más altos que una casa y un calor que pega la ropa al cuerpo. Algo corre entre las hojas, en manada.',
       unlockConditions: { minLevel: 12 }, encounter: FIGHT },
-    { id: 'pantano_brea', name: 'Pantano de Brea', type: 'combat', biome: 'swamp', tier: [13, 15], connections: ['campamento_ambar', 'selva_helechos', 'valle_volcanes'], distance: 2, pos: { x: 297, y: 1304 }, labelAt: 'r', icon: '',
+    { id: 'pantano_brea', name: 'Pantano de Brea', type: 'combat', biome: 'swamp', tier: [13, 15], connections: ['campamento_ambar', 'selva_helechos', 'valle_volcanes'], distance: 2, pos: { x: 291, y: 1276 }, labelAt: 'r', icon: '',
       description: 'Charcos de brea negra que burbujean. Los huesos que asoman dicen que acá se quedó pegado más de uno.',
       unlockConditions: { minLevel: 13 }, encounter: FIGHT },
-    { id: 'valle_volcanes', name: 'Valle de los Volcanes', type: 'combat', biome: 'volcano', tier: [14, 16], connections: ['selva_helechos', 'pantano_brea', 'nido_tirano'], distance: 2, pos: { x: 122, y: 1323 }, labelAt: 'b', icon: '',
+    { id: 'valle_volcanes', name: 'Valle de los Volcanes', type: 'combat', biome: 'volcano', tier: [14, 16], connections: ['selva_helechos', 'pantano_brea', 'nido_tirano'], distance: 2, pos: { x: 127, y: 1347 }, labelAt: 'b', icon: '',
       description: 'Volcanes jóvenes que todavía escupen fuego y manadas enormes que pastan entre la ceniza. El suelo tiembla cuando caminan.',
       unlockConditions: { minLevel: 14 }, encounter: FIGHT },
-    { id: 'nido_tirano', name: 'Nido del Tirano', type: 'lair', boss: 'tirano_rey', biome: 'jungle', tier: [16, 16], connections: ['valle_volcanes'], distance: 1, pos: { x: 190, y: 1648 }, labelAt: 'b', icon: '',
+    { id: 'nido_tirano', name: 'Nido del Tirano', type: 'lair', boss: 'tirano_rey', biome: 'jungle', tier: [16, 16], connections: ['valle_volcanes'], distance: 1, pos: { x: 190, y: 1578 }, labelAt: 'b', icon: '',
       description: 'Un claro aplastado, lleno de huesos roídos. En el centro duerme el rey de todos los lagartos, con una corona que nadie le puso.',
       unlockConditions: { minLevel: 16 }, encounter: NO_FIGHT, altar: null },
 
     // --- El Mundo de las Máquinas (abajo, a la derecha del mapa) ---
-    { id: 'refugio_resistencia', name: 'Refugio de la Resistencia', type: 'safe', biome: 'machine', tier: [17, 17], connections: ['grieta_futuro', 'ciudad_ruinas', 'fabrica_infinita'], distance: 1, pos: { x: 2988, y: 1641 }, labelAt: 'b', icon: '',
+    { id: 'refugio_resistencia', name: 'Refugio de la Resistencia', type: 'safe', biome: 'machine', tier: [17, 17], connections: ['grieta_futuro', 'ciudad_ruinas', 'fabrica_infinita'], distance: 1, pos: { x: 2979, y: 1596 }, labelAt: 'b', icon: '',
       description: 'Un túnel de tren tapado con chatarra. Adentro, los últimos humanos de este tiempo se esconden de las máquinas y arreglan lo que pueden.',
       unlockConditions: { minLevel: 17 }, encounter: FIGHT },
-    { id: 'ciudad_ruinas', name: 'Ciudad en Ruinas', type: 'combat', biome: 'machine', tier: [17, 18], connections: ['refugio_resistencia', 'fabrica_infinita', 'torre_datos'], distance: 2, pos: { x: 3001, y: 1354 }, labelAt: 't', icon: '',
+    { id: 'ciudad_ruinas', name: 'Ciudad en Ruinas', type: 'combat', biome: 'machine', tier: [17, 18], connections: ['refugio_resistencia', 'fabrica_infinita', 'torre_datos'], distance: 2, pos: { x: 3002, y: 1360 }, labelAt: 't', icon: '',
       description: 'Edificios rotos hasta donde llega la vista. Las calles están vacías... salvo por los drones que las patrullan.',
       unlockConditions: { minLevel: 17 }, encounter: FIGHT },
-    { id: 'fabrica_infinita', name: 'Fábrica sin Fin', type: 'combat', biome: 'factory', tier: [18, 19], connections: ['refugio_resistencia', 'ciudad_ruinas', 'torre_datos'], distance: 2, pos: { x: 3169, y: 1511 }, labelAt: 'b', icon: '',
+    { id: 'fabrica_infinita', name: 'Fábrica sin Fin', type: 'combat', biome: 'factory', tier: [18, 19], connections: ['refugio_resistencia', 'ciudad_ruinas', 'torre_datos'], distance: 2, pos: { x: 3159, y: 1451 }, labelAt: 'b', icon: '',
       description: 'Cintas que no paran nunca, brazos de metal y chispas. Acá las máquinas se hacen a sí mismas, de a miles.',
       unlockConditions: { minLevel: 18 }, encounter: FIGHT },
-    { id: 'torre_datos', name: 'Torre de Datos', type: 'combat', biome: 'machine', tier: [19, 20], connections: ['ciudad_ruinas', 'fabrica_infinita', 'nucleo_omega'], distance: 2, pos: { x: 3153, y: 1182 }, labelAt: 'b', icon: '',
+    { id: 'torre_datos', name: 'Torre de Datos', type: 'combat', biome: 'machine', tier: [19, 20], connections: ['ciudad_ruinas', 'fabrica_infinita', 'nucleo_omega'], distance: 2, pos: { x: 3126, y: 1216 }, labelAt: 'b', icon: '',
       description: 'Una aguja negra que toca las nubes, llena de luces. Todo lo que las máquinas saben pasa por acá.',
       unlockConditions: { minLevel: 19 }, encounter: FIGHT },
-    { id: 'nucleo_omega', name: 'Núcleo Omega', type: 'lair', boss: 'omega', biome: 'machine', tier: [20, 20], connections: ['torre_datos'], distance: 1, pos: { x: 3019, y: 901 }, labelAt: 'b', icon: '',
+    { id: 'nucleo_omega', name: 'Núcleo Omega', type: 'lair', boss: 'omega', biome: 'machine', tier: [20, 20], connections: ['torre_datos'], distance: 1, pos: { x: 3033, y: 996 }, labelAt: 'b', icon: '',
       description: 'En la punta de la torre, una sala fría y redonda. En el medio flota un ojo rojo que piensa por todas las máquinas del mundo.',
       unlockConditions: { minLevel: 20 }, encounter: NO_FIGHT, altar: null },
   ];
   for (const r of regions) r._source = 'v338';
   S.regions = (S.regions || []).concat(regions);
   // los caminos de siempre ahora también llevan a las grietas
-  for (const [id, to] of [['bastion_alba', 'grieta_pasado'], ['cienaga_primordial', 'grieta_futuro']]) {
+  // v3.39.3: cada grieta junto a su tierra: la del pasado sale de la Fortaleza Caída (oeste), la del futuro del Desierto de Cristal (este)
+  for (const [id, to] of [['fortaleza_caida', 'grieta_pasado'], ['desierto_cristal', 'grieta_futuro']]) {
     const r = S.regions.find((x) => x.id === id);
     if (r && !(r.connections || []).includes(to)) r.connections = (r.connections || []).concat(to);
+  }
+  for (const [id, to] of [['bastion_alba', 'grieta_pasado'], ['cienaga_primordial', 'grieta_futuro']]) {
+    const r = S.regions.find((x) => x.id === id);
+    if (r && r.connections) r.connections = r.connections.filter((c) => c !== to);
   }
 
   // ============================================================
@@ -277,8 +284,8 @@
   const quests = [
     // --- el pasado ---
     { id: 'tq1_grieta', giver: 'npc_sabia_bastion', requires: 'mq7b_heraldo', minLevel: 12, title: 'La grieta del pasado',
-      offer: 'Desde que cayó Morvaith, al oeste del Bastión se abrió un tajo en el aire. Huele a selva y de noche se oyen rugidos de bestias que no existen hace millones de años. Una exploradora cruzó y no volvió. Andá a ver.',
-      text: 'Seren te pide cruzar la Grieta del Pasado, al oeste del Bastión del Alba, y llegar al Campamento del Ámbar.',
+      offer: 'Desde que cayó Morvaith, junto a la Fortaleza Caída, en el extremo oeste de las Tierras Bajas, se abrió un tajo en el aire. Huele a selva y de noche se oyen rugidos de bestias que no existen hace millones de años. Una exploradora cruzó y no volvió. Andá a ver.',
+      text: 'Seren te pide cruzar la Grieta del Pasado, junto a la Fortaleza Caída (en el oeste), y llegar al Campamento del Ámbar.',
       objectives: [{ type: 'visit', region: 'campamento_ambar', text: 'Llegá al Campamento del Ámbar' }],
       done: 'Del otro lado hay una selva de helechos gigantes y un cielo con dos lunas. En unas chozas de hueso te recibe Lía, la exploradora que no volvió.', reward: { xp: 900, coins: 400 } },
     { id: 'tq2_raptores', giver: 'npc_exploradora_ambar', requires: 'tq1_grieta', minLevel: 12, turnIn: true, title: 'Ojos entre los helechos',
@@ -303,8 +310,8 @@
       done: 'Lía da vuelta la corona entre las manos: tiene grabado un ojo rojo dentro de un círculo. "Esto no es de nuestro tiempo... ni de este. Es de mucho, mucho después." Lejos, del otro lado del mundo, algo zumba.', reward: { xp: 5000, coins: 4000, items: [['elixir_vida', 1]] } },
     // --- el futuro ---
     { id: 'fq1_grieta', giver: 'npc_sabia_bastion', requires: 'mq9c_golem', minLevel: 17, title: 'La grieta del futuro',
-      offer: 'El Gólem Primordial tenía en el pecho un engranaje que no es de piedra ni de este mundo. Desde que cayó, al sur de la Ciénaga se abrió otra grieta, y de ella sale un zumbido de máquinas. Cruzá y averiguá quién hizo ese engranaje.',
-      text: 'Seren te pide cruzar la Grieta del Futuro, al sur de la Ciénaga Primordial, y llegar al Refugio de la Resistencia.',
+      offer: 'El Gólem Primordial tenía en el pecho un engranaje que no es de piedra ni de este mundo. Desde que cayó, al este del Desierto de Cristal se abrió otra grieta, y de ella sale un zumbido de máquinas. Cruzá y averiguá quién hizo ese engranaje.',
+      text: 'Seren te pide cruzar la Grieta del Futuro, al este del Desierto de Cristal, y llegar al Refugio de la Resistencia.',
       objectives: [{ type: 'visit', region: 'refugio_resistencia', text: 'Llegá al Refugio de la Resistencia' }],
       done: 'Del otro lado hay una ciudad muerta con el cielo gris. Unos humanos armados te llevan, a los empujones, hasta un túnel tapado con chatarra.', reward: { xp: 2500, coins: 1500 } },
     { id: 'fq2_drones', giver: 'npc_lider_resistencia', requires: 'fq1_grieta', minLevel: 17, turnIn: true, title: 'Cielo limpio',

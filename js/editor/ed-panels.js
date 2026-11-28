@@ -26,7 +26,7 @@
 
   // v3.39: el mismo tamaño que el mapa del juego (casi cuadrado)
   const MAP_W = (A.Views && A.Views.Map && A.Views.Map.W) || 3270;
-  const MAP_H = (A.Views && A.Views.Map && A.Views.Map.H) || 2370;
+  const MAP_H = (A.Views && A.Views.Map && A.Views.Map.H) || 2200;
 
   function regionMap(d) {
     const regions = A.Data.regions.filter((r) => r.id !== d.id && r.pos);

@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.39.3: cada lugar al lado de sus vecinos
+
+- **Las grietas, junto a su tierra:** la **Grieta del Pasado** ahora sale de la **Fortaleza Caída** (al oeste, pegada a la Era de los Dinosaurios) y la **Grieta del Futuro** sale del **Desierto de Cristal** (al este, pegada al Mundo de las Máquinas). Antes salían del Bastión del Alba y de la Ciénaga Primordial, en el medio del mapa. Seren te sigue dando las misiones en el Bastión.
+- **Todo el mapa rearmado según cómo se conecta:** cada lugar quedó cerca de los lugares a los que lleva, los caminos son más cortos y parejos, ninguno pasa por encima de otro lugar y no quedan lugares pegados. Solo queda un cruce de caminos, cerca del Desierto de Cristal.
+- El Infierno subió un poco para que no quede tanto vacío entre el mar y el Infierno.
+- En grupo: **actualicen los dos** (cambió la versión del grupo, porque cambiaron los caminos de las grietas).
+
 ## Versión 3.39.2: los lugares reacomodados
 
 - **Reacomodé los lugares del mapa** para que se lea mejor: ningún camino se cruza con otro, ningún camino pasa por encima de un lugar y no quedan lugares pegados.

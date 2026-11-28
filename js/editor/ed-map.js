@@ -17,7 +17,7 @@
   // v3.12: el mismo tamaño que el mapa del juego (con las Tierras Altas y los tres reinos)
   const GM = (A.Views && A.Views.Map) || {};
   const W = GM.W || 3270;
-  const H = GM.H || 2370;
+  const H = GM.H || 2200;
   const OLD_W = GM.OLD_W || 2114;
   const HIGH_W = GM.HIGH_W || 2816;
   const CX = GM.CX || 450; // v3.39: el mapa crece para todos lados
