@@ -73,7 +73,7 @@ aventurs/
 │   ├── net/                link.js (conexión con código) y party.js (el grupo)
 │   ├── vendor/             peerjs.min.js (PeerJS 1.5.5, licencia MIT)
 │   ├── editor/             Editor del mundo
-│   ├── views/              Las pantallas (combat-fx.js: el dado y los efectos de la pelea; escenas.js: la silueta de cada lugar; jefes-escena.js: la puesta en escena de cada jefe, v3.24; pasivas-fx.js: el dibujo de cada pasiva de raza, v3.25)
+│   ├── views/              Las pantallas (combat-fx.js: el dado y los efectos de la pelea; escenas.js: la silueta de cada lugar; jefes-escena.js: la puesta en escena de cada jefe, v3.24; pasivas-fx.js: el dibujo de cada pasiva de raza, v3.25; pelea-fondo.js: el fondo de la pelea en pixel art según el lugar, v3.26)
 │   └── app.js              Arranque
 └── tools/
     ├── simulador.js        Simulador de balance (Node, no se carga en el juego)

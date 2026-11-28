@@ -1,0 +1,20 @@
+/* ============================================================
+   v3.26.0: fondos de pelea en pixel art (js/views/pelea-fondo.js)
+   La imagen es chica (320x128) y se agranda sin suavizar.
+   Una sombra suave arriba y abajo deja leer las tarjetas.
+   ============================================================ */
+.cb-arena.bg-pueblo { background: linear-gradient(180deg, #7aa6c8 0%, #b8d2d8 48%, #6e8c46 60%, #4f6a30 100%); }
+.cb-arena[class*="bg-"] > .cb-bgart {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-size: cover; background-position: center bottom; background-repeat: no-repeat;
+  image-rendering: pixelated; image-rendering: crisp-edges;
+  border-radius: inherit;
+}
+.cb-arena[class*="bg-"] > .cb-bgart::after {
+  content: ''; position: absolute; inset: 0;
+  background:
+    linear-gradient(180deg, rgba(8, 6, 4, 0.18) 0%, transparent 18%, transparent 62%, rgba(8, 6, 4, 0.42) 100%),
+    radial-gradient(ellipse 75% 70% at 50% 55%, transparent 60%, rgba(0, 0, 0, 0.32) 100%);
+}
+/* el degradé viejo de abajo queda debajo del dibujo */
+.cb-arena[class*="bg-"]:has(> .cb-bgart)::before { display: none; }

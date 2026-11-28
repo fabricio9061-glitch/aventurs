@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.26.0: fondos de pelea en pixel art
+
+- **Cada lugar tiene su fondo dibujado:** antes las peleas tenían un degradé con manchas redondas. Ahora el fondo se pinta en pixel art, igual que los personajes: cielo, lejanía, horizonte, piso con textura y cosas a los costados, dejando el medio libre para la pelea.
+- 20 fondos: bosque (con sendero y rayos de sol), bosque oscuro (luciérnagas y hongos que brillan), bosque de sangre, campo, pueblo (casitas y molino), cueva (túnel, estalactitas, cristales y antorchas), cripta (nichos con calaveras), cementerio de noche, pantano, costa (mar, barco y palmeras), fondo del mar, montaña nevada, desierto (pirámide y cactus), ruinas, torre arcana (círculo de runas), volcán (lava en el piso), infierno (lago de lava), sueño (islas flotando), cielo (mar de nubes) y espacio (planeta con anillo).
+- Se pinta una sola vez por lugar, así no pesa. Los jefes siguen con su escena propia.
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.25.2: la nave va de criatura en criatura
 
 - **La nave del alienígena llega después de tu hechizo:** antes salía al mismo tiempo que tu hechizo y se mezclaba todo. Ahora primero pega tu hechizo, después baja la nave.

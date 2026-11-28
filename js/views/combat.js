@@ -18,20 +18,22 @@
   // v3.14: el fondo de la pelea según dónde estás (bosque, cueva, mar, volcán, cielo...)
   const BG_OF = {
     forest: 'bosque', grove: 'bosque', darkwood: 'bosque-oscuro', bloodwood: 'bosque-sangre',
-    plains: 'campo', meadow: 'campo', hills: 'campo', village: 'campo',
+    plains: 'campo', meadow: 'campo', hills: 'campo', village: 'pueblo',
     cave: 'cueva', crypt: 'cripta', lair: 'cueva', graveyard: 'noche', gothic: 'noche',
     swamp: 'pantano', coast: 'costa', pirate: 'costa', sea: 'costa', abyss: 'abismo',
     mountain: 'montana', desert: 'desierto', ruins: 'ruinas', arcane: 'arcano',
     volcano: 'volcan', hell: 'infierno', dream: 'sueno', sky: 'cielo', space: 'espacio',
   };
-  function arenaBg() {
+  function arenaPlace() {
     const w = A.State.world || {};
     const t = A.State.traveling;
     const id = (t && (t.toId || t.to || t.destination)) || w.regionId;
     const r = id && A.Data.getById ? A.Data.getById('regions', id) : null;
-    const bg = r && BG_OF[r.biome];
-    return bg ? `bg-${bg}` : '';
+    return { id, bg: r ? BG_OF[r.biome] : null };
   }
+  function arenaBg() { const p = arenaPlace(); return p.bg ? `bg-${p.bg}` : ''; }
+  // v3.26.0: el dibujo del lugar en pixel art (ver js/views/pelea-fondo.js)
+  function arenaArt() { const p = arenaPlace(); return p.bg && A.ArenaBg ? A.ArenaBg.html(p.bg, p.id) : ''; }
 
   let mainEl = null;
   let unsubs = [];
@@ -534,7 +536,7 @@
 
     return `
       <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
-        ${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : ''}
+        ${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : arenaArt()}
         <div class="cb-side cb-allies ${c.party ? `has-teams teams-${Math.min(teams, 4)}` : ''}">
           ${allies}
         </div>
