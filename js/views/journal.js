@@ -52,7 +52,7 @@
         <header class="qc-head">
           ${U().icon(q.main ? 'crown' : 'scroll', 22)}
           <span class="qc-title">${U().esc(q.title)}</span>
-          <span class="qc-tag">${q.main ? chapterTag(q) : 'Encargo'}</span>
+          <span class="qc-tag">${q.main ? chapterTag(q) : (q.hunt ? 'Contrato de jefe' : 'Encargo')}</span>
         </header>
         <p class="qc-text">${U().esc(q.text)}</p>
         ${objList(q)}
@@ -102,6 +102,12 @@
       start = `
         <div class="journal-hint">${U().icon('crown', 24)}
           <span>${lead}. ${nx.status === 'locked' ? `${who} te lo va a pedir cuando llegues al nivel ${nx.quest.minLevel}.` : `Hablá con ${who}.`}</span>
+        </div>`;
+    } else if (!main.length && A.Quests.storyCaughtUp && A.Quests.storyCaughtUp()) {
+      // v3.37: la historia no termina: sigue en las próximas actualizaciones
+      start = `
+        <div class="journal-hint">${U().icon('crown', 24)}
+          <span>Hiciste toda la historia que hay por ahora. En el cielo se abrieron dos grietas: por una se oyen bestias antiguas y por la otra, máquinas. <b>La historia sigue en una próxima actualización.</b> Mientras tanto, la gente de los pueblos tiene contratos de jefes para vos.</span>
         </div>`;
     } else if (!main.length && A.Quests.status('mq1_humo') !== 'done') {
       const g = A.Data.getById('npcs', 'npc_guardia_pueblo');

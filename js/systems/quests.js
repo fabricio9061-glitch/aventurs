@@ -189,7 +189,8 @@
     if (!q) return 'hidden';
     if (isDone(id)) return 'done';
     if (isActive(id)) return allObjectivesDone(q) && q.turnIn ? 'ready' : 'active';
-    if (passedChapter(q)) return 'hidden';
+    // v3.37: los capítulos agregados después (late) se siguen ofreciendo aunque ya vayas más adelante
+    if (passedChapter(q) && !q.late) return 'hidden';
     // v3.13: las pruebas de escuela son solo para su raza
     if (q.race && (!player() || player().raceId !== q.race)) return 'hidden';
     if (q.requires && !isDone(q.requires)) return 'hidden';
@@ -240,10 +241,19 @@
     if (activeList().some((q) => q.main)) return null;
     const mains = list().filter((q) => q.main).sort((a, b) => (a.chapter || 0) - (b.chapter || 0));
     for (const q of mains) {
+      if (passedChapter(q)) continue; // v3.37: un capítulo nuevo que quedó atrás es opcional
       const st = status(q.id);
       if (st === 'available' || st === 'locked') return { quest: q, status: st };
     }
     return null;
+  }
+
+  /** v3.37: terminaste todos los capítulos que hay (la historia sigue en otra actualización). */
+  function storyCaughtUp() {
+    const mains = list().filter((q) => q.main);
+    if (!mains.length) return false;
+    const last = mains.reduce((a, b) => ((b.chapter || 0) > (a.chapter || 0) ? b : a));
+    return isDone(last.id);
   }
 
   // ============================================================
@@ -403,6 +413,7 @@
     objectiveHint,
     mainCount,
     nextMain,
+    storyCaughtUp,
     accept,
     turnIn,
     talkTo,

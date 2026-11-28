@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.37.0: misiones de principio a fin, con jefes
+
+- **La historia ahora tiene 28 capítulos** y va del nivel 1 al 25, sin huecos:
+  - Después de los kobolds, Grimbold te manda contra el **Rey Goblin**.
+  - Después del sueño, Sylveth te pide dormir al **Ent Anciano**.
+  - Después del Lich, Seren (Bastión del Alba) te manda contra los **cuatro guardianes** de Alamuerte: **Fénix Ancestral**, **Rey de la Escarcha**, **Gólem Primordial** y **Reina de las Sombras**. Recién ahí va **Alamuerte** (nivel 21).
+  - Después: el **Devorador de Mundos** (con las cuatro reliquias de los guardianes) y los tres caminos: **Satanás**, la **Mente Colmena** y **Dios**.
+  - La historia no termina: al final se abren dos grietas en el cielo (bestias antiguas y máquinas). Sigue en otra actualización.
+- **Contratos de jefes**: 15 encargos para matar a cada uno de los otros jefes, que los pide alguien que vive cerca (Reina Araña, Leviatán, Kitsune, Archimago, Balrog, Kraken, Tarrasca, Cthulhu, Demonio mayor, Señor vampiro, Hidra, Volibear, Titán, Ysera y Aurelion Sol). En el diario dicen "Contrato de jefe". Ahora la Aldea de los Faroles y el Bastión del Alba también dan misiones.
+- Niveles corregidos: varios capítulos decían nivel 1. El Kraken pasó a nivel 11, el Señor vampiro a 10 y la Hidra a 15, y dan más experiencia.
+- **Partidas que ya existían:** no se rompen. Si ya ibas más adelante, los capítulos nuevos que quedaron atrás (Rey Goblin, Ent, guardianes) igual se ofrecen, pero son opcionales. Si ya habías matado a Alamuerte, Seren te espera con el Devorador.
+- En grupo cada uno tiene sus misiones, como siempre. Actualicen los dos.
+
 ## Versión 3.36.1: el narrador, arriba
 
 - **El parlante del narrador va en la barra de arriba**, al lado de la nota de música: se prende o apaga desde cualquier pantalla. Se sacó de la cabecera del lugar y del viaje (en las escenas sigue estando).
