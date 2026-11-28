@@ -142,6 +142,12 @@ node tools/jefes.js --jefes=kyubi,kraken # solo esos
 node tools/jefes.js --datos              # y guarda lo medido para el editor (js/data/seed-jefes-medidos.js)
 ```
 
+¿La ficha muestra todo lo que da cada objeto? (v3.31.1):
+
+```powershell
+node tools/efectos-objetos.js   # avisa si un arma, armadura o accesorio tiene un efecto que la ficha no cuenta
+```
+
 En grupo (v3.11): 2 a 4 héroes juntos, con las reglas del juego en grupo (la Bendición del ángel, el lobo del
 Aullido, los jefes que suben con cada héroe):
 

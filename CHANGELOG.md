@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.31.1: la ficha de armas y armaduras dice todo lo que dan
+
+- **La esquiva de la armadura ahora dice que sube tu Defensa** (el número de tu ficha). Antes decía "esquiva" y no se entendía por qué subía la defensa (por ejemplo, el Tabardo arcano: +2 de armadura y +2 de defensa).
+- En la chapita de arriba y en la comparación con lo que tenés puesto también dice "defensa".
+- **La mejora del herrero se ve en la ficha**: "Mejorada +2 por el herrero: +1 de armadura y +1 de defensa".
+- **Las armas y armaduras grandes avisan que ocupan 2 espacios** en la mochila.
+- El maná de las armaduras y armas de mago ahora se ve siempre; si no usás magia, dice que a vos no te sirve.
+- Al pasar el mouse por Defensa y Armadura en tu ficha dice cuánto pone tu armadura.
+- Nuevo `node tools/efectos-objetos.js`: revisa que cada efecto de armas, armaduras y accesorios se muestre en la ficha. Si se agrega uno nuevo y nadie lo muestra, avisa.
+- Las reglas no cambian.
+
 ## Versión 3.31.0: las criaturas se mueven y cada una es lo que dice su nombre
 
 - **Todas las criaturas se mueven en loop**, como los personajes de la v3.28: respiran, parpadean, y las que vuelan o flotan aletean y suben y bajan (murciélagos, aves, dragones, polillas, medusas, fantasmas, elementales, el dron). Cada una lleva su propio ritmo, y al caer se quedan quietas.

@@ -145,7 +145,7 @@
       const spdC = speedWith(p, weaponNow, cand);
       const spdE = speedWith(p, weaponNow, cur);
       const lines = [{ label: 'Armadura', value: `+${cand.defense || 0}`, diff: d }];
-      if (cand.dodge || dd) lines.push({ label: 'Esquiva', value: `${(cand.dodge || 0) >= 0 ? '+' : ''}${cand.dodge || 0}`, diff: dd });
+      if (cand.dodge || dd) lines.push({ label: 'Defensa', value: `${(cand.dodge || 0) >= 0 ? '+' : ''}${cand.dodge || 0}`, diff: dd });
       if (spdC !== spdE || (cand.weight || 0) > 4) lines.push({ label: 'Velocidad', value: `${spdC}`, diff: spdC - spdE });
       const score = d + dd * 0.8 + (spdC - spdE) * 0.1;
       return { verdict: id === curId ? 'equipped' : score > 0.2 ? 'better' : score < -0.2 ? 'worse' : 'same', lines, current: cur };
@@ -303,9 +303,17 @@
     const d = U().itemData(id);
     if (!d) return '';
     if (kind === 'weapon') return `${d.damage}${d.magic ? ' · mágica' : ''} · peso ${d.weight || 0}`;
-    if (kind === 'armor') return `Armadura +${d.defense || 0}${d.dodge ? ` · esquiva +${d.dodge}` : ''} · peso ${d.weight || 0}`;
+    if (kind === 'armor') return `Armadura +${d.defense || 0}${d.dodge ? ` · defensa +${d.dodge}` : ''} · peso ${d.weight || 0}`; // v3.31.1: la esquiva sube la Defensa
     if (kind === 'bag') { const b = bagData(id); return b ? `${b.slots} espacios` : ''; }
     return '';
+  }
+
+  /** v3.31.1: lo que se suele olvidar: la mejora del herrero y los espacios que ocupa en la mochila. */
+  function extraGains(out, p, d, slot) {
+    const O = A.Oficios;
+    const lvl = O && O.levelOf ? O.levelOf(p, d.id) : 0;
+    if (lvl) out.push({ icon: 'hammer', text: `Mejorada +${lvl} por el herrero: ${O.bonusText(slot, lvl)}.` });
+    if ((d.slots || 1) > 1) out.push({ icon: 'bag', text: `En la mochila ocupa ${d.slots} espacios (puesta no ocupa).`, bad: true });
   }
 
   /** v3.10: "Qué te da": las ventajas del objeto en palabras simples, para tu clase. [{ icon, text, bad }] */
@@ -327,11 +335,13 @@
       if (prec) out.push({ icon: 'target', text: `${prec > 0 ? '+' : ''}${prec} de precisión: ${prec > 0 ? 'le pegás más seguido' : 'le errás más seguido'}.`, bad: prec < 0 });
       const sp = fit.spell || 0; // lo que suma el arma (no tu poder total)
       if (sp) out.push({ icon: 'spell', text: `+${sp} de poder mágico: tus hechizos pegan ${sp} más.` });
-      const mana = p.hasMagic && A.Accessories ? A.Accessories.gearManaOf(d) : 0;
-      if (mana) out.push({ icon: 'spark', text: `+${mana} de maná máximo mientras la tengas puesta.` });
+      const mana = A.Accessories ? A.Accessories.gearManaOf(d) : 0;
+      if (mana && p.hasMagic) out.push({ icon: 'spark', text: `+${mana} de maná máximo mientras la tengas puesta.` });
+      else if (mana) out.push({ icon: 'spark', text: `+${mana} de maná máximo, pero solo si usás magia (a vos no te sirve).`, bad: true });
       const proc = A.ItemFx && A.ItemFx.weaponEffectLine ? A.ItemFx.weaponEffectLine(d) : null;
       if (proc) out.push({ icon: d.statusEffect.type, text: `${proc}.` });
       for (const line of (A.ItemFx && A.ItemFx.weaponSpecialLines ? A.ItemFx.weaponSpecialLines(d) : [])) out.push({ icon: 'star', text: `${line.charAt(0).toUpperCase()}${line.slice(1)}.` }); // v3.12
+      extraGains(out, p, d, 'weapon'); // v3.31.1
       const armorNow = p.equipment.armor ? A.Data.getById('armors', p.equipment.armor) : null;
       const spd = speedWith(p, d, armorNow);
       const base = (p.stats && p.stats.speed) || 10;
@@ -340,11 +350,14 @@
     }
     if (kind === 'armor') {
       if (d.defense) out.push({ icon: 'shield', text: `+${d.defense} de armadura: cada golpe te hace ${d.defense} menos (si el golpe no la supera, no te hace nada).` });
-      if (d.dodge) out.push({ icon: 'run', text: `${d.dodge > 0 ? '+' : ''}${d.dodge} de esquiva: ${d.dodge > 0 ? 'te cuesta más que te peguen' : 'te pegan más fácil'}.`, bad: d.dodge < 0 });
-      const mana = p.hasMagic && A.Accessories ? A.Accessories.gearManaOf(d) : 0;
-      if (mana) out.push({ icon: 'spark', text: `+${mana} de maná máximo mientras la tengas puesta.` });
+      // v3.31.1: la esquiva de la armadura sube tu Defensa (el número de la ficha); antes no se decía
+      if (d.dodge) out.push({ icon: 'd20', text: `${d.dodge > 0 ? '+' : ''}${d.dodge} de defensa (esquiva): ${d.dodge > 0 ? `a los enemigos les cuesta más pegarte (necesitan ${d.dodge} más en el dado)` : 'te pegan más fácil'}.`, bad: d.dodge < 0 });
+      const mana = A.Accessories ? A.Accessories.gearManaOf(d) : 0;
+      if (mana && p.hasMagic) out.push({ icon: 'spark', text: `+${mana} de maná máximo mientras la tengas puesta.` });
+      else if (mana) out.push({ icon: 'spark', text: `+${mana} de maná máximo, pero solo si usás magia (a vos no te sirve).`, bad: true });
       const RES = { fire: 'el fuego', cold: 'el frío', shock: 'los rayos', poison: 'el veneno', bleed: 'el sangrado' };
       if (Array.isArray(d.resist) && d.resist.length) out.push({ icon: 'shield', text: `${d.resist.map((t) => RES[t] || t).join(' y ').replace(/^./, (c) => c.toUpperCase())} no te afecta.` });
+      extraGains(out, p, d, 'armor'); // v3.31.1
       const weaponNow = p.equipment.weapon ? A.Data.getById('weapons', p.equipment.weapon) : null;
       const spd = speedWith(p, weaponNow, d);
       const base = (p.stats && p.stats.speed) || 10;
