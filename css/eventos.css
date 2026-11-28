@@ -137,5 +137,7 @@
 
 /* La barra de votar: el texto al lado del ícono (antes se iba abajo) */
 .scene-party.is-vote { flex-wrap: nowrap; }
-.scene-party.is-vote > span { flex: 1 1 auto; min-width: 0; }
+.scene-party.is-vote > span:not(.px-sprite) { flex: 1 1 auto; min-width: 0; }
+/* v3.27.1: el ícono también es un <span>; no se estira */
+.scene-party > .px-sprite { flex: 0 0 auto; }
 .scene-party.is-vote .scene-force { flex: 0 0 auto; }

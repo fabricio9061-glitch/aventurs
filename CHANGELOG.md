@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.27.1: ícono del grupo estirado al votar
+
+- **Arreglado:** en los eventos en grupo, la franja "Fulano ya votó. Te toca elegir." mostraba a la izquierda un dibujo roto y estirado. Era el ícono del grupo, que se estiraba como si fuera el texto. Ahora queda chiquito al lado del texto. Lo mismo pasaba al votar en el camino.
+
 ## Versión 3.27.0: mochilas, kit de inicio y oro parejos
 
 - **Comida de arranque pareja:** antes cada raza arrancaba con muy distinta comida (de 9 puntos el humano o el orco a 36 el licántropo). Ahora todas arrancan con lo que les gusta comer y unos 15 puntos (hada y licántropo, 18). Ej.: el elfo con manzanas, el enano con cervezas, el gnomo con galletas, el minotauro con zanahorias, el dracónido con huevos.
