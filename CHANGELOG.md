@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.30.1: comida para mascotas en todos los pueblos
+
+- **Carne cruda, semillas y pescado fresco se venden en todos los lugares con tienda**: Pueblo inicial, Puerto, Torre del mago, Piedrahonda, Puerto Calavera, Santuario del roble, Velmora, Aldea de los faroles y Bastión del alba. Antes la carne cruda y las semillas estaban solo en el Pueblo inicial y el pescado solo en los dos puertos.
+- En el Santuario también hay bayas negras, y en el Bastión carne de gigante (llena más).
+
 ## Versión 3.30.0: las mascotas aguantan más sin comer
 
 - **La saciedad depende del tamaño de la criatura** (antes todas tenían 10):
