@@ -2,6 +2,30 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.25.0: cada pasiva de raza se ve en la pelea
+
+- **Revisada la pasiva del alienígena (Apoyo orbital):** anda como dice. Con tu hechizo de daño la nave le pega a tu blanco con su dado y a cada una de las demás criaturas un daño fijo; después espera 3 turnos tuyos y vuelve a disparar (probado: dispara en los turnos 1, 4 y 7).
+- **Cada pasiva tiene su dibujo cuando actúa:**
+  - Alienígena: la nave nodriza cruza por arriba de la arena y tira un rayo sobre cada criatura.
+  - Humano (Determinación): un escudo de luz y "¡En pie!".
+  - Elfo (Ojo certero): una mira verde que se cierra sobre el blanco en el crítico.
+  - Mediano (Suerte): tréboles, una moneda que gira y "¡Suerte!".
+  - Dracónido (Sangre de dragón): una llamarada que va de vos a la criatura.
+  - Vampiro (Sed de sangre): gotas de sangre que vuelven a vos; en el Frenesí, murciélagos.
+  - Enano (Piel de roca): placas de piedra que frenan el golpe.
+  - Orco (Instinto salvaje): aura roja y zarpazos.
+  - Robot (Núcleo de sobrecarga): el núcleo brilla y suelta un arco eléctrico.
+  - Goliat (Golpe de gigante): el suelo se raja bajo la criatura.
+  - Minotauro (Embestida): cuernos y polvo.
+  - Gnomo (Ingenio): engranajes que giran.
+  - Infernal (Llama interior): fuego violeta del infierno en el blanco.
+  - Ángel (Bendición divina): una columna de luz que baja y plumas.
+  - Hada (Polvo de hada): un chorro de polvo brillante y "zzz".
+  - Licántropo (Sangre lunar): luna llena, aullido y "Forma bestial".
+  - Elfo oscuro (Cazador de sombras): humo oscuro sobre la criatura.
+  - Dríade (Corteza espinosa): espinas que salen y pinchan al que te pegó.
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.24.2: los jugadores ordenados en la pelea
 
 - **Cada uno con su mascota, juntos:** en grupo, cada héroe va al lado de su mascota (y de lo que invocó), como un equipo. Un equipo nunca se parte entre dos filas. Antes iban todos seguidos y la mascota podía quedar en la otra fila, lejos de su dueño.

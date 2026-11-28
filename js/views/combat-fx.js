@@ -82,6 +82,7 @@
 
   function resetState() {
     cardFx.clear(); barTweens.clear(); lastPct.clear(); impactAt.clear(); dyingUntil.clear(); calloutAt.clear();
+    if (A.PassiveFx) A.PassiveFx.reset();
     holdUntil = 0;
     diceFreeAt = 0;
     lastAt = 0;
@@ -94,6 +95,8 @@
     if (layer) layer.innerHTML = '';
     playCardFx('arena', 'fx-arena-enter', 900);
     later(80, () => banner(opts.ambush ? '¡Emboscada!' : '¡Combate!', opts.ambush ? 'is-danger' : ''));
+    // v3.25: las pasivas que actuaron antes de que se viera la arena (la Bendición de la primera ronda, el Polvo de hada)
+    if (A.PassiveFx && Array.isArray(opts.log)) for (const e of opts.log) if (e && e.fx) A.PassiveFx.play(e, 900, selfKey(e));
   }
 
   // ---------------------------------------------------------------
@@ -519,6 +522,8 @@
     const me = selfKey(entry);
     // v3.1: la habilidad se anuncia apenas empieza la acción (antes de que caiga el dado)
     if (skillOf(entry)) skillCallout(entry, (entry._diceAt != null ? entry._diceAt : at) - t - (entry._diceAt != null ? 0 : 120));
+    // v3.25: cada pasiva de raza tiene su dibujo (js/views/pasivas-fx.js)
+    if (A.PassiveFx) A.PassiveFx.play(entry, at - t, me);
 
     switch (fx.kind) {
       case 'attack': {
@@ -563,12 +568,12 @@
       }
       case 'spell': {
         if (entry._diceAt != null) showDice(entry, entry._diceAt);
-        if (!fx.chain) {
+        if (!fx.chain && !fx.orbital) {
           playCardFx(fx.actor || me, 'fx-cast', CAST_MS + 120);
           castGlow(fx.actor || me, fx.element);
         }
         // v3.16: el hechizo viaja de quien lo lanza a quien lo recibe
-        if (fx.target && (fx.actor || me) !== fx.target) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane'));
+        if (fx.target && (fx.actor || me) !== fx.target && !fx.orbital) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane'));
         later(at - t, () => {
           // v3.3: el hechizo puede fallar
           if (fx.miss) { floatText(fx.target, entry.result === 'fumble' ? '¡Pifia!' : 'Esquiva', 'is-miss'); return; }
@@ -1396,4 +1401,6 @@
   function isDying(key) { return (dyingUntil.get(key) || 0) > now(); }
 
   A.CombatFx = { mount, unmount, start, prepare, play, afterRender, resultWait, isDying, playCardFx };
+  // v3.25: lo que usan los efectos de las pasivas de raza (js/views/pasivas-fx.js)
+  A.CombatFx.kit = { spawn, centerOf, spriteRect, later, playCardFx, arenaRect, root: () => root };
 })(window.Aventurs);

@@ -1588,7 +1588,7 @@
     const c = A.State.combat;
     if (!c || c.result || introduced.has(c)) return;
     introduced.add(c);
-    if (Fx()) Fx().start({ ambush: c.ambush });
+    if (Fx()) Fx().start({ ambush: c.ambush, log: (c.log || []).slice() });
   }
 
   function detach() {

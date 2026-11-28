@@ -1,0 +1,298 @@
+/* ============================================================
+   Aventurs — Efectos de las pasivas de raza (v3.25.0)
+   Lo dibuja js/views/pasivas-fx.js en .fx-layer (no captura clics).
+   Cada pieza se ubica con left/top en su centro; --c es su color.
+   ============================================================ */
+
+:where(.fx-layer > .pv) { transform: translate(-50%, -50%); color: var(--c, #fff); will-change: transform, opacity; }
+.fx-layer > .pv svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* ---------- Piezas comunes ---------- */
+.pv-aura {
+  width: var(--w, 90px); height: var(--h, 110px); border-radius: 50%;
+  background: radial-gradient(closest-side, transparent 55%, color-mix(in srgb, var(--c) 55%, transparent) 78%, transparent 100%);
+  box-shadow: 0 0 22px 6px color-mix(in srgb, var(--c) 45%, transparent);
+  animation: pv-aura 900ms ease-out both;
+}
+@keyframes pv-aura {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.6); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.18); }
+}
+.pv-glyph { width: var(--s, 80px); height: var(--s, 80px); filter: drop-shadow(0 0 8px var(--c)); animation: pv-glyph 900ms ease-out both; }
+@keyframes pv-glyph {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+  25% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+  60% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.06); }
+}
+.pv-part { width: var(--s, 14px); height: var(--s, 14px); opacity: 0; animation: pv-part 1000ms cubic-bezier(.15, .7, .3, 1) both; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .5)); }
+.pv-part.is-dot, .pv-part.is-ember, .pv-part.is-drop { border-radius: 50%; background: var(--c); box-shadow: 0 0 8px var(--c); width: 7px; height: 7px; }
+.pv-part.is-drop { border-radius: 50% 50% 50% 0; }
+@keyframes pv-part {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.7) rotate(0); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--rot, 0deg)); }
+}
+.pv-part.is-bat { animation-name: pv-bat; filter: drop-shadow(0 0 4px #d0242c); }
+@keyframes pv-bat {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  20% { opacity: 1; }
+  50% { transform: translate(calc(-50% + var(--dx) * .5), calc(-50% + var(--dy) * .5 - 10px)) scale(1, .6); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) - 20px)) scale(1); }
+}
+.pv-part.is-feather { animation-timing-function: ease-in-out; }
+
+.pv-stream {
+  width: var(--s, 10px); height: var(--s, 10px); border-radius: 50%;
+  background: var(--c); box-shadow: 0 0 10px 2px var(--c); opacity: 0;
+  animation: pv-stream 700ms cubic-bezier(.4, .1, .4, 1) both;
+}
+.pv-stream.is-fire { background: radial-gradient(circle, #fff3a0 0 25%, #ffb02a 45%, #ff5a1a 80%); border-radius: 50% 50% 50% 10%; }
+.pv-stream.is-blood { background: #b0141c; box-shadow: 0 0 8px #ff2a3a; border-radius: 50% 50% 50% 0; }
+.pv-stream.is-dust { width: calc(var(--s) * .7); height: calc(var(--s) * .7); background: #fff; box-shadow: 0 0 10px 3px var(--c); }
+@keyframes pv-stream {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.5); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.2); }
+}
+
+.pv-label {
+  font: 800 18px/1 var(--font-display); color: var(--c); white-space: nowrap;
+  text-shadow: 0 2px 0 #000, 0 0 10px var(--c); letter-spacing: .5px;
+  animation: pv-label 1300ms ease-out both;
+}
+@keyframes pv-label {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(.7); }
+  20% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -190%) scale(1); }
+}
+
+.pv-arc { width: var(--len); height: 22px; transform-origin: 0 50%; transform: translate(0, -50%) rotate(var(--rot)); animation: pv-arc 520ms steps(4) both; }
+.pv-arc polyline { fill: none; stroke: var(--c); stroke-width: 3; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 4px var(--c)); }
+@keyframes pv-arc { 0%, 100% { opacity: 0; } 20%, 70% { opacity: 1; } 45% { opacity: .4; } }
+
+/* ---------- Elfo: la mira se cierra ---------- */
+.pv-glyph.is-lock { animation: pv-lock 700ms cubic-bezier(.3, .8, .3, 1) both; }
+@keyframes pv-lock {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.9) rotate(-60deg); }
+  45% { opacity: 1; transform: translate(-50%, -50%) scale(.9) rotate(0); }
+  65% { transform: translate(-50%, -50%) scale(1) rotate(0); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(.8); }
+}
+
+/* ---------- Mediano: moneda que gira ---------- */
+.pv-coin { width: 32px; height: 32px; animation: pv-coin 900ms ease-out both; filter: drop-shadow(0 0 6px #ffd76a); }
+@keyframes pv-coin {
+  0% { opacity: 0; transform: translate(-50%, 0) rotateY(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -80px) rotateY(720deg); }
+}
+
+/* ---------- Enano: placas de piedra ---------- */
+.pv-glyph.is-rockshell { border-radius: 50%; animation: pv-shell 800ms ease-out both; }
+.pv-glyph.is-rockshell i {
+  position: absolute; left: 50%; top: 50%; width: 34%; height: 22%;
+  background: linear-gradient(#cbb99c, #8a7a66); border: 2px solid #4a4038; border-radius: 4px;
+  transform: rotate(calc(var(--n) * 60deg)) translateY(-150%);
+  transform-origin: 0 0;
+}
+.pv-glyph.is-rockshell i:nth-child(1) { --n: 0; } .pv-glyph.is-rockshell i:nth-child(2) { --n: 1; }
+.pv-glyph.is-rockshell i:nth-child(3) { --n: 2; } .pv-glyph.is-rockshell i:nth-child(4) { --n: 3; }
+.pv-glyph.is-rockshell i:nth-child(5) { --n: 4; } .pv-glyph.is-rockshell i:nth-child(6) { --n: 5; }
+@keyframes pv-shell {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(.95); }
+  45% { transform: translate(-50%, -50%) scale(1.03); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+
+/* ---------- Orco: zarpazo ---------- */
+.pv-glyph.is-claw { animation: pv-claw 600ms ease-out both; }
+@keyframes pv-claw {
+  0% { opacity: 0; transform: translate(-50%, -80%) scale(.8, .2) rotate(-18deg); }
+  30% { opacity: 1; transform: translate(-50%, -50%) scale(1, 1) rotate(-18deg); }
+  100% { opacity: 0; transform: translate(-50%, -40%) scale(1.05) rotate(-18deg); }
+}
+
+/* ---------- Robot: el núcleo brilla ---------- */
+.pv-core {
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0 10%, #7cd8ff 25%, rgba(60, 160, 255, .35) 55%, transparent 72%);
+  animation: pv-core 800ms ease-out both; mix-blend-mode: screen;
+}
+@keyframes pv-core {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  20% { opacity: 1; transform: translate(-50%, -50%) scale(1.1); }
+  35% { opacity: .6; } 50% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+/* ---------- Goliat: el suelo se raja ---------- */
+.pv-crack { width: var(--w); height: 40px; transform: translate(-50%, -30%); color: var(--c); animation: pv-crack 1100ms ease-out both; filter: drop-shadow(0 0 4px #ffb02a) drop-shadow(0 0 2px #ff6a1a); }
+@keyframes pv-crack {
+  0% { opacity: 0; clip-path: inset(0 50% 0 50%); }
+  20% { opacity: 1; clip-path: inset(0 0 0 0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+.pv-quake { width: var(--w); height: 26px; border-radius: 50%; border: 3px solid rgba(255, 210, 140, .8); animation: pv-quake 700ms ease-out both; }
+@keyframes pv-quake {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.2, .2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3, 1); }
+}
+
+/* ---------- Minotauro: cuernos y polvo ---------- */
+.pv-glyph.is-charge { height: calc(var(--s) * .5); animation: pv-charge 700ms ease-out both; filter: drop-shadow(0 0 6px #ffcf7a); }
+@keyframes pv-charge {
+  0% { opacity: 0; transform: translate(-90%, -80%) scale(.6); }
+  30% { opacity: 1; transform: translate(-50%, -80%) scale(1.1); }
+  100% { opacity: 0; transform: translate(-20%, -80%) scale(1); }
+}
+.pv-dust { width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle, rgba(210, 190, 150, .85), rgba(210, 190, 150, 0) 70%); animation: pv-dust 800ms ease-out both; }
+@keyframes pv-dust {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 10px)) scale(1.8); }
+}
+
+/* ---------- Gnomo: engranajes ---------- */
+.pv-gear { width: var(--s); height: var(--s); animation: pv-gear 1100ms linear both; filter: drop-shadow(0 0 5px var(--c)); }
+.pv-gear.is-rev { animation-name: pv-gear-rev; }
+@keyframes pv-gear {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.4); }
+  20% { opacity: 1; transform: translate(-50%, -50%) rotate(80deg) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(360deg) scale(1); }
+}
+@keyframes pv-gear-rev {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(0) scale(.4); }
+  20% { opacity: 1; transform: translate(-50%, -50%) rotate(-100deg) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-450deg) scale(1); }
+}
+
+/* ---------- Alienígena: la nave nodriza ---------- */
+.pv-ship { width: var(--w, 180px); height: calc(var(--w, 180px) * .375); z-index: 3; animation: pv-ship 2300ms cubic-bezier(.3, .7, .5, 1) both; filter: drop-shadow(0 0 10px rgba(127, 224, 255, .7)) drop-shadow(0 6px 0 rgba(0, 0, 0, .35)); }
+@keyframes pv-ship {
+  0% { opacity: 0; transform: translate(calc(-50% - var(--dx)), -120%) scale(.7); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  30% { transform: translate(-50%, -56%); }
+  45% { transform: translate(-50%, -48%); }
+  60% { transform: translate(-50%, -54%); }
+  78% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), -130%) scale(.7); }
+}
+.pv-beam {
+  width: var(--w); height: var(--h); transform: translate(-50%, 0); transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(127, 224, 255, .55) 25%, #e8fdff 50%, rgba(127, 224, 255, .55) 75%, transparent);
+  box-shadow: 0 0 18px 4px rgba(127, 224, 255, .5); border-radius: 0 0 40% 40%;
+  animation: pv-beam 650ms ease-out both; mix-blend-mode: screen;
+}
+@keyframes pv-beam {
+  0% { opacity: 0; transform: translate(-50%, 0) scaleY(0) scaleX(.3); }
+  25% { opacity: 1; transform: translate(-50%, 0) scaleY(1) scaleX(1); }
+  70% { opacity: 1; transform: translate(-50%, 0) scaleY(1) scaleX(.8); }
+  100% { opacity: 0; transform: translate(-50%, 0) scaleY(1) scaleX(.1); }
+}
+.pv-beam-hit {
+  width: var(--s); height: calc(var(--s) * .45); border-radius: 50%;
+  border: 3px solid #bff4ff; box-shadow: 0 0 14px #7fe0ff, inset 0 0 12px #7fe0ff;
+  animation: pv-beam-hit 650ms ease-out both;
+}
+@keyframes pv-beam-hit {
+  0%, 20% { opacity: 0; transform: translate(-50%, -50%) scale(.3); }
+  35% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.5); }
+}
+.pv-signal { width: 46px; height: 46px; border-radius: 50%; border: 3px solid var(--c); animation: pv-signal 900ms ease-out both; box-shadow: 0 0 10px var(--c); }
+@keyframes pv-signal {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.2); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.4); }
+}
+
+/* ---------- Infernal: fuego del infierno ---------- */
+.pv-hellfire {
+  width: 24px; height: var(--h, 30px); transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 50% 85%, #ffe0ff 0 12%, #c04cff 35%, #7a0a3a 65%, transparent 72%);
+  border-radius: 50% 50% 40% 40% / 70% 70% 30% 30%; mix-blend-mode: screen;
+  animation: pv-hellfire 900ms ease-out both;
+}
+@keyframes pv-hellfire {
+  0% { opacity: 0; transform: translate(-50%, -100%) scaleY(.2); }
+  25% { opacity: 1; transform: translate(-50%, -100%) scaleY(1.1); }
+  60% { opacity: .9; transform: translate(-50%, -110%) scaleY(.8) scaleX(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -140%) scaleY(.4); }
+}
+
+/* ---------- Ángel: luz que baja y alas ---------- */
+.pv-holy {
+  width: var(--w); height: var(--h); transform: translate(-50%, 0); transform-origin: 50% 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 236, 160, .45) 30%, rgba(255, 252, 230, .85) 50%, rgba(255, 236, 160, .45) 70%, transparent);
+  mix-blend-mode: screen; animation: pv-holy 1100ms ease-out both;
+}
+@keyframes pv-holy {
+  0% { opacity: 0; transform: translate(-50%, 0) scaleY(0); }
+  30% { opacity: 1; transform: translate(-50%, 0) scaleY(1); }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: translate(-50%, 0) scaleY(1) scaleX(.4); }
+}
+.pv-glyph.is-wings { width: calc(var(--s) * 1.5); }
+.pv-glyph.is-wings i {
+  position: absolute; top: 15%; width: 45%; height: 70%;
+  background: linear-gradient(160deg, #fffbe8, #ffe9a0 60%, rgba(255, 233, 160, 0));
+  border-radius: 100% 10% 60% 40%;
+}
+.pv-glyph.is-wings i:first-child { left: 2%; transform: scaleX(-1); transform-origin: 100% 50%; }
+.pv-glyph.is-wings i:last-child { right: 2%; }
+
+/* ---------- Hada: zzz ---------- */
+.pv-zzz { font: 800 var(--s, 16px)/1 var(--font-display); color: #ffd0f4; text-shadow: 0 0 6px #ff9ae8, 0 2px 0 #000; animation: pv-zzz 1400ms ease-out both; }
+@keyframes pv-zzz {
+  0% { opacity: 0; transform: translate(-50%, -50%); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + 30px), calc(-50% - 50px)); }
+}
+
+/* ---------- Licántropo: luna llena y aullido ---------- */
+.pv-moon { width: var(--s); height: var(--s); filter: drop-shadow(0 0 24px rgba(243, 239, 216, .8)); animation: pv-moon 1500ms ease-out both; }
+@keyframes pv-moon {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(.6); }
+  30% { opacity: .8; transform: translate(-50%, -50%) scale(1); }
+  70% { opacity: .8; }
+  100% { opacity: 0; transform: translate(-50%, -55%) scale(1.05); }
+}
+.pv-howl { width: var(--s); height: calc(var(--s) * .6); border-radius: 50%; border: 3px solid rgba(200, 208, 255, .8); border-left-color: transparent; border-right-color: transparent; animation: pv-howl 900ms ease-out both; }
+@keyframes pv-howl {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.3); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.8); }
+}
+
+/* ---------- Elfo oscuro: humo de sombra ---------- */
+.pv-shadow {
+  width: var(--s); height: var(--s); border-radius: 50%;
+  background: radial-gradient(circle, rgba(120, 40, 170, .9), rgba(40, 0, 70, .75) 45%, transparent 70%);
+  box-shadow: 0 0 14px rgba(150, 60, 220, .5);
+  animation: pv-shadow 1100ms ease-out both;
+}
+@keyframes pv-shadow {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(0); }
+  30% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 36px)) scale(1.6) rotate(180deg); }
+}
+
+/* ---------- Dríade: espinas ---------- */
+.pv-thorn { width: calc(var(--s) * .4); height: var(--s); transform-origin: 50% 100%; animation: pv-thorn 800ms cubic-bezier(.2, 1.4, .4, 1) both; filter: drop-shadow(0 0 1px #fff6c0) drop-shadow(0 0 3px #2a4a0a); }
+@keyframes pv-thorn {
+  0% { opacity: 0; transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(0); }
+  30% { opacity: 1; transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -100%) rotate(var(--rot)) scaleY(.6); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer > .pv { animation-duration: 1ms !important; animation-delay: 0ms !important; opacity: 0 !important; }
+}

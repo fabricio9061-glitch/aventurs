@@ -258,7 +258,7 @@
       if (e.hp <= 0) continue;
       const dmg = Math.max(1, e === first ? A.Utils.rollDice(shot.main) : shot.others);
       e.hp = Math.max(0, e.hp - dmg);
-      addLog(c, 'player', { text: `La nave le hace ${dmg} de daño a ${e.displayName}.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', damageDice: e === first ? shot.main : String(shot.others), fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'arcane', chain: e !== first }, say: { text: '', tone: 'good' } });
+      addLog(c, 'player', { text: `La nave le hace ${dmg} de daño a ${e.displayName}.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', damageDice: e === first ? shot.main : String(shot.others), fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'arcane', chain: e !== first, orbital: true }, say: { text: '', tone: 'good' } });
       if (e.hp <= 0) enemyDown(c, e, 'spell');
     }
   }

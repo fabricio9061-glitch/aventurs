@@ -35,6 +35,7 @@ aventurs/
 │   ├── kraken.css          El Kraken y sus tentáculos como una sola criatura en la pelea (v3.23.3)
 │   ├── equipos.css         En grupo, cada héroe con su mascota como un equipo en la pelea (v3.24.2)
 │   ├── jefes.css           Cada jefe con su propia pelea: lugar, pose, criaturas y furia (v3.24)
+│   ├── pasivas.css         El dibujo de cada pasiva de raza en la pelea (v3.25)
 │   ├── celular.css         El juego en el celular: todo entra en la pantalla (v3.21.4)
 │   └── maestros.css        Dónde vive el maestro de tu raza (v3.21.6)
 ├── js/
@@ -72,7 +73,7 @@ aventurs/
 │   ├── net/                link.js (conexión con código) y party.js (el grupo)
 │   ├── vendor/             peerjs.min.js (PeerJS 1.5.5, licencia MIT)
 │   ├── editor/             Editor del mundo
-│   ├── views/              Las pantallas (combat-fx.js: el dado y los efectos de la pelea; escenas.js: la silueta de cada lugar; jefes-escena.js: la puesta en escena de cada jefe, v3.24)
+│   ├── views/              Las pantallas (combat-fx.js: el dado y los efectos de la pelea; escenas.js: la silueta de cada lugar; jefes-escena.js: la puesta en escena de cada jefe, v3.24; pasivas-fx.js: el dibujo de cada pasiva de raza, v3.25)
 │   └── app.js              Arranque
 └── tools/
     ├── simulador.js        Simulador de balance (Node, no se carga en el juego)
@@ -273,6 +274,11 @@ arma o hechizo).
   su nombre. Solo visual. `A.BossStage` en `js/views/jefes-escena.js` (tabla `STAGES` por jefe),
   estilos en `css/jefes.css`; la hora de las animaciones sigue al redibujar (`--t`). En grupo
   (más de 6 en la arena) la arena lleva `is-stacked`: el jefe solo arriba y sus criaturas abajo (v3.24.1).
+- **Cada pasiva de raza con su dibujo (v3.25.0)**: cuando una pasiva actúa en la pelea se ve algo
+  propio de la raza (la nave nodriza del alienígena cruza y dispara rayos, la mira del elfo, los
+  tréboles del mediano, la luna del licántropo, las espinas de la dríade…). Solo visual.
+  `A.PassiveFx` en `js/views/pasivas-fx.js` (tabla `FX` por pasiva), llamado desde `A.CombatFx.play`
+  con los ayudantes de `A.CombatFx.kit`; estilos en `css/pasivas.css`.
 - **Narrador** (`js/systems/narrator.js`): cada acción se cuenta con una frase
   ("El lobo se lanza y te muerde: 5 de daño."), distinta según el arma, la criatura y
   el resultado. Aparece cuando cae el dado; hasta entonces no se adelanta ni la vida
