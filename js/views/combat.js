@@ -34,6 +34,13 @@
   function arenaBg() { const p = arenaPlace(); return p.bg ? `bg-${p.bg}` : ''; }
   // v3.26.0: el dibujo del lugar en pixel art (ver js/views/pelea-fondo.js)
   function arenaArt() { const p = arenaPlace(); return p.bg && A.ArenaBg ? A.ArenaBg.html(p.bg, p.id) : ''; }
+  // v3.29.0: los jefes también tienen su lugar en pixel art (el Kraken, su mar)
+  function bossArt(c, stageCls) {
+    if (!A.ArenaBg || !c || !c.enemies) return '';
+    const boss = c.enemies.find((e) => e.category === 'boss');
+    const id = boss && (boss.enemyId || boss.id);
+    return id && (stageCls || id === 'kraken') ? A.ArenaBg.html(`jefe-${id}`) : '';
+  }
 
   let mainEl = null;
   let unsubs = [];
@@ -536,7 +543,7 @@
 
     return `
       <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
-        ${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : arenaArt()}
+        ${bossArt(c, stageCls) || (stageCls ? '' : arenaArt())}${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : ''}
         <div class="cb-side cb-allies ${c.party ? `has-teams teams-${Math.min(teams, 4)}` : ''}">
           ${allies}
         </div>

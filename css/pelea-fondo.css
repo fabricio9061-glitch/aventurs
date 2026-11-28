@@ -3,14 +3,14 @@
    La imagen es chica (320x128) y se agranda sin suavizar.
    Una sombra suave arriba y abajo deja leer las tarjetas.
    ============================================================ */
-.cb-arena.bg-pueblo { background: linear-gradient(180deg, #7aa6c8 0%, #b8d2d8 48%, #6e8c46 60%, #4f6a30 100%); }
-.cb-arena[class*="bg-"] > .cb-bgart {
+.cb-arena.bg-pueblo:not(.has-scene) { background: linear-gradient(180deg, #7aa6c8 0%, #b8d2d8 48%, #6e8c46 60%, #4f6a30 100%); }
+.cb-arena > .cb-bgart.cb-bgart {
   position: absolute; inset: 0; z-index: 0; pointer-events: none;
   background-size: cover; background-position: center bottom; background-repeat: no-repeat;
   image-rendering: pixelated; image-rendering: crisp-edges;
   border-radius: inherit;
 }
-.cb-arena[class*="bg-"] > .cb-bgart::after {
+.cb-arena > .cb-bgart.cb-bgart::after {
   content: ''; position: absolute; inset: 0;
   background:
     linear-gradient(180deg, rgba(8, 6, 4, 0.18) 0%, transparent 18%, transparent 62%, rgba(8, 6, 4, 0.42) 100%),
@@ -18,3 +18,11 @@
 }
 /* el degradé viejo de abajo queda debajo del dibujo */
 .cb-arena[class*="bg-"]:has(> .cb-bgart)::before { display: none; }
+
+/* v3.29.0: los jefes. El dibujo en pixel art queda abajo de su escena (lo que se mueve:
+   chispas, hojas, lluvia, murciélagos…). Las piezas que eran el fondo pintado con CSS
+   ya están en el dibujo, así que no van. */
+.cb-arena.has-scene > .cb-bgart.cb-bgart { z-index: 0; }
+.cb-arena:has(> .cb-bgart) > .cb-scene :is(.sc-junk, .sc-trees, .sc-sea, .sc-torii, .sc-moon, .sc-tombs, .sc-window, .sc-chasm, .sc-bridge,
+  .sc-cave-teeth, .sc-ruins-sunk, .sc-pillar, .sc-stone-trees, .sc-swamp, .sc-reeds, .sc-ice, .sc-clouds, .sc-peaks, .sc-planet,
+  .sc-heaven, .sc-cloudfloor, .sc-hellgate, .sc-lab) { display: none; }

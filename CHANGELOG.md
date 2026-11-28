@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.29.0: cada jefe con su lugar en pixel art
+
+- **Los 26 jefes y el Kraken tienen fondo dibujado en pixel art**, como los lugares de la v3.26: la cueva de chatarra del Rey Goblin, la guarida con capullos de la Reina Araña, el claro con troncos gigantes del Ent, la cubierta del barco en la tormenta (Leviatán y Kraken), el santuario con torii y cerezos del Kitsune, la terraza de la torre con libros del Archimago, el mausoleo del Lich, el salón con ventanal y alfombra roja del Vampiro, el puente sobre el fuego del Balrog, el palacio de hielo con aurora del Rey de la Escarcha, el laboratorio de la Mente Colmena, el portón de huesos de Satanás y el resto.
+- Lo que se mueve (chispas, hojas, lluvia, murciélagos, rayos, huevos, telas) sigue igual, arriba del dibujo.
+- Arreglado: en la v3.26 un jefe que aparecía en un pueblo perdía su fondo.
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.28.3: "Apoyo orbital" una sola vez
 
 - Cuando la nave del alienígena dispara, el cartel "Apoyo orbital" sale una sola vez (antes salía también un "¡Apoyo orbital!" debajo).

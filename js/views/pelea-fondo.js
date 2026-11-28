@@ -563,6 +563,343 @@
     },
   };
 
+
+  // ---------- v3.29.0: el lugar de cada jefe ----------
+  // Piezas que usan varios jefes
+  function bricks(b, y0, y1, cols, bw, bh) {
+    bw = bw || 12; bh = bh || 5;
+    for (let y = y0; y < y1; y += bh) for (let x = ((y - y0) / bh % 2) * (bw / 2) - bw; x < W; x += bw) {
+      b.rect(x + 1, y + 1, bw - 1, bh - 1, cols[(b.r() * (cols.length - 1)) | 0]); b.rect(x + 1, y + 1, bw - 1, 1, cols[cols.length - 1]);
+    }
+  }
+  function tiles(b, y0, base, line) {
+    b.rect(0, y0, W, H - y0, base);
+    for (let y = y0 + 3, k = 0; y < H; y += 4 + k++ * 1.6) b.rect(0, y, W, 1, line);
+    for (let x = -240; x < W + 240; x += 22) for (let y = y0; y < H; y += 1) b.px(W / 2 + (x - W / 2) * (0.35 + (y - y0) / 60), y, line);
+  }
+  function planks(b, y0, cols) {
+    for (let y = y0, k = 0; y < H; y += 3 + (k++ >> 1)) {
+      b.rect(0, y, W, 4 + (k >> 1), cols[k % 2]); b.rect(0, y, W, 1, cols[2]);
+      for (let x = (k * 37) % 50; x < W; x += 50 + k * 6) b.rect(x, y, 1, 3 + (k >> 1), cols[3]);
+    }
+  }
+  function pillar(b, x, w, top, c, light, dark) {
+    b.rect(x - w / 2, top, w, H - top, c); b.rect(x - w / 2, top, 2, H - top, light); b.rect(x + w / 2 - 3, top, 3, H - top, dark);
+    b.rect(x - w / 2 - 3, top, w + 6, 4, light); b.rect(x - w / 2 - 3, top + 4, w + 6, 1, dark);
+  }
+  function gothWindow(b, x, y, w, h, glass, frame, moon) {
+    for (let i = 0; i < h; i++) { const t = i < w / 2 ? Math.sqrt(1 - Math.pow((w / 2 - i) / (w / 2), 2)) : 1; const half = Math.round((w / 2) * t); b.rect(x - half - 2, y + i, half * 2 + 4, 1, frame); b.rect(x - half, y + i, half * 2, 1, glass); }
+    if (moon) { b.glow(x, y + h * 0.4, w * 0.8, moon[1], 0.7); b.disc(x, y + h * 0.4, Math.round(w * 0.22), moon[0]); }
+    b.rect(x - 1, y + 2, 2, h - 2, frame); b.rect(x - w / 2, y + Math.round(h * 0.55), w, 2, frame);
+  }
+  function bones(b, n, y0) {
+    const r = b.r;
+    for (let i = 0; i < n; i++) {
+      const x = r() * W; const y = y0 + r() * (H - y0 - 6); if (Math.abs(x - W / 2) < 30) continue;
+      if (r() < 0.3) { b.rect(x - 1, y - 3, 5, 3, '#e8e0c8'); b.px(x, y - 2, '#2a2418'); b.px(x + 2, y - 2, '#2a2418'); }
+      else { b.rect(x, y, 6, 1, '#d8d0b8'); b.px(x - 1, y - 1, '#d8d0b8'); b.px(x + 6, y + 1, '#d8d0b8'); }
+    }
+  }
+  function stormSky(b, cols, cloud) {
+    const r = b.r;
+    b.sky(0, HZ - 14, cols);
+    for (let k = 0; k < 9; k++) { const x = r() * W; const y = 4 + r() * 26; for (let i = 0; i < 6; i++) b.disc(x + i * 7, y + (i % 2) * 2, 6 + (r() * 3 | 0), cloud[k % 2]); }
+  }
+  function sea(b, y0, y1, cols, foam) {
+    const r = b.r;
+    b.sky(y0, y1, cols);
+    for (let i = 0; i < 140; i++) { const y = y0 + Math.pow(r(), 0.8) * (y1 - y0); const w = 2 + (y - y0) * 0.25 + r() * 3; const x = r() * W; b.rect(x, y, w, 1, foam[0]); if (r() < 0.4) b.rect(x + 1, y - 1, w - 2, 1, foam[1]); }
+  }
+
+  const BOSS = {
+    rey_goblin(b) {
+      const r = b.r;
+      ART.cueva(b);
+      // montañas de chatarra
+      for (let k = 0; k < 2; k++) {
+        const cx = k ? W - 60 : 60; const hw = 56; const top = HZ - 18;
+        for (let x = -hw; x <= hw; x++) { const y = Math.round(top + Math.pow(Math.abs(x) / hw, 1.6) * 24); b.rect(cx + x, y, 1, HZ + 6 - y, '#3e3022'); }
+        for (let i = 0; i < 30; i++) {
+          const x = cx - hw * 0.8 + r() * hw * 1.6; const y = top + 4 + Math.pow(Math.abs(x - cx) / hw, 1.6) * 22 + r() * 6; const t = (r() * 4) | 0;
+          if (t === 0) { b.disc(x, y, 3, '#8a7a5a'); b.disc(x, y, 1, '#5a4a30'); }
+          else if (t === 1) { b.rect(x - 3, y, 7, 2, '#9a8058'); b.rect(x - 2, y + 2, 5, 1, '#6a5638'); }
+          else if (t === 2) { b.rect(x, y - 4, 1, 6, '#a8a090'); b.px(x, y - 5, '#d0c8b0'); }
+          else { b.disc(x, y, 2, '#c89a3a'); b.px(x - 1, y - 1, '#f0d070'); }
+        }
+      }
+      // estandartes del rey
+      for (const x of [118, 202]) { b.rect(x, 8, 1, 30, '#4a3a26'); b.rect(x + 1, 10, 12, 18, '#5a7a2a'); for (let i = 0; i < 4; i++) b.rect(x + 1 + i * 3, 28, 2, 2 + (i % 2), '#5a7a2a'); b.rect(x + 5, 15, 4, 4, '#c8a040'); }
+      bones(b, 12, HZ + 10);
+    },
+    reina_arana(b) {
+      const r = b.r;
+      b.sky(0, HZ + 4, ['#0a080c', '#100e14', '#16121a', '#1c1820']);
+      for (let i = 0; i < 36; i++) { const x = r() * W; const y = 6 + r() * (HZ - 6); b.rock(x, y, 12 + r() * 20, 6 + r() * 10, ['#1e1a22', '#221e26'][i % 2], '#2e2834', '#141016'); }
+      for (let x = 0; x < W; x += 5 + r() * 8) { const h = 6 + r() * 26; for (let i = 0; i < h; i++) { const w = Math.round((1 - i / h) * 3); b.rect(x - w, i, w * 2 + 1, 1, '#18141c'); } }
+      // capullos colgando
+      for (let i = 0; i < 6; i++) { const x = 20 + i * 56 + r() * 14; const y = 18 + r() * 24; b.rect(x, 0, 1, y, '#8a8a96'); for (let k = 0; k < 9; k++) b.rect(x - (k < 2 || k > 6 ? 1 : 2), y + k, k < 2 || k > 6 ? 3 : 5, 1, k % 3 ? '#cfccd8' : '#a8a4b4'); }
+      b.glow(W / 2, HZ + 10, 120, 'rgba(110,200,110,1)', 0.15);
+      b.ground(HZ + 4, { far: '#1a181c', base: '#221e22', dark: '#161216', light: '#2e2a30', near: '#1a161a' }, { specks: 260 });
+      // telas en el piso
+      for (let k = 0; k < 5; k++) { const x = 20 + k * 70 + r() * 20; const y = HZ + 14 + r() * 36; for (let a = 0; a < Math.PI; a += 0.25) { for (let d = 0; d < 14; d += 2) b.px(x + Math.cos(a) * d * 1.6, y - Math.sin(a) * d * 0.5, '#5a5864'); } }
+      bones(b, 16, HZ + 8);
+      sides(b, (x) => { for (let i = 0; i < 30; i++) b.px(x - 14 + r() * 28, H - r() * 90, '#cfccd8'); b.rock(x - 18, H + 2, 36, 50, '#18141c', '#262030', '#0c0a0e'); });
+    },
+    ent_anciano(b) {
+      const r = b.r;
+      ART.bosque(b);
+      // troncos enormes con raíces a los costados
+      sides(b, (x, s) => {
+        const tx = x + s * 4; b.rect(tx - 16, 0, 32, H, '#3a2a1a'); b.rect(tx - 16, 0, 6, H, '#56402a'); b.rect(tx + 10, 0, 6, H, '#261a10');
+        for (let y = 4; y < H; y += 7) b.rect(tx - 12 + (y * 7) % 20, y, 6, 1, '#2a1c10');
+        for (let k = 0; k < 3; k++) { let rx = tx - s * 14; let ry = H - 8 - k * 6; for (let i = 0; i < 30; i++) { rx -= s; if (i % 3 === 0) ry += 1; b.rect(rx, ry, 1, 3 - (i / 15 | 0), '#3a2a1a'); } }
+        for (let i = 0; i < 40; i++) b.px(tx - 16 + r() * 32, r() * H, r() < 0.5 ? '#4a7a2e' : '#62963a');
+      });
+      b.rect(0, 0, W, 6, '#16301a'); for (let x = 0; x < W; x += 4) b.disc(x, 6 + (r() * 4 | 0), 4, r() < 0.5 ? '#1a3a20' : '#22482a');
+      for (let i = 0; i < 10; i++) { const x = r() * W; const y = HZ + 10 + r() * 46; if (Math.abs(x - W / 2) < 30) continue; b.rect(x, y - 2, 1, 2, '#e8e0c8'); b.rect(x - 2, y - 4, 5, 2, i % 2 ? '#c84a3a' : '#e0a040'); b.px(x - 1, y - 4, '#fff'); }
+    },
+    leviatan(b) {
+      const r = b.r;
+      stormSky(b, ['#1a2230', '#232e3e', '#2e3c4e', '#3a4c5e'], ['#141a24', '#1c2430']);
+      sea(b, HZ - 14, HZ + 18, ['#1a3a54', '#16324a', '#122a40', '#0e2236'], ['#5a8aa8', '#a8d0e8']);
+      // olas grandes con espuma
+      for (let k = 0; k < 3; k++) { const y0 = HZ - 8 + k * 8; for (let x = 0; x < W; x++) { const h = Math.max(0, Math.sin((x + k * 40) / (14 + k * 4)) * (3 + k)); b.rect(x, y0 - h, 1, h + 1, '#1e4662'); if (h > 2 + k * 0.8) b.px(x, y0 - h, '#d8eef8'); } }
+      planks(b, HZ + 18, ['#5a3e26', '#4e3420', '#6e5034', '#2e1e10']);
+      b.rect(0, HZ + 16, W, 3, '#3a2616'); for (let x = 4; x < W; x += 24) b.rect(x, HZ + 8, 3, 10, '#4a321e');
+      b.rect(0, HZ + 8, W, 2, '#6a4a2e');
+      sides(b, (x) => { b.rect(x - 2, 0, 5, H, '#3a2616'); b.rect(x - 1, 0, 1, H, '#5a3e26'); for (let i = 0; i < 8; i++) b.rect(x - 20 + i * 6, 6 + i * 10, 1, 12, '#8a7a5a'); });
+    },
+    kraken(b) { BOSS.leviatan(b); b.ctx.globalAlpha = 0.35; b.rect(0, 0, W, H, '#1a1030'); b.ctx.globalAlpha = 1; },
+    kyubi(b) {
+      const r = b.r;
+      b.sky(0, HZ, ['#120e2a', '#1e1640', '#2e2056', '#44306a']);
+      b.stars(60, 50, ['#ffffff', '#c8c0ff']);
+      b.moon(220, 24, 14, '#fff4e0', '#e8d8c0', 'rgba(255,200,160,1)');
+      b.ridge(HZ - 6, 14, 4, '#241a3a');
+      // torii
+      const tx = W / 2; b.rect(tx - 44, HZ - 46, 88, 4, '#c8302a'); b.rect(tx - 48, HZ - 48, 96, 2, '#1a0a0a'); b.rect(tx - 36, HZ - 38, 72, 3, '#a82822');
+      b.rect(tx - 32, HZ - 44, 5, 50, '#b82a24'); b.rect(tx + 27, HZ - 44, 5, 50, '#b82a24'); b.rect(tx - 32, HZ - 44, 1, 50, '#e05040'); b.rect(tx + 27, HZ - 44, 1, 50, '#e05040'); b.rect(tx - 3, HZ - 42, 6, 4, '#e8c060');
+      b.ground(HZ + 4, { far: '#2a2236', base: '#30283c', dark: '#241c2e', light: '#3e344c', near: '#2a2234' }, { specks: 160 });
+      // camino de piedras
+      for (let y = HZ + 6, k = 0; y < H; y += 4 + k++) { const w = 14 + (y - HZ) * 1.2; b.rect(W / 2 - w / 2, y, w, 3 + (k >> 1), '#5a5266'); b.rect(W / 2 - w / 2, y, w, 1, '#7a7288'); }
+      // faroles de piedra
+      for (const s of [-1, 1]) { const lx = W / 2 + s * 74; b.rect(lx - 2, HZ - 4, 4, 14, '#6a6478'); b.rect(lx - 5, HZ - 10, 10, 6, '#7a748a'); b.rect(lx - 3, HZ - 9, 6, 4, '#ffc870'); b.glow(lx, HZ - 7, 16, 'rgba(255,190,110,1)', 0.6); b.rect(lx - 7, HZ - 12, 14, 2, '#5a546a'); }
+      // cerezos
+      sides(b, (x, s) => {
+        b.rect(x - 2, H - 60, 5, 60, '#3a2028'); for (let i = 0; i < 20; i++) b.px(x - s * i * 0.8, H - 50 - i * 0.6, '#3a2028');
+        for (let i = 0; i < 9; i++) b.disc(x - 20 + r() * 40, H - 70 + r() * 26, 7 + (r() * 4 | 0), i % 2 ? '#e890b0' : '#f4b0c8');
+        for (let i = 0; i < 40; i++) b.px(x - 24 + r() * 48, H - 76 + r() * 34, '#ffd8e4');
+      });
+    },
+    archimago(b) {
+      const r = b.r;
+      b.sky(0, HZ, ['#0e0a24', '#1a1238', '#281c52', '#3a2a6a']);
+      b.stars(90, HZ - 10, ['#ffffff', '#c8b0ff', '#a0e0ff']);
+      b.ctx.globalAlpha = 0.4; b.glow(70, 28, 60, 'rgba(160,90,255,1)'); b.ctx.globalAlpha = 1;
+      // mar de nubes abajo (estamos muy alto)
+      for (let x = -6; x < W + 6; x += 8) b.disc(x, HZ - 6 + (r() * 3 | 0), 6, '#3a3270');
+      // almenas de la torre
+      b.rect(0, HZ - 4, W, 10, '#4a4258'); b.rect(0, HZ - 4, W, 1, '#6a6280');
+      for (let x = 0; x < W; x += 16) { b.rect(x, HZ - 10, 9, 6, '#4a4258'); b.rect(x, HZ - 10, 9, 1, '#6a6280'); }
+      tiles(b, HZ + 6, '#3a3448', '#2a2436');
+      for (let a = 0; a < Math.PI * 2; a += 0.02) b.px(W / 2 + Math.cos(a) * 70, HZ + 30 + Math.sin(a) * 12, '#8a60e0');
+      b.ctx.globalAlpha = 0.2; b.glow(W / 2, HZ + 30, 90, 'rgba(160,110,255,1)'); b.ctx.globalAlpha = 1;
+      // estantes con libros a los costados
+      sides(b, (x) => {
+        b.rect(x - 16, H - 90, 32, 90, '#3a2414'); b.rect(x - 16, H - 90, 32, 2, '#5a3a22');
+        for (let y = H - 86; y < H - 6; y += 14) { b.rect(x - 14, y + 11, 28, 2, '#5a3a22'); for (let k = x - 14; k < x + 13; k += 3) b.rect(k, y + 1 + (r() * 3 | 0), 2, 10 - (r() * 3 | 0), ['#8a2a2a', '#2a4a8a', '#2a7a4a', '#8a6a2a', '#5a2a7a'][(r() * 5) | 0]); }
+      });
+    },
+    lich(b) {
+      const r = b.r;
+      ART.noche(b);
+      b.ctx.globalAlpha = 0.25; b.rect(0, 0, W, H, '#1a4a2a'); b.ctx.globalAlpha = 1;
+      // mausoleo al fondo
+      const mx = W / 2; b.rect(mx - 30, HZ - 30, 60, 30, '#3a3e40'); for (let i = 0; i < 12; i++) b.rect(mx - 34 + i * 2.6, HZ - 30 - i, 68 - i * 5.2, 1, '#4a4e50');
+      for (const k of [-22, -8, 8, 22]) b.rect(mx + k - 2, HZ - 28, 4, 28, '#56595c');
+      b.rect(mx - 6, HZ - 18, 12, 18, '#0a0c0a'); b.glow(mx, HZ - 8, 24, 'rgba(110,255,150,1)', 0.5);
+      for (let i = 0; i < 16; i++) { const x = r() * W; const y = HZ + 6 + r() * 50; b.glow(x, y, 4, 'rgba(120,255,160,1)', 0.4); }
+    },
+    senor_vampiro(b) {
+      const r = b.r;
+      bricks(b, 0, HZ + 4, ['#2a1a20', '#301e24', '#26161c', '#3a2830']);
+      gothWindow(b, W / 2, 6, 54, 58, '#3a1018', '#140a0e', ['#ff6a5a', 'rgba(255,60,60,1)']);
+      for (const s of [-1, 1]) gothWindow(b, W / 2 + s * 92, 14, 22, 36, '#2a0e16', '#140a0e');
+      // cortinas rojas
+      for (const s of [-1, 1]) for (let i = 0; i < 12; i++) b.rect(W / 2 + s * (32 + i) - (s < 0 ? 1 : 0), 4, 1, 60 - Math.abs(6 - i) * 2, i % 3 ? '#8a1a22' : '#b02a30');
+      tiles(b, HZ + 4, '#2a2024', '#1a1216');
+      // alfombra roja al medio
+      for (let y = HZ + 4; y < H; y++) { const w = 20 + (y - HZ) * 1.4; b.rect(W / 2 - w / 2, y, w, 1, '#7a1420'); b.px(W / 2 - w / 2, y, '#c8a040'); b.px(W / 2 + w / 2 - 1, y, '#c8a040'); }
+      sides(b, (x) => pillar(b, x, 20, 0, '#3a2e34', '#56484e', '#221a1e'));
+    },
+    balrog(b) {
+      const r = b.r;
+      b.sky(0, HZ, ['#0c0606', '#160a08', '#22100a', '#2e160c']);
+      for (let i = 0; i < 30; i++) b.rock(r() * W, 6 + r() * (HZ - 10), 14 + r() * 20, 8 + r() * 10, ['#1e1210', '#241612'][i % 2], '#3a2018', '#100806');
+      // el abismo con fuego abajo
+      b.sky(HZ - 4, H, ['#1a0806', '#3a1008', '#6a1e0a', '#a8360e', '#e06a1a']);
+      b.glow(W / 2, H, 200, 'rgba(255,120,30,1)', 0.5);
+      for (let i = 0; i < 50; i++) b.px(r() * W, HZ + r() * 50, r() < 0.5 ? '#ffb040' : '#ff6020');
+      // el puente de piedra
+      const y0 = HZ + 22; b.rect(0, y0, W, 14, '#3a302a'); b.rect(0, y0, W, 2, '#5a4c42'); for (let x = 0; x < W; x += 10) b.rect(x, y0 + 2, 1, 12, '#2a2220');
+      b.rect(0, y0 + 14, W, 3, '#1a1210'); for (let x = 0; x < W; x += 6) b.rect(x, y0 + 17, 4, 3 + ((x * 7) % 5), '#2a1e18');
+      b.rect(0, y0 + 26, W, H, 'rgba(0,0,0,0)');
+      for (let y = y0 + 22; y < H; y++) b.rect(0, y, W, 1, ['#c04a12', '#d85a16', '#a83c10'][y % 3]);
+    },
+    tarrasca(b) {
+      const r = b.r;
+      ART.cueva(b);
+      b.ctx.globalAlpha = 0.3; b.rect(0, 0, W, H, '#5a2a10'); b.ctx.globalAlpha = 1;
+      // dientes de roca enormes arriba
+      for (let x = -10; x < W + 10; x += 22 + r() * 10) { const h = 18 + r() * 20; for (let i = 0; i < h; i++) { const w = Math.round((1 - i / h) * 9); b.rect(x - w, i, w * 2 + 1, 1, '#1e140e'); b.px(x - w, i, '#3a2a1c'); } }
+      for (let k = 0; k < 4; k++) { let x = 30 + k * 80; let y = HZ + 6; for (let i = 0; i < 20; i++) { y += 1; x += r() < 0.5 ? -1 : 1; b.px(x, y, '#120c08'); b.px(x + 1, y, '#120c08'); } }
+    },
+    cthulhu(b) {
+      const r = b.r;
+      b.sky(0, HZ - 10, ['#0e1a14', '#14261c', '#1c3226', '#264030']);
+      b.ctx.globalAlpha = 0.4; b.glow(240, 20, 60, 'rgba(120,255,160,1)'); b.ctx.globalAlpha = 1;
+      b.moon(240, 20, 9, '#c8f0b8', '#90c080');
+      // ruinas hundidas, torcidas
+      for (const [x, w, h, sk] of [[40, 14, 50, 0.3], [78, 10, 34, -0.2], [228, 16, 56, -0.25], [272, 10, 38, 0.35]]) { for (let i = 0; i < h; i++) b.rect(x + i * sk, HZ - h + i, w, 1, i % 9 ? '#1a3028' : '#0e1c16'); for (let i = 0; i < 6; i++) b.px(x + 3 + (r() * (w - 6)), HZ - h + 6 + r() * (h - 12), '#4ac080'); }
+      sea(b, HZ - 10, HZ + 10, ['#12302a', '#0e2822', '#0a201a'], ['#2a5a48', '#4a8a6a']);
+      b.ground(HZ + 10, { far: '#1e2a22', base: '#243028', dark: '#18221c', light: '#34443a', near: '#1c261e' }, { specks: 200 });
+      for (let i = 0; i < 14; i++) { const x = r() * W; if (Math.abs(x - W / 2) < 40) continue; const y = HZ + 14 + r() * 40; for (let k = 0; k < 8; k++) b.px(x + Math.sin(k) * 2, y - k, '#2a6a4a'); }
+      sides(b, (x, s) => { for (let k = 0; k < 2; k++) { let tx = x + k * 10 * s; for (let y = H; y > H - 70; y--) { tx += Math.sin(y / 6 + k) * 0.8; b.rect(tx - 3 + (H - y) / 30, y, 6 - (H - y) / 14, 1, '#1a3a2a'); } } });
+    },
+    demonio_mayor(b) {
+      const r = b.r;
+      ART.infierno(b);
+      sides(b, (x) => { pillar(b, x, 22, 6, '#2a0c0a', '#4a1a14', '#160606'); for (let y = 20; y < H; y += 16) b.rect(x - 4, y, 8, 3, '#ff5a14'); });
+      // sello en el piso
+      for (let a = 0; a < Math.PI * 2; a += 0.015) b.px(W / 2 + Math.cos(a) * 60, HZ + 34 + Math.sin(a) * 10, '#ff4a14');
+      for (let k = 0; k < 5; k++) { const a1 = (k * 4 * Math.PI) / 5 - Math.PI / 2; const a2 = ((k + 1) * 4 * Math.PI) / 5 - Math.PI / 2; for (let t = 0; t < 1; t += 0.01) b.px(W / 2 + (Math.cos(a1) * (1 - t) + Math.cos(a2) * t) * 60, HZ + 34 + (Math.sin(a1) * (1 - t) + Math.sin(a2) * t) * 10, '#c83010'); }
+    },
+    fenix_ancestral(b) {
+      const r = b.r;
+      b.sky(0, HZ, ['#3a1a10', '#6a2a14', '#a84a1a', '#e08a30', '#f4c060']);
+      b.disc(W / 2, HZ - 6, 22, '#ffe0a0'); b.glow(W / 2, HZ - 6, 90, 'rgba(255,200,100,1)', 0.6);
+      b.ridge(HZ, 8, 4, '#4a2a1a');
+      // árboles de piedra
+      for (let x = 10; x < W; x += 26 + r() * 20) { if (Math.abs(x - W / 2) < 30) continue; b.deadTree(x, HZ + 2, 22 + r() * 16, '#5a5250', r() < 0.5 ? 1 : -1); }
+      b.ground(HZ + 3, { far: '#4a3a30', base: '#5a463a', dark: '#40322a', light: '#7a6252', near: '#4a3a30' }, { specks: 260 });
+      for (let i = 0; i < 50; i++) b.px(r() * W, r() * H, r() < 0.5 ? '#a8a098' : '#ffb040');
+      sides(b, (x, s) => { b.deadTree(x, H, 84, '#6a625e', -s); b.rect(x - 4, H - 84, 9, 84, '#6a625e'); b.rect(x - 4, H - 84, 2, 84, '#8a8280'); });
+    },
+    hidra(b) {
+      const r = b.r;
+      ART.pantano(b);
+      b.ctx.globalAlpha = 0.3; b.rect(0, 0, W, H, '#0a2a10'); b.ctx.globalAlpha = 1;
+      sea(b, HZ + 2, HZ + 16, ['#1e3a22', '#1a3420', '#162e1c'], ['#3a6a3a', '#6aa04a']);
+      for (let i = 0; i < 16; i++) { const x = r() * W; const y = HZ + 3 + r() * 12; b.rect(x, y, 4, 1, '#3a8a3a'); b.px(x + 1, y - 1, '#5aa84a'); }
+    },
+    rey_escarcha(b) {
+      const r = b.r;
+      b.sky(0, HZ, ['#0e1a30', '#16284a', '#20406a', '#3a6088']);
+      // aurora
+      for (let k = 0; k < 3; k++) { const c = ['#40e0a0', '#40c0e0', '#a060e0'][k]; b.ctx.globalAlpha = 0.35; for (let x = 0; x < W; x++) { const y = 10 + k * 6 + Math.sin(x / 26 + k) * 8; b.rect(x, y, 1, 10 + Math.sin(x / 9) * 4, c); } b.ctx.globalAlpha = 1; }
+      b.stars(50, 40, ['#ffffff', '#c0e0ff']);
+      b.peaks(HZ, [{ x: 40, y: 30, s: 1.4 }, { x: 120, y: 22, s: 1.2 }, { x: 210, y: 26, s: 1.3 }, { x: 290, y: 20, s: 1.2 }], '#7aa0c8', '#5a80a8', ['#e8f4ff', '#c0d8f0']);
+      b.ground(HZ + 2, { far: '#c8dcf0', base: '#dceaf8', dark: '#b0c8e0', light: '#f4faff', near: '#c4d8ec' }, { specks: 240 });
+      for (let i = 0; i < 12; i++) { const x = r() * W; const y = HZ + 8 + r() * 44; b.rect(x, y, 8 + r() * 14, 1, '#a8d0ec'); }
+      sides(b, (x) => { for (let k = 0; k < 4; k++) { const cx = x - 16 + k * 10; const h = 40 + r() * 60; for (let i = 0; i < h; i++) { const w = Math.round((i / h) * 6); b.rect(cx - w, H - h + i, w * 2 + 1, 1, k % 2 ? '#a8d8f8' : '#7ab8e8'); b.px(cx - w, H - h + i, '#e8f8ff'); } } });
+    },
+    golem_primordial(b) {
+      const r = b.r;
+      ART.desierto(b);
+      b.ctx.globalAlpha = 0.25; b.rect(0, 0, W, H, '#8a5a2a'); b.ctx.globalAlpha = 1;
+      // monolitos con glifos
+      for (const [x, h] of [[70, 40], [100, 26], [222, 44], [252, 30]]) { b.rect(x - 6, HZ + 4 - h, 12, h, '#8a6a44'); b.rect(x - 6, HZ + 4 - h, 3, h, '#a8865a'); b.rect(x + 3, HZ + 4 - h, 3, h, '#6a4e30'); for (let y = HZ + 8 - h; y < HZ; y += 7) { b.rect(x - 2, y, 4, 1, '#f0a030'); b.px(x, y + 1, '#f0a030'); } }
+    },
+    reina_sombras(b) {
+      const r = b.r;
+      b.sky(0, H, ['#050408', '#08060e', '#0c0a14', '#100c1a', '#0c0a12']);
+      for (let i = 0; i < 4; i++) { const x = 40 + i * 80; pillar(b, x, 12, 4, '#14101c', '#1e1828', '#0a080e'); }
+      b.ground(HZ + 4, { far: '#0e0c14', base: '#120e18', dark: '#0a080e', light: '#1c1826', near: '#0e0c14' }, { specks: 200 });
+      for (let i = 0; i < 30; i++) b.px(r() * W, r() * H, '#2a2040');
+      for (let k = 0; k < 6; k++) { const x = r() * W; const y = 10 + r() * 50; b.rect(x, y, 2, 1, '#c060ff'); b.rect(x + 4, y, 2, 1, '#c060ff'); }
+    },
+    volibear(b) {
+      const r = b.r;
+      stormSky(b, ['#141a26', '#1e2636', '#2a3446', '#3a465a'], ['#0e121a', '#181e2a']);
+      b.peaks(HZ, [{ x: 50, y: 30, s: 1 }, { x: 160, y: 22, s: 0.9 }, { x: 270, y: 28, s: 1 }], '#4a566a', '#3a4458', ['#d8e4f0', '#a8b8cc']);
+      for (let x = -4; x < W + 6; x += 6 + r() * 6) { b.pine(x, HZ + 4, 12 + r() * 8, '#1e3028', '#2a3e34'); b.px(x, HZ + 4 - 12, '#e8f0f8'); }
+      b.ground(HZ + 4, { far: '#b8c4d4', base: '#c8d4e2', dark: '#a0aec2', light: '#e4ecf6', near: '#b0bece' }, { specks: 260 });
+      sides(b, (x) => { b.pine(x, H + 4, 76, '#14241e', '#1e3228'); for (let i = 0; i < 4; i++) b.rect(x - 4 - i * 4, H - 70 + i * 18, 8 + i * 8, 2, '#e8f0f8'); });
+    },
+    titan(b) {
+      const r = b.r;
+      ART.montana(b);
+      b.peaks(HZ - 20, [{ x: W / 2, y: -10, s: 0.7 }], '#5a6476', '#4a5262', ['#ffffff', '#d0dcea']);
+      for (let k = 0; k < 6; k++) b.cloud(r() * W, HZ - 22 + r() * 10, 30, '#f4f8fc', '#d8e2ec');
+      b.ground(HZ + 4, { far: '#6a6a62', base: '#7a786c', dark: '#5e5c52', light: '#9a978a', near: '#6c6a5e' }, { specks: 300 });
+      for (let i = 0; i < 18; i++) { const x = r() * W; const y = HZ + 8 + r() * 46; b.rect(x, y, 4 + r() * 10, 1, '#eef2f6'); }
+      for (let i = 0; i < 10; i++) b.rock(r() * W, HZ + 8 + r() * 44, 4 + r() * 10, 2 + r() * 4, '#5a5a54', '#7e7c72', '#3e3e3a');
+      sides(b, (x) => { b.rock(x - 20, H + 2, 40, 34, '#4e4e4a', '#6e6c66', '#363632'); b.rect(x - 16, H - 33, 30, 3, '#eef2f6'); });
+    },
+    ysera(b) {
+      ART.sueno(b);
+      b.ctx.globalAlpha = 0.25; b.rect(0, 0, W, H, '#20a060'); b.ctx.globalAlpha = 1;
+    },
+    aurelion_sol(b) {
+      const r = b.r;
+      ART.espacio(b);
+      b.ctx.globalAlpha = 0.5; b.glow(W / 2, 30, 90, 'rgba(255,200,90,1)'); b.ctx.globalAlpha = 1;
+      for (let i = 0; i < 8; i++) b.bigStar(r() * W, r() * 60, '#ffe8a0');
+    },
+    alamuerte(b) {
+      const r = b.r;
+      ART.volcan(b);
+      for (let k = 0; k < 5; k++) { let x = 20 + k * 64; let y = HZ + 6; for (let i = 0; i < 40; i++) { y += 1; x += r() < 0.5 ? -1 : 1; b.rect(x, y, 2, 1, i % 3 ? '#ff7a20' : '#ffd060'); } }
+    },
+    devorador(b) {
+      const r = b.r;
+      b.rect(0, 0, W, H, '#08040e');
+      b.ctx.globalAlpha = 0.5; b.glow(W / 2, 40, 120, 'rgba(120,40,180,1)'); b.ctx.globalAlpha = 1;
+      b.stars(120, H, ['#ffffff', '#a080c0']);
+      // un planeta partido
+      const px = 70; const py = 34; b.disc(px, py, 18, '#3a6a9a'); b.disc(px - 4, py - 4, 8, '#4a8a5a'); b.disc(px + 6, py + 6, 5, '#4a8a5a');
+      for (let y = -18; y <= 18; y++) b.rect(px + 4 + Math.sin(y / 3) * 3, py + y, 30, 1, '#08040e');
+      for (let i = 0; i < 18; i++) b.rect(px + 12 + r() * 30, py - 14 + r() * 28, 2 + (r() * 3 | 0), 2, '#3a6a9a');
+      // rocas flotando como piso
+      b.ground(HZ + 8, { far: '#241a30', base: '#2c2238', dark: '#1e162a', light: '#3e3250', near: '#241a30' }, { specks: 200 });
+      for (let x = 0; x < W; x += 3) b.rect(x, HZ + 6 + (r() * 3 | 0), 3, 3, '#2c2238');
+      for (let i = 0; i < 8; i++) b.rock(r() * W, 50 + r() * 20, 6 + r() * 8, 3 + r() * 3, '#2c2238', '#4a3e60', '#160e20');
+    },
+    dios(b) {
+      const r = b.r;
+      ART.cielo(b);
+      b.ctx.globalAlpha = 0.3; b.rect(0, 0, W, H, '#ffd870'); b.ctx.globalAlpha = 1;
+      sides(b, (x) => pillar(b, x, 18, 4, '#f0e8d0', '#ffffff', '#c8bc98'));
+    },
+    satanas(b) {
+      const r = b.r;
+      ART.infierno(b);
+      // portón de huesos detrás
+      const cx = W / 2; for (let a = Math.PI; a <= Math.PI * 2; a += 0.01) { for (let t = 0; t < 6; t++) b.px(cx + Math.cos(a) * (112 + t), HZ + 4 + Math.sin(a) * (70 + t), t % 3 ? '#d8ccb0' : '#a89878'); }
+      for (let a = Math.PI; a <= Math.PI * 2; a += 0.26) { const x = cx + Math.cos(a) * 115; const y = HZ + 4 + Math.sin(a) * 73; b.rect(x - 2, y - 2, 5, 4, '#f0e8d0'); b.px(x - 1, y - 1, '#1a0606'); b.px(x + 1, y - 1, '#1a0606'); }
+      b.ctx.globalAlpha = 0.4; b.glow(cx, HZ, 70, 'rgba(255,60,20,1)'); b.ctx.globalAlpha = 1;
+      sides(b, (x) => { pillar(b, x, 20, 10, '#2a0a08', '#4a1810', '#140404'); bones(b, 4, H - 20); });
+    },
+    mente_colmena(b) {
+      const r = b.r;
+      b.rect(0, 0, W, HZ + 6, '#1a2226');
+      for (let y = 0; y < HZ + 6; y += 16) for (let x = 0; x < W; x += 24) { b.rect(x + 1, y + 1, 22, 14, '#222c32'); b.rect(x + 1, y + 1, 22, 1, '#2e3a42'); b.px(x + 3, y + 3, '#3e4a52'); b.px(x + 21, y + 3, '#3e4a52'); }
+      // caños y luces
+      b.rect(0, 10, W, 4, '#3a4448'); b.rect(0, 10, W, 1, '#56626a'); b.rect(0, 24, W, 2, '#2a3236');
+      for (let x = 10; x < W; x += 30) { b.rect(x, 30, 4, 3, r() < 0.5 ? '#40ff80' : '#ff4040'); b.glow(x + 2, 31, 6, 'rgba(100,255,140,1)', 0.4); }
+      // pantallas con ondas
+      for (const sx of [60, 230]) { b.rect(sx, 36, 34, 22, '#0a1414'); b.rect(sx + 1, 37, 32, 20, '#0e2a20'); for (let x = 0; x < 32; x++) b.px(sx + 1 + x, 47 + Math.sin(x / 2.5) * 5, '#40ff90'); }
+      // tanques verdes
+      sides(b, (x) => { b.rect(x - 12, H - 88, 24, 88, '#1a3a2a'); b.rect(x - 10, H - 84, 20, 80, '#2a8a5a'); b.ctx.globalAlpha = 0.4; b.rect(x - 8, H - 84, 4, 80, '#c0ffe0'); b.ctx.globalAlpha = 1; for (let i = 0; i < 8; i++) b.px(x - 6 + r() * 12, H - 80 + r() * 70, '#c0ffe0'); b.rect(x - 14, H - 90, 28, 4, '#56626a'); });
+      // piso de rejilla
+      b.rect(0, HZ + 6, W, H, '#2a3236');
+      for (let y = HZ + 8, k = 0; y < H; y += 3 + (k++ >> 1)) b.rect(0, y, W, 1, '#1a2024');
+      for (let x = -240; x < W + 240; x += 14) for (let y = HZ + 6; y < H; y++) b.px(W / 2 + (x - W / 2) * (0.35 + (y - HZ) / 60), y, '#1a2024');
+      b.ctx.globalAlpha = 0.07; b.glow(W / 2, HZ + 20, 120, 'rgba(100,255,160,1)'); b.ctx.globalAlpha = 1;
+    },
+  };
+  for (const k of Object.keys(BOSS)) ART[`jefe-${k}`] = BOSS[k];
+
   const cache = {};
   function toUrl(canvas) {
     try {
