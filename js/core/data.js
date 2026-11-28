@@ -25,6 +25,25 @@
     regions: [], races: [], weapons: [], armors: [], items: [],
     enemies: [], spells: [], recipes: [], npcs: [], bags: [], quests: [], events: [],
 
+    /**
+     * v3.39: el mapa crece para todos lados (las Tierras Bajas y Altas se corrieron 400 a la derecha y 420 abajo).
+     * Si en el editor moviste una zona con el mapa viejo, se acomoda: las de las tierras del medio
+     * se corren igual; las del Cielo, Espacio, Infierno y las grietas toman su lugar nuevo.
+     */
+    MAP_DX: 400,
+    MAP_DY: 420,
+    _movePosV2(list, seedById) {
+      for (const r of list) {
+        if (r._source !== 'editor' || r.mapV >= 2 || !r.pos || typeof r.pos.y !== 'number') continue;
+        if (!(r._patched || []).includes('pos')) continue; // la posición es la del juego (ya nueva)
+        const seed = seedById.get(r.id);
+        const old = r.pos;
+        if (seed && seed.pos && old.x >= 1820) r.pos = { ...seed.pos };
+        else r.pos = { x: old.x + Data.MAP_DX, y: old.y + Data.MAP_DY };
+        r.mapV = 2;
+      }
+    },
+
     init() {
       const overrides = Data._loadOverrides();
       const seed = A.Seed || {};
@@ -57,6 +76,7 @@
         for (const id of deleted) byId.delete(id);
 
         Data[key] = [...byId.values()];
+        if (key === 'regions') Data._movePosV2(Data.regions, new Map(seedList.map((e) => [e.id, e])));
       }
 
       console.log('[Data] Inicializado. Counts:', Data._counts());

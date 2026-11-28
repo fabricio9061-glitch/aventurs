@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.39.0: el mapa crece para todos lados
+
+- **El mapa ya no crece solo hacia la derecha.** Ahora es más cuadrado y cada tierra está en su lado:
+  - Al medio, las **Tierras Bajas** (donde empezás) y las **Tierras Altas**, igual que antes.
+  - A la izquierda, **El Pasado** (la Era de los Dinosaurios). A la derecha, **El Futuro** (el Mundo de las Máquinas).
+  - Arriba, **El Cielo**, y en la esquina de arriba a la derecha, **El Espacio**.
+  - Abajo, el **Mar del Sur** y **El Infierno**.
+- Los caminos, las distancias y los niveles no cambian: solo dónde se dibuja cada lugar. Las grietas siguen saltando con su línea de puntos que brilla.
+- El mapa arranca mostrando lo que conocés. El botón del mapa (abajo a la derecha) aleja hasta ver casi todo; en el celular entra mucho más que antes.
+- El editor usa el mapa nuevo. Si habías movido zonas con el editor, se acomodan solas.
+- En grupo: no cambió la versión del grupo, pero actualicen los dos.
+
 ## Versión 3.38.0: las grietas del pasado y del futuro
 
 - **Dos grietas nuevas en el mapa.** El mapa se agranda a la derecha, pasando el Cielo, el Espacio y el Infierno, con dos tierras nuevas pintadas: **La Era de los Dinosaurios** (arriba) y **El Mundo de las Máquinas** (abajo).

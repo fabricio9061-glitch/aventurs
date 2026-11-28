@@ -503,7 +503,7 @@
   }
 
   function newRegionAt(pos) {
-    createNew('regions', { pos, name: 'Zona nueva' });
+    createNew('regions', { pos, mapV: 2, name: 'Zona nueva' });
   }
 
   async function duplicate() {

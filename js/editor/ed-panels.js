@@ -24,12 +24,13 @@
   // Zonas
   // ============================================================
 
-  const MAP_W = 1280;
-  const MAP_H = 860;
+  // v3.39: el mismo tamaño que el mapa del juego (casi cuadrado)
+  const MAP_W = (A.Views && A.Views.Map && A.Views.Map.W) || 2620;
+  const MAP_H = (A.Views && A.Views.Map && A.Views.Map.H) || 1720;
 
   function regionMap(d) {
     const regions = A.Data.regions.filter((r) => r.id !== d.id && r.pos);
-    const me = d.pos || { x: 640, y: 430 };
+    const me = d.pos || { x: 1040, y: 850 };
     const all = regions.concat([{ ...d, pos: me }]);
     const byId = new Map(all.map((r) => [r.id, r]));
     const roads = [];
