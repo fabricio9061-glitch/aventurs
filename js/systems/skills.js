@@ -1243,8 +1243,13 @@
       const ok = k.save(x, sk.save, { label: sk.name, resist: '', fail: '' });
       const base = k.rollDamage(x, { mult: sk.mult || 1 });
       const armor = Math.floor((k.playerStats().armor || 0) / 2);
-      const dmg = Math.max(1, (ok ? Math.floor(base / 2) : base) - armor);
-      const got = k.hurtPlayer(x, dmg, { element: b.element, say: ok ? 'Desviás parte del hechizo: {d} de daño.' : b.fail });
+      let dmg = Math.max(1, (ok ? Math.floor(base / 2) : base) - armor);
+      // v3.32.0: la armadura mágica (Tabardo arcano, túnicas, mantos) dispersa parte del hechizo
+      const cut = A.Balance && A.Balance.spellWard ? A.Balance.spellWard(p) : 0;
+      const warded = cut > 0 ? Math.min(dmg - 1, Math.round(dmg * cut)) : 0;
+      if (warded > 0) dmg -= warded;
+      const say = ok ? 'Desviás parte del hechizo: {d} de daño.' : b.fail;
+      const got = k.hurtPlayer(x, dmg, { element: b.element, say: warded > 0 && say ? `${say} Tu armadura dispersa ${warded}.` : say });
       if (!ok && got > 0 && p.hp > 0 && b.status && Math.random() < 0.35) k.status(p, b.status, { turns: b.turns, value: valueFor(b.status, x.tier), source: x.id });
     },
 

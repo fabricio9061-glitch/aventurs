@@ -394,6 +394,13 @@
     return { total, free: FREE_WEIGHT, penalty: Math.max(0, total - FREE_WEIGHT) };
   }
 
+  /** v3.32.0: las armaduras mágicas dispersan los hechizos de las criaturas: te sacan esta parte del daño. */
+  const SPELL_WARD = 0.25;
+  function spellWard(p) {
+    const armor = p && p.equipment && p.equipment.armor && A.Data ? A.Data.getById('armors', p.equipment.armor) : null;
+    return armor && armor.magic ? SPELL_WARD : 0;
+  }
+
   function playerCombatStats(p) {
     if (!p) return null;
     const weapon = p.equipment && p.equipment.weapon ? A.Data.getById('weapons', p.equipment.weapon) : null;
@@ -811,6 +818,7 @@
     hitChance,
     Progression,
     playerCombatStats,
+    spellWard, SPELL_WARD, // v3.32.0
     weightOf,
     FREE_WEIGHT,
     weaponFit,

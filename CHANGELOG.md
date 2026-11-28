@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.32.0: las armaduras mágicas y la Matamuertos hacen lo que dicen
+
+- **Las armaduras mágicas dispersan los hechizos** (Tabardo arcano, túnicas, mantos, vestiduras: las 21 que dicen "mágica"). Los hechizos que te tiran las criaturas te hacen un 25% menos de daño (nunca menos de 1). La crónica dice cuánto dispersó tu armadura. Antes no hacían nada.
+- **La Matamuertos pega +3 de daño a los no muertos** (esqueletos, zombis, fantasmas...). Antes les pegaba igual que a todos.
+- Las dos cosas aparecen en "Qué te da".
+- Cambian reglas: el grupo pide que los dos actualicen.
+
 ## Versión 3.31.1: la ficha de armas y armaduras dice todo lo que dan
 
 - **La esquiva de la armadura ahora dice que sube tu Defensa** (el número de tu ficha). Antes decía "esquiva" y no se entendía por qué subía la defensa (por ejemplo, el Tabardo arcano: +2 de armadura y +2 de defensa).
