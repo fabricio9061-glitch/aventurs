@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.28.3: "Apoyo orbital" una sola vez
+
+- Cuando la nave del alienígena dispara, el cartel "Apoyo orbital" sale una sola vez (antes salía también un "¡Apoyo orbital!" debajo).
+
 ## Versión 3.28.2: la nave nodriza en pixel art
 
 - **La nave del alienígena ahora es pixel art,** como el resto del juego: cúpula de vidrio con un alien verde adentro, casco de metal con brillo y sombra, una fila de luces que titilan y tres propulsores abajo.

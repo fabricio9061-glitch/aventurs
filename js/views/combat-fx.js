@@ -614,7 +614,8 @@
         // v3.2: also = otras tarjetas que reciben la misma mejora (el aullido de la mascota en grupo)
         later(at - t, () => {
           for (const k of [fx.target || me].concat(Array.isArray(fx.also) ? fx.also : [])) {
-            floatText(k, fx.label || 'Mejora', 'is-status is-buff', -20, fx.icon || 'star');
+            // v3.28.3: el Apoyo orbital ya tiene su cartel de pasiva arriba (no lo repetimos)
+            if (entry.passive !== 'mente_expansiva') floatText(k, fx.label || 'Mejora', 'is-status is-buff', -20, fx.icon || 'star');
             buffAura(k);
             playCardFx(k, 'fx-heal', 500);
           }
