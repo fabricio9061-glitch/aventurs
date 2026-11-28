@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.25.1: la nave del alienígena crece con vos
+
+- **Apoyo orbital escala con el nivel:** además de su dado, la nave suma la mitad de tu poder mágico al blanco y un tercio a cada una de las demás criaturas. El poder mágico sube con el nivel y con tu arma de mago, así que contra criaturas fuertes ya no hace 1 o 3.
+- Ejemplo al nivel 20 con el cetro del principio: 2d6+5 al blanco y 6 a las demás (antes 2d6 y 3).
+- Medido (todas las pruebas de los magos): el alienígena sube 4 a 7 puntos en los niveles 3 a 15 y 14 en el 25, donde estaba 12 abajo del promedio. Ahora queda en el promedio de los magos.
+- Cambian reglas del grupo: VERSION 24. **Actualicen los dos.**
+
 ## Versión 3.25.0: cada pasiva de raza se ve en la pelea
 
 - **Revisada la pasiva del alienígena (Apoyo orbital):** anda como dice. Con tu hechizo de daño la nave le pega a tu blanco con su dado y a cada una de las demás criaturas un daño fijo; después espera 3 turnos tuyos y vuelve a disparar (probado: dispara en los turnos 1, 4 y 7).

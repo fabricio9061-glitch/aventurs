@@ -58,7 +58,8 @@
     llama: { single: [3, 4, 5, 6, 7], area: [1, 2, 2, 3, 3] },
     // v3.11 (dossier): Apoyo orbital (alienígena; el id sigue siendo "mente_expansiva"): la nave nodriza bombardea
     // con tu hechizo de daño: tu blanco (dado) y cada una de las demás (fijo). Después espera 3 turnos tuyos.
-    orbital: { main: ['1d3', '1d6', '1d8', '1d10', '2d6'], others: [1, 2, 2, 3, 3], wait: 3 }, // (medido: con 1d4 en el nivel 1 ganaba 15 puntos más)
+    // v3.25.1: además suma una parte de tu poder mágico (crece con el nivel y con tu arma de mago): mitad al blanco, un tercio a las demás
+    orbital: { main: ['1d3', '1d6', '1d8', '1d10', '2d6'], others: [1, 2, 2, 3, 3], wait: 3, powMain: 0.5, powOthers: 1 / 3 }, // (medido: con 1d4 en el nivel 1 ganaba 15 puntos más)
     // v3.3: razas nuevas
     // v3.9 (dossier): Sangre lunar (licántropo): 2 turnos en forma bestial y 1 normal, y así.
     // En forma bestial: +daño con arma y vida al empezar el turno, con un tope por pelea (no se cura toda).
@@ -139,7 +140,7 @@
     },
     mente_expansiva: { // v3.11: Apoyo orbital (el id sigue siendo "mente_expansiva")
       name: 'Apoyo orbital', icon: 'signal',
-      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}) y a cada una de las demás criaturas (${T.others[b]}). Después tarda ${NUM[T.wait] || T.wait} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que los otros magos.`; },
+      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}${T.powMain ? ' + la mitad de tu poder mágico' : ''}) y a cada una de las demás criaturas (${T.others[b]}${T.powOthers ? ' + un tercio de tu poder mágico' : ''}). Después tarda ${NUM[T.wait] || T.wait} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que los otros magos.`; },
     },
     llama_interior: {
       name: 'Llama interior', icon: 'fireball',
@@ -572,15 +573,22 @@
     const k = heroKey(p, 'nave');
     return u[k] || (u[k] = { wait: 0, shots: 0 });
   }
-  /** Lanzaste un hechizo de daño: si la nave está lista, dispara. { main (dado), others } o null. */
-  function orbitalFire(c, p) {
+  /** Lanzaste un hechizo de daño: si la nave está lista, dispara. { main (dado), mainAdd, others } o null. power = tu poder mágico. */
+  function orbitalFire(c, p, power) {
     if (!c || !has(p, 'mente_expansiva')) return null;
     const s = orbitalState(c, p);
     if (s.wait > 0) return null;
     s.wait = TUNE.orbital.wait;
     s.shots += 1;
     const b = band(p);
-    return { main: TUNE.orbital.main[b], others: TUNE.orbital.others[b] };
+    const add = orbitalPower(power);
+    return { main: TUNE.orbital.main[b], mainAdd: add.main, others: TUNE.orbital.others[b] + add.others };
+  }
+  /** v3.25.1: lo que suma tu poder mágico a la nave ({ main, others }). */
+  function orbitalPower(power) {
+    const T = TUNE.orbital;
+    const pow = Math.max(0, power || 0);
+    return { main: Math.floor(pow * (T.powMain || 0)), others: Math.floor(pow * (T.powOthers || 0)) };
   }
   /** Al empezar tu turno, la nave se recarga un poco. */
   function orbitalTurn(c, p) { if (c && has(p, 'mente_expansiva')) { const s = orbitalState(c, p); if (s.wait > 0) s.wait -= 1; } }
@@ -677,7 +685,7 @@
     instinctTurn, instinctBonus, instinctInfo,
     coreHit, coreInfo,
     rushBonus, rushStagger, rushPrec,
-    orbitalFire, orbitalTurn, orbitalInfo,
+    orbitalFire, orbitalTurn, orbitalInfo, orbitalPower,
     blessRound, blessOn, blessLeft,
     fairyHex,
     ingenioUse, ingenioExtraLeft, baseCost,

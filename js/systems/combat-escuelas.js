@@ -248,7 +248,7 @@
    * No suma poder mágico, no aplica estados y no la para la armadura (pero hace al menos 1).
    */
   function orbitalStrike(c, p, main) {
-    const shot = P().orbitalFire(c, p);
+    const shot = P().orbitalFire(c, p, playerStats().spellPower); // v3.25.1: suma parte de tu poder mágico
     if (!shot) return;
     const alive = hittableEnemies();
     const first = main && main.hp > 0 ? main : alive[0];
@@ -256,9 +256,9 @@
     addLog(c, 'system', { text: '¡Apoyo orbital!', passive: 'mente_expansiva', fx: { kind: 'buff', target: 'player', label: '¡Apoyo orbital!', icon: 'signal' }, say: { text: alive.length > 1 ? 'Tu nave nodriza aparece entre las nubes y bombardea a todas las criaturas.' : 'Tu nave nodriza aparece entre las nubes y bombardea a tu enemigo.', tone: 'crit' } });
     for (const e of alive) {
       if (e.hp <= 0) continue;
-      const dmg = Math.max(1, e === first ? A.Utils.rollDice(shot.main) : shot.others);
+      const dmg = Math.max(1, e === first ? A.Utils.rollDice(shot.main) + (shot.mainAdd || 0) : shot.others);
       e.hp = Math.max(0, e.hp - dmg);
-      addLog(c, 'player', { text: `La nave le hace ${dmg} de daño a ${e.displayName}.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', damageDice: e === first ? shot.main : String(shot.others), fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'arcane', chain: e !== first, orbital: true }, say: { text: '', tone: 'good' } });
+      addLog(c, 'player', { text: `La nave le hace ${dmg} de daño a ${e.displayName}.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', damageDice: e === first ? (shot.mainAdd ? `${shot.main}+${shot.mainAdd}` : shot.main) : String(shot.others), fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'arcane', chain: e !== first, orbital: true }, say: { text: '', tone: 'good' } });
       if (e.hp <= 0) enemyDown(c, e, 'spell');
     }
   }
