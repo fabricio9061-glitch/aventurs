@@ -25,8 +25,10 @@
   const START_COPPER = 60; // v3.27.0 (antes 30: no alcanzaba ni para una poción)
 
   /** v3.0: cada cuenta guarda su propia partida ("aventurs:save:usuario"). */
+  // v3.36: cada personaje de la cuenta tiene la suya (A.Accounts.saveKey)
   function storageKey() {
     const user = A.Accounts && A.Accounts.current ? A.Accounts.current() : null;
+    if (user && A.Accounts.saveKey) return A.Accounts.saveKey(user);
     return user ? `${STORAGE_KEY}:${user}` : STORAGE_KEY;
   }
 
@@ -380,6 +382,7 @@
           ui: State.ui,
           chronicles: State.chronicles,
           prefs: State.prefs || { travelMode: 'manual' },
+          savedAt: Date.now(),
         };
         localStorage.setItem(storageKey(), JSON.stringify(data));
         A.Bus.emit('state:saved');

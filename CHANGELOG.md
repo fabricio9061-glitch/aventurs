@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.36.0: varios personajes por cuenta
+
+- **Tus personajes**: una cuenta puede tener hasta 6 personajes, cada uno con su partida. En el Menú está la lista: con cuál estás jugando, "Jugar" para cambiar a otro y el tachito para borrar uno (pregunta antes).
+- **Empezar una nueva partida** reemplaza a "Borrar todo": te lleva a crear otro personaje y los que tenías quedan guardados. En el creador hay un botón "Volver" por si te arrepentís.
+- Si estás en un grupo y cambiás de personaje, salís del grupo (te avisa antes). En plena pelea no se puede cambiar.
+- **Sacamos Exportar e Importar** del Menú.
+- Las partidas de antes siguen andando: tu personaje de siempre es el primero de la lista.
+- Las reglas no cambian.
+
 ## Versión 3.35.0: el grupo, más simple
 
 - **Se ve claro si tu compañero va con vos**: abajo de su tarjeta hay una franja. Verde "Con vos en (lugar)"; dorada "Acá, por su cuenta" si está en tu mismo lugar pero separado; y si no, "En (lugar)" o "Yendo a (lugar)". La tarjeta del que va con vos tiene borde verde; la del que anda solo, borde de rayitas.

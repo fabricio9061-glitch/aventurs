@@ -116,6 +116,7 @@
         <header class="cc-topbar">
           <div class="cc-brand">${icon('swords', 28)}<span>Aventurs</span></div>
           <div class="cc-top-actions">
+            ${backChip()}
             ${accountChip()}
             ${!A.Accounts || A.Accounts.canEdit() ? '<button class="cc-editor-btn" data-action="open-editor">Editor</button>' : ''}
           </div>
@@ -164,6 +165,13 @@
       </div>
     `;
     bindEvents();
+  }
+
+  /** v3.36: si la cuenta ya tiene personajes, volver al último. */
+  function backChip() {
+    const list = A.Accounts && A.Accounts.slots ? A.Accounts.slots().filter((h) => !h.active && !h.dead) : [];
+    if (!list.length) return '';
+    return `<button class="cc-logout cc-back" data-action="back-hero" title="Volver a jugar con ${esc(list[0].name)}">${icon('undo', 18)}<span>Volver<span class="cc-back-who"> a ${esc(list[0].name)}</span></span></button>`;
   }
 
   /** v3.0: con qué cuenta entraste (y para salir). */
@@ -348,6 +356,13 @@
     if (create) create.addEventListener('click', onCreate);
     const editorBtn = rootEl.querySelector('[data-action="open-editor"]');
     if (editorBtn) editorBtn.addEventListener('click', () => { if (!A.Accounts || A.Accounts.canEdit()) A.Views.Editor.mount(rootEl); });
+    const back = rootEl.querySelector('[data-action="back-hero"]');
+    if (back) back.addEventListener('click', () => {
+      const h = A.Accounts.slots().filter((x) => !x.active && !x.dead)[0];
+      if (!h) return;
+      A.Accounts.setSlot(h.id);
+      A.Bus.emit('account:changed', { user: A.Accounts.current() });
+    });
     const out = rootEl.querySelector('[data-action="logout"]');
     if (out) out.addEventListener('click', () => { if (A.Accounts) A.Accounts.logout(); });
   }

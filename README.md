@@ -3,7 +3,7 @@
 RPG narrativo en español latino, jugable en navegador. Se juega solo o en grupo de hasta 4 (v3.2).
 
 **Stack:** HTML/CSS/JavaScript vanilla. Sin frameworks, sin bundlers, sin TypeScript.
-**Persistencia:** localStorage, una partida por cuenta (con export/import JSON desde el menú).
+**Persistencia:** localStorage, hasta 6 personajes por cuenta, cada uno con su partida (`aventurs:save:usuario` y `aventurs:save:usuario#id`, ver `js/core/accounts.js`).
 **Jugar en grupo (hasta 4):** conexión directa entre navegadores con PeerJS (`js/vendor/peerjs.min.js`), sin servidor propio.
 **Hosting:** GitHub Pages.
 

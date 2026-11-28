@@ -167,10 +167,84 @@
       .sort((a, b) => (b.last || 0) - (a.last || 0));
   }
 
+  // ---------- v3.36: varios personajes por cuenta ----------
+  // Cada personaje es una partida aparte: "aventurs:save:usuario" (el primero)
+  // y "aventurs:save:usuario#id" (los que vinieron después). La cuenta recuerda
+  // con cuál estás jugando en users[usuario].slot.
+  const MAX_SLOTS = 6;
+
+  function slotKey(key, id) { return `${LEGACY_SAVE}:${key}${id ? `#${id}` : ''}`; }
+
+  /** El personaje con el que se juega ahora ('' = el primero). */
+  function slot(key) {
+    const u = readDb().users[key || current];
+    return (u && u.slot) || '';
+  }
+
+  /** Dónde se guarda la partida del personaje de ahora. */
+  function saveKey(key) {
+    const k = key || current;
+    return k ? slotKey(k, slot(k)) : LEGACY_SAVE;
+  }
+
+  function summaryAt(storeKey) {
+    try {
+      const raw = localStorage.getItem(storeKey);
+      if (!raw) return null;
+      const d = JSON.parse(raw) || {};
+      const p = d.player;
+      return p ? { name: p.name, raceId: p.raceId, level: p.level || 1, dead: !!p.dead, savedAt: d.savedAt || 0 } : null;
+    } catch (e) { return null; }
+  }
+
+  /** Los personajes de la cuenta: [{ id, name, raceId, level, dead, active }]. */
+  function slots(key) {
+    const k = key || current;
+    if (!k) return [];
+    const ids = [''];
+    const pre = `${LEGACY_SAVE}:${k}#`;
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const lk = localStorage.key(i);
+        if (lk && lk.indexOf(pre) === 0) ids.push(lk.slice(pre.length));
+      }
+    } catch (e) {}
+    const now = slot(k);
+    return ids.map((id) => {
+      const h = summaryAt(slotKey(k, id));
+      return h ? Object.assign({ id, active: id === now }, h) : null;
+    }).filter(Boolean).sort((a, b) => (b.active - a.active) || ((b.savedAt || 0) - (a.savedAt || 0)));
+  }
+
+  function setSlot(id) {
+    const db = readDb();
+    const u = current && db.users[current];
+    if (!u) return false;
+    u.slot = id || '';
+    return writeDb(db);
+  }
+
+  /** Lugar libre para un personaje nuevo (la próxima carga va al creador). */
+  function newSlot() {
+    if (!current) return null;
+    if (slots().length >= MAX_SLOTS) return null;
+    // si el primer lugar quedó libre, se usa ese
+    const id = localStorage.getItem(slotKey(current, '')) ? `p${Date.now().toString(36)}` : '';
+    setSlot(id);
+    return id;
+  }
+
+  /** Borra un personaje que no es el de ahora. */
+  function removeSlot(id) {
+    if (!current || id === slot()) return false;
+    try { localStorage.removeItem(slotKey(current, id)); } catch (e) { return false; }
+    return true;
+  }
+
   /** Nombre, raza y nivel del personaje guardado en una cuenta (para la lista de entrada). */
   function heroSummary(key) {
     try {
-      const raw = localStorage.getItem(`${LEGACY_SAVE}:${key}`);
+      const raw = localStorage.getItem(saveKey(key));
       if (!raw) return null;
       const p = (JSON.parse(raw) || {}).player;
       return p ? { name: p.name, raceId: p.raceId, level: p.level } : null;
@@ -304,5 +378,13 @@
     checkOwnerKey,
     canEdit,
     validName,
+    // v3.36: varios personajes
+    MAX_SLOTS,
+    slot,
+    slots,
+    saveKey,
+    setSlot,
+    newSlot,
+    removeSlot,
   };
 })(window.Aventurs);

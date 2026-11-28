@@ -640,11 +640,38 @@
     return modalShell('Tus números al explorar', body);
   }
 
+  /** v3.36: tus personajes: con cuál jugás, cambiar, borrar y empezar otro. */
+  function heroesSection() {
+    if (!A.Accounts || !A.Accounts.slots || !A.Accounts.current()) return '';
+    const esc = A.Utils.escapeHtml;
+    const list = A.Accounts.slots();
+    const max = A.Accounts.MAX_SLOTS;
+    const raceName = (id) => { const r = A.Data.getById ? A.Data.getById('races', id) : null; return r ? r.name : ''; };
+    const face = (h) => (A.Sprites && A.Sprites.heroHtml ? A.Sprites.heroHtml(h.raceId || 'humano', { size: 40, still: true }) : pxi('user', 30));
+    const rows = list.map((h) => `
+        <div class="mn-char ${h.active ? 'is-active' : ''} ${h.dead ? 'is-dead' : ''}">
+          <span class="mn-char-face">${face(h)}</span>
+          <span class="mn-char-tx"><b>${esc(h.name || 'Sin nombre')}</b><small>${esc(raceName(h.raceId))} · Nv ${h.level}${h.dead ? ' · cayó' : ''}</small></span>
+          ${h.active ? '<span class="mn-char-now">Jugando</span>' : `
+          ${h.dead ? '' : `<button class="mn-chip" data-menu-action="char-play" data-slot="${esc(h.id)}">${pxi('swords', 16)}<span>Jugar</span></button>`}
+          <button class="mn-char-del" data-menu-action="char-del" data-slot="${esc(h.id)}" title="Borrar a ${esc(h.name || '')}" aria-label="Borrar a ${esc(h.name || '')}">${pxi('trash', 18)}</button>`}
+        </div>`).join('');
+    const full = list.length >= max;
+    return `
+        <section class="mn-sec">
+          <h3 class="mn-sec-title">${pxi('party', 16)}<span>Tus personajes</span><em>${list.length}/${max}</em></h3>
+          <div class="mn-chars">${rows}</div>
+          <button class="mn-tile mn-new ${full ? 'is-off' : ''}" data-menu-action="char-new">
+            <span class="mn-tile-ic">${pxi('plus', 30)}</span>
+            <span class="mn-tile-tx"><b>Empezar una nueva partida</b><small>${full ? `Llegaste a ${max}: borrá uno para hacer otro` : 'Creá otro personaje. Los que tenés quedan guardados.'}</small></span>
+          </button>
+        </section>`;
+  }
+
   function renderMenu() {
     // v3.0: la cuenta con la que entraste, y lo del editor solo para el dueño
-    // v3.34: ordenado en partes (cuenta, sonido, partida, guardar), con íconos
+    // v3.34: ordenado en partes, con íconos. v3.36: tus personajes; sin exportar/importar
     const acc = A.Accounts && A.Accounts.info ? A.Accounts.info() : null;
-    const owner = !A.Accounts || A.Accounts.canEdit();
     const esc = A.Utils.escapeHtml;
     const tile = (act, ic, title, hint, cls) => `
         <button class="mn-tile ${cls || ''}" data-menu-action="${act}">
@@ -657,11 +684,13 @@
         <div class="mn-account">
           <span class="mn-avatar">${pxi(acc.owner ? 'crown' : 'user', 30)}</span>
           <span class="mn-account-tx">
-            <small>Jugando como</small>
+            <small>Tu cuenta</small>
             <b>${esc(acc.name)}${acc.owner ? ' <span class="menu-owner">dueño</span>' : ''}</b>
           </span>
           <button class="mn-chip mn-logout" data-menu-action="logout" title="Cerrar sesión">${pxi('logout', 18)}<span>Salir</span></button>
         </div>` : ''}
+
+        ${heroesSection()}
 
         <section class="mn-sec">
           <h3 class="mn-sec-title">${pxi('voice', 16)}<span>Sonido</span></h3>
@@ -672,26 +701,13 @@
         </section>
 
         <section class="mn-sec">
-          <h3 class="mn-sec-title">${pxi('compass', 16)}<span>Partida</span></h3>
+          <h3 class="mn-sec-title">${pxi('compass', 16)}<span>Juego</span></h3>
           <div class="mn-grid">
             ${tile('rules', 'scroll', 'Reglas del juego', 'Cómo se pelea, explora y viaja')}
             ${tile('party', 'party', 'Jugar en grupo', 'Armá un grupo con amigos')}
           </div>
         </section>
 
-        <section class="mn-sec">
-          <h3 class="mn-sec-title">${pxi('chest', 16)}<span>Guardar y cargar</span></h3>
-          <div class="mn-grid">
-            ${tile('export-save', 'download', 'Exportar partida', 'Bajá un archivo con tu partida')}
-            ${tile('import', 'upload', 'Importar', 'Cargá un archivo JSON')}
-            ${owner ? tile('export-content', 'pencil', 'Exportar el editor', 'Lo que cambiaste en el editor', 'is-wide') : ''}
-          </div>
-        </section>
-
-        <section class="mn-sec mn-danger">
-          <button class="mn-del" data-menu-action="reset">${pxi('trash', 20)}<span>${owner ? 'Borrar todo' : 'Borrar mi partida'}</span></button>
-          <p class="mn-note">${owner ? 'Elimina tu partida y los cambios del editor.' : 'Elimina tu personaje de esta cuenta.'} No se puede deshacer.</p>
-        </section>
       </div>
     `;
     return modalShell('Menú', body, { cls: 'menu2' });
@@ -1616,7 +1632,7 @@
     }
     if (id === 'menu') {
       overlay.querySelectorAll('[data-menu-action]').forEach((b) => {
-        b.addEventListener('click', () => onMenuAction(b.dataset.menuAction));
+        b.addEventListener('click', () => onMenuAction(b.dataset.menuAction, b.dataset.slot));
       });
       // v3.34: la barra de volumen pinta lo lleno hasta donde está
       overlay.addEventListener('input', (ev) => { const el = ev.target; if (el && el.dataset && el.dataset.soundVol) el.style.setProperty('--v', `${el.value}%`); });
@@ -1791,7 +1807,7 @@
     }
   }
 
-  function onMenuAction(action) {
+  function onMenuAction(action, slotId) {
     if (action === 'rules') {
       A.State.openModal('rules');
       return;
@@ -1811,84 +1827,45 @@
       if (A.Accounts) A.Accounts.logout();
       return;
     }
-    if (action === 'export-save') {
-      const data = JSON.stringify({
-        player: A.State.player, world: A.State.world,
-        ui: A.State.ui, chronicles: A.State.chronicles,
-      }, null, 2);
-      downloadJson('aventurs-partida.json', data);
-    } else if (action === 'export-content') {
-      const data = JSON.stringify(A.Data.getOverrides(), null, 2);
-      downloadJson('aventurs-contenido.json', data);
-    } else if (action === 'import') {
-      uploadJson();
-    } else if (action === 'reset') {
-      // Cerramos este modal antes de abrir el de confirm para no hacer overlay-on-overlay
+    // v3.36: tus personajes (cada uno con su partida)
+    if (action === 'char-new') { changeHero(null); return; }
+    if (action === 'char-play') { changeHero(slotId); return; }
+    if (action === 'char-del') {
+      const h = A.Accounts.slots().find((x) => x.id === slotId);
+      if (!h || h.active) return;
       A.State.closeModal();
       Modals.confirm({
-        title: 'Borrar todo',
-        body: (!A.Accounts || A.Accounts.canEdit()) ? '¿Seguro? Se elimina tu partida y los cambios del editor. No hay vuelta atrás.' : '¿Seguro? Se elimina tu personaje de esta cuenta. No hay vuelta atrás.',
+        title: `Borrar a ${h.name}`,
+        body: `¿Seguro? Se borra ${h.name} (Nv ${h.level}) con todo lo que llevaba. No hay vuelta atrás.`,
         danger: true,
-        onConfirm: () => {
-          try {
-            if (A.Party && A.Party.role) A.Party.leave();
-            localStorage.removeItem(A.State.storageKey ? A.State.storageKey() : 'aventurs:save');
-            // v3.0: los cambios del editor son del dueño
-            if (!A.Accounts || A.Accounts.canEdit()) localStorage.removeItem('aventurs:content');
-          } catch (e) {}
-          location.reload();
-        },
+        onConfirm: () => { A.Accounts.removeSlot(slotId); A.State.openModal('menu'); },
       });
     }
   }
 
-  function downloadJson(filename, content) {
-    const blob = new Blob([content], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-  }
-
-  function uploadJson() {
-    const input = document.createElement('input');
-    input.type = 'file';
-    input.accept = 'application/json';
-    input.addEventListener('change', () => {
-      const file = input.files && input.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          // Heurística: si parece un save (tiene player/world) lo cargamos como save.
-          // Si parece overrides (tiene regions/items/etc. en su raíz), lo guardamos como overrides.
-          if (parsed.player || parsed.world) {
-            const save = {
-              player: parsed.player || null,
-              world: parsed.world || null,
-              ui: parsed.ui || { activeTab: 'world', openModal: null, modalPayload: null },
-              chronicles: parsed.chronicles || [],
-            };
-            localStorage.setItem(A.State.storageKey ? A.State.storageKey() : 'aventurs:save', JSON.stringify(save));
-            location.reload();
-          } else if (!A.Accounts || A.Accounts.canEdit()) {
-            A.Data.saveOverrides(parsed);
-            location.reload();
-          } else {
-            alert('Ese archivo es contenido del editor: solo lo puede cargar el dueño del juego.');
-          }
-        } catch (err) {
-          alert('Archivo inválido.');
-        }
-      };
-      reader.readAsText(file);
-    });
-    input.click();
+  /** v3.36: cambiar de personaje (id) o empezar uno nuevo (null). */
+  function changeHero(id) {
+    if (!A.Accounts || !A.Accounts.slots) return;
+    const say = (t) => { if (A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(t, 'bad', 'lock'); };
+    if (A.State.combat) { say('Terminá la pelea antes de cambiar de personaje.'); return; }
+    if (id === null && A.Accounts.slots().length >= A.Accounts.MAX_SLOTS) { say(`Llegaste al máximo de ${A.Accounts.MAX_SLOTS} personajes: borrá uno para hacer otro.`); return; }
+    const go = () => {
+      if (A.Party && A.Party.role && A.Party.leave) A.Party.leave();
+      if (A.State.player) A.State.persist();
+      A.State.closeModal();
+      if (id === null) A.Accounts.newSlot(); else A.Accounts.setSlot(id);
+      A.Bus.emit('account:changed', { user: A.Accounts.current() });
+    };
+    if (A.Party && A.Party.role) {
+      A.State.closeModal();
+      Modals.confirm({
+        title: id === null ? 'Nueva partida' : 'Cambiar de personaje',
+        body: 'Vas a salir del grupo. Tus compañeros siguen por su cuenta. ¿Seguimos?',
+        onConfirm: go,
+      });
+      return;
+    }
+    go();
   }
 
   // ---------- API pública ----------
