@@ -415,6 +415,13 @@
       return;
     }
     const fx = entry.fx;
+    // v3.25.2: la nave nodriza llega cuando tu hechizo ya pegó, y va de una criatura a la otra
+    if (fx.orbital) {
+      entry._at = Math.max(t, lastAt) + (fx.chain ? 560 : 900);
+      diceFreeAt = Math.max(diceFreeAt, entry._at + 450);
+    } else if (fx.kind === 'buff' && entry.passive === 'mente_expansiva') {
+      entry._at = Math.max(t + 200, lastAt + 450, minAt);
+    } else
     // v3.3: los hechizos de daño también tiran el dado
     if (entry.roll != null && (fx.kind === 'attack' || fx.kind === 'flee' || fx.kind === 'save' || fx.kind === 'spell' || fx.kind === 'tame')) {
       const addMs = addMsFor(entry);

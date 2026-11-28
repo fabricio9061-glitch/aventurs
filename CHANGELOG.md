@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.25.2: la nave va de criatura en criatura
+
+- **La nave del alienígena llega después de tu hechizo:** antes salía al mismo tiempo que tu hechizo y se mezclaba todo. Ahora primero pega tu hechizo, después baja la nave.
+- **Va de una criatura a la otra:** se pone encima de cada criatura, le tira el rayo (con su daño), pasa a la siguiente y al final se va volando.
+- Los dados de las criaturas esperan a que la nave termine.
+- Es solo para mirar: no cambian reglas.
+
 ## Versión 3.25.1: la nave del alienígena crece con vos
 
 - **Apoyo orbital escala con el nivel:** además de su dado, la nave suma la mitad de tu poder mágico al blanco y un tercio a cada una de las demás criaturas. El poder mágico sube con el nivel y con tu arma de mago, así que contra criaturas fuertes ya no hace 1 o 3.

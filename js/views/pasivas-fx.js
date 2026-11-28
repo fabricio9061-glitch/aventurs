@@ -12,7 +12,7 @@
      goliat      Golpe de gigante   el suelo se raja bajo la criatura
      minotauro   Embestida          polvo, rayas y dos cuernos
      gnomo       Ingenio            engranajes que giran
-     alienígena  Apoyo orbital      la nave nodriza aparece arriba y dispara rayos
+     alienígena  Apoyo orbital      la nave nodriza va de criatura en criatura tirando su rayo
      infernal    Llama interior     fuego del infierno en el blanco
      ángel       Bendición divina   luz que baja y plumas
      hada        Polvo de hada      un chorro de polvo brillante (y "zzz")
@@ -120,6 +120,51 @@
   function shipW(ar) { return Math.max(110, Math.min(230, ar.width * 0.3)); }
   function shipY(ar) { return ar.top + Math.min(70, shipW(ar) * 0.375 * 0.7 + 4); }
 
+  // ---------- La nave nodriza (una sola, que se mueve de criatura en criatura) ----------
+  const SHIP_MOVE = 420; // lo que tarda en ir de una criatura a la otra
+  let ship = null;       // { el, leave }
+  function shipH(ar) { return shipW(ar) * 0.375; }
+  function placeShip(x, y) { if (ship && ship.el) { ship.el.style.left = `${Math.round(x)}px`; ship.el.style.top = `${Math.round(y)}px`; } }
+  function shipArrive(x, ar) {
+    const k = K();
+    if (!k) return null;
+    if (ship && ship.el && ship.el.isConnected) { clearTimeout(ship.leave); ship.el.classList.remove('is-leaving'); return ship; }
+    const el = k.spawn('pv pv-ship2', x, shipY(ar), SVG.ship, 12000);
+    if (!el) return null;
+    el.style.setProperty('--w', `${shipW(ar)}px`);
+    el.style.setProperty('--move', `${SHIP_MOVE}ms`);
+    ship = { el, leave: null };
+    shipLeaveLater(1800); // si no dispara a nadie, igual se va
+    return ship;
+  }
+  function shipLeaveLater(ms) {
+    if (!ship) return;
+    clearTimeout(ship.leave);
+    const s = ship;
+    s.leave = setTimeout(() => {
+      if (!s.el || !s.el.isConnected) return;
+      s.el.classList.add('is-leaving');
+      setTimeout(() => s.el.remove(), 700);
+      if (ship === s) ship = null;
+    }, ms);
+  }
+  /** Va encima de esta criatura y le tira el rayo (el rayo pega SHIP_MOVE después de llamarla). */
+  function shipVisit(key, ar) {
+    const c = at(key);
+    if (!c) return;
+    const sh = shipH(ar);
+    const y = Math.max(ar.top + sh * 0.55, c.r.top - sh * 0.45);
+    if (!ship || !ship.el || !ship.el.isConnected) shipArrive(c.x, ar);
+    placeShip(c.x, y);
+    clearTimeout(ship && ship.leave);
+    K().later(SHIP_MOVE, () => {
+      const top = y + sh * 0.3;
+      put('pv-beam', c.x, top, null, 650, { h: `${Math.max(30, c.y - top)}px`, w: `${Math.max(24, c.r.width * 0.42)}px` });
+      put('pv-beam-hit', c.x, c.y, null, 650, { s: `${Math.max(50, c.r.width * 0.9)}px` });
+      shipLeaveLater(750);
+    });
+  }
+
   // ---------- Cada pasiva ----------
   const FX = {
     // Humano: Determinación (el golpe que te volteaba te deja en pie)
@@ -215,26 +260,18 @@
       put('pv-gear is-rev', c.x + c.r.width * 0.26, c.r.top + c.r.height * 0.4, SVG.gear, 1100, { c: '#7cc6ff', s: '32px' });
       particles(h, null, '#7cc6ff', 6, { cls: 'is-dot', rise: true, from: 'bottom', min: 30, max: 60 });
     },
-    // Alienígena: Apoyo orbital (la nave aparece y dispara)
+    // Alienígena: Apoyo orbital. v3.25.2: la nave llega después de tu hechizo, se pone encima de cada
+    // criatura, le tira el rayo, pasa a la siguiente y al final se va.
     mente_expansiva(ev) {
       const k = K();
       const ar = k && k.arenaRect();
       if (!ar) return;
-      if (ev.kind === 'spell') { // un rayo de la nave sobre esta criatura
-        const c = at(ev.target);
-        if (!c) return;
-        const top = shipY(ar);
-        const beam = put('pv-beam', c.x, top, null, 650, { h: `${Math.max(40, c.y - top)}px`, w: `${Math.max(24, c.r.width * 0.42)}px` });
-        if (beam) beam.style.animationDelay = '0ms';
-        put('pv-beam-hit', c.x, c.y, null, 650, { s: `${Math.max(50, c.r.width * 0.9)}px` });
-        return;
-      }
-      // el anuncio: la nave cruza por arriba de la arena
-      const ship = put('pv-ship', ar.left + ar.width / 2, shipY(ar), SVG.ship, 2300, { w: `${shipW(ar)}px`, dx: `${Math.round(ar.width * 0.5)}px` });
-      if (ship) ship.setAttribute('data-pv', 'ship');
+      if (ev.kind === 'spell') { shipVisit(ev.target, ar); return; }
+      // el anuncio: la nave baja sobre vos (después va a cada criatura)
       const h = ev.heroKey;
       const c = at(h);
       if (c) put('pv-signal', c.x, c.r.top + c.r.height * 0.15, null, 900, { c: '#7fe0ff' });
+      shipArrive(c ? c.x : ar.left + ar.width / 2, ar);
     },
     // Infernal: Llama interior (+daño a tus hechizos)
     llama_interior(ev) {
@@ -354,10 +391,12 @@
     last.set(key, t);
     const k = K();
     if (!k) return;
-    k.later(Math.max(0, delay), () => { try { FX[id](ev); } catch (e) { console.error(e); } });
+    // la nave sale antes, así llega encima de la criatura justo cuando cae el daño
+    const lead = id === 'mente_expansiva' && fx.kind === 'spell' ? SHIP_MOVE + 120 : 0;
+    k.later(Math.max(0, delay - lead), () => { try { FX[id](ev); } catch (e) { console.error(e); } });
   }
 
-  function reset() { last.clear(); lastEnemy = null; }
+  function reset() { last.clear(); lastEnemy = null; if (ship) { clearTimeout(ship.leave); if (ship.el) ship.el.remove(); ship = null; } }
 
   A.PassiveFx = { play, reset, passiveOf, FX, _svg: SVG };
 })(window.Aventurs = window.Aventurs || {});
