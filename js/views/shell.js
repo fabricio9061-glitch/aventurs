@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.34.0</span>
+            <span class="version-pill" title="Versión del juego">v3.35.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -359,6 +359,9 @@
       mobStatusEl.innerHTML = '';
       const head = phone() && sidebarEl.querySelector('.sb-head');
       if (head) { const w = document.createElement('div'); w.className = 'sb sb-mobtop'; w.appendChild(head); mobStatusEl.appendChild(w); }
+      // v3.35: y tu grupo justo abajo (con quién vas y los botones de juntarse/separarse)
+      const party = phone() && sidebarEl.querySelector('.sb-party');
+      if (party) { const w = document.createElement('div'); w.className = 'sb sb-mobparty'; w.appendChild(party); mobStatusEl.appendChild(w); }
     }
   }
 

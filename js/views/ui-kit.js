@@ -98,9 +98,10 @@
   function voiceTitle(on) { return on ? 'Apagar la voz del narrador' : 'Que el narrador lea en voz alta'; }
 
   /** El botón del parlante. Al tocarlo se prende o se apaga la voz (en todas las pantallas). */
-  function voiceToggle(size) {
-    // v3.32: al lado, la nota de sonido y música
-    const snd = A.Sound ? A.Sound.button(size || 20) : '';
+  function voiceToggle(size, opts) {
+    // v3.32: al lado, la nota de sonido y música.
+    // v3.35: donde se ve la barra de arriba (que ya tiene la nota) va sin ella: { sound: false }
+    const snd = A.Sound && !(opts && opts.sound === false) ? A.Sound.button(size || 20) : '';
     if (!A.Voice || !A.Voice.supported()) return snd;
     const on = A.Voice.isOn();
     return snd + `<button type="button" class="voice-toggle ${on ? 'is-on' : ''}" data-voice-toggle title="${voiceTitle(on)}" aria-label="${voiceTitle(on)}" aria-pressed="${on ? 'true' : 'false'}">${icon(on ? 'voice' : 'mute', size || 20)}</button>`;

@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.35.0: el grupo, más simple
+
+- **Se ve claro si tu compañero va con vos**: abajo de su tarjeta hay una franja. Verde "Con vos en (lugar)"; dorada "Acá, por su cuenta" si está en tu mismo lugar pero separado; y si no, "En (lugar)" o "Yendo a (lugar)". La tarjeta del que va con vos tiene borde verde; la del que anda solo, borde de rayitas.
+- **Juntarse y separarse sin abrir el panel**: debajo de tu grupo hay un botón directo. Invitado: "Separarme" o "Juntarme con…" (verde, titila). Si está en otro lugar, "Ir a (lugar)" te abre el mapa ahí. El que creó el grupo ahora también puede: "Juntarme con…" (le avisa al otro y se junta solo) y "Separarnos".
+- **En el celular**, tu grupo va arriba, justo abajo de tu ficha.
+- **Un solo botón de música**: se sacó la nota de la cabecera del lugar y del viaje (queda la de la barra de arriba). El parlante del narrador sigue.
+- **Arreglado**: yendo juntos, después de viajar tu compañero aparecía en el mapa en el lugar de antes. Ahora los que van con vos están siempre donde estás vos.
+- Cambian los mensajes del grupo: **actualicen los dos** (Ctrl+F5).
+
 ## Versión 3.34.0: el Menú y la barra de arriba, nuevos
 
 - **Barra de arriba**: madera oscura con filo dorado, el logo en un escudito, cada botón es una ficha con su ícono (Grupo, Diario, Editor con lápiz) y el **Menú en dorado**.

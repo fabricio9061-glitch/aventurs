@@ -182,6 +182,69 @@
 }
 .sb-party .mt2-count:hover { border-color: #c9a24a; }
 
+/* ============================================================
+   v3.35: dónde está cada compañero, dicho claro, y botones rápidos
+   ============================================================ */
+.mt2 { grid-template-areas: "face id pet" "face vit vit" "place place place"; }
+.mt2-place {
+  grid-area: place;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin: 1px -2px -2px;
+  padding: 3px 8px;
+  border-radius: 7px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.mt2-place > span { overflow: hidden; text-overflow: ellipsis; }
+.mt2-place .px-icon, .mt2-place .px-sprite, .mt2-place svg { width: 12px; height: 12px; flex: none; }
+.mt2-place.is-near { background: rgba(90, 160, 60, 0.3); border: 1px solid rgba(150, 215, 110, 0.55); color: #d4f2b4; }
+.mt2-place.is-near::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8ee26a; box-shadow: 0 0 6px #8ee26a; flex: none; }
+.mt2-place.is-here { background: rgba(200, 160, 60, 0.22); border: 1px solid rgba(232, 196, 110, 0.5); color: #f6dc98; }
+.mt2-place.is-road, .mt2-place.is-far { background: rgba(0, 0, 0, 0.32); border: 1px dashed rgba(232, 196, 110, 0.3); color: #cdb98c; }
+.mt2.is-near { border-color: #6f9a46; box-shadow: inset 0 1px 0 rgba(255, 230, 170, 0.12), 0 0 0 1px rgba(142, 226, 106, 0.25), 0 3px 8px rgba(0, 0, 0, 0.3); }
+.mt2.is-apart { border-style: dashed; }
+
+.pt-quickbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+.pt-quick-hint { flex: 1 1 120px; min-width: 0; font-size: 12px; color: var(--ink-soft, #6a5232); line-height: 1.25; }
+.pt-quick-btns { display: flex; flex-wrap: wrap; gap: 6px; flex: 0 1 auto; }
+.pt-quick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 12px 4px 9px;
+  border-radius: 9px;
+  border: 1px solid #7a5512;
+  background: linear-gradient(180deg, #fbf1d8, #ecd9a8);
+  color: #3a2a14;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 2px 0 #b8954a;
+  transition: transform 90ms ease, filter 120ms ease;
+}
+.pt-quick:hover:not(:disabled) { filter: brightness(1.05); transform: translateY(-1px); }
+.pt-quick:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+.pt-quick.is-go { background: linear-gradient(180deg, #8fd06a, #4f8f2e); border-color: #2f5a18; color: #fff; text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #2f5a18; animation: pt-quick-glow 1.8s ease-in-out infinite; }
+.pt-quick:disabled { opacity: 0.55; cursor: default; animation: none; }
+.pt-quick.is-sent { opacity: 0.7; }
+.pt-quick .px-icon, .pt-quick .px-sprite, .pt-quick svg { width: 16px; height: 16px; }
+@keyframes pt-quick-glow { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #2f5a18, 0 0 0 0 rgba(142, 226, 106, 0.0); } 50% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 2px 0 #2f5a18, 0 0 0 4px rgba(142, 226, 106, 0.35); } }
+
 /* Columna izquierda (≥1280): el cuadro del grupo con más aire */
 @media (min-width: 1280px) {
   .shell-leftbar .sb-party { padding: 10px 10px 10px; }
@@ -189,4 +252,10 @@
 @media (prefers-reduced-motion: reduce) {
   .mt2, .mt2:hover { transition: none; transform: none; }
   .mt2.is-low .mt2-vital.is-hp .mt2-track > span { animation: none; }
+  .pt-quick, .pt-quick:hover { transition: none; transform: none; animation: none; }
 }
+
+/* v3.35: en el celular, tu grupo va arriba, abajo de tu ficha */
+.mob-status .sb.sb-mobparty { position: static; max-height: none; overflow: visible; margin-top: 8px; padding: 8px 10px 10px; border-radius: 14px; }
+.mob-status .sb-mobparty .sb-party { padding: 0; border: 0; background: none; box-shadow: none; margin: 0; }
+.mob-status .sb-mobparty .sb-mates { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }

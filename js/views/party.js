@@ -186,6 +186,9 @@
       if (guest && !together) actions.push(sameSpot
         ? `<button class="btn-primary" data-party="regroup">${icon('party', 18)}<span>Juntarme con ${esc(P.hostName())}</span></button>`
         : `<button class="btn-ghost" disabled title="Tienen que estar en el mismo lugar">${icon('map', 18)}<span>Viajá a ${esc(hostPlace || 'donde está')} para juntarte</span></button>`);
+      // v3.35: el anfitrión también puede juntarse o separarse
+      if (!guest && P.hereApart && P.hereApart().length) actions.push(`<button class="btn-primary" data-party="invite">${icon('party', 18)}<span>Juntarnos</span></button>`);
+      if (!guest && allies.some((m) => m.together)) actions.push(`<button class="btn-ghost" data-party="split" ${P.hostBusy() ? 'disabled title="Esperá a que termine la pelea, el viaje o la escena"' : ''}>${icon('map', 18)}<span>Separarnos</span></button>`);
       actions.push(`<button class="btn-ghost is-danger" data-party="leave">${icon('logout', 18)}<span>${guest ? 'Salir del grupo' : 'Cerrar el grupo'}</span></button>`);
       body = `
         <div class="pt-head-line">
@@ -238,6 +241,11 @@
     } else if (what === 'regroup') {
       const r = P.regroup();
       if (r && r.error) toast(r.error, 'bad');
+    } else if (what === 'split' || what === 'invite') {
+      const r = what === 'split' ? P.split() : P.invite();
+      if (r && r.error) toast(r.error, 'bad');
+      else if (r && r.ok && what === 'invite') toast('Listo: les avisé para que se junten con vos.', 'good', 'party');
+      rerender();
     } else if (what === 'copy') {
       const code = A.Link.prettyCode(P.code);
       try {
@@ -311,7 +319,8 @@
     const down = (m.hp || 0) <= 0;
     const pet = m.pet;
     const petDown = pet && pet.health <= 0;
-    const where = near ? 'Con vos' : whereLine(m0);
+    const spot = placeOf(m0, near);
+    const where = spot.long;
     const hpP = pct(m.hp, m.maxHp);
     const race = A.Data && A.Data.getById ? A.Data.getById('races', m.raceId) : null;
     const type = (race && race.combatType) || 'hybrid';
@@ -326,8 +335,9 @@
         <span class="mt2-face ${lk(m)}">${heroSprite(m, 34)}<i class="mt2-lvl"><small>Nv</small>${m.level || 1}</i></span>
         <span class="mt2-id">
           <b class="mt2-name">${esc(m.name)}</b>
-          <span class="mt2-sub">${esc(race ? race.name : '')}<span class="mt2-where ${near ? 'is-near' : ''}">${icon(near ? 'party' : 'map', 10)}${esc(near ? 'Con vos' : 'Lejos')}</span></span>
+          <span class="mt2-sub">${esc(race ? race.name : '')}</span>
         </span>
+        <span class="mt2-place is-${spot.cls}">${icon(spot.icon, 12)}<span>${esc(spot.short)}</span></span>
         ${pet ? `<span class="mt2-pet ${petDown ? 'is-down' : ''}" title="${esc(`${pet.name}: ${pet.health}/${pet.maxHealth}`)}">${A.Sprites && A.Sprites.petHtml ? A.Sprites.petHtml(pet, { size: 24 }) : icon('paw', 14)}<i><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></i></span>` : ''}
         <span class="mt2-vitals">
           ${down ? '<span class="mt2-down">Caído</span>' : vital('is-hp', 'heart', m.hp, m.maxHp, 'Vida')}
@@ -335,6 +345,65 @@
         </span>
       </button>`;
   }
+  /**
+   * v3.35: dónde está un compañero, dicho claro: { cls, icon, short, long }.
+   *   near: va con vos · here: en tu mismo lugar pero por su cuenta ·
+   *   road: viajando · far: en otro lugar.
+   */
+  function placeOf(m, near) {
+    const here = A.State.world ? A.State.world.regionId : null;
+    const t = m.traveling;
+    if (near) {
+      const n = regionName(t ? t.toId : (here || m.regionId));
+      return { cls: 'near', icon: 'party', short: n ? `Con vos en ${n}` : 'Con vos', long: n ? `Va con vos (${t ? `camino a ${n}` : n})` : 'Va con vos' };
+    }
+    if (m.online === false) return { cls: 'far', icon: 'warning', short: 'Sin conexión', long: 'Se cortó la conexión' };
+    if (t) { const n = regionName(t.toId); return { cls: 'road', icon: 'map', short: n ? `Yendo a ${n}` : 'De viaje', long: `Por su cuenta, viajando${n ? ` a ${n}` : ''}` }; }
+    if (m.regionId && m.regionId === here) return { cls: 'here', icon: 'map', short: 'Acá, por su cuenta', long: 'Está en tu mismo lugar, pero por su cuenta' };
+    const n = regionName(m.regionId);
+    return { cls: 'far', icon: 'map', short: n ? `En ${n}` : 'Lejos', long: `Por su cuenta${n ? ` en ${n}` : ''}` };
+  }
+
+  /**
+   * v3.35: los botones rápidos del grupo (juntarse / separarse) sin abrir el panel.
+   * Devuelve { html, hint } o null si no hay nada para hacer.
+   */
+  function quickActions() {
+    const P = A.Party;
+    if (!P || P.status !== 'connected') return null;
+    const btn = (what, ic, label, cls, extra) => `<button type="button" class="pt-quick ${cls || ''}" data-party-quick="${what}" ${extra || ''}>${icon(ic, 16)}<span>${esc(label)}</span></button>`;
+    const busyNow = !!(A.State.combat || (A.State.traveling && !A.State.traveling.completed));
+    if (P.isGuest()) {
+      const host = P.hostName();
+      if (P.guestTogether()) {
+        const owned = P.guestOwned() || busyNow;
+        return { html: btn('separate', 'map', 'Separarme', 'is-ghost', owned ? 'disabled title="Esperá a que termine la pelea, el viaje o la escena"' : ''), hint: `Vas con ${host}.` };
+      }
+      const hm = P.member(P.hostHid);
+      const here = A.State.world ? A.State.world.regionId : null;
+      if (hm && hm.traveling) return { html: btn('map', 'map', 'Ver en el mapa', 'is-ghost', `data-region="${esc(hm.traveling.toId)}"`), hint: `${host} va camino a ${regionName(hm.traveling.toId) || 'otro lugar'}.` };
+      if (!hm || !hm.regionId || hm.regionId === here) return { html: btn('regroup', 'party', `Juntarme con ${host}`, 'is-go', busyNow ? 'disabled' : ''), hint: `${host} está acá.` };
+      return { html: btn('map', 'map', `Ir a ${regionName(hm.regionId) || 'donde está'}`, 'is-ghost', `data-region="${esc(hm.regionId)}"`), hint: `Para juntarte, viajá hasta donde está ${host}.` };
+    }
+    // anfitrión
+    const allies = P.allies();
+    const together = allies.filter((m) => m.together);
+    const near = P.hereApart ? P.hereApart() : [];
+    const out = [];
+    let hint = '';
+    if (near.length) {
+      const names = near.map((h) => (P.member(h) || {}).name).filter(Boolean).join(' y ');
+      out.push(btn('invite', 'party', near.length > 1 ? 'Juntarnos' : `Juntarme con ${names}`, 'is-go', busyNow ? 'disabled' : ''));
+      hint = `${names} ${near.length > 1 ? 'están' : 'está'} acá.`;
+    }
+    if (together.length) {
+      out.push(btn('split', 'map', 'Separarnos', 'is-ghost', busyNow ? 'disabled title="Esperá a que termine la pelea o el viaje"' : ''));
+      if (!hint) hint = together.length === allies.length ? 'Van todos juntos.' : '';
+    }
+    if (!out.length) hint = 'Andan por su cuenta en otro lugar.';
+    return { html: out.join(''), hint };
+  }
+
   /** La sección del grupo arriba de todo en la barra lateral. */
   function sidebar() {
     if (!A.Party || !A.Party.role) return '';
@@ -352,7 +421,44 @@
       <section class="sb-party">
         <h3 class="sb-title"><span>Tu grupo</span><button class="sb-title-link mt2-count" data-action="party" title="Ver el grupo">${icon('party', 12)}<span>${total} de ${P.MAX_MEMBERS || 4}</span></button></h3>
         <div class="sb-mates">${mates.map(mateRow).join('')}</div>
+        ${quickHtml()}
       </section>`;
+  }
+
+  function quickHtml() {
+    const q = quickActions();
+    if (!q || (!q.html && !q.hint)) return '';
+    return `<div class="pt-quickbar">${q.hint ? `<span class="pt-quick-hint">${esc(q.hint)}</span>` : ''}${q.html ? `<span class="pt-quick-btns">${q.html}</span>` : ''}</div>`;
+  }
+
+  /** v3.35: un toque en los botones rápidos (están en la barra del costado, se redibuja seguido). */
+  function onQuick(b) {
+    const P = A.Party;
+    const what = b.dataset.partyQuick;
+    let r = null;
+    if (what === 'separate') r = P.separate();
+    else if (what === 'regroup') r = P.regroup();
+    else if (what === 'split') r = P.split();
+    else if (what === 'invite') { r = P.invite(); if (r && r.ok) toast('Listo: les avisé para que se junten con vos.', 'good', 'party'); }
+    else if (what === 'map') {
+      if (A.State.combat || A.State.traveling) return;
+      if (A.State.ui.openModal && A.State.closeModal) A.State.closeModal();
+      A.State.ui.mapFocus = b.dataset.region || null;
+      A.State.ui.showMap = true;
+      A.Bus.emit('view:changed');
+      return;
+    }
+    if (r && r.error) toast(r.error, 'bad');
+    else if (r && r.ok) { b.disabled = true; b.classList.add('is-sent'); }
+  }
+  if (typeof document !== 'undefined') {
+    document.addEventListener('click', (e) => {
+      const b = e.target && e.target.closest ? e.target.closest('[data-party-quick]') : null;
+      if (!b || b.disabled) return;
+      e.preventDefault();
+      e.stopPropagation();
+      onQuick(b);
+    });
   }
 
   // ============================================================

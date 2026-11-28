@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 27;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27)
+  const VERSION = 28;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
@@ -145,7 +145,25 @@
     }, extra);
   }
 
-  function membersList() { return Object.values(P.members).map((m) => ({ ...m })); }
+  /**
+   * v3.35: (anfitrión) los que van con vos están donde estás vos. Antes su ficha
+   * guardaba el lugar de la última vez que mandaron su héroe, y en el mapa
+   * aparecían en otra parte (sobre todo después de viajar juntos).
+   */
+  function syncTogether() {
+    if (!isHost()) return;
+    const w = A.State.world;
+    const t = A.State.traveling;
+    const trav = t && !t.completed ? { fromId: t.fromId, toId: t.toId, step: t.currentStep || 0, total: t.totalSteps || 1 } : null;
+    for (const hid of guestHids()) {
+      const m = P.members[hid];
+      if (!m || !m.together) continue;
+      m.regionId = w ? w.regionId : m.regionId;
+      m.traveling = trav;
+    }
+  }
+
+  function membersList() { syncTogether(); return Object.values(P.members).map((m) => ({ ...m })); }
 
   function setRegistry(localHid, hero) {
     hero._hid = localHid;
@@ -443,6 +461,9 @@
     } else if (msg.why === 'host-dead') {
       A.State.addChronicle({ type: 'system', text: `${host} murió. Ahora seguís por tu cuenta.` });
       toast(`${host} murió. Ahora seguís por tu cuenta.`, 'bad');
+    } else if (msg.why === 'split') {
+      A.State.addChronicle({ type: 'system', text: `${host} se separó. Ahora seguís por tu cuenta.` });
+      toast(`${host} se separó. Ahora cada uno va por su lado.`);
     } else if (msg.why === 'fled') {
       A.State.addChronicle({ type: 'system', text: `Huiste de la pelea del grupo. Seguís por tu cuenta (para volver, tocá "Ir con ${host}" en el grupo cuando terminen).` });
     }
@@ -739,6 +760,7 @@
       }
       case 'snap': return applySnap(msg);
       case 'release': return onRelease(msg); // v3.3
+      case 'invite': return onInvite(msg);   // v3.35: el anfitrión tocó "Juntarnos"
       case 'gift': return receiveGift(msg);
       case 'giftres': return onGiftRes(msg);
       case 'rpcres': {
@@ -992,6 +1014,44 @@
     if (hm && hm.regionId && here && hm.regionId !== here && !hm.traveling) return { ok: false, error: `Para juntarte con ${hostName()}, viajá hasta ${regionName(hm.regionId)}.` };
     A.Link.send({ t: 'together', on: true, hero: A.State.me(), regionId: here });
     return { ok: true };
+  }
+
+  /** v3.35: (anfitrión) "Separarnos": los que van con vos siguen por su cuenta, acá mismo. */
+  function split() {
+    if (!isHost() || P.status !== 'connected') return { ok: false };
+    const list = guestsTogether();
+    if (!list.length) return { ok: false };
+    if (hostBusy()) return { ok: false, error: 'Esperá a que termine la pelea, el viaje o la escena.' };
+    for (const hid of list) release(hid, { why: 'split' });
+    toast(list.length > 1 ? 'Se separaron: cada uno va por su lado.' : `Te separaste de ${(P.members[list[0]] || {}).name || 'tu compañero'}.`);
+    return { ok: true };
+  }
+
+  /** v3.35: (anfitrión) los que están en tu mismo lugar pero por su cuenta. */
+  function hereApart() {
+    if (!isHost()) return [];
+    const here = A.State.world ? A.State.world.regionId : null;
+    return guestHids().filter((h) => {
+      const m = P.members[h];
+      return m && !m.together && m.online !== false && !m.traveling && (!m.regionId || m.regionId === here);
+    });
+  }
+
+  /** v3.35: (anfitrión) "Juntarnos": les pide a los que están acá que se junten con vos. */
+  function invite() {
+    if (!isHost() || P.status !== 'connected') return { ok: false };
+    if (hostBusy()) return { ok: false, error: 'Esperá a que termine la pelea, el viaje o la escena.' };
+    const list = hereApart();
+    if (!list.length) return { ok: false, error: 'Para juntarse tienen que estar en el mismo lugar.' };
+    for (const hid of list) if (P.peerOf[hid]) A.Link.send({ t: 'invite', name: A.State.me().name }, P.peerOf[hid]);
+    return { ok: true, count: list.length };
+  }
+
+  /** v3.35: (invitado) el anfitrión te llama: te juntás solo si se puede. */
+  function onInvite(msg) {
+    if (!isGuest() || P.together) return;
+    const r = regroup();
+    if (r && r.error) toast(`${msg.name || hostName()} quiere juntarse, pero: ${r.error}`, 'bad');
   }
 
   // ============================================================
@@ -1355,7 +1415,7 @@
     // v3.2: grupos de hasta 4
     MAX_MEMBERS,
     allyHids,
-    allies: () => allyHids().map((h) => P.members[h]).filter(Boolean),
+    allies: () => { syncTogether(); return allyHids().map((h) => P.members[h]).filter(Boolean); },
     withMe,
     canGive,
     give,
@@ -1374,6 +1434,9 @@
     leave: () => leave(false),
     separate,
     regroup,
+    split,      // v3.35
+    invite,     // v3.35
+    hereApart,  // v3.35
     // motor
     combatHeroes,
     heroFled,  // v3.3
