@@ -163,6 +163,17 @@
       poly: (pts, k) => polyR(g, P(pts), k),
       rect: (x, y, w, h, k) => polyR(g, P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), k),
       line: (pts, r0, r1, k, rm) => lineR(g, P(pts), r0 * s, r1 * s, k, rm != null ? rm * s : null),
+      /** v3.28: baja 1 píxel todo lo que está arriba de la línea y (para respirar) */
+      shiftDown: (y) => {
+        const cy = Math.max(1, Math.min(N - 1, Math.floor(Y(y))));
+        for (let py = cy; py >= 1; py--) {
+          for (let px = 0; px < N; px++) {
+            const up = g[(py - 1) * N + px];
+            if (py === cy) { if (up) g[py * N + px] = up; } else g[py * N + px] = up;
+          }
+        }
+        for (let px = 0; px < N; px++) g[px] = null;
+      },
       /** cambia de color los píxeles de "from" que cumplan test(x, y) (centro del píxel, en coords del plan) */
       recolor: (from, to, test) => {
         for (let py = 0; py < N; py++) {
@@ -918,9 +929,13 @@
 
     // atrás: capa, alas, cola, pelo largo
     if (o.cloak) P.poly([[16 - sh - 0.4, tt - 0.4], [16 + sh + 0.4, tt - 0.4], [16 + sh + 3.2, GY - 0.6], [16 - sh - 3.2, GY - 0.6]], 'cl2');
-    if (o.wings) humanWings(P, tt, o.wings);
-    if (o.tail === 'demon') { P.line(bez([17, tb], [23, tb + 4], [26, 27], [27, 22], 12), 0.6, 0.5, skinKey); P.poly([[27, 20], [25.6, 22.6], [28.6, 22.4]], 'a'); }
-    if (o.tail === 'lizard') P.line(bez([18, tb], [22, tb + 3], [25, 28], [30, 28.5], 12), 2, 0.6, o.tailKey || skinKey);
+    if (o.wings) humanWings(P, tt, o.wings, o.breath ? (o.wingFlap || 1) : 0);
+    const sw = o.breath ? 1 : 0; // v3.28: la cola se mueve al respirar
+    if (o.tail === 'demon') { P.line(bez([17, tb], [23, tb + 4], [26 + sw, 27], [27 + sw, 22 - sw], 12), 0.6, 0.5, skinKey); P.poly([[27 + sw, 20 - sw], [25.6 + sw, 22.6 - sw], [28.6 + sw, 22.4 - sw]], 'a'); }
+    if (o.tail === 'lizard') {
+      P.line(bez([18, tb], [22, tb + 3], [25, 28], [30, 28.5 - sw * 2], 12), 2, 0.6, o.tailKey || skinKey);
+      if (o.tailSpikes) for (const [x, y] of [[21.5, tb + 1.2], [24.5, 25.8], [27.5, 26.6 - sw]]) P.put(x, y, 'a');
+    }
     if (o.hair === 'long' || o.hair === 'snakes') P.ell(16, hy + 2.2, hr + 1.1, hr + 2.6, 'h');
 
     // parte de abajo
@@ -1021,6 +1036,8 @@
       if (o.furry) P.line([[s0[0], s0[1] - 0.5], [s0[0] + d * 1.6, s0[1] + 1]], 0.7, 0.4, 'h');
     }
 
+    if (o.hero) heroBody(P, o, S, skinKey);
+
     // cabeza(s)
     const heads = o.heads === 2 ? [16 - hr * 0.95, 16 + hr * 0.95] : [16];
     for (const hx of heads) humanHead(P, hx, hy, hr, o, skinKey, heads.length > 1);
@@ -1030,22 +1047,82 @@
     if (o.weapon2) weapon(P, handOf(-wSide), -wSide, o.weapon2);
     if (o.shield) shield(P, handOf(-wSide), o.shield);
 
+    if (o.hero) heroTop(P, o, S, skinKey);
+    if (o.breath) P.shiftDown(o.breathY != null ? o.breathY : tt + 2.5);
+
     if (o.fire) for (const [x, y] of [[16 - sh - 1, tt - 1], [16 + sh + 1, tt - 1.5], [16 - sh, tt - 3], [16 + sh - 0.5, tt - 3.5]]) {
       P.line([[x, y + 1.5], [x + 0.3, y - 1.5]], 0.9, 0.3, 'f');
     }
   }
 
-  function humanWings(P, tt, kind) {
+  // ============================================================
+  // v3.28: detalles de los personajes jugables (solo héroes)
+  // ============================================================
+
+  /** Detalles del cuerpo: van arriba de brazos y ropa, abajo de la cabeza. */
+  function heroBody(P, o, S, skinKey) {
+    const { sh, tt, tb } = S;
+    const alt = !!o.breath; // segundo cuadro de la animación
+    // hebilla del cinturón
+    P.recolor(['a'], 'f', (x, y) => Math.abs(x - 16) < 1.1 && y > tb - 2.2 && y < tb - 0.6);
+    if (o.strap) {
+      // correa cruzada con bolsita
+      P.line([[16 - sh + 0.8, tt + 0.4], [16 + S.wa - 0.6, tb - 2.4]], 0.6, 0.6, o.strap);
+      P.rect(16 + S.wa - 1.8, tb - 3.6, 2.2, 2, o.strap);
+    }
+    if (o.collar) for (const d of [-1, 1]) P.poly([[16 + d * 2.2, tt + 0.4], [16 + d * 5.4, tt - 4.4], [16 + d * 4.8, tt + 1.6]], o.collar);
+    if (o.pauldron) {
+      const d = o.weaponSide === 'right' ? -1 : 1;
+      P.ell(16 + d * (sh + 0.2), tt + 0.8, 2.6, 1.8, 'm');
+      for (const dx of [-1.2, 0.8]) P.poly([[16 + d * (sh + dx), tt - 0.6], [16 + d * (sh + dx + 0.4), tt - 2.8], [16 + d * (sh + dx + 1), tt - 0.6]], 't');
+    }
+    if (o.tattoo) for (const d of [-1, 1]) {
+      P.line([[16 + d * (sh + 0.2), tt + 2.4], [16 + d * (sh + 0.9), tt + 4.2], [16 + d * (sh + 0.4), tt + 6]], 0.4, 0.4, o.tattoo);
+      P.line([[16 + d * 1.6, tt + 1.6], [16 + d * 3.4, tt + 2.6]], 0.4, 0.4, o.tattoo);
+    }
+    if (o.bracers) for (const d of [-1, 1]) P.rect(16 + d * (sh + 1.1) - 1.6, tb - 2.6, 3.2, 1.3, o.bracers);
+    if (o.core) { P.dot(16, tt + 3.4, 1.4, 'm~'); P.dot(16, tt + 3.4, 0.9, alt ? 'a' : 'g'); }
+    if (o.gem) P.put(15.5, tb - 1.6, alt ? 'hl' : 'g');
+  }
+
+  /** Detalles de la cabeza y brillos: van al final. */
+  function heroTop(P, o, S) {
+    const { hr, hy } = S;
+    const r = hr, alt = !!o.breath;
+    if (o.circlet) {
+      P.recolor(['h', 'sk'], o.circlet, (x, y) => Math.abs(y - (hy - r * 0.5)) < 0.5 && inE(x, y, 16, hy, r + 0.3, r * 1.05 + 0.3));
+      P.put(15.5, hy - r * 0.5, 'g');
+    }
+    if (o.braids) P.recolor(['h'], 'a', (x, y) => (Math.abs(y - (hy + r + 1.6)) < 0.5 || Math.abs(y - (hy + r + 3.6)) < 0.5) && Math.abs(x - 16) < 1.3);
+    if (o.goggles) {
+      const y = hy - r * 0.3 - 1.2;
+      P.rect(16 - r - 0.4, y - 0.4, r * 2 + 0.8, 0.9, 'k');
+      for (const d of [-1, 1]) { P.dot(16 + d * 1.7, y, 1.15, 'm'); P.put(16 + d * 1.7 - 0.5, y, 'g'); }
+    }
+    if (o.blooms) for (const [x, y] of o.blooms) { P.dot(16 + x * r, hy + y * r, 0.95, 'a'); P.put(16 + x * r, hy + y * r, 'f'); }
+    if (o.sparkles) {
+      const pts = alt ? o.sparkles[1] : o.sparkles[0];
+      for (const [x, y, big] of pts) {
+        P.put(x, y, 'hl');
+        if (big) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) P.put(x + dx, y + dy, 'g');
+      }
+    }
+  }
+
+  function humanWings(P, tt, kind, lift = 0) {
     for (const d of [-1, 1]) {
+      // v3.28: lift levanta las puntas (aleteo)
       const X = (v) => 16 + d * v;
+      const tt0 = tt;
+      const ttf = (v) => tt0 - lift * Math.max(0, (v - 4) / 8);
       if (kind === 'feather') {
-        P.poly([[X(2), tt + 1], [X(6), tt - 7], [X(12), tt - 9], [X(15), tt - 5], [X(13.5), tt + 1], [X(10), tt + 6], [X(5), tt + 4]], 'wg');
-        for (let i = 0; i < 4; i++) P.line([[X(6 + i * 2), tt - 6 + i], [X(6.5 + i * 2), tt + 1 + i]], 0.45, 0.35, 'wg~');
+        P.poly([[X(2), ttf(2) + 1], [X(6), ttf(6) - 7], [X(12), ttf(12) - 9], [X(15), ttf(15) - 5], [X(13.5), ttf(13.5) + 1], [X(10), ttf(10) + 6], [X(5), ttf(5) + 4]], 'wg');
+        for (let i = 0; i < 4; i++) P.line([[X(6 + i * 2), ttf(6 + i * 2) - 6 + i], [X(6.5 + i * 2), ttf(6.5 + i * 2) + 1 + i]], 0.45, 0.35, 'wg~');
       } else {
-        P.poly([[X(2), tt + 2], [X(5), tt - 6], [X(10), tt - 9], [X(15), tt - 6], [X(14.5), tt + 3], [X(12), tt + 1], [X(10), tt + 5], [X(7.5), tt + 2.5], [X(5), tt + 6]], 'wg');
-        P.line([[X(3), tt + 1], [X(5), tt - 6], [X(10), tt - 9]], 0.55, 0.45, 'a');
-        P.line([[X(5), tt - 6], [X(14.5), tt + 2.5]], 0.45, 0.4, 'a');
-        P.line([[X(5), tt - 6], [X(10), tt + 4.5]], 0.45, 0.4, 'a');
+        P.poly([[X(2), ttf(2) + 2], [X(5), ttf(5) - 6], [X(10), ttf(10) - 9], [X(15), ttf(15) - 6], [X(14.5), ttf(14.5) + 3], [X(12), ttf(12) + 1], [X(10), ttf(10) + 5], [X(7.5), ttf(7.5) + 2.5], [X(5), ttf(5) + 6]], 'wg');
+        P.line([[X(3), ttf(3) + 1], [X(5), ttf(5) - 6], [X(10), ttf(10) - 9]], 0.55, 0.45, 'a');
+        P.line([[X(5), ttf(5) - 6], [X(14.5), ttf(14.5) + 2.5]], 0.45, 0.4, 'a');
+        P.line([[X(5), ttf(5) - 6], [X(10), ttf(10) + 4.5]], 0.45, 0.4, 'a');
       }
     }
   }
@@ -1080,23 +1157,28 @@
       for (let x = hx - r * 0.45; x < hx + r * 0.5; x += 2) P.put(x, hy + r * 0.62, 'k');
     } else if (head === 'robot') {
       P.rect(hx - r, hy - r * 0.95, r * 2, r * 1.9, 'm');
-      P.rect(hx - r + 0.6, hy - 0.8, r * 2 - 1.2, 2, 'e');
+      P.rect(hx - r + 0.6, hy - 0.8, r * 2 - 1.2, 2, o.blink ? 'e~' : 'e');
       P.line([[hx, hy - r - 0.5], [hx, hy - r - 2.5]], 0.4, 0.4, 'a');
       P.put(hx - 0.5, hy - r - 3.2, 'g');
       for (let x = hx - 2; x <= hx + 1; x += 1.5) P.put(x, hy + r * 0.55, 'o');
     } else if (head === 'alien') {
       P.ell(hx, hy - 0.8, r * 1.18, r * 1.15, skinKey);
       P.ell(hx, hy + r * 0.45, r * 0.7, r * 0.6, skinKey);
-      P.poly([[hx - r * 0.9, hy - 1.2], [hx - 0.6, hy - 0.4], [hx - 1.2, hy + 1.6], [hx - r * 0.8, hy + 0.8]], 'k');
-      P.poly([[hx + r * 0.9, hy - 1.2], [hx + 0.6, hy - 0.4], [hx + 1.2, hy + 1.6], [hx + r * 0.8, hy + 0.8]], 'k');
-      P.put(hx - r * 0.65, hy - 0.6, 'hl'); P.put(hx + r * 0.65 - 1, hy - 0.6, 'hl');
+      if (o.blink) {
+        P.line([[hx - r * 0.9, hy + 0.2], [hx - 0.8, hy + 0.8]], 0.5, 0.5, 'k');
+        P.line([[hx + r * 0.9, hy + 0.2], [hx + 0.8, hy + 0.8]], 0.5, 0.5, 'k');
+      } else {
+        P.poly([[hx - r * 0.9, hy - 1.2], [hx - 0.6, hy - 0.4], [hx - 1.2, hy + 1.6], [hx - r * 0.8, hy + 0.8]], 'k');
+        P.poly([[hx + r * 0.9, hy - 1.2], [hx + 0.6, hy - 0.4], [hx + 1.2, hy + 1.6], [hx + r * 0.8, hy + 0.8]], 'k');
+        P.put(hx - r * 0.65, hy - 0.6, 'hl'); P.put(hx + r * 0.65 - 1, hy - 0.6, 'hl');
+      }
       P.put(hx - 0.5, hy + r * 0.75, 'o');
     } else if (head === 'wolf') {
       for (const d of [-1, 1]) P.poly([[hx + d * r * 0.25, hy - r * 0.6], [hx + d * r * 0.85, hy - r - 2.8], [hx + d * r * 1.05, hy - r * 0.2]], skinKey);
       P.ell(hx, hy, r, r * 0.92, skinKey);
       P.ell(hx, hy + r * 0.48, r * 0.58, r * 0.5, 'c');
       P.rect(hx - 1, hy + r * 0.12, 2, 1, 'k');
-      P.put(hx - r * 0.45, hy - r * 0.2, 'e'); P.put(hx + r * 0.45 - 1, hy - r * 0.2, 'e');
+      { const ek = o.blink ? 'k' : 'e'; P.put(hx - r * 0.45, hy - r * 0.2, ek); P.put(hx + r * 0.45 - 1, hy - r * 0.2, ek); }
       P.put(hx - 1.4, hy + r * 0.85, 't'); P.put(hx + 0.4, hy + r * 0.85, 't');
     } else if (head === 'bull') {
       for (const d of [-1, 1]) {
@@ -1106,7 +1188,7 @@
       P.ell(hx, hy, r * 1.08, r, skinKey);
       P.ell(hx, hy + r * 0.55, r * 0.66, r * 0.42, 'c');
       P.put(hx - 1.4, hy + r * 0.55, 'k'); P.put(hx + 0.4, hy + r * 0.55, 'k');
-      P.put(hx - r * 0.5, hy - r * 0.25, 'e'); P.put(hx + r * 0.5 - 1, hy - r * 0.25, 'e');
+      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.5, hy - r * 0.25, ek); P.put(hx + r * 0.5 - 1, hy - r * 0.25, ek); }
       if (o.ring) P.put(hx - 0.5, hy + r * 0.95, 'a');
     } else if (head === 'octopus') {
       // v3.7: Cthulhu: cabeza de pulpo, ojos que brillan y tentáculos en la cara
@@ -1126,7 +1208,7 @@
       P.ell(hx, hy - 0.2, r * 0.92, r, skinKey);
       P.ell(hx, hy + r * 0.5, r * 0.6, r * 0.5, skinKey);
       P.put(hx - 1.2, hy + r * 0.35, 'k'); P.put(hx + 0.2, hy + r * 0.35, 'k');
-      P.put(hx - r * 0.55, hy - r * 0.25, 'e'); P.put(hx + r * 0.55 - 1, hy - r * 0.25, 'e');
+      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.55, hy - r * 0.25, ek); P.put(hx + r * 0.55 - 1, hy - r * 0.25, ek); }
       P.line([[hx - 1.5, hy + r * 0.85], [hx + 1.5, hy + r * 0.85]], 0.4, 0.4, 'o');
       P.recolor([skinKey], `${skinKey}~`, (x, y) => y < hy - r * 0.4 && (Math.floor(x) + Math.floor(y)) % 2 === 0);
     } else {
@@ -1140,7 +1222,12 @@
         P.put(hx - 0.5, eyeY - 0.5, 'k');
       } else if (hat !== 'helmet-full' && hat !== 'hood') {
         if (o.eyes === 'glow') {
-          P.rect(hx - r * 0.55 - 0.5, eyeY, 2, 1, 'e'); P.rect(hx + r * 0.55 - 1.5, eyeY, 2, 1, 'e');
+          const ek = o.blink ? 'o' : 'e';
+          P.rect(hx - r * 0.55 - 0.5, eyeY + (o.blink ? 0.6 : 0), 2, 1, ek); P.rect(hx + r * 0.55 - 1.5, eyeY + (o.blink ? 0.6 : 0), 2, 1, ek);
+        } else if (o.blink) {
+          // v3.28: parpadeo: el ojo cerrado es una rayita
+          const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = hx + Math.max(1.5, r * 0.42) - 1;
+          P.put(ex1, eyeY + 1, 'o'); P.put(ex2, eyeY + 1, 'o');
         } else {
           const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = hx + Math.max(1.5, r * 0.42) - 1;
           P.rect(ex1, eyeY, 1, 2, o.eyeKey || 'k'); P.rect(ex2, eyeY, 1, 2, o.eyeKey || 'k');
@@ -1451,27 +1538,27 @@
 
   // ---------- Personajes del jugador (9 razas) ----------
   const HEROES = {
-    humano: { p: { sk: '#e2b08a', h: '#5a3a20', cl: '#3a5a8a', cl2: '#3a3040', a: '#8a6a3a', m: '#c0c8d0', wd: '#6a4a2a', e: '#2a1a10' }, o: { size: 'medium', hair: 'short', outfit: 'tunic' } },
-    elfo: { p: { sk: '#f0d4b4', h: '#ead070', cl: '#3a7a3a', cl2: '#4a3a2a', a: '#c0a040', m: '#d0d8e0', wd: '#7a5a3a', e: '#2a6a3a' }, o: { size: 'medium', hair: 'long', ears: 'elf', outfit: 'tunic', cloak: true } },
-    enano: { p: { sk: '#d8a080', h: '#b05a2a', cl: '#7a5a3a', cl2: '#4a3a2a', a: '#c0a040', m: '#a8b0b8', wd: '#6a4a2a', t: '#efe6d0', e: '#2a1a10' }, o: { size: 'small', hair: 'short', beard: 'long', hat: 'horned', outfit: 'tunic', defaultWeapon: 'axe' } },
-    orco: { p: { sk: '#6a9a40', h: '#1a1a1a', cl: '#6a4a2a', cl2: '#3a3a3a', a: '#a0a0a8', m: '#b0b0b8', wd: '#5a3a1a', e: '#3a0a0a' }, o: { size: 'large', hair: 'mohawk', mouth: 'tusks', outfit: 'loincloth', brows: true, defaultWeapon: 'axe' } },
-    mediano: { p: { sk: '#eab890', h: '#8a5a2a', cl: '#b0702a', cl2: '#5a6a3a', a: '#6a4a2a', m: '#c0c8d0', wd: '#6a4a2a', e: '#2a1a10' }, o: { size: 'small', hair: 'curly', outfit: 'tunic', defaultWeapon: 'dagger' } },
-    gnomo: { p: { sk: '#f0c4a4', h: '#ececec', cl: '#4a5aa0', cl2: '#3a3050', a: '#c83a30', m: '#c0c8d0', wd: '#7a5a3a', g: '#80d0ff', e: '#2a2a6a' }, o: { size: 'tiny', hat: 'gnome', beard: 'short', outfit: 'tunic', defaultWeapon: 'wand' } },
-    alienigena: { p: { sk: '#9ac0a0', cl: '#5a4a8a', cl2: '#3a3a5a', a: '#c0c0c0', m: '#b0b8c8', g: '#70ff90', e: '#101010' }, o: { size: 'medium', head: 'alien', outfit: 'tunic', defaultWeapon: 'gun' } },
-    robot: { p: { sk: '#a0a8b0', m: '#8a929c', cl: '#6a7280', cl2: '#4a5058', a: '#ffcc33', g: '#40e0ff', e: '#40e0ff', wd: '#5a5a5a' }, o: { size: 'medium', head: 'robot', outfit: 'armor' } },
-    draconido: { p: { sk: '#4a8a6a', cl: '#8a3a2a', cl2: '#4a3a2a', a: '#e8e0c0', m: '#b8b8c0', wd: '#5a3a1a', e: '#ffcc00' }, o: { size: 'medium', head: 'lizard', horns: 'small', outfit: 'tunic', tail: 'lizard', tailKey: 'sk' } },
+    humano: { p: { sk: '#e2b08a', h: '#5a3a20', cl: '#3a5a8a', cl2: '#3a3040', a: '#8a6a3a', m: '#c0c8d0', wd: '#6a4a2a', e: '#2a1a10' }, o: { size: 'medium', hair: 'short', outfit: 'tunic', strap: 'wd~' } },
+    elfo: { p: { sk: '#f0d4b4', h: '#ead070', cl: '#3a7a3a', cl2: '#4a3a2a', a: '#c0a040', m: '#d0d8e0', wd: '#7a5a3a', e: '#2a6a3a', g: '#70f0a0' }, o: { size: 'medium', hair: 'long', ears: 'elf', outfit: 'tunic', cloak: true, circlet: 'a' } },
+    enano: { p: { sk: '#d8a080', h: '#b05a2a', cl: '#7a5a3a', cl2: '#4a3a2a', a: '#c0a040', m: '#a8b0b8', wd: '#6a4a2a', t: '#efe6d0', e: '#2a1a10' }, o: { size: 'small', hair: 'short', beard: 'long', hat: 'horned', outfit: 'tunic', defaultWeapon: 'axe', braids: true } },
+    orco: { p: { sk: '#6a9a40', h: '#1a1a1a', cl: '#6a4a2a', cl2: '#3a3a3a', a: '#a0a0a8', m: '#b0b0b8', wd: '#5a3a1a', e: '#3a0a0a' }, o: { size: 'large', hair: 'mohawk', mouth: 'tusks', outfit: 'loincloth', brows: true, defaultWeapon: 'axe', pauldron: true } },
+    mediano: { p: { sk: '#eab890', h: '#8a5a2a', cl: '#b0702a', cl2: '#5a6a3a', a: '#6a4a2a', m: '#c0c8d0', wd: '#6a4a2a', e: '#2a1a10' }, o: { size: 'small', hair: 'curly', outfit: 'tunic', defaultWeapon: 'dagger', boots: 'sk' } },
+    gnomo: { p: { sk: '#f0c4a4', h: '#ececec', cl: '#4a5aa0', cl2: '#3a3050', a: '#c83a30', m: '#c0c8d0', wd: '#7a5a3a', g: '#80d0ff', e: '#2a2a6a' }, o: { size: 'tiny', hat: 'gnome', beard: 'short', outfit: 'tunic', defaultWeapon: 'wand', goggles: true } },
+    alienigena: { p: { sk: '#9ac0a0', cl: '#5a4a8a', cl2: '#3a3a5a', a: '#c0c0c0', m: '#b0b8c8', g: '#70ff90', e: '#101010' }, o: { size: 'medium', head: 'alien', outfit: 'tunic', defaultWeapon: 'gun', gem: true } },
+    robot: { p: { sk: '#a0a8b0', m: '#8a929c', cl: '#6a7280', cl2: '#4a5058', a: '#ffcc33', g: '#40e0ff', e: '#40e0ff', wd: '#5a5a5a' }, o: { size: 'medium', head: 'robot', outfit: 'armor', core: true } },
+    draconido: { p: { sk: '#4a8a6a', cl: '#8a3a2a', cl2: '#4a3a2a', a: '#e8e0c0', m: '#b8b8c0', wd: '#5a3a1a', e: '#ffcc00' }, o: { size: 'medium', head: 'lizard', horns: 'small', outfit: 'tunic', tail: 'lizard', tailKey: 'sk', tailSpikes: true } },
     // v1.9.2: tres razas nuevas
-    goliat: { p: { sk: '#8fa0b4', h: '#2a2a34', cl: '#6a4a32', cl2: '#3e3226', c: '#d8c8a0', a: '#c9a24a', m: '#c0c8d0', wd: '#5a3a1a', e: '#101820' }, o: { size: 'large', outfit: 'loincloth', hair: 'short', brows: true, defaultWeapon: 'hammer' } },
-    infernal: { p: { sk: '#c0483a', h: '#1e141a', cl: '#4a1e3e', cl2: '#2a1024', a: '#e8b040', m: '#c0c8d0', wd: '#4a2a1a', e: '#ffd040', g: '#ff8030' }, o: { size: 'medium', hair: 'long', horns: 'curved', tail: 'demon', outfit: 'robe', lower: 'robe', defaultWeapon: 'staff' } },
-    angel: { p: { sk: '#f4dcc4', h: '#f0cc78', cl: '#f4efe2', cl2: '#cbc2ae', a: '#d4a42c', wg: '#ffffff', m: '#d8dce4', wd: '#8a6a3a', e: '#3a6ab8', g: '#ffe680' }, o: { size: 'medium', hair: 'long', wings: 'feather', hat: 'halo', outfit: 'robe', lower: 'robe', defaultWeapon: 'sword' } },
+    goliat: { p: { sk: '#8fa0b4', h: '#2a2a34', cl: '#6a4a32', cl2: '#3e3226', c: '#d8c8a0', a: '#c9a24a', m: '#c0c8d0', wd: '#5a3a1a', e: '#101820' }, o: { size: 'large', outfit: 'loincloth', hair: 'short', brows: true, defaultWeapon: 'hammer', tattoo: 'h' } },
+    infernal: { p: { sk: '#c0483a', h: '#1e141a', cl: '#4a1e3e', cl2: '#2a1024', a: '#e8b040', m: '#c0c8d0', wd: '#4a2a1a', e: '#ffd040', g: '#ff8030' }, o: { size: 'medium', hair: 'long', horns: 'curved', tail: 'demon', outfit: 'robe', lower: 'robe', defaultWeapon: 'staff', eyes: 'color' } },
+    angel: { p: { sk: '#f4dcc4', h: '#f0cc78', cl: '#f4efe2', cl2: '#cbc2ae', a: '#d4a42c', wg: '#ffffff', m: '#d8dce4', wd: '#8a6a3a', e: '#3a6ab8', g: '#ffe680' }, o: { size: 'medium', hair: 'long', wings: 'feather', hat: 'halo', outfit: 'robe', lower: 'robe', defaultWeapon: 'sword', wingFlap: 2, sparkles: [[[3, 9, 1], [28, 15]], [[29, 7, 1], [4, 16]]] } },
     // v3.0: tres razas nuevas
-    vampiro: { p: { sk: '#ece4ee', h: '#1c1418', cl: '#6a0e1e', cl2: '#1e1016', a: '#d4af37', m: '#c8d0da', wd: '#3a2a2a', e: '#e02030', g: '#ff3040' }, o: { size: 'medium', hair: 'short', cloak: true, mouth: 'fangs', outfit: 'suit', eyes: 'glow', defaultWeapon: 'sword' } },
-    minotauro: { p: { sk: '#9a6a42', c: '#c8a070', cl: '#4a5a2a', cl2: '#3a2a1a', a: '#e8dcc0', m: '#b0b0b8', wd: '#5a3a1a', e: '#2a1a10' }, o: { size: 'large', head: 'bull', outfit: 'loincloth', ring: true, defaultWeapon: 'greataxe' } },
-    hada: { p: { sk: '#f6e0f2', h: '#ff9ad8', cl: '#9ae6d4', cl2: '#6cc4b0', a: '#fff0a0', wg: '#e0f6ff', g: '#b0f8e0', e: '#6a3ac8', m: '#d0d8e0', wd: '#8a6a3a' }, o: { size: 'tiny', hair: 'long', outfit: 'leaves', wings: 'feather', defaultWeapon: 'wand' } },
+    vampiro: { p: { sk: '#ece4ee', h: '#1c1418', cl: '#6a0e1e', cl2: '#1e1016', a: '#d4af37', m: '#c8d0da', wd: '#3a2a2a', e: '#e02030', g: '#ff3040' }, o: { size: 'medium', hair: 'short', cloak: true, mouth: 'fangs', outfit: 'suit', eyes: 'glow', defaultWeapon: 'sword', collar: 'cl' } },
+    minotauro: { p: { sk: '#9a6a42', c: '#c8a070', cl: '#4a5a2a', cl2: '#3a2a1a', a: '#e8dcc0', m: '#b0b0b8', wd: '#5a3a1a', e: '#2a1a10' }, o: { size: 'large', head: 'bull', outfit: 'loincloth', ring: true, defaultWeapon: 'greataxe', bracers: 'm' } },
+    hada: { p: { sk: '#f6e0f2', h: '#ff9ad8', cl: '#9ae6d4', cl2: '#6cc4b0', a: '#fff0a0', wg: '#e0f6ff', g: '#b0f8e0', e: '#6a3ac8', m: '#d0d8e0', wd: '#8a6a3a' }, o: { size: 'tiny', hair: 'long', outfit: 'leaves', wings: 'feather', defaultWeapon: 'wand', wingFlap: 3, sparkles: [[[5, 8, 1], [26, 21], [9, 26]], [[27, 9, 1], [4, 20], [23, 27]]] } },
     // v3.3: tres razas nuevas
     licantropo: { p: { sk: '#6a5a4a', c: '#a8988a', h: '#3a2a1a', cl: '#5a4632', cl2: '#3a2a1a', a: '#e8e0d0', m: '#b0b0b8', wd: '#5a3a1a', e: '#ffcc33' }, o: { size: 'large', head: 'wolf', outfit: 'fur', claws: true, furry: true, defaultWeapon: 'dagger' } },
-    elfo_oscuro: { p: { sk: '#6a5a8a', h: '#ececf4', cl: '#2a2238', cl2: '#1a1424', a: '#a080d0', m: '#c8d0da', wd: '#3a2a3a', e: '#e060e0', g: '#c080ff' }, o: { size: 'medium', hair: 'long', ears: 'elf', outfit: 'suit', cloak: true, eyes: 'glow', defaultWeapon: 'dagger' } },
-    driade: { p: { sk: '#8aa060', h: '#4a8a3a', cl: '#6a4a2a', cl2: '#4a3a1a', a: '#e0b0d0', m: '#d0d8e0', wd: '#7a5a3a', e: '#3a6a2a', g: '#b0f070' }, o: { size: 'medium', hair: 'leaves', outfit: 'leaves', defaultWeapon: 'staff' } },
+    elfo_oscuro: { p: { sk: '#6a5a8a', h: '#ececf4', cl: '#2a2238', cl2: '#1a1424', a: '#a080d0', m: '#c8d0da', wd: '#3a2a3a', e: '#e060e0', g: '#c080ff' }, o: { size: 'medium', hair: 'long', ears: 'elf', outfit: 'suit', cloak: true, eyes: 'glow', defaultWeapon: 'dagger', circlet: 'm' } },
+    driade: { p: { sk: '#8aa060', h: '#4a8a3a', cl: '#6a4a2a', cl2: '#4a3a1a', a: '#e0b0d0', m: '#d0d8e0', wd: '#7a5a3a', e: '#3a6a2a', g: '#b0f070' }, o: { size: 'medium', hair: 'leaves', outfit: 'leaves', defaultWeapon: 'staff', blooms: [[-0.9, 0.1], [0.75, -0.85], [1.05, 0.5]] } },
   };
 
   // ============================================================
@@ -1705,9 +1792,12 @@
     return imgTag(urlForSpec(npcSpec(npc)), opts.size || 48, ['px-npc', opts.cls || ''].filter(Boolean).join(' '));
   }
 
-  function heroSpec(raceId, weaponKind) {
+  function heroSpec(raceId, weaponKind, frame) {
     const h = HEROES[raceId] || HEROES.humano;
-    const o = { ...h.o, weaponSide: 'right' };
+    const o = { ...h.o, weaponSide: 'right', hero: true };
+    // v3.28: cuadros de la animación (1 = respira, 2 = parpadea)
+    if (frame === 1) o.breath = true;
+    if (frame === 2) o.blink = true;
     o.weapon = weaponKind || h.o.defaultWeapon || 'sword';
     return { plan: 'humanoid', s: 1, o, p: h.p };
   }
@@ -1715,8 +1805,17 @@
   /** v3.1: la imagen del héroe sola (para dibujarla en el mapa). */
   function heroUrl(raceId, weapon) { return urlForSpec(heroSpec(raceId, weapon)); }
 
+  // v3.28: el héroe se mueve en loop (respira, aletea, parpadea). Son 3 dibujos
+  // apilados que se prenden y apagan con CSS (css/personajes.css), sin filtros.
+  let animSeed = 0;
   function heroHtml(raceId, opts = {}) {
-    return imgTag(urlForSpec(heroSpec(raceId, opts.weapon)), opts.size || 48, ['px-hero', opts.cls || ''].filter(Boolean).join(' '));
+    const size = opts.size || 48;
+    const cls = ['px-hero', opts.cls || ''].filter(Boolean).join(' ');
+    if (opts.still) return imgTag(urlForSpec(heroSpec(raceId, opts.weapon)), size, cls);
+    const f = [0, 1, 2].map((i) => urlForSpec(heroSpec(raceId, opts.weapon, i)));
+    animSeed = (animSeed + 1) % 7;
+    const delay = -((hashStr(raceId) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
+    return `<span class="px-sprite ${cls} px-anim" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
   }
 
   /** Tipo de arma a dibujar según el arma equipada (por nombre/id). */

@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.28.0: personajes que se mueven
+
+- **Las 18 razas jugables ahora se mueven en loop, como un gif:** respiran (los hombros y la cabeza bajan un poquito), parpadean, y algunas tienen su propio movimiento: el hada y el ángel aletean, la cola del dracónido y la del infernal se mueven, al robot le titila el núcleo del pecho, al alienígena la gema del cinto, y alrededor del hada y del ángel brillan chispitas.
+- **Dibujos mejorados, cada raza con su detalle:** humano con correa cruzada y bolsita, elfo con diadema dorada y gema verde, enano con trenzas doradas en la barba, orco con hombrera de metal con pinchos, mediano descalzo, gnomo con antiparras, robot con núcleo en el pecho, dracónido con púas en la cola, goliat con tatuajes, infernal con ojos de color, vampiro con cuello alto de capa, minotauro con brazaletes, elfo oscuro con diadema de plata y dríade con flores en el pelo. Todos tienen hebilla en el cinto.
+- Se ve en la pelea, la ficha, el grupo, el mapa, la creación del personaje y el celular. Cada personaje arranca el movimiento en un momento distinto para que no se muevan todos juntos. Si caés en la pelea, tu dibujo se queda quieto.
+- Solo visual: no cambian reglas.
+
 ## Versión 3.27.1: ícono del grupo estirado al votar
 
 - **Arreglado:** en los eventos en grupo, la franja "Fulano ya votó. Te toca elegir." mostraba a la izquierda un dibujo roto y estirado. Era el ícono del grupo, que se estiraba como si fuera el texto. Ahora queda chiquito al lado del texto. Lo mismo pasaba al votar en el camino.
