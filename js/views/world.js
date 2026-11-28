@@ -148,7 +148,6 @@
         ${bgFight ? `<div class="world-bgfight">${icon('swords', 18)}<span>Tus compañeros siguen peleando sin vos. Cuando terminen, cada uno sigue por su cuenta.</span><button class="btn-ghost btn-sm" data-watch-fight>Ver la pelea</button></div>` : ''}
         <header class="region2 ${isSafeRegion ? 'is-safe' : 'is-danger'} biome-${esc(region.biome)} ${night ? 'is-night' : 'is-day'}">
           ${A.Scenes ? A.Scenes.html(region) : ''}
-          ${A.UI && A.UI.voiceToggle ? `<span class="region2-voice">${A.UI.voiceToggle(20, { sound: false })}</span>` : ''}
           <div class="region2-art">${A.UI ? A.UI.biomeIcon(region, 72) : ''}</div>
           <div class="region2-info">
             <div class="region2-kicker">
@@ -425,7 +424,6 @@
             <span class="travel-progress-step">Paso ${t.currentStep} de ${t.totalSteps}</span>
             ${guestFollows() ? `<span class="travel-follow-tag">${icon('party', 16)}<span>Viajan juntos</span></span>` : renderTravelModeSelector()}
             <span class="travel-progress-pct num">${pctNum}%</span>
-            ${A.UI && A.UI.voiceToggle ? A.UI.voiceToggle(18, { sound: false }) : ''}
           </div>
         </header>
 

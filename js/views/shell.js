@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.36.0</span>
+            <span class="version-pill" title="Versión del juego">v3.36.1</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -58,7 +58,7 @@
             </nav>
           ` : `<div class="shell-nav-spacer"></div>`}
           <div class="shell-actions">
-            ${A.Sound && A.Sound.button ? `<span class="head-sound-slot">${A.Sound.button(20, 'head-btn head-sound')}</span>` : ''}
+            ${A.Sound && A.Sound.button ? `<span class="head-sound-slot">${A.Sound.button(20, 'head-btn head-sound')}${voiceHeadBtn()}</span>` : voiceHeadBtn()}
             <span class="pt-head-slot" id="pt-head-slot">${A.Views.Party ? A.Views.Party.headerButton() : ''}</span>
             <button class="btn-ghost head-btn" data-action="journal" title="Misiones y crónicas">${A.UI ? A.UI.icon('book', 18) : ''}<span>Diario</span></button>
             ${canEdit() ? `<button class="btn-ghost head-btn head-editor" data-action="editor" title="Editor del mundo">${A.UI ? A.UI.icon('pencil', 18) : ''}<span>Editor</span></button>` : ''}
@@ -93,6 +93,14 @@
     renderSidebar();
     renderChroniclesPanel();
     renderActiveView();
+  }
+
+  /** v3.36.1: el parlante del narrador también arriba, al lado de la nota. */
+  function voiceHeadBtn() {
+    if (!A.Voice || !A.Voice.supported || !A.Voice.supported()) return '';
+    const on = A.Voice.isOn();
+    const t = on ? 'Apagar la voz del narrador' : 'Que el narrador lea en voz alta';
+    return `<button type="button" class="btn-ghost head-btn head-sound head-voice ${on ? 'is-on' : ''}" data-voice-toggle data-size="20" title="${t}" aria-label="${t}" aria-pressed="${on ? 'true' : 'false'}">${A.UI ? A.UI.icon(on ? 'voice' : 'mute', 20) : ''}</button>`;
   }
 
   /** v3.0: el editor es solo de la cuenta del dueño (ver js/core/accounts.js). */

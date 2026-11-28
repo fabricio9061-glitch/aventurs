@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.36.1: el narrador, arriba
+
+- **El parlante del narrador va en la barra de arriba**, al lado de la nota de música: se prende o apaga desde cualquier pantalla. Se sacó de la cabecera del lugar y del viaje (en las escenas sigue estando).
+- Las reglas no cambian.
+
 ## Versión 3.36.0: varios personajes por cuenta
 
 - **Tus personajes**: una cuenta puede tener hasta 6 personajes, cada uno con su partida. En el Menú está la lista: con cuál estás jugando, "Jugar" para cambiar a otro y el tachito para borrar uno (pregunta antes).
