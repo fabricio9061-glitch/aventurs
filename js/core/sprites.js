@@ -1133,6 +1133,8 @@
     const hat = o.hat || 'none';
     const r = small ? hr * 0.9 : hr;
     const L = hx - r, R = hx + r;
+    // v3.28.1: en los héroes el ojo derecho es el espejo exacto del izquierdo (antes quedaba 1 píxel corrido)
+    const RX = (lx, rx, w = 1) => (o.hero ? 2 * hx - w - Math.floor(lx) : rx);
 
     // detrás de la cabeza: capucha, orejas, cuernos
     if (hat === 'hood') P.ell(hx, hy - 0.4, r + 1.6, r + 1.5, 'cl2');
@@ -1178,7 +1180,7 @@
       P.ell(hx, hy, r, r * 0.92, skinKey);
       P.ell(hx, hy + r * 0.48, r * 0.58, r * 0.5, 'c');
       P.rect(hx - 1, hy + r * 0.12, 2, 1, 'k');
-      { const ek = o.blink ? 'k' : 'e'; P.put(hx - r * 0.45, hy - r * 0.2, ek); P.put(hx + r * 0.45 - 1, hy - r * 0.2, ek); }
+      { const ek = o.blink ? 'k' : 'e'; P.put(hx - r * 0.45, hy - r * 0.2, ek); P.put(RX(hx - r * 0.45, hx + r * 0.45 - 1), hy - r * 0.2, ek); }
       P.put(hx - 1.4, hy + r * 0.85, 't'); P.put(hx + 0.4, hy + r * 0.85, 't');
     } else if (head === 'bull') {
       for (const d of [-1, 1]) {
@@ -1188,7 +1190,7 @@
       P.ell(hx, hy, r * 1.08, r, skinKey);
       P.ell(hx, hy + r * 0.55, r * 0.66, r * 0.42, 'c');
       P.put(hx - 1.4, hy + r * 0.55, 'k'); P.put(hx + 0.4, hy + r * 0.55, 'k');
-      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.5, hy - r * 0.25, ek); P.put(hx + r * 0.5 - 1, hy - r * 0.25, ek); }
+      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.5, hy - r * 0.25, ek); P.put(RX(hx - r * 0.5, hx + r * 0.5 - 1), hy - r * 0.25, ek); }
       if (o.ring) P.put(hx - 0.5, hy + r * 0.95, 'a');
     } else if (head === 'octopus') {
       // v3.7: Cthulhu: cabeza de pulpo, ojos que brillan y tentáculos en la cara
@@ -1208,7 +1210,7 @@
       P.ell(hx, hy - 0.2, r * 0.92, r, skinKey);
       P.ell(hx, hy + r * 0.5, r * 0.6, r * 0.5, skinKey);
       P.put(hx - 1.2, hy + r * 0.35, 'k'); P.put(hx + 0.2, hy + r * 0.35, 'k');
-      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.55, hy - r * 0.25, ek); P.put(hx + r * 0.55 - 1, hy - r * 0.25, ek); }
+      { const ek = o.blink ? `${skinKey}~` : 'e'; P.put(hx - r * 0.55, hy - r * 0.25, ek); P.put(RX(hx - r * 0.55, hx + r * 0.55 - 1), hy - r * 0.25, ek); }
       P.line([[hx - 1.5, hy + r * 0.85], [hx + 1.5, hy + r * 0.85]], 0.4, 0.4, 'o');
       P.recolor([skinKey], `${skinKey}~`, (x, y) => y < hy - r * 0.4 && (Math.floor(x) + Math.floor(y)) % 2 === 0);
     } else {
@@ -1223,13 +1225,13 @@
       } else if (hat !== 'helmet-full' && hat !== 'hood') {
         if (o.eyes === 'glow') {
           const ek = o.blink ? 'o' : 'e';
-          P.rect(hx - r * 0.55 - 0.5, eyeY + (o.blink ? 0.6 : 0), 2, 1, ek); P.rect(hx + r * 0.55 - 1.5, eyeY + (o.blink ? 0.6 : 0), 2, 1, ek);
+          P.rect(hx - r * 0.55 - 0.5, eyeY + (o.blink ? 0.6 : 0), 2, 1, ek); P.rect(RX(hx - r * 0.55 - 0.5, hx + r * 0.55 - 1.5, 2), eyeY + (o.blink ? 0.6 : 0), 2, 1, ek);
         } else if (o.blink) {
           // v3.28: parpadeo: el ojo cerrado es una rayita
-          const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = hx + Math.max(1.5, r * 0.42) - 1;
+          const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = RX(ex1, hx + Math.max(1.5, r * 0.42) - 1);
           P.put(ex1, eyeY + 1, 'o'); P.put(ex2, eyeY + 1, 'o');
         } else {
-          const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = hx + Math.max(1.5, r * 0.42) - 1;
+          const ex1 = hx - Math.max(1.5, r * 0.42), ex2 = RX(ex1, hx + Math.max(1.5, r * 0.42) - 1);
           P.rect(ex1, eyeY, 1, 2, o.eyeKey || 'k'); P.rect(ex2, eyeY, 1, 2, o.eyeKey || 'k');
           if (o.eyes === 'color') { P.put(ex1, eyeY + 1, 'e'); P.put(ex2, eyeY + 1, 'e'); }
           if (o.brows) { P.put(ex1 - 1, eyeY - 1, 'o'); P.put(ex1, eyeY - 0.6, 'o'); P.put(ex2 + 1, eyeY - 1, 'o'); P.put(ex2, eyeY - 0.6, 'o'); }
@@ -1247,8 +1249,8 @@
       const mouth = o.mouth || 'line';
       if (mouth === 'line') P.rect(hx - 1, my, 2, 0.8, 'o');
       if (mouth === 'grin' || mouth === 'teeth') { P.rect(hx - 2, my - 0.2, 4, 1, 'k'); P.put(hx - 1.5, my - 0.2, 't'); P.put(hx + 0.5, my - 0.2, 't'); }
-      if (mouth === 'fangs') { P.rect(hx - 1.5, my - 0.2, 3, 0.8, 'o'); P.put(hx - 1.5, my + 0.8, 't'); P.put(hx + 0.5, my + 0.8, 't'); }
-      if (mouth === 'tusks') { P.rect(hx - 1.5, my, 3, 0.8, 'o'); P.put(hx - 2.6, my - 0.6, 't'); P.put(hx - 2.6, my - 1.6, 't'); P.put(hx + 1.6, my - 0.6, 't'); P.put(hx + 1.6, my - 1.6, 't'); }
+      if (mouth === 'fangs') { P.rect(hx - 1.5, my - 0.2, 3, 0.8, 'o'); P.put(hx - 1.5, my + 0.8, 't'); P.put(RX(hx - 1.5, hx + 0.5), my + 0.8, 't'); }
+      if (mouth === 'tusks') { P.rect(hx - 1.5, my, 3, 0.8, 'o'); P.put(hx - 2.6, my - 0.6, 't'); P.put(hx - 2.6, my - 1.6, 't'); P.put(RX(hx - 2.6, hx + 1.6), my - 0.6, 't'); P.put(RX(hx - 2.6, hx + 1.6), my - 1.6, 't'); }
     }
 
     // pelo

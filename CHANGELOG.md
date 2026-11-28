@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.28.1: ojos parejos
+
+- **Arreglado:** en los personajes jugables, el ojo derecho quedaba un píxel corrido (se notaba en el infernal, el goliat y el orco). Ahora los dos ojos, los colmillos del orco y del vampiro quedan simétricos en todas las razas.
+
 ## Versión 3.28.0: personajes que se mueven
 
 - **Las 18 razas jugables ahora se mueven en loop, como un gif:** respiran (los hombros y la cabeza bajan un poquito), parpadean, y algunas tienen su propio movimiento: el hada y el ángel aletean, la cola del dracónido y la del infernal se mueven, al robot le titila el núcleo del pecho, al alienígena la gema del cinto, y alrededor del hada y del ángel brillan chispitas.
