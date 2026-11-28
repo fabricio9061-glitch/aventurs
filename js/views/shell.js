@@ -206,7 +206,7 @@
   /** v3.20: mod > 0, el número está subido (verde); mod < 0, bajado (rojo). */
   function statChip(iconName, label, value, title, mod, why) {
     const n = Number(mod) || 0;
-    const tip = `${title || label}${n ? `. Ahora ${n > 0 ? 'sube' : 'baja'} ${n > 0 ? '+' : ''}${n}${why ? ` (${why})` : ''}.` : why ? `. Suma ${why}.` : ''}`; // v3.31.2
+    const tip = `${title || label}${n ? `. Ahora ${n > 0 ? 'sube' : 'baja'} ${n > 0 ? '+' : ''}${n}${why ? ` (${why})` : ''}.` : why ? `. Suma ${why}.` : ''}`; // v3.31.1
     return `<div class="sb-stat ${n < 0 ? 'is-down' : n > 0 ? 'is-up' : ''}" title="${escH(tip)}">${ic(iconName, 18)}<span class="sb-stat-val num">${escH(value)}</span><span class="sb-stat-label">${escH(label)}</span></div>`;
   }
 
@@ -603,7 +603,7 @@
     const fit = st.fit || {};
     if ((k === 'precision' && fit.atk) || (k === 'damage' && fit.dmg) || (k === 'spell' && fit.spell)) bits.push(fit.note.replace(/\.$/, ''));
     if (st.forge && st.forge[k === 'spell' ? 'x' : k]) bits.push('mejorado por el herrero');
-    // v3.31.2: lo que suma tu armadura también se dice
+    // v3.31.1: lo que suma tu armadura también se dice
     const ar = st.armorItem;
     if (ar && k === 'defense' && ar.dodge) bits.push(`${ar.name}: ${ar.dodge > 0 ? '+' : ''}${ar.dodge}`);
     if (ar && k === 'armor' && ar.defense) bits.push(`${ar.name}: +${ar.defense}`);
