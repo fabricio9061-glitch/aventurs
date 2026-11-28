@@ -129,6 +129,22 @@
       }
     }
 
+    // 5. v3.38: misiones que tenés que haber terminado (las grietas del tiempo)
+    if (Array.isArray(conds.requiredQuests) && conds.requiredQuests.length > 0) {
+      for (const qId of conds.requiredQuests) {
+        const q = A.Data.getById('quests', qId);
+        const done = !!(A.Quests && A.Quests.reached && A.Quests.reached(qId));
+        result.push({
+          id: 'quest:' + qId,
+          label: q ? `Misión «${q.title}»` : 'Una misión',
+          met: done,
+          current: done ? 1 : 0,
+          target: 1,
+          hint: q ? `Terminá la misión «${q.title}».` : 'Avanzá en la historia.',
+        });
+      }
+    }
+
     return result;
   }
 
@@ -529,6 +545,24 @@
       { itemId: 'cristal_mana',    weight: 30, qty: [1, 2], msg: 'Cristales de maná que crecen en las nubes como hongos.' },
       { itemId: 'polvo_arcano',    weight: 30, qty: [1, 3], msg: 'Polvo dorado que cae del cielo más alto.' },
     ],
+    // v3.38: las tierras de las grietas
+    jungle: [
+      { itemId: 'mat_hueso_dino', weight: 35, qty: [1, 2], msg: 'Un hueso enorme medio tapado por los helechos.' },
+      { itemId: 'huevo_dino', weight: 20, qty: [1, 1], msg: 'Un nido abandonado... casi. Te llevás un huevo y te vas rápido.' },
+      { itemId: 'mat_ambar', weight: 8, qty: [1, 1], msg: 'Una gota de resina dorada en un tronco. Adentro hay un mosquito.' },
+      { itemId: 'hierba_vida', weight: 37, qty: [1, 2], msg: 'Hierbas que acá crecen del tamaño de un árbol.' },
+    ],
+    machine: [
+      { itemId: 'mat_chip', weight: 35, qty: [1, 2], msg: 'Un dron roto tirado en la calle. Le sacás lo que sirve.' },
+      { itemId: 'mat_bateria', weight: 25, qty: [1, 1], msg: 'Una batería que todavía zumba, debajo de un auto quemado.' },
+      { itemId: 'racion_futuro', weight: 30, qty: [1, 2], msg: 'Una caja de raciones en un negocio saqueado. Alguien se olvidó una.' },
+      { itemId: 'mat_aleacion', weight: 10, qty: [1, 1], msg: 'Un pedazo de metal liviano que brilla raro.' },
+    ],
+    factory: [
+      { itemId: 'mat_aleacion', weight: 30, qty: [1, 1], msg: 'Una plancha recién cortada que se cayó de la cinta.' },
+      { itemId: 'mat_bateria', weight: 30, qty: [1, 1], msg: 'Baterías en fila, esperando un cuerpo. Te llevás una.' },
+      { itemId: 'mat_circuito', weight: 40, qty: [1, 1], msg: 'Un circuito sin estrenar, todavía en su caja.' },
+    ],
     space: [
       { itemId: 'mat_metal_estelar', weight: 25, qty: [1, 1], msg: 'Un pedazo de metal que no se parece a nada de tu mundo.' },
       { itemId: 'mat_cristal_astral', weight: 15, qty: [1, 1], msg: 'Un cristal con estrellas adentro, flotando a la altura de tu cara.' },
@@ -820,6 +854,28 @@
         { text: 'Una música suena lejos. No hay nadie tocando.', icon: '' },
         { text: 'La luz no hace sombra. Te sentís observado.', icon: '' },
         { text: 'Una pluma blanca baja girando y se apaga antes de tocar el suelo.', icon: '' },
+      ],
+      // v3.38: las tierras de las grietas
+      jungle: [
+        { text: 'Un rugido lejos. Todos los pájaros se callan a la vez.', icon: '' },
+        { text: 'Una pisada en el barro, más grande que tu cama.', icon: '' },
+        { text: 'Un mosquito del tamaño de tu mano. Mejor que no pique.', icon: '' },
+        { text: 'Hay dos lunas en el cielo. Una se va a caer dentro de un millón de años.', icon: '' },
+      ],
+      machine: [
+        { text: 'Un cartel de luz parpadea con una palabra que no entendés.', icon: '' },
+        { text: 'Una luz roja te sigue desde lo alto de un edificio.', icon: '' },
+        { text: 'Un auto sin ruedas, con una planta saliendo del volante.', icon: '' },
+        { text: 'Un zumbido pasa por arriba. Te quedás quieto hasta que se va.', icon: '' },
+      ],
+      factory: [
+        { text: 'Las cintas no paran nunca. Llevan brazos, piernas, cabezas.', icon: '' },
+        { text: 'Una chispa te pasa al lado de la cara.', icon: '' },
+        { text: 'Un robot a medio hacer te sigue con la mirada.', icon: '' },
+      ],
+      portal: [
+        { text: 'El aire se dobla como el agua. Por un segundo te ves a vos mismo, más viejo.', icon: '' },
+        { text: 'Del otro lado de la grieta, alguien grita tu nombre. Nadie te conoce ahí.', icon: '' },
       ],
       space: [
         { text: 'No hay aire, pero respirás. Mejor no preguntar cómo.', icon: '' },

@@ -23,6 +23,7 @@
     swamp: 'pantano', coast: 'costa', pirate: 'costa', sea: 'costa', abyss: 'abismo',
     mountain: 'montana', desert: 'desierto', ruins: 'ruinas', arcane: 'arcano',
     volcano: 'volcan', hell: 'infierno', dream: 'sueno', sky: 'cielo', space: 'espacio',
+    jungle: 'selva', machine: 'ciudad-maquinas', factory: 'fabrica', portal: 'grieta', // v3.38
   };
   function arenaPlace() {
     const w = A.State.world || {};

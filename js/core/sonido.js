@@ -479,7 +479,7 @@
     village: 'town',
     forest: 'calm', grove: 'calm', plains: 'calm', meadow: 'calm', hills: 'calm', mountain: 'calm', ruins: 'calm',
     darkwood: 'dark', bloodwood: 'dark', cave: 'dark', crypt: 'dark', lair: 'dark', graveyard: 'dark', gothic: 'dark', swamp: 'dark', abyss: 'dark', hell: 'dark', volcano: 'dark',
-    arcane: 'mystic', dream: 'mystic', sky: 'mystic', space: 'mystic',
+    arcane: 'mystic', dream: 'mystic', sky: 'mystic', space: 'mystic', portal: 'mystic', machine: 'dark', factory: 'dark', jungle: 'calm', // v3.38
     coast: 'sea', pirate: 'sea', sea: 'sea',
     desert: 'desert',
   };
@@ -570,6 +570,11 @@
     dream: { wind: [0.05, 800], ev: [['chime', 8]] },
     sky: { wind: [0.22, 900], ev: [['chime', 3], ['hawk', 1.5]] },
     space: { wind: [0.03, 300], ev: [['hum', 3], ['chime', 3]] },
+    // v3.38: las tierras de las grietas
+    jungle: { wind: [0.06, 700], ev: [['buzz', 5], ['hawk', 1.5], ['growl', 1], ['frog', 4]] },
+    machine: { wind: [0.08, 300], ev: [['hum', 6], ['chain', 1], ['creak', 1]] },
+    factory: { wind: [0.05, 250], rumble: 0.08, ev: [['hum', 5], ['chain', 3], ['rock', 1]] },
+    portal: { wind: [0.05, 900], ev: [['hum', 4], ['chime', 5]] },
     volcano: { wind: [0.08, 300], rumble: 0.12, ev: [['crackle', 18], ['rock', 1.5]] },
     hell: { wind: [0.08, 300], rumble: 0.12, ev: [['crackle', 18], ['moan', 1.5], ['growl', 1]] },
   };

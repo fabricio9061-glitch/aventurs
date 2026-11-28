@@ -294,10 +294,12 @@
 
   /** Púas, cerdas o llamas sobre la línea del lomo. */
   function ridge(P, x0, x1, topY, kind, key) {
-    for (let x = x0; x <= x1; x += kind === 'bristles' ? 1.6 : 2.6) {
+    for (let x = x0; x <= x1; x += kind === 'bristles' ? 1.6 : kind === 'plates' ? 3.2 : kind === 'knobs' ? 2 : 2.6) {
       const y = topY(x);
       if (kind === 'bristles') P.line([[x, y + 0.6], [x + 0.8, y - 1.6]], 0.45, 0.35, key || 'h');
       else if (kind === 'flames') { P.line([[x, y + 0.8], [x + 0.4, y - 2.2]], 0.9, 0.3, 'f'); P.put(x, y - 0.4, 'c'); }
+      else if (kind === 'plates') P.poly([[x - 1.4, y + 0.8], [x - 0.6, y - 3.4], [x + 0.6, y - 3.8], [x + 1.5, y + 0.8]], key || 'a'); // v3.38: placas del estegosaurio
+      else if (kind === 'knobs') P.dot(x, y + 0.2, 0.9, key || 'a'); // v3.38: lomo del anquilosaurio
       else P.poly([[x - 1.1, y + 0.6], [x + 0.3, y - 2.4], [x + 1.2, y + 0.6]], key || 'a');
     }
   }
@@ -372,6 +374,8 @@
       if (o.mane) P.ell(hx + 2.4, hy + 1.4, hr * (o.mane === 'lion' ? 1.45 : 1.2), hr * (o.mane === 'lion' ? 1.5 : 1.3), 'h');
       if (o.neck) P.line([[xl + 3.6, cy - ry * 0.3], [hx + 1, hy + 0.6]], Math.min(ry * 0.8, hr * 0.85), hr * 0.72, 'b');
       beastEars(P, hx, hy, hr, o, true);
+      // v3.38: gorguera del triceratops (detrás de la cabeza)
+      if (o.frill) { P.ell(hx + hr * 0.8, hy - hr * 0.45, hr * 0.85, hr * 1.15, 'a'); P.recolor(['a'], 'a~', (x, y) => !inE(x, y, hx + hr * 0.8, hy - hr * 0.45, hr * 0.55, hr * 0.85)); }
       P.ell(hx, hy, hr, hr * (o.headRy || 0.92), 'b');
       beastEars(P, hx, hy, hr, o, false);
 
@@ -402,6 +406,10 @@
       else { P.put(ex, ey, 'k'); P.put(ex + 1, ey, 'e'); if (hr >= 4.6) { P.put(ex, ey + 1, 'k'); P.put(ex + 1, ey + 1, 'e'); } }
       // cuernos
       if (o.horns === 'goat') P.line(bez([hx + 0.4, hy - hr * 0.75], [hx + 1, hy - hr - 3], [hx + 4.5, hy - hr - 3], [hx + 5.5, hy - hr * 0.2], 10), 1.0, 0.45, 'a');
+      if (o.horns === 'tri') { // v3.38: dos cuernos largos sobre los ojos y uno chico en la nariz
+        P.line([[hx - hr * 0.2, hy - hr * 0.7], [hx - hr * 1.2, hy - hr - 2.6], [hx - hr * 2.2, hy - hr - 3.6]], 0.9, 0.3, 't');
+        P.line([[hx - hr - 2.4, hy + hr * 0.05], [hx - hr - 3.2, hy - hr * 0.6]], 0.7, 0.3, 't');
+      }
       if (o.horns === 'bull') P.line([[hx + 0.4, hy - hr * 0.7], [hx - 1.6, hy - hr - 1.2], [hx - 1, hy - hr - 3.2]], 0.9, 0.4, 'a');
       // v3.7: el cuerno del unicornio, derecho hacia adelante, con la espiral marcada
       if (o.horns === 'unicorn') {
@@ -453,6 +461,14 @@
     } else if (t === 'up') P.line(bez([x0, y0], [x0 + 2.5, y0 - 1], [x0 + 3.5, y0 - 6], [x0 + 2, y0 - 10]), 0.9, 0.8, k);
     else if (t === 'curl') P.line([[x0, y0], [x0 + 1.8, y0 - 1], [x0 + 2.4, y0 - 2.6], [x0 + 1.2, y0 - 3.2], [x0 + 0.8, y0 - 2]], 0.55, 0.45, k);
     else if (t === 'short') P.dot(x0 + 0.6, y0, 1.4, k);
+    // v3.38: cola gruesa de dinosaurio, con maza (anquilosaurio) o con púas (estegosaurio)
+    else if (t === 'club' || t === 'thag' || t === 'dino') {
+      const pts = bez([x0 - 1, y0], [x0 + 3, y0 + 0.5], [x0 + 6, y0 + 2.5], [Math.min(30.5, x0 + 9.5), y0 + 4.5], 12);
+      P.line(pts, 2.4, 0.8, k);
+      const e = pts[pts.length - 1];
+      if (t === 'club') P.ell(e[0] - 0.4, e[1], 2.2, 1.8, 'a');
+      if (t === 'thag') for (const [dx, dy] of [[-2.6, -1.4], [-0.6, -0.8]]) { P.line([[e[0] + dx, e[1] + dy], [e[0] + dx + 1.6, e[1] + dy - 3.2]], 0.6, 0.2, 'a'); P.line([[e[0] + dx + 0.4, e[1] + dy + 0.6], [e[0] + dx + 2.6, e[1] + dy - 1.6]], 0.5, 0.2, 'a'); }
+    }
     // v3.7: cola de penacho para arriba (kitsune: varias, abiertas en abanico con _dx)
     else if (t === 'plume') {
       let pts;
@@ -1646,7 +1662,142 @@
     }
   }
 
+  // ============================================================
+  // v3.38: el pasado y el futuro (dinosaurios y máquinas)
+  // ============================================================
+
+  /** Dinosaurio de dos patas, de perfil (tiranosaurio, raptor, dilofosaurio, espinosaurio). */
+  function planDino(P, o) {
+    const GY = 29.5;
+    const kind = o.kind || 'rex';
+    const rex = kind === 'rex', raptor = kind === 'raptor', spino = kind === 'spino', dilo = kind === 'dilo';
+    const step = o.breath ? 0.7 : 0;
+    const cx = raptor ? 17.5 : 19, cy = raptor ? 17.5 : 16.5;
+    const rx = raptor ? 5.6 : 6.8, ry = raptor ? 3.6 : 4.6;
+    // cola (larga y gruesa, para atrás)
+    const tail = raptor
+      ? bez([cx + rx - 1.5, cy - 0.6], [cx + rx + 3, cy - 1.6], [cx + rx + 6, cy - 2.6], [31, cy - 4.6], 14)
+      : bez([cx + rx - 1.5, cy], [cx + rx + 3, cy + 0.5], [cx + rx + 6, cy + 2.5], [31, cy + 5.5], 14);
+    P.line(tail, raptor ? 1.9 : 2.8, 0.5, 'b');
+    if (raptor) { const e = tail[tail.length - 1]; P.line([[e[0] - 4, e[1] - 0.6], [e[0] - 0.5, e[1] - 1.8]], 0.6, 0.4, 'h'); }
+    // pata de atrás (lejos)
+    const leg = (x, far) => {
+      const k = far ? 'b~' : 'b';
+      const ft = far ? -step : step;
+      P.ell(x, cy + 2, raptor ? 2.4 : 3.2, raptor ? 3.4 : 4, k);
+      P.line([[x, cy + 4], [x + 1.6, GY - 4.5], [x + 0.6 + ft, GY - 1]], raptor ? 1 : 1.5, raptor ? 0.8 : 1.2, k);
+      P.ell(x - 0.8 + ft, GY - 0.7, raptor ? 2 : 2.6, 0.8, k);
+      P.put(x - 2.8 + ft, GY - 0.9, 'a');
+      if (raptor) P.line([[x - 0.4 + ft, GY - 1.6], [x - 1.2 + ft, GY - 3.2]], 0.45, 0.3, 'a');
+    };
+    leg(cx + 2.4, true);
+    // vela del espinosaurio
+    if (spino) {
+      const top = (x) => cy - ry - 4.5 - 2.8 * Math.sin(Math.PI * Math.max(0, Math.min(1, (x - (cx - rx + 1)) / (rx * 2 - 2))));
+      P.poly([[cx - rx + 1, cy - ry + 1.2], [cx - rx + 2, top(cx - rx + 2)], [cx, top(cx)], [cx + rx - 2, top(cx + rx - 2)], [cx + rx, cy - ry + 1.6]], 'a');
+      for (let x = cx - rx + 2.5; x < cx + rx - 1; x += 2.2) P.line([[x, cy - ry + 1], [x, top(x) + 0.8]], 0.3, 0.3, 'a~');
+    }
+    P.ell(cx, cy, rx, ry, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, cx - 1, cy + ry * 0.75, rx * 0.8, ry * 0.5));
+    if (o.stripes) for (let s = cx - rx + 3; s < cx + rx; s += 2.6) P.recolor(['b'], 'b~', (x, y) => Math.abs(x - s - (y - cy) * 0.3) < 0.5 && y < cy + 1);
+    if (raptor) for (let x = cx - rx + 1; x < cx + rx; x += 1.7) P.put(x, cy - ry + 0.2, 'h');
+    // cuello y cabeza (mira a la izquierda)
+    const big = rex ? 1.25 : raptor ? 0.85 : spino ? 1 : 0.9;
+    const hx = cx - rx - (rex ? 1.2 : 2.2), hy = cy - ry - (rex ? 2.6 : 3.6);
+    P.line([[cx - rx + 2.5, cy - 1], [hx + 2.4, hy + 1.8]], rex ? 3.2 : 2, rex ? 2.8 : 1.6, 'b');
+    if (dilo) { // dos crestas y gorguera
+      P.poly([[hx + 2.5, hy - 1.2], [hx + 1, hy - 5.5], [hx - 1.5, hy - 2.2]], 'r');
+      P.ell(hx + 3, hy + 2, 3.6, 3.2, 'a');
+    }
+    const len = 4.2 * big + (spino ? 2.2 : 0);
+    P.ell(hx, hy, 3.4 * big, 2.6 * big, 'b');
+    P.ell(hx - len + 1.6, hy + 0.5, len - 0.6, (spino ? 1.5 : 2.1) * big, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1.2 * big && inE(x, y, hx - len / 2, hy + 1.2 * big, len + 2, 1.4 * big));
+    const jaw = o.blink ? 0 : o.jaw === 'open' || rex ? 1 : 0;
+    const my = hy + 0.6 * big + 0.3;
+    for (let x = hx - len * 1.85 + 1.6; x < hx + 1.4; x += 1) P.put(x, my, 'o');
+    if (jaw) for (let x = hx - len * 1.85 + 2.2; x < hx; x += 1.8) { P.put(x, my - 1, 't'); P.put(x + 0.9, my + 1, 't'); }
+    else for (let x = hx - len * 1.85 + 2.2; x < hx; x += 2.2) P.put(x, my - 1, 't');
+    P.put(hx - len * 1.85 + 1.4, hy - 0.6 * big, 'k');
+    P.put(hx - 0.6, hy - 1.1 * big, 'k'); P.put(hx + 0.4, hy - 1.1 * big, 'e');
+    if (rex) P.line([[hx - 1.6, hy - 2.2 * big], [hx + 1.2, hy - 2.4 * big]], 0.5, 0.5, 'b~'); // ceja
+    if (o.crown) { const kx = hx + 0.4, ky = hy - 2.6 * big - 0.6; P.poly([[kx - 2.6, ky + 1], [kx - 2.6, ky - 1.6], [kx - 1.3, ky - 0.4], [kx, ky - 2.2], [kx + 1.3, ky - 0.4], [kx + 2.6, ky - 1.6], [kx + 2.6, ky + 1]], 'm'); P.put(kx, ky - 0.2, 'r'); }
+    // bracito
+    const ax = cx - rx + 2, ay = cy + 0.5;
+    P.line([[ax, ay], [ax - (raptor ? 3.2 : 2), ay + (raptor ? 2.4 : 1.6)], [ax - (raptor ? 3.6 : 2.6), ay + (raptor ? 3.6 : 2.2)]], raptor ? 0.6 : 0.55, 0.45, 'b~');
+    leg(cx + 0.6, false);
+  }
+
+  /** Pterodáctilo con las alas abiertas (mira a la izquierda). */
+  function planPtero(P, o) {
+    const u = o.breath ? 3 : 0;
+    const cx = 17, cy = 16.5;
+    const wing = (far) => {
+      const k = far ? 'wg~' : 'wg';
+      const d = far ? 1 : 0;
+      const tipX = far ? 30.5 : 2.5, mid = far ? 24 : 8.5;
+      P.poly([[cx + (far ? 1 : -1), cy - 1], [mid, cy - 6 + u * 0.6 - d], [tipX, cy - 4 + u], [mid + (far ? -1 : 1), cy + 1 + u * 0.4], [cx + (far ? 2 : -2), cy + 3]], k);
+      P.line([[cx + (far ? 1 : -1), cy - 1], [mid, cy - 6 + u * 0.6 - d], [tipX, cy - 4 + u]], 0.55, 0.4, far ? 'b~' : 'b');
+    };
+    wing(true);
+    P.ell(cx, cy, 4.4, 2.8, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, cx, cy + 1.4, 3.4, 1.4));
+    P.line([[cx + 3.6, cy + 0.6], [cx + 6.5, cy + 2]], 0.6, 0.3, 'b');
+    for (const x of [cx - 0.5, cx + 2]) P.line([[x, cy + 2.4], [x + 1.4, cy + 4.6]], 0.4, 0.35, 'a');
+    // cuello, cabeza con cresta para atrás y pico largo
+    const hx = cx - 5, hy = cy - 4.5;
+    P.line([[cx - 2.5, cy - 1], [hx + 1, hy + 1]], 1.2, 1, 'b');
+    P.poly([[hx + 0.6, hy - 1.4], [hx + 6.5, hy - 4.6], [hx + 2.2, hy + 0.4]], 'r');
+    P.ell(hx, hy, 2.2, 1.7, 'b');
+    P.poly([[hx - 1.4, hy - 0.4], [hx - 8.6, hy + 1.4], [hx - 1.2, hy + 1.4]], 'a');
+    P.put(hx - 0.4, hy - 0.6, 'e');
+    wing(false);
+  }
+
+  /** Tanque de guerra con orugas y torreta (mira a la izquierda). */
+  function planTank(P, o) {
+    const GY = 29.5;
+    const roll = o.breath ? 1 : 0;
+    P.rect(4, GY - 6, 25, 6, 'h');
+    P.ell(5.5, GY - 3, 2.8, 3, 'h'); P.ell(27.5, GY - 3, 2.8, 3, 'h');
+    for (let x = 5 + roll; x < 29; x += 3.4) P.ell(x, GY - 3, 1.3, 1.3, 'm~');
+    for (let x = 4 + roll * 0.8; x < 30; x += 1.7) P.put(x, GY - 6.2, 'h~');
+    P.poly([[5, GY - 6], [7.5, GY - 11], [27, GY - 11], [29, GY - 6]], 'm');
+    P.recolor(['m'], 'm~', (x, y) => y > GY - 7.6);
+    P.ell(18, GY - 13, 6.4, 3.4, 'm');
+    P.rect(13, GY - 13, 10, 2.6, 'm');
+    P.line([[12, GY - 13.4], [1.2, GY - 14.2]], 0.95, 0.85, 'm~');
+    P.rect(0.6, GY - 15.4, 2, 2.4, 'm~');
+    P.put(1.2, GY - 14.2, o.blink ? 'k' : 'g');
+    P.line([[20, GY - 16], [22, GY - 21.5]], 0.3, 0.3, 'm~');
+    P.put(22, GY - 22, 'e');
+    P.rect(14.5, GY - 14.6, 3, 1, 'g');
+    for (const x of [9, 16, 23]) P.put(x, GY - 8.5, 'a');
+  }
+
+  /** v3.38: OMEGA, el cerebro de las máquinas: un núcleo flotante con un ojo, un anillo y cables. */
+  function planCore(P, o) {
+    const cx = 16, cy = 14;
+    const u = o.breath ? 1 : 0;
+    for (const [x0, x1] of [[10, 6], [13, 12], [19, 20], [22, 26]]) P.line(bez([x0, cy + 6], [x0, cy + 10], [x1, cy + 11], [x1 + (x1 > 16 ? 1 : -1), 29.5 - u]), 0.6, 0.45, 'h');
+    const ring = (front) => {
+      for (let x = 2.6; x <= 29.4; x += 0.5) {
+        const dy = 3.2 * Math.sqrt(Math.max(0, 1 - ((x - cx) / 13.4) ** 2));
+        P.put(x, cy + (front ? dy : -dy), front ? 'a' : 'a~');
+      }
+    };
+    ring(false);
+    P.ell(cx, cy, 8.4, 8.4, 'm');
+    P.recolor(['m'], 'm~', (x, y) => y > cy + 4 || Math.abs(x - cx) > 6.4);
+    for (let a = 0; a < 6; a++) { const ang = a * Math.PI / 3 + 0.5; P.line([[cx + Math.cos(ang) * 5.6, cy + Math.sin(ang) * 5.6], [cx + Math.cos(ang) * 8, cy + Math.sin(ang) * 8]], 0.35, 0.35, 'h'); }
+    P.ell(cx, cy, 4.6, 4.6, 'k');
+    if (o.blink) P.rect(cx - 3.6, cy - 0.5, 7.2, 1, 'e');
+    else { P.ell(cx, cy, 3.4, 3.4, 'e'); P.ell(cx, cy, 1.4, 1.4, 'g'); P.put(cx - 1.6, cy - 1.6, 'hl'); }
+    ring(true);
+  }
+
   const PLANS = {
+    dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
@@ -1918,8 +2069,8 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
-  const NO_SQUASH = new Set(['humanoid', 'worm']);
+  const FLOATERS = new Set(['ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
     for (let y = cut; y >= 1; y--) {
@@ -2162,6 +2313,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
+    dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

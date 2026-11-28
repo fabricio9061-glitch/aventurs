@@ -167,6 +167,15 @@
       scene: () => el('sc-hellgate') + el('sc-pillar is-l') + el('sc-pillar is-r') + many('sc-rise sc-ember', 20, { y: () => 100 }),
       back: () => el('bs-throne is-bone') + el('bs-seal is-under'),
     },
+    // v3.38: los jefes de las grietas
+    tirano_rey: {
+      l: 'El rey de todos los lagartos', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-leaf', 12) + many('sc-rise sc-spark', 8, { y: () => 90 }),
+    },
+    omega: {
+      l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
+      scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),
+    },
     mente_colmena: {
       l: 'Ahora piensa por vos', mode: 'flank', pose: 'tank',
       scene: () => el('sc-lab') + many('sc-wave-psi', 3) + el('sc-alarm'),

@@ -46,6 +46,7 @@
       sea: 'Mar', volcano: 'Volcán', hell: 'Infierno', lair: 'Guarida', abyss: 'Abismo', dream: 'Sueño', grove: 'Arboleda',
       gothic: 'Gótico', pirate: 'Pirata', bloodwood: 'Bosque carmesí', hills: 'Colinas', meadow: 'Pradera', darkwood: 'Bosque oscuro',
       sky: 'Cielo', space: 'Espacio', // v3.12
+      jungle: 'Selva prehistórica', machine: 'Máquinas', factory: 'Fábrica', portal: 'Grieta', // v3.38
     },
     STATUS: { bleed: 'Sangrado', poison: 'Veneno', fire: 'Quemadura', cold: 'Frío', shock: 'Descarga', blind: 'Ceguera', silence: 'Silencio' },
     SCHOOL: { arcane: 'Arcana', fire: 'Fuego', ice: 'Hielo', holy: 'Sagrada', light: 'Luz', nature: 'Naturaleza', shadow: 'Sombra' },

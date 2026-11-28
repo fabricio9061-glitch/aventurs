@@ -2,6 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.38.0: las grietas del pasado y del futuro
+
+- **Dos grietas nuevas en el mapa.** El mapa se agranda a la derecha, pasando el Cielo, el Espacio y el Infierno, con dos tierras nuevas pintadas: **La Era de los Dinosaurios** (arriba) y **El Mundo de las Máquinas** (abajo).
+  - **Grieta del Pasado** (al lado del Bastión del Alba, nivel 12): se abre cuando terminás con el Heraldo de la Ceniza. Lleva al **Campamento del Ámbar**, la **Selva de Helechos**, el **Pantano de Brea**, el **Valle de los Volcanes** y el **Nido del Tirano**. Nivel 12 a 16.
+  - **Grieta del Futuro** (al sur de la Ciénaga Primordial, nivel 17): se abre cuando cae el Gólem Primordial. Lleva al **Refugio de la Resistencia**, la **Ciudad en Ruinas**, la **Fábrica sin Fin**, la **Torre de Datos** y el **Núcleo Omega**. Nivel 17 a 20.
+  - Mientras están cerradas se ven con candado. Dios, Satanás y la Colmena siguen siendo lo más fuerte del juego (nivel 25).
+- **22 criaturas nuevas**, con dibujo animado: compsognato, velocirraptor, raptor alfa, dilofosaurio, pterodáctilo, triceratops, estegosaurio, anquilosaurio, espinosaurio, braquiosaurio y cazador de la tribu; dron cazador, perro robot, nanoenjambre, androide soldado, araña mecánica, tanque oruga, mech de guerra, virus de la IA y exterminador.
+- **Dos jefes nuevos** con su escena: el **Tiranosaurio Rey** (nivel 16, con corona y raptores) y **OMEGA** (nivel 20, la IA que manda a las máquinas, llama drones y apaga tu magia).
+- **Gente nueva:** Lía la exploradora, Ruk el cazador y Yara la chamana en el campamento; Kael el comandante, Nova la ingeniera y Ada la médica en el refugio. Venden armas y armaduras de hueso de dinosaurio (nivel 15) y de plasma (nivel 19), comida y pociones.
+- **10 misiones nuevas** (aparte de la historia principal): 5 del pasado y 5 del futuro, que las empieza Seren en el Bastión del Alba. Al final se descubre que las dos grietas están conectadas… y siguen abiertas.
+- Fondos de pelea nuevos (selva, ciudad de las máquinas, fábrica) y sonidos de cada lugar.
+- **Partidas que ya existían:** no se rompen. Si ya ibas más adelante en la historia, las grietas ya están abiertas.
+- En grupo: actualicen los dos (cambió la versión del grupo).
+- Medido: el Tiranosaurio Rey queda parejo con el Gólem Primordial y OMEGA un poco más difícil que Alamuerte (es el final del futuro). Los dinos fuertes de nivel 14 a 16 se bajaron un poco para que las peleas del nivel 15 queden como antes (equilibrio y hordas dentro del azar).
+
 ## Versión 3.37.0: misiones de principio a fin, con jefes
 
 - **La historia ahora tiene 28 capítulos** y va del nivel 1 al 25, sin huecos:

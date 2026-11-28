@@ -193,7 +193,7 @@
     if (passedChapter(q) && !q.late) return 'hidden';
     // v3.13: las pruebas de escuela son solo para su raza
     if (q.race && (!player() || player().raceId !== q.race)) return 'hidden';
-    if (q.requires && !isDone(q.requires)) return 'hidden';
+    if (q.requires && !(q.main ? isDone(q.requires) : reached(q.requires))) return 'hidden'; // v3.38: las de aparte, también si ya vas más adelante
     if (q.auto) return 'hidden';
     const lvl = (player() && player().level) || 1;
     if (q.minLevel && lvl < q.minLevel) return 'locked';
@@ -397,9 +397,14 @@
     A.Bus.on('player:created', onCreated, SYS);
   }
 
+  /** v3.38: ya llegaste a esa parte de la historia (la terminaste, o vas más adelante). */
+  function reached(id) { const q = get(id); return isDone(id) || (!!q && passedChapter(q)); }
+
   A.Quests = {
     list,
     get,
+    isDone,
+    reached,
     status,
     forNpc,
     markerFor,

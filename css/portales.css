@@ -1,0 +1,39 @@
+/* ============================================================
+   Aventurs — v3.38: las grietas del tiempo
+   Las dos tierras nuevas en el mapa (el pasado arriba, el futuro
+   abajo), las grietas que llevan hasta ellas y sus fondos.
+   ============================================================ */
+
+.map2-svg .map-timelands { pointer-events: none; }
+.map2-svg .tl-ferns path { fill: none; stroke: rgba(40, 80, 30, 0.55); stroke-width: 2; stroke-linecap: round; }
+.map2-svg .tl-volcs path { fill: rgba(80, 50, 30, 0.45); stroke: rgba(60, 35, 20, 0.6); stroke-width: 1.5; }
+.map2-svg .tl-volcs path.tl-smoke { fill: none; stroke: rgba(90, 80, 70, 0.45); stroke-width: 3; stroke-linecap: round; }
+.map2-svg .tl-grid path { stroke: rgba(80, 200, 255, 0.12); stroke-width: 1; }
+.map2-svg .tl-towers rect { fill: rgba(10, 12, 18, 0.55); }
+.map2-svg .tl-towers rect.tl-lit { fill: rgba(255, 60, 50, 0.85); }
+.map2-svg .map-realm-title.is-past { fill: rgba(30, 60, 20, 0.5); }
+.map2-svg .map-realm-title.is-future { fill: rgba(200, 220, 255, 0.4); }
+.map2-svg .map-mist.is-time { stroke: rgba(200, 160, 255, 0.35); }
+.map-decor .ink-gear { fill: rgba(30, 36, 46, 0.5); stroke: rgba(120, 200, 255, 0.45); }
+
+/* la grieta: un tajo de luz que late */
+.map2-svg .node-rift ellipse { fill: rgba(120, 40, 200, 0.35); stroke: rgba(200, 140, 255, 0.85); stroke-width: 2.5; }
+.map2-svg .node-rift .rift-in { fill: rgba(255, 240, 255, 0.55); stroke: none; }
+.map2-svg .node.is-portal-past .node-rift ellipse { fill: rgba(70, 150, 40, 0.35); stroke: rgba(170, 240, 120, 0.9); }
+.map2-svg .node.is-portal-future .node-rift ellipse { fill: rgba(200, 40, 40, 0.3); stroke: rgba(255, 110, 100, 0.9); }
+.map2-svg .node-rift { animation: rift-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.map2-svg .node.is-locked .node-rift { animation: none; opacity: 0.45; }
+@keyframes rift-pulse { 0%, 100% { transform: scale(1, 1); opacity: 0.85; } 50% { transform: scale(1.12, 1.04); opacity: 1; } }
+.map2-svg .road.is-portal { stroke-dasharray: 3 10; stroke-width: 3; stroke: rgba(170, 110, 240, 0.7) !important; }
+.map2-svg .road.is-portal.is-fog { stroke: rgba(170, 110, 240, 0.3) !important; }
+@media (prefers-reduced-motion: reduce) { .map2-svg .node-rift { animation: none; } }
+
+/* los jefes de las grietas (ver js/views/jefes-escena.js) */
+.stage-tirano_rey .sc-leaf { --drift: 70px; width: calc(12px * var(--s)); height: calc(5px * var(--s)); border-radius: 0 80% 0 80%; background: #4a7a2a; }
+.stage-tirano_rey .sc-leaf:nth-child(3n) { background: #6a9a3a; }
+.stage-tirano_rey .sc-spark { background: #ffb040; color: #ff7020; width: 3px; height: 3px; }
+.stage-tirano_rey.is-raged .sc-leaf { background: #8a3a1a; }
+.stage-omega .sc-alarm { inset: 0; background: radial-gradient(circle at 50% 30%, rgba(255, 40, 40, 0.35), transparent 40%); opacity: 0.4; }
+.stage-omega.is-raged .sc-alarm { animation: sc-seal 0.9s ease-in-out infinite; }
+.stage-omega .sc-firefly { width: 3px; height: 3px; background: #60ff90; box-shadow: 0 0 8px 2px rgba(80, 255, 140, 0.5); }
+.stage-omega.is-raged .sc-firefly { background: #ff5050; box-shadow: 0 0 8px 2px rgba(255, 60, 60, 0.5); }

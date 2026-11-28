@@ -147,6 +147,26 @@
     sky(r) { let front = ''; for (let i = 0; i < 4; i++) front += cloud(260 + r() * 360, 30 + r() * 60, 0.8 + r() * 0.8); const x = 420 + r() * 80; front += `<path d="M${f(x)} 70 L${f(x + 90)} 70 L${f(x + 60)} 96 L${f(x + 30)} 96 Z"/><rect x="${f(x + 34)}" y="54" width="22" height="16"/><path d="M${f(x + 30)} 54 L${f(x + 45)} 42 L${f(x + 60)} 54 Z"/>`; return { back: '', front, light: `<rect x="${f(x + 42)}" y="59" width="5" height="6"/>` }; },
     space(r) { return { back: '', front: `<circle cx="${f(470 + r() * 80)}" cy="62" r="36"/><ellipse cx="${f(480 + r() * 60)}" cy="62" rx="62" ry="9" fill="none" stroke-width="3"/>`, light: stars(r, 28, H) }; },
   };
+  // v3.38: las tierras de las grietas
+  SCENES.jungle = (r) => {
+    let front = '';
+    for (let x = 240; x < W; x += 22 + r() * 22) { const h = 30 + r() * 50; front += `<path d="M${f(x)} ${H} q -3 ${f(-h * 0.6)} -16 ${f(-h)} M${f(x)} ${H} q 3 ${f(-h * 0.7)} 16 ${f(-h - 6)} M${f(x)} ${H} l 0 ${f(-h - 10)}" fill="none" stroke-width="5" stroke-linecap="round"/>`; }
+    const vx = 470 + r() * 80;
+    const back = `<path d="M${f(vx - 120)} ${H} L${f(vx - 18)} 40 L${f(vx + 18)} 40 L${f(vx + 120)} ${H} Z"/>`;
+    return { back, front, light: `<ellipse cx="${f(vx)}" cy="40" rx="14" ry="4"/>` };
+  };
+  SCENES.machine = (r) => {
+    let front = ''; let light = '';
+    for (let x = 250; x < W; x += 34 + r() * 26) { const h = 30 + r() * 70; const w = 20 + r() * 14; front += `<rect x="${f(x)}" y="${f(H - h)}" width="${f(w)}" height="${f(h)}"/>`; for (let y = H - h + 8; y < H - 8; y += 12) if (r() < 0.4) light += `<rect x="${f(x + 4 + r() * (w - 10))}" y="${f(y)}" width="4" height="4"/>`; }
+    return { back: '', front, light };
+  };
+  SCENES.factory = (r) => {
+    let front = ''; let light = '';
+    for (let x = 250; x < W; x += 60) front += `<path d="M${x} ${H} L${x} ${H - 50} L${x + 20} ${H - 64} L${x + 20} ${H - 50} L${x + 40} ${H - 64} L${x + 40} ${H - 50} L${x + 60} ${H - 64} L${x + 60} ${H} Z"/>`;
+    for (let i = 0; i < 3; i++) { const x = 300 + i * 110 + r() * 30; front += `<rect x="${f(x)}" y="20" width="12" height="${H - 20}"/>`; light += `<rect x="${f(x + 3)}" y="26" width="6" height="4"/>`; }
+    return { back: '', front, light };
+  };
+  SCENES.portal = (r) => ({ back: '', front: `<ellipse cx="${f(480 + r() * 60)}" cy="60" rx="26" ry="52" fill="none" stroke-width="6"/>`, light: `<ellipse cx="${f(480 + r() * 60)}" cy="60" rx="10" ry="38"/>` + stars(r, 16, H) });
   SCENES.space_station = SCENES.space;
 
   /** El dibujo para la cabecera de un lugar ('' si no hay escena para su tipo). */

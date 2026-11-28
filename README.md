@@ -27,6 +27,7 @@ aventurs/
 │   ├── viaje.css           La pantalla de viaje ordenada: escenario y bitácora del mismo alto (v3.18.2); cabecera con paisaje (v3.20.4)
 │   ├── pelea2.css          Pelea más limpia: crónica por turnos y efectos nuevos (v3.19)
 │   ├── oficios.css         Herrero y cosas para lucirse (v3.20)
+│   ├── portales.css        Las grietas del pasado y del futuro en el mapa y sus jefes (v3.38)
 │   ├── pueblo.css          La pantalla del lugar con el estilo de las tarjetas nuevas (v3.20.1)
 │   ├── grupo.css           La barra "Tu grupo" con tarjetitas por compañero (v3.22.3); dónde está cada uno y botones de juntarse/separarse (v3.35)
 │   ├── inicio.css          "Nueva aventura" sin scroll en la compu (v3.22.3)
@@ -57,7 +58,8 @@ aventurs/
 │   │   ├── seed-cadenas.js     escenas en cadena: pasos que siguen (steps + next) y puntos de explorar (train) (v3.23)
 │   │   ├── seed-quests.js      misiones
 │   │   ├── seed-escuelas.js    las 18 escuelas de raza y los objetos retirados
-│   │   └── seed-jefes-medidos.js  lo que mide tools/jefes.js --datos (lo muestra el editor)
+│   │   ├── seed-jefes-medidos.js  lo que mide tools/jefes.js --datos (lo muestra el editor)
+│   │   └── seed-portales.js    v3.38: las grietas del pasado y del futuro (lugares, criaturas, objetos, gente y misiones)
 │   ├── systems/            Las reglas:
 │   │   ├── combat.js           la pelea, parte 1: ayudas, grupo y cómo empieza
 │   │   ├── combat-reglas.js    estadísticas, dados, daño y estados
@@ -162,12 +164,13 @@ node tools/grupo.js --heroes=orco,humano,gnomo,angel --criaturas=lobo_bruma*3 --
 
 - **18 razas** parejas, cada una con su pasiva, su arma y **su escuela** (v3.13: 12 de magia y 6 disciplinas
   de guerrero, con poderes en los niveles 1, 5 y 9)
-- **83 lugares** ordenados por nivel (1 a 25): 47 de combate, 9 pueblos (6 con criaturas en el camino)
-  y **27 guaridas de jefe**, cada una saliendo de una zona de su nivel (v3.13)
-- **219 criaturas** (27 jefes, 34 domables), cada una con su zona propia
-- **140 armas**, **68 armaduras**, **486 objetos**; todo con rareza (común a legendario) y con tope de cantidad
-- **129 hechizos**, **12 técnicas de disciplina**, **137 recetas**, **36 habitantes** (18 maestros)
-- **101 misiones** (18 de la historia principal y 18 pruebas de escuela) y **86 escenas** para explorar (12 solo para grupos)
+- **95 lugares** ordenados por nivel (1 a 25): 53 de combate, 13 pueblos y grietas
+  y **29 guaridas de jefe**, cada una saliendo de una zona de su nivel (v3.13). Desde v3.38, dos grietas
+  llevan al pasado (dinosaurios, nivel 12 a 16) y al futuro (máquinas, nivel 17 a 20)
+- **241 criaturas** (29 jefes, 38 domables), cada una con su zona propia
+- **152 armas**, **76 armaduras**, **504 objetos**; todo con rareza (común a legendario) y con tope de cantidad
+- **129 hechizos**, **12 técnicas de disciplina**, **137 recetas**, **44 habitantes** (18 maestros)
+- **133 misiones** (28 de la historia principal, 10 de las grietas y 18 pruebas de escuela) y **86 escenas** para explorar (12 solo para grupos)
 
 ## Reglas (v1.8.0)
 

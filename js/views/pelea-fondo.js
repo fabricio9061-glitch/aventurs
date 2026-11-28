@@ -611,6 +611,77 @@
     for (let i = 0; i < 140; i++) { const y = y0 + Math.pow(r(), 0.8) * (y1 - y0); const w = 2 + (y - y0) * 0.25 + r() * 3; const x = r() * W; b.rect(x, y, w, 1, foam[0]); if (r() < 0.4) b.rect(x + 1, y - 1, w - 2, 1, foam[1]); }
   }
 
+  // ---------- v3.38: las tierras de las grietas ----------
+  function fern(b, x, by, h, dark, light) {
+    for (let k = -2; k <= 2; k++) {
+      let px = x; let py = by;
+      for (let i = 0; i < h; i++) { px += k * 0.32 * (1 - i / h) * 2; py -= 1; b.px(px, py, dark); if (i > 3 && i % 3 === 0) { b.px(px - 1, py + 1, light); b.px(px + 1, py + 1, light); } }
+    }
+  }
+  function volcano(b, cx, top, hw, c, lava) {
+    for (let x = -hw; x <= hw; x++) { const y = Math.round(top + Math.abs(x) * (HZ - top) / hw); b.rect(cx + x, y, 1, HZ + 4 - y, c); }
+    b.rect(cx - 4, top, 9, 2, lava); b.glow(cx, top - 2, 16, 'rgba(255,120,40,1)', 0.45);
+    for (let i = 0; i < 12; i++) b.px(cx - 3 + b.r() * 6 + i * 0.4, top + 2 + i * 2, lava);
+  }
+  function building(b, x, w, h, c, lit, dark) {
+    b.rect(x, HZ + 4 - h, w, h, c);
+    for (let y = HZ - h + 8; y < HZ - 2; y += 6) for (let xx = x + 3; xx < x + w - 3; xx += 5) if (b.r() < 0.18) b.rect(xx, y, 2, 2, lit); else if (b.r() < 0.4) b.rect(xx, y, 2, 2, dark);
+    if (b.r() < 0.6) { b.rect(x + w - 6, HZ + 4 - h - 4, 3, 4, c); }
+  }
+  ART.selva = (b) => {
+    const r = b.r;
+    b.sky(0, HZ, ['#d8a860', '#e8c078', '#f0d498', '#e8dca8']);
+    b.disc(70, 22, 6, '#fff0c0'); b.disc(96, 14, 3, '#f8e8d0');
+    volcano(b, 230, 22, 70, '#7a6a5a', '#ff7a20');
+    b.ctx.globalAlpha = 0.4; for (let i = 0; i < 30; i++) b.disc(226 + i * 0.6 + r() * 6, 18 - i * 0.9, 3 + (i / 8 | 0), '#8a8078'); b.ctx.globalAlpha = 1;
+    b.ridge(HZ - 6, 14, 5, '#5a7a3a', '#6a8a48');
+    for (let x = -4; x < W + 6; x += 9 + r() * 7) fern(b, x, HZ + 4, 14 + r() * 10, '#2e5a24', '#4a7a32');
+    // un braquiosaurio lejos
+    const bx = 120; b.rect(bx, HZ - 12, 26, 8, '#4a5a48'); b.rect(bx + 2, HZ - 4, 3, 6, '#4a5a48'); b.rect(bx + 20, HZ - 4, 3, 6, '#4a5a48');
+    for (let i = 0; i < 18; i++) b.rect(bx + 2 - i * 0.4, HZ - 12 - i, 3, 2, '#4a5a48'); b.rect(bx - 7, HZ - 31, 6, 3, '#4a5a48'); b.rect(bx + 26, HZ - 10, 10, 2, '#4a5a48');
+    b.ground(HZ + 4, { far: '#5a6a2a', base: '#6a7a34', dark: '#4e5e24', light: '#8a9a48', near: '#4a5a22' });
+    for (let i = 0; i < 4; i++) { const x = 40 + r() * (W - 80); if (Math.abs(x - W / 2) < 40) continue; b.ctx.globalAlpha = 0.85; for (let y = 0; y < 5; y++) b.rect(x - 8 + y, HZ + 20 + r() * 30 + y, 16 - y * 2, 1, '#2a2418'); b.ctx.globalAlpha = 1; }
+    b.tufts(HZ + 6, H, 110, '#4a7a2a', '#6a9a3a');
+    sides(b, (x) => { for (let k = 0; k < 3; k++) fern(b, x + k * 8 - 8, H + 2, 60 + r() * 20, '#1a3a14', '#2e5a22'); });
+  };
+  ART['ciudad-maquinas'] = (b) => {
+    const r = b.r;
+    b.sky(0, HZ, ['#2a2e36', '#3a3e46', '#4a4c50', '#5a5654']);
+    for (let x = -4; x < W; x += 20 + r() * 18) building(b, x, 16 + r() * 12, 20 + r() * 30, '#3a3e46', '#ff6050', '#2a2e36');
+    for (let x = -10; x < W; x += 30 + r() * 26) building(b, x, 22 + r() * 16, 34 + r() * 36, '#22262e', '#ffd060', '#181a20');
+    // drones con luz roja en el cielo
+    for (let i = 0; i < 4; i++) { const x = 30 + r() * (W - 60); const y = 8 + r() * 26; b.rect(x - 2, y, 5, 2, '#14161a'); b.px(x, y + 2, '#ff3030'); b.glow(x, y + 2, 5, 'rgba(255,40,40,1)', 0.6); }
+    b.ground(HZ + 4, { far: '#3a3a3c', base: '#4a4a4c', dark: '#323234', light: '#5e5e60', near: '#38383a' });
+    for (let y = HZ + 10; y < H; y += 9) b.rect(W / 2 - 1, y, 2, 4, '#c8b040');
+    for (let i = 0; i < 40; i++) b.px(r() * W, HZ + 6 + r() * 50, r() < 0.5 ? '#2a2a2c' : '#6a6a6c');
+    sides(b, (x, sd) => { b.rect(x - 10, H - 70, 20, 70, '#14161a'); b.rect(x - 14, H - 74, 28, 6, '#1e2026'); b.rect(x - sd * 6, H - 60, 3, 3, '#ff4030'); b.glow(x - sd * 6, H - 59, 6, 'rgba(255,60,40,1)', 0.5); });
+  };
+  ART.fabrica = (b) => {
+    const r = b.r;
+    b.rect(0, 0, W, HZ + 6, '#2a2a30');
+    for (let y = 0; y < HZ; y += 12) b.rect(0, y, W, 1, '#22222a');
+    for (let x = 0; x < W; x += 40) { b.rect(x, 0, 4, HZ + 6, '#3a3a44'); b.rect(x + 1, 0, 1, HZ + 6, '#4a4a56'); }
+    // cinta con piezas
+    b.rect(0, HZ - 14, W, 6, '#1a1a1e'); b.rect(0, HZ - 14, W, 1, '#4a4a52');
+    for (let x = 6; x < W; x += 22) { b.rect(x, HZ - 22, 10, 8, '#6a7280'); b.px(x + 3, HZ - 19, '#ff4030'); }
+    // brazos robot colgando
+    for (const x of [70, 160, 250]) { b.rect(x, 0, 3, 20, '#5a5a62'); b.rect(x - 6, 20, 14, 3, '#6a6a72'); b.rect(x - 6, 23, 3, 6, '#5a5a62'); b.rect(x + 5, 23, 3, 6, '#5a5a62'); }
+    for (let i = 0; i < 14; i++) { const x = r() * W; const y = HZ - 16 - r() * 10; b.px(x, y, '#ffd060'); b.px(x + 1, y + 1, '#ff9030'); }
+    b.rect(0, HZ + 6, W, H, '#34343a');
+    for (let y = HZ + 8, k = 0; y < H; y += 3 + (k++ >> 1)) b.rect(0, y, W, 1, '#2a2a30');
+    for (let i = 0; i < 10; i++) { const x = r() * W; if (Math.abs(x - W / 2) < 40) continue; b.rect(x, HZ + 12 + r() * 40, 2, 2, '#c8a030'); }
+    b.ctx.globalAlpha = 0.12; b.glow(W / 2, HZ - 10, 120, 'rgba(255,150,60,1)'); b.ctx.globalAlpha = 1;
+    sides(b, (x) => { b.rect(x - 12, H - 90, 24, 90, '#1e1e24'); b.rect(x - 8, H - 84, 16, 10, '#ff8030'); b.glow(x, H - 79, 14, 'rgba(255,140,40,1)', 0.6); b.rect(x - 14, H - 92, 28, 4, '#4a4a54'); });
+  };
+  ART.grieta = (b) => {
+    const r = b.r;
+    b.sky(0, H, ['#140c24', '#1e1236', '#2a1848', '#36205a', '#2a1848']);
+    b.stars(70, H, ['#ffffff', '#c0a0ff', '#a0ffb0']);
+    for (let i = 0; i < 90; i++) { const t = i / 90; const y = 4 + t * (HZ + 20); const w = 3 + Math.sin(t * Math.PI) * 22; b.rect(W / 2 - w / 2 + Math.sin(t * 9) * 3, y, w, 1, i % 2 ? '#c090ff' : '#e0c8ff'); }
+    b.glow(W / 2, HZ / 2 + 10, 70, 'rgba(200,140,255,1)', 0.6);
+    b.ground(HZ + 6, { far: '#2a2040', base: '#342a50', dark: '#241a3a', light: '#4a3a6a', near: '#2a2040' });
+  };
+
   const BOSS = {
     rey_goblin(b) {
       const r = b.r;
@@ -879,6 +950,30 @@
       for (let a = Math.PI; a <= Math.PI * 2; a += 0.26) { const x = cx + Math.cos(a) * 115; const y = HZ + 4 + Math.sin(a) * 73; b.rect(x - 2, y - 2, 5, 4, '#f0e8d0'); b.px(x - 1, y - 1, '#1a0606'); b.px(x + 1, y - 1, '#1a0606'); }
       b.ctx.globalAlpha = 0.4; b.glow(cx, HZ, 70, 'rgba(255,60,20,1)'); b.ctx.globalAlpha = 1;
       sides(b, (x) => { pillar(b, x, 20, 10, '#2a0a08', '#4a1810', '#140404'); bones(b, 4, H - 20); });
+    },
+    // v3.38: los jefes de las grietas
+    tirano_rey(b) {
+      const r = b.r;
+      ART.selva(b);
+      b.ctx.globalAlpha = 0.35; b.rect(0, 0, W, H, '#3a1a08'); b.ctx.globalAlpha = 1;
+      bones(b, 22, HZ + 8);
+      // costillas gigantes a los costados
+      for (const cx of [60, W - 60]) for (let k = 0; k < 5; k++) { const x0 = cx - 28 + k * 13; for (let i = 0; i < 30; i++) b.rect(x0 + Math.sin(i / 10) * 6, HZ - i, 3, 1, '#e8dcc0'); }
+      for (let i = 0; i < 6; i++) { const x = 30 + r() * (W - 60); b.flame(x, HZ + 2, 6 + r() * 4, ['#fff0a0', '#ffa030', '#c04010']); }
+    },
+    omega(b) {
+      const r = b.r;
+      b.rect(0, 0, W, H, '#0c0e14');
+      for (let y = 0; y < HZ + 6; y += 10) for (let x = 0; x < W; x += 10) if (r() < 0.12) b.rect(x, y, 2, 2, r() < 0.5 ? '#1a3a2a' : '#2a1a1a');
+      // columnas de datos verdes
+      for (let x = 4; x < W; x += 9) { const len = 6 + r() * 30; const y0 = r() * HZ; for (let i = 0; i < len; i++) b.px(x, y0 + i * 2, i === len - 1 ? '#c0ffd0' : i % 3 ? '#1a6a3a' : '#2aa050'); }
+      // anillo rojo enorme detrás
+      for (let a = 0; a < 360; a += 1) { const t = a * Math.PI / 180; b.px(W / 2 + Math.cos(t) * 80, HZ / 2 + 4 + Math.sin(t) * 30, '#ff3030'); b.px(W / 2 + Math.cos(t) * 78, HZ / 2 + 4 + Math.sin(t) * 29, '#801818'); }
+      b.glow(W / 2, HZ / 2 + 4, 90, 'rgba(255,40,40,1)', 0.25);
+      b.rect(0, HZ + 6, W, H, '#16181e');
+      for (let x = -240; x < W + 240; x += 16) for (let y = HZ + 6; y < H; y++) b.px(W / 2 + (x - W / 2) * (0.35 + (y - HZ) / 60), y, '#2a0e10');
+      for (let y = HZ + 8, k = 0; y < H; y += 3 + (k++ >> 1)) b.rect(0, y, W, 1, '#22121a');
+      sides(b, (x) => { b.rect(x - 10, H - 100, 20, 100, '#1a1c24'); for (let y = H - 96; y < H - 6; y += 6) b.rect(x - 6, y, 12, 2, r() < 0.5 ? '#ff3030' : '#3a1414'); });
     },
     mente_colmena(b) {
       const r = b.r;

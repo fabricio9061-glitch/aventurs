@@ -886,6 +886,7 @@
       hills: 'Colinas', meadow: 'Pradera', darkwood: 'Bosque oscuro', dream: 'Bosque encantado',
       grove: 'Santuario', gothic: 'Ciudad de la noche', pirate: 'Puerto pirata', bloodwood: 'Jardín maldito',
       sky: 'Cielo', space: 'Espacio', // v3.12
+      jungle: 'Selva prehistórica', machine: 'Ciudad de las máquinas', factory: 'Fábrica', portal: 'Grieta del tiempo', // v3.38
     };
     return map[b] || b;
   }

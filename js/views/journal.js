@@ -107,7 +107,7 @@
       // v3.37: la historia no termina: sigue en las próximas actualizaciones
       start = `
         <div class="journal-hint">${U().icon('crown', 24)}
-          <span>Hiciste toda la historia que hay por ahora. En el cielo se abrieron dos grietas: por una se oyen bestias antiguas y por la otra, máquinas. <b>La historia sigue en una próxima actualización.</b> Mientras tanto, la gente de los pueblos tiene contratos de jefes para vos.</span>
+          <span>Hiciste toda la historia que hay por ahora. <b>La historia sigue en una próxima actualización.</b> Mientras tanto, la gente de los pueblos tiene contratos de jefes para vos, y las grietas del pasado y del futuro siguen abiertas.</span>
         </div>`;
     } else if (!main.length && A.Quests.status('mq1_humo') !== 'done') {
       const g = A.Data.getById('npcs', 'npc_guardia_pueblo');

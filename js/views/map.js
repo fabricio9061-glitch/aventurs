@@ -18,7 +18,9 @@
 
   // v2.1: lienzo más grande para 31 zonas · v3.11: más ancho, con las Tierras Altas al este
   // v3.12: más ancho todavía: al este de las Tierras Altas, el Cielo, el Espacio y el Infierno profundo
-  const W = 2400;
+  // v3.38: más ancho otra vez: a la derecha de los tres reinos, las tierras del pasado y del futuro
+  const W = 3220;
+  const REALM_W = 2400; // donde terminan los tres reinos (ahí empiezan las tierras de las grietas)
   const H = 860;
   const OLD_W = 1280; // donde termina el reino de antes (ahí empieza la Bruma)
   const HIGH_W = 1820; // donde terminan las Tierras Altas (ahí empiezan los tres reinos)
@@ -238,6 +240,12 @@
         out.push(`<path class="ink-cloud" d="M ${x - 10} ${y + 4} a 4 4 0 0 1 4 -5 a 5 5 0 0 1 9 -1 a 4 4 0 0 1 7 6 Z"/>`);
       } else if (b === 'space') { // v3.12: estrellas
         out.push(`<path class="ink-star" d="M ${x} ${y - 6} L ${x + 1.5} ${y - 1.5} L ${x + 6} ${y} L ${x + 1.5} ${y + 1.5} L ${x} ${y + 6} L ${x - 1.5} ${y + 1.5} L ${x - 6} ${y} L ${x - 1.5} ${y - 1.5} Z"/>`);
+      } else if (b === 'jungle') { // v3.38: helechos
+        out.push(`<path class="ink-tree" d="M ${x} ${y + 6} q -2 -9 -8 -12 M ${x} ${y + 6} q 2 -10 8 -13 M ${x} ${y + 6} l 0 -14"/>`);
+      } else if (b === 'machine' || b === 'factory') { // v3.38: engranajes y edificios
+        out.push(`<path class="ink-gear" d="M ${x - 6} ${y + 6} l 0 -12 l 5 0 l 0 -4 l 4 0 l 0 16 Z M ${x + 2} ${y + 6} l 0 -8 l 6 0 l 0 8"/>`);
+      } else if (b === 'portal') {
+        out.push(`<path class="ink-spark" d="M ${x} ${y - 6} L ${x + 1.5} ${y - 1.5} L ${x + 6} ${y} L ${x + 1.5} ${y + 1.5} L ${x} ${y + 6} L ${x - 1.5} ${y + 1.5} L ${x - 6} ${y} L ${x - 1.5} ${y - 1.5} Z"/>`);
       } else if (b === 'hell' || b === 'lair') {
         out.push(`<path class="ink-fire" d="M ${x - 5} ${y + 5} q -2 -8 3 -12 q 0 6 4 6 q 2 -4 1 -7 q 6 6 2 13 Z"/>`);
       } else {
@@ -363,7 +371,7 @@
     const stars = [];
     const rnd = seeded(2401);
     for (let i = 0; i < 46; i++) {
-      const x = x0 + 30 + rnd() * (W - x0 - 60);
+      const x = x0 + 30 + rnd() * (REALM_W - x0 - 60);
       const y = 312 + rnd() * 236;
       const r = rnd() < 0.18 ? 1.6 : 0.9;
       stars.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}"/>`);
@@ -391,14 +399,14 @@
             <stop offset="100%" stop-color="#4a0e08" stop-opacity="0.78"/>
           </linearGradient>
         </defs>
-        <mask id="mp-realm-mask" maskUnits="userSpaceOnUse" x="${x0}" y="0" width="${W - x0}" height="${H}">
-          <rect x="${x0}" y="0" width="${W - x0}" height="${H}" fill="url(#mp-realm-fade)"/>
+        <mask id="mp-realm-mask" maskUnits="userSpaceOnUse" x="${x0}" y="0" width="${REALM_W - x0}" height="${H}">
+          <rect x="${x0}" y="0" width="${REALM_W - x0}" height="${H}" fill="url(#mp-realm-fade)"/>
         </mask>
         <g class="map-realms">
           <g mask="url(#mp-realm-mask)">
-          <path class="realm-sky" d="M ${x0} 10 L ${W} 10 L ${W} 300 C ${W - 160} 290, ${x0 + 330} 318, ${x0} 296 Z" fill="url(#mp-sky)"/>
-          <path class="realm-space" d="M ${x0} 296 C ${x0 + 330} 318, ${W - 160} 290, ${W} 300 L ${W} 560 C ${W - 200} 548, ${x0 + 260} 574, ${x0} 556 Z" fill="url(#mp-space)"/>
-          <path class="realm-hell" d="M ${x0} 556 C ${x0 + 260} 574, ${W - 200} 548, ${W} 560 L ${W} ${H - 10} L ${x0} ${H - 10} Z" fill="url(#mp-hell)"/>
+          <path class="realm-sky" d="M ${x0} 10 L ${REALM_W} 10 L ${REALM_W} 300 C ${REALM_W - 160} 290, ${x0 + 330} 318, ${x0} 296 Z" fill="url(#mp-sky)"/>
+          <path class="realm-space" d="M ${x0} 296 C ${x0 + 330} 318, ${REALM_W - 160} 290, ${REALM_W} 300 L ${REALM_W} 560 C ${REALM_W - 200} 548, ${x0 + 260} 574, ${x0} 556 Z" fill="url(#mp-space)"/>
+          <path class="realm-hell" d="M ${x0} 556 C ${x0 + 260} 574, ${REALM_W - 200} 548, ${REALM_W} 560 L ${REALM_W} ${H - 10} L ${x0} ${H - 10} Z" fill="url(#mp-hell)"/>
           <g class="realm-clouds">${clouds}</g>
           <g class="realm-stars">${stars.join('')}</g>
           <g class="realm-embers">${embers}</g>
@@ -408,6 +416,55 @@
           <text class="map-realm-title is-hell" x="${x0 + 290}" y="${H - 22}" text-anchor="middle">El Infierno</text>
         </g>
         <path class="map-mist" d="M ${HIGH_W + 4} 20 C ${HIGH_W + 30} 220, ${HIGH_W - 14} 430, ${HIGH_W + 22} 640 S ${HIGH_W + 8} 800, ${HIGH_W + 18} ${H - 20}"/>`;
+  }
+
+  // ============================================================
+  // v3.38: las tierras de las grietas (el pasado arriba, el futuro abajo)
+  // ============================================================
+  function timeLandsHtml() {
+    const x0 = REALM_W + 8;
+    const rnd = seeded(3802);
+    const ferns = [];
+    for (let i = 0; i < 16; i++) {
+      const x = x0 + 40 + rnd() * (W - x0 - 80), y = 30 + rnd() * 340;
+      ferns.push(`<path d="M ${x.toFixed(1)} ${(y + 8).toFixed(1)} q -2 -10 -9 -14 M ${x.toFixed(1)} ${(y + 8).toFixed(1)} q 2 -12 9 -15 M ${x.toFixed(1)} ${(y + 8).toFixed(1)} l 0 -16"/>`);
+    }
+    const volcs = [[2930, 330], [3110, 260], [2790, 60]].map(([x, y]) => `<path d="M ${x - 26} ${y + 14} L ${x - 6} ${y - 14} L ${x + 6} ${y - 14} L ${x + 26} ${y + 14} Z"/><path class="tl-smoke" d="M ${x} ${y - 16} q -6 -8 0 -14 q 6 -6 0 -12"/>`).join('');
+    const grid = [];
+    for (let x = x0 + 30; x < W; x += 46) grid.push(`<path d="M ${x} 470 L ${x} ${H - 14}"/>`);
+    for (let y = 486; y < H - 10; y += 46) grid.push(`<path d="M ${x0 + 20} ${y} L ${W - 14} ${y}"/>`);
+    const towers = [[2640, 812, 40], [2800, 830, 64], [2960, 820, 50], [3130, 600, 70], [3150, 830, 46], [2600, 486, 34]].map(([x, y, h]) => `<rect x="${x - 9}" y="${y - h}" width="18" height="${h}"/><rect class="tl-lit" x="${x - 4}" y="${y - h + 8}" width="3" height="3"/><rect class="tl-lit" x="${x + 2}" y="${y - h + 20}" width="3" height="3"/>`).join('');
+    return `
+        <defs>
+          <linearGradient id="mp-jungle" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#6a9a3a" stop-opacity="0.55"/>
+            <stop offset="100%" stop-color="#3a6a2a" stop-opacity="0.7"/>
+          </linearGradient>
+          <linearGradient id="mp-machine" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#3a4250" stop-opacity="0.8"/>
+            <stop offset="100%" stop-color="#1a1e26" stop-opacity="0.92"/>
+          </linearGradient>
+          <linearGradient id="mp-time-fade" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x0 + 90}" y2="0">
+            <stop offset="0%" stop-color="#fff" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#fff" stop-opacity="1"/>
+          </linearGradient>
+        </defs>
+        <mask id="mp-time-mask" maskUnits="userSpaceOnUse" x="${x0}" y="0" width="${W - x0}" height="${H}">
+          <rect x="${x0}" y="0" width="${W - x0}" height="${H}" fill="url(#mp-time-fade)"/>
+        </mask>
+        <g class="map-timelands">
+          <g mask="url(#mp-time-mask)">
+            <path class="tl-past" d="M ${x0} 10 L ${W} 10 L ${W} 440 C ${W - 220} 452, ${x0 + 280} 424, ${x0} 444 Z" fill="url(#mp-jungle)"/>
+            <path class="tl-future" d="M ${x0} 444 C ${x0 + 280} 424, ${W - 220} 452, ${W} 440 L ${W} ${H - 10} L ${x0} ${H - 10} Z" fill="url(#mp-machine)"/>
+            <g class="tl-ferns">${ferns.join('')}</g>
+            <g class="tl-volcs">${volcs}</g>
+            <g class="tl-grid">${grid.join('')}</g>
+            <g class="tl-towers">${towers}</g>
+          </g>
+          <text class="map-realm-title is-past" x="${x0 + 400}" y="425" text-anchor="middle">La Era de los Dinosaurios</text>
+          <text class="map-realm-title is-future" x="${x0 + 400}" y="${H - 22}" text-anchor="middle">El Mundo de las Máquinas</text>
+        </g>
+        <path class="map-mist is-time" d="M ${REALM_W + 4} 20 C ${REALM_W + 30} 220, ${REALM_W - 14} 430, ${REALM_W + 22} 640 S ${REALM_W + 8} 800, ${REALM_W + 18} ${H - 20}"/>`;
   }
 
   function svgHtml() {
@@ -438,8 +495,11 @@
         const cls = isRoute ? 'is-route' : bothKnown ? (visited.has(r.id) && visited.has(c) ? 'is-walked' : 'is-known') : 'is-fog';
         // v3.12: en el Espacio (fondo oscuro) los caminos van en tinta clara
         const ob = A.Data.getById('regions', c);
-        const dark = r.biome === 'space' || (ob && ob.biome === 'space');
-        roads.push(`<path class="road ${cls}${dark ? ' in-space' : ''}" d="${roadPath(a, b, key)}"/>`);
+        const DARK = ['space', 'machine', 'factory']; // v3.38: también en el Mundo de las Máquinas
+        const dark = DARK.includes(r.biome) || (ob && DARK.includes(ob.biome));
+        // v3.38: el salto de una grieta a la otra punta del mapa va en línea de puntos que brilla
+        const portal = (r.portal || (ob && ob.portal)) && Math.abs(a.x - b.x) > 600;
+        roads.push(`<path class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${roadPath(a, b, key)}"/>`);
       }
     }
 
@@ -459,6 +519,7 @@
         r.id === selectedId ? 'is-selected' : '',
         (r.type === 'safe' || r.type === 'road') ? 'is-safe' : 'is-danger',
         r.type === 'lair' ? 'is-lair' : '', // v3.11: guarida de jefe (más chica, con corona)
+        r.portal ? `is-portal is-portal-${r.portal}` : '', // v3.38: las grietas del tiempo
       ].filter(Boolean).join(' ');
       const lair = r.type === 'lair';
       const iconUrl = isFog ? '' : (A.ItemSprites && A.ItemSprites.iconUrl ? A.ItemSprites.iconUrl(`biome-${r.biome}`) || A.ItemSprites.iconUrl('map') : '');
@@ -466,6 +527,7 @@
       const lockUrl = locked && A.ItemSprites ? A.ItemSprites.iconUrl('lock') : '';
       return `
         <g class="${cls}" data-region="${U().esc(r.id)}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${U().esc(isFog ? 'Zona sin explorar' : r.name)}">
+          ${r.portal && !isFog ? `<g class="node-rift"><ellipse rx="20" ry="34"/><ellipse class="rift-in" rx="11" ry="25"/></g>` : ''}
           <circle class="node-halo" r="${lair ? 24 : 34}"/>
           <circle class="node-ring" r="${lair ? 18 : 26}"/>
           <circle class="node-disc" r="${lair ? 15 : 22}"/>
@@ -503,11 +565,12 @@
         </defs>
         <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#2a1f14"/>
         <rect width="${W}" height="${H}" fill="url(#mp-paper)"/>
-        <path class="map-sea" d="M 0 690 C 120 660, 260 700, 380 730 S 600 660, 720 690 S 900 700, 1000 720 S 1180 700, 1280 735 S 1500 760, 1620 745 S ${W} 760, ${W} 770 L ${W} ${H} L 0 ${H} Z" fill="url(#mp-sea)"/>
+        <path class="map-sea" d="M 0 690 C 120 660, 260 700, 380 730 S 600 660, 720 690 S 900 700, 1000 720 S 1180 700, 1280 735 S 1500 760, 1620 745 S ${REALM_W} 760, ${REALM_W} 770 L ${REALM_W} ${H} L 0 ${H} Z" fill="url(#mp-sea)"/>
         <path class="map-mist" d="M ${OLD_W + 10} 20 C ${OLD_W + 40} 200, ${OLD_W - 10} 420, ${OLD_W + 30} 640 S ${OLD_W + 20} 800, ${OLD_W + 30} ${H - 20}"/>
         <text class="map-region-title is-high" x="1450" y="${H - 16}" text-anchor="middle">Tierras Altas</text>
         <text class="map-region-title is-low" x="560" y="${H - 28}" text-anchor="middle">Tierras Bajas</text>
         ${realmsHtml()}
+        ${timeLandsHtml()}
         <rect width="${W}" height="${H}" filter="url(#mp-grain)" opacity="0.9"/>
         <rect class="map-frame" x="8" y="8" width="${W - 16}" height="${H - 16}" rx="6"/>
         <g class="map-decor">${decorHtml}</g>
