@@ -22,6 +22,7 @@
 
   const STORAGE_KEY = 'aventurs:save';
   const DEFAULT_BAG_ID = 'bag_basic';
+  const START_COPPER = 60; // v3.27.0 (antes 30: no alcanzaba ni para una poción)
 
   /** v3.0: cada cuenta guarda su propia partida ("aventurs:save:usuario"). */
   function storageKey() {
@@ -482,6 +483,11 @@
       }
       const stats = A.Seed.statsForRace(raceId);
       if (!stats) throw new Error('Raza inválida: ' + raceId);
+      function startPotions(rid) {
+        const race = A.Data && A.Data.getById ? A.Data.getById('races', rid) : null;
+        if (race && race.combatType === 'warrior') return [{ itemId: 'pocion_curacion_menor', qty: 3 }];
+        return [{ itemId: 'pocion_curacion_menor', qty: 2 }, { itemId: 'pocion_mana_menor', qty: 1 }];
+      }
 
       const hasMagic = A.Seed.rollMagicForRace(raceId);
 
@@ -514,12 +520,16 @@
         equipment: { weapon: startWeaponFor(raceId), armor: 'tunica_cuero', accessory: null },
         gearMana: {},
         // v3.1: la comida depende de la raza (el robot arranca con aceite, el vampiro con sangre...)
+        // v3.27.0: el kit es el mismo para todas las clases en valor: dos pociones de curación
+        // y una tercera según la clase (los guerreros, otra de curación; los que usan magia,
+        // una de maná: los híbridos no recuperan maná solos). 60 de cobre: alcanza para una
+        // poción o comida y una noche en la posada. Las monedas no ocupan lugar.
         inventory: [
-          { itemId: 'pocion_curacion_menor', qty: 2 },
+          ...startPotions(raceId),
           ...((A.Survival && A.Survival.startFood ? A.Survival.startFood(raceId) : [{ itemId: 'pan', qty: 3 }])
             .filter((s) => A.Data.getById('items', s.itemId))),
           { itemId: 'carne_cruda', qty: 2 },
-          { itemId: 'coin_copper', qty: 30 },
+          { itemId: 'coin_copper', qty: START_COPPER },
         ],
         // v2.1: cada raza con magia nace con su propio hechizo
         spells: hasMagic ? [((A.Data.getById('races', raceId) || {}).startSpell) || 'chispa'] : [],
@@ -632,7 +642,8 @@
                 || A.Data.getById('weapons', itemId)
                 || A.Data.getById('armors', itemId);
       if (!item) return 0;
-      // v1.5.7k: monedas ahora ocupan slots como cualquier item (1 slot = 1 stack)
+      // v3.27.0: las monedas van en la bolsita del dinero, no ocupan lugar en la mochila
+      if (item.subtype === 'coin') return 0;
       return item.slots || 1;
     },
 

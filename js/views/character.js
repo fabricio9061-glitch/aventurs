@@ -220,7 +220,8 @@
     // v3.3: cada raza con su arma · v3.5: también cada raza de mago, con su arma de mago
     const w = A.Data.getById('weapons', race.startWeapon) || A.Data.getById('weapons', race.combatType === 'mage' ? 'varita' : 'daga');
     const wName = w ? w.name.toLowerCase() : 'daga';
-    return `${eats}Empieza con ${esc(wName)}, túnica de cuero, dos pociones y ${esc(food)}.`;
+    const pots = race.combatType === 'warrior' ? 'tres pociones de curación' : 'dos pociones de curación, una de maná';
+    return `${eats}Empieza con ${esc(wName)}, túnica de cuero, ${pots}, ${esc(food)} y 60 de cobre.`;
   }
 
   /** v3.1: lo que suma al explorar un personaje nuevo de esta raza (Fuerza, Agilidad...). */

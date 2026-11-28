@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.27.0: mochilas, kit de inicio y oro parejos
+
+- **Comida de arranque pareja:** antes cada raza arrancaba con muy distinta comida (de 9 puntos el humano o el orco a 36 el licántropo). Ahora todas arrancan con lo que les gusta comer y unos 15 puntos (hada y licántropo, 18). Ej.: el elfo con manzanas, el enano con cervezas, el gnomo con galletas, el minotauro con zanahorias, el dracónido con huevos.
+- **Pociones según la clase:** todos arrancan con dos pociones de curación. La tercera: los guerreros, otra de curación; los híbridos y magos, una de maná (los híbridos no recuperan maná solos).
+- **60 de cobre al empezar** (antes 30, que no alcanzaba ni para una poción de 32).
+- **Las monedas ya no ocupan lugar en la mochila:** el dinero se ve arriba de la mochila. Antes cobre, plata y oro podían comerse 3 de los 10 espacios.
+- **Mochilas:** la grande pasa de 16 a 18 espacios (antes daba solo 2 más que la reforzada, que cuesta tres veces menos). La avanzada (24) ahora se compra en Velmora (antes no la vendía nadie) y la arcana (32) en el Bastión del Alba (antes estaba en la Torre del Mago, una zona de nivel 3).
+- Escalera: básica 10 · reforzada 14 · grande 18 · avanzada 24 · arcana 32.
+- Cambian reglas: los dos tienen que actualizar (grupo versión 25).
+
 ## Versión 3.26.0: fondos de pelea en pixel art
 
 - **Cada lugar tiene su fondo dibujado:** antes las peleas tenían un degradé con manchas redondas. Ahora el fondo se pinta en pixel art, igual que los personajes: cielo, lejanía, horizonte, piso con textura y cosas a los costados, dejando el medio libre para la pelea.

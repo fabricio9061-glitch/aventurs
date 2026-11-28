@@ -178,26 +178,28 @@
     frasco_nectar: ['nectar'], gel_algas: ['algas'], carbon_ardiente: ['brasa'],
   };
 
+  // v3.27.0: cada raza arranca con lo que le gusta comer y todas con unos 15 puntos de comida
+  // (contando que lo favorito llena x1,5). Antes iba de 9 a 36 según la raza; ahora de 15 a 18.
   const DIETS = {
-    humano: { label: 'De todo', fav: [], half: [] },
-    elfo: { label: 'Frutas, verduras y pan', fav: ['fruta', 'verdura', 'pan', 'nectar'], half: ['carne', 'pescado'] },
-    mediano: { label: 'De todo, y mucho', fav: ['pan', 'dulce', 'granja', 'guiso'], half: [] },
-    draconido: { label: 'Carne', fav: ['carne', 'pescado'], half: ['fruta', 'verdura', 'dulce'] },
-    vampiro: { label: 'Sangre', only: ['sangre', 'carne'], fav: ['sangre'], half: [], start: [['botella_sangre', 3]], startText: '3 botellas de sangre' },
-    enano: { label: 'Carne y cerveza', fav: ['carne', 'bebida'], half: [] },
-    orco: { label: 'Carne', fav: ['carne'], half: ['fruta', 'verdura', 'dulce'] },
+    humano: { label: 'De todo', fav: [], half: [], start: [['pan', 5]], startText: '5 panes' },
+    elfo: { label: 'Frutas, verduras y pan', fav: ['fruta', 'verdura', 'pan', 'nectar'], half: ['carne', 'pescado'], start: [['manzana', 5]], startText: '5 manzanas' },
+    mediano: { label: 'De todo, y mucho', fav: ['pan', 'dulce', 'granja', 'guiso'], half: [], start: [['queso', 2]], startText: '2 quesos' },
+    draconido: { label: 'Carne', fav: ['carne', 'pescado'], half: ['fruta', 'verdura', 'dulce'], start: [['huevos', 5]], startText: '5 huevos' },
+    vampiro: { label: 'Sangre', only: ['sangre', 'carne'], fav: ['sangre'], half: [], start: [['botella_sangre', 2]], startText: '2 botellas de sangre' },
+    enano: { label: 'Carne y cerveza', fav: ['carne', 'bebida'], half: [], start: [['cerveza', 5]], startText: '5 cervezas' },
+    orco: { label: 'Carne', fav: ['carne'], half: ['fruta', 'verdura', 'dulce'], start: [['pan', 5]], startText: '5 panes' },
     robot: { label: 'Aceite', only: ['aceite'], fav: [], half: [], start: [['lata_aceite', 3]], startText: '3 latas de aceite' },
-    goliat: { label: 'Carne y guisos', fav: ['carne', 'guiso'], half: [] },
-    minotauro: { label: 'Verduras, fruta y pan', fav: ['verdura', 'fruta', 'pan'], half: ['carne', 'pescado'] },
-    gnomo: { label: 'Dulces y hongos', fav: ['dulce', 'hongo'], half: [] },
-    alienigena: { label: 'Algas y hongos', fav: ['algas', 'hongo'], half: '*', start: [['gel_algas', 3]], startText: '3 geles de algas' },
-    infernal: { label: 'Brasas y carne', fav: ['brasa', 'carne'], half: ['fruta', 'verdura'], start: [['carbon_ardiente', 2], ['pan', 1]], startText: 'carbón ardiente y pan' },
-    angel: { label: 'Pan, miel y fruta', fav: ['pan', 'dulce', 'fruta', 'nectar'], half: ['carne'] },
+    goliat: { label: 'Carne y guisos', fav: ['carne', 'guiso'], half: [], start: [['pan', 5]], startText: '5 panes' },
+    minotauro: { label: 'Verduras, fruta y pan', fav: ['verdura', 'fruta', 'pan'], half: ['carne', 'pescado'], start: [['zanahoria', 5]], startText: '5 zanahorias' },
+    gnomo: { label: 'Dulces y hongos', fav: ['dulce', 'hongo'], half: [], start: [['galletas', 5]], startText: '5 galletas' },
+    alienigena: { label: 'Algas y hongos', fav: ['algas', 'hongo'], half: '*', start: [['gel_algas', 2]], startText: '2 geles de algas' },
+    infernal: { label: 'Brasas y carne', fav: ['brasa', 'carne'], half: ['fruta', 'verdura'], start: [['carbon_ardiente', 2]], startText: '2 carbones ardientes' },
+    angel: { label: 'Pan, miel y fruta', fav: ['pan', 'dulce', 'fruta', 'nectar'], half: ['carne'], start: [['manzana', 5]], startText: '5 manzanas' },
     hada: { label: 'Néctar, miel y fruta', only: ['nectar', 'dulce', 'fruta'], fav: ['nectar'], half: [], start: [['frasco_nectar', 3]], startText: '3 frascos de néctar' },
     // v3.3
-    licantropo: { label: 'Carne, cuanto más cruda mejor', fav: ['carne'], half: ['fruta', 'verdura', 'dulce', 'pan'], start: [['carne_seca', 3]], startText: '3 tiras de carne seca' },
-    elfo_oscuro: { label: 'Hongos, carne y pan', fav: ['hongo', 'carne'], half: ['fruta', 'dulce'] },
-    driade: { label: 'Fruta, verdura y néctar', fav: ['fruta', 'verdura', 'nectar'], half: ['carne', 'pescado'] },
+    licantropo: { label: 'Carne, cuanto más cruda mejor', fav: ['carne'], half: ['fruta', 'verdura', 'dulce', 'pan'], start: [['tocino', 3]], startText: '3 tiras de tocino' },
+    elfo_oscuro: { label: 'Hongos, carne y pan', fav: ['hongo', 'carne'], half: ['fruta', 'dulce'], start: [['pan', 5]], startText: '5 panes' },
+    driade: { label: 'Fruta, verdura y néctar', fav: ['fruta', 'verdura', 'nectar'], half: ['carne', 'pescado'], start: [['manzana', 5]], startText: '5 manzanas' },
   };
   const DEFAULT_DIET = DIETS.humano;
   const FAV_MULT = 1.5;

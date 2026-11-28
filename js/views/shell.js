@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.26.0</span>
+            <span class="version-pill" title="Versión del juego">v3.27.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -458,6 +458,7 @@
     let occupied = 0;
     for (const slot of items) {
       const data = A.Inventory.resolveData(slot.itemId);
+      if (data && data.subtype === 'coin') continue; // v3.27.0: el dinero va arriba, no ocupa lugar
       const sprite = data && A.ItemSprites ? A.ItemSprites.html(data, { size: 28 }) : '';
       const qty = slot.qty > 1 ? `<span class="sb-slot-qty num">${slot.qty}</span>` : '';
       const itemSlots = A.State.itemSlots(slot.itemId);
