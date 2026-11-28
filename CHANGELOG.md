@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.34.0: el Menú y la barra de arriba, nuevos
+
+- **Barra de arriba**: madera oscura con filo dorado, el logo en un escudito, cada botón es una ficha con su ícono (Grupo, Diario, Editor con lápiz) y el **Menú en dorado**.
+- **Botón de sonido arriba**: la nota musical prende o apaga todo el sonido desde cualquier pantalla.
+- **Menú ordenado en partes**: tu cuenta (con "Salir" al costado), Sonido, Partida y Guardar y cargar. Cada cosa tiene su ícono pixel en un marquito y una línea que dice para qué sirve.
+- **Voz y sonido** con interruptor de prender/apagar, y barras de volumen con ícono que se llenan en dorado.
+- **Borrar** quedó abajo de todo, aparte, en rojo suave.
+- En el celular: la versión va abajo del nombre, los botones son fichas con el nombre abajo y el menú va en una columna.
+- Las reglas no cambian.
+
 ## Versión 3.33.0: el juego suena
 
 - **Sonidos en la pelea**: el dado al rodar, cada golpe según el arma o la boca (espada, hacha, maza, lanza, daga, flecha, mordida, zarpazo, picotazo, puño, bastón), críticos con estruendo, esquivas, pifias, hechizos por elemento (fuego, hielo, rayo, veneno, luz, oscuridad, arcano), curas, maná, mejoras, estados, aturdido, muertes, invocaciones, domar, huir y pasivas. Al ganar, perder o subir de nivel suena una musiquita.

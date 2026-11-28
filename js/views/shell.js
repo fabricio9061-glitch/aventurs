@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.33.0</span>
+            <span class="version-pill" title="Versión del juego">v3.34.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -58,10 +58,11 @@
             </nav>
           ` : `<div class="shell-nav-spacer"></div>`}
           <div class="shell-actions">
+            ${A.Sound && A.Sound.button ? `<span class="head-sound-slot">${A.Sound.button(20, 'head-btn head-sound')}</span>` : ''}
             <span class="pt-head-slot" id="pt-head-slot">${A.Views.Party ? A.Views.Party.headerButton() : ''}</span>
             <button class="btn-ghost head-btn" data-action="journal" title="Misiones y crónicas">${A.UI ? A.UI.icon('book', 18) : ''}<span>Diario</span></button>
-            ${canEdit() ? '<button class="btn-ghost head-btn" data-action="editor">Editor</button>' : ''}
-            <button class="btn-ghost head-btn" data-action="menu" title="Menú">${A.UI ? A.UI.icon('menu', 18) : ''}<span>Menú</span></button>
+            ${canEdit() ? `<button class="btn-ghost head-btn head-editor" data-action="editor" title="Editor del mundo">${A.UI ? A.UI.icon('pencil', 18) : ''}<span>Editor</span></button>` : ''}
+            <button class="btn-ghost head-btn head-menu" data-action="menu" title="Menú">${A.UI ? A.UI.icon('menu', 18) : ''}<span>Menú</span></button>
           </div>
         </header>
 

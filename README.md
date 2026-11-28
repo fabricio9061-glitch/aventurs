@@ -38,6 +38,7 @@ aventurs/
 │   ├── jefes.css           Cada jefe con su propia pelea: lugar, pose, criaturas y furia (v3.24)
 │   ├── pasivas.css         El dibujo de cada pasiva de raza en la pelea (v3.25)
 │   ├── sonido.css          El botón de la nota y los volúmenes del Menú (v3.33)
+│   ├── menu.css            La barra de arriba y el Menú en partes (v3.34)
 │   ├── celular.css         El juego en el celular: todo entra en la pantalla (v3.21.4)
 │   └── maestros.css        Dónde vive el maestro de tu raza (v3.21.6)
 ├── js/

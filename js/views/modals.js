@@ -569,42 +569,44 @@
 
   // ---------- Menu ----------
 
-  /** v3.1: la voz del narrador: prender/apagar y la velocidad. */
+  /** v3.34: la voz del narrador: una tarjeta que se prende y se apaga, con la velocidad. */
   function voiceRow() {
     if (!A.Voice) return '';
-    if (!A.Voice.supported()) return `<div class="menu-voice is-off">${pxi('mute', 22)}<span>Este navegador no tiene voz para el narrador.</span></div>`;
+    if (!A.Voice.supported()) return `<div class="mn-tog is-na">${pxi('mute', 28)}<span class="mn-tog-tx"><b>Voz del narrador</b><small>Este navegador no tiene voz.</small></span></div>`;
     const on = A.Voice.isOn();
     const fast = A.Voice.rate() > 1.1;
     const name = A.Voice.voiceName();
     return `
-      <div class="menu-voice ${on ? 'is-on' : ''}">
-        <button class="menu-voice-toggle" data-menu-action="voice" aria-pressed="${on ? 'true' : 'false'}">
-          ${pxi(on ? 'voice' : 'mute', 24)}
-          <span><b>Voz del narrador</b><small>${on ? `Encendida${name ? ` · ${A.Utils.escapeHtml(name)}` : ''}` : 'Apagada: tocá para que lea en voz alta'}</small></span>
+      <div class="mn-tog-wrap">
+        <button class="mn-tog ${on ? 'is-on' : ''}" data-menu-action="voice" aria-pressed="${on ? 'true' : 'false'}" title="${on ? 'Apagar la voz' : 'Prender la voz'}">
+          <span class="mn-tog-ic">${pxi(on ? 'voice' : 'mute', 28)}</span>
+          <span class="mn-tog-tx"><b>Voz del narrador</b><small>${on ? (name ? A.Utils.escapeHtml(name) : 'Lee en voz alta') : 'Lee los textos en voz alta'}</small></span>
+          <span class="mn-switch" aria-hidden="true"><i></i></span>
         </button>
-        ${on ? `<button class="menu-voice-speed" data-menu-action="voice-speed" title="Velocidad de la voz">${fast ? 'Rápida' : 'Normal'}</button>` : ''}
+        ${on ? `<button class="mn-chip" data-menu-action="voice-speed" title="Velocidad de la voz">${pxi('run', 16)}<span>${fast ? 'Rápida' : 'Normal'}</span></button>` : ''}
       </div>
-      ${on && !A.Voice.hasSpanish() ? '<p class="muted small">No encontramos una voz en español en este navegador: va a leer con la que tenga.</p>' : ''}`;
+      ${on && !A.Voice.hasSpanish() ? '<p class="mn-note">No encontramos una voz en español en este navegador: va a leer con la que tenga.</p>' : ''}`;
   }
 
-  /** v3.32: sonido y música: prender/apagar y volumen de cada cosa. */
+  /** v3.34: sonido y música: la tarjeta para prender/apagar y una barra por cosa. */
   function soundRow() {
     if (!A.Sound || !A.Sound.supported()) return '';
     const on = A.Sound.isOn();
-    const bar = (k, label) => {
+    const bar = (k, label, ic) => {
       const v = Math.round(A.Sound.volume(k) * 100);
-      return `<label class="menu-sound-bar"><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-sound-vol="${k}" aria-label="Volumen de ${label.toLowerCase()}"><b data-sound-pct>${v}%</b></label>`;
+      return `<label class="menu-sound-bar mn-bar"><span class="mn-bar-ic">${pxi(ic, 18)}</span><span>${label}</span><input type="range" min="0" max="100" step="5" value="${v}" data-sound-vol="${k}" aria-label="Volumen de ${label.toLowerCase()}" style="--v:${v}%"><b data-sound-pct>${v}%</b></label>`;
     };
     return `
-      <div class="menu-sound ${on ? 'is-on' : ''}">
-        <button class="menu-voice-toggle" data-sound-toggle data-keep-html="1" aria-pressed="${on ? 'true' : 'false'}">
-          ${pxi('music', 24)}
-          <span><b>Sonido y música</b><small data-sound-state>${on ? 'Encendido: tocá para apagar' : 'Apagado: tocá para prender'}</small></span>
+      <div class="menu-sound mn-sound ${on ? 'is-on' : ''}">
+        <button class="mn-tog ${on ? 'is-on' : ''}" data-sound-toggle data-keep-html="1" aria-pressed="${on ? 'true' : 'false'}">
+          <span class="mn-tog-ic">${pxi('music', 28)}</span>
+          <span class="mn-tog-tx"><b>Sonido y música</b><small data-sound-state>${on ? 'Encendido: tocá para apagar' : 'Apagado: tocá para prender'}</small></span>
+          <span class="mn-switch" aria-hidden="true"><i></i></span>
         </button>
-        <div class="menu-sound-bars">
-          ${bar('music', 'Música')}
-          ${bar('sfx', 'Efectos')}
-          ${bar('amb', 'Ambiente')}
+        <div class="menu-sound-bars mn-bars">
+          ${bar('music', 'Música', 'music')}
+          ${bar('sfx', 'Efectos', 'swords')}
+          ${bar('amb', 'Ambiente', 'clover')}
         </div>
       </div>`;
   }
@@ -640,24 +642,59 @@
 
   function renderMenu() {
     // v3.0: la cuenta con la que entraste, y lo del editor solo para el dueño
+    // v3.34: ordenado en partes (cuenta, sonido, partida, guardar), con íconos
     const acc = A.Accounts && A.Accounts.info ? A.Accounts.info() : null;
     const owner = !A.Accounts || A.Accounts.canEdit();
+    const esc = A.Utils.escapeHtml;
+    const tile = (act, ic, title, hint, cls) => `
+        <button class="mn-tile ${cls || ''}" data-menu-action="${act}">
+          <span class="mn-tile-ic">${pxi(ic, 30)}</span>
+          <span class="mn-tile-tx"><b>${title}</b><small>${hint}</small></span>
+        </button>`;
     const body = `
-      <div class="menu-modal">
-        ${acc ? `<div class="menu-account">${pxi('user', 22)}<span>Cuenta: <b>${A.Utils.escapeHtml(acc.name)}</b>${acc.owner ? ' <span class="menu-owner">dueño</span>' : ''}</span></div>` : ''}
-        ${voiceRow()}
-        ${soundRow()}
-        <button class="menu-action" data-menu-action="rules">Reglas del juego</button>
-        <button class="menu-action" data-menu-action="party">Jugar en grupo</button>
-        <button class="menu-action" data-menu-action="export-save">Exportar partida</button>
-        ${owner ? '<button class="menu-action" data-menu-action="export-content">Exportar contenido del editor</button>' : ''}
-        <button class="menu-action" data-menu-action="import">Importar (JSON)</button>
-        ${acc ? `<button class="menu-action" data-menu-action="logout">${pxi('logout', 18)} Cerrar sesión</button>` : ''}
-        <button class="menu-action danger" data-menu-action="reset">${owner ? 'Borrar todo' : 'Borrar mi partida'}</button>
-        <p class="muted small">${owner ? 'Borrar todo elimina tu partida y los cambios del editor.' : 'Borrar tu partida elimina tu personaje de esta cuenta.'} No se puede deshacer.</p>
+      <div class="menu-modal mn">
+        ${acc ? `
+        <div class="mn-account">
+          <span class="mn-avatar">${pxi(acc.owner ? 'crown' : 'user', 30)}</span>
+          <span class="mn-account-tx">
+            <small>Jugando como</small>
+            <b>${esc(acc.name)}${acc.owner ? ' <span class="menu-owner">dueño</span>' : ''}</b>
+          </span>
+          <button class="mn-chip mn-logout" data-menu-action="logout" title="Cerrar sesión">${pxi('logout', 18)}<span>Salir</span></button>
+        </div>` : ''}
+
+        <section class="mn-sec">
+          <h3 class="mn-sec-title">${pxi('voice', 16)}<span>Sonido</span></h3>
+          <div class="mn-sound-grid">
+            ${voiceRow()}
+            ${soundRow()}
+          </div>
+        </section>
+
+        <section class="mn-sec">
+          <h3 class="mn-sec-title">${pxi('compass', 16)}<span>Partida</span></h3>
+          <div class="mn-grid">
+            ${tile('rules', 'scroll', 'Reglas del juego', 'Cómo se pelea, explora y viaja')}
+            ${tile('party', 'party', 'Jugar en grupo', 'Armá un grupo con amigos')}
+          </div>
+        </section>
+
+        <section class="mn-sec">
+          <h3 class="mn-sec-title">${pxi('chest', 16)}<span>Guardar y cargar</span></h3>
+          <div class="mn-grid">
+            ${tile('export-save', 'download', 'Exportar partida', 'Bajá un archivo con tu partida')}
+            ${tile('import', 'upload', 'Importar', 'Cargá un archivo JSON')}
+            ${owner ? tile('export-content', 'pencil', 'Exportar el editor', 'Lo que cambiaste en el editor', 'is-wide') : ''}
+          </div>
+        </section>
+
+        <section class="mn-sec mn-danger">
+          <button class="mn-del" data-menu-action="reset">${pxi('trash', 20)}<span>${owner ? 'Borrar todo' : 'Borrar mi partida'}</span></button>
+          <p class="mn-note">${owner ? 'Elimina tu partida y los cambios del editor.' : 'Elimina tu personaje de esta cuenta.'} No se puede deshacer.</p>
+        </section>
       </div>
     `;
-    return modalShell('Menú', body);
+    return modalShell('Menú', body, { cls: 'menu2' });
   }
 
   // ---------- Confirm ----------
@@ -1581,6 +1618,8 @@
       overlay.querySelectorAll('[data-menu-action]').forEach((b) => {
         b.addEventListener('click', () => onMenuAction(b.dataset.menuAction));
       });
+      // v3.34: la barra de volumen pinta lo lleno hasta donde está
+      overlay.addEventListener('input', (ev) => { const el = ev.target; if (el && el.dataset && el.dataset.soundVol) el.style.setProperty('--v', `${el.value}%`); });
     }
     if (id === 'confirm') {
       overlay.querySelectorAll('[data-confirm-action]').forEach((b) => {
