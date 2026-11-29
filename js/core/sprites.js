@@ -2254,7 +2254,7 @@
 
     trono: { plan: 'throne', p: { a: '#e0aa20', c: '#f8d860', wg: '#f4f4f8', w2: '#d4d6e2', g: '#fff3a0', e: '#2a5ad8', hl: '#ffffff', r: '#e03018', f: '#ffb020', k: '#5a1a08' } }, // v3.53.4
 
-    querubin: { plan: 'cherub', p: { b: '#5a4c44', h: '#3a302c', h2: '#d07a1a', c: '#f0dcb0', wg: '#2a2830', w2: '#46424e', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
+    querubin: { plan: 'cherub', p: { b: '#eee8de', h: '#bdb2a4', h2: '#d07a1a', c: '#f0dcb0', wg: '#2a2830', w2: '#46424e', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
 
     // ---------- v2.1: criaturas nuevas ----------
     escarabajo_minero: { plan: 'beetle', s: 0.9, p: { b: '#3a4a5a', c: '#7a9ab0', h: '#2a2a30', a: '#e0b050', e: '#ffcc33' }, o: { ore: true } },

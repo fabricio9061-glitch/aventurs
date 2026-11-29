@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.12: el Querubín de cuerpo blanco
+
+- El cuerpo del Querubín ahora es blanco (las alas siguen negras con ojos).
+
 ## Versión 3.53.11: la cara de la Esfinge
 
 - La Esfinge tiene cara nueva: de frente, como la de los personajes, con ojos celestes, boquita roja, pelo rubio largo con trenzas a los costados y diadema de oro.
