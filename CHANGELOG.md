@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.45.0: en grupo deciden todos ("¿están listos?")
+
+- **Cualquiera del grupo propone a dónde viajar**, no solo el que creó el grupo. Elegís el lugar en el mapa como siempre.
+- **Sale el cartel "¿Están listos?"** arriba, para todos (también encima de la tienda o la mochila). Cada uno toca **"¡Listo!"** o **"Esperá un momento"**. Salen recién cuando están todos listos, así nadie se queda comprando, comiendo o curándose.
+- **Se ve qué está haciendo cada uno:** "está comprando", "está con la mochila", "está con la mascota"...
+- **"Mejor no"** cancela lo propuesto (el que lo propuso ve "Cancelar").
+- **Explorar:** si alguno está ocupado (comprando, con la mochila...), también sale el cartel antes de explorar. Si nadie está ocupado, se explora enseguida como antes.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.44.4: se ve cuánto le bajó la defensa
 
 - **Abajo del dado de cada criatura** sale cuánto le cambió la defensa: "−3" en rojo si está derribada, "+3" en verde si está en guardia. El número del dado ya cambiaba (9 → 6), pero no se notaba.

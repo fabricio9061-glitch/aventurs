@@ -185,7 +185,7 @@
           ${neighbors.length > 0 ? `
             <button class="act2" data-action="open-travel">
               <span class="act2-icon">${icon('map', 40)}</span>
-              <span class="act2-text"><span class="act2-label">Viajar</span><span class="act2-desc">${guestFollows() ? `En grupo, el destino lo elige ${esc(A.Party.hostName())}.` : `${neighbors.length} ${neighbors.length === 1 ? 'camino' : 'caminos'} desde acá.`}</span></span>
+              <span class="act2-text"><span class="act2-label">Viajar</span><span class="act2-desc">${guestFollows() ? 'En grupo: elegí a dónde y salen cuando todos estén listos.' : `${neighbors.length} ${neighbors.length === 1 ? 'camino' : 'caminos'} desde acá.`}</span></span>
             </button>` : ''}
         </section>
 

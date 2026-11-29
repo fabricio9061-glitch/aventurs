@@ -1,0 +1,47 @@
+/* ============================================================
+   v3.45: "¿Están listos?" — cualquiera del grupo propone viajar
+   (o explorar si alguno está ocupado) y salen cuando todos tocan
+   "¡Listo!". Cartel flotante arriba, encima de tiendas y mochila.
+   ============================================================ */
+.pt-ready {
+  position: fixed;
+  top: 76px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 8990;
+  width: min(460px, calc(100vw - 32px));
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2e2419, #1a130c);
+  border: 2px solid #c9a14e;
+  color: #f1e4c6;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.6), 0 0 0 4px rgba(201, 161, 78, 0.15);
+  animation: pr-in 0.25s ease-out;
+}
+@keyframes pr-in { from { opacity: 0; transform: translate(-50%, -12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.pt-ready .pr-head { display: flex; align-items: center; gap: 12px; }
+.pt-ready .pr-head > img, .pt-ready .pr-head > span { flex: none; }
+.pt-ready .pr-title { margin: 0; font-size: 16px; font-weight: 700; color: #f6dc9a; line-height: 1.25; }
+.pt-ready .pr-title b { color: #fff3cf; }
+.pt-ready .pr-sub { margin: 3px 0 0; font-size: 13px; color: #cdbb94; line-height: 1.35; }
+.pt-ready .pr-list { list-style: none; margin: 10px 0 10px; padding: 0; display: grid; gap: 5px; }
+.pt-ready .pr-who {
+  display: flex; align-items: center; gap: 8px;
+  padding: 5px 10px; border-radius: 8px;
+  background: rgba(0, 0, 0, 0.28); border: 1px solid rgba(201, 161, 78, 0.18);
+  font-size: 14px;
+}
+.pt-ready .pr-name { font-weight: 600; }
+.pt-ready .pr-st { margin-left: auto; text-align: right; color: #cdbb94; }
+.pt-ready .pr-st i { font-style: normal; opacity: 0.75; font-size: 12px; }
+.pt-ready .pr-who.is-ready { border-color: rgba(122, 170, 72, 0.55); }
+.pt-ready .pr-who.is-ready .pr-st { color: #a9d872; font-weight: 600; }
+.pt-ready .pr-who.is-wait { border-color: rgba(214, 140, 60, 0.6); }
+.pt-ready .pr-who.is-wait .pr-st { color: #f0a85a; font-weight: 600; }
+.pt-ready .pr-who.is-pending .pr-st { color: #e8d08a; }
+.pt-ready .pr-btns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pt-ready .pr-btns .btn-sm { display: inline-flex; align-items: center; gap: 6px; }
+.pt-ready .pr-no { margin-left: auto; opacity: 0.85; }
+.pt-ready .pr-btns .btn-ghost { color: #e8d6ac; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(201, 161, 78, 0.35); }
+.pt-ready .pr-btns .btn-ghost:hover { background: rgba(255, 255, 255, 0.12); color: #fff3cf; }
+.pt-ready .pr-btns .pr-no { color: #e6a08c; border-color: rgba(200, 90, 60, 0.4); }

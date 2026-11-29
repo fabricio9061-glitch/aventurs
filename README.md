@@ -30,6 +30,7 @@ aventurs/
 │   ├── portales.css        Las grietas del pasado y del futuro en el mapa y sus jefes (v3.38)
 │   ├── pueblo.css          La pantalla del lugar con el estilo de las tarjetas nuevas (v3.20.1)
 │   ├── grupo.css           La barra "Tu grupo" con tarjetitas por compañero (v3.22.3); dónde está cada uno y botones de juntarse/separarse (v3.35)
+│   ├── listos.css          El cartel "¿Están listos?": en grupo cualquiera propone viajar y salen cuando todos dicen listo (v3.45)
 │   ├── inicio.css          "Nueva aventura" sin scroll en la compu (v3.22.3)
 │   ├── habitante.css       La ventana de cada habitante, más linda (v3.20.3)
 │   ├── eventos.css         La ventana de las escenas: paisaje, historia en pasos y lo que puede salir (v3.23)

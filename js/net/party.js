@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 35;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35)
+  const VERSION = 36;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
@@ -62,6 +62,10 @@
     serializing: false,
     retryTimer: null,
     gifts: new Map(),       // v3.2: lo que diste y todavía no llegó (si no llega, vuelve)
+    prop: null,             // v3.45: "¿están listos?" (viajar o explorar lo propone cualquiera)
+    acts: {},               // v3.45: (anfitrión) qué está haciendo cada uno (comprando, con la mochila...)
+    lastAct: '',            // v3.45: (invitado) lo último que se mandó
+    running: false,         // v3.45: el anfitrión está haciendo lo que votaron
   };
 
   const ORIG = {};
@@ -163,7 +167,175 @@
     }
   }
 
-  function membersList() { syncTogether(); return Object.values(P.members).map((m) => ({ ...m })); }
+  function membersList() {
+    syncTogether();
+    if (isHost()) P.acts[P.hostHid] = myAct();
+    return Object.values(P.members).map((m) => ({ ...m, act: isHost() ? (P.acts[m.hid] || '') : (m.act || '') }));
+  }
+
+  // ============================================================
+  // v3.45: decidir entre todos ("¿están listos?")
+  // ============================================================
+
+  /** Qué está haciendo este jugador en su compu (para que los demás no lo dejen atrás). */
+  function myAct() {
+    const ui = A.State.ui || {};
+    const id = ui.openModal;
+    const pl = ui.modalPayload || {};
+    if (!id) return '';
+    if (id === 'npc') {
+      const npc = pl.npcId && A.Data && A.Data.getById ? A.Data.getById('npcs', pl.npcId) : null;
+      if (pl.tab === 'shop') return 'está comprando';
+      if (pl.tab === 'craft') return 'está en el taller';
+      if (pl.tab === 'learn') return 'está aprendiendo';
+      return npc && npc.name ? `está hablando con ${npc.name}` : 'está hablando con alguien';
+    }
+    if (id === 'item-detail' || id === 'equipped-bag') return 'está con la mochila';
+    if (id === 'tame') return 'está con la mascota';
+    if (id === 'magic') return 'está mirando los hechizos';
+    if (id === 'menu') return 'está en el menú';
+    return '';
+  }
+
+  /** Los que deciden: el anfitrión y los que van con él. */
+  function groupHids() { return [P.hostHid].concat(guestsTogether()); }
+  function nameOf(hid) {
+    if (hid === P.localHid && A.State.me()) return A.State.me().name;
+    const h = A.State.heroById ? A.State.heroById(hid) : null;
+    return (h && h.name) || (P.members[hid] && P.members[hid].name) || 'Tu compañero';
+  }
+  function actOf(hid) { return hid === P.hostHid ? myAct() : (P.acts[hid] || ''); }
+  /** ¿Alguno de los otros está ocupado (comprando, comiendo...)? */
+  function othersBusy(hid) { return groupHids().some((h) => h !== hid && actOf(h)); }
+
+  /** Aviso para un jugador (el anfitrión se lo manda al que corresponde). */
+  function tell(hid, text, kind) {
+    if (!text) return;
+    if (hid === P.localHid) { toast(text, kind); return; }
+    if (P.peerOf[hid]) A.Link.send({ t: 'ptoast', text, kind: kind || 'info' }, P.peerOf[hid]);
+  }
+  function tellAll(text, kind, except) { for (const h of groupHids()) if (h !== except) tell(h, text, kind); }
+
+  function propLabel(p) { return p.kind === 'explore' ? 'explorar' : `ir a ${regionName(p.toId) || 'otro lugar'}`; }
+
+  /** (anfitrión) Alguien propone algo para todos. */
+  function propose(hid, o) {
+    if (!isHost()) return { ok: false };
+    if (A.State.combat) return { ok: false, error: 'Primero terminen la pelea.' };
+    if (A.State.traveling && !A.State.traveling.completed) return { ok: false, error: 'Ya están en camino.' };
+    if (A.State.ui && A.State.ui.openModal === 'event') return { ok: false, error: 'Primero terminen lo que está pasando.' };
+    const kind = o && o.kind === 'explore' ? 'explore' : 'travel';
+    if (kind === 'travel') {
+      const check = A.Travel.canTravelToDetailed ? A.Travel.canTravelToDetailed(o.toId) : { ok: true };
+      if (!check.ok) return { ok: false, error: check.error || 'No se puede ir para allá desde acá.', locked: !!check.locked };
+    }
+    const same = P.prop && P.prop.kind === kind && P.prop.toId === (o.toId || null);
+    if (same) { P.prop.ready[hid] = true; checkProp(); changed(); scheduleSnap(); return { ok: true, pending: true, proposed: true }; }
+    P.prop = { id: `p${Date.now().toString(36)}${(++P.rpcSeq).toString(36)}`, kind, toId: kind === 'travel' ? o.toId : null, by: hid, byName: nameOf(hid), ready: { [hid]: true }, at: Date.now() };
+    tellAll(`${nameOf(hid)} quiere ${propLabel(P.prop)}. ¿Estás listo?`, 'info', hid);
+    checkProp();
+    changed();
+    scheduleSnap();
+    return { ok: true, pending: true, proposed: true };
+  }
+
+  /** (anfitrión) "Listo" o "Esperá". */
+  function vote(hid, id, ready) {
+    const p = P.prop;
+    if (!isHost() || !p || p.id !== id || !groupHids().includes(hid)) return;
+    p.ready[hid] = ready ? true : 'wait';
+    if (!ready) tellAll(`${nameOf(hid)} dice: esperá un momento.`, 'info', hid);
+    checkProp();
+    changed();
+    scheduleSnap();
+  }
+
+  /** (anfitrión) Cancelar lo propuesto (cualquiera puede decir "mejor no"). */
+  function dropProp(hid, id) {
+    const p = P.prop;
+    if (!isHost() || !p || (id && p.id !== id)) return;
+    P.prop = null;
+    if (hid) tellAll(`${nameOf(hid)} dijo que mejor no (${propLabel(p)}).`, 'info', hid);
+    changed();
+    scheduleSnap();
+  }
+
+  /** (anfitrión) Si ya están todos listos, se hace. */
+  function checkProp() {
+    const p = P.prop;
+    if (!isHost() || !p) return;
+    const list = groupHids();
+    if (!list.includes(p.by)) { P.prop = null; return; }
+    if (!list.every((h) => p.ready[h] === true)) return;
+    P.prop = null;
+    setTimeout(() => runProp(p), 0);
+  }
+
+  function runProp(p) {
+    if (!isHost()) return;
+    let res = null;
+    P.running = true;
+    try {
+      if (p.kind === 'travel') {
+        res = ORIG['Travel.start'](p.toId);
+        if (res && res.ok && A.State.ui) { A.State.ui.showMap = false; A.Bus.emit('view:changed'); }
+      } else {
+        const hero = p.by === P.hostHid ? null : A.State.heroById(p.by);
+        if (hero) A.State.withHero(hero, () => { res = ORIG['Explore.explore'](); });
+        else res = ORIG['Explore.explore']();
+        A.Bus.emit('view:changed');
+      }
+    } catch (e) {
+      console.error('[Party] propuesta', e);
+    } finally {
+      P.running = false;
+    }
+    if (res && res.ok === false && res.error) tellAll(res.error, 'bad');
+    changed();
+    scheduleSnap();
+  }
+
+  /** Para la vista: lo propuesto ahora, con quién está listo y quién no. */
+  function proposal() {
+    const p = P.prop;
+    if (!p) return null;
+    const list = isHost() ? groupHids() : Object.values(P.members).filter((m) => m.together && m.online !== false).map((m) => m.hid);
+    const people = list.map((hid) => {
+      const m = P.members[hid] || {};
+      const act = isHost() ? actOf(hid) : (hid === P.localHid ? myAct() : (m.act || ''));
+      return { hid, name: nameOf(hid), me: hid === P.localHid, by: hid === p.by, ready: p.ready[hid] === true, wait: p.ready[hid] === 'wait', act };
+    });
+    return { id: p.id, kind: p.kind, toId: p.toId, toName: p.toId ? regionName(p.toId) : '', by: p.by, byName: p.byName, mine: p.by === P.localHid, label: propLabel(p), people, imReady: p.ready[P.localHid] === true };
+  }
+
+  /** Para la vista: "Listo" / "Esperá" / "Mejor no". */
+  function answer(what) {
+    const p = P.prop;
+    if (!p) return { ok: false };
+    if (isHost()) {
+      if (what === 'cancel') dropProp(P.localHid, p.id);
+      else vote(P.localHid, p.id, what === 'ready');
+      return { ok: true };
+    }
+    if (!guestTogether()) return { ok: false };
+    if (what === 'cancel') A.Link.send({ t: 'pcancel', id: p.id });
+    else {
+      // se ve enseguida (el anfitrión lo confirma con la foto que manda)
+      p.ready[P.localHid] = what === 'ready' ? true : 'wait';
+      A.Link.send({ t: 'pvote', id: p.id, ready: what === 'ready' });
+      changed();
+    }
+    return { ok: true };
+  }
+
+  /** (invitado) Avisarle al anfitrión qué estás haciendo. */
+  function sendAct() {
+    if (!guestTogether()) return;
+    const a = myAct();
+    if (a === P.lastAct) return;
+    P.lastAct = a;
+    A.Link.send({ t: 'act', act: a });
+  }
 
   function setRegistry(localHid, hero) {
     hero._hid = localHid;
@@ -267,8 +439,31 @@
         return;
       }
       case 'together': return hostTogether(hid, msg, peerId);
+      // v3.45: decidir entre todos
+      case 'act': {
+        if (!hid) return;
+        P.acts[hid] = String(msg.act || '').slice(0, 60);
+        changed();
+        scheduleSnap();
+        return;
+      }
+      case 'prop': {
+        if (!hid || !P.members[hid] || !P.members[hid].together) return;
+        const r = propose(hid, { kind: msg.kind, toId: msg.toId });
+        if (r && r.ok === false && r.error) tell(hid, r.error, 'bad');
+        return;
+      }
+      case 'pvote': if (hid) vote(hid, msg.id, !!msg.ready); return;
+      case 'pcancel': if (hid) dropProp(hid, msg.id); return;
       case 'rpc': {
         if (!hid) return;
+        // v3.45: si alguien está comprando o con la mochila, explorar se pregunta primero
+        if (msg.fn === 'Explore.explore' && P.members[hid] && P.members[hid].together && othersBusy(hid)) {
+          const r = propose(hid, { kind: 'explore' });
+          if (r && r.ok === false && r.error) tell(hid, r.error, 'bad');
+          A.Link.send({ t: 'rpcres', id: msg.id, ok: true, result: { proposed: true } }, peerId);
+          return;
+        }
         const res = runRpc(hid, msg.fn, msg.args || []);
         A.Link.send({ t: 'rpcres', id: msg.id, ...res }, peerId);
         scheduleSnap();
@@ -356,6 +551,8 @@
     } else {
       if (hostBusy()) { A.Link.send({ t: 'busy', name: A.State.me().name, separate: true }, peerId); return; }
       m.together = false;
+      delete P.acts[hid];
+      if (P.prop) { delete P.prop.ready[hid]; checkProp(); } // v3.45
       toast(`${m.name} sigue por su cuenta.`);
     }
     changed();
@@ -382,6 +579,8 @@
     if (P.peerOf[hid]) sendSnap(hid);
     m.together = false;
     m.regionId = regionId;
+    delete P.acts[hid];
+    if (P.prop) { delete P.prop.ready[hid]; checkProp(); } // v3.45
     P.dirty[hid] = false;
     P.sent[hid] = {};
     const hero = A.State.heroById(hid);
@@ -485,6 +684,8 @@
     // Si estaba en la pelea, su héroe queda hasta que termine (para las tarjetas); si no, se va
     if (!(A.State.combat && A.State.combat.party && (A.State.combat.heroIds || []).includes(hid))) removeFromRegistry(hid);
     if (!guestHids().length) P.status = 'waiting';
+    delete P.acts[hid];
+    if (P.prop) { delete P.prop.ready[hid]; checkProp(); } // v3.45
     A.State.addChronicle({ type: 'system', text: why === 'left' ? `${m.name} dejó el grupo.` : `Se cortó la conexión con ${m.name}.` });
     toast(why === 'left' ? `${m.name} dejó el grupo.` : `Se cortó la conexión con ${m.name}.`, 'bad');
     if (peerId && why === 'left') setTimeout(() => A.Link.drop(peerId), 300);
@@ -575,6 +776,7 @@
       snap.scene = open ? A.State.ui.modalPayload : null;
       snap.sceneSeq = open ? P.sceneSeq : 0;
       snap.combat = combatFor(hid, sent);
+      snap.prop = P.prop; // v3.45
     }
     if (P.outChron[hid] && P.outChron[hid].length) { snap.chron = P.outChron[hid]; P.outChron[hid] = []; }
     if (P.outNotes[hid] && P.outNotes[hid].length) { snap.notes = P.outNotes[hid]; P.outNotes[hid] = []; }
@@ -761,6 +963,7 @@
       case 'snap': return applySnap(msg);
       case 'release': return onRelease(msg); // v3.3
       case 'invite': return onInvite(msg);   // v3.35: el anfitrión tocó "Juntarnos"
+      case 'ptoast': return toast(msg.text, msg.kind); // v3.45
       case 'gift': return receiveGift(msg);
       case 'giftres': return onGiftRes(msg);
       case 'rpcres': {
@@ -800,7 +1003,9 @@
 
     if (snap.chron) for (const e of snap.chron) addMyChronicle(e);
 
+    P.prop = snap.together ? (snap.prop || null) : null; // v3.45
     if (!snap.together) {
+      P.lastAct = '';
       if (wasTogether) exitMirror();
       changed();
       if (snap.notes) for (const n of snap.notes) handleNote(n);
@@ -838,6 +1043,7 @@
     applyCombat(snap.combat);
     applyScene(snap.scene, snap.sceneSeq);
     if (snap.notes) for (const n of snap.notes) handleNote(n);
+    if (!wasTogether) { P.lastAct = null; sendAct(); } // v3.45: que el anfitrión sepa qué estás haciendo
     // guardar en esta compu cómo quedó todo (sin mandárselo de vuelta)
     P.adopting = true;
     try { A.State.persist(); } finally { P.adopting = false; }
@@ -1242,7 +1448,20 @@
     return { ok: true, pending: true };
   }
 
+  /** v3.45: el anfitrión con compañeros al lado: viajar (y explorar si alguno está ocupado) se pregunta. */
+  function hostRoute(name, args) {
+    if (!isHost() || P.running || !guestsTogether().length) return PASS;
+    if (name === 'Travel.start') return propose(P.hostHid, { kind: 'travel', toId: args[0] });
+    if (name === 'Explore.explore' && othersBusy(P.hostHid)) {
+      const r = propose(P.hostHid, { kind: 'explore' });
+      if (r && r.ok === false && r.error) toast(r.error, 'bad');
+      return r;
+    }
+    return PASS;
+  }
+
   function guestRoute(name, args) {
+    if (isHost()) return hostRoute(name, args);
     if (!isGuest() || P.status !== 'connected') return PASS;
     // Viajar: en grupo decide el anfitrión
     if (name.startsWith('Travel.')) {
@@ -1264,7 +1483,16 @@
         });
         return { ok: true, pending: true };
       }
-      return { ok: false, error: `En grupo, el que elige a dónde ir es ${hostName()}. Para ir por tu cuenta, tocá "Separarse" (en el mapa o en el grupo).`, separable: true };
+      // v3.45: cualquiera propone a dónde ir; se va cuando todos dicen "listo"
+      if (name === 'Travel.start') {
+        if (A.State.combat) return { ok: false, error: 'Primero terminen la pelea.' };
+        if (A.State.traveling && !A.State.traveling.completed) return { ok: false, error: 'Ya están en camino.' };
+        const check = A.Travel.canTravelToDetailed ? A.Travel.canTravelToDetailed(args[0]) : { ok: true };
+        if (!check.ok) return { ok: false, error: check.error || 'No se puede ir para allá desde acá.', locked: !!check.locked };
+        A.Link.send({ t: 'prop', kind: 'travel', toId: args[0] });
+        return { ok: true, pending: true, proposed: true };
+      }
+      return { ok: false, error: `En grupo, eso lo hace ${hostName()}. Para ir por tu cuenta, tocá "Separarse" (en el mapa o en el grupo).`, separable: true };
     }
     if (!P.together) return PASS;
 
@@ -1382,8 +1610,10 @@
     }
     // v3.3: al terminar la pelea, se suelta a los que tienen que seguir solos
     A.Bus.on('combat:ended', onCombatEnded, SYS);
-    A.Bus.on('modal:open', (e) => { if (e && e.id === 'event' && isHost()) P.sceneSeq += 1; scheduleSnap(); }, SYS);
-    A.Bus.on('modal:close', () => scheduleSnap(), SYS);
+    A.Bus.on('modal:open', (e) => { if (e && e.id === 'event' && isHost()) P.sceneSeq += 1; scheduleSnap(); sendAct(); }, SYS);
+    A.Bus.on('modal:close', () => { scheduleSnap(); sendAct(); }, SYS);
+    // v3.45: si empieza una pelea o un viaje, lo propuesto ya no va
+    for (const ev of ['combat:started', 'travel:started']) A.Bus.on(ev, () => { if (isHost() && P.prop) { P.prop = null; changed(); } }, SYS);
     // Las misiones de "llegar a" también cuentan para el compañero que viaja con vos
     A.Bus.on('region:changed', (e) => {
       if (!isHost() || A.State.isForeign()) return;
@@ -1400,6 +1630,8 @@
 
   A.Party = {
     VERSION,
+    proposal,   // v3.45: "¿están listos?"
+    answer,     // v3.45: 'ready' | 'wait' | 'cancel'
     // estado
     get role() { return P.role; },
     get status() { return P.status; },

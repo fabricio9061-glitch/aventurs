@@ -107,7 +107,7 @@
   function howItWorks() {
     return `
       <ul class="pt-how">
-        <li>${icon('party', 18)}<span><b>Juntos</b> (de 2 a 4): viajan, exploran y pelean a la par. El que creó el grupo elige a dónde viajar; todos pueden explorar y descansar, y en las peleas cada uno juega su turno con su mascota.</span></li>
+        <li>${icon('party', 18)}<span><b>Juntos</b> (de 2 a 4): viajan, exploran y pelean a la par. Cualquiera propone a dónde viajar y salen cuando todos tocan "¡Listo!" (así nadie se queda comprando o comiendo); todos pueden explorar y descansar, y en las peleas cada uno juega su turno con su mascota.</span></li>
         <li>${icon('map', 18)}<span><b>Separados</b>: cada uno juega por su lado. Para volver a juntarse, "Ir con..." en este panel te lleva hasta donde está el grupo.</span></li>
         <li>${icon('coins', 18)}<span><b>Lo que ganan se reparte</b>: experiencia, monedas y hallazgos. Lo malo (una trampa, un ladrón) les toca a todos.</span></li>
         <li>${icon('bag', 18)}<span>Cada uno se queda con su personaje y su mochila, y se pueden pasar cosas entre ustedes. Todo se guarda en la compu de cada uno.</span></li>
@@ -498,6 +498,58 @@
     return `<button class="btn-ghost head-btn pt-head-btn ${st}" data-action="party" title="Jugar en grupo">${icon('party', 18)}<span>Grupo</span>${st ? '<i class="pt-dot"></i>' : ''}</button>`;
   }
 
+  // ============================================================
+  // v3.45: "¿Están listos?" (cualquiera propone viajar; se va cuando todos dicen listo)
+  // ============================================================
+
+  let readySig = '';
+  function readyCard() {
+    if (typeof document === 'undefined') return;
+    const prop = A.Party && A.Party.proposal ? A.Party.proposal() : null;
+    let el = document.querySelector('.pt-ready');
+    if (!prop) {
+      readySig = '';
+      if (el) el.remove();
+      return;
+    }
+    const sig = JSON.stringify(prop);
+    if (el && sig === readySig) return;
+    readySig = sig;
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'pt-ready';
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-live', 'polite');
+      document.body.appendChild(el);
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('[data-ready]');
+        if (!b || b.disabled) return;
+        A.Party.answer(b.dataset.ready);
+      });
+    }
+    const who = prop.mine ? 'Vos' : esc(prop.byName);
+    const what = prop.kind === 'explore' ? 'explorar' : `ir a <b>${esc(prop.toName || 'otro lugar')}</b>`;
+    const title = prop.mine ? `Propusiste ${what}` : `${who} quiere ${what}`;
+    const waiting = prop.people.filter((x) => !x.ready);
+    const sub = waiting.length
+      ? `Salen cuando estén todos listos. Faltan: ${waiting.map((x) => esc(x.me ? 'vos' : x.name)).join(', ')}.`
+      : 'Están todos listos. ¡Allá van!';
+    const row = (x) => {
+      const st = x.ready ? 'is-ready' : x.wait ? 'is-wait' : 'is-pending';
+      const txt = x.ready ? 'Listo' : x.wait ? 'Esperá' : (x.act ? esc(x.act) : 'Pensando...');
+      const ic = x.ready ? 'check' : x.wait ? 'hourglass' : (x.act ? 'shop' : 'hourglass');
+      return `<li class="pr-who ${st}">${icon(ic, 16)}<span class="pr-name">${esc(x.me ? 'Vos' : x.name)}</span><span class="pr-st">${txt}${x.act && (x.ready || x.wait) ? ` <i>(${esc(x.act)})</i>` : ''}</span></li>`;
+    };
+    const myBtns = prop.imReady
+      ? `<button type="button" class="btn-ghost btn-sm" data-ready="wait">${icon('hourglass', 16)}<span>Esperá, no estoy listo</span></button>`
+      : `<button type="button" class="btn-primary btn-sm" data-ready="ready">${icon('check', 16)}<span>¡Listo!</span></button>
+         <button type="button" class="btn-ghost btn-sm" data-ready="wait">${icon('hourglass', 16)}<span>Esperá un momento</span></button>`;
+    el.innerHTML = `
+      <div class="pr-head">${icon(prop.kind === 'explore' ? 'search' : 'map', 30)}<div><p class="pr-title">${title}</p><p class="pr-sub">¿Están listos? ${sub}</p></div></div>
+      <ul class="pr-list">${prop.people.map(row).join('')}</ul>
+      <div class="pr-btns">${myBtns}<button type="button" class="btn-ghost btn-sm pr-no" data-ready="cancel">${icon('close', 14)}<span>${prop.mine ? 'Cancelar' : 'Mejor no'}</span></button></div>`;
+  }
+
   A.ModalViews = A.ModalViews || {};
   A.ModalViews.party = { render: () => render(), bind };
 
@@ -506,6 +558,9 @@
 
   if (A.Bus) {
     A.Bus.on('party:changed', rerender);
+    A.Bus.on('party:changed', readyCard);                       // v3.45
+    A.Bus.on('modal:open', () => setTimeout(readyCard, 0));    // v3.45: lo que estás haciendo vos
+    A.Bus.on('modal:close', () => setTimeout(readyCard, 0));
     A.Bus.on('party:status', (e) => { if (e && e.text) toast(e.text); });
   }
   // v3.13: lo que no entra por el tope se vende solo: un aviso
