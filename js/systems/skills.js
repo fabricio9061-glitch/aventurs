@@ -445,8 +445,8 @@
       own: ['{P} le abre la guardia a {e}: {d} de daño.'],
     },
     invocar: {
-      kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', once: true,
-      text: 'Una vez por pelea, llama a sus aliados para que lo ayuden (en grupo vienen más).',
+      kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', cd: 5, max: 3, weakLater: true, // v3.46.3: con enfriamiento (antes una vez por pelea)
+      text: 'Llama a los suyos. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     // v3.46.2: la Reina Araña vuelve a llamar a sus crías cuando se las matan
     llamar_crias: {
@@ -455,12 +455,12 @@
     },
     // v3.10: más invocaciones
     invocar_dos: {
-      kind: 'active', name: 'Invocar a dos', icon: 'skulls', act: 'summon', once: true, count: 2,
-      text: 'Una vez por pelea, llama a dos aliados (en grupo vienen más).',
+      kind: 'active', name: 'Invocar a dos', icon: 'skulls', act: 'summon', cd: 5, max: 3, count: 2, weakLater: true,
+      text: 'Llama a dos. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     invocar_tres: {
-      kind: 'active', name: 'Invocar a tres', icon: 'skulls', act: 'summon', once: true, count: 3,
-      text: 'Una vez por pelea, llama a tres aliados (en grupo vienen más).',
+      kind: 'active', name: 'Invocar a tres', icon: 'skulls', act: 'summon', cd: 5, max: 3, count: 3, weakLater: true,
+      text: 'Llama a tres. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     // v3.12: llega uno solo (más chico y más flojo) y una sola vez por pelea para toda la manada;
     //        el que llega no puede llamar a otros (antes llegaban dos por lobo, más uno por cada héroe de más)
@@ -636,10 +636,12 @@
     const raw = SUMMONS[x.id] || (data && data.summons) || null;
     const base = typeof raw === 'string' ? { id: raw, count: 1 } : raw ? { ...raw } : { id: x.id, count: 1, weak: true };
     if (sk && sk.count) base.count = sk.count;
-    if (sk && sk.weakLater && x._uses && (x._uses[sk.id] || 0) >= 2) base.weak = true; // v3.46.2: las que llegan después son crías jóvenes
+    // v3.46.2: las que llegan después son jóvenes; v3.46.3: y de a una (más los que sume el grupo)
+    const again = sk && sk.weakLater && x._uses && (x._uses[sk.id] || 0) >= 2;
+    if (again) { base.weak = true; if (sk.id !== 'llamar_crias') base.count = 1; }
     if (sk && sk.pack) { base.id = x.id; base.weak = true; base.count = 1; return base; } // v3.12: la manada, uno solo (también en grupo)
     const who = A.Data && A.Data.getById ? A.Data.getById('enemies', base.id) : null;
-    if (who && who.miniBoss) { base.count = 1; return base; } // v3.12: Alafeliz hay una sola (Ysera la llama también en grupo)
+    if (who && who.miniBoss) { base.count = 1; base.weak = false; return base; } // v3.12: Alafeliz hay una sola (Ysera la llama también en grupo)
     // en grupo vienen más (uno más por cada héroe de más, hasta 4)
     const heroes = A.Party && A.Party.combatHeroes ? (A.Party.combatHeroes() || []).length : 1;
     if (heroes > 1) base.count = Math.min(4, (base.count || 1) + heroes - 1);
@@ -1095,8 +1097,12 @@
         if (!spec.id || !A.Data.getById('enemies', spec.id)) return 0;
         if (!SUMMONS[x.id] && !(A.Data.getById('enemies', x.id) || {}).summons && !sk.pack && !sk.count) return 0; // "Invocar" a secas, solo los que tienen a quién llamar
         if (x.summoned) return 0; // una invocada no invoca
+        // v3.46.3: Alafeliz (y las únicas) llegan una sola vez aunque invocar tenga enfriamiento
+        { const who = A.Data.getById('enemies', spec.id); if (who && who.miniBoss && x._used && x._used[sk.id]) return 0; }
         // v3.12: la manada aúlla una sola vez por pelea (si ya aulló otro lobo, este no)
         if (sk.pack) { const c = A.State.combat; if (c && (c._packCalled || {})[x.id]) return 0; }
+        // v3.46.3: para volver a llamar, tiene que haberse quedado sola (la Reina Araña, con una cría o menos)
+        if (x._used && x._used[sk.id]) return k.alive().length <= (sk.id === 'llamar_crias' ? 2 : 1) ? 1.2 : 0;
         return k.alive().length < 3 ? 1.5 : 0;
       }
       case 'sweep': return p && p.pet && p.pet.health > 0 ? 1.5 : 1;

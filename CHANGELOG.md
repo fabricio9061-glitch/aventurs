@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.3: invocar con enfriamiento
+
+- **Invocar, Invocar a dos e Invocar a tres** ya no son una vez por pelea: tienen enfriamiento de 5 turnos y se pueden usar hasta 3 veces. La primera vez llegan todos; las siguientes, solo si la criatura se quedó sola, y llega uno solo y más joven (menos vida y pega menos). En grupo vienen más.
+- Las únicas (como Alafeliz de Ysera) siguen llegando una sola vez.
+- Cuánto cambia (simulador): los jefes que invocan quedaron más difíciles; por ejemplo, el Rey Goblin, el Señor vampiro y el Devorador de Mundos, entre 20 y 35 puntos menos para el guerrero. Contra criaturas comunes, casi igual.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.46.2: la Reina Araña llama a sus crías más de una vez
 
 - **Llamar a las crías (activa nueva de la Reina Araña):** en vez de invocar una sola vez, ahora llama a dos crías hasta 3 veces por pelea (cada 4 turnos), cuando le quedan pocas al lado. Las que llegan la segunda y la tercera vez son crías jóvenes (menos vida y pegan menos). En grupo vienen más.
