@@ -448,6 +448,11 @@
       kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', once: true,
       text: 'Una vez por pelea, llama a sus aliados para que lo ayuden (en grupo vienen más).',
     },
+    // v3.46.2: la Reina Araña vuelve a llamar a sus crías cuando se las matan
+    llamar_crias: {
+      kind: 'active', name: 'Llamar a las crías', icon: 'skulls', act: 'summon', cd: 4, max: 3, count: 2, weakLater: true,
+      text: 'Hasta 3 veces por pelea (cada 4 turnos), cuando le quedan pocas crías al lado, llama a dos más; las que llegan después de la primera vez son jóvenes (en grupo vienen más).',
+    },
     // v3.10: más invocaciones
     invocar_dos: {
       kind: 'active', name: 'Invocar a dos', icon: 'skulls', act: 'summon', once: true, count: 2,
@@ -631,6 +636,7 @@
     const raw = SUMMONS[x.id] || (data && data.summons) || null;
     const base = typeof raw === 'string' ? { id: raw, count: 1 } : raw ? { ...raw } : { id: x.id, count: 1, weak: true };
     if (sk && sk.count) base.count = sk.count;
+    if (sk && sk.weakLater && x._uses && (x._uses[sk.id] || 0) >= 2) base.weak = true; // v3.46.2: las que llegan después son crías jóvenes
     if (sk && sk.pack) { base.id = x.id; base.weak = true; base.count = 1; return base; } // v3.12: la manada, uno solo (también en grupo)
     const who = A.Data && A.Data.getById ? A.Data.getById('enemies', base.id) : null;
     if (who && who.miniBoss) { base.count = 1; return base; } // v3.12: Alafeliz hay una sola (Ysera la llama también en grupo)
@@ -640,6 +646,7 @@
     return base;
   }
   const SUMMON_LINES = {
+    reina_arana: '{E} chilla y del techo bajan {s} colgadas de sus hilos.', // v3.46.2
     ysera: '{E} canta una canción muy vieja y {s} llega volando desde el Sueño Esmeralda.', // v3.12
     cthulhu: '{E} murmura desde el fondo del mar y {s} sube a la superficie.',
     kyubi: '{E} sopla sobre unas hojas y las hojas se vuelven {s}.',

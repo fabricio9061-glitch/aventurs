@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.2: la Reina Araña llama a sus crías más de una vez
+
+- **Llamar a las crías (activa nueva de la Reina Araña):** en vez de invocar una sola vez, ahora llama a dos crías hasta 3 veces por pelea (cada 4 turnos), cuando le quedan pocas al lado. Las que llegan la segunda y la tercera vez son crías jóvenes (menos vida y pegan menos). En grupo vienen más.
+- Antes traía 3 de una sola vez y nunca más.
+- Cuánto cambia (simulador): para el guerrero quedó un poco más difícil y para el mago un poco más fácil (le conviene que lleguen de a dos).
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.46.1: las criaturas usan bien lo que tienen
 
 - **Menos azar, más cabeza:** las criaturas que piensan y los jefes ya no dejan al dado lo importante. Lo usan cuando tiene sentido:
