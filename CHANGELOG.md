@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.44.3: los héroes ya no quedan cortados arriba en la pelea
+
+- **Arreglado:** en grupo, con la pantalla un poco más chica (o con zoom), los equipos (héroe + mascota) no entraban en una fila y uno se iba arriba, afuera de la pelea: se veían solo los pies y las tarjetas flotando arriba a la izquierda. Ahora las tarjetas y los dibujos se achican lo justo para que todos entren en una sola fila.
+
 ## Versión 3.44.2: derribar, cegar y asustar ya duran lo que dicen
 
 - **Arreglado:** cuando le ponías a una criatura un efecto de 1 turno (derribada, ciega, con miedo, agarrada...), se le iba al empezar su turno, antes de servir. Por eso la derribabas y cuando volvía tu turno ya estaba de pie. Ahora le dura hasta después de su próximo turno: si la derribás, tu próximo golpe la encuentra en el suelo (−3 de defensa).

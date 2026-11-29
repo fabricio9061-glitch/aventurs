@@ -246,8 +246,15 @@
           const fit = Math.floor((arenaEl.clientWidth - 44 - 70 - (n - 1) * 10) / n);
           if (fit < 136) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
           else {
-            const cardW = Math.min(drawer ? 236 : 200, fit);
+            let cardW = Math.min(drawer ? 236 : 200, fit);
             view.style.setProperty('--card-fit', `${cardW}px`);
+            // v3.44.3: en grupo cada equipo tiene su marco (borde y espacio) que la cuenta no ve; si un lado
+            // se parte en dos filas, la de arriba quedaba afuera de la arena (héroes cortados): se achica hasta que entre
+            while (sideWraps(arenaEl) && cardW > 136) {
+              cardW -= 8;
+              view.style.setProperty('--card-fit', `${cardW}px`);
+            }
+            if (sideWraps(arenaEl)) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
             // el dibujo, lo más grande que entre (a lo ancho de la tarjeta y a lo alto de la arena), en múltiplos de 32 para que el pixel art quede nítido
             const plate = arenaEl.querySelector('.cb-plate');
             const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 64;
@@ -324,6 +331,16 @@
     }
     arenaEl.classList.add('is-tight');
     if (over()) arenaEl.classList.add('is-scroll');
+  }
+
+  /** v3.44.3: ¿algún lado de la arena (sin contar 4 equipos, que van de a dos a propósito) quedó en más de una fila? */
+  function sideWraps(arenaEl) {
+    for (const side of arenaEl.querySelectorAll('.cb-side')) {
+      if (side.classList.contains('teams-4')) continue;
+      const tops = new Set([...side.children].filter((e) => e.offsetParent).map((e) => e.offsetTop));
+      if (tops.size > 1) return true;
+    }
+    return false;
   }
 
   let crowdedFor = null; // v3.1: id de la pelea que ya no entraba con la crónica al costado
