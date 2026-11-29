@@ -2123,44 +2123,40 @@
 
 
   // ============================================================
-  // v3.53.6: el Serafín: seis alas de fuego. Con dos se tapa la cara, con
-  // dos los pies y con dos vuela. Entre las alas se ve el cuerpo que arde.
+  // v3.53.7: el Serafín: sin cuerpo. Un núcleo lleno de ojos (uno grande al
+  // centro) envuelto por seis alas oscuras con ojos: dos arriba abiertas,
+  // dos a los costados y dos que bajan y se cierran abajo. Los ojos arden.
   // ============================================================
 
   function planSeraph(P, o) {
     const fl = o.breath ? 0.8 : 0;
-    const flame = (x, y, h) => P.line([[x, y], [x + 0.3, y - h * 0.6], [x - 0.1, y - h]], 0.55, 0.12, 'f');
-    // alas de volar (las grandes, abiertas)
+    const eye = (x, y, r) => {
+      P.ell(x, y, r + 0.3, r * 0.7, 'hl');
+      P.ell(x, y, r * 0.5, r * 0.5, 'e');
+      if (!o.blink) P.fine(x, y, 'k'); else P.recolor(['hl', 'e'], 'w2', (xx, yy) => inE(xx, yy, x, y, r + 0.45, r * 0.8));
+    };
+    const strand = (pts, r0, k) => P.line(pts, r0, 0.2, k);
     for (const d of [-1, 1]) {
       const X = (x) => 16 + d * x;
-      [[15, 4 - fl], [15.4, 8.6 - fl], [14.8, 13.4], [13, 18]].forEach(([tx, ty], i) => {
-        P.line([[X(3), 14], [X((3 + tx) / 2), (14 + ty) / 2 - 1.6], [X(tx), ty]], 1.6, 0.5, i % 2 ? 'w2' : 'wg', 1.9);
-        flame(X(tx), ty, 2.2);
-      });
+      // alas de abajo: bajan y se cierran en punta
+      [[0, 'wg'], [1.2, 'w2'], [2.4, 'wg']].forEach(([o2, k]) => strand(bez([X(3.4 + o2), 16], [X(7.4 + o2), 20.6], [X(5 + o2 * 0.6), 26.4], [X(0.8 + o2 * 0.3), 30], 14), 1.5, k));
+      // alas de los costados: casi horizontales
+      [[-1.2, 'wg'], [0.4, 'w2'], [2, 'wg'], [3.4, 'w2']].forEach(([dy, k]) => strand(bez([X(4), 13 + dy * 0.4], [X(8), 11.4 + dy], [X(12), 10.6 + dy * 1.1 - fl * 0.5], [X(15.6), 9.4 + dy * 1.3 - fl * 0.6], 12), 1.4, k));
+      // alas de arriba: suben abiertas
+      [[-1, 'wg'], [0.6, 'w2'], [2.2, 'wg']].forEach(([dx, k]) => strand(bez([X(3), 10.4], [X(5.4 + dx * 0.4), 6], [X(8.6 + dx), 2.6 - fl], [X(11.4 + dx * 1.2), 0.4 - fl], 12), 1.5, k));
+      // ojos sobre las alas
+      eye(X(6.2), 6.6 - fl * 0.5, 0.7); eye(X(8.4), 3.6 - fl, 0.6);
+      eye(X(8.4), 12, 0.7); eye(X(11.6), 11, 0.6);
+      eye(X(6.2), 21, 0.7); eye(X(4.6), 25, 0.6);
     }
-    // el cuerpo (casi tapado), túnica que brilla
-    P.poly([[13.4, 11], [18.6, 11], [19.6, 22], [12.4, 22]], 'cl');
-    P.line([[16, 11.6], [16, 21.6]], 0.3, 0.3, 'cl~');
-    // la cabeza que brilla detrás de las alas de la cara
-    P.ell(16, 8.4, 3, 3.2, 'cl');
-    const M = (pts) => pts.map(([x, y]) => [32 - x, y]);
-    const feathers = (pts, k) => { // líneas de plumas dentro de un ala
-      for (let i = 1; i < pts.length - 2; i++) P.line([pts[0], pts[i]], 0.25, 0.2, `${k}~`);
-    };
-    // alas de los pies: se cruzan abajo
-    const foot = [[13.2, 19], [10.8, 22.8], [11.4, 27.4], [14.4, 29.8], [17.6, 29.4], [16.8, 25.6], [16.6, 21.4]];
-    P.poly(foot, 'w3'); feathers(foot, 'w3');
-    P.poly(M(foot), 'w2'); feathers(M(foot), 'w2');
-    // alas de la cara: suben y se cruzan arriba de la cabeza (dejan ver los ojos)
-    const face = [[13.4, 13.2], [10.6, 9.4], [10.8, 4.4], [13.6, 1.2 - fl * 0.5], [17.4, 1.4 - fl * 0.5], [16.6, 4.6], [15.4, 7.6], [15.6, 11], [15, 13]];
-    P.poly(face, 'w3'); feathers(face, 'w3');
-    P.poly(M(face), 'w2'); feathers(M(face), 'w2');
-    // ojos que brillan entre las alas
-    if (!o.blink) { P.fine(15.9, 9, 'e'); P.fine(16.4, 9, 'e'); P.fine(15.9, 9.5, 'e'); P.fine(16.4, 9.5, 'e'); }
-    // llamitas arriba
-    for (const [x, y, h] of [[16, 0.6, 1.8], [12.6, 1.6, 1.3], [19.4, 1.6, 1.3]]) flame(x, y, h);
+    // el núcleo: una bola oscura con ojos alrededor y uno grande al medio
+    P.ell(16, 13.4, 5, 5.2, 'b');
+    for (let i = 0; i < 7; i++) {
+      const an = -Math.PI / 2 + (i / 7) * Math.PI * 2;
+      eye(16 + Math.cos(an) * 3.5, 13.4 + Math.sin(an) * 3.6, 0.75);
+    }
+    eye(16, 13.4, 1.8);
   }
-
 
   // ============================================================
   // v3.53.6: el Devorador de almas: un ojo con una boca enorme abajo que
@@ -2241,7 +2237,7 @@
     devorador_almas: { plan: 'soulEater', p: { b: '#3a1a3a', c: '#5a2a5a', h: '#a03a6a', k: '#120612', t: '#f0e6d8', hl: '#f4ecd8', e: '#ffd040', g: '#a8f0ff' } }, // v3.53.6
     horror_vacio: { plan: 'voidHorror', p: { b: '#140e20', c: '#4a2a7a', hl: '#e8ffe8', e: '#3aff8a', k: '#050208', g: '#d8c8ff' } }, // v3.53.6
 
-    serafin: { plan: 'seraph', p: { wg: '#ffc23a', w2: '#ff8a1e', w3: '#e8541a', cl: '#fff2c0', f: '#ffe460', e: '#ffffff' } }, // v3.53.6
+    serafin: { plan: 'seraph', p: { b: '#2a2420', wg: '#2c2622', w2: '#5a504a', hl: '#f2e8d6', e: '#ff8a1a', k: '#120a06' } }, // v3.53.7
 
     mente_colmena: { plan: 'brain', p: { b: '#d88aa8', h: '#7a2a4a', c: '#b0607a', cl: '#4a8a70', m: '#7a8a96', g: '#7affa0', e: '#40ff80', k: '#0c2a14', hl: '#eaffea', r: '#ff5a8a' } }, // v3.53.5
 
