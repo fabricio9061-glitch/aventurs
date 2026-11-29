@@ -1,0 +1,360 @@
+/* ============================================================
+   v3.40: las tierras del mapa, dibujadas alrededor de los lugares.
+   ------------------------------------------------------------
+   Cada lugar pertenece a una tierra (Tierras Bajas, Altas, el Mar,
+   el Cielo, el Espacio, el Infierno, el Pasado y el Futuro).
+   La forma de cada tierra sale de dónde están sus lugares y sus
+   caminos: nada de rectángulos. Entre dos tierras se dibuja la
+   frontera; alrededor de todo, la costa y el mar.
+   ============================================================ */
+(function (A) {
+  'use strict';
+
+  /** A qué tierra pertenece cada lugar (lo que no está acá es de las Tierras Bajas, o de su vecino). */
+  const TERR = {
+    sea: ['mar_calaveras', 'alta_mar', 'abismo_marino', 'fosa_leviatan', 'remolino_kraken', 'altar_cthulhu'],
+    high: ['lago_hidra', 'trono_alamuerte', 'monte_titan', 'paso_bruma', 'bastion_alba', 'bosque_petreo', 'tundra_eterna',
+      'cienaga_primordial', 'ruinas_celestes', 'desierto_cristal', 'abismo_sombras', 'cumbre_mundo', 'fin_mundo', 'nido_fenix',
+      'trono_escarcha', 'forja_primordial', 'palacio_sombras', 'trono_vacio', 'sueno_esmeralda', 'cumbre_tormenta', 'linde_sueno',
+      'picos_dragon', 'grieta_futuro'],
+    sky: ['puertas_cielo', 'salones_luz', 'empireo', 'cuna_sol'],
+    space: ['camino_estrellas', 'luna_rota', 'nave_nodriza', 'nucleo_colmena'],
+    hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas'],
+    past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
+    future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
+  };
+  const NAMES = {
+    low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro',
+  };
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future'];
+  const OF = {};
+  for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
+
+  /** La tierra de cada lugar del mapa (los nuevos del editor: la de su vecino). */
+  function territories(regions) {
+    const seed = new Set(((A.Seed && A.Seed.regions) || []).map((r) => r.id));
+    const out = {};
+    for (const r of regions) if (OF[r.id] || seed.has(r.id)) out[r.id] = OF[r.id] || 'low';
+    for (let pass = 0; pass < 4; pass++) {
+      for (const r of regions) {
+        if (out[r.id]) continue;
+        const n = (r.connections || []).find((c) => out[c]);
+        if (n) out[r.id] = out[n];
+        else if (pass === 3) out[r.id] = 'low';
+      }
+    }
+    return out;
+  }
+
+  function seeded(seed) {
+    let s = seed || 1;
+    return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+  }
+  /** Ruido suave (para que las costas y fronteras ondulen). */
+  function makeNoise(seed) {
+    const rnd = seeded(seed);
+    const N = 64; const tab = [];
+    for (let i = 0; i < N * N; i++) tab.push(rnd() * 2 - 1);
+    const at = (i, j) => tab[((j % N + N) % N) * N + ((i % N + N) % N)];
+    const sm = (t) => t * t * (3 - 2 * t);
+    const one = (x, y) => {
+      const i = Math.floor(x); const j = Math.floor(y); const fx = sm(x - i); const fy = sm(y - j);
+      const a = at(i, j) + (at(i + 1, j) - at(i, j)) * fx;
+      const b = at(i, j + 1) + (at(i + 1, j + 1) - at(i, j + 1)) * fx;
+      return a + (b - a) * fy;
+    };
+    return (x, y) => 0.65 * one(x / 230, y / 230) + 0.35 * one(x / 80 + 17, y / 80 + 31);
+  }
+
+  function segDist(px, py, ax, ay, bx, by) {
+    const dx = bx - ax; const dy = by - ay;
+    const L = dx * dx + dy * dy || 1;
+    let t = ((px - ax) * dx + (py - ay) * dy) / L;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const qx = ax + dx * t - px; const qy = ay + dy * t - py;
+    return Math.sqrt(qx * qx + qy * qy);
+  }
+
+  /** Las líneas donde el campo pasa por cero (cuadrados que marchan), unidas en vueltas. */
+  function contours(F, nx, ny, G) {
+    const segs = [];
+    const P = (i, j) => F[j * nx + i];
+    const lerp = (a, b) => a / (a - b);
+    for (let j = 0; j < ny - 1; j++) {
+      for (let i = 0; i < nx - 1; i++) {
+        const a = P(i, j); const b = P(i + 1, j); const c = P(i + 1, j + 1); const d = P(i, j + 1);
+        const k = (a > 0 ? 8 : 0) | (b > 0 ? 4 : 0) | (c > 0 ? 2 : 0) | (d > 0 ? 1 : 0);
+        if (k === 0 || k === 15) continue;
+        // puntos en los lados: arriba (a-b), derecha (b-c), abajo (d-c), izquierda (a-d)
+        const top = () => [`h${i},${j}`, (i + lerp(a, b)) * G, j * G];
+        const right = () => [`v${i + 1},${j}`, (i + 1) * G, (j + lerp(b, c)) * G];
+        const bot = () => [`h${i},${j + 1}`, (i + lerp(d, c)) * G, (j + 1) * G];
+        const left = () => [`v${i},${j}`, i * G, (j + lerp(a, d)) * G];
+        const add = (p, q) => segs.push([p, q]);
+        const mid = (a + b + c + d) / 4 > 0;
+        switch (k) {
+          case 1: case 14: add(left(), bot()); break;
+          case 2: case 13: add(bot(), right()); break;
+          case 3: case 12: add(left(), right()); break;
+          case 4: case 11: add(top(), right()); break;
+          case 6: case 9: add(top(), bot()); break;
+          case 7: case 8: add(left(), top()); break;
+          case 5: if (mid) { add(left(), top()); add(bot(), right()); } else { add(left(), bot()); add(top(), right()); } break;
+          case 10: if (mid) { add(top(), right()); add(left(), bot()); } else { add(left(), top()); add(bot(), right()); } break;
+          default: break;
+        }
+      }
+    }
+    // unir los pedacitos por sus puntas
+    const byKey = new Map();
+    segs.forEach((s, n) => { for (const p of s) { const l = byKey.get(p[0]) || []; l.push(n); byKey.set(p[0], l); } });
+    const used = new Uint8Array(segs.length);
+    const loops = [];
+    for (let n0 = 0; n0 < segs.length; n0++) {
+      if (used[n0]) continue;
+      used[n0] = 1;
+      const pts = [segs[n0][0], segs[n0][1]];
+      let guard = 0;
+      while (guard++ < 100000) {
+        const end = pts[pts.length - 1];
+        const next = (byKey.get(end[0]) || []).find((m) => !used[m]);
+        if (next == null) break;
+        used[next] = 1;
+        const s = segs[next];
+        const other = s[0][0] === end[0] ? s[1] : s[0];
+        if (other[0] === pts[0][0]) break;
+        pts.push(other);
+      }
+      if (pts.length >= 6) loops.push(pts.map((p) => [p[1], p[2]]));
+    }
+    return loops;
+  }
+
+  /** Camino SVG suave y cerrado por los puntos de una vuelta. */
+  function loopD(pts) {
+    const q = pts.filter((_, i) => i % 2 === 0);
+    const n = q.length;
+    if (n < 3) return '';
+    const m = (i) => [(q[i % n][0] + q[(i + 1) % n][0]) / 2, (q[i % n][1] + q[(i + 1) % n][1]) / 2];
+    let d = `M ${m(0)[0].toFixed(0)} ${m(0)[1].toFixed(0)}`;
+    for (let i = 1; i <= n; i++) {
+      const c = q[i % n]; const e = m(i);
+      d += ` Q ${c[0].toFixed(0)} ${c[1].toFixed(0)} ${e[0].toFixed(0)} ${e[1].toFixed(0)}`;
+    }
+    return `${d} Z`;
+  }
+
+  const G = 22; // tamaño de la grilla
+  const RAD = { node: 165, road: 82, seaNode: 215, seaRoad: 120 };
+  const AMP = 42; // cuánto ondulan las orillas
+  const FAR = 300;
+
+  /** Calcula las tierras: campo de cada una, contornos y lugares para el nombre y los dibujitos. */
+  function compute(pos, regions, W, H) {
+    const terr = territories(regions);
+    const used = ORDER.filter((t) => regions.some((r) => terr[r.id] === t && pos[r.id]));
+    const ti = Object.fromEntries(used.map((t, i) => [t, i]));
+    const T = used.length;
+    // lo que forma cada tierra: sus lugares y la mitad de cada camino que sale de ellos
+    const feats = used.map(() => []);
+    const nodes = [];
+    const roads = [];
+    const seen = new Set();
+    for (const r of regions) {
+      const p = pos[r.id]; if (!p) continue;
+      const t = ti[terr[r.id]];
+      const sea = terr[r.id] === 'sea';
+      feats[t].push({ x: p.x, y: p.y, rad: sea ? RAD.seaNode : RAD.node });
+      nodes.push(p);
+      for (const c of r.connections || []) {
+        const q = pos[c]; if (!q) continue;
+        const key = [r.id, c].sort().join('|');
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const o = regions.find((x) => x.id === c);
+        const len = Math.hypot(p.x - q.x, p.y - q.y);
+        if ((r.portal || (o && o.portal)) && len > 500) continue; // el salto de las grietas cruza el mar
+        if (len > 900) continue;
+        roads.push([p, q]);
+        const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
+        const tc = ti[terr[c]];
+        const seaC = terr[c] === 'sea';
+        feats[t].push({ ax: p.x, ay: p.y, bx: mx, by: my, rad: sea ? RAD.seaRoad : RAD.road });
+        feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : RAD.road });
+      }
+    }
+    for (const l of feats) {
+      for (const f of l) {
+        if (f.ax != null) { f.x0 = Math.min(f.ax, f.bx); f.x1 = Math.max(f.ax, f.bx); f.y0 = Math.min(f.ay, f.by); f.y1 = Math.max(f.ay, f.by); }
+        else { f.x0 = f.x1 = f.x; f.y0 = f.y1 = f.y; }
+      }
+    }
+    const nx = Math.ceil(W / G) + 1; const ny = Math.ceil(H / G) + 1;
+    const noises = used.map((t, i) => makeNoise(4001 + i * 97));
+    const D = used.map(() => new Float32Array(nx * ny));
+    const nodeD = new Float32Array(nx * ny);
+    const roadD = new Float32Array(nx * ny);
+    for (let j = 0; j < ny; j++) {
+      for (let i = 0; i < nx; i++) {
+        const x = i * G; const y = j * G; const k = j * nx + i;
+        for (let t = 0; t < T; t++) {
+          let best = FAR; // más lejos que esto da lo mismo (es mar)
+          for (const f of feats[t]) {
+            const ox = x < f.x0 ? f.x0 - x : x > f.x1 ? x - f.x1 : 0;
+            const oy = y < f.y0 ? f.y0 - y : y > f.y1 ? y - f.y1 : 0;
+            if (ox - f.rad >= best || oy - f.rad >= best) continue; // ni se acerca: no hace falta medir
+            const d = (f.ax != null ? segDist(x, y, f.ax, f.ay, f.bx, f.by) : Math.hypot(x - f.x, y - f.y)) - f.rad;
+            if (d < best) best = d;
+          }
+          D[t][k] = best + AMP * noises[t](x, y);
+        }
+        let nd = FAR;
+        for (const p of nodes) { if (Math.abs(x - p.x) >= nd || Math.abs(y - p.y) >= nd) continue; const d = Math.hypot(x - p.x, y - p.y); if (d < nd) nd = d; }
+        nodeD[k] = nd;
+        let rd = FAR;
+        for (const [p, q] of roads) {
+          if (Math.min(p.x, q.x) - x >= rd || x - Math.max(p.x, q.x) >= rd || Math.min(p.y, q.y) - y >= rd || y - Math.max(p.y, q.y) >= rd) continue;
+          const d = segDist(x, y, p.x, p.y, q.x, q.y); if (d < rd) rd = d;
+        }
+        roadD[k] = rd;
+        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) for (let t = 0; t < T; t++) D[t][k] = 1e9; // nada toca el borde
+      }
+    }
+    // campo de cada tierra: positivo adentro (cerca de lo suyo y más cerca de lo suyo que de lo ajeno)
+    const F = used.map(() => new Float32Array(nx * ny));
+    const coast = new Float32Array(nx * ny);
+    const seaI = ti.sea;
+    for (let k = 0; k < nx * ny; k++) {
+      let c = -1e9;
+      for (let t = 0; t < T; t++) {
+        let other = 1e9;
+        for (let u = 0; u < T; u++) if (u !== t && D[u][k] < other) other = D[u][k];
+        const v = Math.min((other - D[t][k]) / 2, -D[t][k]);
+        F[t][k] = v;
+        if (t !== seaI && v > c) c = v;
+      }
+      coast[k] = c;
+    }
+    const out = { used, nx, ny, F, nodeD, roadD, terr };
+    out.loops = used.map((t, i) => contours(F[i], nx, ny, G));
+    out.coast = contours(coast, nx, ny, G);
+    out.coastF = coast;
+    return out;
+  }
+
+  const DEFS = `
+    <linearGradient id="mt-ocean" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a9c3bf"/><stop offset="100%" stop-color="#7fa2a3"/>
+    </linearGradient>
+    <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf0"/><stop offset="100%" stop-color="#d7ebf5"/>
+    </linearGradient>
+    <linearGradient id="mt-space" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2e2756"/><stop offset="100%" stop-color="#16112e"/>
+    </linearGradient>
+    <linearGradient id="mt-hell" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9a4a2a"/><stop offset="100%" stop-color="#5a1a10"/>
+    </linearGradient>
+    <linearGradient id="mt-past" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8fb25a"/><stop offset="100%" stop-color="#5f8a3e"/>
+    </linearGradient>
+    <linearGradient id="mt-future" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a5262"/><stop offset="100%" stop-color="#262b36"/>
+    </linearGradient>`;
+  const FILL = {
+    low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)',
+  };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3' };
+
+  /** Dibujitos de cada tierra, en x,y. */
+  function art(t, x, y, rnd) {
+    const f = (v) => v.toFixed(0);
+    switch (t) {
+      case 'sky': return `<path class="mt-cloud" d="M ${f(x - 26)} ${f(y + 8)} a 10 10 0 0 1 10 -12 a 13 13 0 0 1 23 -3 a 10 10 0 0 1 18 9 a 7 7 0 0 1 1 6 Z"/>`;
+      case 'space': return `<circle class="mt-star" cx="${f(x)}" cy="${f(y)}" r="${rnd() < 0.2 ? 2.2 : 1.2}"/><circle class="mt-star" cx="${f(x + 14 + rnd() * 20)}" cy="${f(y - 10 + rnd() * 20)}" r="1"/>`;
+      case 'hell': return `<path class="mt-ember" d="M ${f(x - 5)} ${f(y + 5)} q -2 -8 3 -12 q 0 6 4 6 q 2 -4 1 -7 q 6 6 2 13 Z"/>`;
+      case 'past': return rnd() < 0.3
+        ? `<path class="mt-volc" d="M ${f(x - 22)} ${f(y + 12)} L ${f(x - 5)} ${f(y - 12)} L ${f(x + 5)} ${f(y - 12)} L ${f(x + 22)} ${f(y + 12)} Z"/><path class="mt-smoke" d="M ${f(x)} ${f(y - 14)} q -6 -8 0 -14 q 6 -6 0 -12"/>`
+        : `<path class="mt-fern" d="M ${f(x)} ${f(y + 8)} q -2 -10 -9 -14 M ${f(x)} ${f(y + 8)} q 2 -12 9 -15 M ${f(x)} ${f(y + 8)} l 0 -16"/>`;
+      case 'future': { const h = 30 + rnd() * 30; return `<rect class="mt-tower" x="${f(x - 8)}" y="${f(y - h)}" width="16" height="${f(h)}"/><rect class="mt-lit" x="${f(x - 3)}" y="${f(y - h + 7)}" width="3" height="3"/><rect class="mt-lit" x="${f(x + 1)}" y="${f(y - h + 18)}" width="3" height="3"/>`; }
+      case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;
+      case 'high': return rnd() < 0.5
+        ? `<path class="mt-peak" d="M ${f(x - 18)} ${f(y + 10)} L ${f(x)} ${f(y - 14)} L ${f(x + 18)} ${f(y + 10)}"/><path class="mt-snow" d="M ${f(x - 6)} ${f(y - 6)} L ${f(x)} ${f(y - 14)} L ${f(x + 6)} ${f(y - 6)}"/>`
+        : `<path class="mt-hill" d="M ${f(x - 16)} ${f(y + 6)} q 16 -18 32 0"/>`;
+      default: return rnd() < 0.5
+        ? `<path class="mt-grass" d="M ${f(x - 6)} ${f(y)} l 3 -7 M ${f(x)} ${f(y)} l 0 -9 M ${f(x + 6)} ${f(y)} l -3 -7"/>`
+        : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
+    }
+  }
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09 };
+
+  let cache = { key: '', html: '' };
+  /** Todo el dibujo de las tierras (va debajo de los caminos y los lugares). */
+  function html(pos, regions, W, H) {
+    const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
+    if (cache.key === key) return cache.html;
+    const M = compute(pos, regions, W, H);
+    const { used, nx, ny, F, nodeD, roadD } = M;
+    const rnd = seeded(7331);
+    const fills = []; const clips = []; const bands = []; const lines = []; const decos = []; const titles = [];
+    used.forEach((t, i) => {
+      const d = M.loops[i].map(loopD).join(' ');
+      if (!d) return;
+      clips.push(`<clipPath id="mt-clip-${t}"><path d="${d}" clip-rule="evenodd"/></clipPath>`);
+      fills.push(`<path class="mt-fill is-${t}" d="${d}" fill="${FILL[t]}" fill-rule="evenodd"/>`);
+      if (t !== 'sea') bands.push(`<path class="mt-band" d="${d}" stroke="${BAND[t]}" clip-path="url(#mt-clip-${t})"/>`);
+      if (t !== 'sea') lines.push(`<path class="mt-border" d="${d}"/>`);
+      // dibujitos y nombre, lejos de los lugares y los caminos
+      const art1 = [];
+      let best = null;
+      for (let j = 1; j < ny - 1; j++) {
+        for (let k0 = 1; k0 < nx - 1; k0++) {
+          const k = j * nx + k0;
+          const v = F[i][k];
+          if (v < 28) continue;
+          if (v > 40) {
+            // el nombre entra entero adentro, sin tapar lugares ni caminos
+            const half = Math.ceil((NAMES[t].length * 11) / G);
+            let room = 1e9;
+            for (let dx = -half; dx <= half; dx++) {
+              const kk = j * nx + Math.max(0, Math.min(nx - 1, k0 + dx));
+              room = Math.min(room, F[i][kk] - 30, nodeD[kk] - 75, roadD[kk] - 30);
+            }
+            if ((!best || room > best.room)) best = { room, x: k0 * G, y: j * G };
+          }
+          if (nodeD[k] > 62 && roadD[k] > 30 && rnd() < DENSITY[t]) art1.push(art(t, k0 * G + (rnd() - 0.5) * G, j * G + (rnd() - 0.5) * G, rnd));
+        }
+      }
+      decos.push(`<g class="mt-art is-${t}">${art1.join('')}</g>`);
+      if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
+    });
+    // olas en el mar de afuera
+    const waves = [];
+    for (let j = 2; j < ny - 2; j += 3) {
+      for (let i = 2; i < nx - 2; i += 3) {
+        const k = j * nx + i;
+        if (M.coastF[k] < -60 && rnd() < 0.18) waves.push(art('sea', i * G + rnd() * 20, j * G + rnd() * 20, rnd));
+      }
+    }
+    const coastD = M.coast.map(loopD).join(' ');
+    const out = `
+      <defs>${DEFS}${clips.join('')}</defs>
+      <g class="map-tierras">
+        <rect width="${W}" height="${H}" fill="url(#mt-ocean)"/>
+        <g class="mt-waves">${waves.join('')}</g>
+        <path class="mt-glow" d="${coastD}"/>
+        ${fills.join('')}
+        ${decos.join('')}
+        ${bands.join('')}
+        ${lines.join('')}
+        <path class="mt-coast" d="${coastD}"/>
+        ${titles.join('')}
+      </g>`;
+    cache = { key, html: out };
+    return out;
+  }
+
+  A.MapLands = { TERR, NAMES, territories, compute, html };
+})(window.Aventurs = window.Aventurs || {});

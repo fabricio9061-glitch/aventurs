@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.40.0: el Pueblo Inicial en el centro del mapa
+
+- **Un solo jefe por lugar:** en el Abismo de las Sombras había dos guaridas y ahora hay una sola. La **Cumbre de la Tormenta** se alcanza desde las **Ruinas Celestes**, el **Remolino del Kraken** desde el **Mar de las Calaveras**, la **Cima Estelar** desde el **Nido de Dragones** y el **Cubil de la Tarrasca** solo desde el **Desierto**.
+- **El mapa rearmado desde el medio:** el **Pueblo Inicial** está en el centro y el resto se ubica alrededor según cómo se conecta. Las Tierras Altas quedan al este, el Mar del Sur abajo a la izquierda, el Cielo y el Espacio arriba, el Infierno abajo y el Futuro abajo a la derecha. El Pasado es una isla al oeste, a la que se llega por la grieta.
+- **Tierras con fronteras:** cada tierra tiene la forma de sus lugares y sus caminos, ya no es un rectángulo. Entre dos tierras hay una frontera de línea cortada y alrededor de todo, la costa y el mar. Sacamos la línea blanca entre las Tierras Bajas y las Altas.
+- Si habías movido lugares con el editor, vuelven a su lugar nuevo. Las zonas nuevas que creaste se ubican solas al lado de un vecino.
+- En grupo: **actualicen los dos**, porque cambió la versión del grupo (cambiaron los caminos de los jefes).
+
 ## Versión 3.39.4: Tierras Altas con más aire
 
 - **Las Tierras Altas estaban saturadas**: ahora son mucho más anchas (el mapa creció hacia la derecha y el Futuro y el Espacio se corrieron).

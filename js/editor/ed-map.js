@@ -16,13 +16,8 @@
 
   // v3.12: el mismo tamaño que el mapa del juego (con las Tierras Altas y los tres reinos)
   const GM = (A.Views && A.Views.Map) || {};
-  const W = GM.W || 3670;
-  const H = GM.H || 2200;
-  const OLD_W = GM.OLD_W || 2114;
-  const HIGH_W = GM.HIGH_W || 3216;
-  const CX = GM.CX || 450; // v3.39: el mapa crece para todos lados
-  const CY = GM.CY || 560;
-  const BOT_Y = GM.BOT_Y || 1807;
+  const W = GM.W || 4254; // v3.40: el Pueblo Inicial en el medio
+  const H = GM.H || 2728;
   const SIDE_OFF = { t: [0, -34], b: [0, 44], l: [-30, 6], r: [30, 6] };
   const ANCHOR = { t: 'middle', b: 'middle', l: 'end', r: 'start' };
 
@@ -94,7 +89,12 @@
     return out;
   }
 
-  function posOf(r) { return r.pos || { x: W / 2, y: H / 2 }; }
+  /** v3.40: las zonas sin lugar fijo van donde las pone el mapa del juego (al lado de un vecino). */
+  function posOf(r) {
+    if (r.pos) return r.pos;
+    const L = GM.layout ? GM.layout() : null;
+    return (L && L[r.id]) || (GM.CENTER || { x: W / 2, y: H / 2 });
+  }
 
   // ---------- v3.9: acercar y alejar ----------
   const ZMIN = 0.45; // lo más cerca: casi la mitad del mapa
@@ -189,21 +189,12 @@
     </div>`;
   }
 
-  /** v3.12: dónde empieza cada parte del mundo · v3.39: el mapa para todos lados (como en el juego). */
+  /** v3.12: dónde empieza cada parte del mundo · v3.40: las mismas tierras con fronteras del mapa del juego. */
   function regionsBg() {
-    const t = (x, y, txt, cls) => `<text class="ed-map-title ${cls || ''}" x="${x}" y="${y}" text-anchor="middle">${esc(txt)}</text>`;
-    const rect = (x, y, w, h, cls) => `<rect class="ed-realm ${cls}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
-    const vline = (x, y0, y1) => `<path class="ed-map-mist" d="M ${x} ${y0} L ${x} ${y1}"/>`;
-    return `<g class="ed-map-areas">
-      ${rect(0, 0, 3040, CY - 40, 'is-sky')}${rect(3040, 0, W - 3040, CY - 40, 'is-space')}
-      ${rect(0, CY - 20, CX - 40, BOT_Y - CY + 80, 'is-past')}${rect(HIGH_W + 40, CY - 40, W - HIGH_W - 40, BOT_Y - CY + 80, 'is-future')}
-      ${rect(1200, BOT_Y + 50, W - 1200, H - BOT_Y - 50, 'is-hell')}
-      ${vline(OLD_W + 10, CY + 20, BOT_Y - 20)}
-      ${t(2660, BOT_Y - 40, 'Tierras Altas')}${t(CX + 560 * 1.3, BOT_Y - 40, 'Tierras Bajas')}
-      ${t(760, CY - 80, 'El Cielo', 'is-sky')}${t(3400, CY - 80, 'El Espacio', 'is-space')}
-      ${t(210, BOT_Y + 40, 'El Pasado', 'is-past')}${t(3470, BOT_Y + 30, 'El Futuro', 'is-future')}
-      ${t(3360, H - 30, 'El Infierno', 'is-hell')}
-    </g>`;
+    if (!A.MapLands) return '';
+    const pos = {};
+    for (const r of A.Data.regions) pos[r.id] = posOf(r);
+    return `<g class="ed-map-areas">${A.MapLands.html(pos, A.Data.regions, W, H)}</g>`;
   }
 
   function sideCard(S, r) {
@@ -375,7 +366,7 @@
         const next = Ed.store.cleanEntity(r);
         S.mapUndo = { kind: 'move', before: [Ed.store.cleanEntity(r)] };
         next.pos = { x: d.now.x, y: d.now.y };
-        next.mapV = 4; // v3.39: posición en el mapa nuevo (casi cuadrado)
+        next.mapV = 5; // v3.40: posición en el mapa con el Pueblo Inicial al medio
         saveRegions(S, [next]);
         S.mapSel = d.id;
         Ed.ui.toast(`${r.name}: posición guardada`);

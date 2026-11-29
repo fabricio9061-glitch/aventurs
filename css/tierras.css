@@ -1,0 +1,27 @@
+/* v3.40: las tierras del mapa con fronteras (js/views/mapa-tierras.js) */
+.mt-glow { fill: none; stroke: #f4e6c0; stroke-width: 46; stroke-linejoin: round; opacity: 0.35; }
+.mt-fill { stroke: none; }
+.mt-band { fill: none; stroke-width: 22; stroke-linejoin: round; opacity: 0.55; }
+.mt-border { fill: none; stroke: rgba(70, 45, 20, 0.55); stroke-width: 2.5; stroke-dasharray: 10 7; stroke-linejoin: round; }
+.mt-coast { fill: none; stroke: rgba(60, 38, 16, 0.75); stroke-width: 3.2; stroke-linejoin: round; }
+.mt-title { font-family: var(--font-display, serif); font-size: 30px; letter-spacing: 0.2em; text-transform: uppercase; pointer-events: none; fill: rgba(90, 60, 30, 0.42); }
+.mt-title.is-sea { fill: rgba(225, 240, 240, 0.55); }
+.mt-title.is-space, .mt-title.is-future { fill: rgba(220, 215, 255, 0.5); }
+.mt-title.is-hell { fill: rgba(255, 200, 150, 0.55); }
+.mt-title.is-past { fill: rgba(30, 60, 20, 0.5); }
+.mt-title.is-sky { fill: rgba(150, 110, 30, 0.45); }
+.mt-art path, .mt-art rect, .mt-art circle { pointer-events: none; }
+.mt-cloud { fill: rgba(255, 255, 255, 0.75); stroke: rgba(120, 150, 170, 0.45); stroke-width: 1.5; }
+.mt-star { fill: rgba(240, 235, 255, 0.8); }
+.mt-ember { fill: rgba(255, 150, 60, 0.6); }
+.mt-fern { fill: none; stroke: rgba(40, 80, 25, 0.55); stroke-width: 2; stroke-linecap: round; }
+.mt-volc { fill: rgba(80, 50, 30, 0.5); }
+.mt-smoke { fill: none; stroke: rgba(80, 70, 60, 0.4); stroke-width: 2; }
+.mt-tower { fill: rgba(20, 24, 32, 0.6); }
+.mt-lit { fill: rgba(140, 220, 255, 0.8); }
+.mt-wave { fill: none; stroke: rgba(40, 80, 90, 0.4); stroke-width: 2; stroke-linecap: round; }
+.mt-waves .mt-wave { stroke: rgba(50, 90, 100, 0.35); }
+.mt-peak { fill: none; stroke: rgba(90, 60, 30, 0.45); stroke-width: 2; stroke-linejoin: round; }
+.mt-snow { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 2; }
+.mt-hill { fill: none; stroke: rgba(100, 75, 40, 0.35); stroke-width: 2; stroke-linecap: round; }
+.mt-grass { fill: none; stroke: rgba(100, 120, 50, 0.4); stroke-width: 1.6; stroke-linecap: round; }

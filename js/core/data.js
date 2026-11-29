@@ -32,17 +32,15 @@
      * Infierno y las grietas toman su lugar nuevo.
      */
     _movePosV2(list, seedById) {
+      // v3.40: el mapa se rearmó con el Pueblo Inicial al medio. Lo movido en el editor antes de eso
+      // vuelve al lugar nuevo del juego; las zonas nuevas del editor se ubican solas al lado de un vecino.
       for (const r of list) {
-        if (r._source !== 'editor' || r.mapV >= 4 || !r.pos || typeof r.pos.y !== 'number') continue;
+        if (r._source !== 'editor' || r.mapV >= 5) continue;
         if (!(r._patched || []).includes('pos')) continue; // la posición es la del juego (ya nueva)
         const seed = seedById.get(r.id);
-        let { x, y } = r.pos;
-        const fx = (v) => (v <= 2114 ? v : v <= 2816 ? 2114 + (v - 2114) * 1.57 : v + 400); // v3.39.4: Tierras Altas más anchas
-        if (r.mapV === 3) { r.pos = { x: Math.round(fx(x)), y }; r.mapV = 4; continue; }
-        if (r.mapV === 2) { x -= 400; y -= 420; } // (los pocos minutos de la v3.39.0 de prueba)
-        if (seed && seed.pos && x >= 1820) r.pos = { ...seed.pos };
-        else r.pos = { x: Math.round(fx(450 + x * 1.3)), y: Math.round(560 + y * 1.45) };
-        r.mapV = 4;
+        if (seed && seed.pos) r.pos = { ...seed.pos };
+        else delete r.pos;
+        r.mapV = 5;
       }
     },
 
