@@ -269,10 +269,11 @@
     const n = t.category === 'boss' ? 1 : Math.max(1, turns || 1);
     const st = A.Balance.stackEffect(t, 'stun', n, 1, spell.id); // v3.22.4: se acumula (los jefes, igual, un turno)
     if (t.category === 'boss') st.turns = Math.min(st.turns, 1);
+    if (spell && spell.id) st.look = spell.id; // v3.52: dormido (no aturdido) si fue un sueño
     const noun = A.Skills ? A.Skills.noun(t) : t.displayName;
     addLog(c, 'system', {
       text: `${t.displayName} queda sin moverse (${n === 1 ? 'pierde su próximo turno' : `pierde ${n} turnos`}).`,
-      fx: { kind: 'status', target: fxKey(t), effect: 'stun' },
+      fx: { kind: 'status', target: fxKey(t), effect: 'stun', src: (spell && spell.id) || undefined },
       say: { text: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} queda tieso: ${n === 1 ? 'pierde su próximo turno' : `pierde ${n} turnos`}.`, tone: 'good' },
     });
   }

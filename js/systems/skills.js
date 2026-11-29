@@ -1237,16 +1237,16 @@
     const value = valueFor(oh.type, x.tier, oh.plus);
     if (victim !== p) {
       // Tu mascota no tira: 50% si se resistía, o la chance del golpe
-      if (Math.random() < (oh.save ? 0.5 : oh.chance || 1)) k.status(victim, oh.type, { turns: oh.turns, value, source: x.id });
+      if (Math.random() < (oh.save ? 0.5 : oh.chance || 1)) k.status(victim, oh.type, { turns: oh.turns, value, source: x.id, look: sk.id });
       return;
     }
     if (!oh.save) {
-      if (Math.random() < (oh.chance || 1)) k.status(p, oh.type, { turns: oh.turns, value, source: x.id });
+      if (Math.random() < (oh.chance || 1)) k.status(p, oh.type, { turns: oh.turns, value, source: x.id, look: sk.id });
       return;
     }
-    if (k.immune(p, oh.type)) { k.status(p, oh.type, { turns: oh.turns, value, source: x.id }); return; } // avisa que no le afecta
+    if (k.immune(p, oh.type)) { k.status(p, oh.type, { turns: oh.turns, value, source: x.id, look: sk.id }); return; } // avisa que no le afecta
     const ok = k.save(x, oh.save, { label: sk.name, dcMod: sk.dcMod, resist: sk.resist, fail: sk.fail });
-    if (!ok) k.status(p, oh.type, { turns: oh.turns, value, source: x.id, quiet: !!sk.fail });
+    if (!ok) k.status(p, oh.type, { turns: oh.turns, value, source: x.id, quiet: !!sk.fail, look: sk.id });
   }
 
   function stealCoins(x, k) {
@@ -1314,11 +1314,12 @@
 
     debuff(sk, x, k) {
       const p = A.State.player;
-      k.log('enemy', { text: `${x.displayName} usa ${sk.name}.`, fx: { kind: 'cast', actor: k.fxKey(x), skill: sk.id }, say: { text: fill(sk.use, x), tone: 'bad' } });
+      // v3.52: target = a quién va (la habilidad viaja hasta ahí y se ve)
+      k.log('enemy', { text: `${x.displayName} usa ${sk.name}.`, fx: { kind: 'cast', actor: k.fxKey(x), target: 'player', skill: sk.id, look: sk.id }, say: { text: fill(sk.use, x), tone: 'bad' } });
       const value = valueFor(sk.status, x.tier);
-      if (k.immune(p, sk.status)) { k.status(p, sk.status, { turns: sk.turns, value, source: x.id }); return; }
-      const ok = k.save(x, sk.save, { label: sk.name, dcMod: sk.dcMod, resist: sk.resist, fail: sk.fail });
-      if (!ok) k.status(p, sk.status, { turns: sk.turns, value, source: x.id, quiet: !!sk.fail });
+      if (k.immune(p, sk.status)) { k.status(p, sk.status, { turns: sk.turns, value, source: x.id, look: sk.id }); return; }
+      const ok = k.save(x, sk.save, { label: sk.name, dcMod: sk.dcMod, resist: sk.resist, fail: sk.fail, look: sk.id });
+      if (!ok) k.status(p, sk.status, { turns: sk.turns, value, source: x.id, quiet: !!sk.fail, look: sk.id });
     },
 
     heal(sk, x, k) {
@@ -1444,7 +1445,7 @@
         if (o.noKill) dmg = Math.min(dmg, Math.max(0, p.hp - 1)); // v3.12: el estallido no te mata (te deja con 1)
         if (dmg <= 0) return;
         const got = k.hurtPlayer(x, dmg, { element: o.element, say: ok ? sk.resist : sk.fail });
-        if (!ok && got > 0 && p.hp > 0 && o.status && (!o.half || Math.random() < 0.5)) k.status(p, o.status, { turns: o.turns, value, source: x.id });
+        if (!ok && got > 0 && p.hp > 0 && o.status && (!o.half || Math.random() < 0.5)) k.status(p, o.status, { turns: o.turns, value, source: x.id, look: sk.id });
       }
       // Tu mascota (sin tirada: la mitad de las veces recibe la mitad)
       if (pet && pet.health > 0 && p.hp > 0) {
@@ -1455,7 +1456,7 @@
         if (o.noKill) dmg = Math.min(dmg, Math.max(0, pet.health - 1));
         if (dmg <= 0) return;
         k.hurtPet(x, dmg, { element: o.element, say: sk.pet });
-        if (!lucky && pet.health > 0 && o.status) k.status(pet, o.status, { turns: o.turns, value, source: x.id });
+        if (!lucky && pet.health > 0 && o.status) k.status(pet, o.status, { turns: o.turns, value, source: x.id, look: sk.id });
       }
     };
     if (k.forEachHero) k.forEachHero(hitOne);
@@ -1533,9 +1534,9 @@
     },
     debuff(sk, pet, t, k) {
       const tier = (speciesOf(pet) || {}).tier || 1;
-      k.log('pet', { text: `${pet.name} usa ${sk.name} contra ${t.displayName}.`, fx: { kind: 'cast', actor: 'pet', skill: sk.id }, say: { text: `${cap(noun(pet))} usa ${sk.name.toLowerCase()} contra ${noun(t)}.`, tone: 'good' } });
+      k.log('pet', { text: `${pet.name} usa ${sk.name} contra ${t.displayName}.`, fx: { kind: 'cast', actor: 'pet', target: k.fxKey(t), skill: sk.id, look: sk.id }, say: { text: `${cap(noun(pet))} usa ${sk.name.toLowerCase()} contra ${noun(t)}.`, tone: 'good' } });
       if (Math.random() < 0.5) petStatusOn(t, sk.status, sk.turns, tier, k, sk.id);
-      else k.log('pet', { text: `${t.displayName} resiste.`, fx: { kind: 'note' }, say: { text: `${cap(noun(t))} lo resiste.`, tone: 'neutral' } });
+      else k.log('pet', { text: `${t.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(t), resisted: true, src: sk.id }, say: { text: `${cap(noun(t))} lo resiste.`, tone: 'neutral' } });
     },
     heal(sk, pet, t, k) {
       const line = sk.id === 'merienda' ? 'se sienta a comer un brote de bambú y recupera {n} de vida.' : 'se lame las heridas y recupera {n} de vida.';
@@ -1592,5 +1593,8 @@
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
     enemyTurn, petTurn,
+    // v3.52: para las pruebas (forzar una habilidad y ver su efecto)
+    _actForTest: (id, x) => { const sk = get(id); const k = kit(); if (sk && k && ACTS[sk.act]) ACTS[sk.act](sk, x, k); },
+    _petActForTest: (id, pet, t) => { const sk = get(id); const k = kit(); if (sk && k && PET[sk.act]) PET[sk.act](sk, pet, t, k); },
   };
 })(window.Aventurs);

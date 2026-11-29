@@ -235,6 +235,8 @@
     // por lo menos hasta después de su próximo turno. Antes se descontaba al empezar su turno y uno
     // de 1 turno se iba antes de servir (la derribabas y al volver tu turno ya estaba de pie).
     if (ef && target.instanceId && HOLD_ON_ENEMY.includes(type)) ef.fresh = true;
+    // v3.52: qué habilidad lo puso (para que se vea distinto: dormido, encantado, de piedra...)
+    if (ef) ef.look = opts.look || (opts.source && opts.source !== 'unknown' ? opts.source : ef.look);
     return true;
   }
   const HOLD_ON_ENEMY = ['prone', 'blind', 'fear', 'grab', 'curse', 'corrode', 'cold', 'exposed', 'silence', 'noheal'];
@@ -283,7 +285,7 @@
       const ef = (victim.effects || []).find((e) => e.type === type);
       const n = ef && ef.stacks > 1 ? ` (x${ef.stacks})` : '';
       const what = EFFECT_MEANS[type] ? ` (${EFFECT_MEANS[type]})` : ''; // v3.44.2: qué le hace
-      const entry = { text: `${targetName(victim)} sufre ${effectLabel(type)}${n}${what}.`, fx: { kind: 'status', target: fxKey(victim), effect: type } };
+      const entry = { text: `${targetName(victim)} sufre ${effectLabel(type)}${n}${what}.`, fx: { kind: 'status', target: fxKey(victim), effect: type, src: (ef && ef.look) || opts.look || opts.source || undefined } };
       if (opts.quiet) entry.say = { text: '', tone: 'bad' };
       else if (opts.say && opts.say.text) entry.say = opts.say;
       addLog(c, 'system', entry);
@@ -379,6 +381,7 @@
     let tickType = null;
     const parts = [];
     let stunned = false;
+    let stunLook = null; // v3.52
     for (const ef of entity.effects) {
       // v2.4: las mejoras (pociones, pergaminos) se descuentan después de cada acción tuya
       if (ef.type === 'buff') continue;
@@ -388,7 +391,7 @@
         parts.push(`${effectLabel(ef.type)}${ef.stacks > 1 ? ` x${ef.stacks}` : ''} ${ef.value}`);
       }
       if (ef.type === 'shock' && Math.random() < STUN_CHANCE + 0.15 * ((ef.stacks || 1) - 1)) stunned = true; // v3.22.4: cada carga, más chance
-      if (ef.type === 'stun') stunned = true; // v2.4: pergaminos que paralizan
+      if (ef.type === 'stun') { stunned = true; stunLook = ef.look || null; } // v2.4: pergaminos que paralizan
       if (ef.fresh && kind === 'enemy') { ef.fresh = false; continue; } // v3.44.2: recién puesto, este turno no cuenta
       ef.turns -= 1;
     }
@@ -421,7 +424,7 @@
       }
     }
     if (stunned) {
-      addLog(c, 'system', { text: kind === 'player' ? 'Estás aturdido y perdés el turno.' : `${name} está aturdido y pierde el turno.`, fx: { kind: 'stun', target: kind === 'player' ? 'player' : kind === 'pet' ? 'pet' : fxKey(entity) } });
+      addLog(c, 'system', { text: kind === 'player' ? 'Estás aturdido y perdés el turno.' : `${name} está aturdido y pierde el turno.`, fx: { kind: 'stun', target: kind === 'player' ? 'player' : kind === 'pet' ? 'pet' : fxKey(entity), src: stunLook || undefined } });
       return { skip: true };
     }
     return { skip: false };

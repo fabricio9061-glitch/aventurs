@@ -217,7 +217,7 @@
     if (T.foes) {
       const v = T.foes.value(b);
       const hit = hittableEnemies().filter((e) => e.hp > 0 && applyStatus(e, T.foes.status, { turns: T.foes.turns || 2, value: v, source: T.id }));
-      if (hit.length) addLog(c, 'system', { text: `${hit.length === 1 ? hit[0].displayName : 'Tus enemigos'} ${hit.length === 1 ? 'queda' : 'quedan'} desequilibrado${hit.length === 1 ? '' : 's'} (−${v} de precisión en su próximo ataque).`, fx: { kind: 'note' } });
+      if (hit.length) addLog(c, 'system', { text: `${hit.length === 1 ? hit[0].displayName : 'Tus enemigos'} ${hit.length === 1 ? 'queda' : 'quedan'} desequilibrado${hit.length === 1 ? '' : 's'} (−${v} de precisión en su próximo ataque).`, fx: { kind: 'status', target: fxKey(hit[0]), also: hit.slice(1).map((e) => fxKey(e)), effect: T.foes.status } }); // v3.52: se ve en cada uno
     }
     if (T.buff && p.hp > 0) {
       const mods = T.buff.mods(b);

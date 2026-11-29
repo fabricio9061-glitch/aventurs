@@ -438,7 +438,7 @@
       entry._at = Math.max(t + 120, lastAt + 220);
     } else if (fx.kind === 'heal' || fx.kind === 'cast' || fx.kind === 'buff') {
       entry._at = Math.max(t + 200, fx.kind === 'buff' ? lastAt + 200 : 0);
-    } else if (fx.kind === 'death' || fx.kind === 'status' || fx.kind === 'tamed') {
+    } else if (fx.kind === 'death' || fx.kind === 'status' || fx.kind === 'tamed' || (fx.kind === 'note' && fx.resisted && fx.target)) {
       entry._at = Math.max(t, (impactAt.get(fx.target) || 0) + (fx.kind === 'death' ? 120 : 260));
     } else {
       entry._at = t;
@@ -447,6 +447,11 @@
     if (says) lastSayAt = entry._at;
     if (fx.target && (fx.kind === 'attack' || fx.kind === 'spell' || fx.kind === 'tick' || fx.kind === 'heal' || fx.kind === 'save')) {
       impactAt.set(fx.target, entry._at);
+    }
+    // v3.52: la habilidad que viaja (Polvo de sueño, Telaraña...) llega después; el estado espera
+    if (fx.kind === 'cast' && fx.target && A.SkillFx) {
+      const ms = A.SkillFx.flyMs(entry);
+      if (ms) impactAt.set(fx.target, Math.max(impactAt.get(fx.target) || 0, entry._at + ms));
     }
     if (fx.kind === 'death' && fx.target) {
       dyingUntil.set(fx.target, entry._at + DEATH_MS);
@@ -555,7 +560,10 @@
         later(at - t, () => {
           // v3.3: el dado de rescate
           if (fx.rescue) floatText(me, entry.result === 'hit' ? '¡Rescate!' : 'Nadie viene…', entry.result === 'hit' ? 'is-status is-buff' : 'is-miss', -20, entry.result === 'hit' ? 'heart' : 'skull');
-          else if (entry.result === 'hit') floatText(me, mine(entry) ? '¡Resistís!' : '¡Resiste!', 'is-status is-buff', -20, 'shield');
+          else if (entry.result === 'hit') {
+            floatText(me, mine(entry) ? '¡Resistís!' : '¡Resiste!', 'is-status is-buff', -20, 'shield');
+            if (fx.src && A.SkillFx) A.SkillFx.resist(me, fx.src); // v3.52: se deshace antes de tocarte
+          }
         });
         break;
       }
@@ -608,7 +616,14 @@
       }
       case 'cast': {
         playCardFx(fx.actor || me, 'fx-cast', 480);
-        castGlow(fx.actor || me, 'arcane');
+        castGlow(fx.actor || me, fx.element || 'arcane');
+        // v3.52: la habilidad viaja hasta su blanco (polvo, red, ondas, corazones, rayo de los ojos...)
+        if (A.SkillFx) A.SkillFx.cast(entry, at - t);
+        break;
+      }
+      case 'note': {
+        // v3.52: la criatura resiste la habilidad de tu mascota
+        if (fx.resisted && fx.target) later(at - t, () => { floatText(fx.target, 'Resiste', 'is-miss', -10, 'shield'); if (A.SkillFx) A.SkillFx.resist(fx.target, fx.src); });
         break;
       }
       case 'buff': {
@@ -633,14 +648,23 @@
         break;
       }
       case 'status': {
-        later(at - t, () => { floatText(fx.target, effectName(fx.effect), `is-status is-status-${fx.effect}`, 0, statusIcon(fx.effect)); effectFx(fx.target, fx.effect, 9, true); });
+        later(at - t, () => {
+          // v3.52: según quién lo puso se ve distinto (Dormido, Encantado, De piedra...); also = los demás que lo reciben
+          for (const k of [fx.target].concat(Array.isArray(fx.also) ? fx.also : [])) {
+            const name = (A.SkillFx && A.SkillFx.label(fx.src, fx.effect)) || effectName(fx.effect);
+            floatText(k, name, `is-status is-status-${fx.effect}`, 0, statusIcon(fx.effect));
+            const own = fx.src && A.SkillFx ? A.SkillFx.land(k, fx.src, fx.effect) : false;
+            if (!own) effectFx(k, fx.effect, 9, true);
+          }
+        });
         break;
       }
       case 'stun': {
         later(at - t, () => {
-          floatText(fx.target, 'Aturdido', 'is-status is-status-shock', 0, 'shock');
-          effectFx(fx.target, 'stun', 0, true);
-          playCardFx(fx.target, 'fx-stun', 600);
+          const name = fx.src && A.SkillFx ? A.SkillFx.label(fx.src, 'stun') : null;
+          floatText(fx.target, name || 'Aturdido', 'is-status is-status-shock', 0, name === 'Dormido' ? 'moon' : 'shock');
+          const own = fx.src && A.SkillFx ? A.SkillFx.land(fx.target, fx.src, 'stun') : false;
+          if (!own) { effectFx(fx.target, 'stun', 0, true); playCardFx(fx.target, 'fx-stun', 600); }
         });
         break;
       }
@@ -1252,6 +1276,17 @@
         break;
       }
       case 'grab': spawn('fx-bind', x, y, null, 1000); break;
+      case 'steal': { // v3.52: monedas que saltan del bolsillo
+        for (let i = 0; i < 7; i++) {
+          const m = spawn('fx-mote is-coin', x + rnd(-10, 10), y, null, 1000);
+          if (!m) continue;
+          m.style.setProperty('--dx', `${rnd(-50, 50)}px`);
+          m.style.setProperty('--dy', `${-rnd(30, 70)}px`);
+          m.style.setProperty('--rot', `${rnd(0, 360)}deg`);
+          m.style.animationDelay = `${Math.round(rnd(0, 200))}ms`;
+        }
+        break;
+      }
       case 'stagger': case 'exposed': spawn('fx-swirl', x, r.top + r.height * 0.15, null, 1000); break;
       case 'rally': case 'fury': case 'guard': case 'vigor': case 'immune': buffAura(key); break;
       default: break;

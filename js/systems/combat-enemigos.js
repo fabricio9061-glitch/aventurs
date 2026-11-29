@@ -333,7 +333,7 @@
     addLog(c, 'system', {
       text: `Tirada de ${statName} para resistir ${opts.label || 'la habilidad'}: ${ok ? 'resistís' : 'no resistís'}.`,
       roll, bonus: mod, total, vs: dc, vsLabel: 'DC resistir', result: ok ? 'hit' : 'miss',
-      fx: { kind: 'save', actor: 'player', target: 'player', stat: statName, from: fxKey(enemy) },
+      fx: { kind: 'save', actor: 'player', target: 'player', stat: statName, from: fxKey(enemy), src: opts.look || undefined },
       say: { text: text ? A.Skills.fill(text, enemy) : '', tone: ok ? 'good' : 'bad' },
     });
     return ok;

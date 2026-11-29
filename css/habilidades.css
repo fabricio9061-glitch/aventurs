@@ -1,0 +1,253 @@
+/* ============================================================
+   Aventurs — Efectos de las habilidades de criaturas y mascotas (v3.52.0)
+   Lo dibuja js/views/habilidades-fx.js en .fx-layer (no captura clics).
+   --dx/--dy = hasta dónde viaja · --c = color · --arc = cuánto sube en el camino
+   ============================================================ */
+
+/* ---------- lo que viaja ---------- */
+.fx-layer > .sk-dust {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 30%, var(--c, #f4d8ff) 60%);
+  box-shadow: 0 0 8px var(--c, #f4d8ff), 0 0 16px rgba(255, 220, 255, 0.8);
+  animation: sk-arc 520ms cubic-bezier(.4, 0, .6, 1) both;
+}
+.fx-layer > .sk-dust:nth-child(3n) { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; --c: #ffe48a; }
+.fx-layer > .sk-dust:nth-child(4n) { --c: #b8d8ff; }
+.fx-layer > .sk-dust.is-fall { animation-name: sk-fall; animation-timing-function: ease-in; }
+@keyframes sk-arc {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  12% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5 + var(--arc, -30px))) scale(1.1); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.8); }
+}
+@keyframes sk-fall {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1); }
+}
+
+.fx-layer > .sk-wave {
+  width: 34px; height: 54px; margin: -27px 0 0 -17px; border-radius: 50%;
+  border: 4px solid var(--c, #ffe08a);
+  border-left-color: transparent; border-top-color: transparent; border-bottom-color: transparent;
+  filter: drop-shadow(0 0 5px var(--c, #ffe08a));
+  animation: sk-wave 520ms ease-out both;
+}
+.fx-layer > .sk-wave.is-big { width: 44px; height: 72px; margin: -36px 0 0 -22px; border-width: 6px; }
+@keyframes sk-wave {
+  0% { opacity: 0; transform: translate(0, 0) rotate(var(--rot, 0)) scale(.4); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 0)) scale(1.6); }
+}
+
+.fx-layer > .sk-web-fly {
+  width: 70px; height: 70px; margin: -35px 0 0 -35px; color: var(--c, #f2f2ea);
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .7));
+  animation: sk-web-fly 520ms cubic-bezier(.3, 0, .7, 1) both;
+}
+.fx-layer > .sk-web-fly svg, .fx-layer > .sk-web-land svg, .fx-layer > .sk-eye svg, .fx-layer > .sk-mute svg,
+.fx-layer > .sk-beam svg, .fx-layer > .sk-zap-land svg { display: block; width: 100%; height: 100%; overflow: visible; }
+@keyframes sk-web-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.25); }
+  15% { opacity: 1; }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)) rotate(540deg) scale(1.15); }
+}
+
+.fx-layer > .sk-heart {
+  width: 22px; height: 22px; margin: -11px 0 0 -11px;
+  filter: drop-shadow(0 0 4px #ff7ab8);
+  animation: sk-arc 520ms ease-in-out both;
+}
+.fx-layer > .sk-heart img, .fx-layer > .sk-heart-orbit img, .fx-layer > .sk-heart canvas, .fx-layer > .sk-heart-orbit canvas { width: 100%; height: 100%; }
+
+.fx-layer > .sk-beam {
+  height: 6px; margin-top: -3px; transform-origin: 0 50%; border-radius: 3px;
+  background: linear-gradient(90deg, transparent, var(--c, #fff) 12%, #fff 50%, var(--c, #fff) 88%, transparent);
+  box-shadow: 0 0 10px var(--c, #fff), 0 0 22px var(--c, #fff);
+  animation: sk-beam 740ms ease-out both;
+}
+.fx-layer > .sk-beam.is-zap { height: 22px; margin-top: -11px; background: none; box-shadow: none; color: var(--c, #fff36a); filter: drop-shadow(0 0 6px var(--c, #fff36a)); animation-name: sk-zap; }
+@keyframes sk-beam {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  15% { opacity: 1; }
+  55% { opacity: 1; clip-path: inset(0 0 0 0); }
+  100% { opacity: 0; clip-path: inset(0 0 0 0); }
+}
+@keyframes sk-zap {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  30% { opacity: 1; clip-path: inset(0 0 0 0); }
+  45% { opacity: .2; } 60% { opacity: 1; } 75% { opacity: .3; }
+  100% { opacity: 0; }
+}
+.fx-layer > .sk-eye {
+  width: 34px; height: 20px; margin: -10px 0 0 -17px; color: var(--c, #fff);
+  filter: drop-shadow(0 0 6px var(--c, #fff));
+  animation: sk-pop 700ms ease-out both;
+}
+@keyframes sk-pop {
+  0% { opacity: 0; transform: scale(.3); }
+  25% { opacity: 1; transform: scale(1.15); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.3); }
+}
+
+.fx-layer > .sk-orb {
+  width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, var(--c, #a050ff) 45%, transparent 72%);
+  box-shadow: 0 0 16px var(--c, #a050ff);
+  animation: sk-orb 520ms cubic-bezier(.5, 0, .9, .6) both;
+}
+@keyframes sk-orb {
+  0% { opacity: .5; transform: translate(0, 0) scale(.5); }
+  15% { opacity: 1; }
+  100% { opacity: 1; transform: translate(var(--dx), var(--dy)) scale(1.2); }
+}
+.fx-layer > .sk-orb-trail {
+  width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%;
+  background: var(--c, #a050ff); box-shadow: 0 0 8px var(--c, #a050ff);
+  animation: sk-fade 600ms ease-out both;
+}
+@keyframes sk-fade { 0% { opacity: 0; transform: scale(1); } 20% { opacity: .9; } 100% { opacity: 0; transform: scale(.2); } }
+
+.fx-layer > .sk-blob {
+  width: 14px; height: 11px; margin: -6px 0 0 -7px; border-radius: 50% 45% 55% 50%;
+  background: var(--c, #1c1028); box-shadow: 0 0 6px rgba(0, 0, 0, .6);
+  animation: sk-arc 460ms ease-in both;
+}
+.fx-layer > .sk-blob.is-small { width: 7px; height: 6px; margin: -3px 0 0 -3px; border-radius: 30%; }
+
+/* ---------- lo que queda en el blanco ---------- */
+.fx-layer > .sk-z {
+  margin: -10px 0 0 -6px; color: var(--c, #d9c8ff); font-weight: 900; font-family: inherit; line-height: 1;
+  text-shadow: 0 0 6px #7a5cff, 1px 1px 0 #2a1850, -1px -1px 0 #2a1850;
+  animation: sk-z 1500ms ease-out both;
+}
+@keyframes sk-z {
+  0% { opacity: 0; transform: translate(0, 6px) rotate(-10deg) scale(.6); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translate(22px, -46px) rotate(12deg) scale(1.1); }
+}
+.fx-layer > .sk-mist {
+  width: var(--w, 80px); height: 40px; margin: -20px 0 0 calc(var(--w, 80px) / -2); border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(200, 180, 255, .55), rgba(150, 120, 255, 0) 70%);
+  animation: sk-mist 1500ms ease-out both;
+}
+@keyframes sk-mist { 0% { opacity: 0; transform: scale(.6); } 30% { opacity: 1; } 100% { opacity: 0; transform: scale(1.3) translateY(-10px); } }
+
+.fx-layer > .sk-heart-orbit {
+  width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  filter: drop-shadow(0 0 4px #ff7ab8);
+  animation: sk-orbit 1200ms linear 1 both;
+}
+@keyframes sk-orbit {
+  0% { opacity: 0; transform: rotate(0deg) translateX(calc(var(--w, 50px) / 2)) rotate(0deg); }
+  15% { opacity: 1; } 85% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(360deg) translateX(calc(var(--w, 50px) / 2)) rotate(-360deg); }
+}
+
+.fx-layer > .sk-stone-crack {
+  transform: translate(-50%, -50%); border-radius: 30%;
+  background:
+    linear-gradient(35deg, transparent 46%, rgba(60, 50, 40, .9) 48%, transparent 51%),
+    linear-gradient(-60deg, transparent 47%, rgba(60, 50, 40, .8) 49%, transparent 52%),
+    radial-gradient(circle, rgba(200, 190, 160, .45), transparent 70%);
+  animation: sk-stone 1400ms ease-out both;
+}
+@keyframes sk-stone { 0% { opacity: 0; } 20% { opacity: 1; } 75% { opacity: 1; } 100% { opacity: 0; } }
+
+.fx-layer > .sk-web-land {
+  transform: translate(-50%, -50%); color: rgba(240, 240, 232, .9);
+  filter: drop-shadow(0 0 2px rgba(0, 0, 0, .8));
+  animation: sk-web-land 1400ms ease-out both;
+}
+@keyframes sk-web-land { 0% { opacity: 0; transform: translate(-50%, -50%) scale(1.4); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(.95); } }
+
+.fx-layer > .sk-zap-land {
+  width: 34px; height: 10px; margin: -5px 0 0 -17px; color: #fff36a;
+  filter: drop-shadow(0 0 5px #ffe040);
+  animation: sk-zap 500ms linear both;
+}
+
+.fx-layer > .sk-ring {
+  width: var(--w, 60px); height: var(--w, 60px); margin: calc(var(--w, 60px) / -2) 0 0 calc(var(--w, 60px) / -2); border-radius: 50%;
+  border: 3px solid var(--c, #fff); box-shadow: 0 0 10px var(--c, #fff), inset 0 0 8px var(--c, #fff);
+  animation: sk-ring 900ms ease-out both;
+}
+.fx-layer > .sk-ring.is-mind { border-style: dashed; }
+@keyframes sk-ring { 0% { opacity: 0; transform: scale(1.5); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(.4); } }
+
+.fx-layer > .sk-mute {
+  width: 30px; height: 30px; margin: -15px 0 0 -15px; color: var(--c, #7af0ff);
+  filter: drop-shadow(0 0 6px var(--c, #7af0ff));
+  animation: sk-pop 1200ms ease-out both;
+}
+
+.fx-layer > .sk-smoke {
+  width: 34px; height: 26px; margin: -13px 0 0 -17px; border-radius: 50%;
+  background: radial-gradient(ellipse, var(--c, #1c1028) 30%, transparent 70%);
+  animation: sk-smoke 1300ms ease-out both;
+}
+@keyframes sk-smoke { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: .95; transform: scale(1.3); } 100% { opacity: 0; transform: scale(2) translateY(-12px); } }
+
+.fx-layer > .sk-flash {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 252, 230, .95), rgba(255, 245, 200, .5) 60%, rgba(255, 245, 200, 0));
+  animation: sk-flash 450ms ease-out both;
+}
+@keyframes sk-flash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+.fx-layer > .sk-rays {
+  width: var(--w, 90px); height: var(--w, 90px); margin: calc(var(--w, 90px) / -2) 0 0 calc(var(--w, 90px) / -2); border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 246, 200, .9) 0 8deg, transparent 8deg 30deg);
+  -webkit-mask: radial-gradient(circle, transparent 18%, #000 22%, transparent 70%);
+  mask: radial-gradient(circle, transparent 18%, #000 22%, transparent 70%);
+  animation: sk-rays 850ms ease-out both;
+}
+@keyframes sk-rays { 0% { opacity: 0; transform: scale(.4) rotate(0); } 25% { opacity: 1; } 100% { opacity: 0; transform: scale(1.4) rotate(40deg); } }
+
+.fx-layer > .sk-tractor {
+  transform: translateX(-50%); transform-origin: 50% 0;
+  background: linear-gradient(180deg, rgba(125, 255, 138, .1), rgba(125, 255, 138, .55) 70%, rgba(200, 255, 200, .8));
+  clip-path: polygon(38% 0, 62% 0, 100% 100%, 0 100%);
+  box-shadow: 0 0 20px rgba(125, 255, 138, .6);
+  animation: sk-tractor 1400ms ease-out both;
+}
+@keyframes sk-tractor { 0% { opacity: 0; transform: translateX(-50%) scaleY(0); } 25% { opacity: 1; transform: translateX(-50%) scaleY(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(-50%) scaleY(1); } }
+
+.fx-layer > .sk-puff {
+  width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%;
+  background: var(--c, #fff); opacity: .8;
+  animation: sk-puff 800ms ease-out both;
+}
+@keyframes sk-puff { 0% { opacity: .9; transform: translate(0, 0) scale(1); } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.2); } }
+
+.fx-mote.is-coin { width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; background: #f2c14e; border: 2px solid #a87a1a; box-shadow: 0 0 5px rgba(255, 210, 90, .8); }
+
+/* ---------- la tarjeta ---------- */
+.cb-unit.sk-card-sleep .cb-sprite { animation: sk-card-sleep 1400ms ease-in-out var(--fx-delay, 0ms) both; }
+@keyframes sk-card-sleep {
+  0% { transform: rotate(0); filter: none; }
+  30% { transform: rotate(-6deg) translateY(2px); filter: brightness(.8) saturate(.7); }
+  60% { transform: rotate(-4deg) translateY(3px); filter: brightness(.8) saturate(.7); }
+  100% { transform: rotate(0); filter: none; }
+}
+.cb-unit.sk-card-stone .cb-sprite { animation: sk-card-stone 1500ms ease-out var(--fx-delay, 0ms) both; }
+@keyframes sk-card-stone {
+  0% { filter: none; }
+  15% { filter: grayscale(1) sepia(.35) brightness(1.15) contrast(1.2); transform: translateX(-2px); }
+  20% { transform: translateX(2px); }
+  25% { transform: translateX(0); }
+  80% { filter: grayscale(1) sepia(.35) brightness(1.05) contrast(1.2); }
+  100% { filter: none; }
+}
+.cb-unit.sk-card-lift .cb-sprite { animation: sk-card-lift 1400ms ease-in-out var(--fx-delay, 0ms) both; }
+@keyframes sk-card-lift {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-22px) rotate(4deg); filter: drop-shadow(0 0 8px #7dff8a); }
+  70% { transform: translateY(-18px) rotate(-3deg); }
+  100% { transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer > [class^="sk-"] { animation-duration: 1ms !important; animation-delay: 0ms !important; opacity: 0 !important; }
+  .cb-unit.sk-card-sleep .cb-sprite, .cb-unit.sk-card-stone .cb-sprite, .cb-unit.sk-card-lift .cb-sprite { animation: none; }
+}
