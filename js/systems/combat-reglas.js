@@ -230,9 +230,14 @@
       keep.turns = Math.max(...loose.map((e) => e.turns || 1));
       target.effects = target.effects.filter((e) => e.type !== type || e === keep);
     }
-    B().stackEffect(target, type, turns, value, source);
+    const ef = B().stackEffect(target, type, turns, value, source);
+    // v3.44.2: a una criatura, lo que le cambia los números (derribada, ciega, con miedo...) le dura
+    // por lo menos hasta después de su próximo turno. Antes se descontaba al empezar su turno y uno
+    // de 1 turno se iba antes de servir (la derribabas y al volver tu turno ya estaba de pie).
+    if (ef && target.instanceId && HOLD_ON_ENEMY.includes(type)) ef.fresh = true;
     return true;
   }
+  const HOLD_ON_ENEMY = ['prone', 'blind', 'fear', 'grab', 'curse', 'corrode', 'cold', 'exposed', 'silence', 'noheal'];
 
   function removeStatus(target, type) {
     if (!target || !target.effects) return;
@@ -271,12 +276,14 @@
    * v2.5: aplica un estado y lo cuenta. Si es inmune, cuenta por qué.
    * opts.quiet: sin frase (ya la dijo la tirada) · opts.say: frase propia.
    */
+  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', cold: '−2 de defensa y −1 de precisión' };
   function inflict(c, victim, type, opts = {}) {
     if (!victim || !c) return false;
     if (applyStatus(victim, type, opts)) {
       const ef = (victim.effects || []).find((e) => e.type === type);
       const n = ef && ef.stacks > 1 ? ` (x${ef.stacks})` : '';
-      const entry = { text: `${targetName(victim)} sufre ${effectLabel(type)}${n}.`, fx: { kind: 'status', target: fxKey(victim), effect: type } };
+      const what = EFFECT_MEANS[type] ? ` (${EFFECT_MEANS[type]})` : ''; // v3.44.2: qué le hace
+      const entry = { text: `${targetName(victim)} sufre ${effectLabel(type)}${n}${what}.`, fx: { kind: 'status', target: fxKey(victim), effect: type } };
       if (opts.quiet) entry.say = { text: '', tone: 'bad' };
       else if (opts.say && opts.say.text) entry.say = opts.say;
       addLog(c, 'system', entry);
@@ -382,6 +389,7 @@
       }
       if (ef.type === 'shock' && Math.random() < STUN_CHANCE + 0.15 * ((ef.stacks || 1) - 1)) stunned = true; // v3.22.4: cada carga, más chance
       if (ef.type === 'stun') stunned = true; // v2.4: pergaminos que paralizan
+      if (ef.fresh && kind === 'enemy') { ef.fresh = false; continue; } // v3.44.2: recién puesto, este turno no cuenta
       ef.turns -= 1;
     }
     // v3.21.7: se acabó el vigor: la vida máxima de más se va (y la vida no puede quedar arriba)

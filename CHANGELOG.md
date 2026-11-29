@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.44.2: derribar, cegar y asustar ya duran lo que dicen
+
+- **Arreglado:** cuando le ponías a una criatura un efecto de 1 turno (derribada, ciega, con miedo, agarrada...), se le iba al empezar su turno, antes de servir. Por eso la derribabas y cuando volvía tu turno ya estaba de pie. Ahora le dura hasta después de su próximo turno: si la derribás, tu próximo golpe la encuentra en el suelo (−3 de defensa).
+- **Aturdir siempre anduvo bien:** la criatura aturdida pierde su próximo turno. Ojo que derribar no es aturdir: la derribada sigue atacando, pero se defiende peor.
+- **La crónica dice qué hace cada efecto:** "Lobo sufre derribado (−3 de defensa)", "sufre aturdido (pierde su próximo turno)", "ceguera (−4 de precisión)", etc. Si la criatura es inmune (por ejemplo los gigantes no caen al suelo), también lo dice.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.44.1: la guardia de las criaturas se ve
 
 - Cuando una criatura se pone en guardia, el número de su dado (la dificultad para pegarle) se pone verde y con brillo. Pasando el mouse dice de dónde sale: "Dificultad del dado: 12 (9 + 3 de guardia)". Si le bajó (frío, derribada), se pone rojo.
