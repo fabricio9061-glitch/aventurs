@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.45.4: pociones según lo lejos que está el pueblo
+
+- Cuanto más lejos, mejores pociones:
+  - Pueblo Inicial y Piedrahonda: menores (Piedrahonda antes no vendía).
+  - Puerto: curación normal y maná menor (antes curación menor).
+  - Torre, Puerto Calavera, Faroles y Santuario: curación y maná normales (Calavera suma maná).
+  - Velmora: curación y maná mayores (ya no las normales).
+  - Bastión: el posadero vende maná mayor en vez de maná normal.
+  - Refugio de la Resistencia: el comandante suma las divinas.
+
 ## Versión 3.45.3: poción en la Aldea de los Faroles
 
 - **Ilda la posadera** ahora vende **Poción de curación** en vez de Poción de curación menor.

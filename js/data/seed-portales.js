@@ -267,7 +267,7 @@
       sells: ['huevo_dino', 'carne_cruda', 'carne_gigante', 'semillas', 'hierba_vida', 'pocion_curacion_mayor', 'pocion_curacion_suprema', 'baston_ambar', 'manto_ambar'], crafts: ['alchemy'] },
     { id: 'npc_lider_resistencia', name: 'Kael el comandante', role: 'captain', roleName: 'Comandante', region: 'refugio_resistencia', icon: '', sprite: '', services: {},
       dialog: ['¿De qué año venís? No importa. Si sabés pelear, sos bienvenido.', 'OMEGA no odia a nadie. Hizo la cuenta, nada más. Y nosotros no le dimos.', 'Cada dron que bajás es un día más que vivimos acá abajo.'],
-      sells: ['pocion_curacion_suprema', 'pocion_mana_suprema', 'elixir_vida', 'racion_futuro'] },
+      sells: ['pocion_curacion_suprema', 'pocion_mana_suprema', 'pocion_curacion_divina', 'pocion_mana_divina', 'elixir_vida', 'racion_futuro'] },
     { id: 'npc_ingeniera_refugio', name: 'Nova la ingeniera', role: 'blacksmith', roleName: 'Ingeniera', region: 'refugio_resistencia', look: 'dwarf_woman', icon: '', sprite: '', services: {},
       dialog: ['Traeme aleación y baterías y te armo algo que corta luz.', 'Tu espada es linda... para un museo.', 'Lo que más me sobra son tornillos. Lo que más me falta, gente.'],
       sells: ['gema_temple', 'espada_plasma', 'hacha_plasma', 'martillo_plasma', 'ballesta_plasma', 'exoesqueleto', 'traje_sigilo'] },
