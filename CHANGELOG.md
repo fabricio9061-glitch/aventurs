@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.6: cinco criaturas que no eran lo que decían
+
+- **Serafín:** seis alas de fuego. Con dos se tapa la cara, con dos los pies y con dos vuela.
+- **Esfinge:** cuerpo de león con alas y cara de persona con el tocado de rayas azules y doradas.
+- **Quimera:** león con una cabeza de cabra que le sale del lomo y la cola de serpiente con su cabeza.
+- **Devorador de almas:** un ojo arriba y una boca redonda llena de dientes que se traga almas (fantasmitas celestes).
+- **Horror del vacío:** una masa oscura sin forma fija, con estrellas adentro, muchos ojos verdes y tentáculos.
+
 ## Versión 3.53.5: la Mente Colmena, un cerebro de verdad
 
 - La Mente Colmena ya no es una bola rosa con un ojo: ahora es un cerebro gigante con pliegues, venas que brillan y tres ojos verdes. Tiene un aura psíquica alrededor y seis cables que bajan hasta los enchufes de la colmena. Late al respirar y parpadea.

@@ -486,6 +486,7 @@
       const hx = hx0 + ox, hy = hy0 + oy;
       if (o.mane) P.ell(hx + 2.4, hy + 1.4, hr * (o.mane === 'lion' ? 1.45 : 1.2), hr * (o.mane === 'lion' ? 1.5 : 1.3), 'h');
       if (o.neck) P.line([[xl + 3.6, cy - ry * 0.3], [hx + 1, hy + 0.6]], Math.min(ry * 0.8, hr * 0.85), hr * 0.72, 'b');
+      if (o.sphinx) continue; // v3.53.6: la cara la dibuja después (de persona)
       beastEars(P, hx, hy, hr, o, true);
       // v3.38: gorguera del triceratops (detrás de la cabeza)
       if (o.frill) { P.ell(hx + hr * 0.8, hy - hr * 0.45, hr * 0.85, hr * 1.15, 'a'); P.recolor(['a'], 'a~', (x, y) => !inE(x, y, hx + hr * 0.8, hy - hr * 0.45, hr * 0.55, hr * 0.85)); }
@@ -539,8 +540,34 @@
       }
           if (ox || oy) P.recolor(['b'], 'b~', (x, y) => inE(x, y, hx - 1, hy, hr + 2.5, hr + 1.2)); // las de atrás, más oscuras
     }
+    // v3.53.6: la esfinge tiene cara de persona con el tocado de rayas (nemes)
+    if (o.sphinx) {
+      const hx = hx0 + 0.6, hy = hy0;
+      P.poly([[hx - hr * 0.6, hy - hr * 0.9], [hx + hr * 0.9, hy - hr * 0.95], [hx + hr * 1.4, hy + hr * 1.7], [hx - hr * 0.1, hy + hr * 1.8], [hx - hr * 0.1, hy + hr * 0.6]], 'cl');
+      P.recolor(['cl'], 'a', (x, y) => Math.floor((y - hy) * 1.25) % 2 === 0);
+      P.ell(hx - 0.4, hy + 0.3, hr * 0.78, hr * 0.98, 'sk');
+      P.ell(hx + 0.2, hy - hr * 0.72, hr * 0.95, hr * 0.42, 'cl');
+      P.recolor(['cl'], 'a', (x, y) => y < hy - hr * 0.3 && Math.floor(x * 1.2) % 2 === 0);
+      P.fine(hx - hr * 0.7, hy - 0.2, 'k'); P.fine(hx - hr * 0.2, hy - 0.2, 'k');
+      P.line([[hx - hr * 0.85, hy - 0.8], [hx - hr * 0.1, hy - 0.8]], 0.22, 0.22, 'k');
+      P.line([[hx - hr * 0.85, hy + 0.2], [hx - hr * 1.05, hy + 1.2], [hx - hr * 0.7, hy + 1.3]], 0.3, 0.3, 'sk~');
+      P.line([[hx - hr * 0.7, hy + 2.1], [hx - hr * 0.2, hy + 2.1]], 0.22, 0.22, 'sk~');
+      P.line([[hx - 0.4, hy + hr * 0.95], [hx - 0.4, hy + hr + 1.4]], 0.45, 0.35, 'a'); // barba de faraón
+    }
     if (o.wings === 'bat') batWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
     if (o.wings === 'feather') featherWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
+    // v3.53.6: la quimera: una cabeza de cabra que sale del lomo
+    if (o.goatHead) {
+      const gx = cx + 1.4, gy = cy - ry - 5;
+      P.line([[cx + 2, cy - ry + 1.4], [gx + 0.4, gy + 2.6]], 1.6, 1.3, 'gt');
+      P.line(bez([gx + 0.6, gy - 1.2], [gx + 2, gy - 4.6], [gx + 5.2, gy - 4.2], [gx + 5.2, gy - 0.4], 10), 0.8, 0.35, 'a');
+      P.ell(gx, gy, 2.3, 2.0, 'gt');
+      P.poly([[gx - 1.4, gy - 0.6], [gx - 4.4, gy + 0.6], [gx - 4.2, gy + 1.8], [gx - 1, gy + 1.8]], 'gt');
+      P.poly([[gx + 1, gy - 0.6], [gx + 3.6, gy + 0.2], [gx + 1.6, gy + 0.9]], 'gt~');
+      P.line([[gx - 3, gy + 1.8], [gx - 2.8, gy + 4]], 0.6, 0.25, 'gt~');
+      P.fine(gx - 0.9, gy - 0.5, 'k'); P.fine(gx - 0.4, gy - 0.5, 'e');
+      P.fine(gx - 4.2, gy + 0.8, 'k');
+    }
   }
 
   function beastEars(P, hx, hy, hr, o, far) {
@@ -607,9 +634,11 @@
     } else if (t === 'lizard') P.line(bez([x0 - 0.5, y0 + 0.5], [x0 + 3, y0 + 1], [x0 + 6, y0 + 3], [Math.min(30, x0 + 9), y0 + 5.5]), 2.0, 0.5, k);
     else if (t === 'snake') {
       const pts = bez([x0, y0], [x0 + 5, y0 - 1], [x0 + 6, y0 - 7], [x0 + 3, y0 - 9], 12);
-      P.line(pts, 0.9, 1.0, 'c~');
+      const sk = o.snakeKey || 'c~';
+      P.line(pts, 0.9, 1.0, sk);
       const e = pts[pts.length - 1];
-      P.ell(e[0] - 0.5, e[1] - 0.6, 1.8, 1.3, 'c~');
+      P.ell(e[0] - 0.5, e[1] - 0.6, 1.8, 1.3, sk);
+      if (o.snakeKey) { P.ell(e[0] - 1.8, e[1] - 0.2, 1.2, 0.8, sk); P.line([[e[0] - 2.8, e[1]], [e[0] - 4, e[1] + 0.2], [e[0] - 4.4, e[1] - 0.4]], 0.22, 0.2, 'r'); }
       P.put(e[0] - 1, e[1] - 1, 'e');
     }
   }
@@ -2092,13 +2121,114 @@
     }
   }
 
+
+  // ============================================================
+  // v3.53.6: el Serafín: seis alas de fuego. Con dos se tapa la cara, con
+  // dos los pies y con dos vuela. Entre las alas se ve el cuerpo que arde.
+  // ============================================================
+
+  function planSeraph(P, o) {
+    const fl = o.breath ? 0.8 : 0;
+    const flame = (x, y, h) => P.line([[x, y], [x + 0.3, y - h * 0.6], [x - 0.1, y - h]], 0.55, 0.12, 'f');
+    // alas de volar (las grandes, abiertas)
+    for (const d of [-1, 1]) {
+      const X = (x) => 16 + d * x;
+      [[15, 4 - fl], [15.4, 8.6 - fl], [14.8, 13.4], [13, 18]].forEach(([tx, ty], i) => {
+        P.line([[X(3), 14], [X((3 + tx) / 2), (14 + ty) / 2 - 1.6], [X(tx), ty]], 1.6, 0.5, i % 2 ? 'w2' : 'wg', 1.9);
+        flame(X(tx), ty, 2.2);
+      });
+    }
+    // el cuerpo (casi tapado), túnica que brilla
+    P.poly([[13.4, 11], [18.6, 11], [19.6, 22], [12.4, 22]], 'cl');
+    P.line([[16, 11.6], [16, 21.6]], 0.3, 0.3, 'cl~');
+    // la cabeza que brilla detrás de las alas de la cara
+    P.ell(16, 8.4, 3, 3.2, 'cl');
+    const M = (pts) => pts.map(([x, y]) => [32 - x, y]);
+    const feathers = (pts, k) => { // líneas de plumas dentro de un ala
+      for (let i = 1; i < pts.length - 2; i++) P.line([pts[0], pts[i]], 0.25, 0.2, `${k}~`);
+    };
+    // alas de los pies: se cruzan abajo
+    const foot = [[13.2, 19], [10.8, 22.8], [11.4, 27.4], [14.4, 29.8], [17.6, 29.4], [16.8, 25.6], [16.6, 21.4]];
+    P.poly(foot, 'w3'); feathers(foot, 'w3');
+    P.poly(M(foot), 'w2'); feathers(M(foot), 'w2');
+    // alas de la cara: suben y se cruzan arriba de la cabeza (dejan ver los ojos)
+    const face = [[13.4, 13.2], [10.6, 9.4], [10.8, 4.4], [13.6, 1.2 - fl * 0.5], [17.4, 1.4 - fl * 0.5], [16.6, 4.6], [15.4, 7.6], [15.6, 11], [15, 13]];
+    P.poly(face, 'w3'); feathers(face, 'w3');
+    P.poly(M(face), 'w2'); feathers(M(face), 'w2');
+    // ojos que brillan entre las alas
+    if (!o.blink) { P.fine(15.9, 9, 'e'); P.fine(16.4, 9, 'e'); P.fine(15.9, 9.5, 'e'); P.fine(16.4, 9.5, 'e'); }
+    // llamitas arriba
+    for (const [x, y, h] of [[16, 0.6, 1.8], [12.6, 1.6, 1.3], [19.4, 1.6, 1.3]]) flame(x, y, h);
+  }
+
+
+  // ============================================================
+  // v3.53.6: el Devorador de almas: un ojo con una boca enorme abajo que
+  // se traga almas (fantasmitas celestes que entran girando).
+  // ============================================================
+
+  function planSoulEater(P, o) {
+    const b = o.breath ? 0.5 : 0;
+    // tentáculos que cuelgan
+    for (const [x0, x1, c] of [[9, 6, -1], [12, 10.5, -0.5], [16, 16, 0], [20, 21.5, 0.5], [23, 26, 1]]) {
+      P.line(bez([x0, 20], [x0 + c * 2, 24], [x1 - c * 2 + b * c, 26], [x1 + b * c * 2, 28.6], 10), 1.3, 0.3, 'b~');
+    }
+    P.ell(16, 13.4, 10.2 + b, 9.6 + b, 'b');
+    P.recolor(['b'], 'c', (x, y) => y < 9 && ((Math.floor(x * 1.3) + Math.floor(y)) % 5 === 0));
+    // la boca: redonda, con dientes alrededor
+    P.ell(16, 17, 5.8, 4.6, 'h');
+    P.ell(16, 17.2, 4.8, 3.6, 'k');
+    for (let i = 0; i < 12; i++) {
+      const an = (i / 12) * Math.PI * 2;
+      const x = 16 + Math.cos(an) * 4.7, y = 17.2 + Math.sin(an) * 3.6;
+      P.line([[x, y], [16 + Math.cos(an) * 3.6, 17.2 + Math.sin(an) * 2.6]], 0.45, 0.15, 't');
+    }
+    // el ojo grande arriba
+    P.ell(16, 7.6, 4.2, 2.8, 'hl');
+    P.ell(16, 7.6, 2.4, 2.4, 'e');
+    if (!o.blink) P.rect(15.6, 5.6, 0.8, 4, 'k'); else P.recolor(['hl', 'e'], 'b~', (x, y) => inE(x, y, 16, 7.6, 4.4, 3));
+    P.line(bez([11.2, 6], [13, 3.8], [19, 3.8], [20.8, 6], 10), 0.5, 0.4, 'b~');
+    // almas que entran a la boca
+    const soul = (x, y, dir, tl) => {
+      P.line(bez([x, y], [x + dir * 2, y - 1.4], [x + dir * 3.4, y + 1], [x + dir * tl, y - 0.6], 10), 0.9, 0.15, 'g');
+      P.ell(x, y, 1.3, 1.5, 'g');
+      P.fine(x - 0.5, y - 0.3, 'k'); P.fine(x + 0.5, y - 0.3, 'k'); P.fine(x, y + 0.5, 'k');
+    };
+    soul(4.2, 12.4 - b, -1, 4); soul(27.6, 14.6 + b, 1, 4); soul(6.4, 24.2, -1, 4.5);
+    for (const [x, y] of [[7.2, 13.8], [9.6, 15.4], [24.8, 15.6], [22.6, 16.6], [8.8, 21.8], [11, 19.8]]) P.fine(x, y, 'g');
+  }
+
+  // ============================================================
+  // v3.53.6: el Horror del vacío: no tiene forma fija. Una masa oscura
+  // con estrellas adentro, muchos ojos de distintos tamaños y tentáculos.
+  // ============================================================
+
+  function planVoidHorror(P, o) {
+    const b = o.breath ? 0.6 : 0;
+    for (const [x0, y0, x1, y1, c] of [[8, 18, 2, 27.5, -1], [12, 21, 9, 29.2, 0.6], [17, 22, 18.6, 29.4, -0.6], [22, 20, 27, 28.6, 1], [24, 14, 30.4, 18, 1.2], [8, 12, 1.2, 9, -1.2]]) {
+      P.line(bez([x0, y0], [(x0 + x1) / 2 + c * 3, (y0 + y1) / 2 - c], [x1 - c * 2 + b, y1 - 2], [x1 + b * c, y1], 12), 1.3, 0.25, 'b~');
+    }
+    // la masa: varias bolas que se mueven
+    for (const [x, y, rx, ry] of [[15, 14, 8.4, 7.6], [10, 9.6, 5, 4.6], [21.4, 10, 5.4, 5.2], [11.6, 19, 5.2, 4], [20.4, 19.2, 5.8, 4.2], [16, 5.4, 4, 3.4]]) P.ell(x + (x > 16 ? b : -b), y, rx, ry, 'b');
+    // borde violeta y estrellas adentro
+    P.recolor(['b'], 'c', (x, y) => ((Math.floor(x * 2) * 7 + Math.floor(y * 2) * 13) % 23 === 0));
+    for (const [x, y] of [[9, 13], [13.2, 6.6], [19.4, 15.4], [23.6, 8.4], [12.4, 21.4], [18, 4.2], [7.6, 9], [22.8, 20.6], [15.4, 18.2]]) P.fine(x, y, 'g');
+    // ojos de muchos tamaños
+    const eye = (x, y, r) => {
+      P.ell(x, y, r + 0.35, r * 0.75, 'hl');
+      P.ell(x, y, r * 0.55, r * 0.55, 'e');
+      if (!o.blink) P.fine(x, y, 'k'); else P.recolor(['hl', 'e'], 'b~', (xx, yy) => inE(xx, yy, x, y, r + 0.5, r * 0.8));
+    };
+    eye(15.4, 12.4, 2.6); eye(9.4, 8.6, 1.4); eye(21.6, 9.2, 1.7); eye(19.8, 18.4, 1.2); eye(11.2, 18, 1.0); eye(16.4, 5, 0.9); eye(24.4, 13.4, 0.8); eye(6.6, 14, 0.8);
+  }
+
   const PLANS = {
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -2107,6 +2237,11 @@
   // ============================================================
 
   const SPECIES = {
+
+    devorador_almas: { plan: 'soulEater', p: { b: '#3a1a3a', c: '#5a2a5a', h: '#a03a6a', k: '#120612', t: '#f0e6d8', hl: '#f4ecd8', e: '#ffd040', g: '#a8f0ff' } }, // v3.53.6
+    horror_vacio: { plan: 'voidHorror', p: { b: '#140e20', c: '#4a2a7a', hl: '#e8ffe8', e: '#3aff8a', k: '#050208', g: '#d8c8ff' } }, // v3.53.6
+
+    serafin: { plan: 'seraph', p: { wg: '#ffc23a', w2: '#ff8a1e', w3: '#e8541a', cl: '#fff2c0', f: '#ffe460', e: '#ffffff' } }, // v3.53.6
 
     mente_colmena: { plan: 'brain', p: { b: '#d88aa8', h: '#7a2a4a', c: '#b0607a', cl: '#4a8a70', m: '#7a8a96', g: '#7affa0', e: '#40ff80', k: '#0c2a14', hl: '#eaffea', r: '#ff5a8a' } }, // v3.53.5
 
@@ -2232,7 +2367,7 @@
     aparicion: { plan: 'ghost', p: { b: '#4a5a4a', c: '#8aa08a', a: '#a0a090', e: '#a0ff60' }, o: { chains: true } },
     fenix: { plan: 'bird', p: { b: '#e05020', c: '#ffc040', wg: '#ff7030', a: '#ffee80', f: '#ffd040', e: '#ffffff' }, o: { wing: 'spread', crest: true, tail: 'flame' } },
     contemplador: { plan: 'eye', p: { b: '#8a3a5a', c: '#b05a7a', t: '#f0e8e0', e: '#40ff80' } },
-    quimera: { plan: 'beast', p: { b: '#a06a3a', c: '#d0a060', h: '#7a4a20', wg: '#5a6a3a', a: '#e0d0b0', e: '#ffcc00' }, o: { len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.2, ears: 'round', mane: 'lion', wings: 'feather', tail: 'snake', horns: 'goat', jaw: 'open', neck: 1 } },
+    quimera: { plan: 'beast', p: { b: '#a06a3a', c: '#d0a060', h: '#7a4a20', wg: '#5a6a3a', a: '#e0d0b0', e: '#ffcc00', gt: '#c8bca0', sn: '#4a8a3a' }, o: { snakeKey: 'sn', len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.2, ears: 'round', mane: 'lion', tail: 'snake', goatHead: true, jaw: 'open', neck: 1 } },
     golem_lava: { plan: 'golem', p: { b: '#4a3030', c: '#2a1a1a', g: '#ff7020', f: '#ffb030', e: '#ffcc00' }, o: { lava: true } },
     ciclope: { plan: 'humanoid', p: { sk: '#c0a080', cl: '#6a5040', cl2: '#4a3020', h: '#5a3a1a', a: '#8a6a3a', wd: '#6a4a2a', e: '#3070ff' }, o: { size: 'huge', head: 'cyclops', outfit: 'loincloth', weapon: 'club', mouth: 'teeth' } },
     cab_muerte: { plan: 'humanoid', p: { m: '#3a3a46', cl: '#5a0a14', cl2: '#2a0a10', a: '#b0a070', t: '#d8d0c0', e: '#ff2020' }, o: { size: 'large', outfit: 'armor', hat: 'helmet-full', weapon: 'bigsword', cloak: true, shield: 'kite', tabard: true } },
@@ -2371,7 +2506,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
@@ -2642,7 +2777,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */
