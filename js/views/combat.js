@@ -592,7 +592,11 @@
     cold: '−2 de defensa y −1 de precisión por carga', blind: '−4 de precisión', shock: 'puede quedar aturdido',
     stun: 'pierde el turno', silence: 'no puede usar magia', noheal: 'se cura la mitad',
     vigor: 'tiene más vida máxima; al terminar, esa vida de más se va',
+    prone: '−3 de defensa: es más fácil pegarle', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión',
+    corrode: '−2 de armadura', guard: 'más defensa: cuesta más pegarle', exposed: 'menos defensa',
   };
+  // v3.44.4: lo que cambia, escrito en la chapita (así se ve sin pasar el mouse)
+  const FX_TAG = { prone: '−3 DEF', blind: '−4 PREC', fear: '−2 PREC', grab: '−2 PREC', corrode: '−2 ARM', cold: '−2 DEF' };
 
   /** v3.19: quemado, veneno, sangrado, frío o electrizado se ven sobre la criatura mientras duran. */
   const AURA_TYPES = { fire: 'fire', burn: 'fire', poison: 'poison', bleed: 'bleed', cold: 'cold', freeze: 'cold', shock: 'shock', curse: 'curse' };
@@ -603,6 +607,11 @@
     return [...seen].slice(0, 2).map((t) => `<span class="cb-aura is-${t}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>`).join('');
   }
 
+  function tagOf(ef) {
+    let t = FX_TAG[ef.type];
+    if (ef.type === 'guard') t = `+${Number(ef.value) || 1} DEF`;
+    return t ? `<i class="cb-fx-tag">${t}</i>` : '';
+  }
   function effectsHtml(effects) {
     const list = effects || [];
     if (!list.length) return '';
@@ -620,7 +629,7 @@
       const st = ef.stacks > 1 ? ef.stacks : 0;
       const stTxt = st ? ` (x${st}, acumulado)` : '';
       const stB = st ? `<u class="cb-fx-n">x${st}</u>` : '';
-      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${icon(ch.icon, 16, 'px-soft')}${stB}<b>${ef.turns}</b></span>`;
+      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${icon(ch.icon, 16, 'px-soft')}${tagOf(ef)}${stB}<b>${ef.turns}</b></span>`;
     }).join('');
     const more = list.length > max ? `<span class="cb-fx cb-fx-more" title="${list.length - max} efectos más">+${list.length - max}</span>` : '';
     return `<div class="cb-fx-row">${chips}${more}</div>`;
@@ -676,7 +685,7 @@
       <${tag} ${attrs}>
         <div class="cb-sprite">
           ${effectsHtml(u.effects)}
-          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}
+          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}${u.dcDelta ? `<span class="cb-dc-delta is-${u.dcDelta > 0 ? 'up' : 'down'}" title="${esc(u.dcTitle || '')}">${u.dcDelta > 0 ? '+' : '−'}${Math.abs(u.dcDelta)}</span>` : ''}
           ${u.sprite}
           ${auraHtml(u.effects, u.dead)}
           <span class="cb-shadow"></span>
@@ -846,6 +855,7 @@
       effects: e.effects,
       dc: now.defense,
       dcMod: updown(now.defense, e.difficulty || 10), // v3.44.1: con guardia se pone verde (más difícil de pegarle)
+      dcDelta: now.defense - (e.difficulty || 10), // v3.44.4: "−3" abajo del dado (derribada) o "+3" (guardia)
       dcTitle: dcText(e, now.defense),
       stats: [
         stat('PREC', `+${now.attack}`, 'Precisión: lo que suma al dado de 20 para pegarte', updown(now.attack, e.attack || 0)),

@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.44.4: se ve cuánto le bajó la defensa
+
+- **Abajo del dado de cada criatura** sale cuánto le cambió la defensa: "−3" en rojo si está derribada, "+3" en verde si está en guardia. El número del dado ya cambiaba (9 → 6), pero no se notaba.
+- **Las chapitas de los efectos dicen qué hacen:** "−3 DEF" (derribada), "−4 PREC" (ciega), "−2 PREC" (miedo o agarrada), "−2 ARM" (ácido), "+3 DEF" (guardia), además de los turnos que le quedan.
+
 ## Versión 3.44.3: los héroes ya no quedan cortados arriba en la pelea
 
 - **Arreglado:** en grupo, con la pantalla un poco más chica (o con zoom), los equipos (héroe + mascota) no entraban en una fila y uno se iba arriba, afuera de la pelea: se veían solo los pies y las tarjetas flotando arriba a la izquierda. Ahora las tarjetas y los dibujos se achican lo justo para que todos entren en una sola fila.
