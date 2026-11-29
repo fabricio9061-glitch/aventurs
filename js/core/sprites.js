@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Sprites pixel art 32×32 (v1.9.0)
+   Aventurs — Sprites pixel art 32×32 (v1.9.0), pintados a 64×64 desde v3.47
    Cada criatura se DIBUJA con código (sin imágenes externas):
      1. un "plan" de cuerpo (bestia, ave, humanoide, dragón…) con
         proporciones y partes propias de cada especie
@@ -22,6 +22,13 @@
   'use strict';
 
   const N = 32;
+  // v3.47: las criaturas se pintan al doble de detalle (64×64) con el mismo
+  // plan: R = cuántos píxeles finos entran en un píxel del plan; W = lado de la grilla.
+  const HI = 2;
+  let R = 1, W = N;
+  // v3.47: cada trazo del lápiz tiene un número (para dibujar la línea donde
+  // una parte de adelante tapa a una de atrás del mismo color).
+  let PID = null, pidNow = 0;
 
   // ============================================================
   // Colores
@@ -67,12 +74,13 @@
 
   function put(g, x, y, k) {
     x = Math.floor(x); y = Math.floor(y);
-    if (x < 0 || y < 0 || x >= N || y >= N) return;
-    g[y * N + x] = k;
+    if (x < 0 || y < 0 || x >= W || y >= W) return;
+    g[y * W + x] = k;
+    if (PID) PID[y * W + x] = pidNow;
   }
   function get(g, x, y) {
-    if (x < 0 || y < 0 || x >= N || y >= N) return null;
-    return g[y * N + x];
+    if (x < 0 || y < 0 || x >= W || y >= W) return null;
+    return g[y * W + x];
   }
   function ellR(g, cx, cy, rx, ry, k) {
     if (rx <= 0 || ry <= 0) return;
@@ -121,7 +129,7 @@
     for (let i = 1; i < pts.length; i++) {
       const [ax, ay] = pts[i - 1], [bx, by] = pts[i];
       const l = lens[i - 1];
-      const steps = Math.max(1, Math.ceil(l / 0.3));
+      const steps = Math.max(1, Math.ceil(l / (0.3 * R)));
       for (let s = 0; s <= steps; s++) {
         const t = s / steps;
         const d = acc + l * t;
@@ -152,37 +160,41 @@
    */
   function makePen(g, s = 1, dx = 0) {
     const OX = 16, OY = 30;
+    // X/Y: en píxeles del plan (32); XR/YR: en píxeles finos de la grilla (32·R)
     const X = (x) => OX + (x - OX) * s + dx;
     const Y = (y) => OY + (y - OY) * s;
-    const P = (pts) => pts.map(([x, y]) => [X(x), Y(y)]);
+    const XR = (x) => X(x) * R, YR = (y) => Y(y) * R;
+    const P = (pts) => pts.map(([x, y]) => [XR(x), YR(y)]);
+    const sR = s * R;
+    const step = (fn) => (...a) => { pidNow++; fn(...a); };
     return {
       g, s,
-      put: (x, y, k) => put(g, X(x), Y(y), k),
-      ell: (cx, cy, rx, ry, k) => ellR(g, X(cx), Y(cy), rx * s, ry * s, k),
-      dot: (cx, cy, r, k) => dotR(g, X(cx), Y(cy), r * s, k),
-      poly: (pts, k) => polyR(g, P(pts), k),
-      rect: (x, y, w, h, k) => polyR(g, P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), k),
-      line: (pts, r0, r1, k, rm) => lineR(g, P(pts), r0 * s, r1 * s, k, rm != null ? rm * s : null),
-      /** v3.28: baja 1 píxel todo lo que está arriba de la línea y (para respirar) */
+      // un píxel del plan = un cuadradito de R×R (ojos, dientes, narices…)
+      put: step((x, y, k) => {
+        const px = Math.floor(X(x)) * R, py = Math.floor(Y(y)) * R;
+        for (let j = 0; j < R; j++) for (let i = 0; i < R; i++) put(g, px + i, py + j, k);
+      }),
+      // v3.47: un solo píxel fino (en la grilla de 64 es medio píxel del plan)
+      fine: step((x, y, k) => put(g, XR(x), YR(y), k)),
+      ell: step((cx, cy, rx, ry, k) => ellR(g, XR(cx), YR(cy), rx * sR, ry * sR, k)),
+      dot: step((cx, cy, r, k) => dotR(g, XR(cx), YR(cy), r * sR, k)),
+      poly: step((pts, k) => polyR(g, P(pts), k)),
+      rect: step((x, y, w, h, k) => polyR(g, P([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), k)),
+      line: step((pts, r0, r1, k, rm) => lineR(g, P(pts), r0 * sR, r1 * sR, k, rm != null ? rm * sR : null)),
+      /** v3.28: baja 1 píxel (del plan) todo lo que está arriba de la línea y (para respirar) */
       shiftDown: (y) => {
-        const cy = Math.max(1, Math.min(N - 1, Math.floor(Y(y))));
-        for (let py = cy; py >= 1; py--) {
-          for (let px = 0; px < N; px++) {
-            const up = g[(py - 1) * N + px];
-            if (py === cy) { if (up) g[py * N + px] = up; } else g[py * N + px] = up;
-          }
-        }
-        for (let px = 0; px < N; px++) g[px] = null;
+        const cy = Math.max(1, Math.min(N - 1, Math.floor(Y(y)))) * R;
+        for (let n = 0; n < R; n++) shiftRowsDown(g, cy);
       },
       /** cambia de color los píxeles de "from" que cumplan test(x, y) (centro del píxel, en coords del plan) */
       recolor: (from, to, test) => {
-        for (let py = 0; py < N; py++) {
-          for (let px = 0; px < N; px++) {
-            const k = g[py * N + px];
+        for (let py = 0; py < W; py++) {
+          for (let px = 0; px < W; px++) {
+            const k = g[py * W + px];
             if (!k || !from.includes(k)) continue;
-            const lx = OX + (px + 0.5 - dx - OX) / s;
-            const ly = OY + (py + 0.5 - OY) / s;
-            if (test(lx, ly)) g[py * N + px] = to;
+            const lx = OX + ((px + 0.5) / R - dx - OX) / s;
+            const ly = OY + ((py + 0.5) / R - OY) / s;
+            if (test(lx, ly)) g[py * W + px] = to;
           }
         }
       },
@@ -228,8 +240,109 @@
 
   function outlineOf(c) { return mix(shade(c, -0.6), '#0e0805', 0.45); }
 
+  // v3.47: luz cálida y sombra fría (las sombras tiran a violeta, los brillos a crema)
+  const WARM = '#fff2c4', COOL = '#1a1230';
+  const litMemo = new Map();
+  function lit(base, amt) {
+    if (!amt) return base;
+    const key = base + amt.toFixed(3);
+    let v = litMemo.get(key);
+    if (!v) { v = litRaw(base, amt); litMemo.set(key, v); }
+    return v;
+  }
+  function litRaw(base, amt) {
+    return amt > 0 ? mix(base, WARM, Math.min(0.6, amt * 1.05)) : mix(base, COOL, Math.min(0.75, -amt * 1.2));
+  }
+  const TEXTURE = true;
+  const baseKey = (k) => (k && k.endsWith('~') ? k.slice(0, -1) : k);
+
+  /**
+   * v3.47: sombreado con volumen para la grilla fina (64×64): cada parte se
+   * ilumina desde arriba a la izquierda según cuánto le falta para el borde,
+   * con bandas y un tramado en las uniones; línea oscura donde una parte de
+   * adelante tapa otra del mismo color (pata sobre el cuerpo, cabeza sobre el
+   * cuello); brillo en ojos y narices; contorno de un píxel fino.
+   */
+  function finalizeHi(g, pal) {
+    const w = W, C = 7;
+    const col = new Array(w * w).fill(null);
+    const TEX = new Uint8Array(w * w);
+    const run = (x, y, dx, dy, k) => {
+      let n = 0;
+      while (n < C) { const v = get(g, x + dx * (n + 1), y + dy * (n + 1)); if (v !== k) break; n++; }
+      return n + 1; // 1 = está en el borde
+    };
+    for (let y = 0; y < w; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const k = g[i];
+        if (!k) continue;
+        const base = pal[k] || '#ff00ff';
+        const bk = baseKey(k);
+        if (FLAT.has(bk)) {
+          let c = base;
+          // brillo: esquina de arriba a la derecha de un ojo/nariz oscuro, arriba a la izquierda de un ojo de color
+          if (bk === 'k' && get(g, x, y - 1) !== k && get(g, x + 1, y) !== k && get(g, x - 1, y) === k && get(g, x, y + 1) === k) c = mix(base, '#ffffff', 0.6);
+          if (bk === 'e' && get(g, x, y - 1) !== k && get(g, x - 1, y) !== k && (get(g, x + 1, y) === k || get(g, x, y + 1) === k)) c = mix(base, '#ffffff', 0.55);
+          col[i] = c;
+          continue;
+        }
+        const du = run(x, y, 0, -1, k), dd = run(x, y, 0, 1, k), dl = run(x, y, -1, 0, k), dr = run(x, y, 1, 0, k);
+        // volumen: arriba/izquierda más claro, abajo/derecha más oscuro
+        const v = (dd - du) / (dd + du), hz = (dr - dl) / (dr + dl);
+        const L = 0.68 * v + 0.32 * hz;
+        const dith = (x + y) & 1;
+        let amt;
+        if (L > 0.6 || (L > 0.5 && dith)) amt = 0.13;
+        else if (L < -0.58 || (L < -0.48 && dith)) amt = -0.2;
+        else if (L < -0.16 || (L < -0.08 && dith)) amt = -0.09;
+        else amt = 0;
+        // bordes de la parte
+        if (dd === 1) amt = -0.34;
+        else if (du === 1) amt = Math.max(amt, 0) + 0.2;
+        else if (dd === 2) amt = Math.min(amt, -0.2);
+        else if (dr === 1) amt = Math.min(amt, -0.16);
+        else if (dl === 1) amt += 0.05;
+        // textura (pelo, escamas, piedra): trazos cortos sueltos adentro de las partes grandes
+        if (TEXTURE && du > 2 && dd > 2 && dl > 2 && dr > 2 && amt <= 0) {
+          const hsh = ((x * 73856093) ^ (y * 19349663) ^ (x * y * 83492791)) >>> 0;
+          if (hsh % 11 === 0 || (get(g, x - 1, y - 1) === k && TEX[(y - 1) * w + x - 1])) {
+            if (!TEX[i - w - 1] || hsh % 11 === 0) { TEX[i] = hsh % 11 === 0 ? 1 : 0; amt -= 0.1; }
+          }
+        }
+        // una parte de adelante sobre otra del mismo color: línea oscura en el borde
+        if (PID) {
+          const me = PID[i];
+          for (const [ox, oy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+            const nx = x + ox, ny = y + oy;
+            const nk = get(g, nx, ny);
+            if (!nk || baseKey(nk) !== bk) continue;
+            if (PID[ny * w + nx] < me) { amt = -0.46; break; }
+          }
+        }
+        col[i] = lit(base, amt);
+      }
+    }
+    // contorno: un píxel fino, más suave arriba (le llega la luz)
+    for (let y = 0; y < w; y++) {
+      for (let x = 0; x < w; x++) {
+        if (g[y * w + x]) continue;
+        let found = null, fromTop = false;
+        for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+          const k = get(g, x + dx, y + dy);
+          if (k && !NO_OUTLINE.has(baseKey(k))) { found = k; fromTop = dy === 1; break; }
+        }
+        if (!found) continue;
+        const o = outlineOf(pal[found] || '#444444');
+        col[y * w + x] = fromTop ? mix(o, pal[found] || '#444444', 0.22) : o;
+      }
+    }
+    return col;
+  }
+
   /** Pasa de claves a colores: sombreado por bordes + contorno exterior. */
   function finalize(g, pal) {
+    if (R > 1) return finalizeHi(g, pal);
     const col = new Array(N * N).fill(null);
     for (let y = 0; y < N; y++) {
       for (let x = 0; x < N; x++) {
@@ -922,12 +1035,18 @@
   function planTurtle(P, o) {
     const GY = 29.5;
     const big = !!o.big;
-    for (const x of [12, 22]) P.line([[x + 1.5, 23], [x + 1.8, GY - 1]], 1.7, 1.5, 'b~');
+    // v3.47: patas gruesas arriba, con la pata ancha y uñas
+    const leg = (x, k, top = 23) => {
+      P.line([[x, top], [x + 0.5, 26.5], [x - 0.2, GY - 1.2]], 2.1, 1.75, k, 1.9);
+      P.ell(x - 0.6, GY - 0.9, 2.3, 1.05, k);
+      for (const c of [-2.4, -1.2, 0]) P.fine(x - 0.4 + c, GY - 0.6, k.endsWith('~') ? 't~' : 't');
+    };
     P.poly([[26.5, 23], [30, 25.5], [26, 25.5]], 'b');
     P.ell(5.5, big ? 17 : 19.5, big ? 4.2 : 3.6, big ? 3.4 : 3, 'b');
     P.line([[9.5, 22.5], [6, big ? 18.5 : 20.5]], 2.2, 2, 'b');
     P.ell(17, 23.5, 11.5, 9.5, 'c');
     P.recolor(['c'], null, (x, y) => y > 24.2);
+    for (const x of [14.8, 25]) leg(x, 'b~', 24.6);
     P.rect(6, 23.5, 22.5, 1.6, 'a~');
     for (const [x, y] of [[12, 18], [17, 16], [22, 18], [14.5, 21.5], [19.5, 21.5]]) {
       P.line([[x - 2, y], [x - 1, y - 2], [x + 1, y - 2], [x + 2, y], [x + 1, y + 2], [x - 1, y + 2], [x - 2, y]], 0.4, 0.4, 'a');
@@ -936,7 +1055,7 @@
       const y = 23.5 - 9.5 * Math.sqrt(Math.max(0, 1 - ((x - 17) / 11.5) ** 2));
       P.poly([[x - 1.2, y + 1.4], [x + 0.3, y - 2.6], [x + 1.4, y + 1.4]], 'a');
     }
-    for (const x of [8.5, 18.5]) P.line([[x + 1, 23], [x + 1.2, GY - 1]], 1.8, 1.6, 'b');
+    for (const x of [9.5, 19.5]) leg(x, 'b');
     if (o.horns) P.line([[6.5, big ? 14 : 17], [8.5, big ? 11 : 14.5], [8, big ? 9.5 : 13]], 0.8, 0.35, 'a');
     P.put(3.6, big ? 16 : 18.6, 'k'); P.put(4.6, big ? 16 : 18.6, 'e');
     P.line([[2, big ? 18.4 : 20.4], [5.5, big ? 18.6 : 20.6]], 0.45, 0.45, 'o');
@@ -2074,68 +2193,85 @@
 
   function shiftRowsDown(g, cut) {
     for (let y = cut; y >= 1; y--) {
-      for (let x = 0; x < N; x++) {
-        const up = g[(y - 1) * N + x];
-        if (y === cut) { if (up) g[y * N + x] = up; } else g[y * N + x] = up;
+      for (let x = 0; x < W; x++) {
+        const up = g[(y - 1) * W + x];
+        const i = y * W + x;
+        if (y === cut) { if (up) { g[i] = up; if (PID) PID[i] = PID[i - W]; } } else { g[i] = up; if (PID) PID[i] = PID[i - W]; }
       }
     }
-    for (let x = 0; x < N; x++) g[x] = null;
+    for (let x = 0; x < W; x++) g[x] = null;
   }
 
   function animateGrid(g, plan, frame) {
     if (frame === 1) {
-      if (FLOATERS.has(plan)) { g.copyWithin(0, N); g.fill(null, N * (N - 1)); return; }
+      if (FLOATERS.has(plan)) {
+        g.copyWithin(0, W * R); g.fill(null, W * (W - R));
+        if (PID) PID.copyWithin(0, W * R);
+        return;
+      }
       if (NO_SQUASH.has(plan)) return;
       let top = -1, bot = -1;
-      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (g[y * N + x]) { if (top < 0) top = y; bot = y; }
-      if (top >= 0 && bot - top > 6) shiftRowsDown(g, top + Math.round((bot - top) * 0.55));
+      for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (g[y * W + x]) { if (top < 0) top = y; bot = y; }
+      if (top >= 0 && bot - top > 6 * R) {
+        const cut = top + Math.round((bot - top) * 0.55);
+        for (let n = 0; n < R; n++) shiftRowsDown(g, cut);
+      }
       return;
     }
     // parpadeo: los ojos ('e') se tapan con el color de arriba (si son ojos chicos)
     const eyes = [];
-    for (let i = 0; i < N * N; i++) if (g[i] === 'e') eyes.push(i);
-    if (!eyes.length || eyes.length > 14) return;
+    for (let i = 0; i < W * W; i++) if (g[i] === 'e') eyes.push(i);
+    if (!eyes.length || eyes.length > 14 * R * R) return;
     for (const i of eyes) {
-      const up = i >= N ? g[i - N] : null, dn = i < N * (N - 1) ? g[i + N] : null;
-      g[i] = up && up !== 'e' ? up : dn && dn !== 'e' ? dn : 'k';
+      let up = null, dn = null;
+      for (let d = 1; d <= R && !up; d++) { const v = i >= W * d ? g[i - W * d] : null; if (v && v !== 'e') up = v; }
+      for (let d = 1; d <= R && !dn; d++) { const v = i < W * (W - d) ? g[i + W * d] : null; if (v && v !== 'e') dn = v; }
+      g[i] = up || dn || 'k';
     }
   }
 
   function renderCols(spec, frame) {
-    const g = new Array(N * N).fill(null);
-    const P = makePen(g, spec.s || 1, spec.dx || 0);
-    let o = spec.o || {};
-    if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 };
-    (PLANS[spec.plan] || planBeast)(P, o);
-    if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
-    return finalize(g, resolvePalette(spec.p || {}));
+    const keepR = R, keepW = W, keepPid = PID;
+    R = HI; W = N * HI;
+    PID = new Int32Array(W * W); pidNow = 0;
+    try {
+      const g = new Array(W * W).fill(null);
+      const P = makePen(g, spec.s || 1, spec.dx || 0);
+      let o = spec.o || {};
+      if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 };
+      (PLANS[spec.plan] || planBeast)(P, o);
+      if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
+      return { cols: finalize(g, resolvePalette(spec.p || {})), w: W };
+    } finally { R = keepR; W = keepW; PID = keepPid; }
   }
 
-  function colsToSvg(cols) {
+  function colsToSvg(res) {
+    const { cols, w } = res;
     let rects = '';
-    for (let y = 0; y < N; y++) {
+    for (let y = 0; y < w; y++) {
       let x = 0;
-      while (x < N) {
-        const c = cols[y * N + x];
+      while (x < w) {
+        const c = cols[y * w + x];
         if (!c) { x++; continue; }
         let x2 = x + 1;
-        while (x2 < N && cols[y * N + x2] === c) x2++;
+        while (x2 < w && cols[y * w + x2] === c) x2++;
         rects += `<rect x="${x}" y="${y}" width="${x2 - x}" height="1" fill="${c}"/>`;
         x = x2;
       }
     }
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" shape-rendering="crispEdges">${rects}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${w}" shape-rendering="crispEdges">${rects}</svg>`;
   }
 
-  function colsToUrl(cols) {
+  function colsToUrl(res) {
+    const { cols, w } = res;
     try {
       if (typeof document !== 'undefined' && document.createElement) {
         const cv = document.createElement('canvas');
-        cv.width = N; cv.height = N;
+        cv.width = w; cv.height = w;
         const ctx = cv.getContext && cv.getContext('2d');
         if (ctx) {
-          const img = ctx.createImageData(N, N);
-          for (let i = 0; i < N * N; i++) {
+          const img = ctx.createImageData(w, w);
+          for (let i = 0; i < w * w; i++) {
             const c = cols[i];
             if (!c) continue;
             const [r, g, b] = rgb(c);
@@ -2146,7 +2282,7 @@
         }
       }
     } catch (err) { /* sin canvas: SVG */ }
-    return `data:image/svg+xml;utf8,${encodeURIComponent(colsToSvg(cols))}`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(colsToSvg(res))}`;
   }
 
   // v3.21.4: la silueta se dibuja en el dibujo mismo (un filtro CSS
@@ -2154,9 +2290,9 @@
   function urlForSpec(spec, silhouette, frame) {
     const key = (silhouette ? 'sil:' : '') + (frame ? `f${frame}:` : '') + JSON.stringify(spec);
     if (cache.has(key)) return cache.get(key);
-    let cols = renderCols(spec, frame);
-    if (silhouette) cols = cols.map((c) => (c ? '#76644a' : null));
-    const url = colsToUrl(cols);
+    const res = renderCols(spec, frame);
+    if (silhouette) res.cols = res.cols.map((c) => (c ? '#76644a' : null));
+    const url = colsToUrl(res);
     cache.set(key, url);
     return url;
   }
@@ -2173,6 +2309,11 @@
     return `<span class="${c.join(' ')}" style="--px-size:${size}px"><img src="${url}" alt="" draggable="false"></span>`;
   }
 
+  // v3.47: el dibujo fino (64×64) achicado se ve mejor suavizado
+  function spriteTag(url, size, cls) {
+    return imgTag(url, size, [cls, size < 60 ? 'px-soft' : ''].filter(Boolean).join(' '));
+  }
+
   // ---------- API ----------
 
   function dataUrl(enemyOrId) {
@@ -2185,7 +2326,7 @@
     if (!e) return '';
     const cls = [opts.flip ? 'is-flipped' : '', opts.cls || ''].filter(Boolean).join(' ');
     const spec = specFor(e);
-    if (opts.silhouette || opts.still) return imgTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
+    if (opts.silhouette || opts.still) return spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
     return animTag(spec, opts.size || 48, cls, e.id || e.name || '');
   }
 
@@ -2194,7 +2335,7 @@
     const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
     animSeed = (animSeed + 1) % 7;
     const delay = -((hashStr(String(seed)) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
-    const c = ['px-sprite', cls, 'px-anim', FLOATERS.has(spec.plan) ? 'px-float' : ''].filter(Boolean).join(' ');
+    const c = ['px-sprite', cls, 'px-anim', FLOATERS.has(spec.plan) ? 'px-float' : '', size < 60 ? 'px-soft' : ''].filter(Boolean).join(' ');
     return `<span class="${c}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
   }
 
@@ -2252,7 +2393,7 @@
   }
 
   function npcHtml(npc, opts = {}) {
-    return imgTag(urlForSpec(npcSpec(npc)), opts.size || 48, ['px-npc', opts.cls || ''].filter(Boolean).join(' '));
+    return spriteTag(urlForSpec(npcSpec(npc)), opts.size || 48, ['px-npc', opts.cls || ''].filter(Boolean).join(' '));
   }
 
   function heroSpec(raceId, weaponKind, frame) {
@@ -2273,11 +2414,11 @@
   function heroHtml(raceId, opts = {}) {
     const size = opts.size || 48;
     const cls = ['px-hero', opts.cls || ''].filter(Boolean).join(' ');
-    if (opts.still) return imgTag(urlForSpec(heroSpec(raceId, opts.weapon)), size, cls);
+    if (opts.still) return spriteTag(urlForSpec(heroSpec(raceId, opts.weapon)), size, cls);
     const f = [0, 1, 2].map((i) => urlForSpec(heroSpec(raceId, opts.weapon, i)));
     animSeed = (animSeed + 1) % 7;
     const delay = -((hashStr(raceId) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
-    return `<span class="px-sprite ${cls} px-anim" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
+    return `<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
   }
 
   /** Tipo de arma a dibujar según el arma equipada (por nombre/id). */
@@ -2353,7 +2494,7 @@
     if (cache.has(k)) return cache.get(k);
     const g = new Array(N * N).fill(null);
     draw(makePen(g, s || 1));
-    const url = colsToUrl(finalize(g, resolvePalette(palette || {})));
+    const url = colsToUrl({ cols: finalize(g, resolvePalette(palette || {})), w: N });
     cache.set(k, url);
     return url;
   }

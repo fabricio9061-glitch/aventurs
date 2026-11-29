@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.47.0: criaturas con más detalle
+
+- Todas las criaturas (y también los personajes, las mascotas y los habitantes) se dibujan con el doble de detalle: antes eran 32×32 cuadraditos, ahora 64×64, con la misma forma y las mismas animaciones.
+- Luz y sombra con volumen: cada parte del cuerpo se ve redonda (más clara arriba a la izquierda, más oscura abajo), las sombras tiran a violeta y los brillos a crema.
+- Línea oscura donde una parte tapa a otra del mismo color (la pata sobre el cuerpo, la cabeza sobre el cuello), así ya no se ven como un bloque.
+- Brillo en los ojos y las narices, textura suave en el pelo, las escamas y la piedra, y contorno más fino.
+- La tortuga tiene patas con forma y uñas, y se le ven las cuatro.
+- En tamaños chicos (listas, mapa, grupo) el dibujo se achica suavizado para que no se rompa.
+
 ## Versión 3.46.7: el dado sin números abajo
 
 - Se sacó la chapita +3 / −3 de abajo del dado de defensa: ahora solo cambia de color (verde si sube, rojo si baja). Al pasar el mouse por el dado sigue diciendo cuánto es.
