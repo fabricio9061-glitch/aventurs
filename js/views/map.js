@@ -23,18 +23,22 @@
   //   Al medio, las Tierras Bajas (donde empezás) y las Altas, más espaciadas que antes.
   //   A la izquierda, el Pasado; a la derecha, el Futuro. Arriba, el Cielo y (en la esquina) el Espacio.
   //   Abajo, el mar y el Infierno. Cada tierra tiene bordes que ondulan (no son recortes).
-  const W = 3270;
+  const W = 3670; // v3.39.4: 400 más de ancho, para que las Tierras Altas respiren
   const H = 2200;
   const CX = 450; // dónde empiezan las Tierras Bajas (a la izquierda queda el Pasado)
   const CY = 560; // dónde empiezan las tierras del medio (arriba queda el Cielo)
   const SX = 1.3; // las tierras del medio, más espaciadas que en el mapa viejo
   const SY = 1.45;
+  const HX = 1.57; // v3.39.4: las Tierras Altas, más anchas todavía (estaban saturadas)
   /** Un punto del mapa viejo de las Tierras Bajas y Altas, en el mapa nuevo. */
-  const mid = (x, y) => ({ x: CX + x * SX, y: CY + y * SY });
+  const mid = (x, y) => ({ x: x <= 1280 ? CX + x * SX : CX + 1280 * SX + (x - 1280) * SX * HX, y: CY + y * SY });
+  /** v3.39.4: las coordenadas del dibujo de alrededor, corridas para dejar lugar a las Tierras Altas más anchas. */
+  const fx = (x) => (x <= 2114 ? x : x <= 2816 ? 2114 + (x - 2114) * HX : x + 400);
+  const fp = (pts) => pts.map(([x, y]) => [x === W ? W : fx(x), y]);
   const MID_H = Math.round(860 * SY); // alto de las Tierras Bajas y Altas
   const BOT_Y = CY + MID_H; // donde terminan las tierras del medio
   const OLD_W = CX + 1280 * SX; // donde termina el reino de antes (ahí empieza la Bruma)
-  const HIGH_W = CX + 1820 * SX; // donde terminan las Tierras Altas (ahí empieza el Futuro)
+  const HIGH_W = mid(1820, 0).x; // donde terminan las Tierras Altas (ahí empieza el Futuro)
   const U = () => A.UI;
 
   let mainEl = null;
@@ -432,19 +436,19 @@
   function lands() {
     if (landsCache) return landsCache;
     const e = {
-      skyPast: noisyEdge([[0, 640], [160, 520], [300, 470], [430, 520]], 11, 40),
-      skyMid: noisyEdge([[430, 520], [700, 470], [1000, 520], [1300, 455], [1650, 500], [1950, 450], [2250, 510], [2560, 470], [2700, 520]], 12, 36),
-      skySpace: noisyEdge([[2520, 0], [2620, 150], [2580, 330], [2700, 520]], 13, 60),
-      spaceFut: noisyEdge([[2700, 520], [2900, 600], [3100, 560], [W, 640]], 14, 40),
-      futLeft: noisyEdge([[2700, 520], [2880, 700], [2860, 1000], [2920, 1250], [2860, 1520], [2950, 1760]], 15, 50),
-      futHell: noisyEdge([[2950, 1760], [3100, 1840], [W, 1810]], 16, 30),
-      pastRight: noisyEdge([[430, 520], [400, 760], [440, 1000], [380, 1250], [430, 1500], [340, 1720], [250, 1880]], 17, 45),
-      pastSea: noisyEdge([[250, 1880], [120, 1930], [0, 1910]], 18, 30),
-      hellTop: noisyEdge([[1050, H], [1120, 2040], [1300, 1860], [1600, 1800], [2000, 1840], [2350, 1780], [2700, 1810], [2950, 1760]], 19, 40),
+      skyPast: noisyEdge(fp([[0, 640], [160, 520], [300, 470], [430, 520]]), 11, 40),
+      skyMid: noisyEdge(fp([[430, 520], [700, 470], [1000, 520], [1300, 455], [1650, 500], [1950, 450], [2250, 510], [2560, 470], [2700, 520]]), 12, 36),
+      skySpace: noisyEdge(fp([[2520, 0], [2620, 150], [2580, 330], [2700, 520]]), 13, 60),
+      spaceFut: noisyEdge(fp([[2700, 520], [2900, 600], [3100, 560], [W, 640]]), 14, 40),
+      futLeft: noisyEdge(fp([[2700, 520], [2880, 700], [2860, 1000], [2920, 1250], [2860, 1520], [2950, 1760]]), 15, 50),
+      futHell: noisyEdge(fp([[2950, 1760], [3100, 1840], [W, 1810]]), 16, 30),
+      pastRight: noisyEdge(fp([[430, 520], [400, 760], [440, 1000], [380, 1250], [430, 1500], [340, 1720], [250, 1880]]), 17, 45),
+      pastSea: noisyEdge(fp([[250, 1880], [120, 1930], [0, 1910]]), 18, 30),
+      hellTop: noisyEdge(fp([[1050, H], [1120, 2040], [1300, 1860], [1600, 1800], [2000, 1840], [2350, 1780], [2700, 1810], [2950, 1760]]), 19, 40),
     };
     landsCache = {
-      sky: [[0, 0], [2600, 0], ...e.skySpace, ...rev(e.skyMid), ...rev(e.skyPast)],
-      space: [[2600, 0], [W, 0], ...rev(e.spaceFut), ...rev(e.skySpace)],
+      sky: [[0, 0], [fx(2600), 0], ...e.skySpace, ...rev(e.skyMid), ...rev(e.skyPast)],
+      space: [[fx(2600), 0], [W, 0], ...rev(e.spaceFut), ...rev(e.skySpace)],
       future: [...e.spaceFut, [W, 1810], ...rev(e.futHell), ...rev(e.futLeft)],
       past: [...e.skyPast, ...e.pastRight, ...e.pastSea],
       hell: [...e.hellTop, ...e.futHell, [W, H]],
@@ -469,13 +473,13 @@
     const rnd = seeded(2401);
     const stars = [];
     for (let i = 0; i < 70; i++) {
-      const x = 2620 + rnd() * (W - 2630);
+      const x = fx(2620) + rnd() * (W - fx(2630));
       const y = 10 + rnd() * 520;
       stars.push(`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rnd() < 0.18 ? 1.6 : 0.9}"/>`);
     }
-    const clouds = [[120, 90], [380, 300], [640, 140], [930, 360], [1180, 70], [1560, 380], [1300, 260], [2000, 90], [2320, 230], [860, 30], [200, 420]].map(([x, y]) =>
+    const clouds = [[120, 90], [380, 300], [640, 140], [930, 360], [1180, 70], [1560, 380], [1300, 260], [2000, 90], [2320, 230], [860, 30], [200, 420], [2600, 300], [2800, 120]].map(([x0, y]) => [fx(x0), y]).map(([x, y]) =>
       `<path d="M ${x - 26} ${y + 8} a 10 10 0 0 1 10 -12 a 13 13 0 0 1 23 -3 a 10 10 0 0 1 18 9 a 7 7 0 0 1 1 6 Z"/>`).join('');
-    const embers = [[1300, 2100], [1450, 1930], [1820, 2160], [1900, 1950], [2250, 2140], [2550, 1900], [2700, 2120], [3000, 1920], [3150, 2100], [2950, 2170]].map(([x, y]) =>
+    const embers = [[1300, 2100], [1450, 1930], [1820, 2160], [1900, 1950], [2250, 2140], [2550, 1900], [2700, 2120], [3000, 1920], [3150, 2100], [2950, 2170]].map(([x0, y]) => [fx(x0), y]).map(([x, y]) =>
       `<path d="M ${x - 5} ${y + 5} q -2 -8 3 -12 q 0 6 4 6 q 2 -4 1 -7 q 6 6 2 13 Z"/>`).join('');
     return `
         <defs>
@@ -498,8 +502,8 @@
           ${landHtml('space', 'is-space', L.space, 'url(#mp-space)', `<g class="realm-stars">${stars.join('')}</g>`)}
           ${landHtml('hell', 'is-hell', L.hell, 'url(#mp-hell)', `<g class="realm-embers">${embers}</g>`)}
           <text class="map-realm-title is-sky" x="760" y="470" text-anchor="middle">El Cielo</text>
-          <text class="map-realm-title is-space is-small" x="3010" y="500" text-anchor="middle">El Espacio</text>
-          <text class="map-realm-title is-hell" x="2960" y="${H - 34}" text-anchor="middle">El Infierno</text>
+          <text class="map-realm-title is-space is-small" x="${fx(3010)}" y="500" text-anchor="middle">El Espacio</text>
+          <text class="map-realm-title is-hell" x="${fx(2960)}" y="${H - 34}" text-anchor="middle">El Infierno</text>
         </g>`;
   }
 
@@ -516,9 +520,9 @@
     }
     const volcs = [[70, 650], [350, 1560], [60, 1120], [330, 760]].map(([x, y]) => `<path d="M ${x - 26} ${y + 14} L ${x - 6} ${y - 14} L ${x + 6} ${y - 14} L ${x + 26} ${y + 14} Z"/><path class="tl-smoke" d="M ${x} ${y - 16} q -6 -8 0 -14 q 6 -6 0 -12"/>`).join('');
     const grid = [];
-    for (let x = 2690; x < W; x += 46) grid.push(`<path d="M ${x} 480 L ${x} 1840"/>`);
-    for (let y = 520; y < 1840; y += 46) grid.push(`<path d="M 2640 ${y} L ${W} ${y}"/>`);
-    const towers = [[3230, 700, 60], [2920, 760, 44], [3240, 1300, 64], [3100, 1820, 50], [2930, 1150, 40], [3220, 1830, 56], [2900, 1820, 46]].map(([x, y, h]) => `<rect x="${x - 9}" y="${y - h}" width="18" height="${h}"/><rect class="tl-lit" x="${x - 4}" y="${y - h + 8}" width="3" height="3"/><rect class="tl-lit" x="${x + 2}" y="${y - h + 20}" width="3" height="3"/>`).join('');
+    for (let x = fx(2690); x < W; x += 46) grid.push(`<path d="M ${x} 480 L ${x} 1840"/>`);
+    for (let y = 520; y < 1840; y += 46) grid.push(`<path d="M ${fx(2640)} ${y} L ${W} ${y}"/>`);
+    const towers = [[3230, 700, 60], [2920, 760, 44], [3240, 1300, 64], [3100, 1820, 50], [2930, 1150, 40], [3220, 1830, 56], [2900, 1820, 46]].map(([x0, y, h]) => [fx(x0), y, h]).map(([x, y, h]) => `<rect x="${x - 9}" y="${y - h}" width="18" height="${h}"/><rect class="tl-lit" x="${x - 4}" y="${y - h + 8}" width="3" height="3"/><rect class="tl-lit" x="${x + 2}" y="${y - h + 20}" width="3" height="3"/>`).join('');
     return `
         <defs>
           <linearGradient id="mp-jungle" x1="0" y1="0" x2="0" y2="1">
@@ -534,7 +538,7 @@
           ${landHtml('past', 'is-past', L.past, 'url(#mp-jungle)', `<g class="tl-ferns">${ferns.join('')}</g><g class="tl-volcs">${volcs}</g>`)}
           ${landHtml('future', 'is-future', L.future, 'url(#mp-machine)', `<g class="tl-grid">${grid.join('')}</g><g class="tl-towers">${towers}</g>`)}
           <text class="map-realm-title is-past is-small" x="200" y="1820" text-anchor="middle">El Pasado</text>
-          <text class="map-realm-title is-future is-small" x="3080" y="1730" text-anchor="middle">El Futuro</text>
+          <text class="map-realm-title is-future is-small" x="${fx(3080)}" y="1730" text-anchor="middle">El Futuro</text>
         </g>`;
   }
 
@@ -644,7 +648,7 @@
         <rect width="${W}" height="${H}" fill="url(#mp-paper)"/>
         <path class="map-sea" d="${smoothD([[0, 1560], ...[[0, 690], [120, 660], [260, 700], [380, 730], [600, 660], [720, 690], [900, 700], [1000, 720], [1180, 700], [1280, 735], [1500, 760], [1620, 745], [1820, 770]].map(([x, y]) => [mid(x, 0).x, mid(0, y).y]), [W, 1700], [W, H], [0, H]], true)}" fill="url(#mp-sea)"/>
         ${mistLine(OLD_W + 10, CY + 30, OLD_W + 10, BOT_Y - 30)}
-        <text class="map-region-title is-high" x="${mid(1450, 0).x}" y="${BOT_Y - 70}" text-anchor="middle">Tierras Altas</text>
+        <text class="map-region-title is-high" x="${mid(1550, 0).x}" y="${BOT_Y - 70}" text-anchor="middle">Tierras Altas</text>
         <text class="map-region-title is-low" x="${mid(560, 0).x}" y="${BOT_Y - 28}" text-anchor="middle">Tierras Bajas</text>
         <g class="map-waves">${[[120, 2000], [420, 2080], [700, 1980], [300, 2150], [860, 2120], [560, 2170], [960, 2030], [180, 2100]].map(([x, y]) => `<path d="M ${x - 22} ${y} q 11 -9 22 0 t 22 0"/>`).join('')}</g>
         <text class="map-region-title is-sea" x="560" y="${H - 60}" text-anchor="middle">Mar del Sur</text>

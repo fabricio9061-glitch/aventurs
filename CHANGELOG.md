@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.39.4: Tierras Altas con más aire
+
+- **Las Tierras Altas estaban saturadas**: ahora son mucho más anchas (el mapa creció hacia la derecha y el Futuro y el Espacio se corrieron).
+- **Los jefes ya no se amontonan**: cada guarida (las de corona) queda separada de las otras, aunque salgan del mismo lugar.
+- Todo lo demás sigue igual: caminos, distancias y niveles. Si habías movido zonas con el editor, se acomodan solas.
+
 ## Versión 3.39.3: cada lugar al lado de sus vecinos
 
 - **Las grietas, junto a su tierra:** la **Grieta del Pasado** ahora sale de la **Fortaleza Caída** (al oeste, pegada a la Era de los Dinosaurios) y la **Grieta del Futuro** sale del **Desierto de Cristal** (al este, pegada al Mundo de las Máquinas). Antes salían del Bastión del Alba y de la Ciénaga Primordial, en el medio del mapa. Seren te sigue dando las misiones en el Bastión.
