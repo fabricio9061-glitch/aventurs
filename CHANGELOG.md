@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.9: la Quimera, como la de la imagen
+
+- La Quimera tiene alas blancas de plumas, melena con púas y colmillos. La cabeza de carnero (gris azulada, con el cuerno enrulado) le sale del pecho, abajo de la de león, y la cola es una serpiente verde.
+
 ## Versión 3.53.8: el Serafín, blanco
 
 - El Serafín ahora es blanco: alas blancas con manchas rojas abajo, ojos celestes con párpado, y una fila de ojos al medio con el grande en el centro.

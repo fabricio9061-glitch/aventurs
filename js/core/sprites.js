@@ -558,15 +558,18 @@
     if (o.wings === 'feather') featherWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
     // v3.53.6: la quimera: una cabeza de cabra que sale del lomo
     if (o.goatHead) {
-      const gx = cx + 1.4, gy = cy - ry - 5;
-      P.line([[cx + 2, cy - ry + 1.4], [gx + 0.4, gy + 2.6]], 1.6, 1.3, 'gt');
-      P.line(bez([gx + 0.6, gy - 1.2], [gx + 2, gy - 4.6], [gx + 5.2, gy - 4.2], [gx + 5.2, gy - 0.4], 10), 0.8, 0.35, 'a');
-      P.ell(gx, gy, 2.3, 2.0, 'gt');
-      P.poly([[gx - 1.4, gy - 0.6], [gx - 4.4, gy + 0.6], [gx - 4.2, gy + 1.8], [gx - 1, gy + 1.8]], 'gt');
-      P.poly([[gx + 1, gy - 0.6], [gx + 3.6, gy + 0.2], [gx + 1.6, gy + 0.9]], 'gt~');
-      P.line([[gx - 3, gy + 1.8], [gx - 2.8, gy + 4]], 0.6, 0.25, 'gt~');
-      P.fine(gx - 0.9, gy - 0.5, 'k'); P.fine(gx - 0.4, gy - 0.5, 'e');
-      P.fine(gx - 4.2, gy + 0.8, 'k');
+      // v3.53.9: cabeza de carnero que sale del pecho, de costado, con el cuerno enrulado
+      const gx = xl + 1.2, gy = cy + ry * 0.75;
+      P.line([[gx + 3, gy - 0.4], [gx + 1, gy]], 1.8, 1.6, 'gt');
+      P.ell(gx, gy, 2.4, 2.1, 'gt');
+      P.poly([[gx - 1.2, gy - 0.6], [gx - 4.4, gy + 0.8], [gx - 4.2, gy + 2.2], [gx - 0.6, gy + 2.2]], 'gt');
+      P.line([[gx - 4, gy + 1.7], [gx - 1.4, gy + 1.9]], 0.25, 0.25, 'o');
+      P.fine(gx - 3.4, gy + 2.4, 't'); P.fine(gx - 2.4, gy + 2.4, 't');
+      const curl = [];
+      for (let i = 0; i <= 16; i++) { const t = i / 16, an = -Math.PI * 0.6 + t * Math.PI * 1.9, r = 2.3 - t * 1.4; curl.push([gx + 0.9 + Math.cos(an) * r, gy - 0.6 + Math.sin(an) * r]); }
+      P.line(curl, 0.85, 0.4, 'a');
+      P.fine(gx - 1.4, gy - 0.4, 'e2');
+      P.fine(gx - 3.8, gy + 0.9, 'k');
     }
   }
 
@@ -2362,7 +2365,7 @@
     aparicion: { plan: 'ghost', p: { b: '#4a5a4a', c: '#8aa08a', a: '#a0a090', e: '#a0ff60' }, o: { chains: true } },
     fenix: { plan: 'bird', p: { b: '#e05020', c: '#ffc040', wg: '#ff7030', a: '#ffee80', f: '#ffd040', e: '#ffffff' }, o: { wing: 'spread', crest: true, tail: 'flame' } },
     contemplador: { plan: 'eye', p: { b: '#8a3a5a', c: '#b05a7a', t: '#f0e8e0', e: '#40ff80' } },
-    quimera: { plan: 'beast', p: { b: '#a06a3a', c: '#d0a060', h: '#7a4a20', wg: '#5a6a3a', a: '#e0d0b0', e: '#ffcc00', gt: '#c8bca0', sn: '#4a8a3a' }, o: { snakeKey: 'sn', len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.2, ears: 'round', mane: 'lion', tail: 'snake', goatHead: true, jaw: 'open', neck: 1 } },
+    quimera: { plan: 'beast', p: { b: '#a07a4a', c: '#d0b080', h: '#6a4a2a', wg: '#f0ece0', a: '#e0d0a8', e: '#ffcc00', e2: '#e03020', gt: '#8aa2aa', sn: '#6a9a3a' }, o: { snakeKey: 'sn', len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.2, ears: 'round', mane: 'lion', back: 'bristles', wings: 'feather', wingSize: 0.8, tail: 'snake', goatHead: true, jaw: 'open', fangs: true, neck: 1 } },
     golem_lava: { plan: 'golem', p: { b: '#4a3030', c: '#2a1a1a', g: '#ff7020', f: '#ffb030', e: '#ffcc00' }, o: { lava: true } },
     ciclope: { plan: 'humanoid', p: { sk: '#c0a080', cl: '#6a5040', cl2: '#4a3020', h: '#5a3a1a', a: '#8a6a3a', wd: '#6a4a2a', e: '#3070ff' }, o: { size: 'huge', head: 'cyclops', outfit: 'loincloth', weapon: 'club', mouth: 'teeth' } },
     cab_muerte: { plan: 'humanoid', p: { m: '#3a3a46', cl: '#5a0a14', cl2: '#2a0a10', a: '#b0a070', t: '#d8d0c0', e: '#ff2020' }, o: { size: 'large', outfit: 'armor', hat: 'helmet-full', weapon: 'bigsword', cloak: true, shield: 'kite', tabard: true } },
