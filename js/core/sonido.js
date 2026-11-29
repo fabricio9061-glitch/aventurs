@@ -426,6 +426,554 @@
   // w = { at, dice, style } en milisegundos desde ahora
   // ---------------------------------------------------------------
 
+  // ---------------------------------------------------------------
+  // v3.41: cada criatura con su voz, cada hechizo con su firma,
+  // y el golpe suena según contra qué pegás
+  // ---------------------------------------------------------------
+
+  // Vocales (formantes) para las voces: a, e, i, o, u
+  const VOWEL = { a: [800, 1150, 2900], e: [400, 1600, 2700], i: [300, 2200, 3000], o: [450, 800, 2830], u: [325, 700, 2530] };
+  let distCurve = null;
+  function distortion() {
+    if (distCurve) return distCurve;
+    const n = 1024;
+    distCurve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / n) * 2 - 1; distCurve[i] = Math.tanh(x * 4); }
+    return distCurve;
+  }
+
+  /**
+   * Una voz: una sierra que pasa por la boca (formantes).
+   * o = { f, f2, glide, g, a, hold, vowel, size, rough, vib, dist, pan, send, type, breath }
+   */
+  function vox(t, dur, o) {
+    const os = ctx.createOscillator();
+    os.type = o.type || 'sawtooth';
+    os.frequency.setValueAtTime(Math.max(20, o.f), t);
+    if (o.f2) os.frequency.exponentialRampToValueAtTime(Math.max(20, o.f2), t + (o.glide || dur));
+    const stops = [os];
+    if (o.vib) {
+      const l = ctx.createOscillator(); const lg = ctx.createGain();
+      l.frequency.value = o.vib[0]; lg.gain.value = o.vib[1];
+      l.connect(lg); lg.connect(os.frequency); stops.push(l);
+    }
+    let src = os;
+    if (o.rough) {
+      // aspereza: el volumen tiembla rápido (gruñido)
+      const am = ctx.createGain(); am.gain.value = 0.55;
+      const l = ctx.createOscillator(); const lg = ctx.createGain();
+      l.frequency.value = o.rough; lg.gain.value = 0.45;
+      l.connect(lg); lg.connect(am.gain); stops.push(l);
+      src.connect(am); src = am;
+    }
+    if (o.dist) {
+      const ws = ctx.createWaveShaper(); ws.curve = distortion();
+      src.connect(ws); src = ws;
+    }
+    const mix = ctx.createGain();
+    mix.gain.value = 2.2; // la boca se come mucho volumen
+    const size = o.size || 1;
+    const fm = VOWEL[o.vowel || 'a'];
+    fm.forEach((f, i) => {
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = f * size; bp.Q.value = 6 + i * 2;
+      const gg = ctx.createGain(); gg.gain.value = [1, 0.6, 0.25][i] * 2.2;
+      src.connect(bp); bp.connect(gg); gg.connect(mix);
+    });
+    const g = ctx.createGain();
+    env(g, t, dur, o.g != null ? o.g : 0.25, o.a != null ? o.a : 0.03, o.hold);
+    mix.connect(g);
+    route(g, o);
+    stops.forEach((s) => { s.start(t); s.stop(t + dur + 0.05); });
+    if (o.breath) noise(t, dur * 0.9, { ft: 'bandpass', f: fm[1] * size, q: 1.5, g: o.breath, a: o.a || 0.03, pan: o.pan });
+  }
+
+  // ---- Qué voz tiene cada criatura ----
+
+  const VOICE_RX = [
+    [/esquelet|huesos|osario/, 'bones'],
+    [/murci[eé]lago/, 'squeak'],
+    [/\bloro\b|gaviota/, 'bird'],
+    [/cultista|sacerdote|\bmago\b|bruja|bandido|contrabandista|contramaestre|grumete|\bpirata|cazador de la tribu|aprendiz/, 'man'],
+    [/vampir|nigromante|\blich\b|caballero de la muerte|caballero del abismo|rey de la escarcha|barquero|momia real|heraldo/, 'lord'],
+    [/drag[oó]n|draco|wyrm|wyvern|guiverno|dracolich|sierpe|drac[oó]nido/, 'dragon'],
+    [/esquelet|huesos|osario/, 'bones'],
+    [/zombi|necr[oó]fago|momia|ghoul|cad[aá]ver|ahogado|resucitad|siervo de sangre/, 'zombie'],
+    [/fantasma|espectro|\balma|aparici|banshee|esp[ií]ritu|sombra|wisp|fuego fatuo|lamento|pesadilla/, 'ghost'],
+    [/g[oó]lem|aut[oó]mata|armadura viva|constructo|g[aá]rgola|engranaje|m[aá]quina|robot|\bdron|androide|mec[aá]nic/, 'metal'],
+    [/slime|limo|baba|gelatin|cieno|lodo|sanguijuela/, 'ooze'],
+    [/demonio|diablo|diablillo|\bimp\b|[ií]ncubo|s[uú]cubo|infernal|balrog|torturador|pecado/, 'demon'],
+    [/kraken|leviat|tibur[oó]n|calamar|pulpo|medusa|cangrejo|\bpez\b|anguila|ballena|sirena|trit[oó]n|cthulhu|profundo/, 'water'],
+    [/murci[eé]lago|\brata\b|rat[oó]n|ardilla|conejo|liebre/, 'squeak'],
+    [/ara[ñn]a|escorpi|escarab|hormiga|avispa|abeja|mosc|ciempi|langost|mantis|insect|gusano|larva|polilla|colmena|enjambre/, 'bug'],
+    [/pterod|loro|cuervo|[aá]guila|halc[oó]n|b[uú]ho|grifo|harp[ií]a|arp[ií]a|\bave\b|p[aá]jaro|f[eé]nix|buitre|gaviota|lechuza|\broc\b|cocatriz/, 'bird'],
+    [/saurio|raptor|triceratops|dilofo|compsognato|\brex\b/, 'roar'],
+    [/serpiente|v[ií]bora|cobra|lagart|cocodr|basilisco|naga|salamandra|tortuga|sapo/, 'hiss'],
+    [/lobo|perro|chacal|hiena|zorro|\bcan\b|sabueso|warg|huargo|cerbero|cancerbero|lic[aá]ntropo|kitsune/, 'dog'],
+    [/\boso\b|tigre|le[oó]n|pantera|jaguar|leopardo|mant[ií]cora|quimera|bestia|behemot|mamut|esfinge|tarrasca|panda|gato/, 'roar'],
+    [/jabal[ií]|\bcerdo|\btoro\b|minotauro|b[uú]falo|carnero|cabra|ciervo|alce|unicornio|caballo|pegaso/, 'grunt'],
+    [/gigante|ogro|troll|ettin|c[ií]clope|tit[aá]n|coloso|yeti|devorador de mundos/, 'giant'],
+    [/hada|duende|pixie|n[ií]nfa|dr[ií]ade/, 'fey'],
+    [/[aá]ngel|serafin|seraf[ií]n|querub|celestial|valquiria|principado|potestad|virtud|dominaci|trono|\bdios\b/, 'angel'],
+    [/[aá]rbol|\bent\b|treant|planta|hongo|seta|enredadera|mandr[aá]gora/, 'plant'],
+    [/goblin|kobold|gnomo|trasgo/, 'goblin'],
+    [/alien|marciano|\bgris\b|xeno|estelar|mente colmena/, 'alien'],
+    [/contemplador|horror|aberraci/, 'weird'],
+    [/djinn|genio|elemental del aire|elemental del rayo/, 'wind'],
+  ];
+  const FAMILY_VOICE = [
+    ['dragon', 'dragon'], ['undead', 'zombie'], ['spirit', 'ghost'], ['demon', 'demon'], ['construct', 'metal'], ['ooze', 'ooze'],
+    ['giant', 'giant'], ['insect', 'bug'], ['reptile', 'hiss'], ['aquatic', 'water'], ['marine', 'water'], ['plant', 'plant'],
+    ['fey', 'fey'], ['celestial', 'angel'], ['alien', 'alien'], ['aberration', 'weird'], ['elemental', 'elemental'],
+    ['flying', 'bird'], ['beast', 'roar'], ['goblinoid', 'goblin'], ['humanoid', 'man'], ['arcane', 'weird'],
+  ];
+
+  const voiceCache = {};
+  function profileOf(d) {
+    if (!d) return { kind: 'man', size: 1, pitch: 1 };
+    const id = d.id || d.species || d.name || '';
+    const ck = `${id}|${d.category || ''}`;
+    if (voiceCache[ck]) return voiceCache[ck];
+    const txt = `${d.id || ''} ${d.species || ''} ${d.name || ''}`.toLowerCase().replace(/_/g, ' ');
+    const fam = (d.family || []).concat(d.tags || []);
+    let kind = null;
+    for (const [rx, k] of VOICE_RX) if (rx.test(txt)) { kind = k; break; }
+    if (!kind) for (const [f, k] of FAMILY_VOICE) if (fam.includes(f)) { kind = k; break; }
+    if (kind === 'elemental') {
+      kind = fam.includes('fire') || /fuego|lava|magma|brasa|ascua/.test(txt) ? 'fire'
+        : fam.includes('cold') || /hielo|escarcha|nieve/.test(txt) ? 'ice'
+          : /agua|marea|ola/.test(txt) ? 'water'
+            : /aire|viento|tormenta|rayo/.test(txt) ? 'wind'
+              : fam.includes('arcane') || fam.includes('magic') || /arcan/.test(txt) ? 'weird' : 'rock';
+    }
+    if (kind === 'man' && fam.includes('undead')) kind = 'zombie';
+    let size = 1;
+    if (fam.includes('small') || (d.tier === 1 && d.category === 'weak')) size = 1.35;
+    if (fam.includes('big') || fam.includes('heavy') || fam.includes('giant')) size = 0.75;
+    if (fam.includes('legendary') || fam.includes('ancient')) size *= 0.85;
+    if (d.category === 'boss') size *= 0.7;
+    // cada criatura un poquito distinta, siempre igual
+    const pitch = size * (0.88 + (hash(id) % 25) / 100);
+    voiceCache[ck] = { kind: kind || 'roar', size, pitch };
+    return voiceCache[ck];
+  }
+
+  /** Lo que hay detrás de una tarjeta de la pelea (criatura, mascota o héroe). */
+  function dataOf(key) {
+    const k = String(key || '');
+    const S = A.State || {};
+    const c = S.combat;
+    if (k.startsWith('enemy:') && c && c.enemies) return c.enemies.find((e) => `enemy:${e.instanceId}` === k) || null;
+    if (k === 'pet') return S.player && S.player.pet ? S.player.pet : null;
+    if (k.startsWith('pet:') && S.heroById) { const h = S.heroById(k.slice(4)); return h && h.pet ? h.pet : null; }
+    return null;
+  }
+
+  /**
+   * La criatura habla. mood: 'attack' (amenaza), 'hurt' (le duele), 'die' (cae), 'intro' (aparece).
+   * k = fuerza (1 normal).
+   */
+  function cry(prof, mood, t, k) {
+    const p = prof.pitch;
+    const sz = prof.size;
+    const pan = rnd(-0.3, 0.3);
+    const L = mood === 'die' ? 1.5 : mood === 'intro' ? 1.3 : mood === 'hurt' ? 0.45 : 0.8; // largo
+    const drop = mood === 'die' ? 0.55 : mood === 'hurt' ? 0.8 : 0.92; // cuánto baja el tono
+    const up = mood === 'hurt' ? 1.25 : 1;
+    const g = (k || 1) * (mood === 'hurt' ? 0.7 : 1);
+    switch (prof.kind) {
+      case 'dragon':
+        vox(t, 1.4 * L, { f: 95 * p * up, f2: 60 * p * drop, g: 0.32 * g, a: 0.08, vowel: 'a', size: 0.55, rough: 38, dist: true, breath: 0.12 * g, send: 0.3, pan });
+        vox(t + 0.05, 1.3 * L, { f: 190 * p * up, f2: 120 * p * drop, g: 0.12 * g, a: 0.1, vowel: 'o', size: 0.6, rough: 27, send: 0.3, pan });
+        noise(t, 1.2 * L, { ft: 'lowpass', f: 300, f2: 120, g: 0.25 * g, a: 0.1 });
+        break;
+      case 'roar':
+        vox(t, 0.9 * L, { f: 120 * p * up, f2: 80 * p * drop, g: 0.3 * g, a: 0.05, vowel: mood === 'hurt' ? 'e' : 'a', size: 0.7 * sz, rough: 42, breath: 0.08 * g, pan });
+        break;
+      case 'dog':
+        if (mood === 'die') { vox(t, 1.1, { f: 520 * p, f2: 300 * p, g: 0.16 * g, a: 0.05, vowel: 'u', size: 0.9, type: 'triangle', vib: [5, 10], pan }); break; }
+        if (mood === 'hurt') { vox(t, 0.25, { f: 700 * p, f2: 500 * p, g: 0.16 * g, a: 0.005, vowel: 'i', size: 0.9, pan }); break; }
+        if (mood === 'intro') { vox(t, 1.6, { f: 380 * p, f2: 620 * p, glide: 0.6, g: 0.14 * g, a: 0.15, vowel: 'u', size: 0.9, type: 'triangle', vib: [5, 9], send: 0.5, pan }); break; }
+        for (let i = 0; i < 2; i++) vox(t + i * 0.17, 0.14, { f: 280 * p, f2: 200 * p, g: 0.25 * g, a: 0.004, vowel: 'a', size: 0.85, rough: 30, pan });
+        vox(t + 0.36, 0.5, { f: 90 * p, f2: 80 * p, g: 0.16 * g, a: 0.04, vowel: 'o', size: 0.75, rough: 40, pan });
+        break;
+      case 'grunt':
+        for (let i = 0; i < (mood === 'hurt' ? 1 : 2); i++) vox(t + i * 0.2, 0.22 * (mood === 'die' ? 3 : 1), { f: 140 * p * up, f2: 100 * p * drop, g: 0.26 * g, a: 0.01, vowel: 'o', size: 0.8 * sz, rough: 55, breath: 0.06, pan });
+        break;
+      case 'squeak':
+        for (let i = 0; i < (mood === 'die' ? 1 : 3); i++) tone(t + i * 0.08, mood === 'die' ? 0.5 : 0.07, { type: 'triangle', f: 2600 * p * up, f2: (mood === 'die' ? 1500 : 3400) * p, g: 0.08 * g, pan });
+        break;
+      case 'bug': {
+        const n = mood === 'die' ? 14 : 9;
+        for (let i = 0; i < n; i++) noise(t + i * 0.03, 0.018, { ft: 'bandpass', f: rnd(2500, 4500) * p, q: 6, g: 0.18 * g * (mood === 'die' ? 1 - i / n : 1), pan });
+        tone(t, 0.4 * L, { type: 'sawtooth', f: 180 * p, g: 0.04 * g, lp: 2500, vib: [40, 30], pan });
+        break;
+      }
+      case 'hiss':
+        noise(t, 0.7 * L, { ft: 'highpass', f: 3200, g: 0.2 * g, a: 0.08, pan });
+        if (mood !== 'hurt') tone(t, 0.5 * L, { type: 'sawtooth', f: 70 * p, g: 0.06 * g, lp: 600, vib: [20, 5] });
+        break;
+      case 'bird':
+        if (mood === 'die') { vox(t, 0.6, { f: 1400 * p, f2: 600 * p, g: 0.13 * g, a: 0.01, vowel: 'a', size: 1.6, pan }); break; }
+        for (let i = 0; i < (mood === 'hurt' ? 1 : 2); i++) vox(t + i * 0.22, 0.2, { f: 1100 * p * up, f2: 800 * p, g: 0.14 * g, a: 0.008, vowel: 'a', size: 1.5, rough: 70, pan });
+        break;
+      case 'zombie':
+        vox(t, 1.1 * L, { f: 105 * p * up, f2: 85 * p * drop, g: 0.24 * g, a: 0.2, vowel: mood === 'hurt' ? 'a' : 'o', size: 0.85, rough: 18, breath: 0.08, vib: [3, 4], pan });
+        break;
+      case 'bones':
+        for (let i = 0; i < (mood === 'die' ? 16 : 8); i++) noise(t + i * rnd(0.025, 0.05) + (mood === 'die' ? i * 0.02 : 0), 0.025, { ft: 'bandpass', f: rnd(1200, 2600), q: 5, g: 0.2 * g, pan: rnd(-0.4, 0.4) });
+        if (mood === 'intro') vox(t, 0.9, { f: 90 * p, f2: 70 * p, g: 0.1, a: 0.2, vowel: 'u', size: 0.8, rough: 12, send: 0.5 });
+        break;
+      case 'ghost':
+        tone(t, 1.3 * L, { f: 620 * p * up, f2: 420 * p * drop, glide: 1.2 * L, g: 0.08 * g, a: 0.25, vib: [5, 18], send: 0.8, pan });
+        tone(t + 0.08, 1.3 * L, { f: 930 * p * up, f2: 610 * p * drop, glide: 1.2 * L, g: 0.04 * g, a: 0.3, vib: [6, 22], send: 0.8, pan: -pan });
+        noise(t, 1.1 * L, { ft: 'bandpass', f: 900, f2: 500, q: 3, g: 0.08 * g, a: 0.3, send: 0.6 });
+        break;
+      case 'demon':
+        vox(t, 1.1 * L, { f: 62 * p * up, f2: 45 * p * drop, g: 0.3 * g, a: 0.06, vowel: 'a', size: 0.5, rough: 24, dist: true, breath: 0.1, send: 0.3, pan });
+        vox(t, 1.1 * L, { f: 88 * p * up, f2: 64 * p * drop, g: 0.14 * g, a: 0.08, vowel: 'o', size: 0.55, rough: 31, send: 0.3, pan }); // tritono: suena feo a propósito
+        break;
+      case 'giant':
+        vox(t, 0.8 * L, { f: 78 * p * up, f2: 58 * p * drop, g: 0.3 * g, a: 0.04, vowel: mood === 'hurt' ? 'a' : 'u', size: 0.6, rough: 28, breath: 0.08, pan });
+        if (mood !== 'hurt') tone(t + 0.1, 0.45, { f: 70, f2: 30, g: 0.45 * g });
+        break;
+      case 'metal':
+        [310, 527, 812, 1190].forEach((f, i) => tone(t, (mood === 'die' ? 1.4 : 0.6) / (i * 0.4 + 1), { type: 'sine', f: f * p, g: 0.07 * g / (i * 0.5 + 1), send: 0.4, pan }));
+        noise(t + 0.02, 0.5 * L, { ft: 'bandpass', f: 300, f2: 900, q: 3, g: 0.16 * g, pan });
+        tone(t + 0.05, 0.4 * L, { type: 'square', f: 140 * p, f2: (mood === 'die' ? 50 : 260) * p, g: 0.05 * g, lp: 1200, pan });
+        break;
+      case 'ooze':
+        noise(t, 0.4 * L, { ft: 'lowpass', f: 250, f2: 1300, q: 9, g: 0.25 * g, pan });
+        for (let i = 0; i < 4; i++) { const f = rnd(150, 400) * p; tone(t + 0.1 + i * 0.09, 0.1, { f, f2: f * 2.4, g: 0.1 * g, pan }); }
+        break;
+      case 'water':
+        noise(t, 0.5 * L, { ft: 'lowpass', f: 600, f2: 200, q: 3, g: 0.22 * g, pan });
+        for (let i = 0; i < 6; i++) { const f = rnd(200, 600) * p; tone(t + i * 0.06, 0.09, { f, f2: f * 2.2, g: 0.08 * g, pan }); }
+        if (sz < 0.9) vox(t, 1.2 * L, { f: 55 * p, f2: 42 * p, g: 0.2 * g, a: 0.15, vowel: 'u', size: 0.5, rough: 9, send: 0.5 });
+        break;
+      case 'plant':
+        tone(t, 0.7 * L, { type: 'sawtooth', f: 85 * p, f2: 120 * p, g: 0.05 * g, lp: 900, q: 10, vib: [14, 6], pan });
+        for (let i = 0; i < 6; i++) noise(t + i * rnd(0.04, 0.09), 0.05, { ft: 'bandpass', f: rnd(2500, 4500), q: 2, g: 0.08 * g, pan });
+        if (mood === 'die') noise(t + 0.3, 0.08, { ft: 'bandpass', f: 1200, q: 2, g: 0.3 });
+        break;
+      case 'fey':
+        for (let i = 0; i < 5; i++) vox(t + i * 0.09, 0.08, { f: (900 - i * 60) * p * up, g: 0.08 * g, a: 0.005, vowel: 'i', size: 1.5, pan });
+        [96, 100, 103].forEach((m, i) => tone(t + 0.1 + i * 0.05, 0.4, { f: mtof(m), g: 0.03 * g, send: 0.6 }));
+        break;
+      case 'angel':
+        [0, 4, 7, 12].forEach((d) => vox(t, 1.2 * L, { f: mtof(64 + d) * up * (mood === 'die' ? 1 : 1), f2: mood === 'die' ? mtof(52 + d) : null, g: 0.06 * g, a: 0.2, vowel: 'a', size: 1.1, vib: [5, 3], send: 0.8, pan }));
+        break;
+      case 'alien':
+        tone(t, 0.8 * L, { f: 700 * p, f2: 1400 * p * drop, g: 0.08 * g, a: 0.05, vib: [9, 60], send: 0.5, pan });
+        for (let i = 0; i < 4; i++) tone(t + i * 0.08, 0.06, { type: 'square', f: rnd(1200, 2400), g: 0.03 * g, lp: 4000, pan });
+        break;
+      case 'weird':
+        vox(t, 0.9 * L, { f: 160 * p * up, f2: 90 * p * drop, g: 0.2 * g, a: 0.05, vowel: 'o', size: 0.9, vib: [11, 40], send: 0.5, pan });
+        tone(t, 0.9 * L, { f: 240 * p, f2: 70 * p, g: 0.06 * g, vib: [7, 50] });
+        break;
+      case 'fire':
+        noise(t, 0.9 * L, { ft: 'lowpass', f: 500, f2: 2500, glide: 0.3, g: 0.3 * g, a: 0.08, pan });
+        for (let i = 0; i < 8; i++) noise(t + rnd(0, 0.8 * L), 0.02, { ft: 'highpass', f: 3000, g: 0.1 * g });
+        break;
+      case 'ice':
+        for (let i = 0; i < 6; i++) noise(t + i * rnd(0.03, 0.08), 0.03, { ft: 'highpass', f: rnd(3000, 6000), g: 0.15 * g, pan });
+        tone(t, 0.8 * L, { type: 'triangle', f: mtof(98) * p, f2: mtof(86) * p, g: 0.04 * g, send: 0.6 });
+        break;
+      case 'wind':
+        noise(t, 1.0 * L, { ft: 'bandpass', f: 400, f2: 1800, glide: 0.5, q: 2, g: 0.3 * g, a: 0.2, pan });
+        break;
+      case 'rock':
+        tone(t, 0.6 * L, { f: 70 * p, f2: 35, g: 0.4 * g, a: 0.02 });
+        for (let i = 0; i < 6; i++) noise(t + i * rnd(0.04, 0.1), 0.06, { ft: 'bandpass', f: rnd(500, 1300), q: 2, g: 0.14 * g, pan });
+        break;
+      case 'goblin':
+        if (mood === 'attack' || mood === 'intro') { vox(t, 0.12, { f: 330 * p, g: 0.2 * g, a: 0.005, vowel: 'e', size: 1.25, pan }); vox(t + 0.14, 0.25, { f: 400 * p, f2: 300 * p, g: 0.2 * g, a: 0.005, vowel: 'a', size: 1.25, rough: 20, pan }); break; }
+        vox(t, 0.35 * L * 1.5, { f: 360 * p * up, f2: 220 * p * drop, g: 0.2 * g, a: 0.01, vowel: 'i', size: 1.25, pan });
+        break;
+      case 'lord':
+        // una voz grave que resuena (y se ríe cuando ataca)
+        if (mood === 'attack' || mood === 'intro') { for (let i = 0; i < 3; i++) vox(t + i * 0.16, 0.14, { f: (110 - i * 6) * p, g: 0.2 * g, a: 0.01, vowel: 'a', size: 0.85, breath: 0.06, send: 0.7, pan }); break; }
+        vox(t, mood === 'die' ? 1.4 : 0.35, { f: 105 * p * up, f2: 70 * p * drop, g: 0.24 * g, a: 0.02, vowel: mood === 'die' ? 'o' : 'a', size: 0.85, rough: mood === 'die' ? 12 : 0, breath: 0.08, send: 0.7, pan });
+        break;
+      default: // 'man': alguien que pelea con armas
+        if (mood === 'attack' || mood === 'intro') { vox(t, 0.22, { f: 150 * p, f2: 120 * p, g: 0.22 * g, a: 0.01, vowel: 'a', size: 0.95 * sz, breath: 0.07, pan }); break; }
+        vox(t, mood === 'die' ? 0.8 : 0.22, { f: 170 * p * up, f2: 105 * p * drop, g: 0.22 * g, a: 0.01, vowel: mood === 'die' ? 'a' : 'u', size: 0.95 * sz, breath: 0.08, pan });
+    }
+  }
+
+  function cryOf(key, mood, t, k) {
+    const d = dataOf(key);
+    if (!d) return;
+    if (!allow(`cry:${key}:${mood}`, t, mood === 'hurt' ? 0.5 : 0.25)) return;
+    cry(profileOf(d), mood, t, k);
+  }
+
+  /** Tu héroe se queja cuando le pegan: la raza cambia la voz. */
+  function heroGrunt(key, t, big) {
+    if (!allow(`grunt:${key}`, t, 0.4)) return;
+    const S = A.State || {};
+    const h = key === 'player' ? S.player : (S.heroById ? S.heroById(String(key).slice(5)) : null);
+    const race = (h && h.raceId) || '';
+    let f = 150; let size = 1; let rough = 0;
+    if (/enano|orco|gigante|minotauro|golem|g[oó]lem|drac|dragon/.test(race)) { f = 110; size = 0.82; rough = 30; }
+    if (/elfo|hada|mediano|gnomo|duende/.test(race)) { f = 230; size = 1.15; }
+    f *= 0.92 + (hash(h && h.name) % 17) / 100;
+    vox(t, big ? 0.4 : 0.22, { f, f2: f * 0.8, g: big ? 0.2 : 0.14, a: 0.008, vowel: big ? 'a' : 'u', size, rough, breath: 0.06 });
+  }
+
+  // ---- Contra qué pegás: metal, hueso, babosa, fantasma, madera, piedra ----
+
+  function materialOf(d) {
+    if (!d) return null;
+    const txt = `${d.id || ''} ${d.name || ''}`.toLowerCase();
+    const fam = (d.family || []).concat(d.tags || []);
+    if (/esquelet|huesos/.test(txt)) return 'bone';
+    if (fam.includes('construct') || fam.includes('armored') || /g[oó]lem|armadura|aut[oó]mata|caballero|g[aá]rgola/.test(txt)) return /piedra|g[aá]rgola|roca/.test(txt) ? 'stone' : 'metal';
+    if (fam.includes('ooze') || /slime|limo|baba|gelatin|cieno/.test(txt)) return 'goo';
+    if (fam.includes('ethereal') || fam.includes('spirit')) return 'ghost';
+    if (fam.includes('plant') || /[aá]rbol|treant|ent\b/.test(txt)) return 'wood';
+    if (/piedra|roca|golem de tierra|elemental de tierra/.test(txt)) return 'stone';
+    return null;
+  }
+
+  function material(mat, t, crit) {
+    const k = crit ? 1.3 : 1;
+    switch (mat) {
+      case 'metal':
+        [523, 1107, 1690, 2380].forEach((f, i) => tone(t, 0.5 / (i * 0.3 + 1), { f: f * rnd(0.97, 1.03), g: 0.09 * k / (i + 1), send: 0.3 }));
+        noise(t, 0.04, { ft: 'highpass', f: 3000, g: 0.25 * k });
+        break;
+      case 'bone':
+        for (let i = 0; i < 4; i++) noise(t + i * 0.025, 0.03, { ft: 'bandpass', f: rnd(1200, 2200), q: 6, g: 0.25 * k });
+        break;
+      case 'goo':
+        noise(t, 0.25, { ft: 'lowpass', f: 300, f2: 1400, q: 10, g: 0.3 * k });
+        break;
+      case 'ghost':
+        noise(t - 0.02, 0.4, { ft: 'bandpass', f: 1800, f2: 500, q: 2, g: 0.12 * k, send: 0.7 });
+        tone(t, 0.5, { f: 800, f2: 500, g: 0.04, vib: [7, 15], send: 0.7 });
+        break;
+      case 'wood':
+        tone(t, 0.12, { type: 'triangle', f: 420, f2: 380, g: 0.25 * k });
+        noise(t, 0.06, { ft: 'bandpass', f: 1100, q: 4, g: 0.2 * k });
+        break;
+      case 'stone':
+        noise(t, 0.15, { ft: 'bandpass', f: 700, q: 1.5, g: 0.3 * k });
+        for (let i = 0; i < 3; i++) noise(t + 0.05 + i * 0.06, 0.04, { ft: 'bandpass', f: rnd(900, 1800), q: 3, g: 0.08 * k });
+        break;
+      default: break;
+    }
+  }
+
+  // ---- El arma: cuerda del arco, ballesta, pólvora, filo que canta ----
+
+  function weaponOpen(name, kind, t) {
+    const n = String(name || '').toLowerCase();
+    if (kind === 'arrow') {
+      if (/rifle|pistola|arcabuz|mosquete|trabuco/.test(n)) {
+        noise(t, 0.25, { ft: 'lowpass', f: 3000, f2: 300, g: 0.5 }); tone(t, 0.3, { f: 120, f2: 40, g: 0.5 });
+        return 0.05;
+      }
+      if (/ballesta/.test(n)) { noise(t, 0.04, { ft: 'bandpass', f: 1500, q: 4, g: 0.35 }); tone(t, 0.12, { type: 'triangle', f: 160, f2: 120, g: 0.2 }); return 0.2; }
+      if (/honda/.test(n)) { swish(t, 500, 1500, 0.15, 0.25); return 0.2; }
+      // arco: la cuerda que vibra
+      tone(t, 0.25, { type: 'sawtooth', f: 150, f2: 140, g: 0.12, lp: 1400, lp2: 300 });
+      noise(t, 0.03, { ft: 'bandpass', f: 2000, q: 3, g: 0.2 });
+      return 0.26;
+    }
+    return 0;
+  }
+
+  function bladeRing(name, t) {
+    const n = String(name || '').toLowerCase();
+    if (/espada|sable|katana|cimitarra|mandoble|hoja|filo|estoque|florete/.test(n)) {
+      tone(t, 0.45, { f: 2600 + (hash(n) % 400), f2: 2500, g: 0.035, send: 0.4 });
+      tone(t, 0.35, { f: 3900 + (hash(n) % 300), g: 0.02, send: 0.4 });
+    }
+  }
+
+  // ---- Cada hechizo con su firma ----
+
+  const SPELL_SHAPE = [
+    [/curaci[oó]n|curar|sanar|b[aá]lsamo|manos de luz|regenerar|segundo aliento|santuario/, 'healing'],
+    [/escudo|piel de piedra|voto|protector|ra[ií]ces protectoras|armadura|barrera/, 'shield'],
+    [/prisa|ojo de halc[oó]n|paso afortunado|velocidad/, 'haste'],
+    [/furia|fuerza arcana|avatar|forma de drag[oó]n|coraz[oó]n de drag[oó]n|escamas/, 'power'],
+    [/invisib|velo|bruma|sue[ñn]o/, 'fade'],
+    [/moneda|suerte|fortuna|destino/, 'luck'],
+    [/singularidad|vac[ií]o|gravit/, 'void'],
+    [/plasma|circuito|orbital|se[ñn]al|conductora/, 'laser'],
+    [/aliento|llamas del infierno|ola de fuego/, 'breath'],
+    [/bola|meteoro|ascua|cometa|bomba/, 'ball'],
+    [/trueno|rel[aá]mpago|tormenta|descarga|est[aá]tica/, 'thunder'],
+    [/ventisca|lluvia|nube|niebla|marea|ola\b/, 'storm'],
+    [/drenar|vamp[ií]r|sed |sed$|pacto|sangre|carmes/, 'drain'],
+    [/maldici|terror|manto|eclipse|penumbra|sello|duelo/, 'curse'],
+    [/enredadera|enredar|espinas|ra[ií]ces|bosque|savia/, 'vines'],
+    [/luna|lunar|estrella|estelar/, 'star'],
+    [/congelar|helad/, 'freeze'],
+    [/juicio|lanza de luz|luz sagrada|purificar|divino|bendici/, 'choir'],
+    [/chispa|dardo|misil|flecha|lanza|rayo|garra|estocada|quemar|llama|toque/, 'bolt'],
+  ];
+
+  function shapeOf(entry) {
+    const txt = `${entry.spell || ''} ${entry.spellId || ''} ${entry.skill || ''} ${entry.spell ? '' : entry.text || ''}`.toLowerCase().replace(/_/g, ' ');
+    for (const [rx, k] of SPELL_SHAPE) if (rx.test(txt)) return k;
+    return null;
+  }
+
+  /** Lo que se oye mientras el hechizo viaja (antes de pegar). */
+  function spellTravel(shape, el, t0, at) {
+    const lead = Math.max(0.12, at - t0);
+    switch (shape) {
+      case 'ball':
+        noise(at - Math.min(0.5, lead), Math.min(0.5, lead) + 0.05, { ft: 'bandpass', f: 250, f2: 1600, q: 1.5, g: 0.3, a: Math.min(0.4, lead * 0.8) });
+        break;
+      case 'bolt':
+        tone(at - 0.2, 0.22, { type: el === 'shock' ? 'sawtooth' : 'triangle', f: 1900, f2: 500, g: 0.08, lp: 5000 });
+        break;
+      case 'laser':
+        for (let i = 0; i < 3; i++) tone(at - 0.25 + i * 0.07, 0.16, { type: 'square', f: 2400, f2: 300, g: 0.05, lp: 4000 });
+        break;
+      case 'breath':
+        noise(at - Math.min(0.7, lead), Math.min(0.7, lead) + 0.4, { ft: el === 'ice' ? 'highpass' : 'lowpass', f: el === 'ice' ? 3000 : 600, f2: el === 'ice' ? 5000 : 2200, g: 0.35, a: 0.15 });
+        break;
+      case 'void':
+        tone(at - Math.min(0.6, lead), Math.min(0.6, lead) + 0.2, { f: 900, f2: 60, g: 0.12, a: 0.1, vib: [6, 30] });
+        break;
+      case 'drain':
+        noise(at - 0.1, 0.7, { ft: 'bandpass', f: 2500, f2: 250, q: 3, g: 0.22, a: 0.5 });
+        break;
+      case 'star':
+        [100, 96, 93, 88, 84].forEach((m, i) => tone(at - 0.3 + i * 0.05, 0.4, { f: mtof(m), g: 0.05, send: 0.7 }));
+        break;
+      default: break;
+    }
+  }
+
+  /** El golpe del hechizo según su forma (lo del elemento suena aparte). */
+  function spellLand(shape, el, t, crit) {
+    const k = crit ? 1.3 : 1;
+    switch (shape) {
+      case 'ball':
+        tone(t, 0.8, { f: 80, f2: 28, g: 0.7 * k, a: 0.003 });
+        noise(t, 0.9, { ft: 'lowpass', f: 2500, f2: 150, g: 0.5 * k, send: 0.4 });
+        break;
+      case 'thunder':
+        noise(t, 0.08, { ft: 'highpass', f: 2000, g: 0.5 * k });
+        noise(t + 0.05, 1.6, { ft: 'lowpass', f: 400, f2: 60, g: 0.5 * k, a: 0.02, send: 0.5 });
+        tone(t + 0.05, 1.2, { f: 55, f2: 30, g: 0.4 * k });
+        break;
+      case 'storm':
+        noise(t - 0.2, 1.2, { ft: 'bandpass', f: 500, f2: 1600, q: 1, g: 0.25 * k, a: 0.3 });
+        for (let i = 0; i < 7; i++) noise(t + i * 0.09, 0.05, { ft: 'bandpass', f: rnd(1500, 3500), q: 2, g: 0.12 * k, pan: rnd(-0.6, 0.6) });
+        break;
+      case 'drain':
+        for (let i = 0; i < 2; i++) { tone(t + 0.25 + i * 0.5, 0.15, { f: 60, f2: 40, g: 0.35 }); tone(t + 0.42 + i * 0.5, 0.15, { f: 55, f2: 38, g: 0.28 }); }
+        tone(t, 0.9, { type: 'sawtooth', f: mtof(50), f2: mtof(62), g: 0.05, lp: 900, send: 0.4 });
+        break;
+      case 'curse':
+        // susurros y un acorde que no cierra
+        for (let i = 0; i < 3; i++) vox(t + i * 0.12, 0.6, { f: rnd(90, 140), g: 0.015, a: 0.05, vowel: ['e', 'i', 'o'][i], breath: 0.1, pan: rnd(-0.7, 0.7), send: 0.6 });
+        [48, 49, 55].forEach((m) => tone(t, 1.1, { type: 'triangle', f: mtof(m + 12), g: 0.05, a: 0.1, send: 0.6, vib: [4, 3] }));
+        break;
+      case 'vines':
+        tone(t, 0.8, { type: 'sawtooth', f: 70, f2: 110, g: 0.06, lp: 800, q: 12, vib: [16, 6] });
+        for (let i = 0; i < 9; i++) noise(t + i * rnd(0.04, 0.08), 0.05, { ft: 'bandpass', f: rnd(2000, 4000), q: 2, g: 0.1, pan: rnd(-0.5, 0.5) });
+        noise(t + 0.4, 0.06, { ft: 'bandpass', f: 1000, q: 2, g: 0.25 });
+        break;
+      case 'void':
+        tone(t, 1.2, { f: 45, f2: 25, g: 0.6 * k, a: 0.01 });
+        noise(t, 0.8, { ft: 'lowpass', f: 1500, f2: 60, g: 0.3 * k, send: 0.5 });
+        break;
+      case 'star':
+        [88, 91, 95, 100, 103].forEach((m, i) => tone(t + i * 0.04, 0.9, { f: mtof(m), g: 0.05 * k, send: 0.8, vib: [5, 4] }));
+        break;
+      case 'freeze':
+        for (let i = 0; i < 10; i++) noise(t + i * rnd(0.03, 0.06), 0.03, { ft: 'highpass', f: rnd(2500, 6000), g: 0.15 * k });
+        tone(t + 0.3, 0.3, { type: 'triangle', f: 2200, f2: 1800, g: 0.05 });
+        break;
+      case 'choir':
+        [0, 4, 7, 12].forEach((d) => vox(t, 1.3, { f: mtof(60 + d), g: 0.07 * k, a: 0.12, vowel: 'a', size: 1.1, vib: [5, 3], send: 0.9 }));
+        break;
+      case 'laser':
+        tone(t, 0.3, { type: 'square', f: 900, f2: 120, g: 0.08 * k, lp: 3000 });
+        noise(t, 0.2, { ft: 'bandpass', f: 3000, q: 1, g: 0.2 * k });
+        break;
+      case 'breath':
+        noise(t, 0.6, { ft: 'lowpass', f: 1800, f2: 300, g: 0.35 * k });
+        break;
+      default: break;
+    }
+  }
+
+  /** Curas, escudos y mejoras con su propio sonido. */
+  function supportSound(shape, t, entry) {
+    const txt = `${entry.spell || ''} ${entry.text || ''}`.toLowerCase();
+    switch (shape) {
+      case 'healing':
+        if (/mayor|suprema|divina|gran|santuario/.test(txt)) {
+          [0, 4, 7, 12].forEach((d) => vox(t, 1.3, { f: mtof(67 + d), g: 0.05, a: 0.15, vowel: 'a', size: 1.15, vib: [5, 3], send: 0.9 }));
+        }
+        return false; // suena la cura de siempre además
+      case 'shield':
+        tone(t, 0.9, { type: 'square', f: mtof(64), g: 0.04, lp: 2500, send: 0.6, a: 0.05 });
+        tone(t, 0.9, { type: 'square', f: mtof(71), g: 0.03, lp: 2500, send: 0.6, a: 0.05 });
+        noise(t, 0.5, { ft: 'bandpass', f: 600, f2: 2400, q: 4, g: 0.12, a: 0.2 });
+        thud(t + 0.35, 180, 0.25, 0.15);
+        return true;
+      case 'haste':
+        for (let i = 0; i < 3; i++) swish(t + i * 0.08, 600 + i * 400, 3000, 0.15, 0.15);
+        arp(t + 0.1, [79, 84, 91], { type: 'sine', g: 0.06, step: 0.05, dur: 0.3 });
+        return true;
+      case 'power':
+        vox(t, 0.8, { f: 130, f2: 100, g: 0.22, a: 0.05, vowel: 'a', size: 0.75, rough: 40, breath: 0.08 });
+        tone(t, 0.7, { f: 60, f2: 120, g: 0.3, a: 0.2 });
+        buff(t + 0.25);
+        return true;
+      case 'fade':
+        [96, 91, 88, 84].forEach((m, i) => tone(t + i * 0.08, 0.6, { f: mtof(m), g: 0.04, send: 0.9 }));
+        noise(t, 0.8, { ft: 'highpass', f: 5000, g: 0.06, a: 0.3 });
+        return true;
+      case 'luck':
+        for (let i = 0; i < 4; i++) tone(t + i * 0.11, 0.25, { type: 'triangle', f: 2600 + (i % 2) * 500, g: 0.06, send: 0.3 });
+        tone(t + 0.5, 0.6, { type: 'square', f: mtof(88), g: 0.04, lp: 4000, send: 0.4 });
+        return true;
+      default: return false;
+    }
+  }
+
+  // ---- Situaciones: entrada a la pelea, jefe, poca vida ----
+
+  function fightIntro(c) {
+    if (!ready() || !c || !Array.isArray(c.enemies)) return;
+    const t = ctx.currentTime + 0.15;
+    const boss = c.enemies.find((e) => e && e.category === 'boss');
+    if (boss) {
+      // gong + tambores y el jefe que ruge
+      [1, 2.76, 5.4, 8.9].forEach((r, i) => tone(t, 3.5 / (i + 1), { f: 65 * r, g: 0.18 / (i + 1), a: 0.004, send: 0.7 }));
+      for (let i = 0; i < 4; i++) tone(t + 0.6 + i * 0.18, 0.3, { f: 110, f2: 45, g: 0.5 });
+      setTimeout(() => cryOf(`enemy:${boss.instanceId}`, 'intro', ctx.currentTime + 0.02, 1.4), 1300);
+      return;
+    }
+    tone(t, 0.4, { f: 100, f2: 40, g: 0.45 });
+    noise(t, 0.3, { ft: 'lowpass', f: 1200, f2: 200, g: 0.2 });
+    const first = c.enemies.find((e) => e && e.hp > 0);
+    if (first) cryOf(`enemy:${first.instanceId}`, 'intro', t + 0.35, 1);
+  }
+
+  let lastBeat = 0;
+  function lowHpBeat() {
+    const S = A.State || {};
+    const p = S.player;
+    if (!p || !S.combat || S.combat.result || !(p.maxHp > 0) || !(p.hp > 0) || p.hp / p.maxHp > 0.25) return;
+    const now = ctx.currentTime;
+    if (now - lastBeat < 0.85) return;
+    lastBeat = now;
+    tone(now + 0.02, 0.16, { f: 62, f2: 42, g: 0.32 });
+    tone(now + 0.2, 0.16, { f: 56, f2: 40, g: 0.24 });
+  }
+
   function isHero(k) { return k === 'player' || String(k || '').startsWith('hero:'); }
 
   function fight(entry, w) {
@@ -435,35 +983,82 @@
       const base = ctx.currentTime + 0.02;
       const T = (ms) => base + Math.max(0, ms || 0) / 1000;
       const at = T(w && w.at);
+      const actor = String(fx.actor || '');
+      const fromBeast = actor.startsWith('enemy:') || actor === 'pet' || actor.startsWith('pet:');
       if (w && w.dice != null && (fx.kind === 'attack' || fx.kind === 'spell' || fx.kind === 'flee' || fx.kind === 'save' || fx.kind === 'tame')) dice(T(w.dice));
       switch (fx.kind) {
         case 'attack': {
           const style = (w && w.style) || { kind: 'slash' };
-          if (style.kind === 'arrow') tone(T(w.at - 260), 0.24, { f: 1500, f2: 700, g: 0.05 });
-          else if (entry.result !== 'fumble') swish(T(w.at - 170), 600, 2200, 0.08, 0.15);
-          if (entry.result === 'hit' || entry.result === 'crit') {
-            hit(style.kind, at, entry.result === 'crit', isHero(fx.target));
+          const landed = entry.result === 'hit' || entry.result === 'crit';
+          const crit = entry.result === 'crit';
+          // la criatura (o la mascota) amenaza antes de atacar
+          if (fromBeast && (crit || Math.random() < 0.55)) cryOf(actor, 'attack', Math.max(base, at - 0.45), 0.9);
+          if (style.kind === 'arrow') {
+            const lead = isHero(actor) ? weaponOpen(entry.weapon, 'arrow', Math.max(base, at - 0.3)) : 0.24;
+            if (lead > 0.1) tone(at - 0.22, 0.24, { f: 1500, f2: 700, g: 0.05 });
+          } else if (entry.result !== 'fumble') swish(T(w.at - 170), 600, 2200, 0.08, 0.15);
+          if (landed) {
+            hit(style.kind, at, crit, false);
             if (style.element) elementTouch(style.element, at);
+            if (isHero(actor)) bladeRing(entry.weapon, at);
+            const tgt = String(fx.target || '');
+            if (isHero(tgt)) heroGrunt(tgt, at + 0.05, crit);
+            else {
+              const d = dataOf(tgt);
+              const mat = materialOf(d);
+              if (mat) material(mat, at, crit);
+              if (d && (crit || Math.random() < 0.45)) cryOf(tgt, 'hurt', at + 0.08, 0.8);
+            }
           } else if (entry.result === 'evaded') whoosh(at);
           else if (entry.result === 'fumble') fumble(at);
           break;
         }
-        case 'spell':
-          if (!fx.chain && !fx.orbital) cast(base, fx.element);
-          if (fx.miss) whoosh(at);
-          else spell(fx.element || 'arcane', at, !!fx.crit, !!fx.chain);
+        case 'spell': {
+          const shape = shapeOf(entry);
+          const el = fx.element === 'earth' ? (shape ? 'arcane' : 'earth') : (fx.element || 'arcane');
+          if (!fx.chain && !fx.orbital) {
+            cast(base, el);
+            if (actor.startsWith('enemy:') && Math.random() < 0.7) cryOf(actor, 'attack', base + 0.02, 0.8);
+            if (shape) spellTravel(shape, el, base, at);
+          }
+          if (fx.miss) { whoosh(at); break; }
+          if (el === 'earth') { tone(at, 0.5, { f: 70, f2: 32, g: 0.55 }); for (let i = 0; i < 6; i++) noise(at + i * rnd(0.03, 0.08), 0.06, { ft: 'bandpass', f: rnd(500, 1400), q: 2, g: 0.16 }); }
+          else spell(el, at, !!fx.crit, !!fx.chain);
+          if (shape && !fx.chain) spellLand(shape, el, at, !!fx.crit);
+          const tgt = String(fx.target || '');
+          if (isHero(tgt) && entry.dmg) heroGrunt(tgt, at + 0.05, !!fx.crit);
+          else if (entry.dmg && dataOf(tgt) && Math.random() < 0.4) cryOf(tgt, 'hurt', at + 0.1, 0.8);
           break;
-        case 'heal': heal(at, !(fx.amount > 0) && fx.mana > 0); break;
-        case 'cast': cast(base, 'arcane'); break;
-        case 'buff': if (entry.passive) passive(at); else buff(at); break;
+        }
+        case 'heal': {
+          const shape = shapeOf(entry);
+          if (shape) supportSound(shape, at, entry);
+          heal(at, !(fx.amount > 0) && fx.mana > 0);
+          break;
+        }
+        case 'cast': cast(base, fx.element || 'arcane'); break;
+        case 'buff': {
+          if (entry.passive) { passive(at); break; }
+          const shape = shapeOf(entry);
+          if (!(shape && supportSound(shape, at, entry))) buff(at);
+          if (fromBeast && /aull|rugid|grit/i.test(`${fx.label || ''} ${entry.text || ''}`)) cryOf(actor || fx.target, 'intro', at, 1);
+          break;
+        }
         case 'tick': tick(fx.effect || 'poison', at); break;
         case 'status': status(fx.effect, at); break;
         case 'stun': stun(at); break;
-        case 'death': if (!entry.fled) death(at, isHero(fx.target)); else run(at); break;
-        case 'summon': summon(at); break;
+        case 'death': {
+          const tgt = String(fx.target || '');
+          if (entry.fled) { run(at); break; }
+          if (isHero(tgt)) { heroGrunt(tgt, at, true); death(at + 0.2, true); break; }
+          if (dataOf(tgt)) { cryOf(tgt, 'die', at, 1); thud(at + 0.55, 80, 0.4, 0.3); }
+          else death(at, false);
+          break;
+        }
+        case 'summon': summon(at); if (dataOf(fx.target)) cryOf(fx.target, 'intro', at + 0.6, 0.9); break;
         case 'flee': if (entry.result === 'hit') run(at); else grumble(at); break;
         case 'save': if (entry.result === 'hit') shield(at); break;
-        case 'tame': if (entry.result === 'hit') love(at); else grumble(at); break;
+        case 'tame': if (entry.result === 'hit') love(at); else { grumble(at); cryOf(fx.target, 'hurt', at + 0.1, 0.8); } break;
         case 'tamed': love(at); break;
         case 'passive': passive(at); break;
         default: break;
@@ -486,6 +1081,7 @@
 
   let mood = null;
   let lastCombatResult = null;
+  let lastCombatId = null;
 
   function hash(s) { let h = 0; for (const ch of String(s || '')) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h); }
 
@@ -528,6 +1124,11 @@
       else if (c.result === 'fled') jingle('fled');
     }
     if (!c) lastCombatResult = null;
+    // v3.41: al empezar una pelea, la criatura se hace oír (y el jefe, con gong)
+    const cid = c && !c.result ? (c.id || c.startedAt || 'x') : null;
+    if (cid && cid !== lastCombatId) { lastCombatId = cid; fightIntro(c); }
+    if (!c) lastCombatId = null;
+    lowHpBeat();
     const m = wantedMood();
     const ambKey = `${m.biome}|${m.night}`;
     const prevAmb = mood ? `${mood.biome}|${mood.night}` : null;
@@ -894,5 +1495,12 @@
 
   A.Sound = { supported, isOn, setOn, toggle, volume, setVolume, button, refreshButtons, fight, jingle, unlock,
     _tap: () => { const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream; },
+    _test: {
+      profileOf,
+      cry: (kind, mood) => cry({ kind, size: 1, pitch: 1 }, mood, ctx.currentTime + 0.05, 1),
+      spell: (name, el) => { const e = { spell: name, fx: { kind: 'spell', element: el, target: 'x' } }; fight(e, { at: 500 }); },
+      material: (m) => material(m, ctx.currentTime + 0.05, false),
+      intro: () => fightIntro(A.State.combat),
+    },
     _debug: () => ({ ctx: ctx && ctx.state, unlocked, mood, theme: song && song.th && Object.keys(THEMES).find((k) => THEMES[k] === song.th) }) };
 })(window.Aventurs);

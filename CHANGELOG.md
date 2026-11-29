@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.41.0: cada criatura, hechizo y golpe con su sonido
+
+- **Cada criatura tiene su voz**: los lobos ladran y aúllan, los osos y leones rugen, los dragones braman, las ratas y murciélagos chillan, las arañas y escorpiones chasquean, las serpientes sisean, los zombis gimen, los esqueletos traquetean, los fantasmas lloran, los demonios gruñen grave y feo, los gólems y robots suenan a metal, los slimes chapotean, las criaturas del mar burbujean, los ángeles cantan, las hadas se ríen, los goblins chillan, los vampiros y liches se ríen con eco… Amenazan antes de atacar, se quejan cuando les pegás y cada una cae a su manera. Cada criatura tiene un tono un poco distinto, y las grandes y los jefes suenan más graves.
+- **Cada hechizo con su firma**: la bola de fuego viaja y explota, los rayos y dardos silban, los alientos rugen, el trueno retumba, la ventisca y las lluvias caen de a muchas, drenar vida chupa y late, las maldiciones susurran, las enredaderas crujen, la singularidad se traga el sonido, lo lunar y estelar brilla, lo divino canta en coro, lo de plasma hace "piu". Escudos, prisa, furia, invisibilidad y suerte también suenan distinto. Las curas grandes traen coro.
+- **El golpe suena según contra qué pegás**: metal (gólems, armaduras, robots), hueso (esqueletos), babosa, fantasma (pasa de largo), madera (árboles) y piedra.
+- **Tus armas**: el arco hace vibrar la cuerda, la ballesta cruje, las armas de fuego truenan y las espadas cantan al pegar. Tu héroe se queja cuando le pegan (más grave si es enano u orco, más agudo si es elfo o mediano).
+- **Situaciones**: al empezar una pelea suena un golpe de tambor y la criatura se hace oír; con un jefe suena un gong y el jefe ruge. Con poca vida (menos de un cuarto) se escucha tu corazón.
+- Las reglas no cambian.
+
 ## Versión 3.40.0: el Pueblo Inicial en el centro del mapa
 
 - **Un solo jefe por lugar:** en el Abismo de las Sombras había dos guaridas y ahora hay una sola. La **Cumbre de la Tormenta** se alcanza desde las **Ruinas Celestes**, el **Remolino del Kraken** desde el **Mar de las Calaveras**, la **Cima Estelar** desde el **Nido de Dragones** y el **Cubil de la Tarrasca** solo desde el **Desierto**.
