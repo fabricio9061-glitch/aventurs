@@ -1915,13 +1915,72 @@
     ring(true);
   }
 
+
+  // ============================================================
+  // v3.53.2: el querubín de la Biblia, de frente: cuerpo de hombre oscuro,
+  // cuatro caras (hombre adelante, león, buey y águila coronada arriba) y
+  // cuatro alas grandes y negras llenas de ojos.
+  // ============================================================
+
+  function planCherub(P, o) {
+    const fl = o.breath ? 1 : 0; // aletea: las alas de arriba suben un poco
+    const M = (pts) => pts.map(([x, y]) => [32 - x, y]);
+    const wingEye = (x, y) => { P.fine(x - 0.5, y, 'hl'); P.fine(x, y, 'e'); P.fine(x + 0.5, y, 'hl'); P.fine(x, y - 0.5, 'o'); };
+    // alas de abajo (cuelgan hasta el piso)
+    const low = [[13.5, 13], [9, 14.5], [4.5, 17], [1.2, 21.5], [3, 22.4], [1.6, 26.5], [4.6, 25.6], [5.2, 30], [8, 27], [10.2, 29.6], [11.6, 24.5], [13, 20]];
+    P.poly(low, 'wg~'); P.poly(M(low), 'wg~');
+    // alas de arriba (abiertas hacia las esquinas)
+    const up = [[14, 12.5], [11, 6.5 - fl], [7, 2.4 - fl], [1.6, 0.6 - fl], [3, 4.2 - fl], [0.8, 7.6 - fl], [3.2, 9.6], [0.8, 13.4], [5.4, 14.6], [9, 14.4], [12, 15.6]];
+    P.poly(up, 'wg'); P.poly(M(up), 'wg');
+    // plumas: líneas desde el hombro
+    for (const d of [-1, 1]) {
+      const X = (x) => (d < 0 ? x : 32 - x);
+      for (const [tx, ty] of [[3, 3 - fl], [2.2, 8.4 - fl], [3.4, 13.2]]) P.line([[X(12), 11.5], [X(tx), ty]], 0.3, 0.25, 'wg~');
+      for (const [tx, ty] of [[2.6, 22.6], [4.6, 27.5], [9.4, 28]]) P.line([[X(12.4), 15], [X(tx), ty]], 0.3, 0.25, 'o');
+      // ojos en las alas
+      for (const [x, y] of [[8.6, 5.6 - fl], [5.2, 4.2 - fl], [4.4, 8.6 - fl], [8, 9.6 - fl], [5.6, 12.4], [10.4, 12.8],
+        [7.6, 17.4], [4.6, 20.2], [9.8, 21.2], [6.8, 23.8], [3.4, 24.6], [8.6, 26]]) wingEye(X(x), y);
+    }
+    // brazos (detrás del cuerpo, colgando)
+    for (const d of [-1, 1]) P.line([[16 + d * 3.2, 12.4], [16 + d * 3.8, 16.5], [16 + d * 3.4, 21]], 1.05, 0.8, 'b~');
+    // piernas largas y juntas, sin tocar el piso (vuela)
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 1.2, 19.5], [16 + d * 1.4, 24], [16 + d * 0.9, 28.2]], 1.25, 0.75, 'b');
+      P.ell(16 + d * 1.1, 28.6, 1.0, 0.7, 'b~');
+    }
+    // torso con pecho y panza marcados
+    P.poly([[12.6, 11.4], [19.4, 11.4], [18.8, 16.5], [18, 20], [14, 20], [13.2, 16.5]], 'b');
+    P.recolor(['b'], 'h', (x, y) => y > 11.8 && y < 20 && (Math.abs(x - 16) < 0.25 || (Math.abs(y - 14.2) < 0.25 && Math.abs(x - 16) < 2.4) || (y > 15.6 && Math.abs(x - 16) < 1.6 && Math.abs((y - 15.6) % 1.5) < 0.3)));
+    // cuello
+    P.rect(15, 10, 2, 2, 'b~');
+    // cara de león (izquierda) con melena
+    P.ell(11.6, 8.4, 3.0, 3.2, 'li~');
+    P.ell(12.1, 8.6, 2.1, 2.2, 'li');
+    P.fine(11.2, 8, 'f'); P.fine(11.4, 9.6, 'k');
+    // cara de buey (derecha) con cuernos
+    P.line([[20.4, 6.6], [22.8, 5.6], [23.4, 3.8]], 0.55, 0.3, 't');
+    P.ell(20.2, 8.6, 2.2, 2.4, 'ox');
+    P.ell(20.6, 10, 1.3, 0.9, 'ox~');
+    P.fine(20.6, 8, 'k');
+    // cabeza de águila arriba, con corona
+    P.ell(16, 4.4, 2.3, 2.1, 'eg');
+    P.poly([[15.3, 5], [16.7, 5], [16, 7.2]], 'a');
+    P.fine(15, 4.2, 'f'); P.fine(17, 4.2, 'f');
+    P.poly([[13.6, 2.6], [18.4, 2.6], [18.6, 0.6], [17.6, 1.6], [16.9, 0.2], [16, 1.4], [15.1, 0.2], [14.4, 1.6], [13.4, 0.6]], 'a');
+    P.fine(16, 2, 'r');
+    // cara de hombre adelante, lisa y pálida
+    P.ell(16, 8.6, 1.9, 2.4, 'sk');
+    P.fine(15.2, 8.2, 'k'); P.fine(16.8, 8.2, 'k');
+    P.fine(16, 9.4, 'sk~'); P.line([[15.4, 10.2], [16.6, 10.2]], 0.25, 0.25, 'sk~');
+  }
+
   const PLANS = {
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid,
+    humanoid: planHumanoid, cherub: planCherub, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -1930,6 +1989,8 @@
   // ============================================================
 
   const SPECIES = {
+
+    querubin: { plan: 'cherub', p: { b: '#3c3a40', h: '#24222a', wg: '#34313a', sk: '#d8c6a0', li: '#c8984a', ox: '#a88a66', eg: '#4a4440', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
 
     // ---------- v2.1: criaturas nuevas ----------
     escarabajo_minero: { plan: 'beetle', s: 0.9, p: { b: '#3a4a5a', c: '#7a9ab0', h: '#2a2a30', a: '#e0b050', e: '#ffcc33' }, o: { ore: true } },
@@ -2188,7 +2249,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
@@ -2459,7 +2520,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

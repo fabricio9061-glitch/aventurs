@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.2: el querubín, como es de verdad
+
+- El Querubín ya no es un león con alas blancas: ahora es el querubín de la Biblia. Tiene cuerpo de hombre oscuro y cuatro caras: hombre adelante, león a un lado, buey con cuernos al otro y un águila con corona arriba. Lo rodean cuatro alas grandes y negras llenas de ojos.
+- Flota en el aire (no pisa el piso) y aletea al respirar.
+
 ## Versión 3.53.1: Savia de corteza, contra las espinas
 
 - Poción nueva: **Savia de corteza**. Por **6 turnos** las **Espinas** no te lastiman ni te dejan sangrando cuando golpeás con el arma. Pensada para los guerreros que pelean de cerca contra el **Ent** y el **Ent Anciano**.
