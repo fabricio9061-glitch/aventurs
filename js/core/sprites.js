@@ -2229,13 +2229,56 @@
     eye(15.4, 12.4, 2.6); eye(9.4, 8.6, 1.4); eye(21.6, 9.2, 1.7); eye(19.8, 18.4, 1.2); eye(11.2, 18, 1.0); eye(16.4, 5, 0.9); eye(24.4, 13.4, 0.8); eye(6.6, 14, 0.8);
   }
 
+
+  // ============================================================
+  // v3.53.13: el Leviatán: sale del agua con un cuello largo de serpiente,
+  // costillas marcadas, aletas con púas en la nuca, cabeza alargada con la
+  // boca abierta de colmillos finos, zarcillos colgando, muchos ojos rojos y
+  // tentáculos gruesos enroscados alrededor.
+  // ============================================================
+
+  function planLeviathan(P, o) {
+    const sw = o.breath ? 0.7 : 0;
+    // tentáculos de atrás (enroscados)
+    P.line(bez([20, 28], [27, 26], [31, 18], [28.6, 9 - sw], 16), 2.2, 0.7, 'b~');
+    P.line(bez([28.6, 9 - sw], [27.2, 5.6], [24.4, 7.6], [26, 10], 8), 0.6, 0.35, 'b~');
+    P.line(bez([12, 28], [4, 27], [0.6, 20], [3.6, 15 + sw], 16), 2.1, 0.7, 'b~');
+    P.line(bez([3.6, 15 + sw], [5.4, 12.4], [8, 14.6], [6.4, 16.6], 8), 0.55, 0.35, 'b~');
+    // el cuello: sale del agua y sube hacia la izquierda
+    const neck = bez([17.5, 30.5], [19, 21], [16.4, 13], [11.6, 7.6], 18);
+    P.line(neck, 4.2, 2.2, 'b', 3.2);
+    // costillas: franja clara al frente con rayas
+    P.line(bez([15.6, 29], [16.8, 21], [14.4, 14], [10.6, 9.4], 18), 1.7, 0.9, 'c', 1.4);
+    P.recolor(['c'], 'h', (x, y) => Math.floor(y * 1.25) % 2 === 0);
+    // aletas con púas en la nuca
+    for (const [x, y, dx, dy] of [[14.2, 7.6, 5.6, 1.6], [16.6, 10.6, 6, 2.4], [18.6, 14.4, 5.4, 2.8], [19.8, 18.6, 4.6, 3]]) {
+      P.line([[x, y], [x + dx * 0.55, y + dy * 0.2 - 0.6], [x + dx, y + dy]], 0.55, 0.15, 'a');
+    }
+    // cabeza alargada, apuntando arriba a la izquierda
+    P.poly([[14.4, 9.4], [11.4, 3], [7.6, 0.2], [3.2, 0.8], [3.4, 4.2], [8.4, 10.8], [12.4, 12.6]], 'b');
+    // boca abierta con colmillos finos
+    P.poly([[3.4, 3.2], [8.2, 6.2], [9.8, 10.6], [7.8, 11.6], [4.2, 6.6]], 'k');
+    for (let i = 0; i < 6; i++) { P.fine(4.4 + i * 0.85, 4 + i * 0.6, 't'); P.fine(4.8 + i * 0.6, 6.6 + i * 0.85, 't'); }
+    // zarcillos que cuelgan de la mandíbula
+    for (const [x, y, l] of [[6.4, 7.2, 5.4], [7.6, 9, 6.4], [9, 10.2, 5.6], [10.6, 11, 4.4]]) {
+      P.line([[x, y], [x - 0.4 + sw * 0.3, y + l * 0.5], [x + 0.2, y + l]], 0.3, 0.15, 'b~');
+    }
+    // muchos ojos rojos que brillan
+    for (const [x, y, r] of [[6.4, 1.6, 0.55], [8.4, 2.2, 0.8], [10.2, 3.3, 0.7], [8.8, 4.4, 0.5], [11.6, 5, 0.6], [12.8, 6.6, 0.45], [10.6, 6.2, 0.4]]) {
+      if (o.blink && r > 0.6) continue;
+      P.ell(x, y, r, r, 'e');
+    }
+    // espuma donde sale del agua
+    for (const [x, w] of [[11.2, 2.6], [17.6, 4.4], [24.6, 2.8], [5.6, 2]]) P.ell(x, 29.6, w, 0.8, 'g');
+  }
+
   const PLANS = {
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, leviathan: planLeviathan, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -2278,7 +2321,7 @@
     hada_traviesa: { plan: 'humanoid', p: { sk: '#f0d8f0', h: '#f0a0e0', cl: '#a0e0d0', cl2: '#70c0b0', a: '#fff0a0', wg: '#d0f0ff', g: '#9af0d0', e: '#7a3ac8' }, o: { size: 'tiny', hair: 'long', outfit: 'leaves', wings: 'feather', pose: 'cast' } },
     polilla_onirica: { plan: 'moth', s: 0.9, p: { b: '#9a8ad0', c: '#d0c8f0', wg: '#b0a0e8', a: '#f0e0a0', e: '#9af0d0' } },
     yeti: { plan: 'humanoid', p: { sk: '#c8d4e0', h: '#f2f4f8', c: '#9aa8bc', cl: '#e8ecf2', a: '#b8c4d4', wd: '#6a7a8a', e: '#3a6ac8' }, o: { size: 'large', head: 'beast', hair: 'wild', outfit: 'fur', furry: true, claws: true, mouth: 'fangs', weapon: 'none' } },
-    leviatan: { plan: 'serpent', p: { b: '#1a4a5a', c: '#5a9aa0', a: '#c8e8e0', e: '#ff4030', r: '#ff6060' }, o: { fin: true, big: true } },
+    leviatan: { plan: 'leviathan', p: { b: '#1c4450', h: '#12303a', c: '#2e6a6c', a: '#4a8a84', e: '#ff5a1e', k: '#08141a', t: '#e0e8dc', g: '#cfeee6' } }, // v3.53.13
     leon: { plan: 'beast', p: { b: '#d0a050', c: '#ecd090', h: '#8a4a1a', a: '#2a1a10', e: '#ffcc33' }, o: { len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.4, ears: 'round', mane: 'lion', tail: 'thin', tailTip: 'h', neck: 1 } },
     panda: { plan: 'beast', p: { b: '#f2f2ee', c: '#f2f2ee', h: '#26262a', a: '#e8e0d0', e: '#101010' }, o: { len: 19, h: 11, leg: 4.5, legW: 2.3, head: 4.8, snout: 2.4, snoutH: 2.6, ears: 'round', tail: 'short', neck: 0, headLow: true, legKey: 'h', earKey: 'h', eyePatch: 'h' } },
     profundo: { plan: 'humanoid', p: { sk: '#3a7a7a', h: '#1a4a4a', cl: '#2a5a5a', cl2: '#1a3a3a', a: '#8ac0b0', hl: '#e8f0d0', m: '#a0b0b0', wd: '#4a3a2a', e: '#101010' }, o: { size: 'medium', head: 'fish', outfit: 'loincloth', weapon: 'trident', claws: true } },
@@ -2784,7 +2827,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

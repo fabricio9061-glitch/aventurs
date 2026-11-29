@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.13: el Leviatán
+
+- El Leviatán ya no es una serpiente común: sale del agua con un cuello largo azul verdoso, las costillas marcadas y aletas con púas en la nuca. Tiene la cabeza alargada con la boca abierta llena de colmillos finos, zarcillos que le cuelgan, siete ojos rojos que brillan y dos tentáculos gruesos enroscados a los costados.
+
 ## Versión 3.53.12: el Querubín de cuerpo blanco
 
 - El cuerpo del Querubín ahora es blanco (las alas siguen negras con ojos).
