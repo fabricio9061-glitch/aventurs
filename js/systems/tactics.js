@@ -35,6 +35,20 @@
      defensa), y van contra tu mascota o el compañero más fácil.
    - Las que piensan usan sus habilidades más seguido y se cubren cuando
      están mal.
+
+   v3.42: en equipo y según su especie
+   - Se coordinan: la más lista del grupo señala a uno (el más herido, el
+     que cura, el que quedó tirado) y las otras que piensan van contra ese.
+     Al que quedó aturdido, dormido, agarrado o en el suelo lo aprovechan.
+   - Cuidan a sus heridas: una compañera se pone delante de la que está
+     muy mal (+2 de defensa); la herida que tiene un curandero al lado
+     retrocede y se cubre; el curandero cura a la peor.
+   - Cada especie pelea a su manera (STYLES): las bestias cazan al herido,
+     los insectos te rodean siempre, los no muertos no sueltan, los
+     humanoides van primero contra el mago y el curandero, los magos y
+     seres de luz prefieren sus hechizos, los gigantes y los gólems rompen
+     armaduras, los dragones van contra el más fuerte, los demonios y las
+     aberraciones contra el más débil, los espíritus asustan y ciegan.
    ============================================================ */
 
 (function (A) {
@@ -114,6 +128,9 @@
     if (!up.length) return null;
     if (up.length === 1) return up[0];
     const hid = (h) => (A.State.hidOf ? A.State.hidOf(h) : h.name);
+    // v3.42: aprovechan al que quedó tirado y siguen la marca de la líder
+    const co = coordPick(c, x, up, hid);
+    if (co) return co;
     // La manada se tira sobre el mismo blanco
     const focus = c && c._focus && c._focus[x.id];
     if (focus && hunts(c, x)) {
@@ -136,6 +153,7 @@
         const m = memo(x);
         const hc = hitChance(enemyAtk(x) + Math.min(STUDY[n], m.miss[keyOfHero(h)] || 0), defOf(h));
         v *= 0.25 + hc * (n >= 2 ? 1.5 : 1);
+        v *= styleWeight(x, h, up); // v3.42: cada especie a su manera
         return v;
       });
       const total = w.reduce((s, v) => s + v, 0);
@@ -144,6 +162,8 @@
       for (let i = 0; i < up.length; i++) { r -= w[i]; if (r <= 0) { pick = up[i]; break; } }
     }
     if (c && hunts(c, x)) (c._focus = c._focus || {})[x.id] = hid(pick);
+    // v3.42: si es la líder, señala a ese para las demás
+    if (c && leaderOf(c) === x) setMark(c, x, hid(pick), pick.name, A._pelea && A._pelea.kit);
     return pick;
   }
 
@@ -156,6 +176,15 @@
     if (n === 0) return PET.base;
     const rp = ratio(pet.health, pet.maxHealth || pet.maxHp || pet.health);
     const rh = ratio(hero.hp, hero.maxHp);
+    // v3.42: al que quedó tirado lo aprovechan; y siguen la marca de la líder
+    if (isDown(hero) && !isDown(pet)) return 0.12;
+    if (isDown(pet) && !isDown(hero)) return 0.6;
+    const mk = markOf(c);
+    const hk = keyOfHero(hero);
+    if (mk && mk.by !== x.instanceId && Math.random() < followChance(x)) return mk.key === 'pet:' + hk ? 0.75 : 0.1;
+    const st = styleOf(x);
+    if (st === 'implacable') return PET.base * 0.5;
+    if (st === 'caza' && rp < 0.4 && rh > 0.4) return PET.finishPet;
     if (rh < 0.3) return PET.finishHero;             // a vos te falta poco
     if (rp < 0.25 && rh > 0.5) return PET.finishPet; // a tu mascota le falta poco
     if (n >= 2 && petHeals(pet) && !isHealer(hero)) return PET.healerPet; // la que cura, primero
@@ -163,6 +192,14 @@
   }
   /** Para la manada: a quién le pegó (así los demás van al mismo). */
   function notePetTarget(c, x, toPet) {
+    // v3.42: la líder señala (vos o tu mascota)
+    const h0 = A.State.player;
+    if (c && !c.party && iq(x) >= 1 && h0 && h0.pet && h0.pet.health > 0 && leaderOf(c) === x) {
+      const h = h0;
+      const pet = h.pet;
+      const key = (toPet ? 'pet:' : '') + keyOfHero(h);
+      setMark(c, x, key, toPet && pet ? pet.name : (h ? h.name : 'vos'), A._pelea && A._pelea.kit);
+    }
     if (!c || !hunts(c, x)) return;
     (c._petFocus = c._petFocus || {})[x.id] = toPet ? 'pet' : 'hero';
   }
@@ -213,6 +250,10 @@
       }
       // v3.23: si no te puede pegar, lo que no depende de tu defensa
       if (hard && bypasses(sk)) { w *= n >= 2 ? 3 : 2; if (n >= 2) urgent = true; }
+      // v3.42: estilos
+      const st = styleOf(x);
+      if (st === 'arcana' && bypasses(sk)) w *= 1.5;
+      if (st === 'acecho' && ['fear', 'blind', 'sleep'].includes(sk.status || (sk.onHit && sk.onHit.type))) w *= 1.8;
       if (w > 0) out.push({ sk, w, urgent });
     }
     return out;
@@ -256,6 +297,8 @@
         });
       }
     }
+    // v3.42: cuidar a las heridas (cubrirlas o retroceder detrás del curandero)
+    if (careTurn(c, x, k) === 'back') return 'back';
     return null;
   }
 
@@ -297,9 +340,10 @@
     const m = memo(x);
     const k = keyOf(null, toPet);
     out.atk = Math.min(capOf(x), m.miss[k] || 0);
-    if (m.gap[k] && !multi) out.gap = GAP[n]; // los golpes seguidos (tres cabezas, ráfagas) no apuntan
+    if (m.gap[k] && !multi) out.gap = Math.min(1, GAP[n] + (styleOf(x) === 'aplastar' ? 0.25 : 0)); // los golpes seguidos (tres cabezas, ráfagas) no apuntan
     // te rodean: si sos duro de pegar, los que piensan (y las manadas) se reparten los lados
-    if (c && !toPet && (n >= 1 || hunts(c, x)) && hitChance(enemyAtk(x), defOf(A.State.player)) < FLANK_HIT) {
+    const swarm = styleOf(x) === 'enjambre'; // v3.42: los insectos te rodean siempre
+    if (c && !toPet && (swarm || ((n >= 1 || hunts(c, x)) && hitChance(enemyAtk(x), defOf(A.State.player)) < FLANK_HIT))) {
       const others = c.enemies.filter((e) => e !== x && e.hp > 0 && !e.submerged).length;
       if (others > 0) { out.flank = 1; out.atk += 1; }
     }
@@ -332,10 +376,10 @@
       }
       return;
     }
-    m.miss[key] = Math.max(0, Math.min(STUDY[n], m.miss[key] || 0) - 1); // no se olvida de golpe
+    if (styleOf(x) !== 'implacable') m.miss[key] = Math.max(0, Math.min(STUDY[n], m.miss[key] || 0) - 1); // no se olvida de golpe (los no muertos, nunca)
     if (info.gap) m.gap[key] = 0; // ya usó el hueco: lo tiene que volver a buscar
     // la armadura le paró casi todo: busca el hueco para el próximo
-    if (info.armor > 0 && info.raw > 0 && info.dmg <= Math.max(1, info.raw * 0.5)) {
+    if (info.armor > 0 && info.raw > 0 && info.dmg <= Math.max(1, info.raw * (styleOf(x) === 'aplastar' ? 0.7 : 0.5))) {
       m.gap[key] = 1;
       if (!m.said['gap' + key] && k && x.hp > 0) {
         m.said['gap' + key] = true;
@@ -375,5 +419,151 @@
     return false;
   }
 
-  A.Tactics = { iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP };
+  // ============================================================
+  // v3.42: cómo pelea cada especie
+  // ============================================================
+
+  const STYLES = {
+    caza:      { name: 'Cazadora', text: 'Va contra el más herido y lo remata; si tu mascota está mal, va por ella.' },
+    enjambre:  { name: 'Enjambre', text: 'Siempre que son varias te rodean (+1 de precisión).' },
+    implacable:{ name: 'Implacable', text: 'No suelta a su presa: no se olvida de lo que aprendió y casi no mira a tu mascota.' },
+    tactica:   { name: 'Táctica', text: 'Va primero contra el mago y el que cura, y cubre a los suyos heridos.' },
+    arcana:    { name: 'Hechicera', text: 'Prefiere sus hechizos y lo que no depende de tu defensa.' },
+    aplastar:  { name: 'Rompe armaduras', text: 'Encuentra el hueco de la armadura más rápido y lo aprovecha más.' },
+    altiva:    { name: 'Orgullosa', text: 'Va contra el más fuerte del grupo.' },
+    cruel:     { name: 'Cruel', text: 'Va contra el más débil y contra el que tiene miedo.' },
+    acecho:    { name: 'Acechadora', text: 'Usa más el miedo, la ceguera y el sueño.' },
+    bruta:     { name: 'Bruta', text: 'Pega a lo que tiene más cerca, sin pensar mucho.' },
+  };
+  const FAM_STYLE = [
+    ['insect', 'enjambre'], ['undead', 'implacable'], ['dragon', 'altiva'], ['demon', 'cruel'], ['aberration', 'cruel'],
+    ['arcane', 'arcana'], ['celestial', 'arcana'], ['fey', 'arcana'], ['giant', 'aplastar'], ['construct', 'aplastar'],
+    ['spirit', 'acecho'], ['humanoid', 'tactica'], ['goblinoid', 'tactica'], ['alien', 'tactica'], ['beast', 'caza'], ['reptile', 'caza'],
+  ];
+  /** El estilo de pelea de una criatura (`style` en sus datos manda). */
+  function styleOf(x) {
+    if (!x) return 'bruta';
+    const d = dataOf(x) || {};
+    if (d.style && STYLES[d.style]) return d.style;
+    const fam = d.family || x.family || [];
+    for (const [f, st] of FAM_STYLE) if (fam.includes(f)) return st;
+    return 'bruta';
+  }
+  function styleInfo(x) { const id = styleOf(x); return { id, ...STYLES[id] }; }
+  const IQ_NAME = ['simple', 'normal', 'lista'];
+  /** Para la tarjeta y el bestiario: "Lista · Táctica: va primero contra...". */
+  function describe(x) {
+    const st = styleInfo(x);
+    const n = iq(x);
+    return { iq: n, iqName: IQ_NAME[n], style: st.id, styleName: st.name, text: st.text };
+  }
+
+  const DOWN = ['stun', 'sleep', 'grab', 'prone'];
+  function isDown(h) { return !!(h && (h.effects || []).some((e) => DOWN.includes(e.type))); }
+  function hasFear(h) { return !!(h && (h.effects || []).some((e) => e.type === 'fear')); }
+
+  /** Peso extra de un héroe según el estilo de la criatura (en grupo). */
+  function styleWeight(x, h, up) {
+    const st = styleOf(x);
+    const r = ratio(h.hp, h.maxHp);
+    switch (st) {
+      case 'caza': return r < 0.5 ? 1.6 : 1;
+      case 'tactica': return (h.hasMagic || isHealer(h)) ? 1.6 : 1;
+      case 'altiva': { const top = Math.max(...up.map((u) => u.maxHp || 0)); return h.maxHp >= top ? 1.6 : 1; }
+      case 'cruel': { const low = Math.min(...up.map((u) => u.maxHp || 0)); return (h.maxHp <= low ? 1.6 : 1) * (hasFear(h) ? 1.5 : 1); }
+      default: return 1;
+    }
+  }
+
+  /** La marca del grupo: a quién señaló la más lista. */
+  function markOf(c) { return c && c._mark && c._mark.round >= (c.round || 0) - 1 ? c._mark : null; }
+  function leaderOf(c) {
+    const smart = (c ? c.enemies : []).filter((e) => e.hp > 0 && !e.submerged && iq(e) >= 1);
+    if (smart.length < 2) return null; // sola no tiene a quién avisarle
+    return smart.sort((a, b) => iq(b) - iq(a) || (b.tier || 1) - (a.tier || 1))[0];
+  }
+  /** La líder señala: guarda la marca y lo cuenta una vez por pelea. */
+  function setMark(c, x, key, name, k) {
+    if (!c) return;
+    const prev = c._mark && c._mark.key;
+    c._mark = { key, round: c.round || 0, by: x.instanceId };
+    if (prev !== key && k && !(c._markSaid || {})[key]) {
+      (c._markSaid = c._markSaid || {})[key] = true;
+      k.log('enemy', {
+        text: `${x.displayName} marca a ${name}: le pegan todas juntas.`,
+        fx: { kind: 'note', actor: k.fxKey(x) },
+        say: { text: A.Skills.fill(`{E} le marca a los suyos a ${name}: ahora le pegan todas juntas.`, x), tone: 'bad' },
+      });
+    }
+  }
+  function followChance(x) { const n = iq(x); return n >= 2 ? 0.7 : n === 1 ? 0.55 : 0; }
+
+  /**
+   * Antes de que elijan a quién pegar (en grupo): aprovechan al que quedó tirado
+   * y siguen la marca de la líder. Devuelve el héroe o null (elige como siempre).
+   */
+  function coordPick(c, x, up, hid) {
+    if (iq(x) < 1 || up.length < 2) return null;
+    const downs = up.filter(isDown);
+    if (downs.length && Math.random() < 0.6) return downs[0];
+    const mk = markOf(c);
+    if (mk && mk.by !== x.instanceId && Math.random() < followChance(x)) {
+      const h = up.find((u) => hid(u) === mk.key);
+      if (h) return h;
+    }
+    return null;
+  }
+
+  // ============================================================
+  // v3.42: cuidar a las heridas
+  // ============================================================
+
+  function healerOf(c, x) {
+    return (c ? c.enemies : []).find((e) => e !== x && e.hp > 0 && A.Skills && A.Skills.listFor(e).some((s) => s.act === 'healAlly'));
+  }
+  function guarded(e) { return (e.effects || []).some((f) => f.type === 'guard'); }
+
+  /**
+   * Antes del turno: cubrir a la que está muy mal o retroceder detrás del curandero.
+   * Devuelve 'back' si usó el turno para retroceder.
+   */
+  function careTurn(c, x, k) {
+    const n = iq(x);
+    if (n < 1 || x.category === 'boss') return null;
+    const alive = c.enemies.filter((e) => e.hp > 0 && !e.submerged);
+    // retroceder: muy herida, con un curandero al lado y alguna compañera entera adelante
+    const hurtX = ratio(x.hp, x.maxHp);
+    const healer = healerOf(c, x);
+    const front = alive.some((e) => e !== x && e !== healer && ratio(e.hp, e.maxHp) > 0.5);
+    if (hurtX < 0.3 && healer && front && !guarded(x) && !x._backed && Math.random() < 0.5) {
+      x._backed = true;
+      x.effects = x.effects || [];
+      x.effects.push({ type: 'guard', turns: 2, value: 3, source: 'retroceder' });
+      k.log('enemy', {
+        text: `${x.displayName} retrocede detrás de ${healer.displayName} (+3 de defensa).`,
+        fx: { kind: 'status', target: k.fxKey(x), effect: 'guard' },
+        say: { text: A.Skills.fill(`{E} está muy mal herida: retrocede y se esconde detrás de ${A.Skills.noun(healer)} para que la cure.`, x), tone: 'bad' },
+      });
+      return 'back';
+    }
+    // cubrir a la que está muy mal (una vez por ronda en todo el grupo)
+    if ((c._covered || 0) === c.round) return null;
+    const st = styleOf(x);
+    const need = alive.filter((e) => e !== x && !guarded(e) && ratio(e.hp, e.maxHp) < 0.35 && e.category !== 'boss')
+      .sort((a, b) => ratio(a.hp, a.maxHp) - ratio(b.hp, b.maxHp))[0];
+    const chance = st === 'tactica' ? 0.7 : n >= 2 ? 0.5 : 0.3;
+    if (need && ratio(x.hp, x.maxHp) > 0.4 && Math.random() < chance) {
+      c._covered = c.round;
+      need.effects = need.effects || [];
+      need.effects.push({ type: 'guard', turns: 2, value: 2, source: 'cubrir' });
+      k.log('enemy', {
+        text: `${x.displayName} cubre a ${need.displayName} (+2 de defensa).`,
+        fx: { kind: 'status', target: k.fxKey(need), effect: 'guard' },
+        say: { text: A.Skills.fill(`{E} se pone delante de ${A.Skills.noun(need)}, que está muy herida.`, x), tone: 'bad' },
+      });
+    }
+    return null;
+  }
+
+  A.Tactics = { iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP, styleOf, styleInfo, describe, STYLES, coordPick, setMark, leaderOf, careTurn, isDown };
 })(window.Aventurs);

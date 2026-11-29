@@ -292,7 +292,8 @@
       return;
     }
     // v3.15: antes de actuar, una débil sola puede huir; un escolta cubre a su jefe
-    if (A.Tactics && A.Tactics.beforeTurn(c, enemy, kit) === 'fled') {
+    const before = A.Tactics ? A.Tactics.beforeTurn(c, enemy, kit) : null;
+    if (before === 'fled' || before === 'back') { // v3.42: 'back' = retrocedió a cubrirse
       State().persist();
       A.Bus.emit('combat:action', { actor: 'enemy' });
       if (checkEnd()) return;

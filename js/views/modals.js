@@ -810,7 +810,12 @@
           // v2.5: pasivas y activas de la criatura
           const list = A.Skills ? A.Skills.listFor(e) : [];
           const drops = A.Bestiary ? A.Bestiary.dropsOf(e) : [];
+          const how = A.Tactics && A.Tactics.describe ? A.Tactics.describe(e) : null; // v3.42
           return `
+            ${how ? `<div class="creature-skills creature-how">
+              <div class="creature-skills-title">Cómo pelea</div>
+              <div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon('target', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(how.styleName)}</b> <span class="dim">· ${how.iqName}</span><br><span class="dim small">${A.Utils.escapeHtml(how.text)}</span></span></div>
+            </div>` : ''}
             ${list.length ? `<div class="creature-skills">
               <div class="creature-skills-title">Habilidades</div>
               ${list.map((sk) => `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon(sk.icon || 'star', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(sk.name)}</b> <span class="dim">· ${sk.kind === 'passive' ? 'pasiva' : 'activa'}</span><br><span class="dim small">${A.Utils.escapeHtml(sk.text || '')}</span></span></div>`).join('')}

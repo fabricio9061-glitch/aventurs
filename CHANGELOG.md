@@ -2,6 +2,25 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.42.0: criaturas que se coordinan y pelean según su especie
+
+- **Se coordinan:** cuando vienen varias que piensan, la más lista marca a uno (vos, tu mascota o, en grupo, un compañero) y las demás le pegan todas juntas. En la crónica sale "marca a ... : le pegan todas juntas". Al que quedó aturdido, dormido, agarrado o en el suelo lo aprovechan.
+- **Cuidan a sus heridas:** una compañera se pone delante de la que está muy mal (+2 de defensa por 2 turnos). La que está muy herida y tiene un curandero al lado retrocede y se cubre (+3 de defensa) para que la curen. El curandero sigue curando primero a la peor.
+- **Cada especie pelea a su manera:**
+  - *Cazadora* (bestias y reptiles): va contra el más herido y lo remata; si tu mascota está mal, va por ella.
+  - *Enjambre* (insectos): siempre que son varias te rodean (+1 de precisión).
+  - *Implacable* (no muertos): no se olvida de lo que aprendió de vos y casi no mira a tu mascota.
+  - *Táctica* (humanoides): va primero contra el mago y el que cura, y cubre a los suyos.
+  - *Hechicera* (magos, seres de luz y hadas): prefiere sus hechizos.
+  - *Rompe armaduras* (gigantes y gólems): encuentra el hueco de la armadura más rápido.
+  - *Orgullosa* (dragones): va contra el más fuerte del grupo.
+  - *Cruel* (demonios y aberraciones): va contra el más débil y el que tiene miedo.
+  - *Acechadora* (espíritus): usa más el miedo, la ceguera y el sueño.
+  - *Bruta* (las demás): pega a lo que tiene más cerca.
+- **Dónde se ve:** pasando el mouse por la tarjeta de la criatura en la pelea ("Cómo pelea") y en el bestiario, arriba de sus habilidades.
+- Cuánto más difícil (simulador): entre 1 y 5 puntos menos de victorias. Son más listas, pero no más fuertes.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.41.0: cada criatura, hechizo y golpe con su sonido
 
 - **Cada criatura tiene su voz**: los lobos ladran y aúllan, los osos y leones rugen, los dragones braman, las ratas y murciélagos chillan, las arañas y escorpiones chasquean, las serpientes sisean, los zombis gimen, los esqueletos traquetean, los fantasmas lloran, los demonios gruñen grave y feo, los gólems y robots suenan a metal, los slimes chapotean, las criaturas del mar burbujean, los ángeles cantan, las hadas se ríen, los goblins chillan, los vampiros y liches se ríen con eco… Amenazan antes de atacar, se quejan cuando les pegás y cada una cae a su manera. Cada criatura tiene un tono un poco distinto, y las grandes y los jefes suenan más graves.
