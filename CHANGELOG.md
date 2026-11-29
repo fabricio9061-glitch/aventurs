@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.44.1: la guardia de las criaturas se ve
+
+- Cuando una criatura se pone en guardia, el número de su dado (la dificultad para pegarle) se pone verde y con brillo. Pasando el mouse dice de dónde sale: "Dificultad del dado: 12 (9 + 3 de guardia)". Si le bajó (frío, derribada), se pone rojo.
+- La guardia ya funcionaba bien (le subía la defensa); lo que confundía es que el escudito con "0" de la tarjeta es la armadura, no la defensa.
+
 ## Versión 3.44.0: con el botín de los jefes se forja equipo mejor
 
 - **Los trofeos de los jefes ahora sirven para fabricar.** Cada jefe suelta siempre su trofeo (la Corona del Rey Goblin, el Corazón del Ent…). Llevalo a cualquier herrero, pestaña **Forjar**, grupo nuevo **Botín de jefes**, y te forja el equipo de ese jefe.

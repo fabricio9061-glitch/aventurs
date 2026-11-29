@@ -659,7 +659,7 @@
       <${tag} ${attrs}>
         <div class="cb-sprite">
           ${effectsHtml(u.effects)}
-          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: 'cb-dc', title: u.dcTitle }) : ''}
+          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}
           ${u.sprite}
           ${auraHtml(u.effects, u.dead)}
           <span class="cb-shadow"></span>
@@ -828,6 +828,7 @@
       sub: tails ? { cls: 'is-tails', cur: tails, max: A.Skills.TAILS_MAX, title: `Colas: ${tails} de ${A.Skills.TAILS_MAX}` } : null,
       effects: e.effects,
       dc: now.defense,
+      dcMod: updown(now.defense, e.difficulty || 10), // v3.44.1: con guardia se pone verde (más difícil de pegarle)
       dcTitle: dcText(e, now.defense),
       stats: [
         stat('PREC', `+${now.attack}`, 'Precisión: lo que suma al dado de 20 para pegarte', updown(now.attack, e.attack || 0)),
@@ -848,7 +849,9 @@
   function dcText(e, dcNow) {
     const dc = dcNow != null ? dcNow : (e.difficulty || 10);
     const need = neededRoll(dc);
-    return `Dificultad del dado: ${dc}. Con tu precisión necesitás sacar ${need} o más en el dado de 20${need >= 20 ? ' (solo con un 20)' : ''}.`;
+    const base = e.difficulty || 10;
+    const why = dc > base ? ` (${base} + ${dc - base}${(e.effects || []).some((f) => f.type === 'guard') ? ' de guardia' : ''})` : dc < base ? ` (${base} - ${base - dc})` : '';
+    return `Dificultad del dado: ${dc}${why}. Con tu precisión necesitás sacar ${need} o más en el dado de 20${need >= 20 ? ' (solo con un 20)' : ''}.`;
   }
 
   // ============================================================

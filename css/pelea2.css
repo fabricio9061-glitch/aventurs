@@ -554,3 +554,8 @@
   /* igual no entra: la arena se desplaza (arranca arriba, así nada queda cortado) */
   .combat-view.cb.is-arena .cb-arena.is-packed.is-scroll { overflow-y: auto; align-items: start; scrollbar-width: thin; }
 }
+
+/* v3.44.1: la dificultad del dado cambia de color cuando sube (guardia) o baja */
+.cb-sprite .cb-dc.is-up b { color: #0b7a2e; text-shadow: 0 0 2px #fff, 0 0 4px #fff; }
+.cb-sprite .cb-dc.is-up { filter: drop-shadow(0 0 6px rgba(80, 255, 130, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
+.cb-sprite .cb-dc.is-down b { color: #b3261e; text-shadow: 0 0 2px #fff; }
