@@ -1177,6 +1177,7 @@
     // v2.1: ron (botella ámbar) y vial de sangre
     if (/(^|\s)ron(\s|$)/.test(t)) return { shape: 'potion', p: { b: '#b8701a', c: '#e8a040', gl: GLASS, wd: '#6a3a1a', hl: '#ffffff' }, o: { shape: 'tall' } };
     if (/vial de sangre/.test(t)) return { shape: 'potion', p: { b: '#8a0a1a', c: '#d03040', gl: GLASS, wd: '#3a1a1a', hl: '#ffffff' }, o: { shape: 'small' } };
+    if (/venda/.test(t)) return { shape: 'fabric', p: { b: '#f0ece0', c: '#d8d0c0', r: '#c03030' }, o: { bandage: true } }; // v3.52.0: la venda limpia
     if (sub === 'potion' || /poci[oó]n|elixir|ant[ií]doto|(^|\s)t[eé] de/.test(t)) {
       if (/(^|\s)t[eé] de/.test(t)) return { shape: 'potion', p: { b: '#e8e0d0', e: '#7a9a3a', hl: '#ffffff' }, o: { shape: 'cup' } };
       let col = ['#d02a2a', '#ff7a6a'];
@@ -1191,6 +1192,7 @@
       else if (/contra el fr/.test(t)) col = ['#5ab0f0', '#d0f0ff'];
       else if (/elixir de vida/.test(t)) col = ['#f0c0d0', '#ffffff'];
       else if (/lodo/.test(t)) col = ['#6a4a2a', '#9a7a50'];
+      else if (/purifica/.test(t)) col = ['#d8d0f0', '#fffbe8']; // v3.52.0
       const shape = /menor/.test(t) ? 'small' : /elixir/.test(t) ? 'tall' : 'round';
       return { shape: 'potion', p: { b: col[0], c: col[1], gl: GLASS, wd: '#8a5a30', hl: '#ffffff' }, o: { shape } };
     }

@@ -519,6 +519,23 @@
     if (source) old.source = source;
     return old;
   }
+  // v3.52.0: lo malo que te queda al terminar una pelea te sigue (veneno, sangrado, frío, maldición,
+  // ceguera, silencio, miedo, aturdido...) con los turnos que le quedaban, hasta la próxima pelea.
+  // Se va con una poción o pergamino que cure (o si caés y te llevan al pueblo).
+  // Lo que es de ese momento (fuego, derribado, atrapado, en guardia, mejoras) se termina con la pelea.
+  const LINGER = ['poison', 'bleed', 'cold', 'curse', 'corrode', 'blind', 'silence', 'stun', 'fear', 'shock'];
+  function lingering(unit) {
+    const list = (unit && Array.isArray(unit.effects)) ? unit.effects : [];
+    return list
+      .filter((e) => e && LINGER.includes(e.type) && (e.turns || 0) > 0)
+      .map((e) => { const o = Object.assign({}, e); delete o.fresh; o.lingering = true; return o; });
+  }
+  /** Deja solo lo malo que sigue después de pelear (a vos y a tu mascota). */
+  function keepAfterFight(hero) {
+    if (!hero) return;
+    hero.effects = lingering(hero);
+    if (hero.pet) hero.pet.effects = (hero.pet.health || 0) > 0 ? lingering(hero.pet) : [];
+  }
   /** Igual para las mejoras (pociones, hechizos, mascotas): los números de la mejora se multiplican. */
   function stackBuff(old, mods, turns) {
     const was = old.stacks || 1;
@@ -845,6 +862,9 @@
     STACK_MAX,
     stackFull,
     stackEffect,
+    LINGER,
+    lingering,
+    keepAfterFight,
     stackBuff,
     stackedFixed,
     Pet,

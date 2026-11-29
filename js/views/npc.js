@@ -922,8 +922,35 @@
     `;
   }
 
+  // v3.51.1: al comprar, vender o elegir algo en la misma pestaña, la ventana se vuelve a dibujar
+  // pero queda donde estabas (antes subía hasta arriba del todo)
+  function scrollKey(el) { return String(el.className || '').split(/\s+/).filter((c) => c && !/^is-/.test(c)).sort().join('.'); }
   function reopen(payload, extra) {
+    const act = document.querySelector('.npc2-tab.is-active');
+    const nowTab = (act && act.dataset.npc2Tab) || payload.tab;
+    const sameTab = !extra || !extra.tab || extra.tab === nowTab;
+    const saved = [];
+    if (sameTab) {
+      const root = document.querySelector('.modal-overlay');
+      if (root) {
+        if (root.scrollTop) saved.push(['@overlay', root.scrollTop]);
+        root.querySelectorAll('*').forEach((el) => { if (el.scrollTop > 0) saved.push([scrollKey(el), el.scrollTop]); });
+      }
+    }
+    if (extra && extra.tab) payload.tab = extra.tab;
     A.State.openModal('npc', { npcId: payload.npcId, tab: payload.tab, sel: payload.sel, lineIdx: payload.lineIdx, _talked: true, ...extra });
+    if (!saved.length) return;
+    const restore = () => {
+      const root = document.querySelector('.modal-overlay');
+      if (!root) return;
+      for (const [key, top] of saved) {
+        if (key === '@overlay') { root.scrollTop = top; continue; }
+        const el = [...root.querySelectorAll('*')].find((x) => scrollKey(x) === key);
+        if (el) el.scrollTop = top;
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
   }
 
   function bind(overlay, payload) {

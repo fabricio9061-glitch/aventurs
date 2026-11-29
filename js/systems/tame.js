@@ -23,7 +23,7 @@
          carnívoros -> carnes · pescado -> pescado · herbívoros -> semillas, pan, bayas
      - Saciedad 0..10: baja 1 por combate y 1 cada 4 pasos de viaje.
        Con saciedad 0 pega la mitad. Alimentarla sube la saciedad y la cura un poco.
-     - A 0 de vida queda inconsciente (no muere). Despierta con una poción
+     - A 0 de vida queda inconsciente (no muere). Despierta con una hierba de la vida (v3.51.2: las pociones ya no)
        de curación o descansando en la taberna (ahí además se llena).
    ============================================================ */
 
@@ -412,7 +412,7 @@
     const pet = p && p.pet;
     if (!pet) return { ok: false, text: 'No tenés mascota.' };
     upgradeLegacyPet(pet);
-    if (pet.health <= 0) return { ok: false, text: `${pet.name} está inconsciente. Despertala con una poción o descansando.` };
+    if (pet.health <= 0) return { ok: false, text: `${pet.name} está inconsciente. Despertala con una hierba de la vida o descansando.` };
     const diet = dietInfo(pet);
     const slot = (p.inventory || []).find((s) => s.qty > 0 && diet.foods.includes(s.itemId));
     if (!slot) return { ok: false, text: `No tenés comida que le guste a ${pet.name} (come: ${diet.eats}).` };
@@ -431,27 +431,26 @@
     return { ok: true, text };
   }
 
-  /** Cura (y despierta) a la mascota con una poción de curación. */
+  /** Cura a la mascota con una poción (si está inconsciente, la despierta solo la hierba de la vida). */
   function healWithPotion() {
     const p = player();
     const pet = p && p.pet;
     if (!pet) return { ok: false, text: 'No tenés mascota.' };
     upgradeLegacyPet(pet);
+    // v3.51.2: inconsciente, solo la despierta la hierba de la vida (las pociones ya no)
+    if (pet.health <= 0) {
+      const herb = (p.inventory || []).find((s) => { const it = A.Data.getById('items', s.itemId); return it && s.qty > 0 && it.effect && it.effect.type === 'revive'; });
+      if (!herb) return { ok: false, text: `${pet.name} está inconsciente: solo la despierta una hierba de la vida (o descansar).` };
+      const r = A.ItemFx && A.ItemFx.useOutside ? A.ItemFx.useOutside(A.Data.getById('items', herb.itemId)) : { ok: false, text: '' };
+      if (r.ok) { A.State.removeItem(herb.itemId, 1); A.State.persist(); A.State.addChronicle({ type: 'note', text: r.text }); }
+      return r;
+    }
     // v2.4: usa la poción de curación más barata (no gastes el Elixir de vida en un rasguño)
     const slot = (p.inventory || []).filter((s) => {
       const it = A.Data.getById('items', s.itemId);
       return it && s.qty > 0 && it.subtype === 'potion' && ((it.effect && it.effect.type === 'heal') || it.healAmount > 0);
     }).sort((a, b) => ((A.Data.getById('items', a.itemId).value || 0) - (A.Data.getById('items', b.itemId).value || 0)))[0];
-    // v3.10: si está inconsciente y no hay pociones, la hierba de la vida también la despierta
-    if (!slot && pet.health <= 0) {
-      const herb = (p.inventory || []).find((s) => { const it = A.Data.getById('items', s.itemId); return it && s.qty > 0 && it.effect && it.effect.type === 'revive'; });
-      if (herb && A.ItemFx && A.ItemFx.useOutside) {
-        const r = A.ItemFx.useOutside(A.Data.getById('items', herb.itemId));
-        if (r.ok) { A.State.removeItem(herb.itemId, 1); A.State.persist(); A.State.addChronicle({ type: 'note', text: r.text }); }
-        return r;
-      }
-    }
-    if (!slot) return { ok: false, text: `No tenés pociones de curación${pet.health <= 0 ? ' ni hierbas de la vida' : ''} para ${pet.name}.` };
+    if (!slot) return { ok: false, text: `No tenés pociones de curación para ${pet.name}.` };
     if (pet.health >= pet.maxHealth) return { ok: false, text: `${pet.name} ya tiene la vida completa.` };
     const it = A.Data.getById('items', slot.itemId);
     const ef = it.effect || {};
@@ -475,7 +474,7 @@
     upgradeLegacyPet(pet);
     pet.health = pet.maxHealth;
     pet.food = pet.maxFood || B().Pet.MAX_FOOD;
-    pet.effects = [];
+    pet.effects = B().lingering ? B().lingering(pet) : []; // v3.52.0: dormir no cura el veneno
   }
 
   A.Tame = {

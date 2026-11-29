@@ -159,14 +159,17 @@
     const all = heroes.map(hidOf);
     const before = {};
     const names = {};
+    const beforeFx = {};
     for (const h of heroes) {
       const hid = hidOf(h);
       before[hid] = { hp: h.hp, mana: h.mana };
       names[hid] = h.name;
+      // v3.52.0: lo malo que traías vuelve al terminar el duelo (no se cura peleando de amigos)
+      beforeFx[hid] = { hero: (h.effects || []).map((e) => Object.assign({}, e)), pet: h.pet ? (h.pet.effects || []).map((e) => Object.assign({}, e)) : null };
       h.effects = [];
       if (h.pet) h.pet.effects = [];
     }
-    c.duel = { teams, all, before, names, winner: null };
+    c.duel = { teams, all, before, names, winner: null, beforeFx };
     const proxies = {};
     for (const h of heroes) proxies[hidOf(h)] = makeProxy(c, h);
     c._duelTeams = { 1: all.filter((x) => teams[x] === 1), 2: all.filter((x) => teams[x] === 2) };
@@ -257,7 +260,10 @@
       const b = d.before[hid] || {};
       h.hp = Math.max(1, Math.min(h.maxHp || 1, b.hp != null ? b.hp : h.hp));
       if (b.mana != null) h.mana = Math.min(h.maxMana || b.mana, b.mana);
-      h.effects = [];
+      // v3.52.0: vuelve lo malo que traías de antes del duelo (si no, pelear de amigos curaba)
+      const bf = d.beforeFx && d.beforeFx[hid];
+      h.effects = bf ? bf.hero.map((e) => Object.assign({}, e)) : [];
+      if (h.pet && bf && bf.pet) h.pet.effects = bf.pet.map((e) => Object.assign({}, e));
       if (!(c.goneHids || []).includes(hid)) {
         const rec = h.duels || (h.duels = { won: 0, lost: 0 });
         if (winner && d.teams[hid] === winner) rec.won += 1;
