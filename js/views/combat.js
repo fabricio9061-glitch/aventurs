@@ -82,7 +82,7 @@
     if (!c || !c.party) return [];
     const mine = localHid();
     const ids = (c.heroIds || []).slice().sort((a, b) => (a === mine ? -1 : b === mine ? 1 : 0));
-    return ids.map((hid) => ({ hid, hero: heroOf(hid), gone: (c.goneHids || []).includes(hid), fled: (c.fledHids || []).includes(hid) })).filter((x) => x.hero);
+    return ids.map((hid) => ({ hid, hero: heroOf(hid), gone: (c.goneHids || []).includes(hid), fled: (c.fledHids || []).includes(hid), yielded: (c.yieldHids || []).includes(hid) })).filter((x) => x.hero);
   }
   /** v3.3: ¿tu héroe huyó de esta pelea del grupo? (el anfitrión se queda mirando) */
   function placeName() { const w = A.State.world; const r = w ? A.Data.getById('regions', w.regionId) : null; return r ? r.name : 'tu lugar'; }
@@ -348,6 +348,7 @@
   /** v3.1: cuántos hay en la arena (héroes, mascotas y criaturas). */
   function unitCount(c) {
     const heroes = c.party && Array.isArray(c.heroIds) ? c.heroIds.map((id) => heroOf(id)).filter(Boolean) : [A.State.player];
+    if (c.duel) return heroes.length + (c.enemies || []).length; // v3.48: sin mascotas
     const pets = heroes.filter((h) => h && h.pet).length;
     return heroes.length + pets + (c.enemies || []).length;
   }
@@ -498,17 +499,17 @@
     if (c.party) {
       // v3.0: los dos héroes (el tuyo primero) con sus mascotas
       let i = 0;
-      for (const { hid, hero, gone, fled } of partyHeroes(c)) {
+      for (const { hid, hero, gone, fled, yielded } of partyHeroes(c)) {
         const hk = `hero:${hid}`;
         const pk = `pet:${hid}`;
         const ally = hid !== localHid();
         // v3.24.2: cada héroe con su mascota y sus invocados, juntos (un equipo no se parte entre filas)
         let team = '';
-        team += playerCard(hero, cur && cur.kind === 'player' && cur.hid === hid, c, shown, { key: hk, i: i++, ally, gone, fled });
+        team += playerCard(hero, cur && cur.kind === 'player' && cur.hid === hid, c, shown, { key: hk, i: i++, ally, gone, fled, yielded });
         units += 1;
         const pet = hero.pet;
-        // v3.3: la mascota del que huyó se fue con él
-        const showPet = pet && !fled && (pet.health > 0 || (Fx() && Fx().isDying(pk)) || (snap && snap[pk] > 0));
+        // v3.3: la mascota del que huyó se fue con él · v3.48: en un duelo, las mascotas miran desde afuera
+        const showPet = pet && !fled && !c.duel && (pet.health > 0 || (Fx() && Fx().isDying(pk)) || (snap && snap[pk] > 0));
         if (showPet) { team += petCard(pet, cur && cur.kind === 'pet' && cur.hid === hid, shown, { key: pk, i: i++, owner: ally ? hero.name : null }); units += 1; }
         for (const a of summonsOf(c, hid, snap)) { team += summonCard(a, cur, shown, { i: i++, owner: ally ? hero.name : null }); units += 1; }
         const turn = cur && cur.hid === hid && (cur.kind === 'player' || cur.kind === 'pet');
@@ -560,7 +561,7 @@
     const stackCls = stageCls && (unitCount(c) > 6 || crowdedFor === c.id) ? 'is-stacked' : '';
 
     return `
-      <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
+      <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${c.duel ? 'is-duel' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
         ${bossArt(c, stageCls) || (stageCls ? '' : arenaArt())}${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : ''}
         <div class="cb-side cb-allies ${c.party ? `has-teams teams-${Math.min(teams, 4)}` : ''}">
           ${allies}
@@ -744,10 +745,10 @@
     return unitCard({
       kind: o.ally ? 'player is-ally' : 'player', key, i: o.i || 0, isActive,
       // v3.3: el que huyó (o se desconectó) ya no está en la pelea
-      dead: !!(o.gone || o.fled), deadTag: o.fled ? 'Huyó' : o.gone ? 'Se fue' : '',
-      ko: !o.gone && !o.fled && hp <= 0 && !!c.party,
+      dead: !!(o.gone || o.fled || o.yielded), deadTag: o.yielded ? 'Se rindió' : o.fled ? 'Huyó' : o.gone ? 'Se fue' : '',
+      ko: !o.gone && !o.fled && !o.yielded && hp <= 0 && !!c.party,
       name: p.name, title: `${p.name} · ${race ? race.name : ''} de nivel ${p.level}${o.ally ? ' (tu compañero)' : ''}`,
-      badges: `${o.ally ? '<span class="cb-badge is-ally" title="Tu compañero">Aliado</span>' : ''}${shieldBadge}${raceBadge}${blessBadge}<span class="cb-badge is-gold">Nv ${p.level}</span>`,
+      badges: `${o.ally ? `<span class="cb-badge is-ally" title="Tu compañero">${c && c.duel ? 'Equipo' : 'Aliado'}</span>` : ''}${shieldBadge}${raceBadge}${blessBadge}<span class="cb-badge is-gold">Nv ${p.level}</span>`,
       sprite: A.Sprites ? A.Sprites.heroFor(p, { size: 128 }) : '',
       lk: A.Oficios && A.Oficios.frameCls ? A.Oficios.frameCls(p) : '', // v3.21.8: su marco
       hp, hpMax: p.maxHp, barCls: 'bar-hp',
@@ -931,7 +932,9 @@
     const allyTurn = c && c.party && cur && cur.kind !== 'enemy' && cur.hid !== localHid();
     const owner = allyTurn ? heroOf(cur.hid) : null;
     if (iFled(c)) txt = 'Huiste de la pelea: tus compañeros siguen sin vos. Cuando terminen, cada uno sigue por su cuenta.';
+    else if (c && c.duel && me() && (me().hp <= 0 || (c.yieldHids || []).includes(localHid()))) txt = 'Quedaste afuera del duelo: tu equipo sigue peleando. Si te curan, volvés.'; // v3.48
     else if (c && c.party && me() && me().hp <= 0) txt = 'Caíste: tus compañeros siguen peleando. Si ganan, te levantan (y con una hierba de la vida, ya mismo). Si pierden todos, se tira el dado de rescate.';
+    else if (allyTurn && cur.kind === 'player' && c.duel && A.Duelo && A.Duelo.isRival(c, cur.hid)) txt = `Turno de ${esc(cur.name)} (rival): está eligiendo qué hacer…`; // v3.48
     else if (allyTurn && cur.kind === 'player') txt = `Turno de ${esc(cur.name)}: le toca elegir qué hacer…`;
     else if (allyTurn && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, la mascota de ${esc(owner ? owner.name : 'tu compañero')}…`;
     else if (cur && cur.kind === 'player') txt = busy ? 'Ya casi es tu turno…' : 'Tu turno.';
@@ -982,7 +985,7 @@
     const pctTxt = hit != null ? ` (${Math.round(hit * 100)}%)` : '';
     return `<strong>Tu turno.</strong> Para acertarle a ${esc(target.displayName || target.name)} necesitás <b>${need} o más</b> en el dado${pctTxt}.`
       + (range ? ` Si acertás le sacás <b>${rangeTxt(range)}</b> de vida.` : '')
-      + (many ? ' Tocá a otro enemigo para cambiar de objetivo.' : '');
+      + (many ? ` Tocá a otro ${c && c.duel ? 'rival' : 'enemigo'} para cambiar de objetivo.` : '');
   }
 
   function actionsHtml(c, frozen, ready, busy) {
@@ -1089,7 +1092,12 @@
             hint: tame.chance != null ? `${tame.chance}% de lograrlo` : 'no se puede',
             attrs: `data-tame-instance-id="${esc(tame.instanceId || '')}"`,
           }) : ''}
-          ${btn('flee', icon(flee.ok ? 'boot' : 'lock', 32), 'Huir', {
+          ${c.duel ? btn('flee', icon('flag', 32) || icon('boot', 32), 'Rendirse', {
+            disabled: off,
+            cls: 'is-yield',
+            title: alone ? 'Te rendís y te corrés a un costado: tu equipo sigue peleando' : 'Te rendís: perdés el duelo',
+            hint: alone ? 'Tu equipo sigue' : 'Perdés el duelo',
+          }) : btn('flee', icon(flee.ok ? 'boot' : 'lock', 32), 'Huir', {
             disabled: off || !flee.ok,
             // v3.3: en grupo te vas vos solo (el resto sigue peleando)
             title: flee.ok ? (alone ? 'Intentar escapar vos solo (hasta 2 intentos): tus compañeros siguen peleando y vos seguís por tu cuenta' : 'Intentar escapar (hasta 2 intentos)') : flee.why,
@@ -1424,8 +1432,20 @@
       defeat: { title: 'Caíste…', icon: 'skull', sub: 'Despertás en el pueblo, magullado. Vas a necesitar curarte.' },
       flee: { title: 'Escapaste', icon: 'boot', sub: 'Corriste hasta perderlos de vista.' },
     }[r] || { title: 'Fin del combate', icon: 'swords', sub: '' };
+    // v3.48: duelo entre jugadores
+    const dr = r === 'duel' && A.Duelo ? A.Duelo.resultFor(c) : null;
+    if (dr) {
+      const j = A.Duelo.joinY;
+      const riv = j(dr.rivals);
+      const with_ = dr.mates.length ? ` con ${j(dr.mates)}` : '';
+      if (dr.draw) Object.assign(meta, { title: 'Empate', icon: 'swords', sub: `Nadie quedó en pie. Todos vuelven a como estaban antes del duelo.` });
+      else if (dr.won) Object.assign(meta, { title: '¡Ganaste el duelo!', icon: 'trophy', sub: `${dr.mates.length ? `Junto${with_}, le ganaron` : 'Le ganaste'} a ${riv}. Fue amistoso: todos vuelven a como estaban.` });
+      else Object.assign(meta, { title: 'Perdiste el duelo', icon: 'swords', sub: `${riv} ${dr.rivals.length > 1 ? 'ganaron' : 'ganó'} esta vez. Fue amistoso: volvés a como estabas.` });
+      const rec = me() && me().duels;
+      if (rec) meta.sub += ` Tus duelos: ${rec.won} ${rec.won === 1 ? 'ganado' : 'ganados'} y ${rec.lost} ${rec.lost === 1 ? 'perdido' : 'perdidos'}.`;
+    }
     // v3.0: en grupo, en plural
-    if (c.party) {
+    if (c.party && !dr) {
       if (r === 'defeat') { meta.title = 'Cayeron…'; meta.sub = 'Despiertan en el pueblo, magullados. Van a necesitar curarse.'; }
       if (r === 'flee') { meta.title = 'Escaparon'; meta.sub = 'Corrieron hasta perderlos de vista.'; }
     }
@@ -1463,19 +1483,19 @@
     }
     const chips = rewardChips(c);
     // v3.21.2: el campo de batalla: tu lado (héroes y mascotas) y las criaturas (las caídas, tiradas)
-    const foes = c.enemies.map((e) => `<span class="cb-result-foe ${e.hp <= 0 ? 'is-fallen' : ''}" title="${esc(e.displayName)}">${A.Sprites ? A.Sprites.html(e, { size: c.enemies.length > 3 ? 84 : 112 }) : ''}</span>`).join('');
+    const foes = c.enemies.map((e) => `<span class="cb-result-foe ${(dr ? dr.won : e.hp <= 0) ? 'is-fallen' : ''}" title="${esc(e.displayName)}">${A.Sprites ? A.Sprites.html(e, { size: c.enemies.length > 3 ? 84 : 112 }) : ''}</span>`).join('');
     const heroes = c.party && Array.isArray(c.heroIds) ? c.heroIds.map((id) => heroOf(id)).filter(Boolean) : [meHero || A.State.player].filter(Boolean);
-    const lost = r === 'defeat';
+    const lost = r === 'defeat' || !!(dr && !dr.won && !dr.draw);
     const us = heroes.map((h) => {
       const down = lost || h.dead || (h.hp != null && h.hp <= 0);
-      const pet = h.pet && !h.pet.dead && A.Sprites && A.Sprites.petHtml ? `<span class="cb-res-unit is-pet ${down ? 'is-fallen' : ''}">${A.Sprites.petHtml(h.pet, { size: 72 })}</span>` : '';
+      const pet = h.pet && !h.pet.dead && !dr && A.Sprites && A.Sprites.petHtml ? `<span class="cb-res-unit is-pet ${down ? 'is-fallen' : ''}">${A.Sprites.petHtml(h.pet, { size: 72 })}</span>` : '';
       return `<span class="cb-res-unit ${down ? 'is-fallen' : ''} ${h === meHero ? 'is-me' : ''}" title="${esc(h.name || '')}">${A.Sprites && A.Sprites.heroFor ? A.Sprites.heroFor(h, { size: heroes.length > 2 ? 100 : 132 }) : ''}</span>${pet}`;
     }).join('');
     const region = A.Data.getById('regions', A.State.world && A.State.world.regionId);
     const night = A.Time && A.Time.isNight();
     // la experiencia: cuánto falta para el próximo nivel
     let xpHtml = '';
-    if (meHero && A.Progression && A.Progression.xpForLevel && !(meHero.level >= A.Progression.MAX_LEVEL)) {
+    if (!dr && meHero && A.Progression && A.Progression.xpForLevel && !(meHero.level >= A.Progression.MAX_LEVEL)) {
       const prev = A.Progression.xpForLevel(meHero.level);
       const next = A.Progression.xpForLevel(meHero.level + 1);
       const inLv = Math.max(0, (meHero.xp || 0) - prev);
@@ -1490,7 +1510,7 @@
     if (A.Voice && A.Voice.isOn()) A.Voice.say(`${meta.title.replace(/…$/, '.')} ${meta.sub}`);
 
     mainEl.innerHTML = `
-      <section class="combat-result cb-result cb-res2 is-${r} ${meHero && meHero.dead ? 'is-dead' : ''}">
+      <section class="combat-result cb-result cb-res2 is-${r} ${dr && dr.won ? 'is-victory' : ''} ${meHero && meHero.dead ? 'is-dead' : ''}">
         <div class="cb-result-card">
           <header class="cb-res-head ${night ? 'is-night' : 'is-day'} ${region ? `biome-${esc(region.biome)}` : ''}">
             ${A.Scenes && region ? `<div class="cb-res-scene">${A.Scenes.html(region)}</div>` : ''}
@@ -1610,7 +1630,8 @@
   function subscribe() {
     unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; render(); introIfNew(); }));
     unsubs.push(A.Bus.on('combat:turn', render));
-    unsubs.push(A.Bus.on('combat:action', (entry) => {
+    unsubs.push(A.Bus.on('combat:action', (entry0) => {
+      const entry = A.Duelo ? A.Duelo.forViewer(entry0) : entry0; // v3.48: el rival, del lado de los enemigos
       if (Fx()) Fx().prepare(entry);
       render();
       if (Fx()) Fx().play(entry);

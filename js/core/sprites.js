@@ -2322,6 +2322,11 @@
   }
 
   function html(enemyOrId, opts = {}) {
+    // v3.48: el rival de un duelo se dibuja como su héroe, mirando para el otro lado
+    if (enemyOrId && typeof enemyOrId === 'object' && enemyOrId.pvpHid && enemyOrId.raceId) {
+      const w = enemyOrId.weaponId && A.Data ? A.Data.getById('weapons', enemyOrId.weaponId) : null;
+      return heroHtml(enemyOrId.raceId, { ...opts, weapon: weaponKindOf(w), cls: [opts.cls || '', 'is-flipped'].join(' ').trim() });
+    }
     const e = resolve(enemyOrId);
     if (!e) return '';
     const cls = [opts.flip ? 'is-flipped' : '', opts.cls || ''].filter(Boolean).join(' ');

@@ -1,0 +1,38 @@
+/* v3.48: duelos entre jugadores (js/views/duelo.js, js/systems/combat-duelo.js) */
+.dl-box {
+  margin: 16px 0 6px; padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-raised); border: 1px solid var(--border);
+}
+.dl-box.is-off { opacity: 0.85; }
+.dl-title { display: flex; align-items: center; gap: 8px; margin: 0 0 6px; font-size: 1.05rem; }
+.dl-lead { margin: 0 0 10px; font-size: 0.9rem; color: var(--text-muted, inherit); }
+.dl-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.dl-row {
+  display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  padding: 6px 8px; border-radius: 10px; border: 1px solid var(--border); border-left-width: 4px;
+}
+.dl-row.is-t1 { border-left-color: #c8453a; background: rgba(200, 69, 58, 0.07); }
+.dl-row.is-t2 { border-left-color: #3a6fc8; background: rgba(58, 111, 200, 0.07); }
+.dl-hero {
+  width: 48px; height: 48px; display: flex; align-items: flex-end; justify-content: center;
+  border-radius: 10px; background: linear-gradient(180deg, #34281b, #1b140d); border: 1px solid #8a6f45; overflow: hidden;
+}
+.dl-name { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.dl-name b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dl-name small { opacity: 0.75; }
+.dl-rec { display: inline-flex; align-items: center; gap: 4px; }
+.dl-sides { display: flex; gap: 4px; }
+.dl-side {
+  padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: transparent;
+  font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; color: inherit; opacity: 0.7;
+}
+.dl-side:hover { opacity: 1; }
+.dl-side.is-t1.is-on { background: #c8453a; border-color: #8f2b22; color: #fff; opacity: 1; }
+.dl-side.is-t2.is-on { background: #3a6fc8; border-color: #23498f; color: #fff; opacity: 1; }
+.dl-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.dl-vs { font-size: 1rem; }
+.dl-vs b { font-size: 1.25rem; }
+.dl-vs b.is-t1 { color: #c8453a; }
+.dl-vs b.is-t2 { color: #3a6fc8; }
+.dl-vs.is-bad { color: #b4483b; font-size: 0.9rem; }
+

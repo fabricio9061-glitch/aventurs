@@ -39,7 +39,7 @@
     blessingRound(c);
     // v3.9: el vínculo con la mascota (unicornio, fénix, slime...): un poco de vida por ronda si estás herido
     if (n > 1 && A.Tame && A.Tame.ownerBond) {
-      for (const h of (c.party && c.heroIds ? c.heroIds.map((id) => A.State.heroById ? A.State.heroById(id) : null).filter(Boolean) : [State().player])) {
+      for (const h of (c.party && (c.duel ? c.duel.all : c.heroIds) ? (c.duel ? c.duel.all : c.heroIds).map((id) => A.State.heroById ? A.State.heroById(id) : null).filter(Boolean) : [State().player])) {
         if (!h || h.hp <= 0 || h.hp >= h.maxHp || !h.pet) continue;
         const bond = A.Tame.ownerBond(h);
         if (!bond.regen) continue;
@@ -71,6 +71,7 @@
   function checkEnd() {
     const c = State().combat;
     if (!c || c.result) return true;
+    if (c.duel) return A.Duelo ? A.Duelo.checkEnd(c) : false; // v3.48: duelo entre jugadores
     if (aliveEnemies().length === 0) { onVictory(); A.Bus.emit('combat:ended', { result: 'victory' }); return true; }
     // v3.3: si ya no queda nadie (huyeron o se desconectaron), la pelea se termina sin más
     if (c.party && !heroesOf(c).length) {
@@ -170,6 +171,7 @@
     }
 
     c.turn = cur.kind;
+    if (c.duel && A.Duelo) A.Duelo.refresh(c); // v3.48: los números de cada rival al día
     State().persist();
     A.Bus.emit('combat:turn', { actor: cur.kind, round: c.round, hid: cur.hid });
 

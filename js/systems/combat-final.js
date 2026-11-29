@@ -345,7 +345,7 @@
 
   function finish() {
     const c = State().combat;
-    const heroes = c && c.party ? heroesOf(c) : [State().player];
+    const heroes = c && c.duel ? c.duel.all.map((hid) => A.State.heroById(hid)) : c && c.party ? heroesOf(c) : [State().player]; // v3.48: en un duelo, los dos equipos
     for (const p of heroes) {
       if (!p) continue;
       p.effects = [];
@@ -381,6 +381,11 @@
           else if (entry.fx[k] === 'pet') entry.fx[k] = `pet:${hid}`;
         }
         if (Array.isArray(entry.fx.also)) entry.fx.also = entry.fx.also.map((k) => (k === 'player' ? `hero:${hid}` : k === 'pet' ? `pet:${hid}` : k));
+        // v3.48: en un duelo, el rival se anota como héroe (cada pantalla lo ubica de su lado)
+        if (c.duel && A.Duelo) {
+          for (const k of ['actor', 'target', 'from']) if (entry.fx[k]) entry.fx[k] = A.Duelo.canonKey(entry.fx[k]);
+          if (Array.isArray(entry.fx.also)) entry.fx.also = entry.fx.also.map(A.Duelo.canonKey);
+        }
       }
     }
     // v1.9.1: foto de la vida de todos después de esta acción. La vista la usa
@@ -391,6 +396,7 @@
   }
 
   function hpSnapshot(c) {
+    if (c.duel && A.Duelo) return A.Duelo.hpSnapshot(c); // v3.48
     const snap = {};
     if (c.party) {
       // v3.0: la vida de cada héroe y cada mascota del grupo

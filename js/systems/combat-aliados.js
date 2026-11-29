@@ -86,6 +86,7 @@
     const c = State().combat;
     const p = State().player;
     if (!c || !p) return { ok: false, why: '' };
+    if (c.duel) return { ok: true, why: '' }; // v3.48: en un duelo, rendirse se puede siempre
     if ((p.effects || []).some((e) => e.type === 'grab')) return { ok: false, why: 'Estás atrapado: no podés huir.' };
     if ((c.fleeAttempts || 0) >= 2) return { ok: false, why: 'Ya intentaste huir dos veces.' };
     return { ok: true, why: '' };
@@ -94,6 +95,7 @@
   function playerFlee() {
     const c = State().combat;
     if (!c || c.result || !isPlayerTurn(c)) return;
+    if (c.duel) { if (A.Duelo) A.Duelo.surrender(c); return; } // v3.48: en un duelo, huir es rendirse
     if ((State().player.effects || []).some((e) => e.type === 'grab')) {
       addLog(c, 'system', { text: 'Estás atrapado: no podés huir.', fx: { kind: 'note' } });
       return;

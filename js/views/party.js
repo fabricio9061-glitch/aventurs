@@ -201,6 +201,7 @@
           : (!apart.length ? 'Van juntos. Vos elegís a dónde viajar; todos pueden explorar y descansar.'
             : `${esc(apart.map((m) => m.name).join(', '))} ${apart.length > 1 ? 'andan' : 'anda'} por su cuenta. ${apart.length > 1 ? 'Pueden' : 'Puede'} volver con vos cuando quiera${apart.length > 1 ? 'n' : ''}.`)}</p>
         ${!guest && room > 0 ? `<p class="pt-note is-room">${icon('key', 14)}<span>Pueden entrar ${room === 1 ? 'uno más' : `${room} más`} con el código <b>${esc(A.Link.prettyCode(P.code))}</b>.</span></p>` : ''}
+        ${A.Views.Duelo ? A.Views.Duelo.panel() : ''}
         <div class="pt-actions">${actions.join('')}</div>`;
     }
 
@@ -275,6 +276,7 @@
         else rerender();
       });
     });
+    if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.48
     const input = overlay.querySelector('[data-party-code]');
     if (input) {
       input.addEventListener('input', () => {
@@ -428,7 +430,10 @@
   function quickHtml() {
     const q = quickActions();
     if (!q || (!q.html && !q.hint)) return '';
-    return `<div class="pt-quickbar">${q.hint ? `<span class="pt-quick-hint">${esc(q.hint)}</span>` : ''}${q.html ? `<span class="pt-quick-btns">${q.html}</span>` : ''}</div>`;
+    // v3.48: un atajo para armar un duelo (abre el panel del grupo)
+    const duel = A.Party.duelPeople && A.Party.duelPeople().length >= 2 && !A.State.combat
+      ? `<button type="button" class="pt-quick is-ghost" data-action="party" title="Pelear entre ustedes (1 contra 1, 2 contra 2...)">${icon('swords', 16)}<span>Duelo</span></button>` : '';
+    return `<div class="pt-quickbar">${q.hint ? `<span class="pt-quick-hint">${esc(q.hint)}</span>` : ''}${q.html || duel ? `<span class="pt-quick-btns">${q.html || ''}${duel}</span>` : ''}</div>`;
   }
 
   /** v3.35: un toque en los botones rápidos (están en la barra del costado, se redibuja seguido). */
@@ -528,12 +533,12 @@
       });
     }
     const who = prop.mine ? 'Vos' : esc(prop.byName);
-    const what = prop.kind === 'explore' ? 'explorar' : `ir a <b>${esc(prop.toName || 'otro lugar')}</b>`;
+    const what = prop.kind === 'duel' ? `un duelo: <b>${esc(prop.sides)}</b>` : prop.kind === 'explore' ? 'explorar' : `ir a <b>${esc(prop.toName || 'otro lugar')}</b>`;
     const title = prop.mine ? `Propusiste ${what}` : `${who} quiere ${what}`;
     const waiting = prop.people.filter((x) => !x.ready);
     const sub = waiting.length
-      ? `Salen cuando estén todos listos. Faltan: ${waiting.map((x) => esc(x.me ? 'vos' : x.name)).join(', ')}.`
-      : 'Están todos listos. ¡Allá van!';
+      ? `${prop.kind === 'duel' ? 'Empieza' : 'Salen'} cuando estén todos listos. Faltan: ${waiting.map((x) => esc(x.me ? 'vos' : x.name)).join(', ')}.`
+      : (prop.kind === 'duel' ? 'Están todos listos. ¡A pelear!' : 'Están todos listos. ¡Allá van!');
     const row = (x) => {
       const st = x.ready ? 'is-ready' : x.wait ? 'is-wait' : 'is-pending';
       const txt = x.ready ? 'Listo' : x.wait ? 'Esperá' : (x.act ? esc(x.act) : 'Pensando...');
@@ -545,7 +550,7 @@
       : `<button type="button" class="btn-primary btn-sm" data-ready="ready">${icon('check', 16)}<span>¡Listo!</span></button>
          <button type="button" class="btn-ghost btn-sm" data-ready="wait">${icon('hourglass', 16)}<span>Esperá un momento</span></button>`;
     el.innerHTML = `
-      <div class="pr-head">${icon(prop.kind === 'explore' ? 'search' : 'map', 30)}<div><p class="pr-title">${title}</p><p class="pr-sub">¿Están listos? ${sub}</p></div></div>
+      <div class="pr-head">${icon(prop.kind === 'duel' ? 'swords' : prop.kind === 'explore' ? 'search' : 'map', 30)}<div><p class="pr-title">${title}</p><p class="pr-sub">¿Están listos? ${sub}</p></div></div>
       <ul class="pr-list">${prop.people.map(row).join('')}</ul>
       <div class="pr-btns">${myBtns}<button type="button" class="btn-ghost btn-sm pr-no" data-ready="cancel">${icon('close', 14)}<span>${prop.mine ? 'Cancelar' : 'Mejor no'}</span></button></div>`;
   }
