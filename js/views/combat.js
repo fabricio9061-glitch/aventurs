@@ -689,6 +689,33 @@
   }
   const updown = (now, base) => (now > base ? 'up' : now < base ? 'down' : null);
 
+  /** v3.51.3: promedio de una tirada ("2d6+5" -> 12) para comparar el daño con y sin efectos. */
+  function diceAvg(txt) {
+    let sum = 0;
+    String(txt || '').replace(/\s+/g, '').replace(/([+-]?)(\d+)(?:d(\d+))?/g, (_, sg, a, b) => {
+      const v = b ? Number(a) * (Number(b) + 1) / 2 : Number(a);
+      sum += sg === '-' ? -v : v;
+      return '';
+    });
+    return sum;
+  }
+
+  /** v3.51.3: los números del héroe sin sus efectos (fuerza, miedo, frío...), para pintar lo que cambió. */
+  function playerBase(p) {
+    const keep = p.effects;
+    try {
+      p.effects = [];
+      const st = A.Balance.playerCombatStats(p);
+      const comp = A.Combat.composePlayerDamage ? A.Combat.composePlayerDamage(p) : null;
+      return { st, dmg: comp ? comp.expression : null };
+    } catch (e) { return null; } finally { p.effects = keep; }
+  }
+  /** Sube o baja según el promedio del daño. */
+  function dmgUpdown(now, base) {
+    if (base == null) return null;
+    return updown(diceAvg(now), diceAvg(base));
+  }
+
   /** "2d4+1" con +1 -> "2d4+2"; si no se puede leer, "2d4+1+1". */
   function withFlat(dice, n) {
     if (!n) return dice;
@@ -752,6 +779,7 @@
     const composed = A.Combat.composePlayerDamage ? A.Combat.composePlayerDamage(p) : null;
     const dmg = composed ? (A.Utils.compactDice ? A.Utils.compactDice(composed.expression) : String(composed.expression).replace(/\s+/g, '')) : '1d3';
     const dmgTip = composed && composed.components ? composed.components.map((x) => `${x.label}: ${x.expr}`).join(' · ') : 'Daño de tu arma';
+    const base = (p.effects || []).length && A.Balance && A.Balance.playerCombatStats ? playerBase(p) : null;
     const hp = c && c.result === 'defeat' ? 0 : shown(key, p.hp);
     const mana = shown(o.key ? key.replace(/^hero:/, 'mana:') : 'mana', p.mana);
     // v3.1: blindaje del Robot que queda en esta pelea
@@ -788,12 +816,14 @@
       sub: p.hasMagic ? { cls: 'is-mana', cur: mana, max: p.maxMana, title: `Maná ${mana}/${p.maxMana}` } : null,
       effects: p.effects,
       dc: st.defense,
+      dcMod: base ? updown(st.defense, base.st.defense) : null,
       dcTitle: o.ally ? `Defensa de ${p.name}: ${st.defense}.` : `Tu defensa: un enemigo tiene que llegar a ${st.defense} (dado de 20 + su precisión) para pegarte.${m.defensePenalty > 0 ? ' Bajó por el frío.' : ''}`,
       stats: [
-        stat('PREC', `+${st.attack || 0}`, 'Precisión: lo que sumás al dado de 20 para acertar', m.attackPenalty > 0),
-        stat('DAÑO', dmg, dmgTip),
-        stat('ARM', st.armor || 0, 'Armadura: se resta a cada golpe que recibís'),
-        stat('VEL', st.speed || 10, 'Velocidad: el más rápido actúa primero'),
+        // v3.51.3: verde si un efecto lo sube, rojo si lo baja (como el dado de defensa)
+        stat('PREC', `+${st.attack || 0}`, 'Precisión: lo que sumás al dado de 20 para acertar', base ? updown(st.attack || 0, base.st.attack || 0) : (m.attackPenalty > 0)),
+        stat('DAÑO', dmg, dmgTip, base && composed ? dmgUpdown(composed.expression, base.dmg) : null),
+        stat('ARM', st.armor || 0, 'Armadura: se resta a cada golpe que recibís', base ? updown(st.armor || 0, base.st.armor || 0) : null),
+        stat('VEL', st.speed || 10, 'Velocidad: el más rápido actúa primero', base ? updown(st.speed || 10, base.st.speed || 10) : null),
       ],
     });
   }
@@ -841,10 +871,12 @@
       sub: pet.food != null ? { cls: 'is-food', cur: pet.food, max: pet.maxFood || 10, title: `Saciedad ${pet.food}/${pet.maxFood || 10}` } : null,
       effects: pet.effects,
       dc: 8 + (pet.dodge || 0) - m.defensePenalty,
+      dcMod: m.defensePenalty < 0 ? 'up' : m.defensePenalty > 0 ? 'down' : null,
       dcTitle: `Dificultad de tu mascota: un enemigo tiene que llegar a ${8 + (pet.dodge || 0) - m.defensePenalty} para pegarle.`,
       stats: [
-        stat('PREC', `+${atk}`, 'Precisión de tu mascota: lo que suma al dado para acertar', m.attackPenalty > 0),
-        stat('DAÑO', String(pet.damage || '1d3').replace(/\s+/g, ''), 'Daño de tu mascota'),
+        stat('PREC', `+${atk}`, 'Precisión de tu mascota: lo que suma al dado para acertar', m.attackPenalty > 0 ? 'down' : m.attackPenalty < 0 ? 'up' : null),
+        // v3.51.3: el miedo o el grito de guerra también cambian su daño (y se pinta)
+        stat('DAÑO', withFlat(String(pet.damage || '1d3').replace(/\s+/g, ''), -(m.damagePenalty || 0)), 'Daño de tu mascota', m.damagePenalty < 0 ? 'up' : m.damagePenalty > 0 ? 'down' : null),
         stat('ARM', pet.armor || 0, 'Armadura de tu mascota'),
         stat('VEL', pet.speed || 10, 'Velocidad de tu mascota'),
       ],
