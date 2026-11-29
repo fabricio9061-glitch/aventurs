@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.50.0: duelos entre jugadores
+## Versión 3.51.0: duelos entre jugadores
 
 - **En grupo pueden pelear entre ustedes:** 1 contra 1, 2 contra 2 o disparejo (1 contra 2, 1 contra 3...). En el panel del **Grupo** (o con el botón **Duelo** de la barra del costado) elegís de qué lado va cada uno (Rojos o Azules) y tocás "Proponer duelo". Empieza cuando todos dicen "¡Listo!".
 - Se pelea con todo lo de siempre: ataques, golpe fuerte, técnicas, hechizos, pociones y efectos (sangrado, aturdido, frío...). Cada uno juega su turno y ve a los rivales del lado de los enemigos, dibujados como su personaje.
@@ -10,6 +10,14 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - "Huir" en un duelo es **Rendirse**: si sos el último de tu equipo, perdés el duelo; si no, te corrés y tu equipo sigue.
 - Las mascotas miran desde afuera. Cada personaje lleva la cuenta de sus duelos ganados y perdidos.
 - Todos tienen que tener esta versión (cambian los mensajes del grupo).
+## Versión 3.50.0: todo entra en la pantalla, sin scroll
+
+- En la PC la página ya no scrollea: la cabecera queda arriba y las tres columnas ocupan justo el alto de la ventana.
+- La zona: el encabezado es más bajo (la descripción en dos renglones) y las acciones más finitas.
+- Abajo, Habitantes, Criaturas y Misiones van en un panel con pestañas. En los pueblos arranca en Habitantes y en las zonas de peligro en Criaturas; recuerda la última que elegiste. Si una misión tiene algo para hacer acá, la pestaña dice "Acá".
+- El aviso de descansar/dormir flota abajo y se va solo a los 9 segundos (o con la ×).
+- Las fichas de los costados (tu personaje y la mascota/grupo) ya no tienen scroll propio.
+- Si igual algo no entra (ventana chica, mochila enorme, victoria con mucho botín), el juego lo achica un poco para que entre, en vez de mostrar la barra de scroll (`fitScreen` en `js/views/shell.js`, estilos en `css/sin-scroll.css`).
 
 ## Versión 3.49.0: tiendas ordenadas por zona y vender con tarjetas
 

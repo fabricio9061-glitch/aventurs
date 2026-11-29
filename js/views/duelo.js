@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Duelos: armar los equipos (v3.50)
+   Aventurs — Duelos: armar los equipos (v3.51)
    Una sección en el panel del grupo: de qué lado va cada uno y "Proponer
    duelo". Empieza cuando todos tocan "¡Listo!" (el cartel de siempre).
    El motor está en js/systems/combat-duelo.js.

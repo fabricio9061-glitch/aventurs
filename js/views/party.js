@@ -265,7 +265,7 @@
         A.State.openModal('trade', {});
       });
     });
-    if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.50
+    if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.51
     const input = overlay.querySelector('[data-party-code]');
     if (input) {
       input.addEventListener('input', () => {
@@ -419,7 +419,7 @@
   function quickHtml() {
     const q = quickActions();
     if (!q || (!q.html && !q.hint)) return '';
-    // v3.50: un atajo para armar un duelo (abre el panel del grupo)
+    // v3.51: un atajo para armar un duelo (abre el panel del grupo)
     const duel = A.Party.duelPeople && A.Party.duelPeople().length >= 2 && !A.State.combat
       ? `<button type="button" class="pt-quick is-ghost" data-action="party" title="Pelear entre ustedes (1 contra 1, 2 contra 2...)">${icon('swords', 16)}<span>Duelo</span></button>` : '';
     return `<div class="pt-quickbar">${q.hint ? `<span class="pt-quick-hint">${esc(q.hint)}</span>` : ''}${q.html || duel ? `<span class="pt-quick-btns">${q.html || ''}${duel}</span>` : ''}</div>`;

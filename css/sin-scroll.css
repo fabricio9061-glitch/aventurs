@@ -1,0 +1,120 @@
+/* ============================================================
+   v3.48.0 — Todo entra en la pantalla, sin scroll (PC)
+   - La página no se mueve: cabecera arriba y tres columnas del alto de la ventana.
+   - La zona: encabezado más bajo, acciones y abajo un panel con pestañas
+     (Habitantes · Criaturas · Misiones).
+   - El aviso de descansar flota abajo y se va solo.
+   - Si algo igual no entra (ventana muy chica), shell.js lo achica un poco
+     (fitScreen) en vez de dejar que aparezca la barra de scroll.
+   ============================================================ */
+
+@media (min-width: 901px) {
+  html:has(.game-shell),
+  html:has(.game-shell) body { overflow: hidden; }
+
+  .game-shell { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; }
+  .game-shell > .shell-header { flex: 0 0 auto; }
+  .game-shell > .shell-body {
+    flex: 1 1 auto; min-height: 0;
+    align-items: stretch;
+    padding-bottom: 14px;
+    overflow: hidden;
+  }
+  .game-shell .shell-main { min-height: 0; overflow: hidden; }
+  .game-shell .shell-main-content { min-height: 0; display: flex; flex-direction: column; }
+  .game-shell .shell-main-content > .world2 { flex: 1 1 auto; min-height: 0; }
+  .game-shell .shell-sidebar,
+  .game-shell .shell-leftbar { min-height: 0; overflow: hidden; position: static; align-self: stretch; }
+  .game-shell .shell-chronicles { flex: 0 0 auto; }
+  /* las fichas de los costados: arriba de todo, sin scroll propio (si no entran, fitScreen las achica) */
+  .game-shell .shell-sidebar > .sb,
+  .game-shell .shell-leftbar > .sb { position: static; top: auto; max-height: none; }
+  .game-shell .shell-sidebar .sb-body,
+  .game-shell .shell-leftbar .sb-body { overflow: visible; max-height: none; }
+  .game-shell .shell-body.is-map .shell-main-content > * { height: 100%; }
+  .game-shell .shell-body.is-map .map3 { height: 100%; min-height: 0; }
+
+  /* ---------- la zona ---------- */
+  .world2 { position: relative; height: 100%; min-height: 0; gap: 10px; }
+  .world2 > * { flex: 0 0 auto; }
+
+  .world2 .region2 { padding: 12px 20px; gap: 16px; border-radius: 12px; }
+  .world2 .region2-art { width: 76px; height: 76px; }
+  .world2 .region2-art svg { width: 52px; height: 52px; }
+  .world2 .region2-kicker { margin-bottom: 4px; }
+  .world2 .region2-name { font-size: clamp(24px, 2.4vw, 32px); margin-bottom: 4px; }
+  .world2 .region2-desc {
+    font-size: 15.5px; line-height: 1.35;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  .world2 .acts2 { gap: 10px; }
+  .world2 .act2 { padding: 10px 14px; gap: 12px; }
+  .world2 .act2-icon { width: 48px; height: 48px; }
+  .world2 .act2-icon svg { width: 32px; height: 32px; }
+  .world2 .act2-label { font-size: 18px; }
+
+  .world2 .lair-card { max-height: 34vh; overflow: hidden; }
+
+  /* el aviso: flota abajo, sobre el panel, y se va solo */
+  .world2 > .note2.is-toast {
+    position: absolute; z-index: 6;
+    left: 50%; bottom: 12px; transform: translateX(-50%);
+    width: min(640px, calc(100% - 24px));
+    padding: 10px 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 240, 200, 0.4);
+    animation: noteToastIn 260ms ease;
+    transition: opacity 380ms ease, transform 380ms ease;
+  }
+  .world2 > .note2.is-toast.is-leaving { opacity: 0; transform: translate(-50%, 10px); }
+  @keyframes noteToastIn { from { opacity: 0; transform: translate(-50%, 14px); } to { opacity: 1; transform: translate(-50%, 0); } }
+}
+
+/* ---------- el panel con pestañas (también vale en ventanas chicas) ---------- */
+.ztabs { display: flex; flex-direction: column; padding: 10px 14px 12px; }
+@media (min-width: 901px) {
+  .world2 > .ztabs { flex: 0 1 auto; min-height: 0; }
+  .world2 .ztabs-body { flex: 1 1 auto; }
+}
+.ztabs-bar {
+  display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+  padding-bottom: 8px; margin-bottom: 10px;
+  border-bottom: 1px solid rgba(138, 106, 52, 0.35);
+}
+.ztab {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #7a5c2a;
+  font-family: var(--font-display); font-size: 14px; letter-spacing: 0.1em; text-transform: uppercase;
+  cursor: pointer;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.ztab:hover { background: rgba(212, 164, 55, 0.14); color: #5a3e10; }
+.ztab.is-on {
+  background: linear-gradient(180deg, #f2d27a, #d6a744);
+  border-color: #8a6014;
+  color: #2b1d08;
+  box-shadow: 0 2px 0 #6a4608, inset 0 1px 0 rgba(255, 245, 210, 0.7);
+}
+.ztab-n {
+  min-width: 20px; padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(90, 62, 16, 0.14);
+  font-family: var(--font); font-size: 12px; letter-spacing: 0; line-height: 18px; text-align: center;
+}
+.ztab.is-on .ztab-n { background: rgba(43, 29, 8, 0.18); }
+.ztab-here {
+  font-style: normal; font-family: var(--font); font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+  padding: 0 6px; border-radius: 999px; line-height: 17px;
+  background: #4f8a3a; color: #f2ffe6;
+}
+.ztabs-hint { margin-left: auto; font-size: 12px; color: #8a744c; }
+.ztabs-bar .block2-link { margin-left: auto; }
+.ztabs-body { min-height: 0; overflow: hidden; }
+.ztabs-body > [data-fit-zoom] { width: 100%; }
+/* las misiones adentro de la pestaña: sin su caja ni su título */
+.ztabs-body .quests3 { padding: 0; background: none; border: 0; box-shadow: none; }
+.ztabs-body .quests3 > .block2-title { display: none; }

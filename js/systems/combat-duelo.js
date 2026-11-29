@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Duelos entre jugadores (v3.50)
+   Aventurs — Duelos entre jugadores (v3.51)
 
    En grupo, los que van juntos pueden pelear entre ellos: 1 contra 1,
    2 contra 2 o disparejos (1 contra 2, 1 contra 3...). Se propone desde el
