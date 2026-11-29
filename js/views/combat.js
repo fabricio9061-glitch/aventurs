@@ -686,7 +686,7 @@
       <${tag} ${attrs}>
         <div class="cb-sprite">
           ${effectsHtml(u.effects)}
-          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}${u.dcDelta ? `<span class="cb-dc-delta is-${u.dcDelta > 0 ? 'up' : 'down'}" title="${esc(u.dcTitle || '')}">${u.dcDelta > 0 ? '+' : '−'}${Math.abs(u.dcDelta)}</span>` : ''}
+          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}
           ${u.sprite}
           ${auraHtml(u.effects, u.dead)}
           <span class="cb-shadow"></span>

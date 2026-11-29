@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.7: el dado sin números abajo
+
+- Se sacó la chapita +3 / −3 de abajo del dado de defensa: ahora solo cambia de color (verde si sube, rojo si baja). Al pasar el mouse por el dado sigue diciendo cuánto es.
+
 ## Versión 3.46.6: el dado se ve mejor
 
 - El dado de defensa (el número que hay que sacar para pegarle a alguien) ahora es un D20 dibujado de verdad: caras con luz y sombra, borde marcado y el número más claro. Es el mismo estilo que el dado grande que rueda al atacar.
