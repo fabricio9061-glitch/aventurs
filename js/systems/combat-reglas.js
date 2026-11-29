@@ -276,7 +276,7 @@
    * v2.5: aplica un estado y lo cuenta. Si es inmune, cuenta por qué.
    * opts.quiet: sin frase (ya la dijo la tirada) · opts.say: frase propia.
    */
-  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', cold: '−2 de defensa y −1 de precisión' };
+  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', cold: '−2 de defensa y −1 de precisión', exposed: 'menos defensa' };
   function inflict(c, victim, type, opts = {}) {
     if (!victim || !c) return false;
     if (applyStatus(victim, type, opts)) {

@@ -610,6 +610,7 @@
   function tagOf(ef) {
     let t = FX_TAG[ef.type];
     if (ef.type === 'guard') t = `+${Number(ef.value) || 1} DEF`;
+    if (ef.type === 'exposed') t = `−${Number(ef.value) || 1} DEF`;
     return t ? `<i class="cb-fx-tag">${t}</i>` : '';
   }
   function effectsHtml(effects) {

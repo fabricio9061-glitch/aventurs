@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.1: las criaturas usan bien lo que tienen
+
+- **Menos azar, más cabeza:** las criaturas que piensan y los jefes ya no dejan al dado lo importante. Lo usan cuando tiene sentido:
+  - **Curarse a tiempo:** con menos de un tercio de la vida, se curan sí o sí (si saben). El curandero cura a la compañera que se está cayendo.
+  - **Los jefes llaman a los suyos temprano:** desde la segunda ronda o apenas los lastimás, no cuando ya es tarde. La Reina Araña llama a sus crías en la ronda 2 (antes podía tardar 10 rondas o no hacerlo nunca si moría rápido). Sigue siendo una vez por pelea: no invocan de más.
+  - **Si tu defensa es muy alta, te la bajan:** usan primero lo que la baja (derribar, ácido, frío, maldición).
+- **Habilidad nueva, Romper la guardia:** la usan las criaturas que piensan y los jefes que no tienen nada para bajarte la defensa, solo cuando casi no te pueden pegar. Si no resistís con agilidad, quedás expuesto (−2 de defensa, −3 desde el nivel 10) por 2 turnos. Sale en la chapita como "−2 DEF".
+- **Las pasivas:** las revisé todas y ya funcionaban.
+- No huyen más que antes.
+- Cuánto cambia (simulador): casi nada en promedio (entre 2 puntos a favor y 2 en contra). Algunos jefes quedaron más difíciles y otros un poco más fáciles.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.46.0: no perdés el premio de una misión por la mochila llena
 
 - Si vas a entregar una misión (o un contrato de jefe) y el premio no te entra en la mochila, no te deja entregarla: te avisa "No tenés lugar en la mochila. Hacé espacio" y la misión queda lista, esperando.

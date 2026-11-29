@@ -455,7 +455,8 @@
   function describe(x) {
     const st = styleInfo(x);
     const n = iq(x);
-    return { iq: n, iqName: IQ_NAME[n], style: st.id, styleName: st.name, text: st.text };
+    const smart = n >= 1 || x.category === 'boss';
+    return { iq: n, iqName: IQ_NAME[n], style: st.id, styleName: st.name, text: st.text + (smart ? ' Si tu defensa es muy alta, intenta bajártela.' : '') };
   }
 
   const DOWN = ['stun', 'sleep', 'grab', 'prone'];
@@ -563,5 +564,56 @@
     return null;
   }
 
-  A.Tactics = { iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP, styleOf, styleInfo, describe, STYLES, coordPick, setMark, leaderOf, careTurn, isDown };
+  // ============================================================
+  // v3.46.1: usar bien lo que tienen (menos azar)
+  // ============================================================
+
+  // Lo que te baja la defensa o la armadura
+  const BREAKS = ['prone', 'exposed', 'corrode', 'cold', 'curse'];
+  function breakStatus(sk) {
+    if (!sk) return null;
+    const t = sk.act === 'debuff' || sk.act === 'breath' || sk.act === 'quake' ? sk.status : sk.onHit ? sk.onHit.type : null;
+    return BREAKS.includes(t) ? t : null;
+  }
+  function playerHasType(t) { const p = A.State.player; return !!(p && (p.effects || []).some((e) => e.type === t)); }
+  /** Tu defensa es tan alta que casi no te puede pegar. */
+  function wallOf(c, x) { return hitChance(enemyAtk(x), defOf(A.State.player)) < 0.45; }
+  /** ¿Le sumamos "Romper la guardia"? Las que piensan (y los jefes), contra un muro, si no tienen otra cosa que baje la defensa. */
+  function wantsBreaker(c, x, actives) {
+    if (!c || !x || x.summoned) return false;
+    if (iq(x) < 1 && x.category !== 'boss') return false;
+    if ((actives || []).some((sk) => breakStatus(sk))) return false;
+    return wallOf(c, x);
+  }
+
+  /**
+   * Lo que una criatura que piensa (o un jefe) no deja pasar: lo usa sin tirar el dado.
+   * Devuelve la habilidad o null (y ahí sigue el sorteo de siempre).
+   */
+  function plan(c, x, opts, k) {
+    if (!c || !x || !opts || !opts.length) return null;
+    const n = iq(x);
+    const boss = x.category === 'boss' || !!x.miniBoss;
+    if (n < 1 && !boss) return null;
+    const mine = ratio(x.hp, x.maxHp);
+    const pick = (fn) => { const l = opts.filter((o) => fn(o.sk)); return l.length ? l[Math.floor(Math.random() * l.length)].sk : null; };
+    // 1. curarse a tiempo (y curar a la compañera que se cae)
+    const heal = pick((s) => s.act === 'heal');
+    if (heal && mine < 0.35) return heal;
+    const ha = pick((s) => s.act === 'healAlly');
+    if (ha && k.alive().some((e) => e !== x && e.hp > 0 && ratio(e.hp, e.maxHp) < 0.4)) return ha;
+    // 2. los jefes llaman a los suyos temprano (desde la 2.ª ronda o apenas los lastimás), no cuando ya es tarde
+    if (boss && !x.summoned) {
+      const sum = pick((s) => s.act === 'summon');
+      if (sum && ((c.round || 1) >= 2 || mine <= 0.85)) return sum;
+    }
+    // 3. tu defensa es muy alta: te la baja (si todavía no la tenés baja)
+    if (wallOf(c, x)) {
+      const br = pick((s) => { const t = breakStatus(s); return t && !playerHasType(t); });
+      if (br && Math.random() < (n >= 2 || boss ? 0.8 : 0.6)) return br;
+    }
+    return null;
+  }
+
+  A.Tactics = { iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP, styleOf, styleInfo, describe, STYLES, coordPick, setMark, leaderOf, careTurn, isDown, plan, wantsBreaker, breakStatus };
 })(window.Aventurs);

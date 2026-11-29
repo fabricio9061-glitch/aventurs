@@ -434,6 +434,16 @@
       text: 'Una vez por pelea: ella y sus compañeros ganan un poco más de vida máxima (y esa vida) por 4 turnos.',
       use: ['{E} alza las manos y una luz verde envuelve a los suyos: aguantan más.'], alone: ['{E} se envuelve en una luz verde: aguanta más.'],
     },
+    // v3.46.1: la que usan las que piensan cuando tu defensa es muy alta y no tienen otra cosa para bajarla
+    romper_guardia: {
+      kind: 'active', name: 'Romper la guardia', icon: 'arrow-down', act: 'strike', cd: 3, atk: 1,
+      onHit: { type: 'exposed', save: 'agilidad', turns: 2 },
+      text: 'Busca tu punto débil: si no resistís con agilidad, quedás expuesto (−2 de defensa) por 2 turnos.',
+      hit: ['{E} te golpea de costado para abrirte la guardia: {d} de daño.', '{E} amaga para un lado y te pega del otro: {d} de daño.'],
+      miss: ['{E} intenta abrirte la guardia, pero no le das el hueco.'],
+      fail: 'Te abre la guardia: quedás expuesto (−2 de defensa).', resist: 'Mantenés la guardia cerrada.',
+      own: ['{P} le abre la guardia a {e}: {d} de daño.'],
+    },
     invocar: {
       kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', once: true,
       text: 'Una vez por pelea, llama a sus aliados para que lo ayuden (en grupo vienen más).',
@@ -968,6 +978,7 @@
     const t = tier || 1;
     if (type === 'bleed' || type === 'poison' || type === 'fire') return 1 + Math.floor((t - 1) / 4) + (plus || 0);
     if (type === 'curse') return 1 + Math.floor(t / 5);
+    if (type === 'exposed') return 2 + Math.floor(t / 10); // v3.46.1: −2 de defensa (−3 desde el nivel 10)
     return 1;
   }
 
@@ -1126,10 +1137,16 @@
     x._turns = (x._turns || 0) + 1;
     tickCds(x);
     const heads = has(x, 'tres_cabezas');
-    let opts = activesOf(x).filter((sk) => ready(x, sk)).map((sk) => ({ sk, w: weightOf(sk, x, k) })).filter((o) => o.w > 0);
+    let actives = activesOf(x);
+    // v3.46.1: si tu defensa es muy alta y no tiene con qué bajarla, intenta romperte la guardia
+    if (A.Tactics && A.Tactics.wantsBreaker && A.Tactics.wantsBreaker(c, x, actives)) actives = actives.concat([get('romper_guardia')]);
+    let opts = actives.filter((sk) => ready(x, sk)).map((sk) => ({ sk, w: weightOf(sk, x, k) })).filter((o) => o.w > 0);
     // v3.15: las que piensan usan cada cosa en su momento (js/systems/tactics.js)
     if (A.Tactics) opts = A.Tactics.adjust(x, opts, k);
     if (!opts.length) return heads ? headsAttack(x, k) : false;
+    // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
+    const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
+    if (planned && ACTS[planned.act]) { markUsed(x, planned); ACTS[planned.act](planned, x, k); return true; }
     let chance = x.elite ? USE_CHANCE.elite : x.category === 'boss' ? USE_CHANCE.boss : USE_CHANCE.normal;
     if (A.Tactics && A.Tactics.useBonus) chance = Math.min(0.85, chance + A.Tactics.useBonus(c, x)); // v3.23
     const urgent = opts.filter((o) => o.urgent);
