@@ -1965,7 +1965,8 @@
 
   function planCherub(P, o) {
     const fl = o.breath ? 0.8 : 0; // aletea: las alas de arriba suben un poco
-    const eye = (x, y) => { // ojo grande en las alas: blanco, iris de color y pupila
+    const eye = (x, y) => { // ojo grande en las alas: párpado, blanco, iris de color y pupila
+      P.ell(x, y, 1.3, 0.85, 'ld');
       P.ell(x, y, 0.95, 0.55, 'hl');
       P.fine(x - 0.25, y - 0.25, 'e'); P.fine(x + 0.25, y - 0.25, 'e'); P.fine(x - 0.25, y + 0.25, 'e'); P.fine(x + 0.25, y + 0.25, 'k');
     };
@@ -2239,37 +2240,44 @@
 
   function planLeviathan(P, o) {
     const sw = o.breath ? 0.7 : 0;
-    // tentáculos de atrás (enroscados)
-    P.line(bez([20, 28], [27, 26], [31, 18], [28.6, 9 - sw], 16), 2.2, 0.7, 'b~');
-    P.line(bez([28.6, 9 - sw], [27.2, 5.6], [24.4, 7.6], [26, 10], 8), 0.6, 0.35, 'b~');
-    P.line(bez([12, 28], [4, 27], [0.6, 20], [3.6, 15 + sw], 16), 2.1, 0.7, 'b~');
-    P.line(bez([3.6, 15 + sw], [5.4, 12.4], [8, 14.6], [6.4, 16.6], 8), 0.55, 0.35, 'b~');
-    // el cuello: sale del agua y sube hacia la izquierda
-    const neck = bez([17.5, 30.5], [19, 21], [16.4, 13], [11.6, 7.6], 18);
-    P.line(neck, 4.2, 2.2, 'b', 3.2);
-    // costillas: franja clara al frente con rayas
-    P.line(bez([15.6, 29], [16.8, 21], [14.4, 14], [10.6, 9.4], 18), 1.7, 0.9, 'c', 1.4);
-    P.recolor(['c'], 'h', (x, y) => Math.floor(y * 1.25) % 2 === 0);
-    // aletas con púas en la nuca
-    for (const [x, y, dx, dy] of [[14.2, 7.6, 5.6, 1.6], [16.6, 10.6, 6, 2.4], [18.6, 14.4, 5.4, 2.8], [19.8, 18.6, 4.6, 3]]) {
-      P.line([[x, y], [x + dx * 0.55, y + dy * 0.2 - 0.6], [x + dx, y + dy]], 0.55, 0.15, 'a');
+    // tentáculos gruesos atrás, enroscados, con ventosas
+    const tent = (pts, r0) => {
+      P.line(pts, r0, 0.5, 'b~', r0 * 0.8);
+      pts.forEach((q, i) => { if (i % 3 === 1 && i < pts.length - 3) P.fine(q[0] - 0.5, q[1] + 0.4, 'c'); });
+    };
+    tent(bez([21, 30], [30, 27], [31.5, 15], [27, 7 - sw], 18), 2.4);
+    tent(bez([27, 7 - sw], [24, 3.6], [21.6, 7], [24.2, 9.4], 10), 0.8);
+    tent(bez([12, 30], [2, 28.4], [0.4, 18], [4.6, 13 + sw], 18), 2.2);
+    tent(bez([4.6, 13 + sw], [7.4, 10.4], [9.4, 14], [7, 15.6], 10), 0.7);
+    // aletas con púas en la nuca (membrana entre púas)
+    for (const [x, y] of [[17.6, 8.6], [19.6, 12.2], [21, 16.2], [21.6, 20.4]]) {
+      P.poly([[x - 1.6, y - 0.6], [x + 3.6, y - 2.4 + sw * 0.3], [x + 2.6, y + 0.4], [x + 3.4, y + 1.6], [x - 1, y + 2]], 'a');
+      P.line([[x - 1, y], [x + 3.6, y - 2.4 + sw * 0.3]], 0.3, 0.15, 'a~');
     }
-    // cabeza alargada, apuntando arriba a la izquierda
-    P.poly([[14.4, 9.4], [11.4, 3], [7.6, 0.2], [3.2, 0.8], [3.4, 4.2], [8.4, 10.8], [12.4, 12.6]], 'b');
-    // boca abierta con colmillos finos
-    P.poly([[3.4, 3.2], [8.2, 6.2], [9.8, 10.6], [7.8, 11.6], [4.2, 6.6]], 'k');
-    for (let i = 0; i < 6; i++) { P.fine(4.4 + i * 0.85, 4 + i * 0.6, 't'); P.fine(4.8 + i * 0.6, 6.6 + i * 0.85, 't'); }
+    // el cuello grueso en S
+    const neck = bez([18.4, 31.5], [21.4, 22], [17.2, 13.4], [13.6, 8.6], 20);
+    P.line(neck, 5.2, 3.4, 'b', 4.2);
+    // costillas al frente
+    P.line(bez([14.2, 30], [17, 22], [13.8, 15], [10.8, 11.6], 20), 2.0, 1.0, 'c', 1.6);
+    P.recolor(['c'], 'h', (x, y) => Math.floor(y * 1.1) % 2 === 0);
+    // cabeza grande de perfil, la boca abierta
+    P.poly([[16.8, 9.4], [14.6, 4.2], [10, 1.4], [4.4, 1.2], [0.6, 3.2], [3.6, 5.2], [9, 5.8], [13.6, 9.8]], 'b'); // arriba
+    P.poly([[14.4, 10.8], [9.6, 8.8], [4.4, 9.4], [1.6, 11.4], [5.6, 12.4], [11, 13.2], [14, 13]], 'b'); // mandíbula
+    P.poly([[13.6, 9.6], [9, 5.8], [3.6, 5.2], [1.8, 6], [3, 8], [4.4, 9.4], [9.6, 8.8], [14.2, 10.6]], 'k'); // boca
+    for (let i = 0; i < 7; i++) {
+      P.line([[2.8 + i * 1.5, 5.4 + i * 0.12], [3.1 + i * 1.5, 7 + i * 0.1]], 0.3, 0.1, 't');
+      P.line([[3.6 + i * 1.4, 9.4 - i * 0.05], [3.9 + i * 1.4, 7.9 - i * 0.05]], 0.3, 0.1, 't');
+    }
     // zarcillos que cuelgan de la mandíbula
-    for (const [x, y, l] of [[6.4, 7.2, 5.4], [7.6, 9, 6.4], [9, 10.2, 5.6], [10.6, 11, 4.4]]) {
-      P.line([[x, y], [x - 0.4 + sw * 0.3, y + l * 0.5], [x + 0.2, y + l]], 0.3, 0.15, 'b~');
+    for (const [x, l] of [[3, 4.6], [5, 6], [7.2, 6.8], [9.4, 6], [11.6, 4.8]]) {
+      const y = 12 + (x - 3) * 0.1;
+      P.line([[x, y], [x - 0.5 + sw * 0.4, y + l * 0.5], [x + 0.2, y + l]], 0.35, 0.12, 'b~');
     }
-    // muchos ojos rojos que brillan
-    for (const [x, y, r] of [[6.4, 1.6, 0.55], [8.4, 2.2, 0.8], [10.2, 3.3, 0.7], [8.8, 4.4, 0.5], [11.6, 5, 0.6], [12.8, 6.6, 0.45], [10.6, 6.2, 0.4]]) {
-      if (o.blink && r > 0.6) continue;
-      P.ell(x, y, r, r, 'e');
+    // ojos rojos en fila sobre la cabeza, con su hueco oscuro
+    for (const [x, y, r] of [[5.4, 2.6, 0.75], [7.6, 2.4, 1.0], [9.8, 2.6, 0.85], [12, 3.6, 0.75], [13.8, 5.2, 0.6], [8.6, 4.2, 0.5], [11, 5, 0.45]]) {
+      P.ell(x, y, r + 0.35, r + 0.3, 'h');
+      if (!o.blink || r < 0.7) P.ell(x, y, r, r, 'e');
     }
-    // espuma donde sale del agua
-    for (const [x, w] of [[11.2, 2.6], [17.6, 4.4], [24.6, 2.8], [5.6, 2]]) P.ell(x, 29.6, w, 0.8, 'g');
   }
 
   const PLANS = {
@@ -2297,7 +2305,7 @@
 
     trono: { plan: 'throne', p: { a: '#e0aa20', c: '#f8d860', wg: '#f4f4f8', w2: '#d4d6e2', g: '#fff3a0', e: '#2a5ad8', hl: '#ffffff', r: '#e03018', f: '#ffb020', k: '#5a1a08' } }, // v3.53.4
 
-    querubin: { plan: 'cherub', p: { b: '#eee8de', h: '#bdb2a4', h2: '#d07a1a', c: '#f0dcb0', wg: '#2a2830', w2: '#46424e', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
+    querubin: { plan: 'cherub', p: { b: '#eee8de', h: '#bdb2a4', h2: '#d07a1a', c: '#f0dcb0', wg: '#f4f0ea', w2: '#d6cec4', ld: '#8a7a70', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
 
     // ---------- v2.1: criaturas nuevas ----------
     escarabajo_minero: { plan: 'beetle', s: 0.9, p: { b: '#3a4a5a', c: '#7a9ab0', h: '#2a2a30', a: '#e0b050', e: '#ffcc33' }, o: { ore: true } },

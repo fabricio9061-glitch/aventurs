@@ -189,6 +189,9 @@
 @keyframes sc-seal { 0%, 100% { opacity: 0.7; } 50% { opacity: 1; } }
 /* el agua que tapa la parte de abajo del jefe */
 .cb-unit.is-stage-boss.pose-sea .cb-sprite > .px-sprite { translate: 0 22%; }
+/* v3.53.14: el Leviatán asoma más: el agua es más baja y se ve el cuello a través */
+.stage-leviatan .cb-unit.is-stage-boss.pose-sea .cb-sprite > .px-sprite { translate: 0 8%; }
+.stage-leviatan .cb-unit.is-stage-boss .bs-waves { height: 24%; opacity: 0.82; }
 .cb-unit.is-stage-boss .bs-waves {
   left: -30%;
   right: -30%;
