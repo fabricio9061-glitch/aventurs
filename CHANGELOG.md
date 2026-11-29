@@ -2,11 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.51.2: a la mascota la despierta solo la hierba de la vida
+## Versión 3.51.4: a la mascota la despierta solo la hierba de la vida
 
 - Si tu mascota queda **inconsciente**, las pociones ya no la despiertan: hace falta una **hierba de la vida** (o descansar). El botón de la ficha de la mascota muestra la hierba cuando está inconsciente y la usa directo.
 - El Pergamino de curación masiva cura a tu mascota solo si está despierta.
 - Las pociones la siguen curando como siempre cuando está despierta.
+
+## Versión 3.51.3: los números de la pelea se pintan con los efectos
+
+- En la tarjeta de pelea, PREC, DAÑO, ARM y VEL se ponen **verdes** si un efecto los sube (poción de fuerza, grito de guerra...) y **rojos** si los bajan (miedo, ácido, ceguera...), igual que el dado de defensa. Vale para tu personaje, tus compañeros y las mascotas (las criaturas ya lo tenían).
+- El daño de la mascota ahora muestra el +1 o −1 del grito o del miedo (antes se aplicaba pero no se veía).
+
+## Versión 3.51.2: las espinas hacen sangrar
+
+- **Espinas (pasiva):** si golpeás con un arma a una criatura con espinas, además del daño de siempre quedás sangrando por 2 turnos (se acumula hasta 3 cargas si seguís pegándole). A tu mascota le pasa lo mismo. La tienen la Dríade, el Ent, el Ent Anciano, la Medusa abisal, el Estegosaurio, el Árbol soñador y el Pecado de la envidia.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
 
 ## Versión 3.51.1: la tienda no salta arriba al comprar o vender
 
