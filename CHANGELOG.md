@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.43.0: cada zona con su música
+
+- **Cada tipo de lugar tiene su canción, con una melodía compuesta** (ya no son notas al azar). Son 31: el pueblo con laúd y flauta, el bosque con flauta y arpa, la arboleda con campanitas, las llanuras con silbido y trompa, las colinas con gaita y tambor de marcha, las montañas con trompa épica, las ruinas con chelo, los bosques oscuros con caja de música, el bosque de sangre con cuerdas y latidos, las cuevas con gotas de kalimba, las guaridas con metales graves, las criptas con órgano y coro, el cementerio con caja de música, lo gótico con clavecín, el pantano con clarinete, la costa y el mar con ritmo de olas, los piratas con una canción de taberna, el abismo con cantos de ballena, el desierto con oud y darbuka, lo arcano y los sueños con campanas, el cielo con flauta, el espacio con sintetizador, el volcán y el infierno con coro y tambores de guerra, la selva con marimba, las máquinas y fábricas con secuencias, los portales con escalas raras.
+- **Cada canción tiene sus instrumentos, su ritmo y su escala**, y se va turnando: la melodía, la melodía con otro instrumento y un rato de descanso.
+- **De noche** suena la misma canción de la zona, más lenta, más grave y sin batería.
+- **En la pelea y con los jefes** la melodía la toca el instrumento de la zona (en el desierto, la caña; en la cripta, el órgano…).
+- Las reglas no cambian.
+
 ## Versión 3.42.0: criaturas que se coordinan y pelean según su especie
 
 - **Se coordinan:** cuando vienen varias que piensan, la más lista marca a uno (vos, tu mascota o, en grupo, un compañero) y las demás le pegan todas juntas. En la crónica sale "marca a ... : le pegan todas juntas". Al que quedó aturdido, dormido, agarrado o en el suelo lo aprovechan.

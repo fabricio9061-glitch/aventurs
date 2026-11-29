@@ -1070,14 +1070,6 @@
   // Dónde estás: qué música y qué ambiente
   // ---------------------------------------------------------------
 
-  const THEME_OF = {
-    village: 'town',
-    forest: 'calm', grove: 'calm', plains: 'calm', meadow: 'calm', hills: 'calm', mountain: 'calm', ruins: 'calm',
-    darkwood: 'dark', bloodwood: 'dark', cave: 'dark', crypt: 'dark', lair: 'dark', graveyard: 'dark', gothic: 'dark', swamp: 'dark', abyss: 'dark', hell: 'dark', volcano: 'dark',
-    arcane: 'mystic', dream: 'mystic', sky: 'mystic', space: 'mystic', portal: 'mystic', machine: 'dark', factory: 'dark', jungle: 'calm', // v3.38
-    coast: 'sea', pirate: 'sea', sea: 'sea',
-    desert: 'desert',
-  };
 
   let mood = null;
   let lastCombatResult = null;
@@ -1097,19 +1089,19 @@
   function wantedMood() {
     const S = A.State || {};
     const night = !!(A.Time && A.Time.isNight && S.player && A.Time.isNight());
-    if (!S.player) return { theme: 'calm', root: 0, biome: null, night: false, fight: false, key: 'title' };
+    if (!S.player) return { theme: 'plains', root: 0, biome: 'plains', night: false, fight: false, key: 'title' };
     const p = currentPlace();
     const c = S.combat;
     const fighting = !!(c && !c.result && Array.isArray(c.enemies));
     if (fighting) {
       const boss = c.enemies.some((e) => e && e.category === 'boss');
       const theme = boss ? 'boss' : 'fight';
-      return { theme, root: hash(p.id) % 5 - 2, biome: p.biome, night, fight: true, key: `${theme}|${p.id}` };
+      return { theme, root: 0, biome: p.biome, night, fight: true, key: `${theme}|${p.biome}` };
     }
-    let theme = THEME_OF[p.biome] || 'calm';
-    if (night && (theme === 'calm' || theme === 'town')) theme = 'night';
-    const root = hash(p.id) % 5 - 2;
-    return { theme, root, biome: p.biome, night, fight: false, key: `${theme}|${root}` };
+    // v3.43: cada zona con su canción (y de noche, su versión lenta)
+    const theme = SONGS[p.biome] ? p.biome : 'plains';
+    const root = (hash(p.id) % 3) - 1;
+    return { theme, root, biome: p.biome, night, fight: false, key: `${theme}|${root}|${night ? 'n' : 'd'}` };
   }
 
   function checkMood() {
@@ -1276,7 +1268,9 @@
   }
 
   // ---------------------------------------------------------------
-  // Música: se arma sola con acordes, bajo, arpegios y una melodía
+  // Música (v3.43): cada zona con su propia melodía compuesta,
+  // sus instrumentos y su ritmo. De noche, la misma canción más lenta
+  // y suave. La pelea y los jefes usan el instrumento de la zona.
   // ---------------------------------------------------------------
 
   const SCALES = {
@@ -1284,36 +1278,258 @@
     minor: [0, 2, 3, 5, 7, 8, 10],
     dorian: [0, 2, 3, 5, 7, 9, 10],
     lydian: [0, 2, 4, 6, 7, 9, 11],
-    harm: [0, 2, 3, 5, 7, 8, 11],
-    phryg: [0, 1, 4, 5, 7, 8, 10],
     mixo: [0, 2, 4, 5, 7, 9, 10],
+    harm: [0, 2, 3, 5, 7, 8, 11],
+    phryg: [0, 1, 4, 5, 7, 8, 10],   // frigio dominante (desierto)
+    phrygN: [0, 1, 3, 5, 7, 8, 10],  // frigio
+    whole: [0, 2, 4, 6, 8, 10],      // tonos enteros (portales)
   };
 
-  // prog = grados del acorde de cada compás; arp/bass/mel = patrones de 16 pasos
-  const THEMES = {
-    calm: { bpm: 78, root: 62, scale: 'major', prog: [0, 5, 3, 4, 0, 3, 5, 4], pad: 'triangle', padG: 0.035,
-      bass: 'x.......x.......', arp: 'x..x..x...x..x..', arpG: 0.035, mel: 0.22, melG: 0.05, melType: 'triangle' },
-    town: { bpm: 96, root: 65, scale: 'major', prog: [0, 3, 4, 0, 5, 3, 4, 4], pad: 'sine', padG: 0.03,
-      bass: 'x...x...x...x...', bassG: 0.09, arp: 'x.xx.xx.x.xx.xx.', arpG: 0.03, arpType: 'triangle', mel: 0.32, melG: 0.05, melType: 'square',
-      drums: { k: 'x.......x.......', h: '....x.......x...' } },
-    night: { bpm: 66, root: 57, scale: 'dorian', prog: [0, 3, 0, 6, 5, 3, 4, 0], pad: 'sine', padG: 0.04,
-      bass: 'x...............', arp: 'x.....x.....x...', arpG: 0.03, arpType: 'sine', mel: 0.14, melG: 0.04, melType: 'sine' },
-    dark: { bpm: 62, root: 50, scale: 'minor', prog: [0, 0, 5, 5, 3, 3, 4, 4], pad: 'sawtooth', padLp: 700, padG: 0.025,
-      bass: 'x.......x.......', drone: true, arp: 'x.......x.....x.', arpG: 0.03, arpType: 'sine', mel: 0.1, melG: 0.04, melType: 'triangle' },
-    mystic: { bpm: 70, root: 60, scale: 'lydian', prog: [0, 1, 0, 4, 5, 1, 3, 4], pad: 'sine', padG: 0.04,
-      bass: 'x...............', arp: 'x.x.x.x.x.x.x.x.', arpG: 0.025, arpType: 'sine', arpUp: 12, mel: 0.16, melG: 0.04, melType: 'sine' },
-    sea: { bpm: 84, root: 60, scale: 'mixo', prog: [0, 6, 3, 0, 0, 6, 4, 4], pad: 'triangle', padG: 0.035,
-      bass: 'x.....x.....x...', arp: 'x..x..x..x..x...', arpG: 0.035, mel: 0.24, melG: 0.05, melType: 'triangle' },
-    desert: { bpm: 80, root: 62, scale: 'phryg', prog: [0, 1, 0, 6, 0, 1, 5, 6], pad: 'sawtooth', padLp: 900, padG: 0.022,
-      bass: 'x..x....x..x....', drone: true, arp: 'x...x.x.x...x.x.', arpG: 0.03, mel: 0.3, melG: 0.045, melType: 'triangle',
-      drums: { k: 'x.....x...x.....', h: '..x.......x...x.' } },
-    fight: { bpm: 138, root: 57, scale: 'minor', prog: [0, 5, 2, 6, 0, 5, 3, 4], pad: 'sawtooth', padLp: 1200, padG: 0.02,
-      bass: 'x.xxx.xxx.xxx.xx', bassType: 'square', bassLp: 700, bassG: 0.09, arp: 'x.x.x.x.x.x.x.x.', arpG: 0.025, arpType: 'square', mel: 0.35, melG: 0.04, melType: 'square',
-      drums: { k: 'x...x...x...x.x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' } },
-    boss: { bpm: 150, root: 52, scale: 'harm', prog: [0, 0, 3, 4, 0, 5, 3, 4], pad: 'sawtooth', padLp: 1500, padG: 0.025,
-      bass: 'xxxxxxxxxxxxxxxx', bassType: 'sawtooth', bassLp: 600, bassG: 0.08, drone: true, arp: 'x.xxx.xxx.xxx.xx', arpG: 0.022, arpType: 'square', mel: 0.4, melG: 0.04, melType: 'sawtooth',
-      drums: { k: 'x..xx...x..xx.x.', s: '....x.......x..x', h: 'xxxxxxxxxxxxxxxx' } },
+  // ---- Instrumentos ----
+  // Cada uno: (t, nota midi, duración, volumen)
+  function mdest(o) { o.dest = song.g; return o; }
+  const INST = {
+    flute(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.12, mdest({ f, g: g, a: 0.06, hold: d * 0.6, vib: d > 0.35 ? [5, f * 0.008] : null }));
+      tone(t, d + 0.1, mdest({ f: f * 2, g: g * 0.12, a: 0.06, hold: d * 0.6 }));
+      noise(t, Math.min(0.25, d), mdest({ ft: 'bandpass', f: f * 2, q: 3, g: g * 0.25, a: 0.03 }));
+    },
+    whistle(t, m, d, g) { const f = mtof(m); tone(t, d + 0.08, mdest({ f, g, a: 0.02, hold: d * 0.7, vib: [6, f * 0.012] })); },
+    lute(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, Math.min(1.4, d + 0.5), mdest({ type: 'sawtooth', f, g: g * 0.7, a: 0.003, lp: 3200, lp2: 500 }));
+      tone(t, Math.min(1.2, d + 0.4), mdest({ type: 'triangle', f: f * 2, g: g * 0.25, a: 0.003 }));
+    },
+    oud(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, Math.min(1.2, d + 0.35), mdest({ type: 'sawtooth', f, g: g * 0.8, a: 0.002, lp: 2200, lp2: 300, q: 3 }));
+      noise(t, 0.03, mdest({ ft: 'bandpass', f: 2500, q: 2, g: g * 0.4 }));
+    },
+    harp(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, Math.max(1.2, d + 0.8), mdest({ type: 'triangle', f, g: g * 0.8, a: 0.004 }));
+      tone(t, Math.max(1.0, d + 0.6), mdest({ f: f * 2, g: g * 0.2, a: 0.004 }));
+    },
+    bell(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, 2.2, mdest({ f, g: g * 0.8, a: 0.003 }));
+      tone(t, 1.2, mdest({ f: f * 2.76, g: g * 0.25, a: 0.003 }));
+      tone(t, 0.6, mdest({ f: f * 5.4, g: g * 0.1, a: 0.003 }));
+    },
+    musicbox(t, m, d, g) {
+      const f = mtof(m + 12);
+      tone(t, 1.1, mdest({ f, g: g * 0.8, a: 0.002 }));
+      tone(t, 0.5, mdest({ f: f * 3, g: g * 0.12, a: 0.002 }));
+    },
+    kalimba(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, 0.9, mdest({ f, g: g * 0.9, a: 0.002 }));
+      tone(t, 0.25, mdest({ f: f * 5.4, g: g * 0.25, a: 0.002 }));
+    },
+    marimba(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, 0.45, mdest({ f, g, a: 0.002 }));
+      tone(t, 0.15, mdest({ f: f * 4, g: g * 0.3, a: 0.002 }));
+    },
+    organ(t, m, d, g) {
+      const f = mtof(m);
+      [1, 2, 3, 4].forEach((h, i) => tone(t, d + 0.15, mdest({ f: f * h, g: g * [0.6, 0.35, 0.18, 0.12][i], a: 0.04, hold: d * 0.8 })));
+    },
+    harpsi(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, Math.min(0.9, d + 0.3), mdest({ type: 'square', f, g: g * 0.5, a: 0.002, lp: 4500, lp2: 900 }));
+      tone(t, Math.min(0.7, d + 0.2), mdest({ type: 'sawtooth', f: f * 2, g: g * 0.15, a: 0.002, lp: 5000, lp2: 1200 }));
+    },
+    strings(t, m, d, g) {
+      const f = mtof(m);
+      [-6, 6].forEach((dt) => tone(t, d + 0.35, mdest({ type: 'sawtooth', f, g: g * 0.45, a: Math.min(0.25, d * 0.4), hold: d * 0.7, lp: 1600, detune: dt, vib: d > 0.4 ? [5, f * 0.005] : null })));
+    },
+    cello(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.3, mdest({ type: 'sawtooth', f, g: g * 0.8, a: Math.min(0.15, d * 0.3), hold: d * 0.7, lp: 900, vib: d > 0.4 ? [5, f * 0.006] : null }));
+    },
+    horn(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.2, mdest({ type: 'sawtooth', f, g: g * 0.7, a: 0.05, hold: d * 0.7, lp: 600, lp2: 1400, q: 1.5, vib: d > 0.5 ? [4.5, f * 0.004] : null }));
+      tone(t, d + 0.2, mdest({ f: f / 2, g: g * 0.25, a: 0.05, hold: d * 0.7 }));
+    },
+    brass(t, m, d, g) {
+      const f = mtof(m);
+      [-5, 5].forEach((dt) => tone(t, d + 0.15, mdest({ type: 'sawtooth', f, g: g * 0.5, a: 0.03, hold: d * 0.7, lp: 2000, detune: dt })));
+    },
+    reed(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.1, mdest({ type: 'square', f, g: g * 0.55, a: 0.03, hold: d * 0.8, lp: 1700, q: 2, vib: d > 0.3 ? [6, f * 0.01] : null }));
+    },
+    clarinet(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.12, mdest({ type: 'square', f, g: g * 0.5, a: 0.04, hold: d * 0.8, lp: 1000 }));
+    },
+    pipes(t, m, d, g) {
+      // gaita: caña con mucho brillo
+      const f = mtof(m);
+      tone(t, d + 0.05, mdest({ type: 'sawtooth', f, g: g * 0.45, a: 0.01, hold: d * 0.9, lp: 2600, q: 3 }));
+    },
+    choir(t, m, d, g) { vox(t, d + 0.4, { f: mtof(m), g: g * 0.9, a: Math.min(0.3, d * 0.4), hold: d * 0.6, vowel: 'a', size: 1.05, vib: [5, 2.5], dest: song.g }); },
+    choirO(t, m, d, g) { vox(t, d + 0.4, { f: mtof(m), g: g * 0.9, a: Math.min(0.4, d * 0.4), hold: d * 0.6, vowel: 'o', size: 1, vib: [4.5, 2], dest: song.g }); },
+    synth(t, m, d, g) {
+      const f = mtof(m);
+      tone(t, d + 0.2, mdest({ type: 'square', f, g: g * 0.4, a: 0.01, hold: d * 0.5, lp: 3000, lp2: 700 }));
+      tone(t + 0.18, d + 0.2, mdest({ type: 'square', f, g: g * 0.15, a: 0.01, lp: 1500 })); // eco
+    },
+    lead(t, m, d, g) { const f = mtof(m); tone(t, d + 0.15, mdest({ f, g, a: 0.02, hold: d * 0.7, vib: [6, f * 0.01] })); tone(t, d + 0.1, mdest({ type: 'square', f, g: g * 0.15, lp: 2500 })); },
+    whale(t, m, d, g) { const f = mtof(m); tone(t, d + 0.6, mdest({ f: f * 0.94, f2: f, glide: 0.4, g, a: 0.3, hold: d * 0.5, vib: [3, f * 0.01] })); },
+    sine(t, m, d, g) { tone(t, d + 0.3, mdest({ f: mtof(m), g, a: Math.min(0.5, d * 0.4), hold: d * 0.5 })); },
+    softpad(t, m, d, g) { const f = mtof(m); [-4, 4].forEach((dt) => tone(t, d + 0.4, mdest({ type: 'triangle', f, g: g * 0.5, a: Math.min(0.8, d * 0.35), hold: d * 0.5, detune: dt }))); },
+    darkpad(t, m, d, g) { const f = mtof(m); [-7, 7].forEach((dt) => tone(t, d + 0.5, mdest({ type: 'sawtooth', f, g: g * 0.4, a: Math.min(0.9, d * 0.4), hold: d * 0.5, lp: 650, detune: dt }))); },
+    bass(t, m, d, g) { tone(t, d + 0.05, mdest({ type: 'triangle', f: mtof(m), g, a: 0.01, hold: d * 0.6 })); },
+    bassPluck(t, m, d, g) { tone(t, Math.min(0.6, d + 0.2), mdest({ type: 'sawtooth', f: mtof(m), g: g * 0.8, a: 0.004, lp: 700, lp2: 150 })); },
+    bassSynth(t, m, d, g) { tone(t, d, mdest({ type: 'square', f: mtof(m), g: g * 0.7, a: 0.005, lp: 600, q: 2 })); },
+    bassDist(t, m, d, g) { tone(t, d, mdest({ type: 'sawtooth', f: mtof(m), g: g * 0.8, a: 0.005, lp: 500, q: 4 })); },
   };
+
+  // ---- Baterías ----
+  const KIT = {
+    folk: { k: (t) => tone(t, 0.15, mdest({ f: 110, f2: 50, g: 0.22 })), s: (t) => noise(t, 0.08, mdest({ ft: 'highpass', f: 6000, g: 0.06 })), h: (t) => noise(t, 0.03, mdest({ ft: 'highpass', f: 8000, g: 0.025 })) },
+    march: { k: (t) => tone(t, 0.2, mdest({ f: 100, f2: 45, g: 0.26 })), s: (t) => { noise(t, 0.12, mdest({ ft: 'bandpass', f: 1800, q: 0.8, g: 0.12 })); noise(t + 0.04, 0.08, mdest({ ft: 'bandpass', f: 1800, q: 0.8, g: 0.05 })); }, h: (t) => noise(t, 0.03, mdest({ ft: 'highpass', f: 7000, g: 0.03 })) },
+    tribal: { k: (t) => tone(t, 0.25, mdest({ f: 90, f2: 55, g: 0.3 })), s: (t) => tone(t, 0.18, mdest({ f: 180, f2: 120, g: 0.18 })), h: (t) => tone(t, 0.12, mdest({ f: 260, f2: 200, g: 0.1 })) },
+    darbuka: { k: (t) => tone(t, 0.2, mdest({ f: 95, f2: 60, g: 0.28 })), s: (t) => { noise(t, 0.05, mdest({ ft: 'bandpass', f: 3000, q: 1.5, g: 0.12 })); tone(t, 0.06, mdest({ f: 500, g: 0.06 })); }, h: (t) => noise(t, 0.03, mdest({ ft: 'bandpass', f: 4000, q: 2, g: 0.04 })) },
+    war: { k: (t) => { tone(t, 0.35, mdest({ f: 75, f2: 35, g: 0.4 })); noise(t, 0.1, mdest({ ft: 'lowpass', f: 800, g: 0.1 })); }, s: (t) => { noise(t, 0.2, mdest({ ft: 'bandpass', f: 1500, q: 0.6, g: 0.16 })); tone(t, 0.1, mdest({ type: 'triangle', f: 200, f2: 140, g: 0.08 })); }, h: (t) => noise(t, 0.04, mdest({ ft: 'highpass', f: 7000, g: 0.045 })) },
+    machine: { k: (t) => tone(t, 0.12, mdest({ f: 130, f2: 45, g: 0.3 })), s: (t) => { tone(t, 0.12, mdest({ type: 'square', f: 1400, g: 0.025, lp: 4000 })); noise(t, 0.06, mdest({ ft: 'bandpass', f: 2500, q: 4, g: 0.1 })); }, h: (t) => noise(t, 0.02, mdest({ ft: 'highpass', f: 9000, g: 0.04 })) },
+    heart: { k: (t) => tone(t, 0.18, mdest({ f: 60, f2: 40, g: 0.3 })), s: (t) => tone(t, 0.15, mdest({ f: 55, f2: 38, g: 0.2 })), h: () => {} },
+  };
+
+  /*
+   * Las canciones. Cada una tiene 8 compases (prog = el acorde de cada compás, en grados de la escala)
+   * y una melodía compuesta: dos frases de 4 compases (A y B).
+   * Notación: "grado:duración" (en pasos; 16 por compás, o 12 si bar = 12) y "r:n" = silencio.
+   * acc = cómo acompaña: 'arp' (arpegio con patrón), 'strum' (rasgueo), 'pad' (acorde largo).
+   */
+  const SONGS = {
+    village: { bpm: 100, root: 62, scale: 'major', prog: [0, 3, 4, 0, 5, 3, 4, 0], lead: 'flute', lead2: 'lute', leadG: 0.07,
+      acc: 'strum', accInst: 'lute', accG: 0.035, strum: 'x...x.x.x...x.x.', bass: 'x.......x.......', bassInst: 'bass', kit: 'folk', drums: { k: 'x.......x.......', s: '....x.......x...' },
+      mel: ['4:4 2:2 4:2 7:4 4:4 | 5:4 7:2 5:2 3:4 r:4 | 4:2 6:2 8:4 6:2 4:2 6:4 | 7:8 r:8', '9:4 7:2 5:2 7:8 | 5:2 7:2 10:4 9:2 7:2 5:4 | 4:4 6:4 8:2 6:2 4:4 | 4:2 2:2 0:12'] },
+    forest: { bpm: 84, root: 62, scale: 'dorian', prog: [0, 6, 3, 0, 0, 6, 4, 4], lead: 'flute', lead2: 'harp', leadG: 0.07,
+      acc: 'arp', accInst: 'harp', accG: 0.03, arp: 'x..x..x...x..x..', bass: 'x...............', bassInst: 'bass', pad: 'softpad', padG: 0.025,
+      mel: ['4:6 2:2 0:4 2:4 | 8:6 6:2 4:4 6:4 | 7:4 5:4 3:4 5:4 | 4:12 r:4', '7:4 9:4 7:2 6:2 4:4 | 6:4 8:4 10:8 | 8:4 6:4 4:4 6:4 | 6:4 4:4 2:4 1:4'] },
+    grove: { bpm: 72, root: 64, scale: 'lydian', prog: [0, 1, 0, 1, 5, 4, 0, 0], lead: 'bell', lead2: 'flute', leadG: 0.06,
+      acc: 'arp', accInst: 'musicbox', accG: 0.025, arp: 'x.x.x.x.x.x.x.x.', bass: 'x...............', bassInst: 'sine', pad: 'softpad', padG: 0.03,
+      mel: ['4:4 6:4 7:8 | 8:4 5:4 3:8 | 4:4 2:4 4:4 7:4 | 8:12 r:4', '9:4 7:4 5:8 | 6:4 8:4 11:8 | 9:4 7:4 4:4 2:4 | 0:16'] },
+    plains: { bpm: 92, root: 60, scale: 'major', prog: [0, 4, 5, 3, 0, 4, 3, 4], lead: 'whistle', lead2: 'horn', leadG: 0.06,
+      acc: 'strum', accInst: 'harp', accG: 0.03, strum: 'x.....x.....x...', bass: 'x.......x.......', bassInst: 'bass', pad: 'strings', padG: 0.02, kit: 'folk', drums: { k: 'x...........x...', h: '....x.......x...' },
+      mel: ['0:4 4:4 7:6 9:2 | 8:6 6:2 4:8 | 5:4 7:4 9:4 7:4 | 5:12 r:4', '7:4 9:4 11:4 9:4 | 8:8 6:4 4:4 | 5:4 3:4 5:4 7:4 | 6:12 r:4'] },
+    meadow: { bpm: 88, root: 65, scale: 'major', prog: [0, 3, 0, 4, 5, 3, 4, 0], lead: 'flute', lead2: 'kalimba', leadG: 0.065,
+      acc: 'arp', accInst: 'kalimba', accG: 0.03, arp: 'x..x..x.x..x..x.', bass: 'x.......x.......', bassInst: 'bass', kit: 'folk', drums: { h: '..x...x...x...x.' },
+      mel: ['2:4 4:4 7:4 4:4 | 5:4 7:4 5:8 | 4:2 2:2 0:4 2:4 4:4 | 4:4 8:4 6:8', '9:6 7:2 5:8 | 7:4 5:4 3:8 | 4:4 6:4 8:8 | 7:16'] },
+    hills: { bpm: 96, root: 62, scale: 'mixo', prog: [0, 6, 0, 6, 3, 0, 6, 0], lead: 'pipes', lead2: 'whistle', leadG: 0.055, drone: true,
+      acc: 'pad', bass: 'x.......x.......', bassInst: 'bass', kit: 'march', drums: { k: 'x.......x.......', s: '....x.x.....x.xx' },
+      mel: ['0:2 2:2 4:4 4:2 6:2 7:4 | 8:4 10:4 8:4 6:4 | 7:4 4:4 2:4 4:4 | 6:12 r:4', '7:4 5:2 7:2 10:8 | 9:4 7:4 4:8 | 6:4 8:4 10:4 8:4 | 7:16'] },
+    mountain: { bpm: 76, root: 57, scale: 'minor', prog: [0, 5, 2, 6, 0, 5, 3, 4], lead: 'horn', lead2: 'strings', leadG: 0.07,
+      acc: 'pad', pad: 'strings', padG: 0.025, bass: 'x.......x.......', bassInst: 'cello', kit: 'tribal', drums: { k: 'x...........x...', s: '........x.......' },
+      mel: ['0:6 4:2 7:8 | 7:4 9:4 7:4 5:4 | 4:6 6:2 9:8 | 8:12 r:4', '7:4 9:4 11:8 | 12:4 11:4 9:8 | 10:4 9:4 7:4 5:4 | 6:8 4:8'] },
+    ruins: { bpm: 66, root: 57, scale: 'dorian', prog: [0, 3, 0, 3, 6, 4, 0, 0], lead: 'cello', lead2: 'harp', leadG: 0.08,
+      acc: 'arp', accInst: 'harp', accG: 0.03, arp: 'x...x...x...x...', bass: 'x...............', bassInst: 'bass', pad: 'softpad', padG: 0.02,
+      mel: ['4:8 2:4 0:4 | 3:4 5:4 7:8 | 6:4 4:4 2:8 | 5:16', '8:8 10:4 8:4 | 6:8 4:8 | 2:4 4:4 7:8 | 0:16'] },
+    darkwood: { bpm: 60, root: 52, scale: 'harm', prog: [0, 0, 5, 5, 3, 3, 4, 4], lead: 'musicbox', lead2: 'cello', leadG: 0.06,
+      acc: 'pad', pad: 'darkpad', padG: 0.03, bass: 'x...............', bassInst: 'cello', drone: true,
+      mel: ['7:6 6:2 4:8 | 3:4 4:4 2:8 | 5:6 7:2 9:8 | 7:16', '10:6 9:2 7:8 | 5:4 7:4 3:8 | 6:6 8:2 11:8 | 10:4 8:4 6:8'] },
+    bloodwood: { bpm: 64, root: 52, scale: 'phrygN', prog: [0, 1, 0, 1, 6, 1, 0, 0], lead: 'strings', lead2: 'choirO', leadG: 0.06,
+      acc: 'pad', pad: 'darkpad', padG: 0.03, bass: 'x.......x.......', bassInst: 'cello', kit: 'heart', drums: { k: 'x.......x.......', s: '..x.......x.....' },
+      mel: ['0:4 1:4 0:8 | 1:4 3:4 5:8 | 4:4 3:4 1:4 0:4 | 1:16', '6:4 8:4 10:8 | 8:6 7:2 5:8 | 4:4 3:4 1:8 | 0:16'] },
+    cave: { bpm: 58, root: 50, scale: 'minor', prog: [0, 0, 6, 6, 5, 5, 4, 4], lead: 'kalimba', lead2: 'bell', leadG: 0.06,
+      acc: 'pad', pad: 'sine', padG: 0.03, bass: 'x...............', bassInst: 'sine', drone: true,
+      mel: ['r:8 4:8 | 2:4 0:12 | r:8 6:8 | 8:4 6:12', 'r:4 9:4 7:8 | 5:16 | r:4 6:4 8:4 11:4 | 8:16'] },
+    lair: { bpm: 70, root: 47, scale: 'phrygN', prog: [0, 1, 0, 1, 5, 4, 0, 0], lead: 'horn', lead2: 'brass', leadG: 0.07,
+      acc: 'pad', pad: 'darkpad', padG: 0.025, bass: 'x.x.x..xx.x.x..x', bassInst: 'bassSynth', bassG: 0.08, kit: 'tribal', drums: { k: 'x.....x.x.......', s: '........x.......' },
+      mel: ['0:2 0:2 1:4 0:8 | 1:4 3:4 1:8 | 0:4 -2:4 0:8 | 1:16', '5:4 7:4 9:8 | 8:4 6:4 4:8 | 3:4 1:4 0:8 | 0:16'] },
+    crypt: { bpm: 56, root: 50, scale: 'harm', prog: [0, 3, 4, 0, 5, 3, 4, 4], lead: 'organ', lead2: 'choir', leadG: 0.05,
+      acc: 'pad', pad: 'choirO', padG: 0.025, bass: 'x...............', bassInst: 'organ', bassG: 0.05,
+      mel: ['7:8 6:4 7:4 | 5:8 3:8 | 4:4 6:4 8:8 | 7:16', '9:8 7:4 5:4 | 10:8 7:8 | 6:4 4:4 6:4 8:4 | 11:16'] },
+    graveyard: { bpm: 68, root: 57, scale: 'harm', prog: [0, 5, 3, 4, 0, 5, 3, 4], lead: 'musicbox', lead2: 'whistle', leadG: 0.06,
+      acc: 'arp', accInst: 'harp', accG: 0.022, arp: 'x...x...x...x...', pad: 'darkpad', padG: 0.02, bass: 'x...............', bassInst: 'cello',
+      mel: ['4:4 7:4 6:4 4:4 | 5:8 7:8 | 3:4 5:4 7:4 5:4 | 4:8 6:8', '11:4 9:4 7:4 4:4 | 9:8 12:8 | 10:4 9:4 7:4 5:4 | 6:16'] },
+    gothic: { bpm: 80, root: 50, scale: 'harm', prog: [0, 3, 4, 0, 5, 1, 4, 4], lead: 'harpsi', lead2: 'organ', leadG: 0.06,
+      acc: 'arp', accInst: 'harpsi', accG: 0.025, arp: 'x.x.x.x.x.x.x.x.', pad: 'strings', padG: 0.018, bass: 'x.......x.......', bassInst: 'cello',
+      mel: ['7:2 6:2 7:2 4:2 2:2 4:2 0:4 | 5:2 7:2 10:4 9:2 7:2 5:4 | 6:2 8:2 11:4 8:4 6:4 | 7:16', '9:4 7:2 5:2 2:4 5:4 | 8:4 5:2 3:2 1:8 | 4:2 6:2 8:2 11:2 10:4 8:4 | 6:16'] },
+    swamp: { bpm: 74, root: 50, scale: 'dorian', prog: [0, 3, 0, 3, 4, 3, 0, 0], lead: 'clarinet', lead2: 'kalimba', leadG: 0.07,
+      acc: 'strum', accInst: 'oud', accG: 0.025, strum: 'x.....x.....x...', bass: 'x..x..x...x..x..', bassInst: 'bassPluck', bassG: 0.09, kit: 'tribal', drums: { h: '...x.......x....' },
+      mel: ['0:3 2:3 3:2 4:8 | 5:4 3:4 1:8 | 0:3 2:3 4:2 7:8 | 5:16', '8:4 6:4 4:8 | 5:4 3:4 1:4 3:4 | 2:4 1:4 0:8 | 0:16'] },
+    coast: { bpm: 72, bar: 12, root: 60, scale: 'major', prog: [0, 4, 5, 3, 0, 4, 3, 0], lead: 'flute', lead2: 'harp', leadG: 0.065,
+      acc: 'arp', accInst: 'harp', accG: 0.03, arp: 'x.xx.xx.xx.x', bass: 'x.....x.....', bassInst: 'bass', pad: 'softpad', padG: 0.02,
+      mel: ['4:6 2:3 4:3 | 8:6 6:6 | 5:3 7:3 9:6 | 7:12', '7:6 9:3 7:3 | 6:3 4:3 6:6 | 5:6 3:6 | 4:3 2:3 0:6'] },
+    pirate: { bpm: 118, root: 62, scale: 'dorian', prog: [0, 0, 6, 6, 0, 0, 6, 0], lead: 'reed', lead2: 'whistle', leadG: 0.06,
+      acc: 'strum', accInst: 'lute', accG: 0.03, strum: 'x...x.x.x...x.x.', bass: 'x...x...x...x...', bassInst: 'bassPluck', bassG: 0.1, kit: 'folk', drums: { k: 'x...x...x...x...', s: '..x...x...x...x.' },
+      mel: ['7:4 4:2 4:2 2:2 4:2 7:4 | 9:4 7:2 4:2 2:4 0:4 | 6:4 8:2 8:2 10:4 8:4 | 6:2 4:2 6:2 8:2 6:8', '4:2 7:2 7:2 9:2 7:4 4:4 | 2:2 4:2 7:2 4:2 2:4 0:4 | 1:4 3:4 6:4 8:4 | 7:4 4:4 0:8'] },
+    sea: { bpm: 60, bar: 12, root: 55, scale: 'mixo', prog: [0, 6, 3, 0, 0, 6, 4, 0], lead: 'horn', lead2: 'choirO', leadG: 0.065,
+      acc: 'arp', accInst: 'harp', accG: 0.028, arp: 'x.xx.xx.xx.x', pad: 'strings', padG: 0.022, bass: 'x.....x.....', bassInst: 'cello',
+      mel: ['0:6 4:6 | 6:6 8:6 | 5:6 7:6 | 4:12', '7:4 9:4 11:4 | 10:6 8:6 | 6:4 8:4 6:4 | 7:12'] },
+    abyss: { bpm: 50, root: 45, scale: 'phrygN', prog: [0, 0, 1, 1, 0, 0, 6, 6], lead: 'whale', lead2: 'bell', leadG: 0.06,
+      acc: 'pad', pad: 'darkpad', padG: 0.035, bass: 'x...............', bassInst: 'sine', bassG: 0.1, drone: true,
+      mel: ['r:8 0:8 | 1:16 | r:4 4:4 3:8 | 0:16', 'r:8 7:8 | 8:8 7:8 | 6:16 | 8:16'] },
+    desert: { bpm: 90, root: 62, scale: 'phryg', prog: [0, 0, 1, 0, 6, 1, 0, 0], lead: 'reed', lead2: 'oud', leadG: 0.06, drone: true,
+      acc: 'strum', accInst: 'oud', accG: 0.03, strum: 'x..x..x.x...x...', bass: 'x..x....x..x....', bassInst: 'bassPluck', kit: 'darbuka', drums: { k: 'x.....x...x.....', s: '...x....x.....x.', h: '..x.......x...x.' },
+      mel: ['0:2 1:2 2:4 1:2 0:2 1:4 | 2:2 3:2 4:4 3:2 2:2 1:4 | 0:2 1:2 2:2 3:2 4:4 2:4 | 1:4 0:12', '6:4 8:2 6:2 5:4 4:4 | 5:2 4:2 3:2 2:2 1:8 | 2:2 1:2 0:4 -1:4 0:4 | 0:16'] },
+    arcane: { bpm: 76, root: 60, scale: 'lydian', prog: [0, 1, 0, 1, 4, 1, 0, 0], lead: 'bell', lead2: 'choir', leadG: 0.055,
+      acc: 'arp', accInst: 'musicbox', accG: 0.022, arp: 'xxxxxxxxxxxxxxxx', pad: 'softpad', padG: 0.025, bass: 'x...............', bassInst: 'sine',
+      mel: ['4:4 3:4 4:4 7:4 | 8:4 5:4 3:8 | 2:4 3:4 4:4 6:4 | 5:16', '6:4 8:4 11:8 | 10:4 8:4 5:8 | 7:4 9:4 11:4 9:4 | 7:16'] },
+    dream: { bpm: 54, bar: 12, root: 60, scale: 'major', prog: [0, 5, 3, 4, 0, 5, 3, 0], lead: 'musicbox', lead2: 'flute', leadG: 0.06,
+      acc: 'arp', accInst: 'harp', accG: 0.022, arp: 'x..x..x..x..', pad: 'softpad', padG: 0.03, bass: 'x...........', bassInst: 'sine',
+      mel: ['7:3 9:3 11:6 | 9:6 7:6 | 7:3 5:3 3:6 | 4:12', '11:6 9:3 7:3 | 12:6 9:6 | 10:3 9:3 7:6 | 7:12'] },
+    sky: { bpm: 104, root: 60, scale: 'lydian', prog: [0, 1, 0, 1, 5, 4, 1, 0], lead: 'flute', lead2: 'bell', leadG: 0.06,
+      acc: 'arp', accInst: 'harp', accG: 0.026, arp: 'x.x.xx.x.x.xx.x.', pad: 'strings', padG: 0.016, bass: 'x.......x.......', bassInst: 'bass', kit: 'folk', drums: { h: '..x...x...x...x.' },
+      mel: ['7:3 8:3 9:2 11:8 | 12:3 10:3 8:2 5:8 | 7:3 9:3 11:2 14:8 | 12:16', '12:4 9:4 7:8 | 11:4 8:4 6:8 | 8:4 10:4 12:8 | 11:4 9:4 7:8'] },
+    space: { bpm: 84, root: 57, scale: 'dorian', prog: [0, 3, 0, 3, 6, 6, 0, 0], lead: 'lead', lead2: 'synth', leadG: 0.05,
+      acc: 'arp', accInst: 'synth', accG: 0.02, arp: 'x.xxx.xxx.xxx.xx', pad: 'softpad', padG: 0.025, bass: 'x.......x.......', bassInst: 'bassSynth', kit: 'machine', drums: { h: '..x...x...x...x.' },
+      mel: ['7:8 9:4 7:4 | 10:8 12:8 | 11:4 9:4 7:8 | 5:16', '13:8 10:8 | 8:4 10:4 13:8 | 11:8 9:8 | 7:16'] },
+    volcano: { bpm: 92, root: 50, scale: 'harm', prog: [0, 0, 5, 4, 0, 0, 3, 4], lead: 'brass', lead2: 'choir', leadG: 0.055,
+      acc: 'pad', pad: 'darkpad', padG: 0.03, bass: 'x.x.x.x.x.x.x.x.', bassInst: 'bassDist', bassG: 0.07, kit: 'war', drums: { k: 'x..x..x.x..x..x.', s: '....x.......x...' },
+      mel: ['0:2 0:2 2:2 4:2 7:8 | 6:2 4:2 6:4 4:8 | 5:4 7:4 9:8 | 8:4 6:4 4:8', '7:4 9:4 11:8 | 9:4 7:4 4:8 | 10:4 8:4 7:4 5:4 | 6:16'] },
+    hell: { bpm: 100, root: 47, scale: 'phrygN', prog: [0, 1, 0, 1, 0, 1, 6, 1], lead: 'choir', lead2: 'brass', leadG: 0.055,
+      acc: 'pad', pad: 'darkpad', padG: 0.03, bass: 'xx.xx.x.xx.xx.x.', bassInst: 'bassDist', bassG: 0.07, kit: 'war', drums: { k: 'x..x..x...x..x..', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+      mel: ['0:4 1:4 0:2 3:2 1:4 | 1:4 3:4 5:8 | 7:4 8:4 7:2 5:2 3:4 | 1:16', '7:2 8:2 10:4 8:4 7:4 | 8:8 5:8 | 6:4 4:4 3:4 1:4 | 1:8 0:8'] },
+    jungle: { bpm: 108, root: 60, scale: 'mixo', prog: [0, 6, 0, 6, 3, 6, 0, 0], lead: 'marimba', lead2: 'flute', leadG: 0.07,
+      acc: 'arp', accInst: 'kalimba', accG: 0.025, arp: 'x..x..x...x..x..', bass: 'x..x..x.x..x..x.', bassInst: 'bassPluck', kit: 'tribal', drums: { k: 'x.....x.....x...', s: '...x.....x....x.', h: 'x.x.x.x.x.x.x.x.' },
+      mel: ['4:2 r:2 4:2 7:2 6:4 4:4 | 6:2 r:2 8:2 6:2 3:4 1:4 | 0:2 2:2 4:2 7:2 9:4 7:4 | 6:16', '5:2 7:2 10:4 7:4 5:4 | 6:4 8:4 10:8 | 7:2 9:2 7:2 4:2 2:4 0:4 | 0:16'] },
+    machine: { bpm: 112, root: 52, scale: 'minor', prog: [0, 0, 5, 5, 3, 3, 4, 4], lead: 'synth', lead2: 'lead', leadG: 0.05,
+      acc: 'arp', accInst: 'synth', accG: 0.018, arp: 'xxxxxxxxxxxxxxxx', bass: 'x.x.x.x.x.x.x.x.', bassInst: 'bassSynth', kit: 'machine', drums: { k: 'x...x...x...x...', s: '....x.......x...', h: 'xxxxxxxxxxxxxxxx' },
+      mel: ['0:2 4:2 7:2 4:2 0:2 4:2 7:4 | 0:2 4:2 7:2 4:2 9:4 7:4 | 5:2 7:2 9:2 7:2 5:2 9:2 12:4 | 11:8 9:8', '3:2 5:2 7:2 10:2 9:4 7:4 | 5:4 7:4 10:8 | 4:2 6:2 8:2 11:2 10:4 8:4 | 6:8 8:8'] },
+    factory: { bpm: 96, root: 48, scale: 'harm', prog: [0, 0, 3, 3, 5, 5, 4, 4], lead: 'brass', lead2: 'synth', leadG: 0.05,
+      acc: 'arp', accInst: 'harpsi', accG: 0.02, arp: 'x.x.x.x.x.x.x.x.', bass: 'x..x..x.x..x..x.', bassInst: 'bassDist', bassG: 0.07, kit: 'machine', drums: { k: 'x..x..x.x..x..x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+      mel: ['0:4 2:4 4:4 3:4 | 2:4 0:4 -1:8 | 3:4 5:4 7:4 5:4 | 3:8 2:8', '5:4 7:4 9:8 | 7:4 5:4 4:8 | 6:4 4:4 6:4 8:4 | 6:16'] },
+    portal: { bpm: 66, root: 60, scale: 'whole', prog: [0, 0, 1, 1, 0, 0, 2, 2], lead: 'bell', lead2: 'whale', leadG: 0.055,
+      acc: 'arp', accInst: 'musicbox', accG: 0.02, arp: 'x.x.x.x.x.x.x.x.', pad: 'softpad', padG: 0.03, bass: 'x...............', bassInst: 'sine',
+      mel: ['0:4 2:4 4:4 6:4 | 5:8 3:8 | 4:4 2:4 1:4 2:4 | 0:16', '6:4 8:4 10:8 | 9:4 7:4 5:8 | 3:4 5:4 7:4 6:4 | 4:16'] },
+    // pelea y jefe: el instrumento lo pone la zona
+    fight: { bpm: 138, root: 57, scale: 'minor', prog: [0, 5, 2, 6, 0, 5, 3, 4], leadG: 0.05,
+      acc: 'arp', accInst: 'synth', accG: 0.018, arp: 'x.x.x.x.x.x.x.x.', pad: 'strings', padG: 0.015, bass: 'x.xxx.xxx.xxx.xx', bassInst: 'bassSynth', bassG: 0.09, kit: 'war', drums: { k: 'x...x...x...x.x.', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+      mel: ['7:2 7:2 7:2 9:2 7:4 4:4 | 5:2 5:2 7:2 9:2 12:4 9:4 | 9:2 9:2 9:2 11:2 9:4 6:4 | 8:4 10:4 8:4 6:4', '7:4 11:4 14:4 11:4 | 12:4 9:4 7:4 5:4 | 10:4 7:4 5:4 3:4 | 4:4 6:4 8:4 11:4'] },
+    boss: { bpm: 150, root: 52, scale: 'harm', prog: [0, 0, 3, 4, 0, 5, 3, 4], leadG: 0.05,
+      acc: 'arp', accInst: 'synth', accG: 0.016, arp: 'x.xxx.xxx.xxx.xx', pad: 'darkpad', padG: 0.03, bass: 'xxxxxxxxxxxxxxxx', bassInst: 'bassDist', bassG: 0.07, kit: 'war', drone: true, drums: { k: 'x..xx...x..xx.x.', s: '....x.......x..x', h: 'xxxxxxxxxxxxxxxx' },
+      mel: ['0:4 0:2 1:2 2:4 4:4 | 7:4 6:2 7:2 4:8 | 3:4 5:4 7:4 5:4 | 4:4 6:4 8:8', '7:2 7:2 7:2 9:2 11:8 | 12:4 9:4 7:4 5:4 | 10:4 7:4 5:4 3:4 | 4:4 6:4 8:4 11:4'] },
+  };
+  // lo que suena en la zona → qué instrumento lleva en la pelea
+  const FIGHT_LEAD = { village: 'lute', forest: 'flute', grove: 'bell', plains: 'horn', meadow: 'flute', hills: 'pipes', mountain: 'horn', ruins: 'strings', darkwood: 'strings', bloodwood: 'strings', cave: 'brass', lair: 'brass', crypt: 'organ', graveyard: 'organ', gothic: 'harpsi', swamp: 'clarinet', coast: 'horn', pirate: 'reed', sea: 'horn', abyss: 'brass', desert: 'reed', arcane: 'lead', dream: 'lead', sky: 'horn', space: 'lead', volcano: 'brass', hell: 'choir', jungle: 'marimba', machine: 'synth', factory: 'synth', portal: 'lead' };
+
+  /** Convierte "4:4 2:2 | ..." en un mapa paso → [grado, duración]. */
+  function parseMelody(phrases, barLen) {
+    const score = {};
+    let pos = 0;
+    for (const ph of phrases) {
+      for (const tok of ph.replace(/\|/g, ' ').split(/\s+/).filter(Boolean)) {
+        const [d, l] = tok.split(':');
+        const len = Number(l) || 4;
+        if (d !== 'r') score[pos] = [Number(d), len];
+        pos += len;
+      }
+    }
+    return { score, total: pos, want: barLen * 8 };
+  }
+  const parsedCache = {};
+  function parsedOf(id, th) {
+    if (!parsedCache[id]) parsedCache[id] = parseMelody(th.mel, th.bar || 16);
+    return parsedCache[id];
+  }
 
   let song = null;      // el tema que suena
   const fading = [];    // los que se están apagando
@@ -1328,70 +1544,77 @@
       fading.push(old);
       setTimeout(() => { try { old.g.disconnect(); } catch (e) { /* nada */ } const i = fading.indexOf(old); if (i >= 0) fading.splice(i, 1); }, 6000);
     }
-    const th = THEMES[m.theme] || THEMES.calm;
+    const id = SONGS[m.theme] ? m.theme : 'plains';
+    const base = SONGS[id];
+    const zone = m.biome && SONGS[m.biome] ? m.biome : 'plains';
+    // de noche: la misma canción, más lenta, más grave y sin batería
+    const night = !!m.night && !m.fight;
+    const th = Object.assign({}, base, night ? { bpm: Math.round(base.bpm * 0.8), kit: null, drums: null, leadG: base.leadG * 0.8 } : {});
+    if (m.fight) { th.lead = FIGHT_LEAD[zone] || 'brass'; th.lead2 = th.lead; }
     const g = ctx.createGain();
     g.gain.setValueAtTime(0.0001, t);
     g.gain.setTargetAtTime(1, t + (m.fight ? 0.05 : 0.6), m.fight ? 0.1 : 1.2);
     g.connect(bus.music.dry);
     const wet = ctx.createGain();
-    wet.gain.value = 0.5;
+    wet.gain.value = night ? 0.7 : 0.5;
     g.connect(wet); wet.connect(bus.music.wet);
-    song = { th, g, root: th.root + (m.root || 0), step: 0, bar: 0, next: t + (m.fight ? 0.1 : 0.8), melNote: 4 + Math.floor(Math.random() * 3), seed: Math.random() };
-  }
-
-  function chordNotes(sc, root, deg) {
-    const s = SCALES[sc];
-    const n = (d) => root + s[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
-    return [n(deg), n(deg + 2), n(deg + 4)];
+    song = { id, th, g, night, root: th.root + (m.root || 0) - (night ? 12 * 0 : 0), step: 0, next: t + (m.fight ? 0.1 : 0.8), mel: parsedOf(id, base) };
   }
 
   function scaleNote(sc, root, d) {
     const s = SCALES[sc];
-    return root + s[((d % 7) + 7) % 7] + 12 * Math.floor(d / 7);
+    const n = s.length;
+    return root + s[((d % n) + n) % n] + 12 * Math.floor(d / n);
   }
+  function chordNotes(sc, root, deg) { return [scaleNote(sc, root, deg), scaleNote(sc, root, deg + 2), scaleNote(sc, root, deg + 4)]; }
 
-  function voice(t, dur, o) { o.dest = song.g; tone(t, dur, o); }
-  function drum(t, kind) {
-    const dest = song.g;
-    if (kind === 'k') { tone(t, 0.18, { f: 120, f2: 42, g: 0.32, a: 0.002, dest }); }
-    else if (kind === 's') { noise(t, 0.14, { ft: 'bandpass', f: 1800, q: 0.7, g: 0.14, dest }); tone(t, 0.08, { type: 'triangle', f: 220, f2: 160, g: 0.08, dest }); }
-    else if (kind === 'h') { noise(t, 0.035, { ft: 'highpass', f: 7000, g: 0.05, dest }); }
-  }
+  function play(inst, t, m, d, g) { (INST[inst] || INST.sine)(t, m, d, g); }
 
   function playStep(sg, t) {
     const th = sg.th;
-    const st = sg.step % 16;
-    const spb = 60 / th.bpm / 4; // segundos por paso (semicorchea)
-    const deg = th.prog[sg.bar % th.prog.length];
+    const barLen = th.bar || 16;
+    const spb = 60 / th.bpm / (barLen === 12 ? 6 : 4); // segundos por paso
+    const loopLen = barLen * 8;
+    const pos = sg.step % loopLen;
+    const loop = Math.floor(sg.step / loopLen);
+    const st = pos % barLen;
+    const bar = Math.floor(pos / barLen);
+    const deg = th.prog[bar % th.prog.length];
     const ch = chordNotes(th.scale, sg.root, deg);
-    if (st === 0) {
-      // acorde largo
-      const dur = spb * 16 + 0.3;
-      ch.forEach((m, i) => voice(t, dur, { type: th.pad, f: mtof(m), g: th.padG || 0.03, a: Math.min(0.6, dur * 0.3), hold: dur * 0.4, lp: th.padLp, detune: (i - 1) * 4 }));
-      if (th.drone && sg.bar % 2 === 0) voice(t, spb * 32 + 0.4, { type: 'sine', f: mtof(sg.root - 12), g: 0.05, a: 1, hold: spb * 16 });
+    // acorde largo de fondo
+    if (st === 0 && th.pad) {
+      const dur = spb * barLen;
+      ch.forEach((m) => play(th.pad, t, m, dur, th.padG || 0.025));
     }
-    if (th.bass[st] === 'x') {
-      const oct = (th.bassType === 'square' || th.bassType === 'sawtooth') && st % 4 === 2 ? 12 : 0;
-      voice(t, spb * (th.bass === 'x.......x.......' ? 7 : 1.8), { type: th.bassType || 'triangle', f: mtof(ch[0] - 24 + oct), g: th.bassG || 0.1, lp: th.bassLp || 900, a: 0.01 });
-    }
-    if (th.arp[st] === 'x') {
+    if (st === 0 && th.drone && bar % 2 === 0) play('sine', t, sg.root - 12, spb * barLen * 2, 0.045);
+    // acompañamiento
+    if (th.acc === 'arp' && th.arp && th.arp[st] === 'x') {
       const order = [0, 1, 2, 1, 0, 2, 1, 2];
-      const k = order[(st + sg.bar) % order.length];
-      const m = ch[k] + (th.arpUp || 0) + (st >= 8 && th.arpUp == null ? 12 : 0);
-      voice(t, spb * 3, { type: th.arpType || 'triangle', f: mtof(m), g: th.arpG || 0.03, a: 0.004, lp: th.arpType === 'square' ? 2500 : null });
+      const k = order[(st + bar) % order.length];
+      play(th.accInst, t, ch[k] + (st >= barLen / 2 ? 12 : 0), spb * 2, th.accG || 0.03);
+    } else if (th.acc === 'strum' && th.strum && th.strum[st] === 'x') {
+      ch.forEach((m, i) => play(th.accInst, t + i * 0.018, m, spb * 2, (th.accG || 0.03) * (st === 0 ? 1.1 : 0.8)));
     }
-    if (th.drums) for (const k in th.drums) if (th.drums[k][st] === 'x') drum(t, k);
-    // melodía: camina por la escala y vuelve a las notas del acorde
-    if (st % 2 === 0 && Math.random() < th.mel * (st % 4 === 0 ? 1.4 : 0.7)) {
-      const step = [-2, -1, -1, 0, 1, 1, 2][Math.floor(Math.random() * 7)];
-      sg.melNote = Math.max(2, Math.min(11, sg.melNote + step));
-      if (st === 0) sg.melNote = deg + 7 + [0, 2, 4][Math.floor(Math.random() * 3)];
-      const m = scaleNote(th.scale, sg.root, sg.melNote);
-      const len = spb * (Math.random() < 0.4 ? 4 : 2);
-      voice(t, len + 0.15, { type: th.melType || 'triangle', f: mtof(m), g: th.melG || 0.045, a: 0.01, lp: th.melType === 'square' || th.melType === 'sawtooth' ? 2200 : null, vib: len > 0.3 ? [5, 3] : null });
+    if (th.bass && th.bass[st] === 'x') {
+      const fifth = th.bass.split('x').length > 5 && st % 8 === 4 ? scaleNote(th.scale, sg.root, deg + 4) - 24 : ch[0] - 24;
+      play(th.bassInst || 'bass', t, fifth, spb * (th.bass.indexOf('x', st + 1) > 0 ? Math.min(8, th.bass.indexOf('x', st + 1) - st) : barLen - st) * 0.9, (th.bassG || 0.1) * 0.7);
+    }
+    if (th.kit && th.drums && !sg.night) {
+      const kit = KIT[th.kit];
+      for (const k in th.drums) if (th.drums[k][st] === 'x' && kit[k]) kit[k](t);
+    }
+    // la melodía: dos vueltas con el instrumento de la zona, una con el segundo, y una de descanso
+    const phase = loop % 4;
+    const ev = sg.mel.score[pos];
+    if (ev && phase !== 3) {
+      const inst = phase === 2 ? (th.lead2 || th.lead) : th.lead;
+      const up = phase === 1 && !sg.night && /flute|whistle|bell|musicbox|kalimba|marimba|harp/.test(inst) ? 12 : 0;
+      let m = scaleNote(th.scale, sg.root, ev[0]) + 12 + up - (sg.night ? 12 : 0);
+      while (m > 93) m -= 12;
+      while (m < 50) m += 12;
+      play(inst || 'sine', t, m, spb * ev[1] * 0.95, th.leadG || 0.06);
     }
     sg.step++;
-    if (sg.step % 16 === 0) sg.bar++;
     sg.next += spb;
   }
 
@@ -1502,5 +1725,6 @@
       material: (m) => material(m, ctx.currentTime + 0.05, false),
       intro: () => fightIntro(A.State.combat),
     },
-    _debug: () => ({ ctx: ctx && ctx.state, unlocked, mood, theme: song && song.th && Object.keys(THEMES).find((k) => THEMES[k] === song.th) }) };
+    _debug: () => ({ ctx: ctx && ctx.state, unlocked, mood, theme: song && song.id, night: song && song.night, lead: song && song.th.lead }),
+    _songs: () => Object.keys(SONGS) };
 })(window.Aventurs);
