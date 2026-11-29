@@ -229,7 +229,7 @@
       miss: ['El disparo de {e} pasa silbando al lado tuyo.'],
     },
     robar: {
-      kind: 'active', name: 'Robar', icon: 'coins', act: 'strike', once: true, steal: true,
+      kind: 'active', name: 'Robar', icon: 'coins', act: 'strike', cd: 5, steal: true,
       text: 'Si te pega, te roba monedas. Las recuperás si lo vencés.',
       hit: ['{E} te golpea y te manotea la bolsa: {d} de daño.'],
       miss: ['{E} intenta manotearte la bolsa, pero te das cuenta a tiempo.'],
@@ -406,32 +406,32 @@
 
     // ---------------- Para sí misma o su grupo ----------------
     curarse: {
-      kind: 'active', name: 'Curarse', icon: 'heal', act: 'heal', cd: 4, max: 2, amount: 0.25, when: 'hurt',
-      text: 'Con poca vida, se cura un cuarto de la vida (dos veces por pelea).',
+      kind: 'active', name: 'Curarse', icon: 'heal', act: 'heal', cd: 4, amount: 0.25, when: 'hurt',
+      text: 'Con poca vida, se cura un cuarto de la vida (cada 4 turnos).',
     },
     guardia: {
       kind: 'active', name: 'Guardia', icon: 'shield', act: 'guard', cd: 4, value: 3, turns: 2,
       text: 'Se cubre (+3 de defensa por dos turnos) y ataca igual.',
     },
     aullido: {
-      kind: 'active', name: 'Aullido', icon: 'arrow-up', act: 'rally', once: true, first: true, value: 1, turns: 3,
-      text: 'Una vez por pelea: él y sus compañeros pegan con +1 de precisión y +1 de daño por 3 turnos.',
+      kind: 'active', name: 'Aullido', icon: 'arrow-up', act: 'rally', cd: 5, first: true, value: 1, turns: 3,
+      text: 'Cada 5 turnos: él y sus compañeros pegan con +1 de precisión y +1 de daño por 3 turnos.',
       use: ['{E} aúlla y la manada responde: pegan con más ganas.'], alone: ['{E} aúlla y se envalentona.'],
     },
     grito: {
-      kind: 'active', name: 'Grito de guerra', icon: 'arrow-up', act: 'rally', once: true, first: true, value: 1, turns: 3,
+      kind: 'active', name: 'Grito de guerra', icon: 'arrow-up', act: 'rally', cd: 5, first: true, value: 1, turns: 3,
       text: 'Una vez por pelea: él y sus compañeros pegan con +1 de precisión y +1 de daño por 3 turnos.',
       use: ['{E} lanza un grito de guerra: sus compañeros se envalentonan.'], alone: ['{E} lanza un grito de guerra y se envalentona.'],
     },
     // v3.21.7: vida máxima de más (y esa vida) por unos turnos; al terminar, la vida de más se va
     vigor: {
-      kind: 'active', name: 'Vigor', icon: 'heart', act: 'vigor', once: true, pct: 0.2, turns: 4,
-      text: 'Una vez por pelea, cuando ya lo lastimaron: gana un quinto más de vida máxima (y esa vida) por 4 turnos.',
+      kind: 'active', name: 'Vigor', icon: 'heart', act: 'vigor', cd: 6, pct: 0.2, turns: 4,
+      text: 'Cada 6 turnos, cuando ya lo lastimaron: gana un quinto más de vida máxima (y esa vida) por 4 turnos.',
       use: ['{E} ruge y se le hinchan los músculos: aguanta más.', '{E} aprieta los dientes y se planta: aguanta más.'],
     },
     bendicion_vida: {
-      kind: 'active', name: 'Bendición de vida', icon: 'heart', act: 'vigor', group: true, once: true, pct: 0.15, turns: 4,
-      text: 'Una vez por pelea: ella y sus compañeros ganan un poco más de vida máxima (y esa vida) por 4 turnos.',
+      kind: 'active', name: 'Bendición de vida', icon: 'heart', act: 'vigor', group: true, cd: 6, pct: 0.15, turns: 4,
+      text: 'Cada 6 turnos: ella y sus compañeros ganan un poco más de vida máxima (y esa vida) por 4 turnos.',
       use: ['{E} alza las manos y una luz verde envuelve a los suyos: aguantan más.'], alone: ['{E} se envuelve en una luz verde: aguanta más.'],
     },
     // v3.46.1: la que usan las que piensan cuando tu defensa es muy alta y no tienen otra cosa para bajarla
@@ -445,28 +445,28 @@
       own: ['{P} le abre la guardia a {e}: {d} de daño.'],
     },
     invocar: {
-      kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', cd: 5, max: 3, weakLater: true, // v3.46.3: con enfriamiento (antes una vez por pelea)
-      text: 'Llama a los suyos. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
+      kind: 'active', name: 'Invocar', icon: 'skulls', act: 'summon', cd: 5, weakLater: true, // v3.46.3: con enfriamiento (antes una vez por pelea)
+      text: 'Llama a los suyos. Cada 5 turnos, si se quedó sola, vuelve a llamar: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     // v3.46.2: la Reina Araña vuelve a llamar a sus crías cuando se las matan
     llamar_crias: {
-      kind: 'active', name: 'Llamar a las crías', icon: 'skulls', act: 'summon', cd: 4, max: 3, count: 2, weakLater: true,
-      text: 'Hasta 3 veces por pelea (cada 4 turnos), cuando le quedan pocas crías al lado, llama a dos más; las que llegan después de la primera vez son jóvenes (en grupo vienen más).',
+      kind: 'active', name: 'Llamar a las crías', icon: 'skulls', act: 'summon', cd: 4, count: 2, weakLater: true,
+      text: 'Cada 4 turnos, cuando le queda una cría o ninguna al lado, llama a dos más; las que llegan después de la primera vez son jóvenes (en grupo vienen más).',
     },
     // v3.10: más invocaciones
     invocar_dos: {
-      kind: 'active', name: 'Invocar a dos', icon: 'skulls', act: 'summon', cd: 5, max: 3, count: 2, weakLater: true,
-      text: 'Llama a dos. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
+      kind: 'active', name: 'Invocar a dos', icon: 'skulls', act: 'summon', cd: 5, count: 2, weakLater: true,
+      text: 'Llama a dos. Cada 5 turnos, si se quedó sola, vuelve a llamar: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     invocar_tres: {
-      kind: 'active', name: 'Invocar a tres', icon: 'skulls', act: 'summon', cd: 5, max: 3, count: 3, weakLater: true,
-      text: 'Llama a tres. Puede volver a hacerlo cada 5 turnos (hasta 3 veces por pelea) si se quedó sola: entonces llega uno solo y más joven (en grupo vienen más).',
+      kind: 'active', name: 'Invocar a tres', icon: 'skulls', act: 'summon', cd: 5, count: 3, weakLater: true,
+      text: 'Llama a tres. Cada 5 turnos, si se quedó sola, vuelve a llamar: entonces llega uno solo y más joven (en grupo vienen más).',
     },
     // v3.12: llega uno solo (más chico y más flojo) y una sola vez por pelea para toda la manada;
     //        el que llega no puede llamar a otros (antes llegaban dos por lobo, más uno por cada héroe de más)
     llamar_manada: {
-      kind: 'active', name: 'Llamar a la manada', icon: 'paw', act: 'summon', once: true, count: 1, pack: true,
-      text: 'Una vez por pelea (una sola vez para toda la manada), aúlla y llega uno de los suyos, más chico y más flojo. El que llega no puede llamar a otros.',
+      kind: 'active', name: 'Llamar a la manada', icon: 'paw', act: 'summon', cd: 5, count: 1, pack: true,
+      text: 'Cada 5 turnos, si quedan pocos de la manada, aúlla y llega uno de los suyos, más chico y más flojo. El que llega no puede llamar a otros.',
     },
     // v3.10: únicas de jefe
     enfurecer: {
@@ -615,9 +615,9 @@
       fail: 'Lo que viste no se te va de la cabeza: pegás y te defendés peor.', resist: 'Te aferrás a la cordura y apartás la vista.',
     },
     merienda: {
-      kind: 'active', name: 'Merienda de bambú', icon: 'food', act: 'heal', cd: 4, max: 1, amount: 0.25, when: 'hurt',
+      kind: 'active', name: 'Merienda de bambú', icon: 'food', act: 'heal', cd: 4, amount: 0.25, when: 'hurt',
       say: '{E} se sienta, mordisquea un brote de bambú y recupera {n} de vida.',
-      text: 'Con poca vida se sienta a comer bambú y se cura un cuarto de la vida (una vez por pelea).',
+      text: 'Con poca vida se sienta a comer bambú y se cura un cuarto de la vida (cada 4 turnos).',
     },
   };
 
@@ -1052,6 +1052,54 @@
     if (sk.cd) x._cds[sk.id] = sk.cd;
   }
 
+  // v3.46.4: las pasivas que se gastaban (una vez por pelea) se recargan después de unos turnos de la criatura
+  const RECHARGE = [
+    { id: 'escurridizo', cd: 4, used: (x) => !!x._slipped, reset: (x) => { x._slipped = false; } },
+    { id: 'caparazon', cd: 4, used: (x) => !!x._softened, reset: (x) => { x._softened = false; } },
+    { id: 'gelatinoso', cd: 4, used: (x) => !!x._softened, reset: (x) => { x._softened = false; } },
+    { id: 'ilusion', cd: 5, used: (x) => (x._illusions || 0) >= 2, reset: (x) => { x._illusions = 0; } },
+    { id: 'emboscada', cd: 5, used: (x) => !!x._ambushDone, reset: (x) => { x._ambushDone = false; } },
+    { id: 'aguante', cd: 6, used: (x) => !!x._held, reset: (x) => { x._held = false; } },
+    { id: 'renacer', cd: 8, used: (x) => !!x._reborn, reset: (x) => { x._reborn = false; } },
+    { id: 'escudo_fe', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
+    { id: 'campo_fuerza', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
+    { id: 'escudo_oro', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
+    { id: 'escudo_tormenta', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
+  ];
+  const RECHARGE_LINE = {
+    escurridizo: '{E} vuelve a estar atento: el próximo golpe lo puede esquivar.',
+    caparazon: '{E} se acomoda en su caparazón: el próximo golpe le hace la mitad.',
+    gelatinoso: 'El cuerpo de {e} se vuelve a ablandar: el próximo golpe le hace la mitad.',
+    ilusion: '{E} vuelve a llenarse de copias: los dos próximos golpes pueden pegarle a una ilusión.',
+    emboscada: '{E} se vuelve a esconder: su próximo golpe viene por sorpresa.',
+    aguante: '{E} aprieta los dientes: otra vez aguanta un golpe que lo iba a voltear.',
+    renacer: 'Las brasas de {e} vuelven a arder: puede renacer otra vez.',
+    escudo_fe: 'El escudo de luz de {e} se vuelve a formar.', campo_fuerza: 'El campo de fuerza de {e} vuelve a zumbar.',
+    escudo_oro: 'Las monedas de {e} vuelven a juntarse en una pared.', escudo_tormenta: 'El escudo de rayos de {e} se vuelve a encender.',
+  };
+  /** Cuenta los turnos de cada pasiva gastada y la vuelve a armar (lo avisa en la crónica). Lleva x._pcd. */
+  function rechargePassives(x, k) {
+    if (!x) return;
+    for (const r of RECHARGE) {
+      if (!has(x, r.id)) continue;
+      x._pcd = x._pcd || {};
+      if (!r.used(x)) { delete x._pcd[r.id]; continue; }
+      if (x._pcd[r.id] == null) { x._pcd[r.id] = r.cd; continue; }
+      x._pcd[r.id] -= 1;
+      if (x._pcd[r.id] > 0) continue;
+      delete x._pcd[r.id];
+      r.reset(x);
+      if (k && (isPet(x) ? x.health > 0 : x.hp > 0)) {
+        const name = (get(r.id) || {}).name || r.id;
+        k.log(isPet(x) ? 'pet' : 'enemy', {
+          text: `${isPet(x) ? x.name : x.displayName}: ${name} de nuevo lista.`,
+          fx: { kind: 'note', actor: isPet(x) ? 'pet' : k.fxKey(x), skill: r.id },
+          say: { text: fill(RECHARGE_LINE[r.id] || '{E} recupera su ' + name.toLowerCase() + '.', x), tone: isPet(x) ? 'good' : 'neutral' },
+        });
+      }
+    }
+  }
+
   function tickCds(x) {
     if (!x._cds) return;
     for (const id of Object.keys(x._cds)) if (x._cds[id] > 0) x._cds[id] -= 1;
@@ -1071,7 +1119,11 @@
     if (sk.act === 'debuff') {
       if (sk.magicOnly && !(p && p.hasMagic)) return 0;
       if (playerHas(sk.status) || k.immune(p, sk.status)) return 0;
+      // v3.46.4: si ya lo tenés, mejor pegarte que gastar el turno en sumarte otra carga
+      if (p && (p.effects || []).some((e) => e.type === sk.status)) return 0.5;
     }
+    // v3.46.4: después de un hechizo sin daño, le toca pegar (si no, se pasaría la pelea maldiciendo)
+    if (sk.act === 'debuff' && x._prevAct === 'debuff') return 0.5;
     if (sk.when === 'hurt' && !hurt(x)) return 0;
     switch (sk.act) {
       case 'heal': return 2;
@@ -1100,7 +1152,8 @@
         // v3.46.3: Alafeliz (y las únicas) llegan una sola vez aunque invocar tenga enfriamiento
         { const who = A.Data.getById('enemies', spec.id); if (who && who.miniBoss && x._used && x._used[sk.id]) return 0; }
         // v3.12: la manada aúlla una sola vez por pelea (si ya aulló otro lobo, este no)
-        if (sk.pack) { const c = A.State.combat; if (c && (c._packCalled || {})[x.id]) return 0; }
+        // v3.46.4: la manada puede volver a aullar (con enfriamiento), pero de a uno por ronda
+        if (sk.pack) { const c = A.State.combat; if (c && (c._packCalled || {})[x.id] === c.round) return 0; }
         // v3.46.3: para volver a llamar, tiene que haberse quedado sola (la Reina Araña, con una cría o menos)
         if (x._used && x._used[sk.id]) return k.alive().length <= (sk.id === 'llamar_crias' ? 2 : 1) ? 1.2 : 0;
         return k.alive().length < 3 ? 1.5 : 0;
@@ -1149,6 +1202,8 @@
     if (!k || !x || x.hp <= 0) return false;
     x._turns = (x._turns || 0) + 1;
     tickCds(x);
+    rechargePassives(x, k); // v3.46.4
+    x._prevAct = x._lastAct; x._lastAct = 'attack'; // v3.46.4: para no encadenar hechizos sin daño
     const heads = has(x, 'tres_cabezas');
     let actives = activesOf(x);
     // v3.46.1: si tu defensa es muy alta y no tiene con qué bajarla, intenta romperte la guardia
@@ -1160,17 +1215,18 @@
     // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
     const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
     if (planned && ACTS[planned.act]) { markUsed(x, planned); ACTS[planned.act](planned, x, k); return true; }
-    let chance = x.elite ? USE_CHANCE.elite : x.category === 'boss' ? USE_CHANCE.boss : USE_CHANCE.normal;
-    if (A.Tactics && A.Tactics.useBonus) chance = Math.min(0.85, chance + A.Tactics.useBonus(c, x)); // v3.23
+    // v3.46.4: sin dado: si tiene algo listo que sirva ahora, usa lo que más conviene (el peso más alto).
+    // El ataque normal queda para cuando todo está enfriándose.
     const urgent = opts.filter((o) => o.urgent);
-    if (urgent.length) { chance = Math.max(chance, USE_CHANCE.urgent); opts = urgent; }
-    // las fuertes, los jefes y la élite abren la pelea con su mejor golpe (aliento, aullido...)
     const big = x.elite || x.category === 'strong' || x.category === 'boss';
     const openers = x._turns === 1 ? opts.filter((o) => o.sk.first && (big || o.sk.act === 'rally')) : [];
-    if (openers.length) chance = Math.max(chance, USE_CHANCE.opener);
-    if (Math.random() >= chance) return heads ? headsAttack(x, k) : false;
-    const sk = weighted(openers.length ? openers : opts);
+    const pool = openers.length ? openers : urgent.length ? urgent : opts;
+    const top = Math.max(...pool.map((o) => o.w));
+    if (top < 0.8) return heads ? headsAttack(x, k) : false; // nada que valga más que un golpe normal
+    const best = pool.filter((o) => o.w >= top * 0.9);
+    const sk = best[Math.floor(Math.random() * best.length)].sk;
     markUsed(x, sk);
+    x._lastAct = sk.act;
     const fn = ACTS[sk.act];
     if (!fn) return false;
     fn(sk, x, k);
@@ -1358,7 +1414,7 @@
     summon(sk, x, k) {
       // v3.10: puede llamar a varios (y la de nueve colas, kitsunes de cinco colas)
       const spec = summonSpec(x, sk);
-      if (sk.pack) { const c = A.State.combat; if (c) (c._packCalled = c._packCalled || {})[x.id] = true; } // v3.12: una vez por manada
+      if (sk.pack) { const c = A.State.combat; if (c) (c._packCalled = c._packCalled || {})[x.id] = c.round; } // v3.46.4: uno por ronda en toda la manada
       const made = [];
       for (let n = 0; n < (spec.count || 1); n++) {
         const inst = spec.id ? k.summon(x, spec.id, { tails: spec.tails, weak: spec.weak, hp: spec.hp }) : null;
@@ -1446,6 +1502,7 @@
     if (pet.food != null && pet.food <= 0) return false; // v3.9: con hambre no usa sus habilidades
     pet._turns = (pet._turns || 0) + 1;
     tickCds(pet);
+    rechargePassives(pet, k); // v3.46.4: también las de tu mascota
     const opts = activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal && ready(pet, sk)).filter((sk) => {
       if (sk.when === 'hurt' || sk.act === 'heal') return hurt(pet);
       // v3.44.5: los efectos se acumulan: solo no lo repite con las 3 cargas

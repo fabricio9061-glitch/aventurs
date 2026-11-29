@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.4: todo con enfriamiento y la mejor jugada
+
+- **Sin "una vez por pelea":** todas las activas de las criaturas tienen enfriamiento y se usan las veces que haga falta. Aullido y Grito de guerra, cada 5 turnos; Vigor y Bendición de vida, cada 6; Curarse y Merienda, cada 4 (sin límite); Robar, cada 5; Invocar y Llamar a la manada, cada 5 (si se quedó sola llega uno más joven); Llamar a las crías, cada 4.
+- **Las pasivas que se gastaban se recargan:** Caparazón, Gelatinoso y Escurridizo, a los 4 turnos; Ilusiones y Emboscada, a los 5; Aguante, a los 6; Renacer, a los 8; los escudos (de fe, de fuerza, de monedas, de rayos), a los 6 de romperse. La crónica avisa cuando vuelven a estar listas. Las de tu mascota también.
+- **Sin dado:** cuando tienen algo listo que sirva, usan lo que más conviene en ese momento (curarse si están mal, bajarte la defensa si es alta, llamar a los suyos si se quedaron solas...). El ataque normal queda para cuando todo se está enfriando, o cuando nada vale más que un golpe. Después de un hechizo sin daño (miedo, oscuridad, maldición), al turno siguiente prefieren pegar.
+- Cuánto cambia (simulador): las peleas normales, entre 3 y 7 puntos menos de victorias. Los jefes, en general más difíciles (Kitsune, Archimago, Tiranosaurio Rey, Titán, Volibear); algunos quedaron más fáciles (Reina de las Sombras, Señor vampiro, Satanás) porque usan hechizos que pegan menos que su golpe.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.46.3: invocar con enfriamiento
 
 - **Invocar, Invocar a dos e Invocar a tres** ya no son una vez por pelea: tienen enfriamiento de 5 turnos y se pueden usar hasta 3 veces. La primera vez llegan todos; las siguientes, solo si la criatura se quedó sola, y llega uno solo y más joven (menos vida y pega menos). En grupo vienen más.
