@@ -386,6 +386,8 @@
     // v1.9.1: foto de la vida de todos después de esta acción. La vista la usa
     // para no adelantar el resultado mientras el dado todavía rueda.
     entry._hp = hpSnapshot(c);
+    // v3.50.1: y de los efectos (chapitas): no se ven en la criatura antes de que el golpe llegue
+    entry._ef = effectsSnapshot(c);
     c.log.push(entry);
     A.Bus.emit('combat:action', entry);
   }
@@ -408,6 +410,26 @@
     }
     for (const e of c.enemies || []) snap[fxKey(e)] = e.hp;
     for (const a of c.allies || []) snap[allyKey(a)] = a.hp; // v3.11
+    return snap;
+  }
+
+  /** v3.50.1: los efectos de cada uno después de esta acción (solo los que tienen alguno). */
+  function effectsSnapshot(c) {
+    const snap = {};
+    const put = (k, u) => { if (u && Array.isArray(u.effects) && u.effects.length) snap[k] = u.effects.map((f) => Object.assign({}, f)); };
+    if (c.party) {
+      for (const h of heroesOf(c)) {
+        const hid = hidOf(h);
+        put(`hero:${hid}`, h);
+        put(`pet:${hid}`, h.pet);
+      }
+    } else {
+      const p = State().player;
+      put('player', p);
+      put('pet', p.pet);
+    }
+    for (const e of c.enemies || []) put(fxKey(e), e);
+    for (const a of c.allies || []) put(allyKey(a), a);
     return snap;
   }
 
