@@ -163,7 +163,7 @@
         </header>
 
         ${lastNote ? `
-          <div class="note2" role="status">
+          <div class="note2 is-toast" role="status">
             ${icon(lastNote.icon || 'tent', 28)}
             <div class="note2-main"><p>${esc(lastNote.text)}</p>${A.UI ? A.UI.chips(lastNote.chips) : ''}</div>
             <button class="note2-x" data-note-close aria-label="Cerrar">×</button>
@@ -189,34 +189,68 @@
             </button>` : ''}
         </section>
 
-        ${npcs.length ? `
-          <section class="block2">
-            <h2 class="block2-title">${icon('talk', 18)}<span>Habitantes</span></h2>
-            <div class="npc2-grid">
-              ${npcs.map((n) => npcCard(n)).join('')}
-            </div>
-          </section>
-        ` : ''}
-
-        ${isCombatRegion && enemies.length ? `
-          <section class="block2">
-            <h2 class="block2-title">${icon('skulls', 18)}<span>Criaturas de la zona</span><span class="block2-hint">El número es la dificultad del dado para pegarles</span></h2>
-            <div class="creature-strip">
-              ${enemies.slice(0, 8).map((e) => creatureChip(e, region)).join('')}
-              ${enemies.length > 8 ? `
-                <button class="creature-chip is-overflow" data-show-all="${esc(region.id)}">
-                  <span>+${enemies.length - 8}</span>
-                </button>
-              ` : ''}
-            </div>
-          </section>
-        ` : ''}
-
-        ${questsBlock(todo)}
+        ${zoneTabs(region, npcs, enemies, isCombatRegion, todo)}
       </section>
     `;
 
     bindEvents();
+    armNoteTimer();
+  }
+
+  /**
+   * v3.48: lo de abajo de la zona va en pestañas (Habitantes · Criaturas · Misiones)
+   * para que todo entre en la pantalla sin scrollear.
+   */
+  function zoneTabs(region, npcs, enemies, isCombatRegion, todo) {
+    const tabs = [];
+    if (npcs.length) {
+      tabs.push({ id: 'npcs', icon: 'talk', label: 'Habitantes', count: npcs.length,
+        html: `<div class="npc2-grid">${npcs.map((n) => npcCard(n)).join('')}</div>` });
+    }
+    if (isCombatRegion && enemies.length) {
+      const known = enemies.filter((e) => !A.Bestiary || A.Bestiary.isKnown(e.id)).length;
+      tabs.push({ id: 'creatures', icon: 'skulls', label: 'Criaturas', count: `${known}/${enemies.length}`,
+        hint: 'El número es la dificultad del dado para pegarles',
+        html: `<div class="creature-strip">
+              ${enemies.slice(0, 12).map((e) => creatureChip(e, region)).join('')}
+              ${enemies.length > 12 ? `<button class="creature-chip is-overflow" data-show-all="${esc(region.id)}"><span>+${enemies.length - 12}</span></button>` : ''}
+            </div>` });
+    }
+    const q = questsBlock(todo);
+    if (q) {
+      const n = A.Quests ? A.Quests.activeList().length : 0;
+      const here = (todo || []).length > 0;
+      tabs.push({ id: 'quests', icon: 'quest', label: 'Misiones', count: n || '', here, html: q });
+    }
+    if (!tabs.length) return '';
+    const ui = A.State.ui || {};
+    const want = isCombatRegion ? (ui.zoneTabDanger || 'creatures') : (ui.zoneTabSafe || 'npcs');
+    const cur = tabs.find((t) => t.id === want) || tabs[0];
+    return `
+      <section class="block2 ztabs" data-zone-kind="${isCombatRegion ? 'danger' : 'safe'}">
+        <nav class="ztabs-bar" role="tablist">
+          ${tabs.map((t) => `<button type="button" class="ztab ${t.id === cur.id ? 'is-on' : ''} ${t.here ? 'is-here' : ''}" data-ztab="${t.id}" role="tab" aria-selected="${t.id === cur.id}">${icon(t.icon, 16)}<span>${t.label}</span>${t.count !== '' && t.count != null ? `<b class="ztab-n num">${t.count}</b>` : ''}${t.here ? '<i class="ztab-here">Acá</i>' : ''}</button>`).join('')}
+          ${cur.hint ? `<span class="ztabs-hint">${esc(cur.hint)}</span>` : ''}
+          ${cur.id === 'quests' && A.Quests ? `<button class="block2-link" data-action="journal">Ver el Diario</button>` : ''}
+        </nav>
+        <div class="ztabs-body ztabs-${cur.id}">${cur.html}</div>
+      </section>`;
+  }
+
+  // v3.48: el aviso (lo que pasó al descansar) flota abajo y se va solo
+  let noteTimer = null;
+  function armNoteTimer() {
+    if (noteTimer) { clearTimeout(noteTimer); noteTimer = null; }
+    if (!lastNote) return;
+    const shown = lastNote;
+    noteTimer = setTimeout(() => {
+      noteTimer = null;
+      if (lastNote !== shown) return;
+      const el = mainEl && mainEl.querySelector('.note2.is-toast');
+      if (!el) { lastNote = null; return; }
+      el.classList.add('is-leaving');
+      setTimeout(() => { if (lastNote === shown) { lastNote = null; el.remove(); } }, 400);
+    }, 9000);
   }
 
   /** v3.11: la ficha del jefe de la guarida (y lo que pide su altar). */
@@ -932,6 +966,13 @@
     });
     mainEl.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => onAction(btn.dataset.action));
+    });
+    mainEl.querySelectorAll('[data-ztab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const kind = btn.closest('.ztabs').dataset.zoneKind;
+        A.State.ui[kind === 'danger' ? 'zoneTabDanger' : 'zoneTabSafe'] = btn.dataset.ztab;
+        render();
+      });
     });
     const nc = mainEl.querySelector('[data-note-close]');
     if (nc) nc.addEventListener('click', () => { lastNote = null; render(); });

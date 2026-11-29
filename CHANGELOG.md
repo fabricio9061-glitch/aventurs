@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.50.0: todo entra en la pantalla, sin scroll
+
+- En la PC la página ya no scrollea: la cabecera queda arriba y las tres columnas ocupan justo el alto de la ventana.
+- La zona: el encabezado es más bajo (la descripción en dos renglones) y las acciones más finitas.
+- Abajo, Habitantes, Criaturas y Misiones van en un panel con pestañas. En los pueblos arranca en Habitantes y en las zonas de peligro en Criaturas; recuerda la última que elegiste. Si una misión tiene algo para hacer acá, la pestaña dice "Acá".
+- El aviso de descansar/dormir flota abajo y se va solo a los 9 segundos (o con la ×).
+- Las fichas de los costados (tu personaje y la mascota/grupo) ya no tienen scroll propio.
+- Si igual algo no entra (ventana chica, mochila enorme, victoria con mucho botín), el juego lo achica un poco para que entre, en vez de mostrar la barra de scroll (`fitScreen` en `js/views/shell.js`, estilos en `css/sin-scroll.css`).
+
 ## Versión 3.49.0: tiendas ordenadas por zona y vender con tarjetas
 
 - **Cada tienda vende equipo de su zona:** cuanto más lejos (y más nivel pide el lugar), mejor el equipo. Pueblo Inicial (nv1) → Piedrahonda (nv2) → Puerto y Torre del Mago (nv3) → Faroles y Puerto Calavera (nv4-5) → Santuario del Roble (nv5) → Velmora (nv7). Las del Bastión, el Ámbar y el Refugio no cambiaron.

@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.49.0</span>
+            <span class="version-pill" title="Versión del juego">v3.50.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -93,6 +93,66 @@
     renderSidebar();
     renderChroniclesPanel();
     renderActiveView();
+    watchFit();
+  }
+
+  /*
+   * v3.48: nada de scroll en la PC. Las columnas miden lo que tienen adentro y, si
+   * igual no entra (ventana chica, muchas cosas), lo achican con zoom lo justo
+   * para que entre. Mira cuando cambia algo adentro o el tamaño de la ventana.
+   */
+  let fitObs = null;
+  let fitRaf = 0;
+  const FIT_MIN = 0.62;
+  function fitOne(box, content) {
+    if (!box || !content) return;
+    if (content.style.zoom) content.style.zoom = '';
+    content.removeAttribute('data-fit-zoom');
+    const have = box.clientHeight - (parseFloat(getComputedStyle(box).paddingBottom) || 0) - (parseFloat(getComputedStyle(box).paddingTop) || 0);
+    if (have <= 40) return;
+    let need = content.scrollHeight;
+    if (need <= have + 1) return;
+    let z = Math.max(FIT_MIN, have / need);
+    content.style.zoom = String(z);
+    content.setAttribute('data-fit-zoom', '');
+    // al achicar, el ancho crece y lo de adentro se acomoda: una segunda pasada afina
+    const real = content.getBoundingClientRect().height;
+    if (real > have + 1 && z > FIT_MIN) {
+      z = Math.max(FIT_MIN, z * (have / real));
+      content.style.zoom = String(z.toFixed(3));
+    }
+  }
+  function fitScreen() {
+    fitRaf = 0;
+    if (!rootEl || !rootEl.isConnected) return;
+    const shell = rootEl.querySelector('.game-shell');
+    if (!shell || window.innerWidth <= 900) {
+      rootEl.querySelectorAll('[data-fit-zoom]').forEach((el) => { el.style.zoom = ''; el.removeAttribute('data-fit-zoom'); });
+      return;
+    }
+    if (fitObs) fitObs.disconnect();
+    if (sidebarEl) fitOne(sidebarEl, sidebarEl.firstElementChild);
+    if (leftEl) fitOne(leftEl, leftEl.firstElementChild);
+    if (mainEl) {
+      const first = mainEl.firstElementChild;
+      if (first && first.classList.contains('world2')) {
+        mainEl.querySelectorAll('.ztabs-body').forEach((b) => fitOne(b, b.firstElementChild));
+        const lair = mainEl.querySelector('.lair-card');
+        if (lair) fitOne(lair, lair.querySelector('.lair-info'));
+      } else if (first && !rootEl.querySelector('.shell-body.is-map')) {
+        fitOne(mainEl, first);
+      }
+    }
+    if (fitObs) fitObs.observe(rootEl, { childList: true, subtree: true });
+  }
+  function queueFit() { if (!fitRaf) fitRaf = requestAnimationFrame(fitScreen); }
+  function watchFit() {
+    if (!fitObs && typeof MutationObserver !== 'undefined') {
+      fitObs = new MutationObserver(queueFit);
+      window.addEventListener('resize', queueFit);
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueFit);
+    }
+    queueFit();
   }
 
   /** v3.36.1: el parlante del narrador también arriba, al lado de la nota. */
