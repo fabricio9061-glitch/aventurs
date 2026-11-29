@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.5: la Mente Colmena, un cerebro de verdad
+
+- La Mente Colmena ya no es una bola rosa con un ojo: ahora es un cerebro gigante con pliegues, venas que brillan y tres ojos verdes. Tiene un aura psíquica alrededor y seis cables que bajan hasta los enchufes de la colmena. Late al respirar y parpadea.
+
 ## Versión 3.53.4: Thrones
 
 - El Trono ahora se llama **Thrones** y tiene dibujo nuevo: ruedas de oro entrelazadas llenas de ojos azules en el centro, resplandor y aureola, seis alas blancas alrededor y seis ojos en llamas que giran.

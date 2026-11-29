@@ -2036,13 +2036,69 @@
     }
   }
 
+
+  // ============================================================
+  // v3.53.5: la Mente Colmena: un cerebro gigante que late, con tres ojos
+  // verdes, aura psíquica y cables que bajan hasta los enchufes de la colmena.
+  // ============================================================
+
+  function planBrain(P, o) {
+    const pu = o.breath ? 0.5 : 0; // late: se hincha un poco
+    const sw = o.breath ? 0.7 : 0; // los cables se mecen
+    // aura psíquica (anillos cortados)
+    for (const [r, k] of [[14.2, 'g'], [12.8, 'g~']]) {
+      for (let i = 0; i < 40; i++) {
+        if (i % 5 === 4) continue;
+        const an = (i / 40) * Math.PI * 2;
+        P.fine(16 + Math.cos(an) * r, 10.5 + Math.sin(an) * r * 0.72, k);
+      }
+    }
+    // cables / tentáculos hasta el piso, con enchufes de metal
+    for (const [x0, x1, c] of [[10, 4.5, -2], [12.5, 9, -1], [15, 13.5, 0], [17, 18.5, 0], [19.5, 23, 1], [22, 27.5, 2]]) {
+      P.line(bez([x0, 17], [x0 + c * 1.5 + sw * c * 0.4, 21], [x1 - c * 0.8, 24], [x1, 27.4], 10), 0.85, 0.6, c % 2 ? 'cl' : 'b~');
+      P.rect(x1 - 1, 27.2, 2, 1.6, 'm');
+      P.fine(x1, 27.8, 'g');
+    }
+    // base de la colmena: placa de metal con luces
+    P.rect(3, 28.6, 26, 1.4, 'm~');
+    for (let x = 5; x < 28; x += 3) P.fine(x, 29.2, 'g');
+    // tronco (médula) que baja del cerebro
+    P.line([[16, 14], [16, 19.5]], 2.0, 1.2, 'c~');
+    // el cerebro: dos mitades con pliegues
+    P.ell(10.6, 9.4, 7.0 + pu, 6.8 + pu, 'b');
+    P.ell(21.4, 9.4, 7.0 + pu, 6.8 + pu, 'b');
+    P.ell(16, 12.6, 9.6 + pu, 4.4 + pu, 'b');
+    // pliegues: líneas onduladas más oscuras
+    const fold = (pts) => P.line(pts, 0.35, 0.3, 'b~');
+    for (const side of [-1, 1]) {
+      const X = (x) => 16 + side * x;
+      fold(bez([X(1.2), 3.6], [X(4.6), 1.8], [X(7.4), 5.2], [X(10.4), 3.8], 12));
+      fold(bez([X(1.4), 7.2], [X(4.4), 5.2], [X(7), 9], [X(11.6), 7.4], 12));
+      fold(bez([X(3.2), 10.6], [X(6), 9], [X(8.4), 12.4], [X(12.4), 11], 12));
+      fold(bez([X(6.4), 2.4], [X(5.4), 4.6], [X(8.6), 6], [X(9), 8.2], 8));
+      fold(bez([X(11.6), 4.6], [X(12.6), 7], [X(11.4), 9], [X(13.6), 10.4], 8));
+    }
+    // la raya del medio
+    P.line([[16, 2.6 - pu], [16.4, 6], [15.7, 9.4], [16, 11.4]], 0.45, 0.3, 'h');
+    // venas que brillan
+    P.line(bez([7, 13.4], [9, 12.2], [10.6, 14.6], [12.8, 13.6], 8), 0.25, 0.2, 'r');
+    P.line(bez([25, 13.4], [23, 12.2], [21.4, 14.6], [19.2, 13.6], 8), 0.25, 0.2, 'r');
+    // tres ojos verdes abajo, al frente
+    for (const [x, r] of [[11.4, 1.15], [16, 1.5], [20.6, 1.15]]) {
+      P.ell(x, 14.2, r + 0.45, r, 'k');
+      P.ell(x, 14.2, r, r - 0.3, 'e');
+      if (!o.blink) { P.fine(x, 14.2, 'k'); P.fine(x - 0.5, 13.8, 'hl'); }
+      else P.recolor(['e'], 'b~', (xx, yy) => Math.abs(xx - x) < r + 0.5 && Math.abs(yy - 14.2) < r);
+    }
+  }
+
   const PLANS = {
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -2051,6 +2107,8 @@
   // ============================================================
 
   const SPECIES = {
+
+    mente_colmena: { plan: 'brain', p: { b: '#d88aa8', h: '#7a2a4a', c: '#b0607a', cl: '#4a8a70', m: '#7a8a96', g: '#7affa0', e: '#40ff80', k: '#0c2a14', hl: '#eaffea', r: '#ff5a8a' } }, // v3.53.5
 
     trono: { plan: 'throne', p: { a: '#e0aa20', c: '#f8d860', wg: '#f4f4f8', w2: '#d4d6e2', g: '#fff3a0', e: '#2a5ad8', hl: '#ffffff', r: '#e03018', f: '#ffb020', k: '#5a1a08' } }, // v3.53.4
 
@@ -2584,7 +2642,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */
