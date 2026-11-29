@@ -10,6 +10,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - "Huir" en un duelo es **Rendirse**: si sos el último de tu equipo, perdés el duelo; si no, te corrés y tu equipo sigue.
 - Las mascotas miran desde afuera. Cada personaje lleva la cuenta de sus duelos ganados y perdidos.
 - Todos tienen que tener esta versión (cambian los mensajes del grupo).
+## Versión 3.50.1: los efectos aparecen recién cuando el golpe llega
+
+- En la pelea, las chapitas de efecto (quemado, veneno, aturdido, −DEF...) ya no aparecen en las criaturas antes de que el ataque o el hechizo las toque. Antes se veía cuáles iban a quedar afectadas antes del golpe.
+- Con hechizos de área, cada criatura muestra su efecto cuando le llega su parte, una por una. Lo mismo para el dado de defensa, los números que bajan por un estado y los turnos que le quedan a cada efecto.
+- En grupo funciona igual para todos (cada acción guarda cómo quedaron los efectos: `_ef` en `addLog`, `js/systems/combat-final.js`; la vista los usa con `withShownEffects` en `js/views/combat.js`).
+
 ## Versión 3.50.0: todo entra en la pantalla, sin scroll
 
 - En la PC la página ya no scrollea: la cabecera queda arriba y las tres columnas ocupan justo el alto de la ventana.

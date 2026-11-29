@@ -170,14 +170,16 @@
     const say = narratorParts(shown);
     if (!frozen) speakNew(c, shown);
 
-    const secs = {
+    // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
+    const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
+    const secs = withShownEffects(c, efSnap, () => ({
       header: headerHtml(c, frozen, snap),
       arena: arenaHtml(c, frozen, snap),
       narrator: say.html,
       actions: actionsHtml(c, frozen, ready, busy),
       loghead: logHeadHtml(),
       loglist: `<div class="combat-log-list" id="combat-log-list" data-sec="loglist">${chronicleHtml(shown, { rolls: showRolls, combat: c })}</div>`,
-    };
+    }));
 
     const root = layout === 'arena' ? mainEl.querySelector('.combat-view.cb') : null;
     if (!root) {
@@ -302,6 +304,37 @@
     }
     if (Fx()) Fx().afterRender();
     if (ready) maybeRunQueued();
+  }
+
+  /**
+   * v3.50.1: dibuja con los efectos que cada uno tenía en la última acción que ya se vio
+   * (la pelea ya los tiene puestos, pero el ataque todavía viene en camino). Se ponen
+   * solo mientras se arma el html y se devuelven enseguida.
+   */
+  function withShownEffects(c, ef, fn) {
+    if (!ef) return fn();
+    const units = [];
+    const add = (k, u) => { if (u) units.push([u, ef[k] || []]); };
+    if (c.party) {
+      for (const hid of c.heroIds || []) {
+        const h = heroOf(hid);
+        if (!h) continue;
+        add(`hero:${hid}`, h);
+        add(`pet:${hid}`, h.pet);
+      }
+    } else {
+      add('player', A.State.player);
+      add('pet', A.State.player && A.State.player.pet);
+    }
+    for (const e of c.enemies || []) add(`enemy:${e.instanceId}`, e);
+    for (const a of c.allies || []) add(`ally:${a.aid}`, a);
+    const saved = units.map(([u]) => [u, Object.prototype.hasOwnProperty.call(u, 'effects'), u.effects]);
+    try {
+      for (const [u, list] of units) u.effects = list;
+      return fn();
+    } finally {
+      for (const [u, had, list] of saved) { if (had) u.effects = list; else delete u.effects; }
+    }
   }
 
   /**
