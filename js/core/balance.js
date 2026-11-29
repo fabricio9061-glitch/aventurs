@@ -489,6 +489,10 @@
     const s = Math.max(1, Math.min(STACK_MAX, stacks || 1));
     return base + Math.round(base / 2) * (s - 1);
   }
+  /** v3.44.5: ¿ya tiene ese efecto con todas las cargas? (para no gastar un turno en algo que no suma) */
+  function stackFull(entity, type) {
+    return ((entity && entity.effects) || []).some((e) => e.type === type && (e.stacks || 1) >= STACK_MAX);
+  }
   /** Pone el efecto o le suma una carga. Devuelve el efecto. */
   function stackEffect(target, type, turns, value, source, extra) {
     target.effects = target.effects || [];
@@ -838,6 +842,7 @@
     classOf,
     statusMods,
     STACK_MAX,
+    stackFull,
     stackEffect,
     stackBuff,
     stackedFixed,

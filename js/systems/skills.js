@@ -1040,7 +1040,8 @@
   const LASTING = ['stun', 'grab', 'fear', 'blind', 'prone', 'curse', 'corrode', 'silence', 'noheal'];
   function playerHas(type) {
     const p = A.State.player;
-    return !!(p && (p.effects || []).some((e) => e.type === type));
+    // v3.44.5: los efectos se acumulan; solo no lo repite si ya tiene las 3 cargas
+    return !!(p && A.Balance.stackFull(p, type));
   }
 
   /** ¿Tiene sentido usarla ahora? Devuelve un peso (0 = no). */
@@ -1054,19 +1055,19 @@
     if (sk.when === 'hurt' && !hurt(x)) return 0;
     switch (sk.act) {
       case 'heal': return 2;
-      case 'guard': return (x.effects || []).some((e) => e.type === 'guard') ? 0 : 1;
+      case 'guard': return A.Balance.stackFull(x, 'guard') ? 0 : (x.effects || []).some((e) => e.type === 'guard') ? 0.6 : 1; // v3.44.5: se acumula
       case 'rally': {
         // con un aullido por grupo alcanza
         const group = k.alive();
         if (group.length < 2) return 0; // solo, no tiene a quién darle ánimo
-        if ((x.effects || []).some((e) => e.type === 'rally')) return 0;
+        if (A.Balance.stackFull(x, 'rally')) return 0; // v3.44.5: se acumula
         if (group.some((e) => e !== x && (e._used || {})[sk.id])) return 0;
         return 1.5;
       }
       case 'vigor': {
         // v3.21.7: no la gasta con la vida llena (la de grupo, si alguno de los suyos ya está herido)
         const who = sk.group ? k.alive() : [x];
-        if (who.some((e) => (e.effects || []).some((f) => f.type === 'vigor'))) return 0;
+        if (who.some((e) => A.Balance.stackFull(e, 'vigor'))) return 0; // v3.44.5: se acumula
         if (!who.some((e) => e.hp < e.maxHp * 0.85)) return 0;
         return sk.group && who.length > 1 ? 1.8 : 1.4;
       }
@@ -1292,10 +1293,13 @@
       const group = sk.group ? k.alive() : [x];
       const alone = group.length <= 1;
       group.forEach((e, i) => {
-        if (e.hp <= 0 || (e.effects || []).some((f) => f.type === 'vigor')) return;
-        const n = Math.max(2, Math.round(e.maxHp * (sk.pct || 0.2)));
-        e.effects = e.effects || [];
-        e.effects.push({ type: 'vigor', turns: sk.turns || 4, value: n, source: sk.id });
+        if (e.hp <= 0 || A.Balance.stackFull(e, 'vigor')) return;
+        // v3.44.5: el vigor se acumula: cada carga suma la misma vida de más (sobre la vida sin vigor)
+        const had = (e.effects || []).find((f) => f.type === 'vigor');
+        const baseHp = e.maxHp - (had ? had.value || 0 : 0);
+        const before = had ? had.value || 0 : 0;
+        const ef = A.Balance.stackEffect(e, 'vigor', sk.turns || 4, Math.max(2, Math.round(baseHp * (sk.pct || 0.2))), sk.id);
+        const n = Math.max(0, (ef.value || 0) - before);
         e.maxHp += n;
         e.hp += n;
         k.log('enemy', {
@@ -1414,8 +1418,9 @@
     tickCds(pet);
     const opts = activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal && ready(pet, sk)).filter((sk) => {
       if (sk.when === 'hurt' || sk.act === 'heal') return hurt(pet);
-      if (sk.act === 'guard') return !(pet.effects || []).some((e) => e.type === 'guard');
-      if (sk.act === 'debuff') return !(target.effects || []).some((e) => e.type === sk.status) && !immune(target, sk.status);
+      // v3.44.5: los efectos se acumulan: solo no lo repite con las 3 cargas
+      if (sk.act === 'guard') return !A.Balance.stackFull(pet, 'guard');
+      if (sk.act === 'debuff') return !A.Balance.stackFull(target, sk.status) && !immune(target, sk.status);
       return true;
     });
     if (!opts.length || Math.random() >= USE_CHANCE.pet) return false;

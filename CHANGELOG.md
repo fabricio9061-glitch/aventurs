@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.45.1: ahora sí se acumula todo
+
+- **La guardia se acumula:** retroceder, cubrir a una compañera y los escoltas del jefe ya no ponen guardias sueltas: suman cargas (hasta 3), igual que todo lo demás.
+- **El vigor se acumula:** si una criatura lo vuelve a usar, cada carga suma otra vez la vida de más (y al terminar se va toda).
+- **Las criaturas y tu mascota repiten efectos:** antes, si ya tenías veneno, miedo, ceguera, etc., no te lo volvían a tirar, y la guardia, el ánimo y el vigor no los repetían. Ahora sí, hasta llegar a las 3 cargas.
+- Medido con las herramientas de equilibrio: no cambió nada fuera del azar.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.45.0: en grupo deciden todos ("¿están listos?")
 
 - **Cualquiera del grupo propone a dónde viajar**, no solo el que creó el grupo. Elegís el lugar en el mapa como siempre.

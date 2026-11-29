@@ -287,7 +287,7 @@
     // Los escoltas se ponen delante del jefe herido (una vez por ronda)
     if (n >= 1 && x.category !== 'boss') {
       const boss = alive.find((e) => e !== x && (e.category === 'boss' || e.miniBoss) && ratio(e.hp, e.maxHp) < 0.6);
-      if (boss && (c._covered || 0) !== c.round && !(boss.effects || []).some((e) => e.type === 'guard')) {
+      if (boss && (c._covered || 0) !== c.round && !A.Balance.stackFull(boss, 'guard')) {
         c._covered = c.round;
         A.Balance.stackEffect(boss, 'guard', 2, 2, 'escolta');
         k.log('enemy', {
@@ -521,7 +521,7 @@
   function healerOf(c, x) {
     return (c ? c.enemies : []).find((e) => e !== x && e.hp > 0 && A.Skills && A.Skills.listFor(e).some((s) => s.act === 'healAlly'));
   }
-  function guarded(e) { return (e.effects || []).some((f) => f.type === 'guard'); }
+  function guarded(e) { return A.Balance.stackFull(e, 'guard'); } // v3.44.5: la guardia se acumula hasta 3
 
   /**
    * Antes del turno: cubrir a la que está muy mal o retroceder detrás del curandero.
@@ -537,8 +537,7 @@
     const front = alive.some((e) => e !== x && e !== healer && ratio(e.hp, e.maxHp) > 0.5);
     if (hurtX < 0.3 && healer && front && !guarded(x) && !x._backed && Math.random() < 0.5) {
       x._backed = true;
-      x.effects = x.effects || [];
-      x.effects.push({ type: 'guard', turns: 2, value: 3, source: 'retroceder' });
+      A.Balance.stackEffect(x, 'guard', 2, 3, 'retroceder'); // v3.44.5: se acumula
       k.log('enemy', {
         text: `${x.displayName} retrocede detrás de ${healer.displayName} (+3 de defensa).`,
         fx: { kind: 'status', target: k.fxKey(x), effect: 'guard' },
@@ -554,8 +553,7 @@
     const chance = st === 'tactica' ? 0.7 : n >= 2 ? 0.5 : 0.3;
     if (need && ratio(x.hp, x.maxHp) > 0.4 && Math.random() < chance) {
       c._covered = c.round;
-      need.effects = need.effects || [];
-      need.effects.push({ type: 'guard', turns: 2, value: 2, source: 'cubrir' });
+      A.Balance.stackEffect(need, 'guard', 2, 2, 'cubrir'); // v3.44.5: se acumula
       k.log('enemy', {
         text: `${x.displayName} cubre a ${need.displayName} (+2 de defensa).`,
         fx: { kind: 'status', target: k.fxKey(need), effect: 'guard' },
