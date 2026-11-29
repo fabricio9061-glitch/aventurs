@@ -483,7 +483,8 @@
   // Volver a aplicar un efecto le suma una carga (hasta STACK_MAX): el daño por turno,
   // los bonus y las penalizaciones se multiplican por las cargas y los turnos se renuevan.
   // Los que no tienen número (aturdido, silencio, herida maldita) suman un turno por carga.
-  const STACK_MAX = 3;
+  // v3.45.2: sin tope (Anibal): cada vez que se repite suma una carga más
+  const STACK_MAX = Infinity;
   const STACK_TURNS = { stun: true, silence: true, noheal: true };
   function stackedFixed(base, stacks) {
     const s = Math.max(1, Math.min(STACK_MAX, stacks || 1));
@@ -509,7 +510,7 @@
     old.stacks = Math.min(STACK_MAX, was + 1);
     old.per = per;
     if (STACK_TURNS[type]) {
-      old.turns = Math.min(Math.max(old.turns, turns) + (old.stacks > was ? 1 : 0), turns + STACK_MAX - 1);
+      old.turns = Math.max(old.turns, turns) + 1;
       old.value = Math.max(Number(old.value) || 1, value);
     } else {
       old.turns = Math.max(old.turns, turns);

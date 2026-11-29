@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 37;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37)
+  const VERSION = 38;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos

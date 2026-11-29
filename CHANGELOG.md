@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.45.2: cargas sin tope
+
+- **Los efectos se acumulan sin límite:** ya no se frenan en x3. Cada vez que se repite un efecto suma una carga más: más daño por turno, más bonus o más penalización, y la chapita muestra el número que sea (x4, x7...).
+- Aturdido, silencio y herida maldita suman un turno por carga, también sin tope. A los jefes, el aturdido igual les dura un solo turno.
+- Robar vida y espinas siguen llegando como mucho al 90% del golpe.
+- Medido con las herramientas de equilibrio: no cambió nada fuera del azar.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.45.1: ahora sí se acumula todo
 
 - **La guardia se acumula:** retroceder, cubrir a una compañera y los escoltas del jefe ya no ponen guardias sueltas: suman cargas (hasta 3), igual que todo lo demás.
