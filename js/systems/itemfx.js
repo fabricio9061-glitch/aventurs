@@ -447,6 +447,11 @@
     if (ef.type === 'cleanse' || ef.type === 'restore') cleaned = removeBad(p, BAD);
     out.cleaned = cleaned;
     if (cleaned.length) parts.push(`sin ${joinY(cleaned.map((t) => (WORD[t] || t).replace(/^(el|la|los) /, '')))}`);
+    // v3.52.0: fuera de la pelea, lo que te cura también le saca lo malo a tu mascota
+    if (!A.State.combat && p.pet && (p.pet.health || 0) > 0 && ['cure', 'cleanse', 'restore'].includes(ef.type)) {
+      const pc = removeBad(p.pet, ef.type === 'cure' ? [ef.status] : BAD);
+      if (pc.length) parts.push(`${p.pet.name} sin ${joinY(pc.map((t) => (WORD[t] || t).replace(/^(el|la|los) /, '')))}`);
+    }
 
     // mascota (Pergamino de curación masiva)
     if (ef.pet && p.pet) {
@@ -497,7 +502,13 @@
     }
     if (ef.type === 'restore') return hurt || lowMana ? { ok: true } : { ok: false, why: 'Ya estás con la vida y el maná completos.' };
     if ((heals && hurt) || (feeds && hungry) || (mana && lowMana) || petHurt) return { ok: true };
-    if (ef.type === 'cure' || ef.type === 'cleanse') return { ok: false, why: 'No tenés nada que curar.' };
+    // v3.52.0: lo malo te sigue después de pelear: fuera de la pelea también se cura
+    if (ef.type === 'cure' || ef.type === 'cleanse') {
+      const bad = ef.type === 'cure' ? [ef.status] : BAD;
+      const has = (u) => ((u && u.effects) || []).some((e) => bad.includes(e.type));
+      if (has(p) || (p.pet && (p.pet.health || 0) > 0 && has(p.pet))) return { ok: true };
+      return { ok: false, why: 'No tenés nada que curar.' };
+    }
     if (mana && !p.hasMagic) return { ok: false, why: 'Tu sangre no canaliza maná.' };
     if (mana) return { ok: false, why: 'Ya tenés el maná completo.' };
     if (feeds && !heals) return { ok: false, why: 'Ya estás lleno: no te entra más.' };

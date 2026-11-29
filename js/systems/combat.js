@@ -377,9 +377,9 @@
     const party = !!(group && group.length > 1);
     const heroes = party ? group : [p];
     for (const h of heroes) {
-      h.effects = [];
+      // v3.52.0: lo malo de la pelea anterior (veneno, sangrado, aturdido...) sigue con los turnos que le quedaban
+      if (A.Balance.keepAfterFight) A.Balance.keepAfterFight(h); else h.effects = [];
       if (h.pet) {
-        h.pet.effects = [];
         // v2.5: las habilidades de la mascota arrancan listas en cada pelea
         h.pet._cds = {}; h.pet._used = {}; h.pet._uses = {}; h.pet._turns = 0; h.pet._regenUsed = 0;
         h.pet.tails = 0; h.pet._ambushDone = false; // v3.8: las colas del kitsune vuelven a las de siempre
@@ -458,6 +458,20 @@
     addLog(combat, 'system', { text: `Comienza el combate contra ${A.Encounter.describeGroup(instances)}.`, fx: { kind: 'start', group: A.Encounter.describeGroup(instances), ambush: combat.ambush } });
     if (combat.ambush) addLog(combat, 'system', { text: party ? 'Los emboscaron. Los enemigos atacan primero.' : 'Te emboscaron. Los enemigos atacan primero.' });
     if (combat.surprise) addLog(combat, 'system', { text: party ? 'Los agarraron desprevenidos. Actúan primero.' : 'Los agarraste desprevenidos. Actuás primero.' });
+    // v3.52.0: lo malo que traés de la pelea anterior (no lo curaste antes de salir)
+    for (const h of heroes) {
+      for (const u of [h, h.pet]) {
+        const left = (u && u.effects || []).filter((e) => e.lingering);
+        if (!left.length) continue;
+        const words = left.map((e) => `${C.effectLabel(e.type)}${e.stacks > 1 ? ` x${e.stacks}` : ''} (${e.turns} ${e.turns === 1 ? 'turno' : 'turnos'})`);
+        const who = u === h ? (party ? h.name : 'Venís') : (u.name || 'Tu mascota');
+        const verb = u === h ? (party ? 'viene' : '') : 'viene';
+        const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} y ${words[words.length - 1]}` : words[0];
+        const txt = `${who}${verb ? ` ${verb}` : ''} con ${list} de la pelea anterior.`;
+        addLog(combat, 'system', { text: txt, fx: { kind: 'note' }, say: { text: txt, tone: 'bad' } });
+        for (const e of left) delete e.lingering;
+      }
+    }
     if (goFirst && !combat.surprise) {
       for (const e of firsts) {
         A.State.withHero(party ? A.State.heroById(e.hid) : p, () => addLog(combat, 'system', { text: 'Amuleto de la iniciativa: actuás primero.', fx: { kind: 'buff', target: 'player', label: 'Primero', icon: 'boot' }, say: { text: 'Tu amuleto zumba: te movés antes que nadie.', tone: 'good' } }));

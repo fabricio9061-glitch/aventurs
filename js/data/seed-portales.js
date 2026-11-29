@@ -258,22 +258,22 @@
   const npcs = [
     { id: 'npc_exploradora_ambar', name: 'Lía la exploradora', role: 'sage', roleName: 'Exploradora', region: 'campamento_ambar', look: 'captain', icon: '', sprite: '', services: {},
       dialog: ['Crucé la grieta hace tres lunas, siguiendo unas huellas. Cuando quise volver, ya era de noche... y la noche acá dura mucho.', 'Los de la tribu me salvaron de un raptor. Desde entonces les debo una.', 'Mirá el cielo de noche: hay estrellas que en nuestro tiempo todavía no nacieron.'],
-      sells: ['pocion_curacion_suprema', 'pocion_mana_suprema', 'elixir_vida', 'cuerda', 'linterna'] },
+      sells: ['pocion_curacion_suprema', 'antidoto', 'venda_limpia', 'pocion_purificadora', 'pocion_mana_suprema', 'elixir_vida', 'cuerda', 'linterna'] },
     { id: 'npc_cazador_ambar', name: 'Ruk el cazador', role: 'blacksmith', roleName: 'Cazador', region: 'campamento_ambar', look: 'villager', icon: '', sprite: '', services: {},
       dialog: ['Ruk no tiene acero. Ruk tiene hueso, y el hueso de lagarto grande es mejor.', 'Traé cuernos, garras, placas. Ruk hace armas que muerden.', 'El Rey Lagarto se comió a mi hermano. Ruk no olvida.'],
       sells: ['gema_temple', 'espada_hueso_dino', 'hacha_hueso_dino', 'lanza_cuerno_tri', 'daga_garra_raptor', 'placas_estego', 'cuero_ptero'] },
     { id: 'npc_chamana_ambar', name: 'Yara la chamana', role: 'tavernkeeper', roleName: 'Chamana', region: 'campamento_ambar', look: 'druid', icon: '', sprite: '', services: { restCost: 300 },
       dialog: ['Dormí junto al fuego. Los lagartos grandes le tienen miedo.', 'El ámbar guarda lo que fue. Si lo escuchás, te cuenta.', 'La grieta no es buena ni mala. Es una puerta. Las puertas se abren para los dos lados.'],
-      sells: ['huevo_dino', 'carne_cruda', 'carne_gigante', 'semillas', 'hierba_vida', 'pocion_curacion_mayor', 'pocion_curacion_suprema', 'baston_ambar', 'manto_ambar'], crafts: ['alchemy'] },
+      sells: ['huevo_dino', 'carne_cruda', 'carne_gigante', 'semillas', 'hierba_vida', 'pocion_curacion_mayor', 'antidoto', 'venda_limpia', 'pocion_purificadora', 'pocion_curacion_suprema', 'baston_ambar', 'manto_ambar'], crafts: ['alchemy'] },
     { id: 'npc_lider_resistencia', name: 'Kael el comandante', role: 'captain', roleName: 'Comandante', region: 'refugio_resistencia', icon: '', sprite: '', services: {},
       dialog: ['¿De qué año venís? No importa. Si sabés pelear, sos bienvenido.', 'OMEGA no odia a nadie. Hizo la cuenta, nada más. Y nosotros no le dimos.', 'Cada dron que bajás es un día más que vivimos acá abajo.'],
-      sells: ['pocion_curacion_suprema', 'pocion_mana_suprema', 'pocion_curacion_divina', 'pocion_mana_divina', 'elixir_vida', 'racion_futuro'] },
+      sells: ['pocion_curacion_suprema', 'antidoto', 'venda_limpia', 'pocion_purificadora', 'pocion_mana_suprema', 'pocion_curacion_divina', 'pocion_mana_divina', 'elixir_vida', 'racion_futuro'] },
     { id: 'npc_ingeniera_refugio', name: 'Nova la ingeniera', role: 'blacksmith', roleName: 'Ingeniera', region: 'refugio_resistencia', look: 'dwarf_woman', icon: '', sprite: '', services: {},
       dialog: ['Traeme aleación y baterías y te armo algo que corta luz.', 'Tu espada es linda... para un museo.', 'Lo que más me sobra son tornillos. Lo que más me falta, gente.'],
       sells: ['gema_temple', 'espada_plasma', 'hacha_plasma', 'martillo_plasma', 'ballesta_plasma', 'exoesqueleto', 'traje_sigilo'] },
     { id: 'npc_medica_refugio', name: 'Ada la médica', role: 'tavernkeeper', roleName: 'Médica', region: 'refugio_resistencia', look: 'healer', icon: '', sprite: '', services: { restCost: 500 },
       dialog: ['Acá abajo no hay sol, pero hay camas. Dormí, que yo te curo.', 'La comida es gris y no tiene gusto. Pero alimenta.', 'Hace años que no veo un árbol. ¿De dónde venís vos hay árboles?'],
-      sells: ['racion_futuro', 'carne_cruda', 'semillas', 'lata_aceite', 'pocion_curacion_mayor', 'pocion_curacion_suprema', 'pocion_mana_suprema', 'baston_datos', 'capa_holografica'], crafts: ['alchemy'] },
+      sells: ['racion_futuro', 'carne_cruda', 'semillas', 'lata_aceite', 'pocion_curacion_mayor', 'antidoto', 'venda_limpia', 'pocion_purificadora', 'pocion_curacion_suprema', 'pocion_mana_suprema', 'baston_datos', 'capa_holografica'], crafts: ['alchemy'] },
   ];
   for (const n of npcs) n._source = 'v338';
   S.npcs = (S.npcs || []).concat(npcs);

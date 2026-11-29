@@ -50,8 +50,8 @@
   function leaveFight(c, p) {
     const hid = hidOf(p);
     c.fledHids = (c.fledHids || []).concat([hid]);
-    p.effects = [];
-    if (p.pet) p.pet.effects = [];
+    // v3.52.0: huir no cura: lo malo te sigue
+    if (A.Balance.keepAfterFight) A.Balance.keepAfterFight(p); else { p.effects = []; if (p.pet) p.pet.effects = []; }
     A.Bus.emit('combat:hero-fled', { hid });
     // el grupo se entera (el que huyó sigue por su cuenta; si era el anfitrión, al terminar)
     if (A.Party && A.Party.heroFled) A.Party.heroFled(hid);

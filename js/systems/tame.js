@@ -475,7 +475,7 @@
     upgradeLegacyPet(pet);
     pet.health = pet.maxHealth;
     pet.food = pet.maxFood || B().Pet.MAX_FOOD;
-    pet.effects = [];
+    pet.effects = B().lingering ? B().lingering(pet) : []; // v3.52.0: dormir no cura el veneno
   }
 
   A.Tame = {

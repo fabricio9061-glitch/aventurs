@@ -388,6 +388,7 @@
               <span class="sb-vital-text num">${maxLevel ? 'Nivel máximo' : `${xpIn}<i>/${xpSpan} XP</i>`}</span>
             </div>
           </div>
+          ${lingerRow(p, false)}
         </header>
 
         <div class="sb-body">
@@ -431,6 +432,47 @@
       const party = phone() && sidebarEl.querySelector('.sb-party');
       if (party) { const w = document.createElement('div'); w.className = 'sb sb-mobparty'; w.appendChild(party); mobStatusEl.appendChild(w); }
     }
+  }
+
+  // ============================================================
+  // v3.52.0: lo malo que te quedó de la última pelea (veneno, sangrado, aturdido...).
+  // Sigue con los turnos que le quedaban hasta la próxima pelea, salvo que lo cures.
+  // Con un clic usás lo que lo cura (si lo tenés en la mochila).
+  // ============================================================
+  function lingerList(u) {
+    const L = (A.Balance && A.Balance.LINGER) || [];
+    return ((u && u.effects) || []).filter((e) => L.includes(e.type) && (e.turns || 0) > 0);
+  }
+  /** El objeto de tu mochila que saca ese efecto: primero el que cura solo eso, después los que limpian todo. */
+  function cureFor(type) {
+    const p = A.State.player;
+    if (!p || !p.inventory) return null;
+    let best = null;
+    let rank = 9;
+    for (const s of p.inventory) {
+      const it = A.Data.getById('items', s.itemId);
+      const ef = it && it.effect;
+      if (!ef || (A.ItemFx && A.ItemFx.combatOnly && A.ItemFx.combatOnly(it))) continue;
+      const r = ef.type === 'cure' && ef.status === type ? 0 : ef.type === 'cleanse' ? 1 : ef.type === 'restore' ? 2 : 9;
+      if (r < rank || (r === rank && best && (it.value || 0) < (best.value || 0))) { best = it; rank = r; }
+    }
+    return rank < 9 ? best : null;
+  }
+  const CURE_HINT = { poison: 'un antídoto o una poción purificadora', bleed: 'una venda limpia o una poción purificadora' };
+  function lingerRow(u, isPet) {
+    const list = lingerList(u);
+    if (!list.length) return '';
+    const chips = list.map((ef) => {
+      const ch = A.ItemFx ? A.ItemFx.chip(ef) : { icon: ef.type, label: ef.type, cls: ef.type };
+      const n = ef.turns;
+      const st = ef.stacks > 1 ? ` x${ef.stacks}` : '';
+      const cure = cureFor(ef.type);
+      const hint = CURE_HINT[ef.type] || 'una poción purificadora';
+      const left = `Te queda${n === 1 ? '' : 'n'} ${n} turno${n === 1 ? '' : 's'}: ${isPet ? 'le' : 'te'} sigue en la próxima pelea.`;
+      const title = `${ch.label}${st}. ${left} ${cure ? `Clic para usar ${cure.name}.` : `Se cura con ${hint} (en las tiendas).`}`;
+      return `<button class="sb-fx effect-${escH(ch.cls || ef.type)} ${cure ? 'can-cure' : ''}" ${cure ? `data-cure-item="${escH(cure.id)}"` : 'disabled'} title="${escH(title)}">${ic(ch.icon, 14, 'px-soft')}<span>${escH(String(ch.label).replace(/ \(.*$/, ''))}${st}</span><b class="num">${n}</b></button>`;
+    }).join('');
+    return `<div class="sb-fxrow ${isPet ? 'is-pet' : ''}" title="Lo malo que te quedó de la última pelea"><span class="sb-fx-head">${ic('warning', 12)}${isPet ? 'Le quedó' : 'Te quedó'}</span>${chips}</div>`;
   }
 
   // v3.17: lo que te da tu mascota, en palabras cortas (el texto largo va al pasar el mouse)
@@ -483,6 +525,7 @@
             <button class="sb-pet-btn ${hungry && !isKO ? 'is-alert' : ''}" data-pet-action="feed" title="Darle de comer${diet ? ` (come ${escH(diet.eats)})` : ''}" ${isKO ? 'disabled' : ''}>${ic('food', 16)}</button>
           </div>
         </div>
+        ${lingerRow(pet, true)}
       </section>
     `;
   }
@@ -756,6 +799,14 @@
     sidebarEl.querySelectorAll('[data-equipped-bag]').forEach((btn) => {
       btn.addEventListener('click', () => {
         A.State.openModal('equipped-bag', { bagId: btn.dataset.equippedBag });
+      });
+    });
+    // v3.52.0: curar lo que te quedó de la pelea con un clic
+    sidebarEl.querySelectorAll('[data-cure-item]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (A.State.combat) return;
+        A.Inventory.use(btn.dataset.cureItem);
+        render();
       });
     });
     // v1.5.9: Acciones sobre la mascota (curar / alimentar)

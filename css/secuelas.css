@@ -1,0 +1,25 @@
+/* v3.52.0: lo malo que te quedó de la última pelea (veneno, sangrado, aturdido...), en la ficha */
+.sb-fxrow { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 7px; position: relative; z-index: 1; }
+.sb-fx-head { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700; color: #f0a890; letter-spacing: 0.02em; margin-right: 2px; }
+.sb-fx-head .px-icon, .sb-fx-head svg { width: 12px; height: 12px; }
+.sb-fx {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 7px 2px 4px; border-radius: 999px;
+  font: inherit; font-size: 11px; line-height: 1.2; color: #f6e6d8;
+  background: linear-gradient(180deg, rgba(90, 22, 16, 0.92), rgba(42, 10, 6, 0.92));
+  border: 1px solid rgba(230, 120, 90, 0.6);
+  cursor: default;
+  animation: sbFxPulse 2.4s ease-in-out infinite;
+}
+.sb-fx .px-icon, .sb-fx svg { width: 14px; height: 14px; }
+.sb-fx b { font-size: 10.5px; padding: 0 4px; border-radius: 6px; background: rgba(0, 0, 0, 0.45); }
+.sb-fx.effect-poison, .sb-fx.effect-corrode { border-color: rgba(150, 220, 90, 0.7); background: linear-gradient(180deg, rgba(40, 70, 18, 0.92), rgba(16, 32, 8, 0.92)); }
+.sb-fx.effect-cold { border-color: rgba(120, 190, 240, 0.7); background: linear-gradient(180deg, rgba(20, 50, 80, 0.92), rgba(8, 22, 40, 0.92)); }
+.sb-fx.effect-curse, .sb-fx.effect-silence { border-color: rgba(200, 130, 230, 0.65); background: linear-gradient(180deg, rgba(60, 24, 70, 0.92), rgba(26, 10, 32, 0.92)); }
+.sb-fx.effect-stun, .sb-fx.effect-shock, .sb-fx.effect-fear, .sb-fx.effect-blind { border-color: rgba(240, 210, 100, 0.65); background: linear-gradient(180deg, rgba(74, 58, 16, 0.92), rgba(34, 26, 6, 0.92)); }
+.sb-fx.can-cure { cursor: pointer; }
+.sb-fx.can-cure:hover { filter: brightness(1.25); }
+.sb-fx:disabled { opacity: 1; }
+.pet-card .sb-fxrow { margin: 4px 0 2px; }
+@keyframes sbFxPulse { 0%, 100% { box-shadow: 0 0 0 rgba(230, 100, 70, 0); } 50% { box-shadow: 0 0 7px rgba(230, 100, 70, 0.45); } }
+@media (prefers-reduced-motion: reduce) { .sb-fx { animation: none; } }

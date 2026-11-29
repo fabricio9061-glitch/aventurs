@@ -33,9 +33,9 @@
 
   /** Lo que lleva el mercader, según lo peligroso de la zona. */
   const WARES = [
-    { upTo: 3, items: ['pocion_curacion_menor', 'pocion_mana_menor', 'antidoto', 'te_de_hierbas', 'pan', 'queso', 'carne_seca', 'hierba_vida'] },
-    { upTo: 6, items: ['pocion_curacion', 'pocion_mana', 'pocion_velocidad', 'pocion_piel_piedra', 'elixir_fuerza', 'pocion_regeneracion', 'carne_seca', 'hierba_vida'] },
-    { upTo: 99, items: ['pocion_curacion_mayor', 'pocion_mana_mayor', 'pocion_invisibilidad', 'pocion_regeneracion', 'elixir_fuerza', 'hierba_vida', 'elixir_vida'] },
+    { upTo: 3, items: ['pocion_curacion_menor', 'pocion_mana_menor', 'antidoto', 'venda_limpia', 'te_de_hierbas', 'pan', 'queso', 'carne_seca', 'hierba_vida'] },
+    { upTo: 6, items: ['pocion_curacion', 'pocion_purificadora', 'pocion_mana', 'pocion_velocidad', 'pocion_piel_piedra', 'elixir_fuerza', 'pocion_regeneracion', 'carne_seca', 'hierba_vida'] },
+    { upTo: 99, items: ['pocion_curacion_mayor', 'pocion_purificadora', 'pocion_mana_mayor', 'pocion_invisibilidad', 'pocion_regeneracion', 'elixir_fuerza', 'hierba_vida', 'elixir_vida'] },
   ];
   /** Lo que sirve para curar al herido (de lo más barato a lo más caro). */
   const CURES = ['te_de_hierbas', 'pocion_curacion_menor', 'pocion_curacion', 'pocion_curacion_mayor'];

@@ -348,8 +348,19 @@
     const heroes = c && c.duel ? c.duel.all.map((hid) => A.State.heroById(hid)) : c && c.party ? heroesOf(c) : [State().player]; // v3.51: en un duelo, los dos equipos
     for (const p of heroes) {
       if (!p) continue;
-      p.effects = [];
-      if (p.pet) p.pet.effects = [];
+      // v3.52.0: lo malo que te quedó (veneno, sangrado, aturdido...) te sigue hasta que lo cures.
+      // En un duelo (amistoso) todos vuelven como estaban antes (combat-duelo lo devuelve).
+      if (!(c && c.duel) && A.Balance.keepAfterFight) A.Balance.keepAfterFight(p);
+      else { p.effects = []; if (p.pet) p.pet.effects = []; }
+    }
+    if (c && c.duel && c.duel.beforeFx) {
+      for (const hid of Object.keys(c.duel.beforeFx)) {
+        const h = A.State.heroById(hid);
+        const b = c.duel.beforeFx[hid];
+        if (!h || !b) continue;
+        h.effects = b.hero.map((e) => Object.assign({}, e));
+        if (h.pet && b.pet) h.pet.effects = b.pet.map((e) => Object.assign({}, e));
+      }
     }
     State().combat = null;
     State().persist();

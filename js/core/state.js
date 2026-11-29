@@ -166,7 +166,11 @@
       if (typeof p.travelSteps === 'undefined') { p.travelSteps = 0; dirty = true; }
 
       // v2.4: las mejoras y los efectos son de una pelea: al cargar no hay pelea en curso
-      if (Array.isArray(p.effects) && p.effects.length) { p.effects = []; dirty = true; }
+      // v3.52.0: menos lo malo que te sigue entre peleas (veneno, sangrado...)
+      if (Array.isArray(p.effects) && p.effects.length) {
+        const keep = A.Balance && A.Balance.lingering ? A.Balance.lingering(p) : [];
+        if (keep.length !== p.effects.length) { p.effects = keep; dirty = true; }
+      }
 
       // v2.4: casillero de accesorio y maná que da el equipo
       if (!p.equipment) { p.equipment = { weapon: null, armor: null, accessory: null }; dirty = true; }
