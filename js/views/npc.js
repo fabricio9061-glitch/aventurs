@@ -618,17 +618,28 @@
 
   // v3.10: el taller (forja, encantamiento, alquimia) como la tienda: la lista a la izquierda y la
   // ventana del objeto a la derecha (qué es, qué te da, comparado con lo tuyo, materiales y el botón)
+  // v3.44: las recetas con trofeos de jefe van aparte, y solo las de jefes que ya conocés
+  function bossRecipeKnown(r) {
+    if (haveOf(r.trophy) > 0) return true;
+    const e = A.Bestiary && A.Bestiary.entry ? A.Bestiary.entry(r.boss) : null;
+    return !!(e && (e.killed || 0) > 0);
+  }
   function craftGroups(npc, only) {
     const ws = workshopsOf(npc);
-    return [
+    // primero lo que ya podés hacer; después, por nivel
+    const sorted = (list) => list.slice().sort((a, b) => (A.Crafting.canCraft(b.id).ok - A.Crafting.canCraft(a.id).ok) || ((a.tier || 1) - (b.tier || 1)));
+    const groups = [
       ['forge', 'Forja', 'anvil', 'Forjar'], ['alchemy', 'Alquimia', 'potion', 'Preparar'], ['enchant', 'Encantamiento', 'arcane', 'Encantar'],
     ].filter(([w]) => ws.includes(w) && (only === 'alchemy' ? w === 'alchemy' : w !== 'alchemy'))
       .map(([w, label, ic, verb]) => ({
         w, label, ic, verb,
-        // primero lo que ya podés hacer; después, por nivel
-        recipes: A.Crafting.recipesForWorkshop(w).slice().sort((a, b) => (A.Crafting.canCraft(b.id).ok - A.Crafting.canCraft(a.id).ok) || ((a.tier || 1) - (b.tier || 1))),
-      }))
-      .filter((g) => g.recipes.length);
+        recipes: sorted(A.Crafting.recipesForWorkshop(w).filter((r) => !r.boss)),
+      }));
+    if (only !== 'alchemy') {
+      const boss = A.Data.recipes.filter((r) => r.boss && ws.includes(r.workshop) && bossRecipeKnown(r));
+      if (boss.length) groups.unshift({ w: 'boss', label: 'Botín de jefes', ic: 'trophy', verb: 'Forjar', recipes: sorted(boss) });
+    }
+    return groups.filter((g) => g.recipes.length);
   }
   function haveOf(itemId) {
     const slot = (player().inventory || []).find((s) => s.itemId === itemId);
@@ -677,6 +688,7 @@
                   <span class="craft3-info">
                     <span class="craft3-name">${U().esc(res ? res.name : r.result)}</span>
                     <span class="craft3-what">${U().esc(itemStatsLine(r.result) || (short ? short.text : ''))}</span>
+                    ${r.boss ? `<span class="craft3-boss">${U().esc((A.Data.getById('enemies', r.boss) || {}).name || '')}</span>` : ''}
                   </span>
                   <span class="craft3-side">
                     ${cmp.verdict && cmp.verdict !== 'same' ? verdictBadge(cmp.verdict) : ''}

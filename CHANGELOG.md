@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.44.0: con el botín de los jefes se forja equipo mejor
+
+- **Los trofeos de los jefes ahora sirven para fabricar.** Cada jefe suelta siempre su trofeo (la Corona del Rey Goblin, el Corazón del Ent…). Llevalo a cualquier herrero, pestaña **Forjar**, grupo nuevo **Botín de jefes**, y te forja el equipo de ese jefe.
+- **El equipo único que soltaban los jefes ya no depende de la suerte.** Masamune, Gungnir, Lamento helado, la Armadura del vacío, la de adamantina, el Fin del Mundo, la Crematoria… se forjan con trofeos de ese jefe y uno o dos materiales que también suelta. Cuanto más raro era que cayera, más trofeos pide (de 2 a 5). Como el jefe vuelve al día siguiente, en unos días lo tenés.
+- **Los jefes que no soltaban equipo ahora tienen el suyo, nuevo:**
+  - Rey Goblin: Espada del Rey Goblin (2d4+2, sangrado), Cetro del Rey Goblin (de mago, +1 poder y +4 maná) y Anillo del Rey Goblin (+1 precisión, +40% monedas).
+  - Reina Araña: Daga (2d6+1, veneno), Bastón (de mago, veneno) y Colgante (inmune al veneno, +2 defensa).
+  - Ent Anciano: Hacha del Corazón del Bosque (2d8+2), Báculo del Ent (de mago, +6 maná) y Amuleto (+2 vida por turno, curas +30%).
+  - Leviatán: Talismán (+2 armadura y devuelve daño). Kitsune de nueve colas: Talismán (+2 velocidad, más críticos). Cthulhu: Amuleto del Ojo de R'lyeh (+2 daño y robo de vida). Hidra: Colgante (doble golpe, +3 vida por turno, inmune al veneno).
+- Las recetas de un jefe aparecen cuando ya le ganaste o tenés su trofeo; en cada una dice de qué jefe es. El trofeo, en su ficha, dice para qué sirve.
+- Las peleas no cambian.
+
 ## Versión 3.43.0: cada zona con su música
 
 - **Cada tipo de lugar tiene su canción, con una melodía compuesta** (ya no son notas al azar). Son 31: el pueblo con laúd y flauta, el bosque con flauta y arpa, la arboleda con campanitas, las llanuras con silbido y trompa, las colinas con gaita y tambor de marcha, las montañas con trompa épica, las ruinas con chelo, los bosques oscuros con caja de música, el bosque de sangre con cuerdas y latidos, las cuevas con gotas de kalimba, las guaridas con metales graves, las criptas con órgano y coro, el cementerio con caja de música, lo gótico con clavecín, el pantano con clarinete, la costa y el mar con ritmo de olas, los piratas con una canción de taberna, el abismo con cantos de ballena, el desierto con oud y darbuka, lo arcano y los sueños con campanas, el cielo con flauta, el espacio con sintetizador, el volcán y el infierno con coro y tambores de guerra, la selva con marimba, las máquinas y fábricas con secuencias, los portales con escalas raras.

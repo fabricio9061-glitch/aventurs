@@ -1168,6 +1168,7 @@
 .craft3-info { display: flex; flex-direction: column; min-width: 0; }
 .craft3-name { font-weight: 700; font-size: 13.5px; line-height: 1.2; }
 .craft3-what { font-size: 11.5px; color: #7a6040; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.craft3-boss { font-size: 10.5px; color: #a0602a; font-weight: 700; letter-spacing: .02em; } /* v3.44: de qué jefe es el trofeo */
 .craft3-side { display: flex; align-items: center; gap: 6px; }
 .craft3-side .cmp-badge .cmp-label { display: none; }
 .craft3-mats { font-size: 11.5px; font-weight: 700; color: #8a6a34; background: #f1e6cc; border-radius: 999px; padding: 1px 8px; }

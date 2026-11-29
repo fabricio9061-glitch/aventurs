@@ -59,7 +59,8 @@ aventurs/
 │   │   ├── seed-quests.js      misiones
 │   │   ├── seed-escuelas.js    las 18 escuelas de raza y los objetos retirados
 │   │   ├── seed-jefes-medidos.js  lo que mide tools/jefes.js --datos (lo muestra el editor)
-│   │   └── seed-portales.js    v3.38: las grietas del pasado y del futuro (lugares, criaturas, objetos, gente y misiones)
+│   │   ├── seed-portales.js    v3.38: las grietas del pasado y del futuro (lugares, criaturas, objetos, gente y misiones)
+│   │   └── seed-trofeos.js     v3.44: con los trofeos de los jefes el herrero forja su equipo (recetas y equipo nuevo)
 │   ├── systems/            Las reglas:
 │   │   ├── combat.js           la pelea, parte 1: ayudas, grupo y cómo empieza
 │   │   ├── combat-reglas.js    estadísticas, dados, daño y estados
