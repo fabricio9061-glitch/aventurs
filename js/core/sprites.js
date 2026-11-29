@@ -2131,9 +2131,10 @@
   function planSeraph(P, o) {
     const fl = o.breath ? 0.8 : 0;
     const eye = (x, y, r) => {
+      P.ell(x, y, r + 0.75, r * 0.7 + 0.45, 'ld'); // párpado
       P.ell(x, y, r + 0.3, r * 0.7, 'hl');
-      P.ell(x, y, r * 0.5, r * 0.5, 'e');
-      if (!o.blink) P.fine(x, y, 'k'); else P.recolor(['hl', 'e'], 'w2', (xx, yy) => inE(xx, yy, x, y, r + 0.45, r * 0.8));
+      P.ell(x, y, r * 0.55, r * 0.55, 'e');
+      if (!o.blink) P.fine(x, y, 'k'); else P.recolor(['hl', 'e'], 'ld', (xx, yy) => inE(xx, yy, x, y, r + 0.45, r * 0.8));
     };
     const strand = (pts, r0, k) => P.line(pts, r0, 0.2, k);
     for (const d of [-1, 1]) {
@@ -2149,13 +2150,11 @@
       eye(X(8.4), 12, 0.7); eye(X(11.6), 11, 0.6);
       eye(X(6.2), 21, 0.7); eye(X(4.6), 25, 0.6);
     }
-    // el núcleo: una bola oscura con ojos alrededor y uno grande al medio
-    P.ell(16, 13.4, 5, 5.2, 'b');
-    for (let i = 0; i < 7; i++) {
-      const an = -Math.PI / 2 + (i / 7) * Math.PI * 2;
-      eye(16 + Math.cos(an) * 3.5, 13.4 + Math.sin(an) * 3.6, 0.75);
-    }
-    eye(16, 13.4, 1.8);
+    // el núcleo: una franja de ojos en fila (el grande al medio) y manchas rojas abajo
+    P.ell(16, 13.6, 6.2, 4.6, 'b');
+    P.recolor(['b', 'wg', 'w2'], 'rd', (x, y) => y > 15.4 && y < 24 && Math.abs(x - 16) < 7 && ((Math.floor(x * 2) * 5 + Math.floor(y * 2) * 3) % 7 === 0));
+    for (const [dx, r] of [[3.6, 1.0], [6.4, 0.85], [8.8, 0.7], [10.8, 0.6]]) { eye(16 - dx, 13.2 + dx * 0.08, r); eye(16 + dx, 13.2 + dx * 0.08, r); }
+    eye(16, 13.2, 2.0);
   }
 
   // ============================================================
@@ -2237,7 +2236,7 @@
     devorador_almas: { plan: 'soulEater', p: { b: '#3a1a3a', c: '#5a2a5a', h: '#a03a6a', k: '#120612', t: '#f0e6d8', hl: '#f4ecd8', e: '#ffd040', g: '#a8f0ff' } }, // v3.53.6
     horror_vacio: { plan: 'voidHorror', p: { b: '#140e20', c: '#4a2a7a', hl: '#e8ffe8', e: '#3aff8a', k: '#050208', g: '#d8c8ff' } }, // v3.53.6
 
-    serafin: { plan: 'seraph', p: { b: '#2a2420', wg: '#2c2622', w2: '#5a504a', hl: '#f2e8d6', e: '#ff8a1a', k: '#120a06' } }, // v3.53.7
+    serafin: { plan: 'seraph', p: { b: '#efe6e0', wg: '#f4eeea', w2: '#d6c2ba', rd: '#b04a3a', ld: '#9a6a62', hl: '#ffffff', e: '#2aa6b8', k: '#0a2a30' } }, // v3.53.8
 
     mente_colmena: { plan: 'brain', p: { b: '#d88aa8', h: '#7a2a4a', c: '#b0607a', cl: '#4a8a70', m: '#7a8a96', g: '#7affa0', e: '#40ff80', k: '#0c2a14', hl: '#eaffea', r: '#ff5a8a' } }, // v3.53.5
 

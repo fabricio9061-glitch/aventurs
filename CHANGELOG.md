@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.8: el Serafín, blanco
+
+- El Serafín ahora es blanco: alas blancas con manchas rojas abajo, ojos celestes con párpado, y una fila de ojos al medio con el grande en el centro.
+
 ## Versión 3.53.7: el Serafín, sin cuerpo
 
 - El Serafín ya no tiene cuerpo de persona: es un núcleo oscuro lleno de ojos (uno grande al medio y siete alrededor), envuelto por seis alas oscuras con ojos. Dos alas suben abiertas, dos van a los costados y dos bajan y se cierran en punta. Los ojos arden en naranja.
