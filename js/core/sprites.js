@@ -1923,55 +1923,61 @@
   // ============================================================
 
   function planCherub(P, o) {
-    const fl = o.breath ? 1 : 0; // aletea: las alas de arriba suben un poco
-    const M = (pts) => pts.map(([x, y]) => [32 - x, y]);
-    const wingEye = (x, y) => { P.fine(x - 0.5, y, 'hl'); P.fine(x, y, 'e'); P.fine(x + 0.5, y, 'hl'); P.fine(x, y - 0.5, 'o'); };
-    // alas de abajo (cuelgan hasta el piso)
-    const low = [[13.5, 13], [9, 14.5], [4.5, 17], [1.2, 21.5], [3, 22.4], [1.6, 26.5], [4.6, 25.6], [5.2, 30], [8, 27], [10.2, 29.6], [11.6, 24.5], [13, 20]];
-    P.poly(low, 'wg~'); P.poly(M(low), 'wg~');
-    // alas de arriba (abiertas hacia las esquinas)
-    const up = [[14, 12.5], [11, 6.5 - fl], [7, 2.4 - fl], [1.6, 0.6 - fl], [3, 4.2 - fl], [0.8, 7.6 - fl], [3.2, 9.6], [0.8, 13.4], [5.4, 14.6], [9, 14.4], [12, 15.6]];
-    P.poly(up, 'wg'); P.poly(M(up), 'wg');
-    // plumas: líneas desde el hombro
+    const fl = o.breath ? 0.8 : 0; // aletea: las alas de arriba suben un poco
+    const eye = (x, y) => { // ojo grande en las alas: blanco, iris de color y pupila
+      P.ell(x, y, 0.95, 0.55, 'hl');
+      P.fine(x - 0.25, y - 0.25, 'e'); P.fine(x + 0.25, y - 0.25, 'e'); P.fine(x - 0.25, y + 0.25, 'e'); P.fine(x + 0.25, y + 0.25, 'k');
+    };
+    // aureola dorada detrás de las cabezas
+    P.ell(16, 6.2, 6.2, 6.2, 'a');
+    P.ell(16, 6.2, 5.3, 5.3, 'g');
+    P.recolor(['g'], null, () => true);
     for (const d of [-1, 1]) {
-      const X = (x) => (d < 0 ? x : 32 - x);
-      for (const [tx, ty] of [[3, 3 - fl], [2.2, 8.4 - fl], [3.4, 13.2]]) P.line([[X(12), 11.5], [X(tx), ty]], 0.3, 0.25, 'wg~');
-      for (const [tx, ty] of [[2.6, 22.6], [4.6, 27.5], [9.4, 28]]) P.line([[X(12.4), 15], [X(tx), ty]], 0.3, 0.25, 'o');
-      // ojos en las alas
-      for (const [x, y] of [[8.6, 5.6 - fl], [5.2, 4.2 - fl], [4.4, 8.6 - fl], [8, 9.6 - fl], [5.6, 12.4], [10.4, 12.8],
-        [7.6, 17.4], [4.6, 20.2], [9.8, 21.2], [6.8, 23.8], [3.4, 24.6], [8.6, 26]]) wingEye(X(x), y);
+      const X = (x) => 16 + d * x;
+      // alas de abajo: plumas largas que cuelgan
+      [[14.6, 23, 1.6], [13.2, 27.2, 1.5], [10.4, 29.4, 1.4], [7, 28.4, 1.3]].forEach(([tx, ty, r], i) => {
+        P.line([[X(3.2), 14], [X((3.2 + tx) / 2 + 1), (14 + ty) / 2], [X(tx), ty]], 1.3, 0.5, i % 2 ? 'w2~' : 'wg~', r);
+      });
+      // alas de arriba: plumas abiertas hacia arriba y afuera
+      [[6.8, 0.4 - fl, 1.5], [10.8, 1.2 - fl, 1.6], [14, 4.6 - fl, 1.6], [15.2, 9.4 - fl, 1.5], [14.4, 13.6, 1.4]].forEach(([tx, ty, r], i) => {
+        P.line([[X(3.4), 12.6], [X((3.4 + tx) / 2 + 0.4), (12.6 + ty) / 2 - 0.6], [X(tx), ty]], 1.4, 0.55, i % 2 ? 'w2' : 'wg', r);
+      });
+      for (const [x, y] of [[10.2, 4.6 - fl], [12.6, 8.4 - fl], [8.4, 9.6], [12.4, 12.4]]) eye(X(x), y);
+      for (const [x, y] of [[10, 18.6], [12.4, 22.4], [8.6, 24.6], [10.6, 27]]) eye(X(x), y);
     }
-    // brazos (detrás del cuerpo, colgando)
-    for (const d of [-1, 1]) P.line([[16 + d * 3.2, 12.4], [16 + d * 3.8, 16.5], [16 + d * 3.4, 21]], 1.05, 0.8, 'b~');
-    // piernas largas y juntas, sin tocar el piso (vuela)
+    // brazos colgando
+    for (const d of [-1, 1]) P.line([[16 + d * 3.1, 13.4], [16 + d * 3.7, 17.4], [16 + d * 3.2, 21.6]], 1.0, 0.75, 'b~');
+    // piernas juntas, sin tocar el piso (vuela)
     for (const d of [-1, 1]) {
-      P.line([[16 + d * 1.2, 19.5], [16 + d * 1.4, 24], [16 + d * 0.9, 28.2]], 1.25, 0.75, 'b');
-      P.ell(16 + d * 1.1, 28.6, 1.0, 0.7, 'b~');
+      P.line([[16 + d * 1.2, 20], [16 + d * 1.4, 24.4], [16 + d * 0.8, 28]], 1.25, 0.7, 'b');
+      P.ell(16 + d * 0.9, 28.5, 0.9, 0.6, 'b~');
     }
     // torso con pecho y panza marcados
-    P.poly([[12.6, 11.4], [19.4, 11.4], [18.8, 16.5], [18, 20], [14, 20], [13.2, 16.5]], 'b');
-    P.recolor(['b'], 'h', (x, y) => y > 11.8 && y < 20 && (Math.abs(x - 16) < 0.25 || (Math.abs(y - 14.2) < 0.25 && Math.abs(x - 16) < 2.4) || (y > 15.6 && Math.abs(x - 16) < 1.6 && Math.abs((y - 15.6) % 1.5) < 0.3)));
-    // cuello
-    P.rect(15, 10, 2, 2, 'b~');
-    // cara de león (izquierda) con melena
-    P.ell(11.6, 8.4, 3.0, 3.2, 'li~');
-    P.ell(12.1, 8.6, 2.1, 2.2, 'li');
-    P.fine(11.2, 8, 'f'); P.fine(11.4, 9.6, 'k');
-    // cara de buey (derecha) con cuernos
-    P.line([[20.4, 6.6], [22.8, 5.6], [23.4, 3.8]], 0.55, 0.3, 't');
-    P.ell(20.2, 8.6, 2.2, 2.4, 'ox');
-    P.ell(20.6, 10, 1.3, 0.9, 'ox~');
-    P.fine(20.6, 8, 'k');
+    P.poly([[12.8, 12.4], [19.2, 12.4], [18.6, 17], [17.8, 20.4], [14.2, 20.4], [13.4, 17]], 'b');
+    P.recolor(['b'], 'h', (x, y) => y > 12.8 && y < 20.2 && (Math.abs(x - 16) < 0.22 || (Math.abs(y - 15) < 0.22 && Math.abs(x - 16) < 2.4)));
+    // cara de león (izquierda): melena grande y hocico
+    const mane = [];
+    for (let i = 0; i < 16; i++) { const an = (i / 16) * Math.PI * 2, rr = i % 2 ? 2.9 : 3.9; mane.push([10.6 + Math.cos(an) * rr, 8.2 + Math.sin(an) * rr]); }
+    P.poly(mane, 'h2');
+    P.ell(10.6, 8.4, 2.3, 2.4, 'li');
+    P.ell(10, 9.6, 1.3, 0.9, 'c');
+    P.fine(9.6, 7.4, 'k'); P.fine(11.4, 7.4, 'k'); P.fine(10.4, 9.2, 'k'); P.fine(9.8, 9.2, 'k');
+    // cara de buey (derecha): cuernos curvos y hocico ancho
+    P.line(bez([22, 6.2], [24.4, 5.6], [25.4, 4.2], [24.6, 2.4], 8), 0.6, 0.3, 't');
+    P.line(bez([20.4, 5.4], [20.6, 4], [21.6, 3.2], [22.2, 2.6], 6), 0.45, 0.25, 't');
+    P.ell(21.4, 8.2, 2.3, 2.6, 'ox');
+    P.ell(21.6, 10.2, 1.7, 1.1, 'c');
+    P.fine(20.6, 7.4, 'k'); P.fine(22.4, 7.4, 'k'); P.fine(21.1, 10.2, 'k'); P.fine(22.1, 10.2, 'k');
     // cabeza de águila arriba, con corona
-    P.ell(16, 4.4, 2.3, 2.1, 'eg');
-    P.poly([[15.3, 5], [16.7, 5], [16, 7.2]], 'a');
-    P.fine(15, 4.2, 'f'); P.fine(17, 4.2, 'f');
-    P.poly([[13.6, 2.6], [18.4, 2.6], [18.6, 0.6], [17.6, 1.6], [16.9, 0.2], [16, 1.4], [15.1, 0.2], [14.4, 1.6], [13.4, 0.6]], 'a');
-    P.fine(16, 2, 'r');
+    P.ell(16, 4.4, 2.4, 2.2, 'eg');
+    P.poly([[14.9, 5], [17.1, 5], [16.4, 7.4], [15.8, 7.6]], 'bk');
+    P.fine(14.9, 4, 'f'); P.fine(17.1, 4, 'f');
+    P.poly([[13.4, 2.6], [18.6, 2.6], [18.9, 0.2], [17.8, 1.4], [16.9, -0.2], [16, 1.2], [15.1, -0.2], [14.2, 1.4], [13.1, 0.2]], 'a');
+    P.fine(16, 1.8, 'r'); P.fine(14.4, 2, 'r'); P.fine(17.6, 2, 'r');
     // cara de hombre adelante, lisa y pálida
-    P.ell(16, 8.6, 1.9, 2.4, 'sk');
-    P.fine(15.2, 8.2, 'k'); P.fine(16.8, 8.2, 'k');
-    P.fine(16, 9.4, 'sk~'); P.line([[15.4, 10.2], [16.6, 10.2]], 0.25, 0.25, 'sk~');
+    P.ell(16, 9.2, 2.1, 2.6, 'sk');
+    P.fine(15.1, 8.8, 'k'); P.fine(16.9, 8.8, 'k');
+    P.fine(16, 10, 'sk~'); P.line([[15.4, 10.9], [16.6, 10.9]], 0.25, 0.25, 'sk~');
   }
 
   const PLANS = {
@@ -1990,7 +1996,7 @@
 
   const SPECIES = {
 
-    querubin: { plan: 'cherub', p: { b: '#3c3a40', h: '#24222a', wg: '#34313a', sk: '#d8c6a0', li: '#c8984a', ox: '#a88a66', eg: '#4a4440', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
+    querubin: { plan: 'cherub', p: { b: '#5a4c44', h: '#3a302c', h2: '#d07a1a', c: '#f0dcb0', wg: '#2a2830', w2: '#46424e', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
 
     // ---------- v2.1: criaturas nuevas ----------
     escarabajo_minero: { plan: 'beetle', s: 0.9, p: { b: '#3a4a5a', c: '#7a9ab0', h: '#2a2a30', a: '#e0b050', e: '#ffcc33' }, o: { ore: true } },

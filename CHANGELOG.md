@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.3: el querubín se entiende mejor
+
+- Las cuatro caras del Querubín se distinguen: el león tiene melena naranja, el águila es blanca con pico amarillo y corona, el buey es marrón con cuernos claros y la cara de hombre queda al frente.
+- Cada ala tiene plumas separadas (una más clara, una más oscura) y los ojos de las alas son más grandes, con blanco, iris y pupila.
+- Tiene una aureola dorada detrás de las cabezas.
+
 ## Versión 3.53.2: el querubín, como es de verdad
 
 - El Querubín ya no es un león con alas blancas: ahora es el querubín de la Biblia. Tiene cuerpo de hombre oscuro y cuatro caras: hombre adelante, león a un lado, buey con cuernos al otro y un águila con corona arriba. Lo rodean cuatro alas grandes y negras llenas de ojos.
