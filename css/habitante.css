@@ -353,3 +353,8 @@
   .item2 .item-modal-actions { justify-content: stretch; }
   .item2 .item-modal-actions > * { flex: 1; }
 }
+
+/* v3.47.0: vender con tarjetas, como comprar */
+.sell2 .shop-card.is-quest { border-color: #d4a42c; background: #fff4d4; }
+.cmp-badge.is-quest { background: #f8e7b0; color: #7a5410; border: 1px solid #d4a42c; }
+.sell2 .shop-side .btn-secondary { min-width: 120px; }

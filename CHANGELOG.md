@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.49.0: tiendas ordenadas por zona y vender con tarjetas
+
+- **Cada tienda vende equipo de su zona:** cuanto más lejos (y más nivel pide el lugar), mejor el equipo. Pueblo Inicial (nv1) → Piedrahonda (nv2) → Puerto y Torre del Mago (nv3) → Faroles y Puerto Calavera (nv4-5) → Santuario del Roble (nv5) → Velmora (nv7). Las del Bastión, el Ámbar y el Refugio no cambiaron.
+- **En cada pueblo hay algo para las 3 clases:** armas comunes para guerreros e híbridos, armas de mago (bastones, varitas, cetros, orbes, tomos) y armaduras, también las mágicas para los magos.
+- **El Pueblo Inicial vende cosas mejores que el kit de inicio de cualquier clase:** Garrote, Hoz y Espada corta (pegan más que las armas de raza), Bastón (ahora 1d6 y +3 de maná, mejor que las varitas de inicio), Cuero reforzado (+2 de armadura) y Túnica de mago. Se sacaron la Daga, la Varita, la Túnica de cuero y la Ropa acolchada, que eran iguales a lo que ya tenías.
+- Velmora ahora vende equipo de nivel 6 y 7 (antes casi nada): Claymore, Hacha y Martillo de guerra, Lanza de caballero, Bastón arcano, Grimorio, Cetro ígneo, Bastón rúnico, Armadura de placas, Tablillas, Armadura rúnica y Manto de brujo.
+- La flechita de "mejor/peor" ahora cuenta el maná que da el arma o la armadura, y que la armadura sea mágica, si usás magia.
+- **Vender se ve como comprar:** tarjetas por sección (Armas, Armaduras, Accesorios, Pociones, Comida, Materiales...) con lo que te pagan, y al costado la ficha del objeto con "Vender" y "Vender los N".
+- Jugar en grupo: los dos tienen que tener esta versión.
+
 ## Versión 3.48.0: intercambio entre jugadores
 
 - El intercambio tiene su propia pantalla: botón **Intercambiar** arriba (al lado de Grupo), cuando hay alguien en el grupo. También desde la ficha de cada compañero en el panel del grupo.

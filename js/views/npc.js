@@ -132,7 +132,8 @@
       const procOf = (w) => (w && w.statusEffect && w.statusEffect.type ? `${Math.round((w.statusEffect.chance || 0) * 100)}% de ${(A.Combat && A.Combat.effectLabel ? A.Combat.effectLabel(w.statusEffect.type) : w.statusEffect.type).toLowerCase()}` : '');
       if (procOf(cand) || procOf(cur)) lines.push({ label: 'Al pegar', value: procOf(cand) || 'nada', diff: null, text: true });
       const type = B.classOf(p);
-      const score = dDmg + (precC - precE) * 0.7 + dSp * (type === 'mage' ? 2 : 1) + (spdC - spdE) * 0.1;
+      // v3.47.0: el maná que da el arma también cuenta (si usás magia)
+      const score = dDmg + (precC - precE) * 0.7 + dSp * (type === 'mage' ? 2 : 1) + (spdC - spdE) * 0.1 + (p.hasMagic ? (mC - mE) * 0.2 : 0);
       return { verdict: id === curId ? 'equipped' : score > 0.25 ? 'better' : score < -0.25 ? 'worse' : 'same', lines, note: fitC.note, current: cur };
     }
     if (kind === 'armor') {
@@ -147,7 +148,15 @@
       const lines = [{ label: 'Armadura', value: `+${cand.defense || 0}`, diff: d }];
       if (cand.dodge || dd) lines.push({ label: 'Defensa', value: `${(cand.dodge || 0) >= 0 ? '+' : ''}${cand.dodge || 0}`, diff: dd });
       if (spdC !== spdE || (cand.weight || 0) > 4) lines.push({ label: 'Velocidad', value: `${spdC}`, diff: spdC - spdE });
-      const score = d + dd * 0.8 + (spdC - spdE) * 0.1;
+      // v3.47.0: si usás magia, el maná de la armadura y que sea mágica (te protege de hechizos) también cuentan
+      let mag = 0;
+      if (p.hasMagic) {
+        const mC = A.Accessories ? A.Accessories.gearManaOf(cand) : 0;
+        const mE = A.Accessories ? A.Accessories.gearManaOf(cur) : 0;
+        if (mC || mE) lines.push({ label: 'Maná máximo', value: `+${mC}`, diff: mC - mE });
+        mag = (mC - mE) * 0.2 + ((cand.magic ? 1 : 0) - (cur && cur.magic ? 1 : 0)) * 0.5;
+      }
+      const score = d + dd * 0.8 + (spdC - spdE) * 0.1 + mag;
       return { verdict: id === curId ? 'equipped' : score > 0.2 ? 'better' : score < -0.2 ? 'worse' : 'same', lines, current: cur };
     }
     if (kind === 'accessory') {
@@ -506,30 +515,62 @@
     return need;
   }
 
-  function renderSell() {
+  // v3.47.0: vender se ve como comprar: tarjetas por sección y la ficha del objeto al costado
+  function sellDetail(id, qty, quest) {
+    const d = id ? U().itemData(id) : null;
+    if (!d) return `<div class="shop-detail is-empty">${U().icon('coins', 40)}<p>Tocá un objeto para ver cuánto te pagan y qué hace.</p></div>`;
+    const each = sellPrice(d);
+    return `
+      <div class="shop-detail">
+        ${itemPanel(id)}
+        ${quest ? `<p class="shop-hint">${U().icon('quest', 12)} Lo pide una misión que tenés activa.</p>` : ''}
+        <div class="shop-buy-row">
+          <span class="shop-buy-price">${U().price(each, 18)}</span>
+          <button class="btn-primary" data-sell="${U().esc(id)}" data-qty="1">Vender</button>
+        </div>
+        ${qty > 1 ? `
+        <div class="shop-buy-row">
+          <span class="shop-buy-price">${U().price(each * qty, 18)}</span>
+          <button class="btn-secondary" data-sell="${U().esc(id)}" data-qty="${qty}">Vender los ${qty}</button>
+        </div>` : ''}
+        <p class="shop-hint">Te paga la mitad de lo que vale.${qty > 1 ? ` Tenés ${qty}.` : ''}</p>
+      </div>`;
+  }
+
+  function renderSell(npc, payload) {
     const p = player();
     const need = questNeeds();
-    const rows = (p.inventory || []).filter((s) => !(A.Currency.isCoinId && A.Currency.isCoinId(s.itemId)) && !String(s.itemId).startsWith('coin_'));
+    const rows = (p.inventory || []).filter((s) => U().itemData(s.itemId) && !(A.Currency.isCoinId && A.Currency.isCoinId(s.itemId)) && !String(s.itemId).startsWith('coin_'));
     if (!rows.length) return `<p class="npc2-note">${U().icon('bag', 16)}<span>No tenés nada para vender.</span></p>`;
+    const qtyOf = (id) => rows.filter((s) => s.itemId === id).reduce((n, s) => n + (s.qty || 1), 0);
+    const ids = [...new Set(rows.map((s) => s.itemId))];
+    const sel = payload && payload.sel && ids.includes(payload.sel) ? payload.sel : null;
+    const groups = SHOP_GROUPS.map(([g, label]) => [label, ids.filter((id) => shopGroupOf(id) === g)
+      .sort((a, b) => sellPrice(U().itemData(b)) - sellPrice(U().itemData(a)))]).filter(([, l]) => l.length);
+    const card = (id) => {
+      const d = U().itemData(id);
+      const qty = qtyOf(id);
+      const quest = need.has(id);
+      const cmp = ['weapon', 'armor', 'accessory', 'bag'].includes(kindOf(id)) ? compare(id) : {};
+      return `
+        <button class="shop-card ${sel === id ? 'is-selected' : ''} ${quest ? 'is-quest' : ''} rarity-${U().esc(d.rarity || 'common')}" data-sell-sel="${U().esc(id)}" title="${U().esc(d.name)}">
+          <span class="shop-card-sprite">${U().itemSprite(d, 44)}</span>
+          <span class="shop-card-name">${U().esc(d.name)}${qty > 1 ? ` <span class="num dim">×${qty}</span>` : ''}</span>
+          <span class="shop-card-price">${U().price(sellPrice(d), 14)}</span>
+          ${quest ? `<span class="shop-card-cmp"><span class="cmp-badge is-quest" title="Lo pide una misión">${U().icon('quest', 12)}</span></span>`
+            : cmp.verdict && cmp.verdict !== 'same' ? `<span class="shop-card-cmp">${verdictBadge(cmp.verdict)}</span>` : ''}
+        </button>`;
+    };
     return `
-      <p class="npc2-hint">Te paga la mitad de lo que vale cada cosa.</p>
-      <div class="sell-list">
-        ${rows.map((s) => {
-          const d = U().itemData(s.itemId);
-          if (!d) return '';
-          const each = sellPrice(d);
-          const quest = need.has(s.itemId);
-          return `
-            <div class="sell-row ${quest ? 'is-quest' : ''} rarity-${U().esc(d.rarity || 'common')}">
-              <span class="sell-sprite">${U().itemSprite(d, 32)}</span>
-              <span class="sell-name">${U().esc(d.name)}${s.qty > 1 ? ` <span class="num dim">×${s.qty}</span>` : ''}${quest ? `<span class="sell-tag">${U().icon('quest', 12)}Misión</span>` : ''}</span>
-              <span class="sell-price">${U().price(each, 14)}</span>
-              <span class="sell-btns">
-                <button class="btn-mini" data-sell="${U().esc(s.itemId)}" data-qty="1">Vender</button>
-                ${s.qty > 1 ? `<button class="btn-mini" data-sell="${U().esc(s.itemId)}" data-qty="${s.qty}" title="Vender los ${s.qty} por ${A.Currency.formatPrice(each * s.qty)}">Todo</button>` : ''}
-              </span>
-            </div>`;
-        }).join('')}
+      <div class="shop2 sell2">
+        <div class="shop-groups">
+          ${groups.map(([label, list]) => `
+            <div class="shop-group">
+              <div class="shop-group-label">${U().esc(label)} <span class="dim">${list.length}</span></div>
+              <div class="shop-grid">${list.map(card).join('')}</div>
+            </div>`).join('')}
+        </div>
+        <aside class="shop-side">${sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel))}</aside>
       </div>
     `;
   }
@@ -834,7 +875,7 @@
     let body = '';
     if (tab === 'talk') body = renderTalk(npc, payload);
     else if (tab === 'buy') body = renderBuy(npc, payload);
-    else if (tab === 'sell') body = renderSell(npc);
+    else if (tab === 'sell') body = renderSell(npc, payload);
     else if (tab === 'learn') body = renderLearn(npc);
     else if (tab === 'school') body = renderSchool(npc);
     else if (tab === 'craft') body = renderCraft(npc, 'craft', payload);
@@ -903,7 +944,10 @@
     }));
     overlay.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => {
       const r = A.NPC.sell(b.dataset.sell, parseInt(b.dataset.qty, 10) || 1);
-      if (r.ok) reopen(cur, { tab: 'sell' });
+      if (r.ok) reopen(cur, { tab: 'sell', sel: b.dataset.sell });
+    }));
+    overlay.querySelectorAll('[data-sell-sel]').forEach((b) => b.addEventListener('click', () => {
+      reopen(cur, { tab: 'sell', sel: b.dataset.sellSel });
     }));
     overlay.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
       const r = A.NPC.learnSpell(npc.id, b.dataset.learn);
