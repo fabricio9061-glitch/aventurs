@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.0: no perdés el premio de una misión por la mochila llena
+
+- Si vas a entregar una misión (o un contrato de jefe) y el premio no te entra en la mochila, no te deja entregarla: te avisa "No tenés lugar en la mochila. Hacé espacio" y la misión queda lista, esperando.
+- La tarjeta de la misión muestra el aviso en rojo y cuántos lugares tenés que hacer. Cuenta lo que entregás (las misiones de juntar) y lo que se apila con lo que ya tenés.
+- Las misiones que se cobran solas esperan a que hagas lugar, te avisan una vez en la crónica y se cobran apenas tengas espacio.
+
 ## Versión 3.45.4: pociones según lo lejos que está el pueblo
 
 - Cuanto más lejos, mejores pociones:

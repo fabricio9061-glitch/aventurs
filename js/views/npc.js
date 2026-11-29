@@ -267,6 +267,9 @@
       : mode === 'ready'
         ? `<button class="btn-primary qc-btn is-gold" data-quest-turnin="${U().esc(q.id)}">${U().icon('check', 18)}<span>Entregar</span></button>`
         : '';
+    // v3.46: si el premio no te entra, avisa antes de entregar
+    const room = mode === 'ready' && A.Quests.roomFor ? A.Quests.roomFor(q) : { ok: true };
+    const roomNote = room.ok ? '' : `<p class="qc-full">${U().icon('bag', 16)}<span>No tenés lugar en la mochila. Hacé espacio (${room.need === 1 ? '1 lugar' : `${room.need} lugares`}) para no perder el premio.</span></p>`;
     return `
       <article class="quest-card is-${mode} ${q.main ? 'is-main' : ''}">
         <header class="qc-head">
@@ -278,6 +281,7 @@
         <ul class="qc-objs">${objectives}</ul>
         ${rewardChips.length ? `<div class="qc-reward"><span class="qc-reward-label">Recompensa</span>${U().chips(rewardChips)}</div>` : ''}
         ${rewardGear(r)}
+        ${roomNote}
         ${btn ? `<div class="qc-actions">${btn}</div>` : ''}
       </article>
     `;
@@ -949,6 +953,7 @@
     }));
     overlay.querySelectorAll('[data-quest-turnin]').forEach((b) => b.addEventListener('click', () => {
       const res = A.Quests.turnIn(b.dataset.questTurnin);
+      if (res && res.full) { if (A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(res.error, 'bad'); return; }
       if (res) reopen(cur, { tab: 'talk', news: [{ id: res.quest.id, chips: res.chips }] });
     }));
   }

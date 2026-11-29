@@ -317,9 +317,28 @@
     return { quest: q, chips };
   }
 
+  /**
+   * v3.46: ¿te entra la recompensa? Cuenta lo que entregás (misiones de juntar).
+   * Devuelve { ok, need } (need = lugares que tenés que hacer).
+   */
+  function roomFor(q) {
+    q = typeof q === 'string' ? get(q) : q;
+    const items = (q && q.reward && q.reward.items) || [];
+    if (!items.length || !A.State.roomForItems) return { ok: true, need: 0 };
+    const freed = q.objectives.filter((o) => o.type === 'collect').map((o) => [o.item, o.count || 1]);
+    return A.State.roomForItems(items.map(([id, n]) => [id, n]), freed);
+  }
+
+  function fullText(need) {
+    return `No tenés lugar en la mochila. Hacé espacio (${need === 1 ? '1 lugar' : `${need} lugares`}) y volvé a entregarla.`;
+  }
+
   /** Entregar una misión lista (la llama la pantalla del habitante). */
   function turnIn(id) {
     if (status(id) !== 'ready') return null;
+    const room = roomFor(id);
+    // v3.46: con la mochila llena no se entrega (si no, el premio se perdía); queda pendiente
+    if (!room.ok) return { full: true, need: room.need, error: fullText(room.need) };
     return complete(id);
   }
 
@@ -328,6 +347,17 @@
     let changed = false;
     for (const q of activeList()) {
       if (!q.turnIn && allObjectivesDone(q)) {
+        // v3.46: si el premio no entra, espera a que hagas lugar (avisa una vez)
+        const room = roomFor(q);
+        if (!room.ok) {
+          const st = state().active[q.id];
+          if (st && !st.fullWarned) {
+            st.fullWarned = 1;
+            A.State.addChronicle({ type: 'quest', text: `${q.title}: ${fullText(room.need)}` });
+            A.Bus.emit('quest:full', { id: q.id, need: room.need });
+          }
+          continue;
+        }
         const res = complete(q.id);
         if (res) {
           changed = true;
@@ -381,7 +411,8 @@
 
   function onInventory() {
     // "have": puede cumplirse al conseguir el objeto (y cobrarse sola)
-    if (activeList().some((q) => !q.turnIn && q.objectives.some((o) => o.type === 'have' || o.type === 'collect'))) checkAuto();
+    // v3.46: también las que esperan lugar en la mochila
+    if (activeList().some((q) => !q.turnIn && (q.objectives.some((o) => o.type === 'have' || o.type === 'collect') || (state().active[q.id] || {}).fullWarned))) checkAuto();
   }
 
   /** Al empezar una partida nueva: la primera misión del hilo principal ya está esperando en el guardia. */
@@ -421,6 +452,7 @@
     storyCaughtUp,
     accept,
     turnIn,
+    roomFor,
     talkTo,
     checkAuto,
     npcName,

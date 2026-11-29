@@ -692,6 +692,40 @@
       return State.inventoryHasSpaceFor(itemId);
     },
 
+    /**
+     * v3.46: ¿entran todos estos objetos ([[id, cant], ...]) a la vez? `freed` = lo que se saca antes
+     * (ej: lo que entregás en una misión). Devuelve { ok, need, free }: need = lugares que faltan.
+     */
+    roomForItems(list, freed) {
+      if (!State.player) return { ok: false, need: 0, free: 0 };
+      const look = (id) => A.Data.getById('items', id) || A.Data.getById('weapons', id) || A.Data.getById('armors', id);
+      const inv = State.player.inventory.map((s) => ({ itemId: s.itemId, qty: s.qty }));
+      for (const [id, n] of freed || []) {
+        let left = n || 1;
+        for (let i = inv.length - 1; i >= 0 && left > 0; i--) {
+          if (inv[i].itemId !== id) continue;
+          const take = Math.min(left, inv[i].qty);
+          inv[i].qty -= take; left -= take;
+          if (inv[i].qty <= 0) inv.splice(i, 1);
+        }
+      }
+      let used = inv.reduce((a, s) => a + State.itemSlots(s.itemId), 0);
+      const cap = State.inventoryCapacity();
+      const free = Math.max(0, cap - used);
+      for (const [id, n] of list || []) {
+        const item = look(id);
+        if (!item || item.subtype === 'coin' || item.quest) continue;
+        const stackable = item.stack > 1;
+        const slot = stackable ? inv.find((s) => s.itemId === id) : null;
+        // Si ya lo tenés y es de pila, se apila (lo que sobra se vende solo, no se pierde)
+        if (slot) { slot.qty += n || 1; continue; }
+        inv.push({ itemId: id, qty: n || 1 });
+        used += State.itemSlots(id);
+      }
+      const need = Math.max(0, used - cap);
+      return { ok: need === 0, need, free };
+    },
+
     inventoryHasSpace() {
       return State.inventoryUsedSlots() < State.inventoryCapacity();
     },
