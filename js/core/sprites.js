@@ -1980,13 +1980,69 @@
     P.fine(16, 10, 'sk~'); P.line([[15.4, 10.9], [16.6, 10.9]], 0.25, 0.25, 'sk~');
   }
 
+
+  // ============================================================
+  // v3.53.4: el Trono (ofanim): ruedas doradas entrelazadas llenas de ojos,
+  // resplandor y aureola, seis alas blancas y ojos en llamas alrededor.
+  // ============================================================
+
+  function planThrone(P, o) {
+    const CX = 16, CY = 15.2;
+    const fl = o.breath ? 0.8 : 0;
+    const pol = (an, r) => [CX + Math.cos(an) * r, CY + Math.sin(an) * r];
+    const R = Math.PI / 180;
+    // seis alas blancas: un borde de adelante curvo y plumas largas en abanico
+    const wing = (deg, flip, lift) => {
+      const base = deg * R;
+      const root = pol(base, 3.5);
+      // cuerpo del ala
+      P.poly([root, pol(base - flip * 0.42, 7.5), pol(base - flip * 0.18, 13.4 - lift), pol(base + flip * 0.12, 13 - lift), pol(base + flip * 0.36, 9), pol(base + flip * 0.5, 5)], 'wg');
+      // plumas largas (las puntas)
+      for (let j = 0; j < 5; j++) {
+        const an = base - flip * 0.2 + flip * j * 0.14;
+        P.line([pol(base + flip * j * 0.08, 6.5), pol(an, 14.6 - j * 1.1 - lift)], 0.75, 0.3, j % 2 ? 'w2' : 'wg');
+      }
+      // hueso del ala (borde de adelante)
+      P.line([root, pol(base - flip * 0.36, 7.6), pol(base - flip * 0.2, 13 - lift)], 0.5, 0.3, 'w2');
+    };
+    for (const [deg, f, lift] of [[-120, 1, fl], [-60, -1, fl], [180, 1, 0], [0, -1, 0], [120, -1, -fl], [60, 1, -fl]]) wing(deg, f, lift);
+    // resplandor y aureola
+    P.ell(CX, CY, 6.6, 6.6, 'g');
+    for (let i = 0; i < 16; i++) { const an = (i / 16) * Math.PI * 2 + 0.2; P.line([pol(an, 6), pol(an, i % 2 ? 7.6 : 8.8)], 0.35, 0.2, 'g'); }
+    for (let i = 0; i < 72; i++) P.fine(...pol((i / 72) * Math.PI * 2, 10.4), 'g');
+    // ruedas doradas entrelazadas (tres anillos girados)
+    const ring = (rot, key) => {
+      const pts = [];
+      for (let i = 0; i <= 28; i++) {
+        const t = (i / 28) * Math.PI * 2, x = Math.cos(t) * 5.4, y = Math.sin(t) * 2.4;
+        pts.push([CX + x * Math.cos(rot) - y * Math.sin(rot), CY + x * Math.sin(rot) + y * Math.cos(rot)]);
+      }
+      P.line(pts, 0.95, 0.95, key);
+      return pts;
+    };
+    P.ell(CX, CY, 2.2, 2.2, 'c');
+    const rings = [ring(Math.PI / 3, 'a~'), ring(-Math.PI / 3, 'a'), ring(0, 'a')];
+    // ojos azules sobre las ruedas
+    const eye = (x, y) => { P.fine(x - 0.5, y, 'hl'); P.fine(x, y, 'e'); P.fine(x + 0.5, y, 'hl'); };
+    rings.forEach((pts, r) => { for (const i of [3, 10, 17, 24]) { const q = pts[(i + r * 2) % 28]; eye(q[0], q[1]); } });
+    eye(CX, CY);
+    // ojos en llamas entre las alas (giran: en el otro cuadro se corren un poco)
+    for (const deg of [-90, -30, 30, 90, 150, 210]) {
+      const an = (deg + (o.breath ? 7 : 0)) * R;
+      const head = pol(an, 10.4), tail = pol(an - 0.32, 13.6);
+      P.line([head, tail], 0.55, 0.12, 'r');
+      P.dot(head[0], head[1], 0.85, 'f');
+      P.fine(head[0], head[1], 'k');
+    }
+  }
+
   const PLANS = {
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -1995,6 +2051,8 @@
   // ============================================================
 
   const SPECIES = {
+
+    trono: { plan: 'throne', p: { a: '#e0aa20', c: '#f8d860', wg: '#f4f4f8', w2: '#d4d6e2', g: '#fff3a0', e: '#2a5ad8', hl: '#ffffff', r: '#e03018', f: '#ffb020', k: '#5a1a08' } }, // v3.53.4
 
     querubin: { plan: 'cherub', p: { b: '#5a4c44', h: '#3a302c', h2: '#d07a1a', c: '#f0dcb0', wg: '#2a2830', w2: '#46424e', sk: '#e0cca4', li: '#e0aa50', ox: '#7a4a2a', eg: '#f4f0e6', bk: '#f0b020', a: '#e2b23a', e: '#5ad0c0', hl: '#ece4d0', t: '#e8dcc0', f: '#ff9a20' } }, // v3.53.2
 
@@ -2255,7 +2313,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
@@ -2526,7 +2584,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

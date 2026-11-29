@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.4: Thrones
+
+- El Trono ahora se llama **Thrones** y tiene dibujo nuevo: ruedas de oro entrelazadas llenas de ojos azules en el centro, resplandor y aureola, seis alas blancas alrededor y seis ojos en llamas que giran.
+- El material que deja ahora es "Ojo de Thrones".
+
 ## Versión 3.53.3: el querubín se entiende mejor
 
 - Las cuatro caras del Querubín se distinguen: el león tiene melena naranja, el águila es blanca con pico amarillo y corona, el buey es marrón con cuernos claros y la cara de hombre queda al frente.
