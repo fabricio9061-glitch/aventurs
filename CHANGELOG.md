@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.11: la cara de la Esfinge
+
+- La Esfinge tiene cara nueva: de frente, como la de los personajes, con ojos celestes, boquita roja, pelo rubio largo con trenzas a los costados y diadema de oro.
+
 ## Versión 3.53.10: la Esfinge griega
 
 - La Esfinge ahora es la griega: cabeza de mujer con pelo rubio, trenzas y diadema de oro, cuerpo de león y alas grises de águila.

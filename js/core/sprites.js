@@ -549,22 +549,19 @@
       P.line([[hx + 0.6, hy + 1], [hx + 1.2, hy + hr + 2.4]], 1.2, 1.2, 'sk');
       P.ell(hx + 1.4, hy + hr + 3.8, hr * 1.0, 1.9, 'c'); // pelaje de león que sube por el pecho
       // pelo largo detrás
-      P.poly([[hx - hr * 0.5, hy - hr * 0.7], [hx + hr * 1.1, hy - hr * 0.8], [hx + hr * 1.5, hy + hr * 1.2], [hx + hr * 1.2, hy + hr * 2.4], [hx + hr * 0.3, hy + hr * 1.4]], 'hr');
-      P.ell(hx - 0.2, hy + 0.2, hr * 0.8, hr * 0.98, 'sk');
-      // flequillo y trenzas que caen sobre el pecho
-      P.ell(hx + 0.5, hy - hr * 0.7, hr * 0.9, hr * 0.42, 'hr');
-      for (const dx of [hr * 0.55, hr * 1.25]) {
+      P.poly([[hx - hr * 0.5, hy - hr * 0.7], [hx + hr * 1.1, hy - hr * 0.8], [hx + hr * 1.5, hy + hr * 1.2], [hx + hr * 1.2, hy + hr * 2.4], [hx + hr * 0.3, hy + hr * 1.4]], 'h');
+      // v3.53.11: la cara de frente, como la de los personajes (ojos de color, pelo largo)
+      humanHead(P, hx + 0.4, hy + 0.2, hr * 0.82, { head: 'human', hair: 'long', hat: 'none', eyes: 'color', mouth: 'none', hero: true, blink: o.blink }, 'sk');
+      { const my = hy + 0.2 + hr * 0.82 * 0.6; P.fine(hx + 0.15, my, 'r'); P.fine(hx + 0.65, my, 'r'); P.fine(hx + 0.4, my + 0.45, 'r'); }
+      // trenzas a los costados
+      for (const dx of [-hr * 0.95, hr * 1.75]) {
         const pts = [];
-        for (let i = 0; i <= 7; i++) pts.push([hx + dx + Math.sin(i * 1.4) * 0.35, hy + 0.6 + i * 0.95]);
-        P.line(pts, 0.65, 0.4, 'hr~');
+        for (let i = 0; i <= 7; i++) pts.push([hx + dx * 0.62 + 0.4 + Math.sin(i * 1.4) * 0.3, hy + 1.6 + i * 0.85]);
+        P.line(pts, 0.6, 0.4, 'h~');
       }
       // diadema de oro
-      P.line(bez([hx - hr * 0.8, hy - hr * 0.5], [hx - hr * 0.3, hy - hr * 1.15], [hx + hr * 0.7, hy - hr * 1.2], [hx + hr * 1.1, hy - hr * 0.6], 10), 0.4, 0.4, 'a');
-      // cara: ojos, nariz y boca
-      P.fine(hx - hr * 0.62, hy - 0.1, 'k'); P.fine(hx - hr * 0.08, hy - 0.1, 'k');
-      P.fine(hx - hr * 0.62, hy - 0.6, 'hr~'); P.fine(hx - hr * 0.08, hy - 0.6, 'hr~');
-      P.line([[hx - hr * 0.86, hy + 0.2], [hx - hr * 1.0, hy + 1.1], [hx - hr * 0.72, hy + 1.2]], 0.25, 0.25, 'sk~');
-      P.line([[hx - hr * 0.7, hy + 1.9], [hx - hr * 0.35, hy + 1.9]], 0.25, 0.25, 'r');
+      P.line(bez([hx - hr * 0.55, hy - hr * 0.45], [hx - hr * 0.2, hy - hr * 0.95], [hx + hr * 1.0, hy - hr * 0.95], [hx + hr * 1.35, hy - hr * 0.45], 10), 0.4, 0.4, 'a');
+      P.fine(hx + 0.4, hy - hr * 0.86, 'e');
     }
     if (o.wings === 'bat') batWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
     if (o.wings === 'feather') featherWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
