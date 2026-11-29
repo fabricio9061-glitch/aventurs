@@ -331,8 +331,8 @@
     if (sealDmg) extras.push({ label: pmark.label || 'sello', n: sealDmg });
     rawDmg += frenzy + beast + markDmg + giant + (instinct ? instinct.n : 0) + rush + (core ? core.main : 0) + wbane + sealDmg;
     let finalDmg = mitigate(rawDmg, es.armor, r.crit);
-    // v2.5: Caparazón / Gelatinoso: el primer golpe hace la mitad (el golpe fuerte lo rompe)
-    const soft = A.Skills && !pw ? A.Skills.softenHit(target, finalDmg) : { dmg: finalDmg, skill: null };
+    // v3.46.5: Caparazón / Gelatinoso: cada golpe de arma, un cuarto menos (el crítico no)
+    const soft = A.Skills && !pw ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };
     finalDmg = soft.dmg;
     target.hp = Math.max(0, target.hp - finalDmg);
     if (mark) P().consumeMark(target);

@@ -160,7 +160,7 @@
     const victim = targetPet ? pet : p;
     let petSoft = null;
     if (targetPet) {
-      if (A.Skills && finalDmg > 0) { const sf = A.Skills.softenHit(pet, finalDmg); if (sf.skill) petSoft = sf.skill; finalDmg = sf.dmg; }
+      if (A.Skills && finalDmg > 0) { const sf = A.Skills.softenHit(pet, finalDmg, { crit: r.crit }); if (sf.skill) petSoft = sf.skill; finalDmg = sf.dmg; }
       pet.health = Math.max(0, pet.health - finalDmg);
     } else {
       finalDmg = sturdyCut(p, finalDmg, r.crit); // v3.13: Fortaleza ancestral

@@ -2,6 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.5: las pasivas, siempre que se cumple su condición
+
+Una pasiva no se recarga por turnos: se activa cada vez que se da lo que dice. Se sacó la recarga de la v3.46.4 y se reescribieron las 11 que solo servían una vez:
+
+- **Caparazón y Gelatinoso:** cada golpe de arma le hace un cuarto menos (los críticos no). Antes, solo el primero hacía la mitad.
+- **Escurridizo:** esquiva 1 de cada 5 golpes de arma que le iban a acertar (los críticos no). Antes, solo el primero.
+- **Ilusiones:** 1 de cada 5 golpes de arma que le iban a acertar pega contra una ilusión (los críticos no). Antes, los dos primeros.
+- **Emboscada:** mientras nadie la haya lastimado, ataca con +2 de precisión y un cuarto más de daño.
+- **Aguante:** 1 de cada 3 golpes que lo iban a voltear lo dejan en pie con 1 de vida.
+- **Renacer:** al caer renace, salvo que esté helado; la primera vez con un cuarto de la vida y la segunda con un octavo.
+- **Escudos (de fe, de fuerza, de monedas, de rayos):** frenan el daño hasta romperse y se vuelven a formar de a poco (un quinto por turno).
+- Las de tu mascota funcionan igual.
+- Cuánto cambia (simulador): peleas normales, casi igual que la v3.46.4. El Fénix Ancestral quedó más difícil (renace más), y los que tenían Ilusiones (Archimago, Kitsune) un poco más fáciles al principio de la pelea.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.46.4: todo con enfriamiento y la mejor jugada
 
 - **Sin "una vez por pelea":** todas las activas de las criaturas tienen enfriamiento y se usan las veces que haga falta. Aullido y Grito de guerra, cada 5 turnos; Vigor y Bendición de vida, cada 6; Curarse y Merienda, cada 4 (sin límite); Robar, cada 5; Invocar y Llamar a la manada, cada 5 (si se quedó sola llega uno más joven); Llamar a las crías, cada 4.

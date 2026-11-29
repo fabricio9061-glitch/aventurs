@@ -245,7 +245,7 @@
     let rawDmg = rollPetDamage(pet, opts.mult || 1);
     if (r.crit) rawDmg *= 2;
     let finalDmg = mitigate(rawDmg, opts.pierce ? 0 : es.armor, r.crit);
-    const soft = A.Skills ? A.Skills.softenHit(target, finalDmg) : { dmg: finalDmg, skill: null };
+    const soft = A.Skills ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };
     finalDmg = soft.dmg;
     target.hp = Math.max(0, target.hp - finalDmg);
     const entry = {
@@ -331,7 +331,7 @@
     let raw = rollDamage(a.damage);
     if (r.crit) raw *= 2;
     let dmg = mitigate(raw, es.armor, r.crit);
-    const soft = A.Skills ? A.Skills.softenHit(target, dmg) : { dmg, skill: null };
+    const soft = A.Skills ? A.Skills.softenHit(target, dmg, { crit: r.crit }) : { dmg, skill: null };
     dmg = soft.dmg;
     target.hp = Math.max(0, target.hp - dmg);
     addLog(c, 'pet', {

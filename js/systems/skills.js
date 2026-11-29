@@ -44,9 +44,9 @@
   const LIB = {
     // ---------------- Pasivas ----------------
     manada: { kind: 'passive', name: 'Manada', icon: 'paw', text: '+1 de precisión por cada compañero de su especie que siga en pie (hasta +2).' },
-    caparazon: { kind: 'passive', name: 'Caparazón', icon: 'shield', text: 'El primer golpe de arma que recibe le hace la mitad de daño.', soft: true },
-    gelatinoso: { kind: 'passive', name: 'Gelatinoso', icon: 'poison', text: 'El primer golpe de arma se hunde en su cuerpo y le hace la mitad de daño.', soft: true },
-    escurridizo: { kind: 'passive', name: 'Escurridizo', icon: 'feather', text: 'Esquiva sí o sí el primer golpe de arma que le iba a acertar (un crítico no).' },
+    caparazon: { kind: 'passive', name: 'Caparazón', icon: 'shield', text: 'Los golpes de arma le hacen un cuarto menos de daño (los críticos no).', soft: true },
+    gelatinoso: { kind: 'passive', name: 'Gelatinoso', icon: 'poison', text: 'Los golpes de arma se hunden en su cuerpo blando y le hacen un cuarto menos de daño (los críticos no).', soft: true },
+    escurridizo: { kind: 'passive', name: 'Escurridizo', icon: 'feather', text: 'Esquiva 1 de cada 5 golpes de arma que le iban a acertar (un crítico no).' },
     vuelo: { kind: 'passive', name: 'Vuela', icon: 'feather', text: '+1 de defensa: cuesta más pegarle.' },
     furia: { kind: 'passive', name: 'Furia', icon: 'fist', text: 'Con la mitad de la vida o menos, pega un 25% más fuerte.' },
     regeneracion: { kind: 'passive', name: 'Regeneración', icon: 'heart', text: 'Recupera vida al empezar cada turno (hasta un cuarto de su vida por pelea), salvo que esté en llamas.' },
@@ -55,12 +55,12 @@
     sumergirse: { kind: 'passive', name: 'Sumergirse', icon: 'biome-abyss', text: 'Después de atacar se hunde: hasta su próximo turno no se le puede pegar (si queda sola, no puede).' },
     estallido: { kind: 'passive', name: 'Estallido', icon: 'fire', text: 'Al caer, estalla en llamas: daño a todos (con agilidad, la mitad) y a veces fuego. No llega a matar a nadie.' },
     dividirse: { kind: 'passive', name: 'Dividirse', icon: 'skulls', text: 'La primera vez que cae, se parte en dos más chicas (cada una con un tercio de su vida).' },
-    escudo_fe: { kind: 'passive', name: 'Escudo de fe', icon: 'shield', text: 'Un escudo de luz frena el daño de los primeros golpes y hechizos, hasta que se rompe (aguanta más cuanto más fuerte es la criatura).' },
-    campo_fuerza: { kind: 'passive', name: 'Campo de fuerza', icon: 'shield', text: 'Un campo que zumba frena el daño de los primeros golpes y hechizos, hasta que se rompe (aguanta más cuanto más fuerte es la criatura).' },
+    escudo_fe: { kind: 'passive', name: 'Escudo de fe', icon: 'shield', text: 'Un escudo de luz frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
+    campo_fuerza: { kind: 'passive', name: 'Campo de fuerza', icon: 'shield', text: 'Un campo que zumba frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
     regeneracion_divina: { kind: 'passive', name: 'Regeneración divina', icon: 'heart', text: 'Recupera vida al empezar cada turno, y el fuego no la frena (hasta la mitad de su vida por pelea; los jefes, un tercio).' },
     pacto_sangre: { kind: 'passive', name: 'Pacto de sangre', icon: 'bleed', text: 'Se queda con un tercio del daño que hace con sus golpes.' },
-    escudo_tormenta: { kind: 'passive', name: 'Escudo de rayos', icon: 'spark', text: 'Un escudo de rayos que zumba frena el daño de los primeros golpes y hechizos, hasta que se rompe (aguanta más cuanto más fuerte es la criatura).' },
-    escudo_oro: { kind: 'passive', name: 'Escudo de monedas', icon: 'coins', text: 'Una pared de monedas frena el daño de los primeros golpes y hechizos, hasta que se rompe (aguanta más cuanto más fuerte es la criatura).' },
+    escudo_tormenta: { kind: 'passive', name: 'Escudo de rayos', icon: 'spark', text: 'Un escudo de rayos que zumba frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
+    escudo_oro: { kind: 'passive', name: 'Escudo de monedas', icon: 'coins', text: 'Una pared de monedas frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
     // v3.11.3: Alamuerte
     placas_adamantita: { kind: 'passive', name: 'Placas de adamantita', icon: 'shield', text: 'Mientras le quede más de la mitad de la vida, sus placas de metal le sacan 4 a cada golpe de arma (la magia entra entera). Con la mitad de la vida se le caen.' },
     constructo: { kind: 'passive', name: 'Constructo', icon: 'gear', text: 'No sangra, no se envenena, no se asusta y no se encandila.', immune: ['bleed', 'poison', 'fear', 'blind'] },
@@ -72,19 +72,19 @@
     cuerpo_hielo: { kind: 'passive', name: 'Cuerpo de hielo', icon: 'cold', text: 'El frío no le hace nada, y si lo golpeás con un arma te podés congelar.', immune: ['cold'] },
     espinas: { kind: 'passive', name: 'Espinas', icon: 'swords', text: 'Si lo golpeás con un arma, te lastimás con sus espinas.' },
     venenoso: { kind: 'passive', name: 'Venenoso', icon: 'poison', text: 'Sus golpes envenenan más seguido.' },
-    renacer: { kind: 'passive', name: 'Renacer', icon: 'fire', text: 'Una vez por pelea, al caer renace de sus cenizas con un cuarto de la vida.' },
+    renacer: { kind: 'passive', name: 'Renacer', icon: 'fire', text: 'Al caer, renace de sus cenizas, salvo que esté helado. La primera vez vuelve con un cuarto de la vida y la segunda con un octavo; después ya no le quedan brasas.' },
     lider: { kind: 'passive', name: 'Líder', icon: 'crown', text: 'Mientras siga en pie, sus compañeros tienen +1 de precisión.' },
     // v3.8: más pasivas, para que cada criatura tenga su personalidad
     colas_zorro: { kind: 'passive', name: 'Colas de zorro', icon: 'stars', text: 'Le crece una cola en cada turno, hasta nueve. Cada cola la hace pegar más fuerte; con nueve colas despierta todo su poder: el fuego de las colas se vuelve azul, se cura y cuesta más pegarle.' },
-    ilusion: { kind: 'passive', name: 'Ilusiones', icon: 'eye', text: 'Los dos primeros golpes de arma que le iban a acertar pegan contra una ilusión (un crítico no).' },
+    ilusion: { kind: 'passive', name: 'Ilusiones', icon: 'eye', text: '1 de cada 5 golpes de arma que le iban a acertar pega contra una ilusión (un crítico no).' },
     piel_gruesa: { kind: 'passive', name: 'Piel gruesa', icon: 'shield', text: 'Cada golpe de arma le hace 1 menos de daño (2 menos si es de nivel 8 o más).' },
-    emboscada: { kind: 'passive', name: 'Emboscada', icon: 'target', text: 'Ataca por sorpresa: hasta que acierta su primer golpe tiene +2 de precisión, y ese golpe hace un cuarto más de daño.' },
+    emboscada: { kind: 'passive', name: 'Emboscada', icon: 'target', text: 'Mientras nadie la haya lastimado, ataca por sorpresa: +2 de precisión y un cuarto más de daño.' },
     gigante: { kind: 'passive', name: 'Gigante', icon: 'arrow-up', text: 'Es demasiado grande: no se lo puede tirar al suelo ni agarrar.', immune: ['prone', 'grab'] },
     valiente: { kind: 'passive', name: 'Valiente', icon: 'crown', text: 'No conoce el miedo.', immune: ['fear'] },
     pureza: { kind: 'passive', name: 'Alma pura', icon: 'heal', text: 'Las maldiciones, el veneno y el miedo no le hacen nada.', immune: ['curse', 'poison', 'fear'] },
     mente_arcana: { kind: 'passive', name: 'Mente arcana', icon: 'spell', text: 'Su mente está protegida por la magia: no se aturde y las maldiciones no le hacen nada.', immune: ['stun', 'curse'] },
     lobo_mar: { kind: 'passive', name: 'Pies de marinero', icon: 'compass', text: 'Acostumbrado a pelear en cubierta: no se lo puede tirar al suelo.', immune: ['prone'] },
-    aguante: { kind: 'passive', name: 'Aguante', icon: 'heart', text: 'Testarudo: una vez por pelea, un golpe que lo iba a voltear lo deja en pie con 1 de vida.' },
+    aguante: { kind: 'passive', name: 'Aguante', icon: 'heart', text: 'Testarudo: 1 de cada 3 golpes que lo iban a voltear lo dejan en pie con 1 de vida.' },
     abismal: { kind: 'passive', name: 'Horror del abismo', icon: 'warning', text: 'Mirarlo de cerca enloquece: si lo golpeás con un arma, a veces te llenás de miedo.' },
 
     // ---------------- Golpes con algo extra ----------------
@@ -764,7 +764,7 @@
       if (tails >= TAILS_MAX) out.defense += 2;
     }
     // v3.8: Emboscada: +2 de precisión hasta que acierta su primer golpe
-    if (ids.includes('emboscada') && inst.instanceId && !inst._ambushDone) out.attack += 2;
+    if (ids.includes('emboscada') && inst.instanceId && inst.hp >= inst.maxHp) out.attack += 2; // v3.46.5: mientras no la lastimen
     if (c && Array.isArray(c.enemies) && inst.instanceId) {
       const others = c.enemies.filter((e) => e !== inst && e.hp > 0);
       if (ids.includes('manada')) out.attack += Math.min(2, others.filter((e) => e.id === inst.id).length);
@@ -787,9 +787,9 @@
     const t = tailsOf(x);
     if (t > 1) mult *= 1 + 0.03 * (t - 1);
     let ambush = false;
-    if (x && x.instanceId && has(x, 'emboscada') && !x._ambushDone) {
-      x._ambushDone = true;
-      ambush = true;
+    if (x && x.instanceId && has(x, 'emboscada') && x.hp >= x.maxHp) {
+      ambush = !x._ambushSaid; // la crónica lo cuenta la primera vez
+      x._ambushSaid = true;
       mult *= 1.25;
     }
     return { mult, ambush };
@@ -841,12 +841,10 @@
     // v3.2: si el golpe es de tu mascota, no es "tu golpe"
     const blow = byPet ? `el golpe de ${noun(byPet)}` : 'tu golpe';
     // v3.8: Ilusiones: los dos primeros golpes que pegaban le dan a una ilusión
-    if (has(target, 'ilusion') && (target._illusions || 0) < 2 && !r.crit) {
-      target._illusions = (target._illusions || 0) + 1;
+    if (has(target, 'ilusion') && !r.crit && Math.random() < PASSIVE_CHANCE.ilusion) { // v3.46.5: siempre puede pasar
       return { skill: 'ilusion', say: pick([`${cap(blow)} atraviesa a ${n}… y ${n} se deshace en humo: era una ilusión.`, `${cap(blow)} le da a una copia de ${n} que se desvanece en el aire.`]) };
     }
-    if (has(target, 'escurridizo') && !target._slipped && !r.crit) {
-      target._slipped = true;
+    if (has(target, 'escurridizo') && !r.crit && Math.random() < PASSIVE_CHANCE.escurridizo) {
       return { skill: 'escurridizo', say: pick([`${cap(n)} se escurre en el último instante: el golpe no llega.`, `${cap(n)} se retuerce y ${blow} pasa de largo.`]) };
     }
     if (has(target, 'etereo') && Math.random() < 0.25) {
@@ -860,12 +858,10 @@
     if (!pet || !r || !r.hit) return null;
     const P = cap(noun(pet));
     const e = noun(enemy);
-    if (has(pet, 'ilusion') && (pet._illusions || 0) < 2 && !r.crit) {
-      pet._illusions = (pet._illusions || 0) + 1;
+    if (has(pet, 'ilusion') && !r.crit && Math.random() < PASSIVE_CHANCE.ilusion) {
       return { skill: 'ilusion', say: `${cap(e)} le pega a ${noun(pet)}… y se deshace en humo: era una ilusión.` };
     }
-    if (has(pet, 'escurridizo') && !pet._slipped && !r.crit) {
-      pet._slipped = true;
+    if (has(pet, 'escurridizo') && !r.crit && Math.random() < PASSIVE_CHANCE.escurridizo) {
       return { skill: 'escurridizo', say: `${P} se escurre en el último instante: el golpe de ${e} no llega.` };
     }
     if (has(pet, 'etereo') && Math.random() < 0.25) return { skill: 'etereo', say: `El golpe de ${e} atraviesa a ${noun(pet)} como si fuera humo.` };
@@ -909,15 +905,16 @@
     return { dmg: dmg - absorbed, skill: target._shield > 0 ? id : `${id}_roto` };
   }
 
-  function softenHit(target, dmg) {
+  function softenHit(target, dmg, opts = {}) {
     if (!target) return { dmg, skill: null };
     let skill = null;
-    if (!target._softened) {
+    {
+      // v3.46.5: Caparazón y Gelatinoso frenan cada golpe de arma (antes, solo el primero)
       const id = ['caparazon', 'gelatinoso'].find((s) => has(target, s));
-      if (id) {
-        target._softened = true;
-        dmg = Math.max(1, Math.floor(dmg / 2));
-        skill = id;
+      if (id && !opts.crit) {
+        const nd = Math.max(1, Math.round(dmg * 0.75));
+        if (nd < dmg) skill = id;
+        dmg = nd;
       }
     }
     // v3.8: Piel gruesa: cada golpe de arma hace 1 menos (2 desde el nivel 8)
@@ -958,14 +955,17 @@
    */
   function tryRevive(inst) {
     if (!inst || inst.hp > 0) return false;
-    if (!inst._held && has(inst, 'aguante')) {
-      inst._held = true;
+    if (has(inst, 'aguante') && Math.random() < PASSIVE_CHANCE.aguante) {
       inst.hp = 1;
       return 'aguante';
     }
-    if (inst._reborn || !has(inst, 'renacer')) return false;
-    inst._reborn = true;
-    inst.hp = Math.max(1, Math.round(inst.maxHp / 4));
+    if (!has(inst, 'renacer')) return false;
+    // v3.46.5: renace cada vez que cae, salvo helada; cada vez con la mitad que la anterior
+    if ((inst.effects || []).some((e) => e.type === 'cold')) return false;
+    const frac = 0.25 / Math.pow(2, inst._rebirths || 0);
+    if (frac < 0.1) return false; // renace hasta dos veces (un cuarto y un octavo)
+    inst._rebirths = (inst._rebirths || 0) + 1;
+    inst.hp = Math.max(1, Math.round(inst.maxHp * frac));
     inst.effects = [];
     return 'renacer';
   }
@@ -1052,51 +1052,23 @@
     if (sk.cd) x._cds[sk.id] = sk.cd;
   }
 
-  // v3.46.4: las pasivas que se gastaban (una vez por pelea) se recargan después de unos turnos de la criatura
-  const RECHARGE = [
-    { id: 'escurridizo', cd: 4, used: (x) => !!x._slipped, reset: (x) => { x._slipped = false; } },
-    { id: 'caparazon', cd: 4, used: (x) => !!x._softened, reset: (x) => { x._softened = false; } },
-    { id: 'gelatinoso', cd: 4, used: (x) => !!x._softened, reset: (x) => { x._softened = false; } },
-    { id: 'ilusion', cd: 5, used: (x) => (x._illusions || 0) >= 2, reset: (x) => { x._illusions = 0; } },
-    { id: 'emboscada', cd: 5, used: (x) => !!x._ambushDone, reset: (x) => { x._ambushDone = false; } },
-    { id: 'aguante', cd: 6, used: (x) => !!x._held, reset: (x) => { x._held = false; } },
-    { id: 'renacer', cd: 8, used: (x) => !!x._reborn, reset: (x) => { x._reborn = false; } },
-    { id: 'escudo_fe', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
-    { id: 'campo_fuerza', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
-    { id: 'escudo_oro', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
-    { id: 'escudo_tormenta', cd: 6, used: (x) => x._shield != null && x._shield <= 0, reset: (x) => { x._shield = null; } },
-  ];
-  const RECHARGE_LINE = {
-    escurridizo: '{E} vuelve a estar atento: el próximo golpe lo puede esquivar.',
-    caparazon: '{E} se acomoda en su caparazón: el próximo golpe le hace la mitad.',
-    gelatinoso: 'El cuerpo de {e} se vuelve a ablandar: el próximo golpe le hace la mitad.',
-    ilusion: '{E} vuelve a llenarse de copias: los dos próximos golpes pueden pegarle a una ilusión.',
-    emboscada: '{E} se vuelve a esconder: su próximo golpe viene por sorpresa.',
-    aguante: '{E} aprieta los dientes: otra vez aguanta un golpe que lo iba a voltear.',
-    renacer: 'Las brasas de {e} vuelven a arder: puede renacer otra vez.',
-    escudo_fe: 'El escudo de luz de {e} se vuelve a formar.', campo_fuerza: 'El campo de fuerza de {e} vuelve a zumbar.',
-    escudo_oro: 'Las monedas de {e} vuelven a juntarse en una pared.', escudo_tormenta: 'El escudo de rayos de {e} se vuelve a encender.',
-  };
-  /** Cuenta los turnos de cada pasiva gastada y la vuelve a armar (lo avisa en la crónica). Lleva x._pcd. */
+  // v3.46.5: las pasivas se activan siempre que se cumple su condición (sin recargas por turnos)
+  const PASSIVE_CHANCE = { escurridizo: 0.2, ilusion: 0.2, aguante: 0.33 };
+  /** Los escudos (de fe, de fuerza, de monedas, de rayos) se vuelven a formar de a poco: un quinto por turno. */
   function rechargePassives(x, k) {
-    if (!x) return;
-    for (const r of RECHARGE) {
-      if (!has(x, r.id)) continue;
-      x._pcd = x._pcd || {};
-      if (!r.used(x)) { delete x._pcd[r.id]; continue; }
-      if (x._pcd[r.id] == null) { x._pcd[r.id] = r.cd; continue; }
-      x._pcd[r.id] -= 1;
-      if (x._pcd[r.id] > 0) continue;
-      delete x._pcd[r.id];
-      r.reset(x);
-      if (k && (isPet(x) ? x.health > 0 : x.hp > 0)) {
-        const name = (get(r.id) || {}).name || r.id;
-        k.log(isPet(x) ? 'pet' : 'enemy', {
-          text: `${isPet(x) ? x.name : x.displayName}: ${name} de nuevo lista.`,
-          fx: { kind: 'note', actor: isPet(x) ? 'pet' : k.fxKey(x), skill: r.id },
-          say: { text: fill(RECHARGE_LINE[r.id] || '{E} recupera su ' + name.toLowerCase() + '.', x), tone: isPet(x) ? 'good' : 'neutral' },
-        });
-      }
+    if (!x || x._shield == null) return;
+    const id = SHIELDS.find((s) => has(x, s));
+    if (!id) return;
+    const max = shieldOf(x);
+    if (x._shield >= max) return;
+    const was = x._shield;
+    x._shield = Math.min(max, x._shield + Math.max(1, Math.ceil(max / 5)));
+    if (was <= 0 && k && x.hp > 0) {
+      k.log('enemy', {
+        text: `${x.displayName}: ${(get(id) || {}).name || id} se vuelve a formar.`,
+        fx: { kind: 'note', actor: k.fxKey(x), skill: id },
+        say: { text: fill('El escudo de {e} se vuelve a formar de a poco.', x), tone: 'neutral' },
+      });
     }
   }
 
