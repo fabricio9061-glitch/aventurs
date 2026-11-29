@@ -2322,7 +2322,7 @@
   }
 
   function html(enemyOrId, opts = {}) {
-    // v3.48: el rival de un duelo se dibuja como su héroe, mirando para el otro lado
+    // v3.50: el rival de un duelo se dibuja como su héroe, mirando para el otro lado
     if (enemyOrId && typeof enemyOrId === 'object' && enemyOrId.pvpHid && enemyOrId.raceId) {
       const w = enemyOrId.weaponId && A.Data ? A.Data.getById('weapons', enemyOrId.weaponId) : null;
       return heroHtml(enemyOrId.raceId, { ...opts, weapon: weaponKindOf(w), cls: [opts.cls || '', 'is-flipped'].join(' ').trim() });

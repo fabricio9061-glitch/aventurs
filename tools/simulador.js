@@ -118,7 +118,7 @@ function gearForLevel(G, p) {
   };
   // v3.4: cada clase, sus armas (las de mago, solo los magos); las armas de raza no se compran
   const weapons = A.Data.weapons.filter((w) => ok(w) && !w.starter && (!A.Balance.canWield || A.Balance.canWield(p, w).ok));
-  weapons.sort((a, b) => score(b) - score(a));
+  weapons.sort((a, b) => (score(b) - score(a)) || ((b.tier || 1) - (a.tier || 1))); // v3.47.0: si empatan, la de más nivel
   const armors = A.Data.armors.filter(ok).sort((a, b) => (b.tier - a.tier) || (b.defense - a.defense));
   if (lvl > 1) {
     if (weapons[0]) p.equipment.weapon = weapons[0].id;

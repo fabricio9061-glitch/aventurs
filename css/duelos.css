@@ -1,4 +1,4 @@
-/* v3.48: duelos entre jugadores (js/views/duelo.js, js/systems/combat-duelo.js) */
+/* v3.50: duelos entre jugadores (js/views/duelo.js, js/systems/combat-duelo.js) */
 .dl-box {
   margin: 16px 0 6px; padding: 12px 14px; border-radius: 12px;
   background: var(--surface-raised); border: 1px solid var(--border);

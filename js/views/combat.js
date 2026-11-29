@@ -348,7 +348,7 @@
   /** v3.1: cuántos hay en la arena (héroes, mascotas y criaturas). */
   function unitCount(c) {
     const heroes = c.party && Array.isArray(c.heroIds) ? c.heroIds.map((id) => heroOf(id)).filter(Boolean) : [A.State.player];
-    if (c.duel) return heroes.length + (c.enemies || []).length; // v3.48: sin mascotas
+    if (c.duel) return heroes.length + (c.enemies || []).length; // v3.50: sin mascotas
     const pets = heroes.filter((h) => h && h.pet).length;
     return heroes.length + pets + (c.enemies || []).length;
   }
@@ -508,7 +508,7 @@
         team += playerCard(hero, cur && cur.kind === 'player' && cur.hid === hid, c, shown, { key: hk, i: i++, ally, gone, fled, yielded });
         units += 1;
         const pet = hero.pet;
-        // v3.3: la mascota del que huyó se fue con él · v3.48: en un duelo, las mascotas miran desde afuera
+        // v3.3: la mascota del que huyó se fue con él · v3.50: en un duelo, las mascotas miran desde afuera
         const showPet = pet && !fled && !c.duel && (pet.health > 0 || (Fx() && Fx().isDying(pk)) || (snap && snap[pk] > 0));
         if (showPet) { team += petCard(pet, cur && cur.kind === 'pet' && cur.hid === hid, shown, { key: pk, i: i++, owner: ally ? hero.name : null }); units += 1; }
         for (const a of summonsOf(c, hid, snap)) { team += summonCard(a, cur, shown, { i: i++, owner: ally ? hero.name : null }); units += 1; }
@@ -932,9 +932,9 @@
     const allyTurn = c && c.party && cur && cur.kind !== 'enemy' && cur.hid !== localHid();
     const owner = allyTurn ? heroOf(cur.hid) : null;
     if (iFled(c)) txt = 'Huiste de la pelea: tus compañeros siguen sin vos. Cuando terminen, cada uno sigue por su cuenta.';
-    else if (c && c.duel && me() && (me().hp <= 0 || (c.yieldHids || []).includes(localHid()))) txt = 'Quedaste afuera del duelo: tu equipo sigue peleando. Si te curan, volvés.'; // v3.48
+    else if (c && c.duel && me() && (me().hp <= 0 || (c.yieldHids || []).includes(localHid()))) txt = 'Quedaste afuera del duelo: tu equipo sigue peleando. Si te curan, volvés.'; // v3.50
     else if (c && c.party && me() && me().hp <= 0) txt = 'Caíste: tus compañeros siguen peleando. Si ganan, te levantan (y con una hierba de la vida, ya mismo). Si pierden todos, se tira el dado de rescate.';
-    else if (allyTurn && cur.kind === 'player' && c.duel && A.Duelo && A.Duelo.isRival(c, cur.hid)) txt = `Turno de ${esc(cur.name)} (rival): está eligiendo qué hacer…`; // v3.48
+    else if (allyTurn && cur.kind === 'player' && c.duel && A.Duelo && A.Duelo.isRival(c, cur.hid)) txt = `Turno de ${esc(cur.name)} (rival): está eligiendo qué hacer…`; // v3.50
     else if (allyTurn && cur.kind === 'player') txt = `Turno de ${esc(cur.name)}: le toca elegir qué hacer…`;
     else if (allyTurn && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, la mascota de ${esc(owner ? owner.name : 'tu compañero')}…`;
     else if (cur && cur.kind === 'player') txt = busy ? 'Ya casi es tu turno…' : 'Tu turno.';
@@ -1432,7 +1432,7 @@
       defeat: { title: 'Caíste…', icon: 'skull', sub: 'Despertás en el pueblo, magullado. Vas a necesitar curarte.' },
       flee: { title: 'Escapaste', icon: 'boot', sub: 'Corriste hasta perderlos de vista.' },
     }[r] || { title: 'Fin del combate', icon: 'swords', sub: '' };
-    // v3.48: duelo entre jugadores
+    // v3.50: duelo entre jugadores
     const dr = r === 'duel' && A.Duelo ? A.Duelo.resultFor(c) : null;
     if (dr) {
       const j = A.Duelo.joinY;
@@ -1631,7 +1631,7 @@
     unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; render(); introIfNew(); }));
     unsubs.push(A.Bus.on('combat:turn', render));
     unsubs.push(A.Bus.on('combat:action', (entry0) => {
-      const entry = A.Duelo ? A.Duelo.forViewer(entry0) : entry0; // v3.48: el rival, del lado de los enemigos
+      const entry = A.Duelo ? A.Duelo.forViewer(entry0) : entry0; // v3.50: el rival, del lado de los enemigos
       if (Fx()) Fx().prepare(entry);
       render();
       if (Fx()) Fx().play(entry);

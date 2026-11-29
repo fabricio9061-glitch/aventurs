@@ -39,7 +39,7 @@
   function enemyNoun(inst) {
     if (!inst) return 'el enemigo';
     const name = inst.displayName || inst.name || 'enemigo';
-    if (PROPER.has(inst.id) || inst.pvpHid) return name; // v3.48: un rival en un duelo, por su nombre
+    if (PROPER.has(inst.id) || inst.pvpHid) return name; // v3.50: un rival en un duelo, por su nombre
     const lower = name.charAt(0).toLowerCase() + name.slice(1);
     if (/^(el|la|los|las) /i.test(name)) return lower; // v3.12: "El Devorador de Mundos", "La Mente Colmena" (ya traen su artículo)
     let art = artOf(inst.id);

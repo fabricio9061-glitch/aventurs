@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.47.0</span>
+            <span class="version-pill" title="Versión del juego">v3.50.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -737,6 +737,7 @@
 
   function handleAction(action) {
     if (action === 'party') { A.State.openModal('party', {}); return; }
+    if (action === 'trade') { A.State.openModal('trade', {}); return; } // v3.48
     if (action === 'editor') { if (canEdit()) A.Views.Editor.mount(rootEl); return; }
     else if (action === 'rules') A.State.openModal('rules');
     else if (action === 'menu') A.State.openModal('menu');

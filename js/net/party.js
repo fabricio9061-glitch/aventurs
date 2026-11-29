@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 44;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48: 44)
+  const VERSION = 46;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.50: 46)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
@@ -194,6 +194,7 @@
     if (id === 'tame') return 'está con la mascota';
     if (id === 'magic') return 'está mirando los hechizos';
     if (id === 'menu') return 'está en el menú';
+    if (id === 'trade') return 'está intercambiando'; // v3.50
     return '';
   }
 
@@ -217,16 +218,16 @@
   function tellAll(text, kind, except) { for (const h of groupHids()) if (h !== except) tell(h, text, kind); }
 
   function propLabel(p) {
-    if (p.kind === 'duel') return `un duelo (${duelSides(p.teams)})`; // v3.48
+    if (p.kind === 'duel') return `un duelo (${duelSides(p.teams)})`; // v3.50
     return p.kind === 'explore' ? 'explorar' : `ir a ${regionName(p.toId) || 'otro lugar'}`;
   }
-  /** v3.48: "Ana contra Beto y Caro" */
+  /** v3.50: "Ana contra Beto y Caro" */
   function duelSides(teams) {
     const side = (t) => Object.keys(teams || {}).filter((h) => teams[h] === t).map(nameOf);
     const j = (l) => (l.length <= 1 ? l.join('') : `${l.slice(0, -1).join(', ')} y ${l[l.length - 1]}`);
     return `${j(side(1))} contra ${j(side(2))}`;
   }
-  /** v3.48: los equipos que mandó alguien, limpios (solo 1 o 2, solo los del grupo). */
+  /** v3.50: los equipos que mandó alguien, limpios (solo 1 o 2, solo los del grupo). */
   function cleanTeams(t) {
     const out = {};
     for (const h of groupHids()) { const v = Number(t && t[h]); if (v === 1 || v === 2) out[h] = v; }
@@ -242,7 +243,7 @@
     const kind = o && (o.kind === 'explore' || o.kind === 'duel') ? o.kind : 'travel';
     let teams = null;
     if (kind === 'duel') {
-      // v3.48: un duelo lo tienen que aceptar todos (siempre se pregunta)
+      // v3.50: un duelo lo tienen que aceptar todos (siempre se pregunta)
       teams = cleanTeams(o.teams);
       const ok = A.Duelo ? A.Duelo.check(teams) : { ok: false, error: 'No se pudo armar el duelo.' };
       if (!ok.ok) return ok;
@@ -306,7 +307,7 @@
     P.running = true;
     try {
       if (p.kind === 'duel') {
-        res = A.Duelo ? A.Duelo.start({ teams: p.teams }) : null; // v3.48
+        res = A.Duelo ? A.Duelo.start({ teams: p.teams }) : null; // v3.50
       } else if (p.kind === 'travel') {
         res = ORIG['Travel.start'](p.toId);
         if (res && res.ok && A.State.ui) { A.State.ui.showMap = false; A.Bus.emit('view:changed'); }
@@ -359,7 +360,7 @@
     return { ok: true };
   }
 
-  /** v3.48: los que pelearían un duelo ahora (los que van juntos). */
+  /** v3.50: los que pelearían un duelo ahora (los que van juntos). */
   function duelPeople() {
     if (!isActive() || P.status !== 'connected') return [];
     const list = isHost() ? groupHids() : (guestTogether() ? Object.values(P.members).filter((m) => m.together && m.online !== false).map((m) => m.hid) : []);
@@ -370,7 +371,7 @@
     });
   }
 
-  /** v3.48: proponer un duelo con estos equipos ({ hid: 1 | 2 }). */
+  /** v3.50: proponer un duelo con estos equipos ({ hid: 1 | 2 }). */
   function proposeDuel(teams) {
     if (A.State.combat) return { ok: false, error: 'Primero terminen la pelea.' };
     if (A.State.traveling && !A.State.traveling.completed) return { ok: false, error: 'Ya están en camino.' };
@@ -418,7 +419,7 @@
     return list.length > 1 ? list : null;
   }
 
-  /** v3.48: todos los héroes de la pelea (en un duelo, los de los dos equipos). */
+  /** v3.50: todos los héroes de la pelea (en un duelo, los de los dos equipos). */
   function fightIds(c) { return c ? (c.duel ? c.duel.all : c.heroIds) || [] : []; }
 
   /** (anfitrión) ¿hay algo compartido en curso? (pelea, viaje, escena) */
@@ -673,7 +674,7 @@
     if (!isHost()) return;
     const c = A.State.combat;
     if (!c || !c.party || !c.result) return;
-    if (c.duel) return; // v3.48: en un duelo nadie se va ni muere
+    if (c.duel) return; // v3.50: en un duelo nadie se va ni muere
     const me = A.State.me();
     const fled = c.fledHids || [];
     const hostOut = fled.includes(P.hostHid) || !!(me && me.dead);
@@ -1159,7 +1160,7 @@
     else if (t) A.Bus.emitView('travel:step', {});
   }
 
-  const MIRROR_FIELDS_OPTIONAL = ['passives', 'itemUsed', 'itemSurvivor', 'powerCd', 'targetInstanceId', 'result', 'goneHids', 'fleeAttempts', 'fledHids', 'rescue', 'spellCd', 'techCd', 'yieldHids', 'duel']; // v3.13: spellCd y techCd · v3.48: duelos
+  const MIRROR_FIELDS_OPTIONAL = ['passives', 'itemUsed', 'itemSurvivor', 'powerCd', 'targetInstanceId', 'result', 'goneHids', 'fleeAttempts', 'fledHids', 'rescue', 'spellCd', 'techCd', 'yieldHids', 'duel']; // v3.13: spellCd y techCd · v3.50: duelos
 
   function applyCombat(cs) {
     const cur = A.State.combat;
@@ -1688,7 +1689,7 @@
     VERSION,
     proposal,   // v3.45: "¿están listos?"
     answer,     // v3.45: 'ready' | 'wait' | 'cancel'
-    duelPeople, // v3.48: duelos entre jugadores
+    duelPeople, // v3.50: duelos entre jugadores
     proposeDuel,
     // estado
     get role() { return P.role; },

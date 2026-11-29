@@ -2,6 +2,37 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.50.0: duelos entre jugadores
+
+- **En grupo pueden pelear entre ustedes:** 1 contra 1, 2 contra 2 o disparejo (1 contra 2, 1 contra 3...). En el panel del **Grupo** (o con el botón **Duelo** de la barra del costado) elegís de qué lado va cada uno (Rojos o Azules) y tocás "Proponer duelo". Empieza cuando todos dicen "¡Listo!".
+- Se pelea con todo lo de siempre: ataques, golpe fuerte, técnicas, hechizos, pociones y efectos (sangrado, aturdido, frío...). Cada uno juega su turno y ve a los rivales del lado de los enemigos, dibujados como su personaje.
+- Es amistoso: nadie muere ni pierde nada. Al terminar, todos vuelven a la vida y el maná que tenían antes (lo que usaron, como pociones, se gasta). Se pueden curar entre compañeros de equipo.
+- "Huir" en un duelo es **Rendirse**: si sos el último de tu equipo, perdés el duelo; si no, te corrés y tu equipo sigue.
+- Las mascotas miran desde afuera. Cada personaje lleva la cuenta de sus duelos ganados y perdidos.
+- Todos tienen que tener esta versión (cambian los mensajes del grupo).
+
+## Versión 3.49.0: tiendas ordenadas por zona y vender con tarjetas
+
+- **Cada tienda vende equipo de su zona:** cuanto más lejos (y más nivel pide el lugar), mejor el equipo. Pueblo Inicial (nv1) → Piedrahonda (nv2) → Puerto y Torre del Mago (nv3) → Faroles y Puerto Calavera (nv4-5) → Santuario del Roble (nv5) → Velmora (nv7). Las del Bastión, el Ámbar y el Refugio no cambiaron.
+- **En cada pueblo hay algo para las 3 clases:** armas comunes para guerreros e híbridos, armas de mago (bastones, varitas, cetros, orbes, tomos) y armaduras, también las mágicas para los magos.
+- **El Pueblo Inicial vende cosas mejores que el kit de inicio de cualquier clase:** Garrote, Hoz y Espada corta (pegan más que las armas de raza), Bastón (ahora 1d6 y +3 de maná, mejor que las varitas de inicio), Cuero reforzado (+2 de armadura) y Túnica de mago. Se sacaron la Daga, la Varita, la Túnica de cuero y la Ropa acolchada, que eran iguales a lo que ya tenías.
+- Velmora ahora vende equipo de nivel 6 y 7 (antes casi nada): Claymore, Hacha y Martillo de guerra, Lanza de caballero, Bastón arcano, Grimorio, Cetro ígneo, Bastón rúnico, Armadura de placas, Tablillas, Armadura rúnica y Manto de brujo.
+- La flechita de "mejor/peor" ahora cuenta el maná que da el arma o la armadura, y que la armadura sea mágica, si usás magia.
+- **Vender se ve como comprar:** tarjetas por sección (Armas, Armaduras, Accesorios, Pociones, Comida, Materiales...) con lo que te pagan, y al costado la ficha del objeto con "Vender" y "Vender los N".
+- Jugar en grupo: los dos tienen que tener esta versión.
+
+## Versión 3.48.0: intercambio entre jugadores
+
+- El intercambio tiene su propia pantalla: botón **Intercambiar** arriba (al lado de Grupo), cuando hay alguien en el grupo. También desde la ficha de cada compañero en el panel del grupo.
+- Le proponés a un compañero; a él le aparece un cartel abajo a la derecha ("te propone intercambiar") y elige "Ver la mesa" o "Ahora no".
+- La mesa: a la izquierda lo que das, a la derecha lo que te da el otro, y abajo tu mochila. Tocás un objeto para ponerlo (uno por toque) y lo tocás en la mesa para sacarlo. Las monedas se ponen escribiendo cuánto cobre.
+- Los dos tocan "Acepto el cambio". Si alguno cambia algo, se borran los dos "Acepto" (nadie te cambia la oferta a último momento).
+- Se cambia todo junto. Si a alguno no le entra en la mochila, está peleando o se corta, no se hace y cada uno se queda con lo suyo.
+- Si el otro no pone nada, es un regalo ("Acepto regalarlo").
+- Las cosas de misión no se cambian. Si empieza una pelea, la mesa se cierra sola.
+- Del panel del grupo se sacó "Darle monedas" (ahora va por la mesa). "Dar a" desde un objeto de la mochila sigue igual.
+- Hay que actualizar los dos (el grupo pide la misma versión).
+
 ## Versión 3.47.0: criaturas con más detalle
 
 - Todas las criaturas (y también los personajes, las mascotas y los habitantes) se dibujan con el doble de detalle: antes eran 32×32 cuadraditos, ahora 64×64, con la misma forma y las mismas animaciones.

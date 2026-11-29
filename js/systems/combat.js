@@ -89,7 +89,7 @@
   function ctxHid() { return hidOf(State().player); }
 
   /** v3.3: los que ya no están en la pelea: se desconectaron o huyeron. */
-  function outHids(c) { return (c.goneHids || []).concat(c.fledHids || [], c.yieldHids || []); } // v3.48: los que se rindieron en un duelo
+  function outHids(c) { return (c.goneHids || []).concat(c.fledHids || [], c.yieldHids || []); } // v3.50: los que se rindieron en un duelo
 
   /** Los héroes que siguen en la pelea (los que se desconectaron o huyeron, no). */
   function heroesOf(c) {
@@ -187,7 +187,7 @@
       if (load[k] === undefined) delete c[k];
       else c[k] = load[k];
     }
-    // v3.48: en un duelo, cada equipo ve a los del otro como enemigos (js/systems/combat-duelo.js)
+    // v3.50: en un duelo, cada equipo ve a los del otro como enemigos (js/systems/combat-duelo.js)
     if (c.duel && c._duelFoes) {
       const t = c.duel.teams[th];
       if (t) { c.enemies = c._duelFoes[t]; c.heroIds = c._duelTeams[t]; }

@@ -71,7 +71,7 @@
   function checkEnd() {
     const c = State().combat;
     if (!c || c.result) return true;
-    if (c.duel) return A.Duelo ? A.Duelo.checkEnd(c) : false; // v3.48: duelo entre jugadores
+    if (c.duel) return A.Duelo ? A.Duelo.checkEnd(c) : false; // v3.50: duelo entre jugadores
     if (aliveEnemies().length === 0) { onVictory(); A.Bus.emit('combat:ended', { result: 'victory' }); return true; }
     // v3.3: si ya no queda nadie (huyeron o se desconectaron), la pelea se termina sin más
     if (c.party && !heroesOf(c).length) {
@@ -171,7 +171,7 @@
     }
 
     c.turn = cur.kind;
-    if (c.duel && A.Duelo) A.Duelo.refresh(c); // v3.48: los números de cada rival al día
+    if (c.duel && A.Duelo) A.Duelo.refresh(c); // v3.50: los números de cada rival al día
     State().persist();
     A.Bus.emit('combat:turn', { actor: cur.kind, round: c.round, hid: cur.hid });
 

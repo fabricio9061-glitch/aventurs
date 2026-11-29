@@ -81,23 +81,15 @@
           <div class="pt-member-where">${icon(m.together ? 'party' : 'map', 14)}<span>${esc(isMe && !A.Party.isHost() ? (m.together ? 'Juntos' : 'Por tu cuenta') : whereLine(m))}</span></div>
         </div>
         ${pet ? `<span class="pt-member-pet" title="${esc(pet.name)} (nivel ${pet.level || 1})">${A.Sprites ? A.Sprites.petHtml({ species: pet.species, name: pet.name }, { size: 40 }) : ''}<span class="pt-bar is-pet"><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></span></span>` : ''}
-        ${isMe ? '' : giveCoinsHtml(m)}
+        ${isMe ? '' : tradeBtnHtml(m)}
       </div>`;
   }
 
-  /** v3.2: pasarle monedas (las cosas se pasan desde cada objeto de la mochila). */
-  function giveCoinsHtml(m) {
-    if (!A.Party.canGive || !A.Party.give || A.Party.status !== 'connected') return '';
-    const can = A.Party.canGive();
-    if (!can.ok) return '';
-    const have = A.Currency ? A.Currency.toCopper() : 0;
-    if (have <= 0) return '';
-    return `
-        <div class="pt-give">
-          <input type="number" min="1" max="${have}" step="1" inputmode="numeric" placeholder="cobre" data-coins-for="${esc(m.hid)}" aria-label="Cuánto cobre le das a ${esc(m.name)}">
-          <button class="btn-ghost btn-sm" data-party-coins="${esc(m.hid)}">${icon('coins', 14)}<span>Darle monedas</span></button>
-          <span class="dim">Tenés ${esc(A.Currency.formatPrice(have))}. Las cosas se pasan desde la mochila.</span>
-        </div>`;
+  /** v3.48: el intercambio tiene su propia pantalla; acá solo el atajo. */
+  function tradeBtnHtml(m) {
+    if (!A.Trade || A.Party.status !== 'connected') return '';
+    const can = A.Trade.canTrade();
+    return `<button class="btn-ghost btn-sm pt-trade-btn" data-party-trade="${esc(m.hid)}" ${can.ok ? '' : `disabled title="${esc(can.why)}"`}>${icon('trade', 16)}<span>Intercambiar</span></button>`;
   }
 
   // ============================================================
@@ -110,7 +102,7 @@
         <li>${icon('party', 18)}<span><b>Juntos</b> (de 2 a 4): viajan, exploran y pelean a la par. Cualquiera propone a dónde viajar y salen cuando todos tocan "¡Listo!" (así nadie se queda comprando o comiendo); todos pueden explorar y descansar, y en las peleas cada uno juega su turno con su mascota.</span></li>
         <li>${icon('map', 18)}<span><b>Separados</b>: cada uno juega por su lado. Para volver a juntarse, "Ir con..." en este panel te lleva hasta donde está el grupo.</span></li>
         <li>${icon('coins', 18)}<span><b>Lo que ganan se reparte</b>: experiencia, monedas y hallazgos. Lo malo (una trampa, un ladrón) les toca a todos.</span></li>
-        <li>${icon('bag', 18)}<span>Cada uno se queda con su personaje y su mochila, y se pueden pasar cosas entre ustedes. Todo se guarda en la compu de cada uno.</span></li>
+        <li>${icon('bag', 18)}<span>Cada uno se queda con su personaje y su mochila. Para cambiar o regalar cosas, tocá "Intercambiar" arriba. Todo se guarda en la compu de cada uno.</span></li>
       </ul>`;
   }
 
@@ -264,19 +256,16 @@
     overlay.querySelectorAll('[data-party]').forEach((b) => {
       b.addEventListener('click', () => { if (!b.disabled) act(b.dataset.party, overlay); });
     });
-    // v3.2: darle monedas a un compañero
-    overlay.querySelectorAll('[data-party-coins]').forEach((b) => {
+    // v3.48: intercambiar con un compañero (abre la mesa)
+    overlay.querySelectorAll('[data-party-trade]').forEach((b) => {
       b.addEventListener('click', () => {
-        const hid = b.dataset.partyCoins;
-        const input = [...overlay.querySelectorAll('[data-coins-for]')].find((x) => x.dataset.coinsFor === hid);
-        const n = Math.floor(Number(input && input.value) || 0);
-        if (n <= 0) { toast('Escribí cuánto cobre le das.', 'bad'); return; }
-        const r = A.Party.give(hid, '$coins', n);
-        if (r && !r.ok && r.why) toast(r.why, 'bad');
-        else rerender();
+        if (b.disabled) return;
+        const r = A.Trade.ask(b.dataset.partyTrade);
+        if (r && r.ok === false && r.why) { toast(r.why, 'bad'); return; }
+        A.State.openModal('trade', {});
       });
     });
-    if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.48
+    if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.50
     const input = overlay.querySelector('[data-party-code]');
     if (input) {
       input.addEventListener('input', () => {
@@ -430,7 +419,7 @@
   function quickHtml() {
     const q = quickActions();
     if (!q || (!q.html && !q.hint)) return '';
-    // v3.48: un atajo para armar un duelo (abre el panel del grupo)
+    // v3.50: un atajo para armar un duelo (abre el panel del grupo)
     const duel = A.Party.duelPeople && A.Party.duelPeople().length >= 2 && !A.State.combat
       ? `<button type="button" class="pt-quick is-ghost" data-action="party" title="Pelear entre ustedes (1 contra 1, 2 contra 2...)">${icon('swords', 16)}<span>Duelo</span></button>` : '';
     return `<div class="pt-quickbar">${q.hint ? `<span class="pt-quick-hint">${esc(q.hint)}</span>` : ''}${q.html || duel ? `<span class="pt-quick-btns">${q.html || ''}${duel}</span>` : ''}</div>`;
@@ -500,7 +489,7 @@
   function headerButton() {
     const P = A.Party;
     const st = P && P.role ? (P.status === 'connected' ? 'is-on' : 'is-wait') : '';
-    return `<button class="btn-ghost head-btn pt-head-btn ${st}" data-action="party" title="Jugar en grupo">${icon('party', 18)}<span>Grupo</span>${st ? '<i class="pt-dot"></i>' : ''}</button>`;
+    return `<button class="btn-ghost head-btn pt-head-btn ${st}" data-action="party" title="Jugar en grupo">${icon('party', 18)}<span>Grupo</span>${st ? '<i class="pt-dot"></i>' : ''}</button>${A.Views.Trade ? A.Views.Trade.headerButton() : ''}`;
   }
 
   // ============================================================
