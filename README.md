@@ -31,6 +31,7 @@ aventurs/
 │   ├── pueblo.css          La pantalla del lugar con el estilo de las tarjetas nuevas (v3.20.1)
 │   ├── grupo.css           La barra "Tu grupo" con tarjetitas por compañero (v3.22.3); dónde está cada uno y botones de juntarse/separarse (v3.35)
 │   ├── listos.css          El cartel "¿Están listos?": en grupo cualquiera propone viajar y salen cuando todos dicen listo (v3.45)
+│   ├── intercambio.css     La mesa de intercambio entre jugadores (v3.48)
 │   ├── inicio.css          "Nueva aventura" sin scroll en la compu (v3.22.3)
 │   ├── habitante.css       La ventana de cada habitante, más linda (v3.20.3)
 │   ├── eventos.css         La ventana de las escenas: paisaje, historia en pasos y lo que puede salir (v3.23)
@@ -77,7 +78,7 @@ aventurs/
 │   │   ├── gente.js            gente en el camino: mercader ambulante, herido y bandidos (v3.21)
 │   │   └── ...                 encounter, travel, tame, inventory, crafting, npc, explore,
 │   │                           quests, accessories, itemfx, spellbook, schools, bestiary...
-│   ├── net/                link.js (conexión con código) y party.js (el grupo)
+│   ├── net/                link.js (conexión con código), party.js (el grupo) y trade.js (intercambio, v3.48)
 │   ├── vendor/             peerjs.min.js (PeerJS 1.5.5, licencia MIT)
 │   ├── editor/             Editor del mundo
 │   ├── views/              Las pantallas (combat-fx.js: el dado y los efectos de la pelea; escenas.js: la silueta de cada lugar; jefes-escena.js: la puesta en escena de cada jefe, v3.24; pasivas-fx.js: el dibujo de cada pasiva de raza, v3.25; pelea-fondo.js: el fondo de la pelea en pixel art según el lugar, v3.26, y de cada jefe, v3.29)

@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.48.0: intercambio entre jugadores
+
+- El intercambio tiene su propia pantalla: botón **Intercambiar** arriba (al lado de Grupo), cuando hay alguien en el grupo. También desde la ficha de cada compañero en el panel del grupo.
+- Le proponés a un compañero; a él le aparece un cartel abajo a la derecha ("te propone intercambiar") y elige "Ver la mesa" o "Ahora no".
+- La mesa: a la izquierda lo que das, a la derecha lo que te da el otro, y abajo tu mochila. Tocás un objeto para ponerlo (uno por toque) y lo tocás en la mesa para sacarlo. Las monedas se ponen escribiendo cuánto cobre.
+- Los dos tocan "Acepto el cambio". Si alguno cambia algo, se borran los dos "Acepto" (nadie te cambia la oferta a último momento).
+- Se cambia todo junto. Si a alguno no le entra en la mochila, está peleando o se corta, no se hace y cada uno se queda con lo suyo.
+- Si el otro no pone nada, es un regalo ("Acepto regalarlo").
+- Las cosas de misión no se cambian. Si empieza una pelea, la mesa se cierra sola.
+- Del panel del grupo se sacó "Darle monedas" (ahora va por la mesa). "Dar a" desde un objeto de la mochila sigue igual.
+- Hay que actualizar los dos (el grupo pide la misma versión).
+
 ## Versión 3.47.0: criaturas con más detalle
 
 - Todas las criaturas (y también los personajes, las mascotas y los habitantes) se dibujan con el doble de detalle: antes eran 32×32 cuadraditos, ahora 64×64, con la misma forma y las mismas animaciones.
