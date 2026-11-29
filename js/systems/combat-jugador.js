@@ -468,6 +468,8 @@
         addLog(c, 'system', { text: `Espinas: -${ab.dmg} de vida.`, fx: { kind: 'tick', target: 'player', amount: ab.dmg, effect: 'bleed', skill: 'espinas', skillOn: fxKey(target) }, say: { text: `Te lastimás con las espinas de ${n}: ${ab.dmg} de daño.`, tone: 'bad' } });
         announceGuard(c, ab.guard);
       }
+      // v3.51.2: las espinas también te dejan sangrando
+      if (who === 'pet' ? victim.health > 0 : p.hp > 0) inflict(c, victim, 'bleed', { turns: 2, value: A.Skills.valueFor('bleed', tier), source: target.id, say: { text: who === 'pet' ? `${A.Skills.noun(victim).replace(/^./, (ch) => ch.toUpperCase())} queda sangrando por las espinas.` : 'Las espinas te dejan sangrando.', tone: 'bad' } });
     }
   }
 

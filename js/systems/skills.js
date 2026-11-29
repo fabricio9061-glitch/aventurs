@@ -70,7 +70,7 @@
     cuerpo_fuego: { kind: 'passive', name: 'Cuerpo de fuego', icon: 'fire', text: 'El fuego no le hace nada, y si lo golpeás con un arma te podés quemar.', immune: ['fire'] },
     ignifugo: { kind: 'passive', name: 'Escamas ignífugas', icon: 'fire', text: 'El fuego no le hace nada.', immune: ['fire'] },
     cuerpo_hielo: { kind: 'passive', name: 'Cuerpo de hielo', icon: 'cold', text: 'El frío no le hace nada, y si lo golpeás con un arma te podés congelar.', immune: ['cold'] },
-    espinas: { kind: 'passive', name: 'Espinas', icon: 'swords', text: 'Si lo golpeás con un arma, te lastimás con sus espinas.' },
+    espinas: { kind: 'passive', name: 'Espinas', icon: 'swords', text: 'Si lo golpeás con un arma, te lastimás con sus espinas y quedás sangrando (2 turnos).' },
     venenoso: { kind: 'passive', name: 'Venenoso', icon: 'poison', text: 'Sus golpes envenenan más seguido.' },
     renacer: { kind: 'passive', name: 'Renacer', icon: 'fire', text: 'Al caer, renace de sus cenizas, salvo que esté helado. La primera vez vuelve con un cuarto de la vida y la segunda con un octavo; después ya no le quedan brasas.' },
     lider: { kind: 'passive', name: 'Líder', icon: 'crown', text: 'Mientras siga en pie, sus compañeros tienen +1 de precisión.' },

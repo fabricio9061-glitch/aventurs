@@ -177,7 +177,7 @@
   function petKnockedOut(c, pet) {
     pet.health = 0;
     pet.effects = [];
-    addLog(c, 'system', { text: `${pet.name} cayó inconsciente. Despierta con una poción o descansando.`, fx: { kind: 'death', target: 'pet' } });
+    addLog(c, 'system', { text: `${pet.name} cayó inconsciente. Despierta con una hierba de la vida o descansando.`, fx: { kind: 'death', target: 'pet' } });
     A.Bus.emit('pet:knocked-out', { name: pet.name });
   }
 

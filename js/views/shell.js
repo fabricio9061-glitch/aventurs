@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.51.1</span>
+            <span class="version-pill" title="Versión del juego">v3.52.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -521,7 +521,7 @@
             <div class="sb-pv is-xp" title="Experiencia de ${escH(pet.name)}: ${xp} de ${xpNeeded} para subir al nivel ${lvl + 1}"><span class="sb-pv-ic">${ic('xp', 12)}</span><span class="sb-pv-track pc-xp-track"><span style="width:${pct(xp, xpNeeded)}%"></span></span><span class="sb-pv-text num">${xp}<i>/${xpNeeded}</i></span></div>
           </div>
           <div class="pc-actions">
-            <button class="sb-pet-btn" data-pet-action="heal" title="${isKO ? 'Despertarla con una poción o una hierba de la vida' : 'Curarla con una poción'}">${ic('potion', 16)}</button>
+            <button class="sb-pet-btn" data-pet-action="heal" title="${isKO ? 'Despertarla con una hierba de la vida (las pociones no la despiertan)' : 'Curarla con una poción'}">${ic(isKO ? 'herb' : 'potion', 16)}</button>
             <button class="sb-pet-btn ${hungry && !isKO ? 'is-alert' : ''}" data-pet-action="feed" title="Darle de comer${diet ? ` (come ${escH(diet.eats)})` : ''}" ${isKO ? 'disabled' : ''}>${ic('food', 16)}</button>
           </div>
         </div>

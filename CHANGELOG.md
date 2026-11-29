@@ -2,6 +2,33 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.52.0: lo malo te sigue después de pelear
+
+- Si terminás una pelea **envenenado, sangrando, con frío, maldito, ciego, sin voz, con miedo, aturdido, electrizado o con ácido**, eso **te sigue**: entrás a la próxima pelea con los turnos que le quedaban (afuera de la pelea no corre ni te hace daño). Lo mismo con tu mascota. Ganes o huyas.
+- Al empezar la pelea siguiente, el narrador te lo recuerda ("Venís con veneno (3 turnos) de la pelea anterior").
+- Lo que es del momento (fuego, derribado, atrapado, en guardia, las mejoras de pociones) se termina con la pelea, como antes.
+- En la **ficha** aparece abajo de las barras: "Te quedó: Veneno 3". Si tenés con qué curarlo en la mochila, **un clic** lo usa. Si no, al pasar el mouse te dice qué comprar.
+- Se cura con: **Antídoto** (veneno), **Venda limpia** (sangrado, nueva) o **Poción purificadora** (todo lo malo, nueva; también le saca lo malo a tu mascota). Ahora se pueden usar fuera de la pelea. También sirven los pergaminos y hechizos que limpian.
+- Las tres se venden en todas las tiendas que venden pociones de curación (y en los vendedores del camino).
+- Caer y que te rescaten te deja limpio. Dormir en la posada no lo cura. Un duelo no lo cura: al terminar volvés con lo que traías.
+- En grupo funciona igual para todos. **Actualicen los dos** (cambió la versión del grupo).
+
+## Versión 3.51.4: a la mascota la despierta solo la hierba de la vida
+
+- Si tu mascota queda **inconsciente**, las pociones ya no la despiertan: hace falta una **hierba de la vida** (o descansar). El botón de la ficha de la mascota muestra la hierba cuando está inconsciente y la usa directo.
+- El Pergamino de curación masiva cura a tu mascota solo si está despierta.
+- Las pociones la siguen curando como siempre cuando está despierta.
+
+## Versión 3.51.3: los números de la pelea se pintan con los efectos
+
+- En la tarjeta de pelea, PREC, DAÑO, ARM y VEL se ponen **verdes** si un efecto los sube (poción de fuerza, grito de guerra...) y **rojos** si los bajan (miedo, ácido, ceguera...), igual que el dado de defensa. Vale para tu personaje, tus compañeros y las mascotas (las criaturas ya lo tenían).
+- El daño de la mascota ahora muestra el +1 o −1 del grito o del miedo (antes se aplicaba pero no se veía).
+
+## Versión 3.51.2: las espinas hacen sangrar
+
+- **Espinas (pasiva):** si golpeás con un arma a una criatura con espinas, además del daño de siempre quedás sangrando por 2 turnos (se acumula hasta 3 cargas si seguís pegándole). A tu mascota le pasa lo mismo. La tienen la Dríade, el Ent, el Ent Anciano, la Medusa abisal, el Estegosaurio, el Árbol soñador y el Pecado de la envidia.
+- Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
+
 ## Versión 3.51.1: la tienda no salta arriba al comprar o vender
 
 - Al comprar, vender o tocar un objeto en la tienda (y en los talleres), la ventana se queda donde estabas. Antes subía hasta arriba del todo.
