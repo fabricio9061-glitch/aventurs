@@ -44,7 +44,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 ## Versión 3.51.2: las espinas hacen sangrar
 
-- **Espinas (pasiva):** si golpeás con un arma a una criatura con espinas, además del daño de siempre quedás sangrando por 2 turnos (se acumula hasta 3 cargas si seguís pegándole). A tu mascota le pasa lo mismo. La tienen la Dríade, el Ent, el Ent Anciano, la Medusa abisal, el Estegosaurio, el Árbol soñador y el Pecado de la envidia.
+- **Espinas (pasiva):** si golpeás con un arma a una criatura con espinas, además del daño de siempre quedás sangrando por 2 turnos (se acumula sin límite: cada golpe suma una carga). A tu mascota le pasa lo mismo. La tienen la Dríade, el Ent, el Ent Anciano, la Medusa abisal, el Estegosaurio, el Árbol soñador y el Pecado de la envidia.
 - Jugar en grupo: cambiaron las reglas, así que los dos tienen que tener esta versión.
 
 ## Versión 3.51.1: la tienda no salta arriba al comprar o vender

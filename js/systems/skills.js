@@ -1080,7 +1080,7 @@
   const LASTING = ['stun', 'grab', 'fear', 'blind', 'prone', 'curse', 'corrode', 'silence', 'noheal'];
   function playerHas(type) {
     const p = A.State.player;
-    // v3.44.5: los efectos se acumulan; solo no lo repite si ya tiene las 3 cargas
+    // v3.44.5: los efectos se acumulan (sin tope desde v3.45.2)
     return !!(p && A.Balance.stackFull(p, type));
   }
 
@@ -1478,7 +1478,7 @@
     rechargePassives(pet, k); // v3.46.4: también las de tu mascota
     const opts = activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal && ready(pet, sk)).filter((sk) => {
       if (sk.when === 'hurt' || sk.act === 'heal') return hurt(pet);
-      // v3.44.5: los efectos se acumulan: solo no lo repite con las 3 cargas
+      // v3.44.5: los efectos se acumulan (sin tope desde v3.45.2)
       if (sk.act === 'guard') return !A.Balance.stackFull(pet, 'guard');
       if (sk.act === 'debuff') return !A.Balance.stackFull(target, sk.status) && !immune(target, sk.status);
       return true;
