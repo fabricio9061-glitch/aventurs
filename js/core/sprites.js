@@ -540,19 +540,31 @@
       }
           if (ox || oy) P.recolor(['b'], 'b~', (x, y) => inE(x, y, hx - 1, hy, hr + 2.5, hr + 1.2)); // las de atrás, más oscuras
     }
-    // v3.53.6: la esfinge tiene cara de persona con el tocado de rayas (nemes)
+    // v3.53.10: la esfinge griega: cabeza de mujer con pelo rubio trenzado y
+    // diadema de oro, sobre un pecho de persona que tapa el pelo y las plumas
     if (o.sphinx) {
-      const hx = hx0 + 0.6, hy = hy0;
-      P.poly([[hx - hr * 0.6, hy - hr * 0.9], [hx + hr * 0.9, hy - hr * 0.95], [hx + hr * 1.4, hy + hr * 1.7], [hx - hr * 0.1, hy + hr * 1.8], [hx - hr * 0.1, hy + hr * 0.6]], 'cl');
-      P.recolor(['cl'], 'a', (x, y) => Math.floor((y - hy) * 1.25) % 2 === 0);
-      P.ell(hx - 0.4, hy + 0.3, hr * 0.78, hr * 0.98, 'sk');
-      P.ell(hx + 0.2, hy - hr * 0.72, hr * 0.95, hr * 0.42, 'cl');
-      P.recolor(['cl'], 'a', (x, y) => y < hy - hr * 0.3 && Math.floor(x * 1.2) % 2 === 0);
-      P.fine(hx - hr * 0.7, hy - 0.2, 'k'); P.fine(hx - hr * 0.2, hy - 0.2, 'k');
-      P.line([[hx - hr * 0.85, hy - 0.8], [hx - hr * 0.1, hy - 0.8]], 0.22, 0.22, 'k');
-      P.line([[hx - hr * 0.85, hy + 0.2], [hx - hr * 1.05, hy + 1.2], [hx - hr * 0.7, hy + 1.3]], 0.3, 0.3, 'sk~');
-      P.line([[hx - hr * 0.7, hy + 2.1], [hx - hr * 0.2, hy + 2.1]], 0.22, 0.22, 'sk~');
-      P.line([[hx - 0.4, hy + hr * 0.95], [hx - 0.4, hy + hr + 1.4]], 0.45, 0.35, 'a'); // barba de faraón
+      const hx = hx0 + 1.6, hy = hy0 - 4.2;
+      // pecho y cuello (de persona), tapados por el pelo y un collar de plumas
+      P.ell(hx + 1.4, hy + hr + 2.4, hr * 0.85, hr * 0.95, 'sk');
+      P.line([[hx + 0.6, hy + 1], [hx + 1.2, hy + hr + 2.4]], 1.2, 1.2, 'sk');
+      P.ell(hx + 1.4, hy + hr + 3.8, hr * 1.0, 1.9, 'c'); // pelaje de león que sube por el pecho
+      // pelo largo detrás
+      P.poly([[hx - hr * 0.5, hy - hr * 0.7], [hx + hr * 1.1, hy - hr * 0.8], [hx + hr * 1.5, hy + hr * 1.2], [hx + hr * 1.2, hy + hr * 2.4], [hx + hr * 0.3, hy + hr * 1.4]], 'hr');
+      P.ell(hx - 0.2, hy + 0.2, hr * 0.8, hr * 0.98, 'sk');
+      // flequillo y trenzas que caen sobre el pecho
+      P.ell(hx + 0.5, hy - hr * 0.7, hr * 0.9, hr * 0.42, 'hr');
+      for (const dx of [hr * 0.55, hr * 1.25]) {
+        const pts = [];
+        for (let i = 0; i <= 7; i++) pts.push([hx + dx + Math.sin(i * 1.4) * 0.35, hy + 0.6 + i * 0.95]);
+        P.line(pts, 0.65, 0.4, 'hr~');
+      }
+      // diadema de oro
+      P.line(bez([hx - hr * 0.8, hy - hr * 0.5], [hx - hr * 0.3, hy - hr * 1.15], [hx + hr * 0.7, hy - hr * 1.2], [hx + hr * 1.1, hy - hr * 0.6], 10), 0.4, 0.4, 'a');
+      // cara: ojos, nariz y boca
+      P.fine(hx - hr * 0.62, hy - 0.1, 'k'); P.fine(hx - hr * 0.08, hy - 0.1, 'k');
+      P.fine(hx - hr * 0.62, hy - 0.6, 'hr~'); P.fine(hx - hr * 0.08, hy - 0.6, 'hr~');
+      P.line([[hx - hr * 0.86, hy + 0.2], [hx - hr * 1.0, hy + 1.1], [hx - hr * 0.72, hy + 1.2]], 0.25, 0.25, 'sk~');
+      P.line([[hx - hr * 0.7, hy + 1.9], [hx - hr * 0.35, hy + 1.9]], 0.25, 0.25, 'r');
     }
     if (o.wings === 'bat') batWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);
     if (o.wings === 'feather') featherWingSide(P, cx - 1, cy - ry + 1.5, o.wingSize, false);

@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.10: la Esfinge griega
+
+- La Esfinge ahora es la griega: cabeza de mujer con pelo rubio, trenzas y diadema de oro, cuerpo de león y alas grises de águila.
+
 ## Versión 3.53.9: la Quimera, como la de la imagen
 
 - La Quimera tiene alas blancas de plumas, melena con púas y colmillos. La cabeza de carnero (gris azulada, con el cuerno enrulado) le sale del pecho, abajo de la de león, y la cola es una serpiente verde.
