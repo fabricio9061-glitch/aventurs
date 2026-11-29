@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.45.3: poción en la Aldea de los Faroles
+
+- **Ilda la posadera** ahora vende **Poción de curación** en vez de Poción de curación menor.
+
 ## Versión 3.45.2: cargas sin tope
 
 - **Los efectos se acumulan sin límite:** ya no se frenan en x3. Cada vez que se repite un efecto suma una carga más: más daño por turno, más bonus o más penalización, y la chapita muestra el número que sea (x4, x7...).
