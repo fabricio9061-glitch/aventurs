@@ -29,9 +29,9 @@
   const WORD = { poison: 'el veneno', fire: 'el fuego', cold: 'el frío', shock: 'los rayos', bleed: 'el sangrado', blind: 'la ceguera', silence: 'el silencio', prone: 'caer al suelo', fear: 'el miedo', grab: 'quedar atrapado', corrode: 'el ácido', curse: 'las maldiciones', stun: 'quedar aturdido' };
   const ELEMENT_WORD = { fire: 'de fuego', cold: 'de hielo', shock: 'eléctrico', poison: 'venenoso' };
   const FX_ELEMENT = { fire: 'fire', cold: 'ice', ice: 'ice', shock: 'shock', poison: 'poison', holy: 'holy' };
-  const BUFF_ICON = { dodge: 'boot', damage: 'swords', armor: 'shield', precision: 'target', defense: 'boot', speed: 'boot', regen: 'heal', reflect: 'spark', invisible: 'eye', immune: 'star', invincible: 'crown', resist: 'star' };
-  const BUFF_NAME = { dodge: 'Agilidad', damage: 'Fuerza', armor: 'Escudo', precision: 'Puntería', defense: 'Agilidad', speed: 'Prisa', regen: 'Regeneración', reflect: 'Espinas', invisible: 'Invisible', immune: 'Inmune', invincible: 'Invencible', resist: 'Protección' };
-  const FLAGS = ['invisible', 'immune', 'invincible'];
+  const BUFF_ICON = { dodge: 'boot', damage: 'swords', armor: 'shield', precision: 'target', defense: 'boot', speed: 'boot', regen: 'heal', reflect: 'spark', invisible: 'eye', immune: 'star', invincible: 'crown', thornproof: 'shield', resist: 'star' };
+  const BUFF_NAME = { dodge: 'Agilidad', damage: 'Fuerza', armor: 'Escudo', precision: 'Puntería', defense: 'Agilidad', speed: 'Prisa', regen: 'Regeneración', reflect: 'Espinas', invisible: 'Invisible', immune: 'Inmune', invincible: 'Invencible', thornproof: 'Contra espinas', resist: 'Protección' };
+  const FLAGS = ['invisible', 'immune', 'invincible', 'thornproof'];
 
   const turnsTxt = (n) => `${n} ${n === 1 ? 'turno' : 'turnos'}`;
   const pctTxt = (x) => `${Math.round(x * 100)}%`;
@@ -77,7 +77,7 @@
 
   /** Suma de las mejoras activas de alguien. */
   function buffMods(entity) {
-    const out = { damage: 0, armor: 0, precision: 0, defense: 0, speed: 0, regen: 0, reflect: 0, invisible: false, immune: false, invincible: false, resist: [] };
+    const out = { damage: 0, armor: 0, precision: 0, defense: 0, speed: 0, regen: 0, reflect: 0, invisible: false, immune: false, invincible: false, thornproof: false, resist: [] };
     for (const b of buffsOf(entity)) {
       for (const k of Object.keys(b.mods || {})) {
         const v = b.mods[k];
@@ -202,6 +202,7 @@
       case 'invisible': return 'los ataques te fallan';
       case 'immune': return 'ningún efecto malo te toca';
       case 'invincible': return 'nada te hace daño';
+      case 'thornproof': return 'las espinas no te lastiman ni te hacen sangrar';
       case 'resist': return `${joinY((ef.types || []).map((x) => WORD[x] || x))} no te afecta`;
       default: return '';
     }

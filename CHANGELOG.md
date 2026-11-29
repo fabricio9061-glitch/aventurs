@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.1: Savia de corteza, contra las espinas
+
+- Poción nueva: **Savia de corteza**. Por **6 turnos** las **Espinas** no te lastiman ni te dejan sangrando cuando golpeás con el arma. Pensada para los guerreros que pelean de cerca contra el **Ent** y el **Ent Anciano**.
+- Se toma en la pelea como cualquier poción, y se puede volver a tomar sin límite (se acumula).
+- La venden **Sylveth la druida** (Santuario del Roble, al lado del Bosque de los Sueños), **Tobin el buhonero** (Aldea de los Faroles), **Mara la contrabandista** (Puerto Calavera), **Orsolya la boticaria** (Velmora) y **Seren la sabia** (Bastión del Alba). Cuesta poco.
+- También se prepara en **alquimia** con 1 Madera dura y 1 Hierba curativa.
+- Probado: un orco nivel 7 contra el Ent Anciano pasa de ganar 46 de 60 peleas a 53 de 60 con la savia, y no recibe ni una espina.
+
 ## Versión 3.53.0: cada habilidad se ve en la pelea
 
 - Las habilidades que antes solo hacían brillar a la criatura ahora **viajan hasta su blanco** y se ven:

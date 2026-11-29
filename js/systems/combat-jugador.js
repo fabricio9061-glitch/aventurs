@@ -457,7 +457,10 @@
     if (re.dread && Math.random() < re.dread) {
       inflict(c, victim, 'fear', { turns: 2, value: 1, source: target.id, say: { text: who === 'pet' ? `${A.Skills.noun(victim).replace(/^./, (ch) => ch.toUpperCase())} mira a ${n} de cerca y se encoge de miedo.` : `Al golpearlo ves de cerca a ${n} y un miedo antiguo te paraliza las manos.`, tone: 'bad' } });
     }
-    if (re.thorns > 0) {
+    // v3.53.1: la Savia de corteza (poción) hace que las espinas no te lastimen ni te hagan sangrar
+    if (re.thorns > 0 && who !== 'pet' && A.ItemFx && A.ItemFx.buffMods(p).thornproof) {
+      addLog(c, 'system', { text: 'Las espinas no te atraviesan la piel.', say: { text: `Las espinas de ${n} resbalan sobre tu piel endurecida por la savia.`, tone: 'good' } });
+    } else if (re.thorns > 0) {
       if (who === 'pet') {
         victim.health = Math.max(0, victim.health - re.thorns);
         addLog(c, 'system', { text: `${victim.name} se lastima con las espinas (-${re.thorns}).`, fx: { kind: 'tick', target: 'pet', amount: re.thorns, effect: 'bleed', skill: 'espinas', skillOn: fxKey(target) }, say: { text: `${A.Skills.noun(victim).replace(/^./, (ch) => ch.toUpperCase())} se lastima con las espinas de ${n}: ${re.thorns} de daño.`, tone: 'bad' } });

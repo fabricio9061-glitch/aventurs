@@ -771,7 +771,7 @@
       if (ef.type === 'cure') v += 12;
       if (ef.type === 'escape') v += 40;
       if (ef.type === 'buff') {
-        const PER = { damage: 5, armor: 5, precision: 3, defense: 3, regen: 2.4, invisible: 30, resist: 3, immune: 6, reflect: 40, invincible: 60, speed: 2 };
+        const PER = { damage: 5, armor: 5, precision: 3, defense: 3, regen: 2.4, invisible: 30, resist: 3, immune: 6, reflect: 40, invincible: 60, thornproof: 6, speed: 2 };
         const turns = ef.duration || 3;
         let per = (PER[ef.stat] || 3) * (ef.amount || 1);
         for (const k of Object.keys(ef.also || {})) per += (PER[k] || 3) * Math.max(0, ef.also[k]);
