@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.51.1: la tienda no salta arriba al comprar o vender
+
+- Al comprar, vender o tocar un objeto en la tienda (y en los talleres), la ventana se queda donde estabas. Antes subía hasta arriba del todo.
+
 ## Versión 3.51.0: duelos entre jugadores
 
 - **En grupo pueden pelear entre ustedes:** 1 contra 1, 2 contra 2 o disparejo (1 contra 2, 1 contra 3...). En el panel del **Grupo** (o con el botón **Duelo** de la barra del costado) elegís de qué lado va cada uno (Rojos o Azules) y tocás "Proponer duelo". Empieza cuando todos dicen "¡Listo!".
