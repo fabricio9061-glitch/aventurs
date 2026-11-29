@@ -24,7 +24,7 @@
      - Ataca al mismo enemigo que vos (si cae, al que tenga menos vida).
      - Los enemigos le pegan a ella 30% de las veces.
      - A 0 de vida queda inconsciente: no actúa ni gana XP ese combate.
-       Despierta con una poción o descansando (ver js/systems/tame.js).
+       Despierta con una hierba de la vida o descansando (ver js/systems/tame.js).
      - Con hambre (saciedad 0) pega la mitad.
 
    v2.4: accesorios (A.Accessories) y pociones/pergaminos (A.ItemFx):

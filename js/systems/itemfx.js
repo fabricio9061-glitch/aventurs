@@ -223,7 +223,7 @@
       case 'heal':
         if (ef.pct) out.push(ef.pct >= 1 ? 'Te cura toda la vida' : `Te cura el ${pctTxt(ef.pct)} de tu vida`);
         else if (ef.amount) out.push(`Te cura ${ef.amount} de vida (de ${rangeTxt(ef.amount)})`);
-        if (ef.pet) out.push('También cura a tu mascota (y la despierta)');
+        if (ef.pet) out.push('También cura a tu mascota (si está despierta)');
         break;
       case 'mana':
         out.push(`Te devuelve ${ef.amount} de maná (de ${rangeTxt(ef.amount)})`);
@@ -452,8 +452,9 @@
     if (ef.pet && p.pet) {
       const pet = p.pet;
       const max = pet.maxHealth || 1;
-      if (pet.health < max) {
-        const wasKO = pet.health <= 0;
+      // v3.51.2: a la mascota inconsciente no la despierta: solo la hierba de la vida
+      if (pet.health > 0 && pet.health < max) {
+        const wasKO = false;
         const b = pet.health;
         pet.health = Math.min(max, pet.health + Math.max(1, Math.round(max * (ef.pct || 0.5))));
         if (pet.health > b) parts.push(`${pet.name} +${pet.health - b}${wasKO ? ' (despertó)' : ''}`);
@@ -486,7 +487,7 @@
     const hurt = p.hp < p.maxHp;
     const hungry = (p.food || 0) < (p.maxFood || 20);
     const lowMana = p.hasMagic && p.mana < p.maxMana;
-    const petHurt = !!(ef.pet && p.pet && p.pet.health < (p.pet.maxHealth || 1));
+    const petHurt = !!(ef.pet && p.pet && p.pet.health > 0 && p.pet.health < (p.pet.maxHealth || 1));
     const heals = ef.type === 'heal' || !!item.healAmount || !!ef.heal || (ef.type === 'cleanse' && ef.pct);
     const feeds = ef.type === 'food' || !!item.foodValue || !!item.hungerRestore || !!ef.hungerRestore;
     const mana = ef.type === 'mana' || !!ef.manaRestore;

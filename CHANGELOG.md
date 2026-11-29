@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.51.2: a la mascota la despierta solo la hierba de la vida
+
+- Si tu mascota queda **inconsciente**, las pociones ya no la despiertan: hace falta una **hierba de la vida** (o descansar). El botón de la ficha de la mascota muestra la hierba cuando está inconsciente y la usa directo.
+- El Pergamino de curación masiva cura a tu mascota solo si está despierta.
+- Las pociones la siguen curando como siempre cuando está despierta.
+
 ## Versión 3.51.1: la tienda no salta arriba al comprar o vender
 
 - Al comprar, vender o tocar un objeto en la tienda (y en los talleres), la ventana se queda donde estabas. Antes subía hasta arriba del todo.
