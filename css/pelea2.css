@@ -556,14 +556,12 @@
 }
 
 /* v3.44.1: la dificultad del dado cambia de color cuando sube (guardia) o baja */
-.cb-sprite .cb-dc.is-up b { color: #0b7a2e; text-shadow: 0 0 2px #fff, 0 0 4px #fff; }
 .cb-sprite .cb-dc.is-up { filter: drop-shadow(0 0 6px rgba(80, 255, 130, 0.55)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
-.cb-sprite .cb-dc.is-down b { color: #b3261e; text-shadow: 0 0 2px #fff; }
 
 /* v3.44.4: cuánto le cambió la defensa, abajo del dado, y lo que hace cada efecto en su chapita */
-.cb-sprite .cb-dc-delta { position: absolute; top: 34px; right: 4px; z-index: 4; padding: 1px 6px; border-radius: 9px; font-size: 12px; font-weight: 800; line-height: 15px; color: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: auto; }
-.cb-sprite .cb-dc-delta.is-down { background: #c0392b; }
-.cb-sprite .cb-dc-delta.is-up { background: #1e8e46; }
+.cb-sprite .cb-dc-delta { position: absolute; top: 31px; right: 19px; transform: translateX(50%); z-index: 4; padding: 0 5px; border-radius: 8px; border: 1.5px solid rgba(255, 255, 255, 0.85); font-size: 11px; font-weight: 800; line-height: 14px; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.5); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6); pointer-events: auto; white-space: nowrap; }
+.cb-sprite .cb-dc-delta.is-down { background: linear-gradient(#e0533f, #9e2418); }
+.cb-sprite .cb-dc-delta.is-up { background: linear-gradient(#3cbf63, #16692f); }
 .cb-sprite .cb-dc.is-down { filter: drop-shadow(0 0 6px rgba(255, 90, 70, 0.6)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 .cb-fx .cb-fx-tag { font-style: normal; font-weight: 800; font-size: 10px; letter-spacing: 0.02em; margin: 0 2px 0 1px; color: #ffd9d2; white-space: nowrap; }
 .cb-fx.is-good .cb-fx-tag { color: #d6ffd0; }

@@ -1973,8 +1973,31 @@
   function dcBadge(n, opts = {}) {
     const size = opts.size || 26;
     const title = opts.title || `Dificultad del dado: para acertarle, el dado de 20 más tu precisión tiene que llegar a ${n}.`;
-    return `<span class="dc-badge ${opts.cls || ''}" style="--dc-size:${size}px" title="${String(title).replace(/"/g, '&quot;')}">${icon('d20', { size })}<b>${n}</b></span>`;
+    return `<span class="dc-badge ${opts.cls || ''}" style="--dc-size:${size}px" title="${String(title).replace(/"/g, '&quot;')}">${D20_SVG}<b>${n}</b></span>`;
   }
+
+  // v3.46.6: el dado dibujado de verdad (un D20 con caras con luz y sombra, borde marcado).
+  // Los colores salen de variables CSS (.dc-badge, .is-up verde, .is-down rojo).
+  const D20_SVG = (() => {
+    const T = [16, 1], UR = [29.5, 8.6], LR = [29.5, 23.4], B = [16, 31], LL = [2.5, 23.4], UL = [2.5, 8.6];
+    const a = [16, 8.4], b = [25.4, 22.4], c = [6.6, 22.4];
+    const f = (pts, v) => `<polygon points="${pts.map((q) => q.join(',')).join(' ')}" style="fill:var(${v})"/>`;
+    const faces = [
+      f([T, a, UL], '--d20-hi'), f([T, UR, a], '--d20-mid'),
+      f([UL, a, c], '--d20-hi'), f([UR, b, a], '--d20-mid'),
+      f([UL, c, LL], '--d20-mid'), f([UR, LR, b], '--d20-lo'),
+      f([LL, c, B], '--d20-lo'), f([LR, B, b], '--d20-dk'), f([c, b, B], '--d20-lo'),
+      f([a, b, c], '--d20-face'),
+    ].join('');
+    const L = (p, q) => `M${p[0]} ${p[1]}L${q[0]} ${q[1]}`;
+    const edges = [L(T, a), L(UL, a), L(UR, a), L(UL, c), L(LL, c), L(UR, b), L(LR, b), L(B, b), L(B, c), L(a, b), L(b, c), L(c, a)].join('');
+    const rim = [T, UR, LR, B, LL, UL].map((q) => q.join(',')).join(' ');
+    return `<svg class="d20-svg" viewBox="0 0 32 32" aria-hidden="true">${faces}`
+      + `<path d="${edges}" style="fill:none;stroke:var(--d20-edge);stroke-width:0.7;stroke-linejoin:round;opacity:.75"/>`
+      + `<polygon points="16,9.9 23.9,21.6 8.1,21.6" style="fill:none;stroke:#fff;stroke-width:0.6;opacity:.55"/>`
+      + `<polygon points="${rim}" style="fill:none;stroke:var(--d20-edge);stroke-width:1.3;stroke-linejoin:round"/>`
+      + `<path d="M3.6 9.2L16 2.1" style="stroke:#fff;stroke-width:0.9;stroke-linecap:round;opacity:.7"/></svg>`;
+  })();
 
   /** URL (data:) de un ícono, para usarlo dentro de un SVG (el mapa). */
   function iconUrl(name) {

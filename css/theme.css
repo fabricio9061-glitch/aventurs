@@ -715,17 +715,25 @@ h1, h2, h3,
   cursor: help;
   vertical-align: middle;
 }
+.dc-badge {
+  --d20-face: #fff8e4; --d20-hi: #f3e2b4; --d20-mid: #dcc080; --d20-lo: #b48f4e; --d20-dk: #8a6630; --d20-edge: #4a2f0c;
+  --d20-num: #3a2408; --d20-num-glow: rgba(255, 250, 230, 0.95);
+}
+.dc-badge.is-up { --d20-face: #eaffec; --d20-hi: #a8e8b4; --d20-mid: #5cc275; --d20-lo: #2f8a47; --d20-dk: #1d6431; --d20-edge: #0b3a19; --d20-num: #0a4a1e; }
+.dc-badge.is-down { --d20-face: #ffeae5; --d20-hi: #f5a99a; --d20-mid: #dc604d; --d20-lo: #a33326; --d20-dk: #7a1f16; --d20-edge: #430b05; --d20-num: #6e130b; }
+.dc-badge .d20-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
 .dc-badge .px-sprite { position: absolute; inset: 0; display: block; }
 .dc-badge b {
   position: relative;
   z-index: 1;
-  margin-top: 6%;
+  margin-top: 13%;
   font-family: var(--font-display);
-  font-weight: var(--fw-bold);
-  font-size: calc(var(--dc-size, 26px) * 0.42);
+  font-weight: 800;
+  font-size: calc(var(--dc-size, 26px) * 0.36);
+  letter-spacing: -0.02em;
   line-height: 1;
-  color: #3a2408;
-  text-shadow: 0 1px 0 rgba(255, 248, 225, 0.8);
+  color: var(--d20-num);
+  text-shadow: 0 0 2px var(--d20-num-glow), 0 0 2px var(--d20-num-glow), 0 1px 0 var(--d20-num-glow);
 }
 .cb-sprite .cb-dc { position: absolute; top: 0; right: 2px; z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 .creature-chip .creature-dc { margin-left: 2px; }

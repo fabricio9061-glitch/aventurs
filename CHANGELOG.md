@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.46.6: el dado se ve mejor
+
+- El dado de defensa (el número que hay que sacar para pegarle a alguien) ahora es un D20 dibujado de verdad: caras con luz y sombra, borde marcado y el número más claro. Es el mismo estilo que el dado grande que rueda al atacar.
+- Cuando la defensa sube (guardia) el dado entero se pone verde; cuando baja (derribado, frío, expuesto) se pone rojo.
+- La chapita de abajo (+3 / −3) quedó centrada debajo del dado, con borde blanco.
+- El dado nuevo también aparece en el mapa, el bestiario y las escenas.
+
 ## Versión 3.46.5: las pasivas, siempre que se cumple su condición
 
 Una pasiva no se recarga por turnos: se activa cada vez que se da lo que dice. Se sacó la recarga de la v3.46.4 y se reescribieron las 11 que solo servían una vez:
