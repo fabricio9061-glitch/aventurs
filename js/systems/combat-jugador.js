@@ -115,7 +115,8 @@
     } else if (T.area) {
       const dice = T.area.dice(b);
       for (const e of hittableEnemies()) {
-        const dmg = Math.max(1, A.Utils.rollDice(dice));
+        let dmg = Math.max(1, A.Utils.rollDice(dice));
+        if (A.Affinity) dmg = A.Affinity.apply(e, 'rayo', dmg).dmg; // v3.59.0: es una descarga
         e.hp = Math.max(0, e.hp - dmg);
         addLog(c, 'player', { text: `${T.name}: ${e.displayName} recibe ${dmg} de daño.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'shock' }, say: { text: `La descarga sacude a ${A.Skills ? A.Skills.noun(e) : e.displayName}: ${dmg} de daño.`, tone: 'good' } });
         if (e.hp <= 0) enemyDown(c, e, 'player');
@@ -334,6 +335,9 @@
     // v3.46.5: Caparazón / Gelatinoso: cada golpe de arma, un cuarto menos (el crítico no)
     const soft = A.Skills && !pw ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };
     finalDmg = soft.dmg;
+    // v3.59.0: tipo de daño (físico, salvo armas con otro tipo): débil o resiste
+    const afn = A.Affinity ? A.Affinity.apply(target, A.Affinity.weaponType(st.weapon), finalDmg) : { dmg: finalDmg, kind: null };
+    finalDmg = afn.dmg;
     target.hp = Math.max(0, target.hp - finalDmg);
     if (mark) P().consumeMark(target);
     let passive = null;
@@ -361,7 +365,8 @@
       roll: r.roll, bonus: st.attack, total: r.total, vs: es.defense, vsLabel: 'defensa',
       rawDmg, targetArmor: es.armor, dmg: finalDmg, hpAfter: target.hp, hpMax: target.maxHp,
       result: r.crit ? 'crit' : 'hit',
-      softened: soft.skill,
+      softened: soft.skill || (afn.kind ? `afin_${afn.kind}` : null),
+      afin: afn.say || undefined, dmgType: afn.type,
       fx: { kind: 'attack', actor: 'player', target: fxKey(target) },
     });
     // v2.2.1: los híbridos recuperan maná al acertar con el arma
@@ -392,6 +397,7 @@
         say: { text: `Tu núcleo se sobrecarga y el golpe suelta una descarga: +${core.main} de daño${arcTo ? `, y un arco eléctrico le salta a ${A.Skills ? A.Skills.noun(arcTo) : arcTo.displayName} (${core.arc})` : ''}.`, tone: 'good' },
       });
       if (arcTo) {
+        if (A.Affinity) core.arc = A.Affinity.apply(arcTo, 'rayo', core.arc).dmg; // v3.59.0
         arcTo.hp = Math.max(0, arcTo.hp - core.arc);
         addLog(c, 'player', { text: `La descarga alcanza a ${arcTo.displayName}: ${core.arc} de daño.`, target: arcTo.displayName, dmg: core.arc, hpAfter: arcTo.hp, hpMax: arcTo.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(arcTo), element: 'shock', chain: true }, say: { text: '', tone: 'good' } });
         if (arcTo.hp <= 0) enemyDown(c, arcTo, 'player');
@@ -627,8 +633,20 @@
       targets.forEach((t, i) => {
         const def = enemyStats(t).defense;
         // v3.11: el 20 llega siempre; el crítico de 19 (elfo, anillo) solo si llega a la defensa de esta criatura
-        const hit = !r || r.roll === 20 || (!r.fumble && r.total >= def);
+        let hit = !r || r.roll === 20 || (!r.fumble && r.total >= def);
         const tcrit = !!(r && r.crit && hit);
+        // v3.59.0: Ilusiones y Escurridizo también engañan a los hechizos
+        const sdodge = hit && A.Skills ? A.Skills.dodgeHit(t, { hit: true, crit: tcrit }, null, spell) : null;
+        if (sdodge) {
+          addLog(c, 'player', {
+            text: `${t.displayName} evita ${spell.name} (${A.Skills.get(sdodge.skill).name}).`,
+            actor: p.name, target: t.displayName, actorIcon: '', spell: spell.name,
+            ...(r && i === 0 ? { roll: r.roll, bonus, total: r.total, vs: def, vsLabel: 'defensa' } : {}), result: 'evaded', dodgeSkill: sdodge.skill,
+            fx: { kind: 'spell', actor: 'player', target: fxKey(t), element: spellElement(spell), icon: '', miss: true, chain: i > 0 },
+            spellId: spell.id, say: { text: sdodge.say, tone: 'neutral' },
+          });
+          return;
+        }
         const roll = r && i === 0 ? { roll: r.roll, bonus, total: r.total, vs: def, vsLabel: 'defensa' } : {};
         const noun = A.Skills ? A.Skills.noun(t) : t.displayName;
         if (!hit) {
@@ -670,10 +688,14 @@
         // v3.12: los escudos (de fe, de fuerza, de monedas) también frenan los hechizos
         const shield = A.Skills && A.Skills.shieldAbsorb ? A.Skills.shieldAbsorb(t, finalDmg) : { dmg: finalDmg, skill: null };
         finalDmg = shield.dmg;
+        // v3.59.0: tipo de daño del hechizo (fuego, hielo, rayo, naturaleza, sombra, luz, arcano)
+        const safn = A.Affinity ? A.Affinity.apply(t, A.Affinity.spellType(spell), finalDmg, p.raceId === 'infernal' ? { pierce: ['fuego'] } : null) : { dmg: finalDmg, kind: null }; // el fuego infernal no se resiste
+        finalDmg = safn.dmg;
         t.hp = Math.max(0, t.hp - finalDmg);
         addLog(c, 'player', {
           text: tcrit ? `¡${spell.name} crítico a ${t.displayName}!` : `${spell.name} hiere a ${t.displayName}`,
-          ...(shield.skill ? { softened: shield.skill } : {}),
+          ...(shield.skill ? { softened: shield.skill } : safn.kind ? { softened: `afin_${safn.kind}` } : {}),
+          afin: safn.say || undefined, dmgType: safn.type,
           actor: p.name, target: t.displayName, actorIcon: '',
           rawDmg, targetArmor: armor, dmg: finalDmg, hpAfter: t.hp, hpMax: t.maxHp,
           damageDice: power ? `${tDice}+${power}` : tDice,

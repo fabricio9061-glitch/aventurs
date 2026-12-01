@@ -2,6 +2,20 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.59.0: tipos de daño, debilidades y resistencias
+
+Primera parte del cambio grande del combate (que ninguna clase tenga ventaja sobre otra).
+
+- **Cada golpe y cada hechizo tiene un tipo:** físico (armas, mordidas) o una magia: fuego, hielo, rayo, naturaleza, sombra, luz o arcano. Cada magia es distinta.
+- **Cada criatura tiene debilidades y resistencias:** si es débil a algo, le pega la mitad más; si lo resiste, le entra un cuarto menos. Algunas resisten **toda la magia** (dragones, gólems, los de mente arcana). Se ve en su ficha del bestiario ("Tipos de daño") y al pasar el mouse por su tarjeta en la pelea. En la pelea sale el cartel **¡Débil!** o **Resiste**.
+- **Las pasivas que castigaban solo a las armas cambiaron:**
+  - **Ilusiones** y **Escurridizo** ahora engañan también a los hechizos (1 de cada 5).
+  - **Caparazón**, **Gelatinoso** y **Etéreo** son resistencia al daño físico, pero cada uno tiene su debilidad (el rayo al caparazón, el hielo al gelatinoso, la luz al etéreo).
+  - **Piel gruesa** le saca 1 (o 2) a cada golpe **y a cada hechizo**.
+- **El fuego infernal** (raza Infernal) atraviesa la resistencia al fuego.
+- Algunos ejemplos: el **Ent Anciano** es débil al fuego y al rayo; la **Kitsune** resiste el fuego y lo arcano, pero la luz y la sombra le duelen; el **Kraken** resiste el fuego y el rayo le duele.
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
 ## Versión 3.58.3: la vida del jefe en su lugar
 
 - **La tarjeta del jefe vuelve abajo:** en peleas con mucha gente, la tarjeta con la vida del jefe quedaba arriba, pegada a su dibujo (la Kitsune de nueve colas la tenía metida en el torii). Ahora va abajo, a la derecha, en la misma fila que las demás tarjetas; el dibujo del jefe sigue parado en el piso del fondo.

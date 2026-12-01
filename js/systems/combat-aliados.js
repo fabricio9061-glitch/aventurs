@@ -249,6 +249,8 @@
     let finalDmg = mitigate(rawDmg, opts.pierce ? 0 : es.armor, r.crit);
     const soft = A.Skills ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };
     finalDmg = soft.dmg;
+    const afn = A.Affinity ? A.Affinity.apply(target, 'fisico', finalDmg) : { dmg: finalDmg, kind: null }; // v3.59.0
+    finalDmg = afn.dmg;
     target.hp = Math.max(0, target.hp - finalDmg);
     const entry = {
       text: (r.crit ? `${pet.name} golpea CRÍTICO a ${target.displayName}` : `${pet.name} ataca a ${target.displayName}`) + (hungry ? ' (con hambre, pega la mitad)' : ''),
@@ -256,7 +258,7 @@
       roll: r.roll, bonus: atk, total: r.total, vs: es.defense, vsLabel: 'defensa',
       rawDmg, targetArmor: opts.pierce ? 0 : es.armor, dmg: finalDmg, hpAfter: target.hp, hpMax: target.maxHp,
       result: r.crit ? 'crit' : 'hit',
-      softened: soft.skill,
+      softened: soft.skill || (afn.kind ? `afin_${afn.kind}` : null), afin: afn.say || undefined,
       fx: { kind: 'attack', actor: 'pet', target: fxKey(target) },
     };
     const s = typeof opts.say === 'function' ? opts.say('hit', { crit: r.crit, dmg: finalDmg }) : null;
@@ -335,6 +337,7 @@
     let dmg = mitigate(raw, es.armor, r.crit);
     const soft = A.Skills ? A.Skills.softenHit(target, dmg, { crit: r.crit }) : { dmg, skill: null };
     dmg = soft.dmg;
+    if (A.Affinity) dmg = A.Affinity.apply(target, 'fisico', dmg).dmg; // v3.59.0
     target.hp = Math.max(0, target.hp - dmg);
     addLog(c, 'pet', {
       ...base, text: `${a.name} ${r.crit ? 'muerde CRÍTICO a' : 'muerde a'} ${target.displayName}`,

@@ -321,6 +321,7 @@
       const toPlayer = fx.target === 'player' && (fx.kind === 'attack' || fx.kind === 'tick');
       if (toPlayer) out.text += guardSuffix(entry);
       if (entry.softened && SOFT_SUFFIX[entry.softened]) out.text += SOFT_SUFFIX[entry.softened];
+      if (entry.afin && !/(débil|Resiste)/.test(out.text)) out.text += entry.afin; // v3.59.0: débil o resiste
       out.text = contract(out.text);
     }
     return out;
