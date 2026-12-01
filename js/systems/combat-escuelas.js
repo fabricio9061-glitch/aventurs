@@ -60,8 +60,7 @@
     if (!b || !t || t.hp <= 0) return;
     const power = Math.floor((playerStats().spellPower || 0) / 2);
     const raw = A.Utils.rollDice(b.echo) + power;
-    let dmg = Math.max(1, raw - Math.floor((t.armor || 0) / 2));
-    if (A.Affinity) dmg = A.Affinity.apply(t, 'arcano', dmg).dmg; // v3.59.0
+    const dmg = Math.max(1, raw - Math.floor((t.armor || 0) / 2));
     t.hp = Math.max(0, t.hp - dmg);
     const noun = A.Skills ? A.Skills.noun(t) : t.displayName;
     // (si lo tumba, lo cuenta el golpe que lo trajo)

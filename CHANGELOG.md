@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.60.0: combate parejo, parte 1 (las defensas frenan igual golpes y hechizos)
+
+Se deshacen los tipos de daño de la 3.59.0 (debilidades y resistencias): siempre le daban ventaja a alguna clase. Ahora hay **un solo daño**, y cada defensa de las criaturas trata igual a todas las clases:
+
+- **Ilusiones**, **Escurridizo** y **Etéreo** engañan igual a los golpes y a los hechizos.
+- **Caparazón**, **Gelatinoso**, **Piel gruesa** y la **Coraza de basalto** frenan igual los golpes y los hechizos.
+- **Espinas**, **Cuerpo de fuego**, **Cuerpo de hielo** y **Horror del abismo** castigan igual al que pega y al que lanza un hechizo (una vez por hechizo, en tu blanco).
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
+Lo que sigue: que las tres clases tengan la misma estructura (ataque básico gratis, su propia energía y una técnica fuerte), y después igualarlas con las pruebas, también contra cada jefe.
+
 ## Versión 3.59.0: tipos de daño, debilidades y resistencias
 
 Primera parte del cambio grande del combate (que ninguna clase tenga ventaja sobre otra).

@@ -44,8 +44,8 @@
   const LIB = {
     // ---------------- Pasivas ----------------
     manada: { kind: 'passive', name: 'Manada', icon: 'paw', text: '+1 de precisión por cada compañero de su especie que siga en pie (hasta +2).' },
-    caparazon: { kind: 'passive', name: 'Caparazón', icon: 'shield', text: 'Resiste el daño físico (un cuarto menos), pero el rayo le pega de lleno.', soft: true },
-    gelatinoso: { kind: 'passive', name: 'Gelatinoso', icon: 'poison', text: 'Los golpes se hunden en su cuerpo blando: resiste el daño físico (un cuarto menos). El hielo lo endurece y le duele.', soft: true },
+    caparazon: { kind: 'passive', name: 'Caparazón', icon: 'shield', text: 'Los golpes y los hechizos le hacen un cuarto menos de daño (los críticos no).', soft: true },
+    gelatinoso: { kind: 'passive', name: 'Gelatinoso', icon: 'poison', text: 'Los golpes y los hechizos se hunden en su cuerpo blando y le hacen un cuarto menos de daño (los críticos no).', soft: true },
     escurridizo: { kind: 'passive', name: 'Escurridizo', icon: 'feather', text: 'Esquiva 1 de cada 5 golpes o hechizos que le iban a acertar (un crítico no).' },
     vuelo: { kind: 'passive', name: 'Vuela', icon: 'feather', text: '+1 de defensa: cuesta más pegarle.' },
     furia: { kind: 'passive', name: 'Furia', icon: 'fist', text: 'Con la mitad de la vida o menos, pega un 25% más fuerte.' },
@@ -62,15 +62,15 @@
     escudo_tormenta: { kind: 'passive', name: 'Escudo de rayos', icon: 'spark', text: 'Un escudo de rayos que zumba frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
     escudo_oro: { kind: 'passive', name: 'Escudo de monedas', icon: 'coins', text: 'Una pared de monedas frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
     // v3.11.3: Brasanegra
-    placas_adamantita: { kind: 'passive', name: 'Coraza de basalto', icon: 'shield', text: 'Mientras le quede más de la mitad de la vida, su coraza de roca le saca 4 a cada golpe de arma (la magia entra entera). Con la mitad de la vida se le parte y se le cae.' },
+    placas_adamantita: { kind: 'passive', name: 'Coraza de basalto', icon: 'shield', text: 'Mientras le quede más de la mitad de la vida, su coraza de roca le saca 4 a cada golpe o hechizo. Con la mitad de la vida se le parte y se le cae.' },
     constructo: { kind: 'passive', name: 'Constructo', icon: 'gear', text: 'No sangra, no se envenena, no se asusta y no se encandila.', immune: ['bleed', 'poison', 'fear', 'blind'] },
     esencia: { kind: 'passive', name: 'Ser elemental', icon: 'spark', text: 'No sangra ni se envenena.', immune: ['bleed', 'poison'] },
-    etereo: { kind: 'passive', name: 'Etéreo', icon: 'eye', text: 'Es medio de humo: resiste el daño físico (un cuarto menos) y la luz le duele. No sangra, no cae al suelo y no se lo puede agarrar.', immune: ['bleed', 'prone', 'grab'] },
+    etereo: { kind: 'passive', name: 'Etéreo', icon: 'eye', text: '1 de cada 4 golpes o hechizos lo atraviesa sin hacerle nada. No sangra, no cae al suelo y no se lo puede agarrar.', immune: ['bleed', 'prone', 'grab'] },
     sed_sangre: { kind: 'passive', name: 'Sed de sangre', icon: 'bleed', text: 'Recupera un cuarto del daño que hace con sus golpes.' },
-    cuerpo_fuego: { kind: 'passive', name: 'Cuerpo de fuego', icon: 'fire', text: 'El fuego no le hace nada, y si lo golpeás con un arma te podés quemar.', immune: ['fire'] },
+    cuerpo_fuego: { kind: 'passive', name: 'Cuerpo de fuego', icon: 'fire', text: 'El fuego no le hace nada, y si lo golpeás o le tirás un hechizo te podés quemar.', immune: ['fire'] },
     ignifugo: { kind: 'passive', name: 'Escamas ignífugas', icon: 'fire', text: 'El fuego no le hace nada.', immune: ['fire'] },
-    cuerpo_hielo: { kind: 'passive', name: 'Cuerpo de hielo', icon: 'cold', text: 'El frío no le hace nada, y si lo golpeás con un arma te podés congelar.', immune: ['cold'] },
-    espinas: { kind: 'passive', name: 'Espinas', icon: 'swords', text: 'Si lo golpeás con un arma, te lastimás con sus espinas y quedás sangrando (2 turnos).' },
+    cuerpo_hielo: { kind: 'passive', name: 'Cuerpo de hielo', icon: 'cold', text: 'El frío no le hace nada, y si lo golpeás o le tirás un hechizo te podés congelar.', immune: ['cold'] },
+    espinas: { kind: 'passive', name: 'Espinas', icon: 'swords', text: 'Si lo golpeás o le tirás un hechizo, te lastimás con sus espinas y quedás sangrando (2 turnos).' },
     venenoso: { kind: 'passive', name: 'Venenoso', icon: 'poison', text: 'Sus golpes envenenan más seguido.' },
     renacer: { kind: 'passive', name: 'Renacer', icon: 'fire', text: 'Al caer, renace de sus cenizas, salvo que esté helado. La primera vez vuelve con un cuarto de la vida y la segunda con un octavo; después ya no le quedan brasas.' },
     lider: { kind: 'passive', name: 'Líder', icon: 'crown', text: 'Mientras siga en pie, sus compañeros tienen +1 de precisión.' },
@@ -85,10 +85,7 @@
     mente_arcana: { kind: 'passive', name: 'Mente arcana', icon: 'spell', text: 'Su mente está protegida por la magia: no se aturde y las maldiciones no le hacen nada.', immune: ['stun', 'curse'] },
     lobo_mar: { kind: 'passive', name: 'Pies de marinero', icon: 'compass', text: 'Acostumbrado a pelear en cubierta: no se lo puede tirar al suelo.', immune: ['prone'] },
     aguante: { kind: 'passive', name: 'Aguante', icon: 'heart', text: 'Testarudo: 1 de cada 3 golpes que lo iban a voltear lo dejan en pie con 1 de vida.' },
-    // v3.59.0: carteles de tipo de daño (no son habilidades de ninguna criatura: salen cuando un golpe le duele más o menos)
-    afin_weak: { kind: 'passive', name: '¡Débil!', icon: 'warning', text: 'Ese tipo de daño le pega la mitad más.' },
-    afin_resist: { kind: 'passive', name: 'Resiste', icon: 'shield', text: 'Ese tipo de daño le entra un cuarto menos.' },
-    abismal: { kind: 'passive', name: 'Horror del abismo', icon: 'warning', text: 'Mirarlo de cerca enloquece: si lo golpeás con un arma, a veces te llenás de miedo.' },
+    abismal: { kind: 'passive', name: 'Horror del abismo', icon: 'warning', text: 'Mirarlo de cerca enloquece: si lo golpeás o le tirás un hechizo, a veces te llenás de miedo.' },
 
     // ---------------- Golpes con algo extra ----------------
     mordida: {
@@ -838,7 +835,7 @@
    * Antes de recibir un golpe de arma que acierta: Escurridizo (el primero) o Etéreo (25%).
    * Devuelve { skill, say } si lo esquiva, o null.
    */
-  // v3.59.0: Ilusiones y Escurridizo también engañan a los hechizos (spell); el Etéreo ahora resiste lo físico (afinidad)
+  // v3.60.0: spell = también con hechizos (las defensas frenan igual golpes y hechizos)
   function dodgeHit(target, r, byPet, spell) {
     if (!target || !r || !r.hit) return null;
     const n = noun(target);
@@ -850,6 +847,9 @@
     }
     if (has(target, 'escurridizo') && !r.crit && Math.random() < PASSIVE_CHANCE.escurridizo) {
       return { skill: 'escurridizo', say: pick([`${cap(n)} se escurre en el último instante: el golpe no llega.`, `${cap(n)} se retuerce y ${blow} pasa de largo.`]) };
+    }
+    if (has(target, 'etereo') && Math.random() < 0.25) {
+      return { skill: 'etereo', say: pick([`${cap(blow)} atraviesa a ${n} como si fuera humo.`, byPet ? `${cap(noun(byPet))} pasa a través de ${n} sin tocarlo.` : spell ? `${cap(blow)} pasa a través de ${n} sin tocarlo.` : `El arma pasa a través de ${n} sin tocarlo.`]) };
     }
     return null;
   }
@@ -865,6 +865,7 @@
     if (has(pet, 'escurridizo') && !r.crit && Math.random() < PASSIVE_CHANCE.escurridizo) {
       return { skill: 'escurridizo', say: `${P} se escurre en el último instante: el golpe de ${e} no llega.` };
     }
+    if (has(pet, 'etereo') && Math.random() < 0.25) return { skill: 'etereo', say: `El golpe de ${e} atraviesa a ${noun(pet)} como si fuera humo.` };
     return null;
   }
 
@@ -908,8 +909,22 @@
   function softenHit(target, dmg, opts = {}) {
     if (!target) return { dmg, skill: null };
     let skill = null;
-    // v3.59.0: Caparazón, Gelatinoso y Piel gruesa ahora son resistencia al daño físico (A.Affinity)
-    void opts;
+    {
+      // v3.46.5: Caparazón y Gelatinoso frenan cada golpe de arma (antes, solo el primero)
+      const id = ['caparazon', 'gelatinoso'].find((s) => has(target, s));
+      if (id && !opts.crit) {
+        const nd = Math.max(1, Math.round(dmg * 0.75));
+        if (nd < dmg) skill = id;
+        dmg = nd;
+      }
+    }
+    // v3.8: Piel gruesa: cada golpe de arma hace 1 menos (2 desde el nivel 8)
+    if (has(target, 'piel_gruesa')) {
+      const cut = (target.tier || 1) >= 8 ? 2 : 1;
+      const nd = Math.max(1, dmg - cut);
+      if (nd < dmg && !skill && !target._hideSaid) { target._hideSaid = true; skill = 'piel_gruesa'; }
+      dmg = nd;
+    }
     // v3.12: Escudo de fe / Campo de fuerza / Escudo de monedas: frena el daño hasta romperse
     const sh = shieldAbsorb(target, dmg);
     if (sh.skill) { dmg = sh.dmg; if (!skill) skill = sh.skill; }

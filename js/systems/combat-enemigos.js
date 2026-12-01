@@ -161,7 +161,6 @@
     let petSoft = null;
     if (targetPet) {
       if (A.Skills && finalDmg > 0) { const sf = A.Skills.softenHit(pet, finalDmg, { crit: r.crit }); if (sf.skill) petSoft = sf.skill; finalDmg = sf.dmg; }
-      if (A.Affinity && finalDmg > 0) { const pa = A.Affinity.apply(pet, 'fisico', finalDmg); if (pa.kind && !petSoft) petSoft = `afin_${pa.kind}`; finalDmg = pa.dmg; } // v3.59.0
       pet.health = Math.max(0, pet.health - finalDmg);
     } else {
       finalDmg = sturdyCut(p, finalDmg, r.crit); // v3.13: Fortaleza ancestral

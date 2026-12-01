@@ -957,7 +957,7 @@
       cat, elite: !!e.elite, isTarget: isTarget && !dead, isActive, dead, vanish: o.vanish,
       // v3.23.3: los brazos del Kraken, con su letra nomás (el resto, al pasar por encima)
       name: o.arm ? (e.label || shownName) : shownName,
-      title: dead ? `${e.displayName} (caído)` : `${e.displayName}: tocá para apuntarle${o.arm ? `\nPrecisión +${now.attack} · Daño ${dmgTxt} · Armadura ${now.armor} · Velocidad ${e.speed || 10}` : ''}${A.Tactics && A.Tactics.describe ? (() => { const d = A.Tactics.describe(e); return `\n\nCómo pelea: ${d.styleName} (${d.iqName}). ${d.text}`; })() : ''}${A.Affinity && A.Affinity.describe(e).text ? `\n\n${A.Affinity.describe(e).text}` : ''}${skills ? `\n\nHabilidades:\n${skills}` : ''}`,
+      title: dead ? `${e.displayName} (caído)` : `${e.displayName}: tocá para apuntarle${o.arm ? `\nPrecisión +${now.attack} · Daño ${dmgTxt} · Armadura ${now.armor} · Velocidad ${e.speed || 10}` : ''}${A.Tactics && A.Tactics.describe ? (() => { const d = A.Tactics.describe(e); return `\n\nCómo pelea: ${d.styleName} (${d.iqName}). ${d.text}`; })() : ''}${skills ? `\n\nHabilidades:\n${skills}` : ''}`,
       badges: `${e.elite ? '' : `<span class="cb-badge is-lvl" title="Nivel ${e.tier}">Nv ${e.tier}</span>`}${catBadge}`,
       ribbon,
       sprite: (A.Sprites ? A.Sprites.html(e, { size: 128 }) : '') + (A.BossStage ? A.BossStage.propsOf(A.State.combat, e) : ''),

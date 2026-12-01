@@ -811,13 +811,7 @@
           const list = A.Skills ? A.Skills.listFor(e) : [];
           const drops = A.Bestiary ? A.Bestiary.dropsOf(e) : [];
           const how = A.Tactics && A.Tactics.describe ? A.Tactics.describe(e) : null; // v3.42
-          const afd = A.Affinity ? A.Affinity.describe(e) : null; // v3.59.0
           return `
-            ${afd && afd.text ? `<div class="creature-skills creature-affinity">
-              <div class="creature-skills-title">Tipos de daño</div>
-              ${afd.weak.length ? `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon('warning', { size: 20 }) : ''}<span><b>Débil a</b> ${A.Utils.escapeHtml(afd.weak.join(', '))}<br><span class="dim small">Le pega la mitad más.</span></span></div>` : ''}
-              ${afd.resist.length ? `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon('shield', { size: 20 }) : ''}<span><b>Resiste</b> ${A.Utils.escapeHtml(afd.resist.join(', '))}<br><span class="dim small">Le entra un cuarto menos.</span></span></div>` : ''}
-            </div>` : ''}
             ${how ? `<div class="creature-skills creature-how">
               <div class="creature-skills-title">Cómo pelea</div>
               <div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon('target', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(how.styleName)}</b> <span class="dim">· ${how.iqName}</span><br><span class="dim small">${A.Utils.escapeHtml(how.text)}</span></span></div>

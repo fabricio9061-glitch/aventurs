@@ -228,7 +228,7 @@ function playerAI(G) {
   const def = (weakest && (weakest.difficulty || 10)) || 10;
   const arm = (weakest && weakest.armor) || 0;
   const hit = A.Balance.hitChance(st.attack, def);
-  const weaponEV = (A.Affinity && weakest ? A.Affinity.mult(weakest, 'fisico') : 1) * hit * Math.max(1, avg(comp.expression.replace(/ - \d+$/, '')) - arm);
+  const weaponEV = hit * Math.max(1, avg(comp.expression.replace(/ - \d+$/, '')) - arm);
   // Mejor hechizo de daño que alcance.
   // v3.1: como haría una persona, guarda maná para una Curación (si la sabe),
   // salvo que el hechizo termine la pelea o tenga a varios en el área.
@@ -254,7 +254,6 @@ function playerAI(G) {
       if (s.vsMarked && weakest && weakest.pmarks && Object.keys(weakest.pmarks).length) mult *= s.vsMarked;
       // y los que además curan, mejoran o duermen valen un poco más
       if (s.partyBuff || s.partyHeal || s.sleep || s.buff) mult *= 1.2;
-      if (A.Affinity && weakest) mult *= A.Affinity.mult(weakest, A.Affinity.spellType(s), p.raceId === 'infernal' ? { pierce: ['fuego'] } : null); // v3.59.0: elige el tipo al que es débil
       const ev = (s.area ? each + others * (alive.length - 1) : each) * mult * (s.sure ? 1 : sHit + 0.05);
       if (!best || ev > best.ev) best = { s, ev };
     }
