@@ -2759,7 +2759,417 @@
     P.fine(hx - 4.8, hy - 0.6, 'k');
   }
 
+  // ============================================================
+  // v3.57.0: guiverno: dragón de dos patas con las alas como brazos.
+  // Parado y echado hacia adelante, cuello largo, cabeza de pico ganchudo
+  // con la boca abierta y un cuerno para atrás, alas enormes levantadas
+  // con un dedo con garra en la muñeca, cresta rojiza por el lomo y una
+  // cola larga y fina como látigo que termina en un aguijón.
+  // ============================================================
+
+  function planWyvern(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0; // aletea
+    // ---- ala de atrás (del lado de la cabeza, asoma arriba a la izquierda) ----
+    const FS = [13.4, 15], FE = [11.4, 9.4 - fl], FW = [8.6, 5.4 - fl];
+    const farT = [[2.4, 3.2 - fl], [1.4, 8.4 - fl], [4, 12]];
+    P.poly([FS, FE, FW, farT[0], [3.2, 5.4 - fl], farT[1], [3.6, 9.6], farT[2], [7, 12.6], [10.4, 14.6]], 'w2');
+    for (const t of farT) P.line([FW, t], 0.3, 0.15, 'wb~');
+    P.line([FS, FE, FW], 0.7, 0.45, 'b~');
+    P.line([FW, [9.2, 3.6 - fl]], 0.3, 0.1, 'a');
+    // ---- cola larga y fina, látigo con aguijón ----
+    const tail = bez([21.4, 19.6], [28.6, 18.4], [32.4, 23.6], [29.6, 27], 16)
+      .concat(bez([29.6, 27], [27.8, 29], [25.4, 28.6], [24.6, 26.8], 8).slice(1));
+    P.line(tail, 2, 0.35, 'b');
+    for (let i = 1; i < 14; i += 2) { const [x, y] = tail[i]; P.poly([[x - 0.6, y - 0.8], [x + 0.2, y - 2 + i * 0.05], [x + 0.6, y - 0.7]], 'fn'); }
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] + 0.6, tt[1] + 0.5], [tt[0] - 0.4, tt[1] - 2.2], [tt[0] - 0.9, tt[1] + 0.3]], 'a');
+    P.line([[tt[0] + 0.5, tt[1] + 0.4], [tt[0] + 1.4, tt[1] + 1]], 0.25, 0.1, 'a~');
+    // ---- pata de atrás (la de lejos, adelantada) ----
+    P.line([[15.6, 20.6], [13.4, 23.6], [15.2, 26.4], [14.2, GY - 0.9]], 1.4, 0.8, 'b~');
+    P.line([[14.2, GY - 0.7], [12.4, GY - 0.4]], 0.5, 0.3, 'b~');
+    for (const dx of [-2.2, -1.2]) P.fine(14 + dx, GY - 0.1, 'a~');
+    // ---- cuerpo: pecho alto adelante, cadera atrás ----
+    P.ell(17.4, 19.4, 5.4, 3.4, 'b');
+    P.ell(14.2, 18.2, 2.8, 3, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 14.6, 21.6, 4, 1.3) || inE(x, y, 12.6, 19.6, 1.6, 2.4));
+    for (let s = 10.6; s < 19; s += 1.1) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.22);
+    // ---- cuello largo que se curva hacia abajo y adelante ----
+    const neck = bez([13.6, 17.4], [11.6, 13.4], [9, 13], [7.4, 15.4], 14);
+    P.line(neck, 2.2, 1.5, 'b');
+    P.recolor(['b'], 'c', (x, y) => x < 13.2 && x > 8.4 && y > 14.6 && !inE(x, y, 14.2, 18.2, 2.8, 3) && (y - 14.6) > (x - 9) * 0.55);
+    // cresta rojiza por la nuca y el lomo
+    for (let i = 1; i < neck.length - 2; i += 2) { const [x, y] = neck[i]; P.poly([[x - 0.5, y - 1.2], [x + 0.6, y - 2.8], [x + 0.9, y - 1]], 'fn'); }
+    for (const [x, y] of [[15.4, 15.4], [17, 15.8], [18.6, 16.2], [20.2, 16.8]]) P.poly([[x - 0.6, y + 0.4], [x + 0.4, y - 1.4], [x + 0.8, y + 0.5]], 'fn');
+    // ---- pata de adelante (la cercana): muslo fuerte, rodilla atrás, pie con garras ----
+    P.ell(20.2, 21, 2.6, 2.4, 'b');
+    P.line([[20.6, 22.4], [22.2, 25], [20.6, 27.4], [19.4, GY - 0.9]], 1.6, 0.9, 'b');
+    P.line([[19.4, GY - 0.8], [17.4, GY - 0.6]], 0.6, 0.35, 'b');
+    for (const dx of [-2.4, -1.4, -0.4]) P.line([[19.2 + dx, GY - 0.5], [18.8 + dx, GY + 0.1]], 0.3, 0.12, 'a');
+    P.line([[19.8, GY - 0.6], [20.8, GY]], 0.3, 0.12, 'a'); // espolón
+    // ---- ala de adelante: brazo que sube, muñeca arriba, tela grande hacia atrás ----
+    const W0 = [15.6, 16.4], WE = [18.2, 10.6 - fl], WR = [14.6, 3.4 - fl];
+    const tips = [[21.6, 0.8 - fl], [29.4, 2.2 - fl], [31.4, 8.4 - fl], [29.6, 14.8]];
+    const nearW = [W0, WE, WR, tips[0]];
+    for (let k = 0; k < tips.length; k++) {
+      const t1 = tips[k], t2 = tips[k + 1] || [22.4, 18.4];
+      for (const [u, d] of [[0.3, 0.1], [0.5, 0.15], [0.7, 0.1]]) {
+        const m = [t1[0] + (t2[0] - t1[0]) * u, t1[1] + (t2[1] - t1[1]) * u];
+        nearW.push([m[0] + (WR[0] - m[0]) * d, m[1] + (WR[1] - m[1]) * d]);
+      }
+      if (tips[k + 1]) nearW.push(t2);
+    }
+    nearW.push([19.4, 18]);
+    P.poly(nearW, 'wg');
+    // venitas de la tela
+    for (let k = 0; k < tips.length - 1; k++) {
+      const a = tips[k], b = tips[k + 1], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+      P.line([[WR[0] + (m[0] - WR[0]) * 0.35, WR[1] + (m[1] - WR[1]) * 0.35], [WR[0] + (m[0] - WR[0]) * 0.8, WR[1] + (m[1] - WR[1]) * 0.8]], 0.15, 0.1, 'wg~');
+    }
+    // lo que queda detrás del ala se ve a través
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['fn', 'fn~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    // huesos (dedos) y brazo
+    for (const t of tips) P.line([WR, t], 0.4, 0.18, 'wb');
+    P.line([W0, WE], 1.2, 0.8, 'b');
+    P.line([WE, WR], 0.8, 0.5, 'b');
+    // dedo con garra en la muñeca
+    P.line([WR, [13.4, 2.4 - fl], [12.6, 3 - fl]], 0.4, 0.15, 'a');
+    P.line([WR, [13.2, 4.6 - fl]], 0.35, 0.12, 'a');
+    // ---- cabeza: pico ganchudo hacia abajo, boca abierta, cuerno para atrás ----
+    const hx = 6.4, hy = 16.4;
+    P.ell(hx + 0.8, hy - 0.4, 2.2, 1.8, 'b');
+    P.poly([[hx + 0.4, hy - 2], [hx - 2.4, hy - 1.4], [hx - 4, hy - 0.2], [hx - 4.4, hy + 1.4], [hx - 3.6, hy + 2.4], [hx - 3.4, hy + 1], [hx - 1, hy + 0.4], [hx + 1.6, hy + 0.6]], 'b'); // pico de arriba, ganchudo
+    P.poly([[hx + 1.4, hy + 0.8], [hx - 1, hy + 1.4], [hx - 2.8, hy + 3.4], [hx - 2.2, hy + 3.8], [hx + 0.4, hy + 2.4], [hx + 1.6, hy + 1.6]], 'b'); // mandíbula abierta
+    P.poly([[hx + 0.6, hy + 0.7], [hx - 3.2, hy + 1.2], [hx - 2.6, hy + 3.2], [hx + 0.4, hy + 1.6]], 'k'); // boca
+    P.recolor(['k'], 'r~', (x, y) => inE(x, y, hx - 0.8, hy + 1.6, 1.2, 0.45));
+    P.recolor(['b'], 'c', (x, y) => y > hy + 2.2 && y < hy + 4.2 && x > hx - 2.4 && x < hx + 1.8);
+    P.fine(hx - 2, hy + 1.3, 't'); P.fine(hx - 1, hy + 1.1, 't');
+    // cuerno curvo para atrás y arriba + crestita
+    P.line(bez([hx + 1.4, hy - 1.6], [hx + 3.2, hy - 2.2], [hx + 4.2, hy - 3.2], [hx + 4.4, hy - 5], 10), 0.75, 0.12, 'a~');
+    P.poly([[hx + 2.6, hy - 0.4], [hx + 4.6, hy - 1.6], [hx + 3.4, hy + 0.4]], 'fn');
+    // ojo chiquito, malo
+    P.ell(hx - 0.6, hy - 0.9, 0.75, 0.45, o.blink ? 'b~' : 'e');
+    if (!o.blink) P.fine(hx - 0.5, hy - 0.9, 'k');
+    P.line([[hx - 1.6, hy - 1.4], [hx + 0.4, hy - 1.7]], 0.25, 0.25, 'b~');
+    P.fine(hx - 3.4, hy - 0.4, 'k');
+  }
+
+  // ============================================================
+  // v3.57.0: un dibujo propio para cada dragón que quedaba con el genérico.
+  // batWing arma la tela de un ala de murciélago: hombro, codo, muñeca, las
+  // puntas de los dedos y entre dedo y dedo la tela se mete hacia la muñeca.
+  // ============================================================
+
+  function batWing(W0, WE, WR, tips, end, d = 0.14) {
+    const pts = [W0, WE, WR, tips[0]];
+    for (let k = 0; k < tips.length; k++) {
+      const t1 = tips[k], t2 = tips[k + 1] || end;
+      for (const [u, f] of [[0.3, d * 0.65], [0.5, d], [0.7, d * 0.65]]) {
+        const m = [t1[0] + (t2[0] - t1[0]) * u, t1[1] + (t2[1] - t1[1]) * u];
+        pts.push([m[0] + (WR[0] - m[0]) * f, m[1] + (WR[1] - m[1]) * f]);
+      }
+      if (tips[k + 1]) pts.push(t2);
+    }
+    pts.push(end);
+    return pts;
+  }
+
+  // Dragón joven: chiquito y cabezón, sentado sobre la cola, ojos grandes,
+  // alitas cortas levantadas, cuernitos y humito saliendo de la nariz.
+  function planYoungDragon(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0;
+    // alita de atrás
+    P.poly(batWing([19.4, 18.6], [21.4, 14 - fl], [22.4, 10 - fl], [[25.6, 9.6 - fl], [28, 12.6 - fl], [27.4, 16.4]], [22.4, 19], 0.18), 'w2');
+    // cola enroscada al costado
+    const tail = bez([21, 26.6], [27.6, 28.6], [30, 23.6], [27, 21.6], 14);
+    P.line(tail, 2.2, 0.6, 'b');
+    for (let i = 2; i < tail.length - 2; i += 3) { const [x, y] = tail[i]; P.poly([[x - 0.5, y - 0.9], [x + 0.4, y - 2], [x + 0.7, y - 0.6]], 'a'); }
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] + 0.4, tt[1] + 0.6], [tt[0] - 1.4, tt[1] - 1.2], [tt[0] + 1.2, tt[1] - 1.4]], 'a');
+    // cuerpo sentado (pera) y panza con rayas
+    P.ell(17.4, 23.6, 5.2, 5.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 15.4, 24.6, 3, 4));
+    for (let y = 20.6; y < 29; y += 1.2) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.2);
+    // pata de atrás (muslo redondo) y pie
+    P.ell(20.4, 25.8, 3, 3, 'b');
+    P.ell(18.8, GY - 0.8, 2.8, 0.9, 'b');
+    for (const dx of [-2.4, -1.4, -0.4]) P.fine(18.8 + dx, GY - 0.3, 'a');
+    // bracito con garritas
+    P.line([[14.8, 21], [13, 23.6], [12.4, 25.2]], 1.1, 0.8, 'b~');
+    for (const dx of [-0.8, 0, 0.8]) P.fine(12.4 + dx * 0.6, 25.8, 'a');
+    // pinchitos por el lomo
+    for (const [x, y] of [[19.6, 18.6], [21.2, 20.2], [22.2, 22.2]]) P.poly([[x - 0.7, y + 0.4], [x + 0.6, y - 1.2], [x + 0.8, y + 0.6]], 'a');
+    // alita de adelante
+    const nearW = batWing([17.6, 19], [19.4, 14.4 - fl], [20.6, 10.2 - fl], [[24, 9.2 - fl], [26.6, 11.8 - fl], [26.4, 15.6]], [21, 19.4], 0.2);
+    P.poly(nearW, 'wg');
+    P.recolor(['b', 'b~', 'c', 'c~', 'a'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    for (const t of [[24, 9.2 - fl], [26.6, 11.8 - fl], [26.4, 15.6]]) P.line([[20.6, 10.2 - fl], t], 0.3, 0.15, 'wb');
+    P.line([[17.6, 19], [19.4, 14.4 - fl], [20.6, 10.2 - fl]], 0.75, 0.5, 'b');
+    // cuello corto
+    P.line([[15.4, 19.6], [13.6, 16.6]], 2.6, 2.4, 'b');
+    // cabeza grande y redonda, hocico corto
+    const hx = 11.6, hy = 13.4;
+    P.ell(hx + 0.6, hy, 4, 3.4, 'b');
+    P.poly([[hx - 1.4, hy - 1.8], [hx - 5, hy - 0.6], [hx - 5.6, hy + 1], [hx - 5, hy + 2.4], [hx - 1, hy + 3], [hx + 1, hy + 2]], 'b');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1.6 && y < hy + 3.4 && x < hx + 1.6);
+    // sonrisa
+    P.line([[hx - 5, hy + 1.6], [hx - 3, hy + 2], [hx - 1.2, hy + 1.6]], 0.2, 0.2, 'k');
+    P.fine(hx - 3.6, hy + 2.3, 't');
+    // cuernitos
+    P.line(bez([hx + 1.6, hy - 2.6], [hx + 3, hy - 3.6], [hx + 4, hy - 4], [hx + 4.8, hy - 4.6], 8), 0.75, 0.15, 'a');
+    P.line(bez([hx + 3, hy - 1.6], [hx + 4.4, hy - 2], [hx + 5.4, hy - 2.2], [hx + 6, hy - 2.8], 8), 0.6, 0.12, 'a~');
+    // orejita
+    P.poly([[hx + 3.4, hy + 0.2], [hx + 5.8, hy - 0.4], [hx + 4, hy + 1.6]], 'wg');
+    // ojo grande y brillante
+    P.ell(hx - 0.8, hy - 0.4, 1.5, 1.4, 'hl');
+    if (!o.blink) { P.ell(hx - 1.2, hy - 0.2, 0.9, 1.1, 'e'); P.ell(hx - 1.4, hy - 0.1, 0.5, 0.7, 'k'); P.fine(hx - 1.2, hy - 0.7, 'hl'); }
+    else P.line([[hx - 2.2, hy - 0.2], [hx + 0.6, hy - 0.2]], 0.25, 0.25, 'k');
+    P.fine(hx - 4.8, hy - 0.2, 'k');
+    // humito de la nariz
+    for (const [x, y, r] of [[4.6, 11.4 - fl, 0.8], [3.2, 9.4 - fl, 1], [4.4, 7.2 - fl, 0.7]]) P.dot(x, y, r, 'n');
+  }
+
+  // Dragón rojo: parado en las patas de atrás, con las garras de adelante
+  // en el aire, las alas abiertas de par en par y la cabeza para arriba
+  // largando un chorro de fuego.
+  function planRedDragon(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0;
+    // ala de atrás (asoma arriba)
+    const far = batWing([17.4, 15], [19.6, 7 - fl], [22.4, 1.4 - fl], [[17.6, 0.6 - fl], [26.4, 0.4 - fl]], [21, 13], 0.1);
+    P.poly([[17.4, 15], [19.6, 7 - fl], [22.4, 1.4 - fl], [27.4, 0.8 - fl], [25.4, 4], [21, 13]], 'w2');
+    // cola por el piso hacia la derecha
+    const tail = bez([21.6, 25.4], [26, 28.6], [29.6, 29], [31.6, 26.4], 14);
+    P.line(tail, 2.4, 0.5, 'b');
+    for (let i = 1; i < tail.length - 2; i += 2) { const [x, y] = tail[i]; P.poly([[x - 0.5, y - 1], [x + 0.4, y - 2.3], [x + 0.8, y - 0.8]], 'a'); }
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] - 1.2, tt[1] + 0.6], [tt[0] + 0.4, tt[1] - 2.4], [tt[0] + 0.8, tt[1] + 0.4]], 'a');
+    // pata de atrás de lejos
+    P.line([[22.4, 24], [24.6, 26.4], [23.6, GY - 0.9]], 1.6, 1.1, 'b~');
+    P.ell(23.4, GY - 0.7, 2, 0.8, 'b~');
+    // torso parado y en diagonal
+    P.line([[20.6, 23.4], [16.4, 16]], 4.4, 3.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => (x - 14.4) < (y - 16) * 0.62 && (x - 12.2) > (y - 16) * 0.5 && y > 15.6 && y < 27);
+    for (let y = 16.6; y < 27; y += 1.3) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.24);
+    // muslo y pata de atrás cercana
+    P.ell(21, 24.4, 3.6, 3.4, 'b');
+    P.line([[21.4, 26.4], [22.4, 28], [20.8, GY - 0.9]], 1.7, 1.3, 'b');
+    P.ell(20, GY - 0.7, 2.4, 0.9, 'b');
+    for (const dx of [-2.4, -1.4, -0.4]) P.line([[20 + dx, GY - 0.6], [19.6 + dx, GY + 0.1]], 0.35, 0.12, 'a');
+    // brazos con garras en el aire
+    P.line([[15.6, 18.6], [12.6, 20], [10.4, 18.6]], 1.2, 0.8, 'b~');
+    for (const [dx, dy] of [[-1.2, -0.8], [-1.4, 0.2], [-0.8, 1]]) P.line([[10.4, 18.6], [10.4 + dx, 18.6 + dy]], 0.3, 0.1, 'a');
+    P.line([[16.6, 20.2], [13.6, 22.6], [11.6, 22]], 1.3, 0.9, 'b');
+    for (const [dx, dy] of [[-1.2, -0.8], [-1.4, 0.2], [-0.8, 1]]) P.line([[11.6, 22], [11.6 + dx, 22 + dy]], 0.32, 0.1, 'a');
+    // púas por el lomo
+    for (const [x, y] of [[18.6, 14.4], [20.2, 16.6], [21.8, 18.8], [23.4, 21.2]]) P.poly([[x - 0.4, y + 0.6], [x + 1.6, y - 1], [x + 0.8, y + 1.2]], 'a');
+    // ala de adelante abierta de par en par
+    const WR = [26.6, 2 - fl];
+    const tips = [[31.4, 0.8 - fl], [31.6, 7.6 - fl], [31, 13.6], [28.4, 18.8]];
+    const nearW = batWing([18.6, 16.4], [22.4, 9 - fl], WR, tips, [22.6, 18.4], 0.16);
+    P.poly(nearW, 'wg');
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['a', 'a~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    for (const t of tips) P.line([WR, t], 0.4, 0.18, 'wb');
+    P.line([[18.6, 16.4], [22.4, 9 - fl], WR], 1, 0.6, 'b');
+    P.line([WR, [26, 0.4 - fl]], 0.35, 0.1, 'a');
+    // cuello que sube
+    const neck = bez([16, 16.4], [14.2, 13.4], [12.8, 12], [10.8, 11], 12);
+    P.line(neck, 2.6, 1.9, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 11.6 && y < 16.6 && x < 15 && (x - 10.4) < (y - 11.6) * 0.7 && (x - 10) > (y - 11.6) * 0.2);
+    // cabeza que mira adelante y un poco arriba, boca abierta
+    const hx = 9.4, hy = 10;
+    P.ell(hx + 0.6, hy + 0.2, 2.4, 2, 'b');
+    P.poly([[hx + 1.2, hy - 1.8], [hx - 3.4, hy - 2.6], [hx - 4.4, hy - 2], [hx - 4.2, hy - 1], [hx - 0.4, hy - 0.2]], 'b'); // hocico de arriba
+    P.poly([[hx - 0.2, hy + 0.4], [hx - 3.8, hy + 0.6], [hx - 4, hy + 1.6], [hx + 0.6, hy + 2]], 'b'); // mandíbula
+    P.poly([[hx - 0.2, hy - 0.4], [hx - 4.2, hy - 1.2], [hx - 4, hy + 0.6], [hx - 0.2, hy + 0.6]], 'k');
+    P.fine(hx - 3.6, hy - 0.9, 't'); P.fine(hx - 2.2, hy - 0.6, 't'); P.fine(hx - 3.2, hy + 0.4, 't');
+    // cuernos para atrás
+    P.line(bez([hx + 1.4, hy - 1.4], [hx + 3.4, hy - 2], [hx + 4.6, hy - 3.4], [hx + 5.2, hy - 5.4], 10), 0.8, 0.12, 'a');
+    P.line(bez([hx + 1.8, hy], [hx + 3.4, hy], [hx + 4.4, hy - 1], [hx + 5, hy - 2.2], 8), 0.6, 0.12, 'a~');
+    // ojo enojado
+    P.ell(hx - 0.4, hy - 1.4, 0.75, 0.45, o.blink ? 'b~' : 'e');
+    P.line([[hx - 1.6, hy - 2], [hx + 0.6, hy - 1.7]], 0.22, 0.22, 'b~');
+    // chorro de fuego hacia adelante y arriba
+    const fx = hx - 4, fy = hy - 0.4;
+    P.poly([[fx + 0.4, fy - 1], [fx - 2.4, fy - 2.4 - fl], [fx - 3.2, fy - 4.4], [fx - 5.4, fy - 4.6 - fl], [fx - 4.8, fy - 2.4], [fx - 5.6, fy - 0.4 + fl], [fx - 3, fy + 0.4], [fx - 2.4, fy + 1.6], [fx + 0.4, fy + 1]], 'f');
+    P.poly([[fx + 0.2, fy - 0.6], [fx - 2, fy - 1.6 - fl], [fx - 3.6, fy - 1.8], [fx - 2.4, fy + 0.2], [fx + 0.2, fy + 0.6]], 'g');
+    for (const [x, y] of [[0.8, 3.4 - fl], [2.6, 2.6], [0.6, 7.2 + fl], [4.4, 3.6]]) P.fine(x, y, 'f');
+  }
+
+  // Dragón de la tormenta: volando dentro de una nube, cuerpo largo de
+  // costado, alas grandes con venas de rayo, cresta de plumas blancas,
+  // ojos que brillan y rayos que caen de la nube.
+  function planStormDragon(P, o) {
+    const fl = o.breath ? 1 : 0;
+    // nube de atrás
+    for (const [x, y, rx, ry] of [[6, 26.4, 5, 2.6], [13, 27.4, 5.4, 2.4], [21, 26.8, 5.6, 2.6], [27.4, 27.6, 4.6, 2.2], [17, 25, 4, 2]]) P.ell(x, y, rx, ry, 'n');
+    P.recolor(['n'], 'n~', (x, y) => y > 28);
+    // rayo de la nube al piso
+    P.line([[9.4, 28.4], [8.2, 29.4], [9.4, 30.2], [8.4, 31.6]], 0.35, 0.2, 'g');
+    P.line([[24.6, 29], [25.8, 30], [24.8, 30.8], [25.6, 31.8]], 0.3, 0.2, 'g');
+    // ala de atrás
+    P.poly(batWing([14.6, 14.6], [12.4, 9 - fl], [9.6, 3.6 - fl], [[3.4, 1.6 - fl], [2, 6.4 - fl], [4.6, 10.4]], [10.6, 13.6], 0.12), 'w2');
+    // cola larga ondulada, punta de rayo
+    const tail = bez([21.4, 17], [26, 13.4], [27.6, 21.6], [31.4, 18.4], 16);
+    P.line(tail, 2, 0.4, 'b');
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] - 0.4, tt[1] - 0.4], [tt[0] + 0.6, tt[1] - 2.6], [tt[0] + 0.2, tt[1] - 1.2], [tt[0] + 1, tt[1] - 1.4], [tt[0] - 0.2, tt[1] + 1.2]], 'g');
+    // patas encogidas
+    P.line([[19.6, 18.4], [20.6, 21], [19.4, 22]], 1.3, 0.8, 'b~');
+    P.line([[13.2, 17.4], [13.4, 20], [12, 20.8]], 1.1, 0.7, 'b~');
+    // cuerpo largo de costado
+    P.ell(16.6, 16.4, 6.2, 3, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 16, 18.4, 5.6, 1.2));
+    for (let s = 11; s < 22; s += 1.3) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.2);
+    P.line([[18.6, 18], [19.8, 20.6], [18.2, 21.8]], 1.5, 1, 'b');
+    for (const dx of [-1.2, -0.4]) P.fine(18.2 + dx, 22.2, 'a');
+    P.line([[12.4, 17.6], [12, 20.4], [10.6, 20.8]], 1.2, 0.8, 'b');
+    for (const dy of [-0.4, 0.4]) P.fine(10, 20.8 + dy, 'a');
+    // cresta de plumas blancas por el lomo
+    for (let x = 12.4; x < 23; x += 1.8) P.poly([[x - 0.6, 13.8 + (x - 16) * 0.05], [x + 1.6, 12 + fl * 0.4], [x + 1, 14.4]], 'fn');
+    // ala de adelante con venas de rayo
+    const WR = [14.2, 1.6 - fl];
+    const tips = [[21.6, 0.6 - fl], [29, 3 - fl], [30.6, 9 - fl], [27.6, 13.4]];
+    const nearW = batWing([17, 14.4], [18.6, 8.4 - fl], WR, tips, [21.6, 14.6], 0.14);
+    P.poly(nearW, 'wg');
+    P.recolor(['b', 'b~', 'c', 'c~', 'fn', 'fn~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    for (const t of tips) P.line([WR, t], 0.4, 0.18, 'wb');
+    for (const [a, b, c] of [[[20, 4], [22.4, 6.4], [21.4, 7.2]], [[24.4, 7], [26.2, 9.6], [25, 10]]]) P.line([a, b, c, [c[0] + 1.6, c[1] + 2]], 0.18, 0.18, 'g');
+    P.line([[17, 14.4], [18.6, 8.4 - fl], WR], 1, 0.6, 'b');
+    P.line([WR, [13, 0.4 - fl]], 0.3, 0.1, 'a');
+    // cuello que va hacia adelante
+    const neck = bez([12, 15.6], [9.6, 14.8], [8, 13.4], [6.6, 12.4], 10);
+    P.line(neck, 2, 1.5, 'b');
+    for (let i = 1; i < neck.length - 1; i += 2) { const [x, y] = neck[i]; P.poly([[x - 0.4, y - 1], [x + 1.8, y - 2.4 + fl * 0.3], [x + 1, y - 0.6]], 'fn'); }
+    // cabeza fina
+    const hx = 5.4, hy = 11.4;
+    P.ell(hx + 0.6, hy, 2, 1.6, 'b');
+    P.poly([[hx, hy - 1.4], [hx - 4, hy - 0.4], [hx - 4.4, hy + 0.6], [hx - 3.6, hy + 1.2], [hx + 1, hy + 1.4]], 'b');
+    P.line([[hx - 4, hy + 0.5], [hx, hy + 0.7]], 0.15, 0.15, 'k');
+    P.fine(hx - 2.8, hy + 0.9, 't');
+    // cuernos largos para atrás como rayos
+    P.line([[hx + 1.2, hy - 1.2], [hx + 3, hy - 2.4], [hx + 2.8, hy - 3], [hx + 5, hy - 4.6]], 0.55, 0.12, 'a');
+    P.line([[hx + 1.4, hy - 0.2], [hx + 3.4, hy - 0.8], [hx + 3.2, hy - 1.4], [hx + 5.4, hy - 2]], 0.45, 0.1, 'a~');
+    // ojo que brilla
+    P.ell(hx - 0.8, hy - 0.4, 0.75, 0.45, o.blink ? 'b~' : 'g');
+    P.fine(hx - 3.8, hy - 0.2, 'k');
+    // chispitas
+    for (const [x, y] of [[1.6, 16 - fl], [3.4, 19.4], [30.4, 22 + fl], [24, 23]]) P.fine(x, y, 'g');
+  }
+
+  // Dragón esmeralda: echado y enroscado en el piso, medio dormido, alas
+  // plegadas sobre el lomo, cristales verdes en la espalda y un aliento de
+  // niebla verde que sale en espiral.
+  function planEmeraldDragon(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 0.6 : 0;
+    // cola que da la vuelta por atrás
+    const tail = bez([25, 25.4], [31.6, 25], [31.4, 29.4], [25.6, 29.6], 14)
+      .concat(bez([25.6, 29.6], [21, 29.8], [17, 29.8], [14.4, 29.2], 8).slice(1));
+    P.line(tail, 2.2, 0.6, 'b~');
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] + 0.6, tt[1] - 0.6], [tt[0] - 2.2, tt[1] - 1.6], [tt[0] - 1.2, tt[1] + 0.4]], 'gm');
+    // cuerpo echado
+    P.ell(18.6, 24.4, 8.2, 3.8, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 17.6, 27.6, 7, 1.4));
+    for (let s = 11; s < 26; s += 1.4) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.22);
+    // escamas como gemas
+    P.recolor(['b'], 'b~', (x, y) => { const h = ((Math.floor(x * 1.4) * 73856093) ^ (Math.floor(y * 1.4 + (Math.floor(x * 1.4) % 2) * 0.5) * 19349663)) >>> 0; return h % 4 === 0; });
+    // pata de atrás plegada
+    P.ell(23.6, 26, 3.2, 2.6, 'b');
+    P.ell(21.6, GY - 0.7, 2.6, 0.8, 'b');
+    for (const dx of [-2.2, -1.2]) P.fine(21.6 + dx, GY - 0.3, 'a');
+    // ala plegada sobre el lomo
+    const WR = [19.8, 13.6 - fl];
+    const tips = [[30.4, 17.4], [29.4, 21], [24.6, 23]];
+    const wing = batWing([12.6, 22], [15.6, 16.6 - fl], WR, tips, [16.6, 23.2], 0.12);
+    P.poly(wing, 'wg');
+    for (const t of tips) P.line([WR, t], 0.32, 0.16, 'wb');
+    P.line([[12.6, 22], [15.6, 16.6 - fl], WR], 0.9, 0.6, 'b');
+    P.line([WR, [19.4, 12.2 - fl]], 0.3, 0.1, 'a');
+    // cristales en el lomo, detrás del ala
+    for (const [x, y, h] of [[22.4, 16, 2.8], [25, 17.6, 2.4], [27.4, 19.6, 2], [17.6, 16.4, 2.2]]) {
+      P.poly([[x - 0.6, y + 0.6], [x - 0.2, y - h], [x + 0.6, y - h + 0.4], [x + 0.8, y + 0.6]], 'gm');
+      P.line([[x - 0.1, y - h + 0.4], [x, y]], 0.12, 0.12, 'hl');
+    }
+    // patas de adelante estiradas
+    P.line([[13.6, 25.4], [10.6, 27.4], [8.4, GY - 0.8]], 1.6, 1.2, 'b');
+    P.ell(7.6, GY - 0.7, 2.2, 0.8, 'b');
+    for (const dx of [-2, -1, 0]) P.fine(7.4 + dx, GY - 0.3, 'a');
+    // cuello que sube un poco
+    const neck = bez([12.6, 23.4], [10, 21.6], [9.6, 19], [8.6, 16.6], 12);
+    P.line(neck, 2.4, 1.9, 'b');
+    for (let i = 1; i < neck.length - 1; i += 3) { const [x, y] = neck[i]; P.poly([[x - 0.2, y - 1.2], [x + 0.6, y - 3], [x + 1.2, y - 1]], 'gm'); }
+    // cabeza larga apoyada, ojos medio cerrados
+    const hx = 7.2, hy = 15.8;
+    P.ell(hx + 0.6, hy, 2.4, 1.8, 'b');
+    P.poly([[hx, hy - 1.4], [hx - 4.4, hy - 0.4], [hx - 4.8, hy + 0.8], [hx - 4, hy + 1.6], [hx + 1, hy + 1.6]], 'b');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1 && y < hy + 1.8 && x < hx + 2);
+    P.line([[hx - 4.4, hy + 0.9], [hx + 0.2, hy + 1]], 0.15, 0.15, 'k');
+    // cuernos lisos para atrás
+    P.line(bez([hx + 1.4, hy - 1.2], [hx + 3.6, hy - 2], [hx + 4.8, hy - 2.2], [hx + 6.2, hy - 1.6], 10), 0.6, 0.12, 'a');
+    // aleta-oreja
+    P.poly([[hx + 2.4, hy + 0.2], [hx + 4.8, hy + 0.8], [hx + 2.6, hy + 1.6]], 'wg');
+    // ojo medio dormido
+    P.line([[hx - 1.6, hy - 0.4], [hx + 0.2, hy - 0.5]], 0.32, 0.25, o.blink ? 'b~' : 'e');
+    P.line([[hx - 1.8, hy - 0.9], [hx + 0.4, hy - 1]], 0.2, 0.2, 'b~');
+    P.fine(hx - 4.2, hy - 0.1, 'k');
+    // aliento de niebla verde en espiral
+    const mist = bez([hx - 4.8, hy + 0.4], [hx - 7.6, hy - 1], [hx - 5, hy - 5.4 - fl], [hx - 2.2, hy - 4 - fl], 12);
+    mist.forEach(([x, y], i) => P.dot(x, y, 0.35 + i * 0.05, 'g'));
+    for (const [x, y, r] of [[2.2, 9.6 - fl, 0.7], [5, 7.6 - fl, 0.5], [1.4, 6 - fl, 0.4]]) P.dot(x, y, r, 'g');
+  }
+
+  // Hidra: sin alas, el cuerpo metido en el agua del lago y varios cuellos
+  // largos de serpiente, cada uno a otra altura, con aletas y lengua bífida.
+  function planHydra(P, o) {
+    const fl = o.breath ? 0.8 : 0;
+    const n = Math.max(2, Math.min(3, o.heads || 3));
+    // cola que sale del agua atrás
+    const tail = bez([24, 24], [29, 22], [31, 18.6], [29.4, 16.4], 12);
+    P.line(tail, 2.2, 0.5, 'b');
+    for (let i = 1; i < tail.length - 2; i += 2) { const [x, y] = tail[i]; P.poly([[x - 0.4, y - 0.8], [x + 1.4, y - 1.6], [x + 0.8, y + 0.2]], 'fn'); }
+    // cuerpo (lomo que sale del agua)
+    P.ell(19, 25.4, 8, 4.4, 'b');
+    for (const [x, y] of [[14.4, 21.4], [17.4, 21], [20.4, 21.2], [23.2, 22]]) P.poly([[x - 0.8, y + 0.6], [x + 0.4, y - 1.6], [x + 1, y + 0.6]], 'fn');
+    if (o.moss) P.recolor(['b'], 'lf', (x, y) => { const h = ((Math.floor(x * 1.6) * 73856093) ^ (Math.floor(y * 1.6) * 19349663)) >>> 0; return y < 24.6 && h % 5 === 0; });
+    // cuellos y cabezas
+    const heads = n === 3
+      ? [{ base: [17.4, 22], c1: [17, 15], c2: [12, 15.4], hd: [8.4, 12.2], k: 'b~' }, { base: [14.6, 23], c1: [12.6, 18], c2: [8, 21.4], hd: [5, 19.4], k: 'b' }, { base: [19.4, 22], c1: [19.6, 12], c2: [16.4, 8], hd: [13.2, 5.6], k: 'b' }]
+      : [{ base: [15, 22.6], c1: [12.6, 17], c2: [8.4, 18.6], hd: [5.6, 15.8], k: 'b' }, { base: [18.6, 22], c1: [18.8, 13], c2: [14.4, 9], hd: [10.6, 7], k: 'b' }];
+    heads.forEach((H, idx) => {
+      const sway = idx % 2 ? fl : -fl;
+      const hd = [H.hd[0], H.hd[1] + sway];
+      const neck = bez(H.base, H.c1, H.c2, [hd[0] + 1.6, hd[1] + 0.6], 14);
+      P.line(neck, 2, 1.3, H.k);
+      // panza del cuello
+      neck.forEach(([x, y], i) => { if (i % 2 === 0 && i > 1) P.fine(x - 0.6, y + 0.7, 'c'); });
+      const hx = hd[0], hy = hd[1], hk = H.k;
+      P.ell(hx + 0.8, hy, 1.9, 1.5, hk);
+      P.poly([[hx + 0.2, hy - 1.2], [hx - 3, hy - 0.4], [hx - 3.4, hy + 0.6], [hx - 2.6, hy + 1.3], [hx + 1, hy + 1.3]], hk);
+      // aleta en la nuca
+      P.poly([[hx + 1.2, hy - 1.2], [hx + 3.6, hy - 2.4], [hx + 3, hy - 0.6], [hx + 3.8, hy + 0.4], [hx + 2, hy + 0.6]], 'fn');
+      // boca, lengua bífida
+      P.line([[hx - 3, hy + 0.6], [hx + 0.4, hy + 0.7]], 0.15, 0.15, 'k');
+      if (idx !== 0) { P.line([[hx - 3.2, hy + 0.7], [hx - 4.6, hy + 0.9]], 0.15, 0.15, 'r'); P.fine(hx - 4.9, hy + 0.5, 'r'); P.fine(hx - 4.9, hy + 1.2, 'r'); }
+      P.fine(hx - 2.2, hy + 1, 't');
+      // ojo
+      P.ell(hx - 0.6, hy - 0.4, 0.6, 0.4, o.blink ? 'b~' : 'e');
+      P.fine(hx - 2.8, hy - 0.2, 'k');
+    });
+    // agua del lago tapando la parte de abajo
+    P.rect(0, 26.6, 32, 3.4, 'w');
+    P.recolor(['w'], 'w~', (x, y) => y > 28.4);
+    for (const [x, w] of [[3, 3], [10.6, 2.4], [17, 4], [25.6, 3]]) P.line([[x, 26.8 + (x % 2 ? 0 : fl * 0.4)], [x + w, 26.8]], 0.2, 0.2, 'hl');
+    for (const [x, y] of [[6.6, 28], [21, 28.6], [28.4, 28]]) P.line([[x, y], [x + 1.6, y]], 0.15, 0.15, 'g');
+  }
+
   const PLANS = {
+    youngDragon: planYoungDragon, redDragon: planRedDragon, stormDragon: planStormDragon, emeraldDragon: planEmeraldDragon, hydra: planHydra, // v3.57.0
+    wyvern: planWyvern, // v3.57.0
     elderDragon: planElderDragon, // v3.56.0
     magmaDragon: planMagmaDragon, // v3.54.0
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
@@ -2832,7 +3242,7 @@
     noble_vampira: { plan: 'humanoid', p: { sk: '#ece6f0', h: '#f0eef4', cl: '#5a0a1a', cl2: '#1a0a12', a: '#d4af37', g: '#ff3050', e: '#ff1a2a', m: '#c0c0c8' }, o: { size: 'medium', hair: 'long', outfit: 'dress', cloak: true, mouth: 'fangs', eyes: 'glow', weapon: 'whip' } },
     bestia_sangre: { plan: 'beast', s: 1.05, p: { b: '#4a0e16', c: '#8a2a2a', a: '#e0e0e0', e: '#ff2020' }, o: { len: 18, h: 9, leg: 5.5, legW: 1.8, head: 4.6, snout: 4.2, ears: 'pointy', tail: 'bushy', jaw: 'open', eyes: 'glow', neck: 2 } },
     draconido_salvaje: { plan: 'humanoid', p: { sk: '#3a7a4a', cl: '#6a4a2a', cl2: '#4a3020', h: '#2a4a2a', a: '#e0d080', m: '#b0b0b8', wd: '#5a3a1a', e: '#ffdd00' }, o: { size: 'large', head: 'lizard', horns: 'small', outfit: 'loincloth', tail: 'lizard', weapon: 'spear' } },
-    guiverno: { plan: 'dragon', s: 0.84, p: { b: '#5a6a7a', c: '#b0c0c8', a: '#e0e0d0', wg: '#7a8a9a', e: '#ffdd00' } },
+    guiverno: { plan: 'wyvern', p: { b: '#6a7448', c: '#c4bc8a', a: '#e2dcc0', fn: '#8a4438', wg: '#76785e', w2: '#4e523c', wb: '#3a3c2a', wsee: '#5c6044', wsf: '#6e4a3c', e: '#ffd23a', t: '#f0e8d4', r: '#a0303a' } }, // v3.57.0: guiverno, dibujo propio
     // ---------- Tier 1 ----------
     cuervo: { plan: 'bird', s: 0.86, p: { b: '#2a2a38', c: '#3e3e56', wg: '#26263a', a: '#d9a030', e: '#ffd23f' }, o: { beak: 'short' } },
     murcielago: { plan: 'bat', s: 0.9, p: { b: '#5a3d5c', c: '#7a5a7a', wg: '#6e4466', a: '#3a2638', e: '#ff5050' } },
@@ -2910,12 +3320,16 @@
     golem_lava: { plan: 'golem', p: { b: '#4a3030', c: '#2a1a1a', g: '#ff7020', f: '#ffb030', e: '#ffcc00' }, o: { lava: true } },
     ciclope: { plan: 'humanoid', p: { sk: '#c0a080', cl: '#6a5040', cl2: '#4a3020', h: '#5a3a1a', a: '#8a6a3a', wd: '#6a4a2a', e: '#3070ff' }, o: { size: 'huge', head: 'cyclops', outfit: 'loincloth', weapon: 'club', mouth: 'teeth' } },
     cab_muerte: { plan: 'humanoid', p: { m: '#3a3a46', cl: '#5a0a14', cl2: '#2a0a10', a: '#b0a070', t: '#d8d0c0', e: '#ff2020' }, o: { size: 'large', outfit: 'armor', hat: 'helmet-full', weapon: 'bigsword', cloak: true, shield: 'kite', tabard: true } },
-    dragon_joven: { plan: 'dragon', s: 0.95, p: { b: '#3a8a4a', c: '#c0d890', a: '#e0e0d0', wg: '#5aa05a', e: '#ffdd00' } },
+    dragon_joven: { plan: 'youngDragon', p: { b: '#e0702a', c: '#ffd27a', a: '#fff0c8', wg: '#f0a040', w2: '#a8481a', wb: '#8a3410', wsee: '#d88a40', e: '#3a9a3a', hl: '#ffffff', t: '#ffffff', n: '#9a9aa4' } }, // v3.57.0: dibujo propio
+    dragon_rojo: { plan: 'redDragon', p: { b: '#a8261a', c: '#f0b45a', a: '#f0e4c8', wg: '#d24a2c', w2: '#6e1a10', wb: '#4a0e08', wsee: '#b0402a', wsf: '#c8806a', e: '#ffee44', f: '#ff8a1a', g: '#fff27a', t: '#ffffff' } }, // v3.57.0
+    dragon_tormenta: { plan: 'stormDragon', p: { b: '#3a4e7a', c: '#9ab4d8', a: '#dce8f8', fn: '#eef4ff', wg: '#4a5e8a', w2: '#2a3658', wb: '#1e2640', wsee: '#4e6290', n: '#5a6274', g: '#fff27a', t: '#ffffff' } }, // v3.57.0
+    dragon_esmeralda: { plan: 'emeraldDragon', p: { b: '#1e8a5a', c: '#a8e0b0', a: '#e8f0d8', wg: '#2aa86a', wb: '#0e5a36', gm: '#5affb0', hl: '#e8fff0', e: '#7affc8', g: '#9affc0' } }, // v3.57.0
+    hidra_primordial: { plan: 'hydra', p: { b: '#3a5a2a', c: '#9ab060', a: '#d0d0b0', fn: '#6a8a3a', lf: '#7aa83a', w: '#2a5a7a', e: '#ffcc30', r: '#d04050', g: '#a8e0ff' }, o: { heads: 2, moss: true } }, // v3.57.0
     archimago: { plan: 'humanoid', p: { sk: '#e0c8b0', h: '#e8e8e8', cl: '#2a3a8a', cl2: '#1a2a6a', a: '#d0b060', wd: '#6a4a2a', g: '#80c0ff', e: '#1a1a3a' }, o: { size: 'medium', hat: 'wizard', beard: 'long', lower: 'robe', outfit: 'robe', weapon: 'staff' } },
     lich: { plan: 'humanoid', p: { t: '#d8d0b8', sk: '#d8d0b8', cl: '#2a1a3a', cl2: '#1a1028', a: '#d0b050', wd: '#3a2a3a', g: '#60ff90', e: '#60ff90' }, o: { size: 'medium', head: 'skull', hat: 'crown', lower: 'robe', outfit: 'robe', weapon: 'staff', cloak: true } },
     senor_vampiro: { plan: 'humanoid', p: { sk: '#e8e0f0', h: '#e6e2ee', cl: '#1a0a12', cl2: '#8a1020', a: '#d4af37', g: '#ff3050', e: '#ff1010' }, o: { size: 'medium', hair: 'slick', mouth: 'fangs', outfit: 'suit', cloak: true, hat: 'crown', eyes: 'glow' } },
     demonio_mayor: { plan: 'humanoid', p: { sk: '#8a1a1a', cl: '#2a0a0a', wg: '#4a0a0a', a: '#2a2222', h: '#1a0505', m: '#5a5a5a', wd: '#2a1a1a', e: '#ffcc00' }, o: { size: 'huge', horns: 'big', wings: 'bat', tail: 'demon', outfit: 'loincloth', mouth: 'fangs', weapon: 'trident', eyes: 'glow' } },
-    hidra: { plan: 'dragon', p: { b: '#3a7a5a', c: '#a0c0a0', a: '#d0d0c0', e: '#ffee00' }, o: { heads: 3, wings: false } },
+    hidra: { plan: 'hydra', p: { b: '#2e7a5a', c: '#a8d0a8', a: '#d0d0c0', fn: '#8a4a7a', w: '#2a5a6a', e: '#ffee00', r: '#d04050', g: '#a8e0ff' }, o: { heads: 3 } }, // v3.57.0: dibujo propio
     balrog: { plan: 'humanoid', p: { sk: '#3a1a10', cl: '#2a0a05', wg: '#4a1a0a', a: '#1a0a05', f: '#ff8020', h: '#2a0a05', e: '#ffdd00' }, o: { size: 'huge', horns: 'big', wings: 'bat', hair: 'flame', weapon: 'whip', fire: true, outfit: 'none', eyes: 'glow', mouth: 'fangs' } },
     dragon_estelar: { plan: 'starDragon', dx: -1, p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', wg: '#5466d0', w2: '#2e2a80', wb: '#22206a', wsee: '#6a74d8', wsf: '#8a5ac0', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', mn: '#b8307e', r: '#5ae8ff', t: '#f4f0e0' } }, // v3.55.1: dragón estelar en la pose de Nemora
     ysera: { plan: 'dreamDragon', dx: -1, p: { b: '#4e9a4a', c: '#c8d89a', a: '#efe6c8', fn: '#9a5ab8', wg: '#9ee8b8', w2: '#5aa878', wb: '#3e7a48', wsee: '#7cc88c', wsf: '#9aa8c8', lf: '#8ad04a', fw: '#f4d8ec', fy: '#ffd84a', e: '#7af0ff', g: '#b8fff0', t: '#f4f0e0' } }, // v3.53.16: Nemora, dibujo propio
@@ -3318,7 +3732,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dreamDragon: 'Dragona del sueño', starDragon: 'Dragón estelar', elderDragon: 'Dragón anciano', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dreamDragon: 'Dragona del sueño', starDragon: 'Dragón estelar', elderDragon: 'Dragón anciano', wyvern: 'Guiverno', youngDragon: 'Dragón joven', redDragon: 'Dragón rojo', stormDragon: 'Dragón de la tormenta', emeraldDragon: 'Dragón esmeralda', hydra: 'Hidra', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

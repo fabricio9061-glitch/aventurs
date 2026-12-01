@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.57.0: cada dragón con su dibujo propio
+
+Ningún dragón usa ya el dibujo genérico. Cada uno tiene pose y forma propias (de perfil, mirando a la izquierda):
+
+- **Dragón joven**: chiquito, cabezón y naranja, sentado sobre la cola, con ojos grandes, alitas cortas y humito saliendo de la nariz.
+- **Dragón rojo**: parado en las patas de atrás, con las garras en el aire, las alas abiertas de par en par y un chorro de fuego.
+- **Dragón de la tormenta**: volando sobre una nube de la que caen rayos, cuerpo largo, alas con venas de rayo, cresta de plumas blancas y la cola con punta de rayo.
+- **Dragón esmeralda**: echado y medio dormido, con las alas plegadas, cristales verdes en el lomo y un aliento de niebla verde en espiral.
+- **Guiverno**: de dos patas, con las alas como brazos, pico ganchudo con un cuerno, cresta rojiza y cola de látigo con aguijón. El **Guiverno ancestral** es igual pero marrón.
+- **Hidra**: metida en el lago, con tres cuellos de serpiente a distintas alturas, aletas y lengua bífida. La **Hidra primordial** tiene dos cabezas y musgo entre las escamas.
+- Planes nuevos en `js/core/sprites.js`: `youngDragon`, `redDragon`, `stormDragon`, `emeraldDragon`, `wyvern`, `hydra`.
+
 ## Versión 3.56.2: la Maldición se ve
 
 - Cuando una criatura te maldice, la chapita ya no muestra solo la calavera y los turnos: dice cuánto te baja, por ejemplo "−2 PREC −2 DEF" (sube si se acumula). Al pasar el mouse también lo explica.
