@@ -22,7 +22,7 @@
     //  con +2 y +2/+2/+3/+4/+6 queda a 1-3 puntos del promedio de los guerreros)
     gigante: { critMin: 18, mult: 2, prec: 2, precLevel: 1, afterCrit: [2, 2, 3, 4, 6] },
     certero: { critMin: 19, prec: 3, afterCrit: [0, 1, 1, 2, 3] }, // Ojo certero: críticos con 19-20 y precisión extra · v3.11 (dossier): +1 tras el crítico desde el nv 5
-    suerte: { dodge: 0.15 },               // Suerte: parte de los golpes que te iban a pegar, fallan · v3.3: 15% (era 10%)
+    suerte: { dodge: 0.18 },               // Suerte: parte de los golpes que te iban a pegar, fallan · v3.3: 15% (era 10%)
     // v3.11 (dossier): Piel de roca por ronda: los primeros golpes de cada ronda te hacen menos (nunca menos de 1)
     // (v3.11 medido: con -1 a los dos primeros, en las rachas de nv 1 y 3 quedaba 7 y 16 puntos abajo: los golpes grandes
     //  le pesaban más que antes; con -2 al primero se queda donde estaba y contra grupos sube 20 puntos)
@@ -36,7 +36,7 @@
     // (hasta v3.10) blindaje 1 (2 desde nv 6): v3.11 lo saca (el dossier pide no sumar dos pasivas).
     // v3.11: armadura por tramo (medido: desde el nivel 9 quedaba 8 a 11 puntos abajo de los otros guerreros)
     metal: { armor: [0, 0, 1, 2, 3], shield: [0, 0], shieldLevel: 6 },
-    determinacion: { keep: 0.1 },         // Determinación: con cuánta vida quedás (parte de la máxima; 0 = con 1)
+    determinacion: { keep: 0.2 },         // Determinación: con cuánta vida quedás (parte de la máxima; 0 = con 1)
     sangre: { chance: 0.33 },              // Sangre de dragón: chance de prender fuego al pegar
     // v3.0
     // v3.9 (dossier de razas): Sed de sangre — Frenesí vampírico. Robo de vida por tramo de nivel
@@ -65,7 +65,7 @@
     // En forma bestial: +daño con arma y vida al empezar el turno, con un tope por pelea (no se cura toda).
     // start: 1 = la bestia sale en tu primer turno (medido: con start 2, como decía el dossier, quedaba 10 puntos
     // abajo en los niveles 1 y 3, porque esas peleas duran 2 o 3 rondas; con 1 queda en el promedio de los guerreros)
-    lobo: { dmg: [1, 1, 2, 2, 3], regen: [1, 2, 3, 4, 5], cap: [4, 6, 8, 10, 12], start: 1, beast: 2, rest: 1 },
+    lobo: { dmg: [1, 1, 2, 2, 3], regen: [2, 3, 4, 5, 6], cap: [6, 8, 10, 12, 15], start: 1, beast: 2, rest: 1 },
     // Cazador de sombras (elfo oscuro). 'actual' (50% de veneno y +3, +1 cada 4 niveles) o 'gradual' (dossier: 30/40/50% y +1/+2/+3).
     // v3.9: medido, la gradual lo dejaba 11 a 14 puntos abajo en los niveles 1 y 3 (ya era el híbrido más flojo): se queda la actual
     // v3.11: poisonDmg = veneno por turno de tu hoja (por tramo) · always = daño extra aunque la criatura no tenga nada encima

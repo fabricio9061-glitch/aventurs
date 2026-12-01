@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.67.0: pasivas de raza, segunda vuelta
+
+- Segunda vuelta de igualar razas, cada una por su lado fuerte. Ahora todas van de 66 a 72 en el puntaje (rachas, grupos y jefes), salvo la Dríade (76), que gana curando y aguantando.
+- Licántropo: en forma bestial se cura más por turno (2/3/4/5/6 según el nivel, antes 1/2/3/4/5) y puede curarse más por pelea (6/8/10/12/15, antes 4/6/8/10/12).
+- Humano: Determinación te deja en pie con el 20% de tu vida (antes 10%).
+- Mediano: Suerte hace fallar el 18% de los golpes que te iban a pegar (antes 15%).
+- Dracónido: gana 7 de vida por nivel (en la 3.66.0 había quedado en 8).
+- Dríade: Enredadera deja sin moverse al 20% (antes 30%).
+
 ## Versión 3.66.0: cada raza con su vida por nivel
 
 - Primera vuelta de igualar raza por raza (medido en rachas, contra grupos y contra jefes). Antes la más floja quedaba en 55 y la más fuerte en 82; ahora van de 64 a 76.
