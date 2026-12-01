@@ -307,7 +307,7 @@
     caparazon: ' Su caparazón frena parte del golpe.',
     gelatinoso: ' El golpe se hunde en su cuerpo blando y pierde fuerza.',
     piel_gruesa: ' Su piel gruesa le saca fuerza al golpe.', // v3.8
-    placas_adamantita: ' Sus placas de metal frenan buena parte del golpe.', // v3.11.3
+    placas_adamantita: ' Su coraza de basalto frena buena parte del golpe.', // v3.11.3
     escudo_fe: ' Su escudo de luz frena el golpe.', escudo_fe_roto: ' El golpe rompe su escudo de luz.', // v3.12
     campo_fuerza: ' Su campo de fuerza frena el golpe.', campo_fuerza_roto: ' El golpe revienta su campo de fuerza.',
     escudo_oro: ' Una pared de monedas frena el golpe.', escudo_oro_roto: ' Las monedas vuelan para todos lados: se rompió su escudo.',

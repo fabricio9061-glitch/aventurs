@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.54.0: Brasanegra, el dragón de lava
+
+- El jefe más fuerte de los dragones ahora se llama **Brasanegra** y tiene dibujo nuevo, propio: de frente, con el cuerpo de basalto, las alas abiertas con el borde encendido, cuernos que se tuercen hacia atrás, ojos de brasa y la boca con fuego adentro. Por el pecho le corren ríos de lava que salen del corazón.
+- Su guarida es el **Trono de Brasanegra** y su trofeo la **Escama de Brasanegra**. Las misiones lo nombran así.
+- Sus placas de metal ahora son una **Coraza de basalto**: hace lo mismo (−4 a cada golpe de arma hasta la mitad de la vida, después se le parte).
 ## Versión 3.53.15: Alafeliz nueva
 
 - **Alafeliz** tiene dibujo propio: una dragoncita-hada verde, como lagartija-rana, con ojos amarillos saltones y una sonrisa enorme con la lengua rosa. Alas de mariposa celestes, violetas y rosas con borde naranja, bracitos y patitas violetas, cola rayada que se enrosca y polvito de hada alrededor. Vuela y aletea.

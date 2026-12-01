@@ -868,7 +868,7 @@
 .stage-aurelion_sol.is-raged .sc-comet { animation-duration: 2.4s; }
 .stage-aurelion_sol.is-raged .bs-forge { width: 110%; background: radial-gradient(circle, #fff 0 8%, #ffb08a 18%, rgba(255, 80, 60, 0.5) 40%, transparent 66%); }
 
-/* ---------- Alamuerte: la tierra se parte, lava por las grietas ---------- */
+/* ---------- Brasanegra: la tierra se parte, lava por las grietas ---------- */
 .cb-arena.stage-alamuerte {
   --bi-glow: rgba(255, 100, 20, 0.95);
   background:

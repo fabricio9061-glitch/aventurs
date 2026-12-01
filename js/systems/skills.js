@@ -61,8 +61,8 @@
     pacto_sangre: { kind: 'passive', name: 'Pacto de sangre', icon: 'bleed', text: 'Se queda con un tercio del daño que hace con sus golpes.' },
     escudo_tormenta: { kind: 'passive', name: 'Escudo de rayos', icon: 'spark', text: 'Un escudo de rayos que zumba frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
     escudo_oro: { kind: 'passive', name: 'Escudo de monedas', icon: 'coins', text: 'Una pared de monedas frena el daño de golpes y hechizos hasta romperse, y se vuelve a formar de a poco: recupera un quinto al empezar cada turno (aguanta más cuanto más fuerte es la criatura).' },
-    // v3.11.3: Alamuerte
-    placas_adamantita: { kind: 'passive', name: 'Placas de adamantita', icon: 'shield', text: 'Mientras le quede más de la mitad de la vida, sus placas de metal le sacan 4 a cada golpe de arma (la magia entra entera). Con la mitad de la vida se le caen.' },
+    // v3.11.3: Brasanegra
+    placas_adamantita: { kind: 'passive', name: 'Coraza de basalto', icon: 'shield', text: 'Mientras le quede más de la mitad de la vida, su coraza de roca le saca 4 a cada golpe de arma (la magia entra entera). Con la mitad de la vida se le parte y se le cae.' },
     constructo: { kind: 'passive', name: 'Constructo', icon: 'gear', text: 'No sangra, no se envenena, no se asusta y no se encandila.', immune: ['bleed', 'poison', 'fear', 'blind'] },
     esencia: { kind: 'passive', name: 'Ser elemental', icon: 'spark', text: 'No sangra ni se envenena.', immune: ['bleed', 'poison'] },
     etereo: { kind: 'passive', name: 'Etéreo', icon: 'eye', text: '1 de cada 4 golpes de arma lo atraviesa sin hacerle nada. No sangra, no cae al suelo y no se lo puede agarrar. La magia lo daña normal.', immune: ['bleed', 'prone', 'grab'] },
@@ -543,7 +543,7 @@
       bolt: { element: 'shock', status: 'shock', turns: 1, use: '{E} dispara un rayo que deshace lo que toca.', fail: 'El rayo te atraviesa: {d} de daño.', own: '' },
       text: 'Un rayo que deshace lo que toca: resistí con agilidad para recibir la mitad.',
     },
-    // v3.11.3: Alamuerte, el más fuerte de los dragones
+    // v3.11.3: Brasanegra, el más fuerte de los dragones
     cataclismo: {
       kind: 'active', name: 'Cataclismo', icon: 'breath', act: 'breath', cd: 6, mult: 1.25,
       element: 'fire', status: 'fire', turns: 3, save: 'agilidad',
@@ -882,7 +882,7 @@
   }
 
   /** El primer golpe de arma le hace la mitad (Caparazón / Gelatinoso). Devuelve { dmg, skill }. */
-  const PLATES = 4; // v3.11.3: lo que frenan las placas de Alamuerte
+  const PLATES = 4; // v3.11.3: lo que frenan las placas de Brasanegra
   /** v3.12: cuánto aguanta el escudo de fe / campo de fuerza / escudo de monedas (por nivel y categoría). */
   function shieldOf(x) {
     const k = ({ weak: 0.5, normal: 0.75, strong: 1, boss: 1.5 })[x.category] || 0.75;
@@ -927,7 +927,7 @@
     // v3.12: Escudo de fe / Campo de fuerza / Escudo de monedas: frena el daño hasta romperse
     const sh = shieldAbsorb(target, dmg);
     if (sh.skill) { dmg = sh.dmg; if (!skill) skill = sh.skill; }
-    // v3.11.3: Placas de adamantita (Alamuerte): -4 a cada golpe de arma mientras tenga más de la mitad de la vida
+    // v3.11.3: Placas de adamantita (Brasanegra): -4 a cada golpe de arma mientras tenga más de la mitad de la vida
     if (has(target, 'placas_adamantita') && (target.hp || 0) > (target.maxHp || 0) / 2) {
       const nd = Math.max(1, dmg - PLATES);
       if (nd < dmg && !skill && !target._platesSaid) { target._platesSaid = true; skill = 'placas_adamantita'; }
