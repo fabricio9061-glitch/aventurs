@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.62.0: sin Golpe fuerte (menos botones, todos parejos)
+
+- **Se va el Golpe fuerte** (y la furia). Con él listo nadie usaba "Atacar", y el guerrero tenía más botones de daño que los demás. Los **híbridos** tampoco lo tienen: ya pegan con arma y con magia.
+- Ahora cada clase tiene lo mismo: **Atacar** (o el Disparo mágico del mago) y lo que aprende en su escuela, más su técnica o hechizo de raza.
+- Para que el guerrero no quede abajo:
+  - **Maestría con armas:** +2 de daño con las armas comunes y 1 más cada 3 niveles (antes +1 y 1 más cada 4).
+  - **Vida:** gana 10 por nivel (antes 8).
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
 ## Versión 3.61.0: combate parejo, parte 2 (furia y disparo mágico)
 
 - **Furia:** el Golpe fuerte ya no espera turnos, gasta furia. Arrancás cada pelea con furia para uno.

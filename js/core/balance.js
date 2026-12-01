@@ -21,11 +21,10 @@
 
   // v2.2.1: números de las clases que se afinan con el simulador (tools/simulador.js)
   const Balance_TUNE = {
-    hpPerLevel: { warrior: 8, hybrid: 6, mage: 6 },    // vida que gana cada clase al subir de nivel (v3.1: guerreros 8; no se curan con magia y quedaban últimos desde el nivel 3)
+    hpPerLevel: { warrior: 10, hybrid: 6, mage: 6 },   // vida que gana cada clase al subir de nivel (v3.1: guerreros 8; no se curan con magia y quedaban últimos desde el nivel 3)
     manaPerLevel: { hybrid: 3, mage: 4 },             // maná que gana cada clase al subir de nivel
     warriorPower: { mult: 2, cost: 4, cooldown: 4 },  // Golpe fuerte: x2 de daño · v3.61.0: gasta furia (cooldown: solo para el editor)
-    hybridPower: { mult: 1.5, cost: 3, cooldown: 3 }, // v3.61.0: los híbridos también tienen golpe fuerte (más flojo)
-    fury: { warrior: { hit: 1, hurt: 1 }, hybrid: { hit: 1, hurt: 0 } }, // v3.61.0: furia que se junta al pegar y al recibir golpes (sin tope)
+    fury: {}, // v3.62.0: sin Golpe fuerte no hay furia // v3.61.0: furia que se junta al pegar y al recibir golpes (sin tope)
     mageManaOnHit: 1,                                 // v3.61.0: maná que recupera el mago al acertar con su disparo mágico
     hybridManaOnHit: 1,                               // maná que recupera un híbrido al acertar con el arma
     hybridManaEvery: 8,                               // ...y 1 más cada tantos niveles (0 = no crece) · v3.1: 8 (2 por golpe recién al nivel 9; antes al 6 y arrasaban)
@@ -273,11 +272,11 @@
    * v2.1.1: Golpe fuerte de los guerreros (su "hechizo"): doble daño,
    * y después hay que esperar unos turnos. null si no es guerrero.
    */
-  // v3.61.0: gasta furia en vez de esperar turnos; los híbridos también tienen uno (x1,5)
+  // v3.61.0: gasta furia en vez de esperar turnos · v3.61.1: solo guerreros (los híbridos ya mezclan arma y magia)
+  // v3.62.0: ya no hay Golpe fuerte (con él listo nadie usaba Atacar, y el guerrero tenía más botones de daño
+  // que los demás). Cada clase: Atacar + lo que aprende en su escuela (y su técnica o hechizo de raza).
   function warriorPower(p) {
-    const t = classOf(p);
-    if (t === 'warrior') return { ...Balance_TUNE.warriorPower };
-    if (t === 'hybrid') return { ...Balance_TUNE.hybridPower };
+    void p;
     return null;
   }
 
@@ -341,7 +340,7 @@
     }
     if (magicW) { out.blocked = true; out.note = 'Es un arma de mago: solo la pueden usar los magos.'; return out; }
     if (type === 'warrior') {
-      out.dmg = 1 + Math.floor((lvl - 1) / 4);
+      out.dmg = 2 + Math.floor((lvl - 1) / 3); // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
       if (heavy) out.atk = 1;
       out.note = `Maestría con armas: +${out.dmg} de daño${out.atk ? ' y +1 de precisión' : ''}.`;
     }

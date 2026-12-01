@@ -34,7 +34,7 @@
     { type: 'mage', name: 'Magos', desc: 'Magia en cada turno: el maná les vuelve solo' },
   ];
 
-  const TYPE_LINE = { hybrid: 'Híbrido · arma y magia: pegar le da maná', warrior: 'Guerrero · golpe fuerte y maestría con armas', mage: 'Mago · el maná le vuelve solo' };
+  const TYPE_LINE = { hybrid: 'Híbrido · arma y magia: pegar le da maná', warrior: 'Guerrero · maestría con armas y mucha vida', mage: 'Mago · disparo mágico y maná que vuelve' };
   // v3.1: las cuentas salen de la configuración del juego (si cambian, el texto acompaña)
   const T = () => (A.Balance && A.Balance.TUNE) || {};
   const TYPE_KIT = {
@@ -43,10 +43,10 @@
       return `Usa las armas comunes (las de mago no). Cada golpe con arma que acierta le devuelve ${on} de maná${every > 0 ? ` (${on + 1} desde el nivel ${every + 1})` : ''}; fuera de eso, el maná no le vuelve solo. Magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento (se cura a sí mismo) y 6 pergaminos de combate.`;
     },
     get warrior() {
-      return `Golpe fuerte: doble daño, una vez cada 5 turnos. Maestría: +1 de daño con las armas comunes (+2 desde el nivel 5) y +1 de precisión con las pesadas; las de mago no las usa. Gana ${(T().hpPerLevel || {}).warrior || 7} de vida por nivel, más que nadie.`;
+      return `Maestría: +2 de daño con las armas comunes (y 1 más cada 3 niveles) y +1 de precisión con las pesadas; las de mago no las usa. Gana ${(T().hpPerLevel || {}).warrior || 7} de vida por nivel, más que nadie. Sus técnicas las aprende en su escuela.`;
     },
     // v3.3: solo armas mágicas, y Curación es solo para ellos · v3.4: sin su arma de mago no lanza; aprende todo
-    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas de mago (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Es el más frágil de todos.',
+    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas de mago (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Su ataque con el arma es el Disparo mágico: no gasta maná y, si acierta, le devuelve maná.',
   };
   /** El texto de la clase para esta raza (al mago se le suma lo que le cuesta Curación, con su descuento si tiene). */
   function kitText(type, race) {
