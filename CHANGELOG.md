@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.56.2: la Maldición se ve
+
+- Cuando una criatura te maldice, la chapita ya no muestra solo la calavera y los turnos: dice cuánto te baja, por ejemplo "−2 PREC −2 DEF" (sube si se acumula). Al pasar el mouse también lo explica.
+- Mientras estás maldito, una niebla violeta late detrás de tu personaje (o de la criatura maldita), así se nota sin leer la chapita.
+- Otras chapitas que no decían nada ahora sí: Maldición de sangre "½ CURA", silencio "SIN MAGIA", aturdido "PIERDE TURNO".
+- La tirada de ingenio para resistir y el golpe violeta al caer ya estaban; no cambiaron.
+
 ## Versión 3.56.1: el juego ya no abre una ventana sola al cargar
 
 - Al abrir o recargar el juego aparecía abierta la última ventana que habías dejado (por ejemplo la ficha de un objeto). Pasaba porque la ventana abierta se guardaba en la partida. Ahora no se guarda y al cargar siempre arranca sin ninguna ventana abierta (`State.load`/`persist` en `js/core/state.js`).

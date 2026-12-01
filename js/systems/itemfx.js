@@ -149,7 +149,7 @@
       return { icon: BUFF_ICON[k] || 'star', label: ef.name || BUFF_NAME[k] || 'Mejora', cls: 'buff' };
     }
     if (ef.type === 'stun') return { icon: 'hourglass', label: 'Aturdido', cls: 'stun' };
-    if (ef.type === 'curse') return { icon: 'skull', label: 'Maldición', cls: 'curse' };
+    if (ef.type === 'curse') { const v = Number(ef.value) || 1; return { icon: 'skull', label: `Maldición (−${v} de precisión y −${v} de defensa)`, cls: 'curse' }; }
     // v2.5: estados de las criaturas
     // v3.22.4: con cargas, los números suben
     const k = (n) => (A.Balance && A.Balance.stackedFixed ? A.Balance.stackedFixed(n, ef.stacks) : n);

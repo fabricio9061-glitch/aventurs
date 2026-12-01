@@ -679,6 +679,11 @@
     let t = FX_TAG[ef.type];
     if (ef.type === 'guard') t = `+${Number(ef.value) || 1} DEF`;
     if (ef.type === 'exposed') t = `−${Number(ef.value) || 1} DEF`;
+    // v3.56.1: la maldición dice cuánto baja (antes solo se veía la calavera y los turnos)
+    if (ef.type === 'curse') { const v = Number(ef.value) || 1; t = `−${v} PREC −${v} DEF`; }
+    if (ef.type === 'noheal') t = '½ CURA';
+    if (ef.type === 'silence') t = 'SIN MAGIA';
+    if (ef.type === 'stun') t = 'PIERDE TURNO';
     return t ? `<i class="cb-fx-tag">${t}</i>` : '';
   }
   function effectsHtml(effects) {
@@ -768,7 +773,8 @@
     const tag = u.clickable ? 'button' : 'div';
     const cls = ['cb-unit', `is-${u.kind}`, u.cat ? `cat-${u.cat}` : '', u.elite ? 'is-elite' : '',
       u.lk || '', u.isActive ? 'is-active' : '', u.isTarget ? 'is-target' : '', u.dead ? 'is-dead' : '', u.ko ? 'is-ko' : '',
-      u.dead && u.vanish != null ? 'is-vanishing' : ''].filter(Boolean).join(' ');
+      u.dead && u.vanish != null ? 'is-vanishing' : '',
+      !u.dead && (u.effects || []).some((e) => e.type === 'curse') ? 'is-cursed' : ''].filter(Boolean).join(' ');
     const attrs = [
       tag === 'button' ? 'type="button"' : '',
       `class="${cls}"`,
