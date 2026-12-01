@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.55.1: el dragón estelar, rehecho
+
+- El jefe de la Cima Estelar ahora está en la pose de Nemora: de perfil, con patas y alas azules con estrellas, casco dorado con cresta y gema celeste, rayas celestes que brillan por el cuerpo, brazaletes dorados en las patas, crin fucsia en la nuca y una estrella en la punta de la cola.
+
 ## Versión 3.55.0: el dragón de la Cima Estelar con dibujo propio
 
 - El jefe de la Cima Estelar deja el dibujo genérico de dragón: ahora es una serpiente que flota, con piel de cielo de noche (estrellas y nubes de nebulosa), casco dorado de caballero con cresta para atrás y gema celeste, aletas de nebulosa, bigotes de luz y una estrellita en la punta de la cola (plan `starDragon` en `js/core/sprites.js`, especie `dragon_estelar`).
