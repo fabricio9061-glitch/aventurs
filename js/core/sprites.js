@@ -2660,7 +2660,107 @@
     for (const [x, y] of [[2.4, 16.6 - fl], [4.6, 20.4], [1.8, 23.8 - fl], [9.6, 5.2 - fl], [3.4, 9.2 + fl]]) P.fine(x, y, y < 12 ? 'g' : 'f');
   }
 
+  // ============================================================
+  // v3.56.0: dragón anciano: viejo y pesado, agachado con la cabeza baja
+  // y la boca abierta. Piel gris azulada llena de púas negras, una
+  // melena de púas alrededor de la cabeza, panza clara manchada, alas rojas
+  // levantadas con huesos negros y la tela rasgada y con agujeros.
+  // ============================================================
+
+  function planElderDragon(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0; // aletea
+    const spike = (x, y, ang, len, w, k) => { // púa: base en (x,y), apunta al ángulo (grados)
+      const a = ang * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+      P.poly([[x - dy * w, y + dx * w], [x + dx * len, y + dy * len], [x + dy * w, y - dx * w]], k);
+    };
+    // ---- ala de atrás (asoma arriba, más oscura) ----
+    const FR = [20.6, 3.4 - fl];
+    const farT = [[26.4, 1 - fl], [30.4, 4.6 - fl], [30.6, 10.4]];
+    P.poly([[18.6, 15], FR, farT[0], [26.6, 3.4], farT[1], [28.4, 6.8], [29.4, 8.4], farT[2], [26.4, 10.6], [24.6, 14]], 'w2');
+    for (const t of farT) P.line([FR, t], 0.35, 0.18, 'wb~');
+    P.line([[18.6, 15], FR], 0.6, 0.4, 'wb~');
+    // ---- ala de adelante, levantada: brazo que sube hacia atrás y dedos largos que bajan ----
+    const W0 = [17, 16.4], WE = [17.4, 8.6 - fl], WR = [19.8, 2.4 - fl]; // hombro, codo y muñeca
+    const tips = [[26.8, 1.4 - fl], [30.6, 6.4 - fl], [31, 13], [28.6, 19.4]];
+    // borde de atrás: entre dedo y dedo la tela se mete hacia la muñeca (como un arco)
+    const nearW = [W0, WE, WR, tips[0]];
+    for (let k = 0; k < tips.length; k++) {
+      const t1 = tips[k], t2 = tips[k + 1] || [21, 19.8];
+      for (const [u, d] of [[0.25, 0.14], [0.5, 0.24], [0.75, 0.14]]) {
+        const m = [t1[0] + (t2[0] - t1[0]) * u, t1[1] + (t2[1] - t1[1]) * u];
+        nearW.push([m[0] + (WR[0] - m[0]) * d, m[1] + (WR[1] - m[1]) * d]);
+      }
+      if (tips[k + 1]) nearW.push(t2);
+    }
+    nearW.push([18.8, 19.6]);
+    P.poly(nearW, 'wg');
+    // ---- cola: larga y baja hacia la derecha, con púas y aleta roja ----
+    const tail = bez([24.4, 22], [29, 22.6], [30.6, 26.4], [31.6, 28.6], 16);
+    P.poly([[26.6, 24.6], [29.6, 27.8], [31.8, 28.8], [30.6, 29.4], [28.4, 28.8], [26, 27]], 'wg~'); // aleta de abajo
+    P.line(tail, 2.6, 0.6, 'b');
+    for (let i = 2; i < tail.length - 2; i += 2) { const [x, y] = tail[i]; spike(x, y - 1.4 + i * 0.06, -70 + i * 3, 1.8 - i * 0.06, 0.5, 'h'); }
+    // pata de atrás del otro lado
+    P.line([[21.6, 23.4], [22.6, 26.2], [21.4, GY - 0.9]], 1.4, 1.1, 'b~');
+    // ---- cuerpo: lomo alto en los hombros, cae hacia la cadera ----
+    P.ell(18.4, 21.6, 7.4, 5, 'b');
+    P.ell(14.6, 19.4, 4.4, 4.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 16.6, 25.6, 6.8, 2.2));
+    P.recolor(['c'], 'b~', (x, y) => { const h = ((Math.floor(x * 2) * 73856093) ^ (Math.floor(y * 2) * 19349663)) >>> 0; return y < 25.2 && h % 5 === 0; });
+    P.recolor(['b'], 'b~', (x, y) => { const h = ((Math.floor(x * 2 + 0.5) * 2654435761) ^ (Math.floor(y * 2) * 40503)) >>> 0; return h % 11 === 0; });
+    // ---- cuello grueso que baja hacia la cabeza ----
+    const neck = bez([14, 18.6], [12.4, 18.2], [10.8, 18.8], [9.4, 20.2], 12);
+    P.line(neck, 3.4, 2.6, 'b');
+    P.recolor(['b'], 'c', (x, y) => x < 12.6 && y > 21.6 && y < 24.6 && !inE(x, y, 18.4, 21.6, 7.4, 5));
+    // ---- muslo de atrás y patas (garras claras, gruesas) ----
+    P.ell(23, 23.6, 3.4, 3.2, 'b');
+    P.line([[23.8, 25.4], [25, 27.4], [23.6, GY - 0.9]], 1.7, 1.3, 'b');
+    P.ell(22.8, GY - 0.7, 2.3, 0.9, 'b');
+    for (const dx of [-2, -1, 0]) P.line([[22.6 + dx, GY - 0.5], [22.2 + dx, GY + 0.1]], 0.35, 0.15, 'a');
+    P.line([[12.6, 21.4], [11.6, 25], [11.2, GY - 1]], 2.2, 1.6, 'b');
+    P.ell(10.4, GY - 0.8, 2.4, 0.95, 'b');
+    for (const dx of [-2.2, -1.2, -0.2]) P.line([[10.4 + dx, GY - 0.6], [9.9 + dx, GY + 0.1]], 0.4, 0.15, 'a');
+    // ---- púas negras por todo el lomo (más largas en los hombros) ----
+    for (const [x, y, ang, len] of [[11.6, 16.4, -120, 2.6], [13.2, 15.2, -105, 3.4], [15, 14.8, -90, 3.8], [16.8, 15.2, -78, 3.6], [18.6, 16, -68, 3.2],
+      [20.4, 16.8, -60, 2.8], [22.2, 17.6, -50, 2.6], [24, 18.6, -42, 2.2], [25.4, 20, -35, 1.8]]) spike(x, y, ang, len, 0.75, 'h');
+    // púas chicas sueltas en el costado
+    for (const [x, y] of [[17, 19.6], [20, 20.6], [14.6, 21], [22.4, 21.6], [18.6, 22.8]]) spike(x, y, -60, 1.1, 0.35, 'h~');
+    // ---- lo que queda detrás del ala se ve a través ----
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['h', 'h~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    // agujeros en la tela del ala
+    for (const [x, y, r] of [[23.4, 8.6, 0.6], [27.2, 12.4, 0.55], [24.2, 15.2, 0.45], [25.6, 4.6, 0.4], [28.4, 16.6, 0.4]]) P.recolor(['wg', 'wg~'], null, (px, py) => inE(px, py, x, y, r * 1.4, r));
+    // huesos negros del ala (dedos desde la muñeca) y el brazo
+    for (const t of tips) P.line([WR, t], 0.45, 0.2, 'wb');
+    P.line([W0, WE, WR], 0.85, 0.55, 'wb');
+    P.line([WR, [20.8, 0.6 - fl]], 0.4, 0.12, 'a'); // garra de la muñeca
+    // ---- cabeza baja, boca abierta, melena de púas ----
+    const hx = 8, hy = 20.4;
+    // melena: púas negras para atrás y para arriba alrededor de la nuca
+    for (const [ang, len] of [[-160, 2.6], [-135, 3.8], [-112, 4.8], [-90, 5.2], [-68, 5], [-45, 4.6], [-22, 4], [0, 3.4], [25, 3], [55, 2.6], [85, 2.2]]) {
+      const a = ang * Math.PI / 180; spike(hx + 2 + Math.cos(a) * 1.8, hy - 0.2 + Math.sin(a) * 1.8, ang, len, 0.95, 'h');
+    }
+    P.ell(hx + 0.6, hy, 3.2, 2.6, 'b');
+    P.poly([[hx - 0.4, hy - 2.2], [hx - 4.8, hy - 1.2], [hx - 5.4, hy + 0.4], [hx - 1, hy + 0.7], [hx + 1, hy + 1.2]], 'b'); // hocico
+    P.poly([[hx + 1, hy + 1.2], [hx - 0.6, hy + 1.4], [hx - 4.4, hy + 3.4], [hx - 4, hy + 4.4], [hx + 1.6, hy + 3.2]], 'b'); // mandíbula caída
+    P.poly([[hx - 0.2, hy + 0.8], [hx - 5, hy + 0.5], [hx - 4.4, hy + 3.3], [hx - 0.2, hy + 1.6]], 'r~'); // boca abierta
+    P.recolor(['r~'], 'k', (x, y) => x > hx - 1.6);
+    // colmillos: dos largos arriba, uno abajo
+    for (const [x, l] of [[hx - 4.4, 1.5], [hx - 2.6, 1.1]]) P.line([[x, hy + 0.4], [x + 0.1, hy + 0.4 + l]], 0.36, 0.08, 't');
+    P.line([[hx - 3.4, hy + 3], [hx - 3.5, hy + 2]], 0.34, 0.08, 't');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 2.8 && x < hx + 1.4);
+    // ceja pesada y cuernitos en la nariz
+    spike(hx - 3.8, hy - 1.2, -110, 1.4, 0.4, 'h');
+    spike(hx - 1.2, hy - 1.9, -120, 1.8, 0.5, 'h');
+    // ojo amarillo chiquito y enojado
+    P.ell(hx - 0.8, hy - 0.6, 1, 0.55, o.blink ? 'b~' : 'e');
+    if (!o.blink) P.fine(hx - 0.6, hy - 0.6, 'k');
+    P.line([[hx - 2.2, hy - 1.4], [hx + 0.6, hy - 1.9]], 0.3, 0.3, 'h');
+    P.fine(hx - 4.8, hy - 0.6, 'k');
+  }
+
   const PLANS = {
+    elderDragon: planElderDragon, // v3.56.0
     magmaDragon: planMagmaDragon, // v3.54.0
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
@@ -2819,7 +2919,7 @@
     balrog: { plan: 'humanoid', p: { sk: '#3a1a10', cl: '#2a0a05', wg: '#4a1a0a', a: '#1a0a05', f: '#ff8020', h: '#2a0a05', e: '#ffdd00' }, o: { size: 'huge', horns: 'big', wings: 'bat', hair: 'flame', weapon: 'whip', fire: true, outfit: 'none', eyes: 'glow', mouth: 'fangs' } },
     dragon_estelar: { plan: 'starDragon', dx: -1, p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', wg: '#5466d0', w2: '#2e2a80', wb: '#22206a', wsee: '#6a74d8', wsf: '#8a5ac0', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', mn: '#b8307e', r: '#5ae8ff', t: '#f4f0e0' } }, // v3.55.1: dragón estelar en la pose de Nemora
     ysera: { plan: 'dreamDragon', dx: -1, p: { b: '#4e9a4a', c: '#c8d89a', a: '#efe6c8', fn: '#9a5ab8', wg: '#9ee8b8', w2: '#5aa878', wb: '#3e7a48', wsee: '#7cc88c', wsf: '#9aa8c8', lf: '#8ad04a', fw: '#f4d8ec', fy: '#ffd84a', e: '#7af0ff', g: '#b8fff0', t: '#f4f0e0' } }, // v3.53.16: Nemora, dibujo propio
-    dragon_anciano: { plan: 'dragon', p: { b: '#8a1a1a', c: '#e0a060', a: '#e8e0d0', wg: '#a02a20', e: '#ffdd00' }, o: { big: true } },
+    dragon_anciano: { plan: 'elderDragon', p: { b: '#5a6880', c: '#ddd4c0', a: '#ece2c8', h: '#2a2832', wg: '#b8463a', w2: '#6e2620', wb: '#1a161c', wsee: '#7a4048', wsf: '#3a1c20', e: '#ffcc30', t: '#f0e8d4', d: '#1a1218', r: '#a0303a' } }, // v3.56.0: dragón anciano, dibujo propio
     kraken: { plan: 'tentacle', p: { b: '#6a2a4a', c: '#a04a7a', e: '#ffcc00' }, o: { big: true } },
     tentaculo_kraken: { plan: 'tentacleArm', p: { b: '#5a2a5a', c: '#d08ad0' } },
     alamuerte: { plan: 'magmaDragon', dx: -1, p: { b: '#443a36', c: '#6a4a3a', a: '#7a6a60', h: '#241e1c', wg: '#6a2418', w2: '#4a1a12', wb: '#2a1612', wsee: '#5a2a20', wsf: '#7a3a2a', f: '#ff6a12', g: '#ffd23a', e: '#ffb020', t: '#ecdcc0', k: '#1a0604' } }, // v3.54.4: Brasanegra como Nemora
@@ -3218,7 +3318,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dreamDragon: 'Dragona del sueño', starDragon: 'Dragón estelar', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dreamDragon: 'Dragona del sueño', starDragon: 'Dragón estelar', elderDragon: 'Dragón anciano', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.56.0: el dragón anciano con dibujo propio
+
+- El **Dragón anciano** deja el dibujo genérico de dragón rojo: ahora es un dragón viejo y pesado, agachado con la cabeza baja y la boca abierta. Piel gris azulada con escamas oscuras y púas negras por todo el lomo y la cola, melena de púas alrededor de la cabeza, panza clara manchada, colmillos largos, ojo amarillo chiquito y alas rojas levantadas con huesos negros y la tela rasgada (plan `elderDragon` en `js/core/sprites.js`).
+
 ## Versión 3.55.1: el dragón estelar, rehecho
 
 - El jefe de la Cima Estelar ahora está en la pose de Nemora: de perfil, con patas y alas azules con estrellas, casco dorado con cresta y gema celeste, rayas celestes que brillan por el cuerpo, brazaletes dorados en las patas, crin fucsia en la nuca y una estrella en la punta de la cola.
