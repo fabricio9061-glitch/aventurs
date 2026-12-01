@@ -374,6 +374,7 @@
     const entry = { ts: Date.now(), type };
     if (typeof payload === 'string') entry.text = payload;
     else Object.assign(entry, payload);
+    if (C.signCtx && entry.fx && !entry.sign) entry.sign = C.signCtx; // v3.69.0: de qué hechizo es (efecto propio)
     // v1.9.1: el narrador cuenta la acción con palabras (se elige una sola vez)
     // v2.4: si la acción trae su propia frase (objetos, accesorios), se usa esa
     if (A.Narrator && !entry.say) {

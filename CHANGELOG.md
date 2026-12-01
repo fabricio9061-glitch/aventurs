@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.69.0: cada habilidad con su efecto
+
+- Las habilidades que solo mostraban su cartel y un brillo ahora tienen **dibujo propio** en la pelea:
+  - **Técnicas de los guerreros** (de nacimiento y de maestro): Guardia de piedra levanta una cúpula de piedra, Rugido de guerra suelta ondas rojas y sacude la arena, Terremoto y Pisotón titánico rajan el suelo bajo los enemigos, Cornada y Estampida dejan polvo y cuernos, Lanzamiento de roca tira una piedra desde el cielo, las de los licántropos sacan la luna, las de "rey" ponen una corona...
+  - **Hechizos**: los de raza (Enredadera saca raíces, Toque vampírico te trae la sangre, Rayo de plasma es un rayo verde, Luz sagrada baja una columna de luz...) y los de mejora o cura (Escudo arcano, Piel de piedra, Escamas ardientes, Pacto carmesí, Voto protector, Santuario luminoso, Racha de suerte...), que antes decían solo "Mejora".
+  - **Activas de criaturas y mascotas** que no tenían: Mordida feroz (colmillos y sangre), Zarpazo, venenos que gotean, Ácido, Drenar vida y Beber sangre (la vida vuelve a la criatura), alientos de fuego, hielo y sueño que viajan hasta vos, Pisotón y Terremoto, Ola gigante, Ráfaga de alas, Caída del cielo, Rompecielos, Juicio, Sanar, Guardia, Aullido, Grito de guerra...
+  - **Pasivas de criaturas cuando actúan**: Caparazón y Gelatinoso, los escudos (de fe, de fuerza, de rayos, de monedas) y cuando se rompen, Escurridizo, Etéreo e Ilusiones (copias que se desvanecen), Regeneración, Renacer, Estallido, Sumergirse, Dividirse...
+- Las que ya tenían dibujo propio (pasivas de raza, Telaraña, Encantar, Polvo de sueño, Mirada de piedra...) siguen igual.
+- Solo cambia lo que se ve: las reglas son las mismas.
+
 ## Versión 3.68.0: habilidades de criaturas con porcentaje fijo
 
 - Maldición, Encantar, Telaraña, Rugido, los alientos y todas las habilidades de criaturas que antes se resistían con el dado más tu Fuerza, Agilidad o Ingenio ahora funcionan con un **porcentaje fijo, igual para todas las razas**:

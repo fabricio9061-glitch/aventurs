@@ -83,6 +83,7 @@
   function resetState() {
     cardFx.clear(); barTweens.clear(); lastPct.clear(); impactAt.clear(); dyingUntil.clear(); calloutAt.clear();
     if (A.PassiveFx) A.PassiveFx.reset();
+    if (A.SignFx) A.SignFx.reset();
     holdUntil = 0;
     diceFreeAt = 0;
     lastAt = 0;
@@ -536,6 +537,8 @@
     if (skillOf(entry)) skillCallout(entry, (entry._diceAt != null ? entry._diceAt : at) - t - (entry._diceAt != null ? 0 : 120));
     // v3.25: cada pasiva de raza tiene su dibujo (js/views/pasivas-fx.js)
     if (A.PassiveFx) A.PassiveFx.play(entry, at - t, me);
+    // v3.69: cada técnica, hechizo y habilidad de criatura con su dibujo (js/views/firmas-fx.js)
+    if (A.SignFx) A.SignFx.play(entry, at - t, me);
     // v3.32: cada cosa suena (js/core/sonido.js)
     if (A.Sound) A.Sound.fight(entry, { at: at - t, dice: entry._diceAt != null ? entry._diceAt - t : null, style: fx.kind === 'attack' ? (entry._style || (entry._style = attackStyle(entry))) : null });
 

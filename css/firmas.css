@@ -1,0 +1,391 @@
+/* ============================================================
+   Aventurs — Efecto propio para cada habilidad (v3.69.0)
+   Lo dibuja js/views/firmas-fx.js en .fx-layer (no captura clics).
+   --c color · --s tamaño · --dx/--dy viaje · --d demora · --rot giro
+   ============================================================ */
+
+.fx-layer > [class^="sg-"] svg, .fx-layer > [class*=" sg-"] svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fx-layer > [class^="sg-"], .fx-layer > [class*=" sg-"] { color: var(--c, #fff); animation-delay: var(--d, 0ms) !important; animation-fill-mode: both !important; }
+
+/* ---------- cúpula / escudo ---------- */
+.fx-layer > .sg-dome {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  border: 3px solid var(--c);
+  background: radial-gradient(circle at 50% 40%, transparent 45%, color-mix(in srgb, var(--c) 35%, transparent) 72%, color-mix(in srgb, var(--c) 70%, transparent) 100%);
+  box-shadow: 0 0 18px var(--c), inset 0 0 22px var(--c);
+  animation: sg-dome 1250ms ease-out;
+}
+.fx-layer > .sg-dome.is-stone { border-width: 7px; border-style: double; border-radius: 46% 46% 40% 40%; }
+.fx-layer > .sg-dome.is-ice { border-radius: 30%; background: color-mix(in srgb, var(--c) 40%, transparent); }
+.fx-layer > .sg-dome.is-jelly { animation-name: sg-jelly; border-radius: 48% 52% 44% 56%; }
+.fx-layer > .sg-dome.is-hex { border: 0; background: none; box-shadow: none; filter: drop-shadow(0 0 6px var(--c)); }
+@keyframes sg-dome {
+  0% { opacity: 0; transform: scale(.4); }
+  18% { opacity: 1; transform: scale(1.08); }
+  30% { transform: scale(1); }
+  75% { opacity: .9; }
+  100% { opacity: 0; transform: scale(1.04); }
+}
+@keyframes sg-jelly {
+  0% { opacity: 0; transform: scale(.5, .3); }
+  20% { opacity: 1; transform: scale(1.15, .85); }
+  35% { transform: scale(.9, 1.1); }
+  50% { transform: scale(1.05, .95); }
+  80% { opacity: .9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1); }
+}
+.fx-layer > .sg-chip { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); animation: sg-chip 1000ms ease-out; }
+@keyframes sg-chip {
+  0% { opacity: 0; transform: translate(calc(var(--dx) * -3), calc(var(--dy) * -3)) scale(.5); }
+  30% { opacity: 1; transform: translate(0, 0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)); }
+}
+
+/* ---------- columna de luz ---------- */
+.fx-layer > .sg-pillar {
+  width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); transform-origin: 50% 100%;
+  translate: 0 -100%;
+  background: linear-gradient(to bottom, transparent, color-mix(in srgb, var(--c) 55%, transparent) 30%, var(--c) 85%, #fff);
+  filter: blur(1px); mix-blend-mode: screen;
+  border-radius: 40% 40% 10px 10px;
+  animation: sg-pillar 1100ms ease-out;
+}
+@keyframes sg-pillar {
+  0% { opacity: 0; transform: scaleX(.1) scaleY(.2); }
+  20% { opacity: 1; transform: scaleX(1) scaleY(1); }
+  70% { opacity: .85; transform: scaleX(.8); }
+  100% { opacity: 0; transform: scaleX(.2); }
+}
+
+/* ---------- lo que sube ---------- */
+.fx-layer > .sg-rise {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 4px var(--c));
+  animation: sg-rise 1300ms ease-out;
+}
+@keyframes sg-rise {
+  0% { opacity: 0; transform: translateY(0) rotate(var(--rot, 0)) scale(.4); }
+  20% { opacity: 1; transform: translateY(calc(var(--dy) * .2)) rotate(var(--rot, 0)) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--dy)) rotate(calc(var(--rot, 0) * -1)) scale(.8); }
+}
+
+/* ---------- anillos (grito, rugido) ---------- */
+.fx-layer > .sg-ring {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; border: 5px solid var(--c);
+  box-shadow: 0 0 12px var(--c);
+  animation: sg-ring 900ms ease-out;
+}
+@keyframes sg-ring {
+  0% { opacity: 0; transform: scale(.3); }
+  15% { opacity: 1; }
+  100% { opacity: 0; transform: scale(2.6); border-width: 1px; }
+}
+
+/* ---------- suelo que se raja ---------- */
+.fx-layer > .sg-crack {
+  width: var(--w); height: 34px; margin: -17px 0 0 calc(var(--w) / -2);
+  color: var(--c); filter: drop-shadow(0 0 3px #ffb050);
+  animation: sg-crack 1100ms ease-out;
+  transform-origin: 50% 50%;
+}
+@keyframes sg-crack {
+  0% { opacity: 0; transform: scaleX(.1); }
+  15% { opacity: 1; transform: scaleX(1.05); }
+  75% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; }
+}
+.fx-layer > .sg-bit { width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2); animation: sg-bit 900ms cubic-bezier(.2, .6, .4, 1); }
+.fx-layer > .sg-bit.is-round { border-radius: 50%; background: var(--c); box-shadow: 0 0 4px var(--c); }
+@keyframes sg-bit {
+  0% { opacity: 0; transform: translate(0, 0) scale(.6); }
+  15% { opacity: 1; }
+  55% { transform: translate(calc(var(--dx) * .7), var(--dy)) rotate(160deg); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) * .2)) rotate(300deg); }
+}
+
+/* ---------- lo que viaja (alientos, explosiones) ---------- */
+.fx-layer > .sg-fly {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 5px var(--c));
+  animation: sg-fly 900ms cubic-bezier(.3, 0, .6, 1);
+}
+.fx-layer > .sg-fly.is-arc { animation-name: sg-fly-arc; }
+@keyframes sg-fly {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.4); }
+  15% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rot, 0)) scale(1.3); }
+}
+@keyframes sg-fly-arc {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  15% { opacity: 1; }
+  50% { transform: translate(calc(var(--dx) * .5), calc(var(--dy) * .5 + var(--arc, -40px))) scale(1); }
+  90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(.6); }
+}
+
+/* ---------- tajos y zarpazos ---------- */
+.fx-layer > .sg-slash {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 6px var(--c));
+  animation: sg-slash 600ms ease-out;
+}
+.fx-layer > .sg-slash svg path { stroke-dasharray: 200; }
+.fx-layer > .sg-slash svg path { animation: sg-slash-draw 600ms ease-out both; animation-delay: inherit; }
+@keyframes sg-slash {
+  0% { opacity: 0; transform: rotate(var(--rot)) scale(.8); }
+  10% { opacity: 1; }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--rot)) scale(1.05); }
+}
+@keyframes sg-slash-draw { 0% { stroke-dashoffset: 200; } 45% { stroke-dashoffset: 0; } 100% { stroke-dashoffset: -200; } }
+
+/* ---------- gotas ---------- */
+.fx-layer > .sg-drip {
+  width: var(--s); height: calc(var(--s) * 1.4); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 3px var(--c));
+  animation: sg-drip 1000ms ease-in;
+}
+@keyframes sg-drip {
+  0% { opacity: 0; transform: translateY(0) scale(.4); }
+  20% { opacity: 1; transform: translateY(0) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(var(--dy)) scale(.9, 1.2); }
+}
+
+/* ---------- rayo recto ---------- */
+.fx-layer > .sg-beam {
+  width: var(--len); height: var(--w); margin-top: calc(var(--w) / -2);
+  transform-origin: 0 50%; rotate: var(--rot);
+  background: linear-gradient(to bottom, transparent, var(--c) 30%, #fff 50%, var(--c) 70%, transparent);
+  border-radius: var(--w);
+  box-shadow: 0 0 14px var(--c);
+  animation: sg-beam 700ms ease-out;
+}
+@keyframes sg-beam {
+  0% { opacity: 0; transform: scaleX(0); }
+  25% { opacity: 1; transform: scaleX(1); }
+  70% { opacity: 1; transform: scaleX(1) scaleY(1); }
+  100% { opacity: 0; transform: scaleX(1) scaleY(.1); }
+}
+.fx-layer > .sg-flash {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 15%, var(--c) 40%, transparent 70%);
+  mix-blend-mode: screen;
+  animation: sg-flash 600ms ease-out;
+}
+.fx-layer > .sg-flash.is-boom { animation-duration: 700ms; }
+@keyframes sg-flash {
+  0% { opacity: 0; transform: scale(.2); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.4); }
+}
+
+/* ---------- lo que gira alrededor ---------- */
+.fx-layer > .sg-orbit { width: 0; height: 0; animation: sg-orbit 1300ms linear; }
+.fx-layer > .sg-orbit > i {
+  position: absolute; left: -10px; top: -10px; width: 20px; height: 20px; color: var(--c);
+  transform: rotate(var(--a)) translateX(var(--rx)) rotate(calc(var(--a) * -1));
+  filter: drop-shadow(0 0 4px var(--c));
+}
+.fx-layer > .sg-orbit > i svg { display: block; width: 100%; height: 100%; }
+@keyframes sg-orbit {
+  0% { opacity: 0; transform: rotate(0) scale(.3, .15); }
+  15% { opacity: 1; transform: rotate(60deg) scale(1, .45); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(420deg) scale(.8, .35); }
+}
+
+/* ---------- polvo de la carga / humo ---------- */
+.fx-layer > .sg-dust {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--c, rgba(220, 200, 170, .9)) 0 40%, transparent 70%);
+  animation: sg-dust 800ms ease-out;
+}
+@keyframes sg-dust {
+  0% { opacity: 0; transform: translate(0, 0) scale(.4); }
+  20% { opacity: .9; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.6); }
+}
+.fx-layer > .sg-stamp {
+  width: var(--s); height: calc(var(--s) / 2); margin: calc(var(--s) / -4) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 6px rgba(0, 0, 0, .7)) drop-shadow(0 0 4px var(--c));
+  animation: sg-stamp 800ms cubic-bezier(.2, 1.4, .4, 1);
+}
+.fx-layer > .sg-stamp.is-fang { animation-duration: 650ms; }
+@keyframes sg-stamp {
+  0% { opacity: 0; transform: scale(2); }
+  25% { opacity: 1; transform: scale(1); }
+  75% { opacity: 1; }
+  100% { opacity: 0; transform: scale(.95); }
+}
+
+/* ---------- ola ---------- */
+.fx-layer > .sg-wave {
+  width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); translate: 0 -100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 6px rgba(200, 240, 255, .7));
+  animation: sg-wave 1100ms ease-in-out;
+}
+.fx-layer > .sg-wave.is-low { animation-duration: 900ms; }
+@keyframes sg-wave {
+  0% { opacity: 0; transform: translateX(-60%) scaleY(.2); }
+  35% { opacity: 1; transform: translateX(-5%) scaleY(1); }
+  70% { opacity: .9; transform: translateX(10%) scaleY(.9); }
+  100% { opacity: 0; transform: translateX(30%) scaleY(.2); }
+}
+
+/* ---------- viento ---------- */
+.fx-layer > .sg-gust {
+  width: var(--s); height: calc(var(--s) * .3); margin: calc(var(--s) * -.15) 0 0 calc(var(--s) / -2);
+  scale: var(--flip, 1) 1;
+  filter: drop-shadow(0 0 3px rgba(60, 90, 140, .9));
+  animation: sg-gust 800ms ease-out;
+}
+@keyframes sg-gust {
+  0% { opacity: 0; transform: translateX(0); }
+  20% { opacity: .95; }
+  100% { opacity: 0; transform: translateX(calc(var(--dx) * var(--flip, 1))); }
+}
+
+/* ---------- lo que crece del suelo ---------- */
+.fx-layer > .sg-sprout {
+  width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); translate: 0 -100%;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 0 3px rgba(0, 0, 0, .6));
+  animation: sg-sprout 1300ms cubic-bezier(.2, .9, .3, 1.1);
+}
+@keyframes sg-sprout {
+  0% { opacity: 0; transform: rotate(var(--rot)) scaleY(0); }
+  25% { opacity: 1; transform: rotate(var(--rot)) scaleY(1.05); }
+  40% { transform: rotate(calc(var(--rot) * -.5)) scaleY(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--rot)) scaleY(.2); }
+}
+
+/* ---------- luna ---------- */
+.fx-layer > .sg-moon {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 22px #f3efd8); z-index: -1;
+  animation: sg-moon 1500ms ease-out;
+}
+@keyframes sg-moon {
+  0% { opacity: 0; transform: translateY(30px) scale(.6); }
+  30% { opacity: .85; transform: translateY(0) scale(1); }
+  75% { opacity: .85; }
+  100% { opacity: 0; }
+}
+
+/* ---------- lo que cae del cielo ---------- */
+.fx-layer > .sg-fall {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 10px var(--c)) drop-shadow(-14px -14px 10px color-mix(in srgb, var(--c) 50%, transparent));
+  animation: sg-fall 520ms cubic-bezier(.5, 0, 1, 1);
+}
+@keyframes sg-fall {
+  0% { opacity: 0; transform: translate(0, 0) rotate(0) scale(.6); }
+  20% { opacity: 1; }
+  92% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(260deg) scale(1.1); }
+}
+
+/* ---------- pedazos de escudo ---------- */
+.fx-layer > .sg-shard {
+  width: 12px; height: 18px; margin: -9px 0 0 -6px;
+  background: linear-gradient(135deg, #fff, var(--c));
+  clip-path: polygon(50% 0, 100% 70%, 30% 100%, 0 40%);
+  box-shadow: 0 0 6px var(--c);
+  animation: sg-shard 800ms ease-out;
+}
+@keyframes sg-shard {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  100% { opacity: 0; transform: translate(var(--dx), calc(var(--dy) + 30px)) rotate(var(--rot)); }
+}
+
+/* ---------- copias (esquiva, ilusión) ---------- */
+.fx-layer > .sg-ghost {
+  opacity: 0;
+  filter: drop-shadow(0 0 8px var(--c)) saturate(.5) brightness(1.4);
+  animation: sg-ghost 900ms ease-out;
+}
+.fx-layer > .sg-ghost > img { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+@keyframes sg-ghost {
+  0% { opacity: .85; transform: translateX(0); }
+  40% { opacity: .6; }
+  100% { opacity: 0; transform: translateX(var(--dx)); }
+}
+
+/* ---------- pulso eléctrico ---------- */
+.fx-layer > .sg-zapring {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  border-radius: 50%; border: 3px dashed var(--c);
+  box-shadow: 0 0 14px var(--c), inset 0 0 14px var(--c);
+  animation: sg-zapring 900ms ease-out;
+}
+@keyframes sg-zapring {
+  0% { opacity: 0; transform: scale(.3) rotate(0); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: scale(1.4) rotate(120deg); }
+}
+.fx-layer > .sg-bolt {
+  width: var(--len); height: 4px; margin-top: -2px; transform-origin: 0 50%; rotate: var(--rot);
+  background: repeating-linear-gradient(90deg, var(--c) 0 10px, transparent 10px 14px);
+  box-shadow: 0 0 8px var(--c);
+  animation: sg-bolt 500ms steps(4);
+}
+@keyframes sg-bolt {
+  0% { opacity: 0; transform: scaleX(.2); }
+  30% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1.2); }
+}
+
+/* ---------- corona ---------- */
+.fx-layer > .sg-crown {
+  width: var(--s); height: calc(var(--s) * .66); margin: calc(var(--s) * -.66) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 10px #ffd04a);
+  animation: sg-crown 1500ms cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes sg-crown {
+  0% { opacity: 0; transform: translateY(-40px) scale(.5); }
+  25% { opacity: 1; transform: translateY(0) scale(1.1); }
+  35% { transform: scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* ---------- mira ---------- */
+.fx-layer > .sg-reticle {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 5px var(--c));
+  animation: sg-reticle 900ms ease-out;
+}
+@keyframes sg-reticle {
+  0% { opacity: 0; transform: scale(2.2) rotate(-90deg); }
+  45% { opacity: 1; transform: scale(1) rotate(0); }
+  60% { transform: scale(.85); }
+  80% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; }
+}
+
+/* ---------- sello en el suelo ---------- */
+.fx-layer > .sg-rune {
+  width: var(--s); height: var(--s); margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  filter: drop-shadow(0 0 8px var(--c));
+  animation: sg-rune 1200ms ease-out;
+}
+@keyframes sg-rune {
+  0% { opacity: 0; transform: scaleY(.3) rotate(0) scale(.4); }
+  25% { opacity: 1; transform: scaleY(.3) rotate(60deg) scale(1); }
+  80% { opacity: .9; }
+  100% { opacity: 0; transform: scaleY(.3) rotate(200deg) scale(1.1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer > [class^="sg-"], .fx-layer > [class*=" sg-"] { animation-duration: 1ms !important; }
+}

@@ -101,7 +101,7 @@
     if (!T || A.Techniques.used(c, p)) return;
     A.Techniques.markUsed(c, p);
     const b = A.Techniques.band(p);
-    addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon }, say: { text: T.say, tone: 'crit' } });
+    addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon, tech: T.id }, say: { text: T.say, tone: 'crit' } });
     if (T.buff) {
       const mods = T.buff(b);
       addBuffTo(p, { source: T.id, name: T.name, mods, turns: T.turns || 2 }); // v3.22.4: se acumula
@@ -174,7 +174,7 @@
     if (cost > 0) A.Techniques.spendEnergy(c, p, cost);
     A.Techniques.setWait(c, T);
     const b = A.Techniques.band(p);
-    addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon }, say: { text: T.say, tone: 'crit' } });
+    addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon, tech: T.id }, say: { text: T.say, tone: 'crit' } });
     const target = getTarget();
     const statusOn = (e, st) => { if (st && e.hp > 0 && Math.random() < (st.chance || 1)) inflict(c, e, st.type, { turns: st.turns || 1, value: st.value || 1, source: T.id }); };
     if (T.strike && target) {
@@ -532,7 +532,13 @@
     return { wait, ready: wait === 0, hit, sure: !!spell.sure || !spell.damage };
   }
 
+  // v3.69.0: todo lo que se anota mientras se lanza un hechizo lleva su id (para dibujar su efecto propio)
   function playerSpell(spellId, on) {
+    const prev = C.signCtx;
+    C.signCtx = { spell: spellId };
+    try { return playerSpellRaw(spellId, on); } finally { C.signCtx = prev; }
+  }
+  function playerSpellRaw(spellId, on) {
     const c = State().combat;
     if (!c || c.result || !isPlayerTurn(c)) return;
     const p = State().player;
