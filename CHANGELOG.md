@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.58.3: la vida del jefe en su lugar
+
+- **La tarjeta del jefe vuelve abajo:** en peleas con mucha gente, la tarjeta con la vida del jefe quedaba arriba, pegada a su dibujo (la Kitsune de nueve colas la tenía metida en el torii). Ahora va abajo, a la derecha, en la misma fila que las demás tarjetas; el dibujo del jefe sigue parado en el piso del fondo.
+- **Cuando se le acaban las criaturas,** el jefe baja a la fila de todos como en una pelea normal (antes se quedaba solo arriba, encima de los héroes).
+
 ## Versión 3.58.2: la Savia de corteza tiene dibujo propio
 
 - La **Savia de corteza** usaba el mismo frasco que las pociones y se confundía. Ahora es un trozo de corteza de roble con la savia ámbar chorreando por una grieta, un poco de musgo y una gota que cae.

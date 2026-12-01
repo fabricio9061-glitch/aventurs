@@ -263,7 +263,7 @@
   /**
    * v3.54.2: con la arena llena (el jefe solo arriba), el jefe quedaba flotando en el cielo del fondo.
    * Ahora se para en el piso del dibujo (donde empieza el suelo, al medio, delante del torii, del trono…),
-   * con su tarjeta al costado. El fondo es de 320x128 con el piso en el 78 y se agranda "cover" desde abajo.
+   * v3.58.3: la tarjeta (vida) del jefe va abajo, en la fila de todos. El fondo es de 320x128 con el piso en el 78 y se agranda "cover" desde abajo.
    */
   const NO_GROUND = { hang: 1 }; // la Reina araña sigue colgando del techo
   function ground(c, arenaEl) {
@@ -288,16 +288,15 @@
     }
     const feet = Math.round(Math.min(floor, rowTop + 26));
     const size = Math.max(96, Math.min(256, Math.floor((feet - 18) / 32) * 32));
-    const plate = boss.querySelector('.cb-plate');
-    const pw = plate ? plate.offsetWidth : 160;
-    // el dibujo al medio de la arena (ahí están el torii, el trono, el puente…); la tarjeta a su derecha
+    // el dibujo al medio de la arena (ahí están el torii, el trono, el puente…); la tarjeta queda abajo con las demás
     let left = Math.round(aw / 2 - size / 2);
-    left = Math.max(8, Math.min(left, aw - size - pw - 16));
-    // se ubica contra lo que lo contiene (el lado de los enemigos), no contra la arena
-    const op = boss.offsetParent;
-    const ob = op ? op.getBoundingClientRect() : box;
-    const dx = Math.round(ob.left - box.left + (op ? op.clientLeft : 0));
-    const dy = Math.round(ob.top - box.top + (op ? op.clientTop : 0));
+    left = Math.max(8, Math.min(left, aw - size - 8));
+    // se ubica contra lo que lo contiene (la tarjeta del jefe), no contra la arena
+    const sprite = boss.querySelector('.cb-sprite');
+    const op = (sprite && sprite.offsetParent) || boss;
+    const ob = op.getBoundingClientRect();
+    const dx = Math.round(ob.left - box.left + op.clientLeft);
+    const dy = Math.round(ob.top - box.top + op.clientTop);
     arenaEl.style.setProperty('--gb-size', `${size}px`);
     arenaEl.style.setProperty('--gb-left', `${left - dx}px`);
     arenaEl.style.setProperty('--gb-top', `${feet - size - dy}px`);

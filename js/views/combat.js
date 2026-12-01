@@ -275,7 +275,7 @@
       // v3.24.0: el jefe con escena, más grande (usa el alto que sobra arriba); presentación al empezar
       if (A.BossStage) {
         const arenaEl = view.querySelector('.cb-arena.has-scene');
-        if (arenaEl && view.classList.contains('is-crowded') && !arenaEl.classList.contains('is-stacked')) { arenaEl.classList.add('is-stacked'); fitArenaRows(view); }
+        if (arenaEl && hasMinions(c) && view.classList.contains('is-crowded') && !arenaEl.classList.contains('is-stacked')) { arenaEl.classList.add('is-stacked'); fitArenaRows(view); }
         if (arenaEl) {
           A.BossStage.keepTime(c, arenaEl);
           const plate = arenaEl.querySelector('.cb-plate');
@@ -396,6 +396,10 @@
   const fellAt = new Map(); // `${pelea}:${criatura}` -> cuándo se vio caer
   let vanishTimer = null;
   let vanishAt = 0;
+  /** v3.58.3: ¿le queda al jefe alguna criatura en la arena? Si no, va abajo con todos (no arriba solo, encima de los héroes). */
+  function hasMinions(c) {
+    return (c.enemies || []).some((e) => e.category !== 'boss' && !isGone(c, e));
+  }
   function isGone(c, e) {
     const t = fellAt.get(`${c.id}:${e.instanceId}`);
     return t != null && e.hp <= 0 && now() - t >= VANISH_ALL;
@@ -625,7 +629,7 @@
     // v3.24.0: cada jefe con su lugar (fondo, trono, criaturas alrededor…); ver js/views/jefes-escena.js
     const stageCls = A.BossStage ? A.BossStage.arenaCls(c) : '';
     // v3.24.1: en grupo (más de una fila), el jefe va solo arriba, al medio, y sus criaturas abajo
-    const stackCls = stageCls && (unitCount(c) > 6 || crowdedFor === c.id) ? 'is-stacked' : '';
+    const stackCls = stageCls && hasMinions(c) && (unitCount(c) > 6 || crowdedFor === c.id) ? 'is-stacked' : '';
 
     return `
       <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${c.duel ? 'is-duel' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
