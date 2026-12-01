@@ -2851,8 +2851,85 @@
     for (const [x, y] of [[16, 8.4], [15.8, 15.4], [16.2, 18.6], [16, 25]]) P.fine(x, y, 'e');
   }
 
+  /** Aparición: una figura alta con velo y pelo largo que le tapa la cara, manos de hueso y el vestido hecho jirones. */
+  function planApparition(P, o) {
+    const u = o.breath ? 0.6 : 0;
+    // pelo largo de atrás
+    P.poly([[12, 6 - u], [20, 6 - u], [22.4, 17], [20, 19], [12, 19], [9.6, 17]], 'h');
+    // vestido largo que se abre abajo en jirones
+    const hem = [];
+    for (let i = 0; i <= 10; i++) hem.push([24.6 - i * 1.72, 25.4 + (i % 2 ? 3.4 : 0.6) + (i % 3 === 0 ? 0.8 : 0)]);
+    P.poly([[12.4, 11.4 - u], [19.6, 11.4 - u], [21.6, 17], [24.6, 25]].concat(hem).concat([[7.4, 25], [10.4, 17]]), 'b');
+    P.recolor(['b'], 'b~', (x, y) => y > 22 && Math.floor(x * 2) % 4 === 0);
+    P.recolor(['b'], null, (x, y) => y > 26.4 && (Math.floor(x * 2) + Math.floor(y * 2)) % 2 === 0);
+    for (const x of [12, 16, 20]) P.line([[x, 14], [x + (x - 16) * 0.3, 24]], 0.3, 0.3, 'b~');
+    // mangas que cuelgan y manos de hueso que se estiran
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 3.4, 12.4 - u], [16 + d * 7, 15.6], [16 + d * 9.4, 18.4]], 1.7, 1.2, 'b');
+      P.poly([[16 + d * 8.2, 17.6], [16 + d * 11.2, 19.4], [16 + d * 9.6, 21.6]], 'b~');
+      const hx = 16 + d * 10.8, hy = 20.4;
+      P.dot(hx, hy, 0.8, 'a');
+      for (const [fx, fy] of [[1.6, 1.2], [1.2, 2.4], [0.2, 2.8]]) P.line([[hx, hy], [hx + d * fx, hy + fy]], 0.3, 0.2, 'a');
+    }
+    // cabeza con velo y el pelo que cae por delante
+    P.ell(16, 7.4 - u, 3.4, 3.8, 'c');
+    P.poly([[12.2, 5 - u], [16, 2.4 - u], [19.8, 5 - u], [21.4, 12 - u], [10.6, 12 - u]], 'c');
+    P.recolor(['c'], 'c~', (x, y) => y > 9 - u && Math.floor(x * 2) % 3 === 0);
+    P.poly([[13.2, 4.4 - u], [18.8, 4.4 - u], [19.4, 14 - u], [17.6, 12.6 - u], [16.4, 14.6 - u], [15, 12.4 - u], [13.6, 14.2 - u], [12.6, 9 - u]], 'h');
+    // un solo ojo que se ve entre el pelo
+    if (o.blink) P.rect(16.2, 8.2 - u, 1.2, 0.4, 'e~');
+    else { P.rect(16.2, 7.6 - u, 1.2, 1.2, 'e'); P.fine(16.4, 7.8 - u, 'hl'); }
+    P.fine(17, 10.4 - u, 'k');
+    // niebla
+    for (const [x, y] of [[5, 27.4], [27, 26.4], [9, 29], [23.4, 29]]) P.line([[x - 1.4, y], [x + 1.4, y]], 0.3, 0.3, 'c~');
+  }
+
+  /** Alma condenada: un alma encorvada, con grilletes, que arrastra una bola de hierro y llora brasas. */
+  function planDamned(P, o) {
+    const u = o.breath ? 0.5 : 0;
+    // bola de hierro en el piso
+    P.ell(25.6, 26.8, 3, 2.7, 'm');
+    P.recolor(['m'], 'm~', (x, y) => y > 27.6 || x > 27.2);
+    P.fine(24.4, 25.4, 'hl'); P.fine(24.9, 25.4, 'hl');
+    // pierna de atrás
+    P.line([[19.4, 19.6], [21, 24.4], [21.4, 28.4]], 1.6, 1.3, 'c~');
+    P.rect(20, 28, 3, 1.4, 'c~');
+    // torso encorvado con trapos
+    P.poly([[10.2, 11.2 + u], [16, 9 + u], [21.6, 12], [22, 20.6], [15, 21.6], [11.6, 16.2]], 'b');
+    for (let x = 15.4; x < 21.6; x += 1.4) P.poly([[x, 20.6], [x + 1.2, 20.6], [x + 0.5, 22.6]], 'b');
+    P.recolor(['b'], 'b~', (x, y) => y > 17.8 && Math.floor(x * 2) % 3 === 0);
+    P.line([[17.4, 12.6], [18.6, 15], [17.8, 17.2]], 0.25, 0.25, 'f');
+    P.line([[20.4, 14.2], [19.8, 16.8]], 0.25, 0.25, 'f');
+    // pierna de adelante (paso arrastrado)
+    P.line([[15.6, 20.4], [14, 24.4], [13, 28.4]], 1.7, 1.4, 'c');
+    P.rect(11.2, 28, 3.4, 1.4, 'c~');
+    P.line([[14.6, 23], [14, 25.4]], 0.25, 0.25, 'f');
+    // cadena de la muñeca a la bola
+    const chain = bez([9.4, 22 + u], [9.6, 28.6], [17, 29.6], [23, 27.6], 20);
+    chain.forEach(([x, y], i) => P.ell(x, y, i % 2 ? 0.75 : 0.5, i % 2 ? 0.45 : 0.6, i % 2 ? 'm' : 'm~'));
+    // brazo que cuelga con grillete
+    P.line([[12.6, 12.6 + u], [10.2, 17], [9.4, 20.6 + u]], 1.5, 1.2, 'c');
+    P.dot(9.4, 21.4 + u, 1, 'c');
+    P.rect(8, 19.4 + u, 2.8, 1.4, 'm');
+    // cabeza gacha, con el pelo que cae
+    P.ell(9, 12 + u, 3.4, 3.2, 'c');
+    P.recolor(['c'], 'h', (x, y) => inE(x, y, 9, 12 + u, 3.5, 3.3) && (y < 10.6 + u || (x > 10.4 && y < 13.4 + u)));
+    P.line([[11.6, 11 + u], [12.4, 14.4 + u]], 0.5, 0.3, 'h');
+    // collar de hierro con un pedazo de cadena rota
+    P.rect(11, 13.8 + u, 3, 1.2, 'm');
+    for (const [x, y] of [[12, 15.6], [12.4, 16.8], [12, 18]]) P.ell(x, y + u, 0.45, 0.6, 'm~');
+    // ojo que llora brasas y boca que se queja
+    if (o.blink) P.rect(6.8, 12.2 + u, 1.4, 0.4, 'k');
+    else P.rect(6.8, 11.6 + u, 1.4, 1, 'e');
+    P.line([[7.2, 12.8 + u], [7, 14.6 + u], [7.4, 16.4 + u]], 0.28, 0.22, 'e');
+    P.fine(7.4, 17.6 + u, 'e');
+    P.rect(6.4, 14 + u, 1.6, 0.7, 'k');
+    // chispas
+    for (const [x, y] of [[24, 9], [4.4, 18], [27.6, 15], [5.6, 6], [19, 5]]) P.fine(x, y - u, 'f');
+  }
+
   const PLANS = {
-    skyTitan: planSkyTitan, virus: planVirus, nightmare: planNightmare, shadow: planShadow, echo: planEcho, // v3.57.0
+    skyTitan: planSkyTitan, virus: planVirus, nightmare: planNightmare, shadow: planShadow, echo: planEcho, apparition: planApparition, damned: planDamned, // v3.57.0
     magmaDragon: planMagmaDragon, // v3.54.0
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
@@ -3001,7 +3078,8 @@
     serp_marina: { plan: 'serpent', p: { b: '#2a6a9a', c: '#80c0d0', a: '#a0e0f0', e: '#ffee00', r: '#ff6060' }, o: { fin: true, big: true } },
     golem: { plan: 'golem', p: { b: '#8a8a80', c: '#a0a094', g: '#60c0ff', e: '#60c0ff' } },
     golem_tinta: { plan: 'golem', s: 0.85, p: { b: '#1e2a4a', c: '#34466e', g: '#7ad8ff', e: '#b0f0ff' } }, // v3.9
-    aparicion: { plan: 'ghost', p: { b: '#4a5a4a', c: '#8aa08a', a: '#a0a090', e: '#a0ff60' }, o: { chains: true } },
+    aparicion: { plan: 'apparition', p: { b: '#4a5a4a', c: '#8aa08a', a: '#c8c8b0', h: '#141a14', e: '#a0ff60' } }, // v3.57.0: dibujo propio
+    alma_condenada: { plan: 'damned', p: { b: '#5a2a2a', c: '#a05a4a', h: '#1a0e0e', m: '#8a8a96', e: '#ffcc40', f: '#ff7a20' } }, // v3.57.0
     fenix: { plan: 'bird', p: { b: '#e05020', c: '#ffc040', wg: '#ff7030', a: '#ffee80', f: '#ffd040', e: '#ffffff' }, o: { wing: 'spread', crest: true, tail: 'flame' } },
     contemplador: { plan: 'eye', p: { b: '#8a3a5a', c: '#b05a7a', t: '#f0e8e0', e: '#40ff80' } },
     quimera: { plan: 'beast', p: { b: '#a07a4a', c: '#d0b080', h: '#6a4a2a', wg: '#f0ece0', a: '#e0d0a8', e: '#ffcc00', e2: '#e03020', gt: '#8aa2aa', sn: '#6a9a3a' }, o: { snakeKey: 'sn', len: 18, h: 9, leg: 5.5, legW: 1.6, head: 4.4, snout: 2.2, ears: 'round', mane: 'lion', back: 'bristles', wings: 'feather', wingSize: 0.8, tail: 'snake', goatHead: true, jaw: 'open', fangs: true, neck: 1 } },
@@ -3145,7 +3223,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['faerieDragon', 'soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'virus', 'echo', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['faerieDragon', 'soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'virus', 'echo', 'apparition', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
