@@ -61,14 +61,26 @@
 
   function playerAttack() { doPlayerAttack(false); }
 
-  /** v2.1.1: Golpe fuerte (guerreros): doble daño y después unos turnos de espera. */
+  /** v2.1.1: Golpe fuerte (guerreros): doble daño. v3.61.0: gasta furia (guerreros x2, híbridos x1,5). */
   function powerInfo() {
     const c = State().combat;
     const p = State().player;
     const info = B().warriorPower ? B().warriorPower(p) : null;
     if (!info) return null;
-    const wait = c && c.powerCd > 0 ? c.powerCd : 0;
-    return { ...info, wait, ready: wait === 0 };
+    const fury = furyOf(c, p);
+    return { ...info, fury, wait: 0, need: Math.max(0, info.cost - fury), ready: fury >= info.cost };
+  }
+  /** v3.61.0: la furia de este héroe en la pelea (arranca con lo justo para un golpe fuerte). */
+  function furyOf(c, p) {
+    if (!c) return 0;
+    if (c.fury == null) { const pw = B().warriorPower ? B().warriorPower(p) : null; return pw ? pw.cost : 0; }
+    return c.fury;
+  }
+  /** v3.61.0: suma furia al héroe del contexto (sin tope). */
+  function addFury(c, p, kind) {
+    const n = c && B().furyGain ? B().furyGain(p, kind) : 0;
+    if (n > 0) c.fury = furyOf(c, p) + n;
+    return n;
   }
   // ---------- v3.10: técnicas de nacimiento de los guerreros (una vez por pelea) ----------
   function techniqueInfo() {
@@ -247,7 +259,7 @@
     if (!target) { checkEnd(); return; }
     const p = State().player;
     const pw = power ? (B().warriorPower ? B().warriorPower(p) : null) : null;
-    if (pw) c.powerCd = pw.cooldown;
+    if (pw) c.fury = Math.max(0, furyOf(c, p) - pw.cost); // v3.61.0: gasta furia
     playerStrike(c, p, target, { pw });
     // v2.4: Guantes del doble golpe: a veces pegás otra vez
     const dbl = A.Accessories ? A.Accessories.bonus(p, 'double') : 0;
@@ -331,6 +343,7 @@
     if (sealDmg) extras.push({ label: pmark.label || 'sello', n: sealDmg });
     rawDmg += frenzy + beast + markDmg + giant + (instinct ? instinct.n : 0) + rush + (core ? core.main : 0) + wbane + sealDmg;
     let finalDmg = mitigate(rawDmg, es.armor, r.crit);
+    addFury(c, p, 'hit'); // v3.61.0: cada golpe que acierta junta furia
     // v3.46.5: Caparazón / Gelatinoso: cada golpe de arma, un cuarto menos (el crítico no)
     const soft = A.Skills && !pw ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };
     finalDmg = soft.dmg;
@@ -797,5 +810,5 @@
   }
 
 
-  Object.assign(C, { playerAttack, powerInfo, techniqueInfo, playerTechnique, disciplineInfo, playerDiscipline, playerPowerAttack, doPlayerAttack, playerStrike, hitReactions, maybeDropEquippedWeapon, spellWait, spellInfo, playerSpell });
+  Object.assign(C, { addFury, playerAttack, powerInfo, techniqueInfo, playerTechnique, disciplineInfo, playerDiscipline, playerPowerAttack, doPlayerAttack, playerStrike, hitReactions, maybeDropEquippedWeapon, spellWait, spellInfo, playerSpell });
 })(window.Aventurs);

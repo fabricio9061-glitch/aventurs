@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.61.0: combate parejo, parte 2 (furia y disparo mágico)
+
+- **Furia:** el Golpe fuerte ya no espera turnos, gasta furia. Arrancás cada pelea con furia para uno.
+  - **Guerreros:** juntan 1 de furia cada vez que aciertan un golpe y 1 cada vez que les pegan. El Golpe fuerte (doble daño) gasta 4.
+  - **Híbridos:** ahora también tienen **Golpe fuerte** (la mitad más de daño). Juntan 1 de furia cada vez que aciertan con el arma, y gasta 3.
+  - La furia no tiene tope. En el botón ves cuánta tenés y cuánto gasta.
+- **Disparo mágico:** el ataque del mago con su bastón, varita u orbe ahora se llama **Disparo mágico**, no gasta maná y, si acierta, **te devuelve maná** (1, y 1 más cada 8 niveles).
+- **Magos:** ganan 6 de vida por nivel (antes 5). Con las defensas parejas de la 3.60.0 quedaban un poco abajo.
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
+Lo que sigue: igualar las clases contra grupos grandes y contra cada jefe (hoy el guerrero gana bastante más contra jefes).
+
 ## Versión 3.60.0: combate parejo, parte 1 (las defensas frenan igual golpes y hechizos)
 
 Se deshacen los tipos de daño de la 3.59.0 (debilidades y resistencias): siempre le daban ventaja a alguna clase. Ahora hay **un solo daño**, y cada defensa de las criaturas trata igual a todas las clases:

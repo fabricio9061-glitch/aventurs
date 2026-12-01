@@ -21,9 +21,12 @@
 
   // v2.2.1: números de las clases que se afinan con el simulador (tools/simulador.js)
   const Balance_TUNE = {
-    hpPerLevel: { warrior: 8, hybrid: 6, mage: 5 },   // vida que gana cada clase al subir de nivel (v3.1: guerreros 8; no se curan con magia y quedaban últimos desde el nivel 3)
+    hpPerLevel: { warrior: 8, hybrid: 6, mage: 6 },    // vida que gana cada clase al subir de nivel (v3.1: guerreros 8; no se curan con magia y quedaban últimos desde el nivel 3)
     manaPerLevel: { hybrid: 3, mage: 4 },             // maná que gana cada clase al subir de nivel
-    warriorPower: { mult: 2, cooldown: 5 },           // Golpe fuerte: x2 de daño, después esperar
+    warriorPower: { mult: 2, cost: 4, cooldown: 4 },  // Golpe fuerte: x2 de daño · v3.61.0: gasta furia (cooldown: solo para el editor)
+    hybridPower: { mult: 1.5, cost: 3, cooldown: 3 }, // v3.61.0: los híbridos también tienen golpe fuerte (más flojo)
+    fury: { warrior: { hit: 1, hurt: 1 }, hybrid: { hit: 1, hurt: 0 } }, // v3.61.0: furia que se junta al pegar y al recibir golpes (sin tope)
+    mageManaOnHit: 1,                                 // v3.61.0: maná que recupera el mago al acertar con su disparo mágico
     hybridManaOnHit: 1,                               // maná que recupera un híbrido al acertar con el arma
     hybridManaEvery: 8,                               // ...y 1 más cada tantos niveles (0 = no crece) · v3.1: 8 (2 por golpe recién al nivel 9; antes al 6 y arrasaban)
     mageRegenEvery: 4,                                // el maná por turno de los magos sube 1 cada tantos niveles (0 = no crece) · v3.1: 4 (niveles 5 y 9; antes 4, 7 y 10)
@@ -270,12 +273,27 @@
    * v2.1.1: Golpe fuerte de los guerreros (su "hechizo"): doble daño,
    * y después hay que esperar unos turnos. null si no es guerrero.
    */
+  // v3.61.0: gasta furia en vez de esperar turnos; los híbridos también tienen uno (x1,5)
   function warriorPower(p) {
-    return classOf(p) === 'warrior' ? { ...Balance_TUNE.warriorPower } : null;
+    const t = classOf(p);
+    if (t === 'warrior') return { ...Balance_TUNE.warriorPower };
+    if (t === 'hybrid') return { ...Balance_TUNE.hybridPower };
+    return null;
+  }
+
+  /** v3.61.0: furia que gana al pegar (kind 'hit') o al recibir un golpe ('hurt'). Los magos no juntan furia. */
+  function furyGain(p, kind) {
+    const f = (Balance_TUNE.fury || {})[classOf(p)];
+    return f ? f[kind] || 0 : 0;
   }
 
   /** v2.2.1: los híbridos recuperan maná cada vez que aciertan con el arma. */
   function manaOnHit(p) {
+    // v3.61.0: el disparo mágico del mago (su arma) también le devuelve maná
+    if (p && p.hasMagic && classOf(p) === 'mage') {
+      const every = Balance_TUNE.hybridManaEvery;
+      return (Balance_TUNE.mageManaOnHit || 0) + (every > 0 ? Math.floor((Math.max(1, p.level || 1) - 1) / every) : 0);
+    }
     if (!(p && p.hasMagic && classOf(p) === 'hybrid')) return 0;
     const every = Balance_TUNE.hybridManaEvery;
     return Balance_TUNE.hybridManaOnHit + (every > 0 ? Math.floor((Math.max(1, p.level || 1) - 1) / every) : 0);
@@ -854,6 +872,7 @@
     regenLabel, // v3.3: "1,5"
     hpRegenOf,
     warriorPower,
+    furyGain,
     manaOnHit,
     TUNE: Balance_TUNE,
     spellPowerOf,

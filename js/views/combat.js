@@ -1142,18 +1142,19 @@
             title: 'Tu ataque está en cola: sale apenas te toque. Tocalo de nuevo para cancelarlo.',
             hint: 'Sale apenas te toque',
             hint2: 'Tocá de nuevo para cancelar',
-          }) : btn('attack', attackIcon, 'Atacar', {
+          }) : btn('attack', attackIcon, A.Balance.classOf(p) === 'mage' ? 'Disparo mágico' : 'Atacar', {
             cls: 'is-primary',
-            title: ready ? 'Atacar al objetivo marcado' : 'Tocalo ahora y atacás apenas te toque',
+            title: ready ? (A.Balance.classOf(p) === 'mage' ? 'Un disparo con tu bastón (no gasta maná): si acierta, te devuelve maná' : 'Atacar al objetivo marcado') : 'Tocalo ahora y atacás apenas te toque',
             hint: need != null ? `Acierto ${hit != null ? `${Math.round(hit * 100)}% ` : ''}(${need}+)` : '',
             hint2: dmgRange ? `Daño ${rangeTxt(dmgRange)}` : '',
           })}
           ${power ? btn('power', icon('swords', 32), 'Golpe fuerte', {
             cls: power.ready ? 'is-power' : '',
             disabled: off || !power.ready,
-            title: power.ready ? `Un ataque con el doble de daño. Después tenés que esperar ${power.cooldown - 1} turnos.` : 'Todavía no: se recarga un turno por vez',
-            hint: power.ready ? (target ? `Daño ${rangeTxt(damageRangeVs(p, target, power.mult))}` : 'Doble daño') : `Listo en ${power.wait} turno${power.wait === 1 ? '' : 's'}`,
-            hint2: power.ready ? 'Doble daño' : '',
+            // v3.61.0: gasta furia (se junta al pegar${' '}y, los guerreros, también al recibir golpes)
+            title: `${power.mult === 2 ? 'Un ataque con el doble de daño' : 'Un ataque con la mitad más de daño'}. Gasta ${power.cost} de furia. La furia se junta ${A.Balance.classOf(p) === 'warrior' ? 'cada vez que acertás un golpe y cada vez que te pegan' : 'cada vez que acertás un golpe con el arma'}.`,
+            hint: power.ready ? (target ? `Daño ${rangeTxt(damageRangeVs(p, target, power.mult))}` : (power.mult === 2 ? 'Doble daño' : '+50% de daño')) : `Falta${power.need === 1 ? '' : 'n'} ${power.need} de furia`,
+            hint2: `Furia ${power.fury} · gasta ${power.cost}`,
           }) : ''}
           ${(() => {
             // v3.10: la técnica de nacimiento del guerrero (una vez por pelea)

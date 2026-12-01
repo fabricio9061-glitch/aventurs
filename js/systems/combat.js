@@ -79,7 +79,7 @@
   /** Lo que es de cada héroe dentro de la pelea (se intercambia al cambiar de contexto). */
   // v3.3: cada uno tiene sus dos intentos de huir
   // v3.3: también las esperas de los hechizos y los objetos usados en el turno
-  const HERO_FIELDS = ['passives', 'itemUsed', 'itemSurvivor', 'powerCd', 'targetInstanceId', 'fleeAttempts', 'spellCd', 'itemsTurn', 'techCd', 'quickTurn']; // v3.13: techCd (técnicas de disciplina) y quickTurn (hechizo rápido del turno)
+  const HERO_FIELDS = ['passives', 'itemUsed', 'itemSurvivor', 'powerCd', 'fury', 'targetInstanceId', 'fleeAttempts', 'spellCd', 'itemsTurn', 'techCd', 'quickTurn']; // v3.13: techCd (técnicas de disciplina) y quickTurn (hechizo rápido del turno)
 
   // v3.3: en tu turno podés usar hasta 3 pociones, comidas o hierbas sin perderlo
   const FREE_ITEMS = 3;

@@ -171,6 +171,7 @@
       absorbed = ab.absorbed;
       guardNotes = { roca: ab.roca || undefined, blessed: ab.blessed || undefined, blessBy: ab.blessBy || undefined };
       A.State.damagePlayer(finalDmg);
+      if (finalDmg > 0 && C.addFury) C.addFury(c, p, 'hurt'); // v3.61.0: el guerrero junta furia al recibir golpes
     }
     const hitEntry = {
       text: opts.free ? `${enemy.displayName} te golpea por la huida fallida`

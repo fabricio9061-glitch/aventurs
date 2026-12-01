@@ -258,9 +258,10 @@ function playerAI(G) {
       if (!best || ev > best.ev) best = { s, ev };
     }
   }
-  if (best && best.ev >= weaponEV) { A.Combat.playerSpell(best.s.id); return; }
-  // v2.1.1: los guerreros usan el golpe fuerte apenas está listo
+  // v3.61.0: el golpe fuerte (con furia) también compite con los hechizos (híbridos)
   const pw = A.Combat.powerInfo ? A.Combat.powerInfo() : null;
+  if (best && best.ev >= weaponEV * (pw && pw.ready ? pw.mult : 1)) { A.Combat.playerSpell(best.s.id); return; }
+  // v2.1.1: los guerreros usan el golpe fuerte apenas está listo
   if (pw && pw.ready) { A.Combat.playerPowerAttack(); return; }
   A.Combat.playerAttack();
 }
