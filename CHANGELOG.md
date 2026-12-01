@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.58.2: la Savia de corteza tiene dibujo propio
+
+- La **Savia de corteza** usaba el mismo frasco que las pociones y se confundía. Ahora es un trozo de corteza de roble con la savia ámbar chorreando por una grieta, un poco de musgo y una gota que cae.
+
 ## Versión 3.58.1: el zoom del mapa ya no se corre
 
 - En el **Mapa del reino**, al llegar al tope de acercar (o de alejar), cada clic en **+** / **−** corría el mapa a la derecha. Ahora el zoom queda centrado en lo que estás mirando.

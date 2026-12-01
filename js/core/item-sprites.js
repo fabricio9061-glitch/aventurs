@@ -991,12 +991,33 @@
     P.dot(30.3, 10, 1, 'f');
   }
 
+  // v3.58.2: savia de corteza (trozo de corteza de roble con savia ámbar chorreando)
+  function sap(P) {
+    // canto de la corteza (madera clara de adentro)
+    P.poly([[18, 3.5], [24, 6.5], [25, 25], [20.5, 27.5]], 'w');
+    // la corteza, rugosa
+    P.poly([[6.5, 6], [12, 4.5], [18, 3.5], [20.5, 27.5], [14, 28.5], [8, 28], [5.5, 21], [7, 14]], 'b');
+    for (const [x0, w] of [[8.5, 0.5], [12, 0.6], [16.5, 0.5]]) P.line(bez([x0, 5.5], [x0 + 1.4, 11], [x0 - 1, 18], [x0 + 0.6, 27], 8), w, w, 'b~');
+    for (const [x, y] of [[10, 9], [14.5, 14], [9.5, 20], [18, 22], [15, 7]]) P.put(x, y, 'c');
+    // musgo
+    P.ell(8, 26.5, 2.4, 1.4, 'a');
+    // la savia: chorrea desde una grieta
+    P.ell(13.5, 8.5, 2.2, 1.4, 'e');
+    P.line(bez([13.5, 8.5], [14.5, 13], [12.5, 17], [13.5, 21], 8), 1.6, 2, 'e');
+    P.ell(13.6, 23, 3, 3.4, 'e');
+    P.recolor(['e'], 'g', (x, y) => x < 13.5 && y < 24);
+    P.put(12.5, 21.5, 'hl'); P.put(12.5, 10, 'hl');
+    // gota que cae
+    P.poly([[25.5, 24.5], [27.3, 28], [26.6, 29.6], [24.4, 29.6], [23.7, 28]], 'e');
+    P.put(25, 28, 'g');
+  }
+
   const SHAPES = {
     helm, mask, lamp,
     sword, axe, halberd, club, mace, hammer, staff, wand, scepter, bow, crossbow, spear, armor,
     potion, meat, bread, cheese, berries, cactus, goo, scroll, coins, oldCoin, key, bag, lantern, rope,
     amulet, ingot, rock, gem, crystal, feather, bone, fang, claw, horn, stinger, scale, pearl, pelt,
-    log, plant, essence, bodyPart, fabric, urn, core, saltPile,
+    log, plant, sap, essence, bodyPart, fabric, urn, core, saltPile,
     ring, book, orb, boots, cape, gauntlet, scythe, whip, clover, fruit, bowl, jar, basket,
   };
 
@@ -1177,6 +1198,7 @@
     // v2.1: ron (botella ámbar) y vial de sangre
     if (/(^|\s)ron(\s|$)/.test(t)) return { shape: 'potion', p: { b: '#b8701a', c: '#e8a040', gl: GLASS, wd: '#6a3a1a', hl: '#ffffff' }, o: { shape: 'tall' } };
     if (/vial de sangre/.test(t)) return { shape: 'potion', p: { b: '#8a0a1a', c: '#d03040', gl: GLASS, wd: '#3a1a1a', hl: '#ffffff' }, o: { shape: 'small' } };
+    if (/savia de corteza/.test(t)) return { shape: 'sap', p: { b: '#5a3a22', c: '#8a6440', w: '#c89a62', a: '#5a8a3a', e: '#d07a12', g: '#ffb83a', hl: '#fff4d0' } }; // v3.58.2
     if (/venda/.test(t)) return { shape: 'fabric', p: { b: '#f0ece0', c: '#d8d0c0', r: '#c03030' }, o: { bandage: true } }; // v3.52.0: la venda limpia
     if (sub === 'potion' || /poci[oó]n|elixir|ant[ií]doto|(^|\s)t[eé] de/.test(t)) {
       if (/(^|\s)t[eé] de/.test(t)) return { shape: 'potion', p: { b: '#e8e0d0', e: '#7a9a3a', hl: '#ffffff' }, o: { shape: 'cup' } };
