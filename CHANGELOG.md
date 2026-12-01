@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.54.3: Alafeliz como Nemora
+
+- **Alafeliz** rehecha con el mismo estilo que Nemora: de perfil mirando a la izquierda, con cuello, cabeza de rana grande, ojo amarillo saltón y sonrisa abierta con la lengua rosa. Vuela con las patitas violetas colgando. Alas de mariposa: la de adelante celeste, violeta y rosa con borde naranja (deja ver el cuerpo a través), la de atrás asomando, y un ala chiquita naranja abajo. La cola rayada termina en espiral.
+
 ## Versión 3.54.2: los caídos se van y el jefe pisa el suelo
 
 - **Los enemigos caídos se desvanecen:** quedan un segundo con el cartel "Caído" y después se van apagando hasta desaparecer, así no llenan la arena. Pasa en todas las peleas. Si alguno vuelve a la vida (el Fénix, el Lich…), aparece de nuevo.

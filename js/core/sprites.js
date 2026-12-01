@@ -2030,69 +2030,83 @@
   // ============================================================
 
   function planFaerieDragon(P, o) {
+    // v3.54.3: rehecha en el estilo de Nemora: de perfil mirando a la izquierda,
+    // vuela con las patitas colgando; alas de mariposa (la de atrás más oscura,
+    // la de adelante deja ver el cuerpo), cola rayada que termina en espiral.
     const fl = o.breath ? 1 : 0; // aletea
-    // ---- alas de mariposa (atrás) ----
-    const wing = (d) => {
-      const X = (x) => 16 + d * x;
-      // ala de arriba: grande, abierta hacia arriba y afuera, con puntas como garras
-      P.poly([[X(1.6), 11.6], [X(3.4), 6 - fl], [X(7), 1.6 - fl], [X(11.4), 0.2 - fl], [X(14.4), 1 - fl], [X(13.6), 3.4 - fl], [X(14.6), 5.6 - fl], [X(12.6), 7.4 - fl * 0.6], [X(12.8), 9.8], [X(9.6), 11.8], [X(4.6), 13.4]], 'w1');
-      // degradé: celeste arriba, violeta al medio, rosa abajo
-      P.recolor(['w1'], 'w2', (x, y) => y > 5.2 - fl + Math.abs(x - 16) * 0.12);
-      P.recolor(['w1', 'w2'], 'w3', (x, y) => y > 8.6 - fl * 0.5 + Math.abs(x - 16) * 0.05);
-      // franja naranja en el borde de adelante
-      P.line([[X(3.4), 9.4], [X(6.4), 3.6 - fl], [X(11), 1.2 - fl]], 0.8, 0.55, 'w4');
-      // ala de abajo: chica, colgando
-      P.poly([[X(2.2), 13], [X(8), 12.6], [X(11.2), 14.2], [X(10.6), 17.4], [X(7.4), 19], [X(4.4), 17.6]], 'w4');
-      P.recolor(['w4'], 'w3', (x, y) => y < 14.4 || Math.abs(x - 16) < 4.6);
-      // nervaduras oscuras
-      for (const [tx, ty] of [[6.4, 2.2 - fl], [10.6, 0.8 - fl], [13.8, 4 - fl], [12.4, 9.4]]) P.line([[X(2.4), 11.4], [X(tx), ty]], 0.28, 0.2, 'v');
-      for (const [tx, ty] of [[10.2, 15], [7.6, 18.4]]) P.line([[X(2.6), 13.6], [X(tx), ty]], 0.25, 0.2, 'v');
-      // borde oscuro y puntitos blancos como de mariposa
-      P.line([[X(14.4), 1 - fl], [X(13.6), 3.4 - fl], [X(14.6), 5.6 - fl], [X(12.6), 7.4 - fl * 0.6], [X(12.8), 9.8], [X(9.6), 11.8]], 0.4, 0.3, 'v');
-      for (const [x, y] of [[13.2, 6.6 - fl], [12, 9.6], [10, 11], [9.2, 17.4], [6.6, 18.2]]) P.fine(X(x), y, 'hl');
-      // garritas de la punta del ala
-      P.line([[X(11.4), 0.4 - fl], [X(13.4), -0.6 - fl], [X(15.2), -0.2 - fl]], 0.3, 0.15, 'v');
-    };
-    wing(1); wing(-1);
-    // ---- cola rayada que baja y se enrosca (anillos claros y oscuros) ----
-    const tail = bez([17.4, 19.6], [19.4, 24.4], [16, 27.8], [11.8, 27.4], 16);
-    for (let i = 4.2, n = 0; i <= 13.6; i += 1.4, n++) tail.push([10 + Math.cos(Math.PI * 0.5 + (i - 4.2) * 0.62) * (2.7 - (i - 4.2) * 0.17), 25 + Math.sin(Math.PI * 0.5 + (i - 4.2) * 0.62) * (2.4 - (i - 4.2) * 0.15)]);
-    const tw = (i) => Math.max(0.35, 1.35 - i * 0.04);
-    for (let i = 0; i < tail.length - 1; i++) P.line([tail[i], tail[i + 1]], tw(i), tw(i + 1), i % 2 ? 'ts' : 'tl');
-    // ---- cuerpo: panza de rana con pliegues claros ----
-    P.ell(16.6, 16.8, 3, 4.2, 'b');
-    P.ell(16, 17.2, 1.9, 3.3, 'c');
-    for (const y of [15.2, 16.6, 18, 19.4]) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.2);
-    // patas de atrás (violetas, flacas, con deditos redondos)
-    P.line([[18.6, 18.6], [20.8, 20.8], [20.4, 23.4]], 0.9, 0.5, 'pl');
-    for (const [dx, dy] of [[-0.9, 0.5], [0, 0.8], [0.9, 0.5]]) P.ell(20.4 + dx, 23.6 + dy, 0.45, 0.45, 'pl~');
-    P.line([[14.6, 19.8], [13.4, 22], [14, 24.2]], 0.85, 0.5, 'pl');
-    for (const [dx, dy] of [[-0.9, 0.4], [0, 0.8], [0.9, 0.5]]) P.ell(14 + dx, 24.4 + dy, 0.42, 0.42, 'pl~');
-    // ---- cabeza grande y ancha de rana ----
-    P.ell(15.8, 10.2, 5.4, 3.6, 'b');
-    P.recolor(['b'], 'h', (x, y) => y < 8 && Math.abs(x - 15.8) < 2.4);
-    // cuernitos/orejitas
-    for (const d of [-1, 1]) P.line([[15.8 + d * 1.4, 7.4], [15.8 + d * 2, 5.2], [15.8 + d * 1.5, 4]], 0.55, 0.2, 'h~');
-    // ojos saltones amarillos arriba de la cabeza
-    for (const d of [-1, 1]) {
-      const ex = 15.8 + d * 3, ey = 8.2;
-      P.ell(ex, ey, 1.9, 1.8, 'b');
-      P.ell(ex, ey + 0.1, 1.4, 1.35, 'e');
-      P.ell(ex + d * 0.15, ey + 0.2, 0.35, 0.75, 'k');
-      P.fine(ex - d * 0.55, ey - 0.55, 'hl');
-    }
-    // sonrisa enorme, abierta, con la lengua rosa
-    P.poly(bez([11.2, 10.8], [12.8, 14.6], [18.8, 14.6], [20.4, 10.8], 12), 'mo');
-    P.ell(15.8, 13.1, 2.3, 0.75, 'm2');
-    P.line(bez([10.8, 10.6], [12.6, 11.8], [19, 11.8], [20.8, 10.6], 12), 0.3, 0.3, 'b');
-    P.fine(15, 10.6, 'k'); P.fine(16.6, 10.6, 'k');
-    // ---- bracitos violetas adelante, con las manos juntas ----
-    P.line([[13.6, 14.8], [12.6, 16.4], [13.8, 17.4]], 0.75, 0.55, 'pl');
-    P.line([[19.4, 14.8], [20.2, 16.6], [19, 17.6]], 0.75, 0.55, 'pl');
-    for (const [hx, hy] of [[14.2, 17.6], [18.6, 17.8]]) P.ell(hx, hy, 0.7, 0.55, 'pl~');
-    // brillitos de polvo de hada
-    for (const [x, y] of [[4.6, 21.6], [27.4, 20.6], [24.6, 25.4], [7.2, 27.6]]) P.fine(x, y + (fl ? -0.5 : 0), 'g');
+    // ---- ala de atrás (asoma a la derecha, más oscura) ----
+    const farW = [[18.6, 13.4], [20.4, 7 - fl], [23.6, 3.4 - fl], [27, 2.6 - fl], [29.6, 3.8 - fl], [28.4, 6.8], [29.4, 9.6], [26.6, 11.4], [23.4, 13.6]];
+    P.poly(farW, 'w2');
+    P.recolor(['w2'], 'w1', (x, y) => y < 5.6 - fl);
+    P.recolor(['w2'], 'w3', (x, y) => y > 9.4);
+    P.line([[18.6, 13.4], [20.4, 7 - fl], [23.6, 2.6 - fl], [27.4, 1.6 - fl]], 0.45, 0.3, 'v');
+    // ---- ala de adelante: arriba celeste a violeta, abajo naranja ----
+    const nearW = [[13.6, 14.2], [14.6, 8.6 - fl], [16.8, 3.4 - fl], [20.6, 0.6 - fl], [24.4, 1 - fl], [23.6, 4.4], [25.6, 7.2], [22.8, 9.4], [22.6, 12.6], [19.6, 14.8]];
+    P.poly(nearW, 'w1');
+    P.recolor(['w1'], 'w2', (x, y) => y > 5.4 - fl * 0.5 + (x - 14) * 0.18);
+    P.recolor(['w1', 'w2'], 'w3', (x, y) => y > 9.4 + (x - 14) * 0.1);
+    // ala de abajo, chica y naranja con borde rosa
+    const lowW = [[17.6, 14.6], [22.6, 13.6], [27, 15.4], [26.4, 18.8], [23, 19.6], [20, 17.8]];
+    P.poly(lowW, 'w4');
+    P.recolor(['w4'], 'w3', (x, y) => y < 15.4 || x < 20.4);
+    // ---- cola: sale de atrás, baja y se enrosca en espiral (anillos) ----
+    const tail = bez([21.2, 19.6], [25.2, 19.6], [29, 22.2], [28.2, 25.6], 12);
+    for (let i = 1; i <= 16; i++) { const an = i * 0.46, r = 2.8 - i * 0.13; tail.push([25.4 + Math.cos(an) * r, 25.6 + Math.sin(an) * r * 0.9]); }
+    const tw = (i) => Math.max(0.32, 1.4 - i * 0.04);
+    for (let i = 0; i < tail.length - 1; i++) P.line([tail[i], tail[i + 1]], tw(i), tw(i + 1), Math.floor(i / 2) % 2 ? 'ts' : 'tl');
+    // pata de atrás del otro lado (colgando)
+    P.line([[18.6, 20.6], [19.2, 22.8], [18.4, 24.4]], 0.75, 0.5, 'pl~');
+    // ---- cuerpo: chiquito y redondo, panza clara con pliegues ----
+    P.ell(16.8, 18.2, 5, 3.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 15.6, 21, 4.4, 1.9));
+    for (let x = 12.6; x < 20; x += 1.5) P.recolor(['c'], 'c~', (xx) => Math.abs(xx - x) < 0.25);
+    // ---- cuello corto que sube a la cabeza ----
+    P.line(bez([14.4, 18], [12.2, 16.8], [11.4, 15], [10.4, 13.2], 10), 2.6, 2.2, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 13.8 && y < 20 && x < 13.4 && !inE(x, y, 16.8, 18.2, 5, 3.4) && (x - 9.6) < (y - 13.8) * 0.75);
+    // ---- patas violetas colgando, con deditos de rana ----
+    P.ell(19.6, 19.2, 1.9, 1.8, 'b');
+    P.line([[20, 20.6], [21.4, 22.6], [20.6, 24.6]], 0.85, 0.55, 'pl');
+    for (const [dx, dy] of [[-0.9, 0.5], [0, 0.9], [0.9, 0.5]]) P.ell(20.6 + dx, 24.9 + dy, 0.42, 0.4, 'pl~');
+    P.line([[13.4, 20.4], [12.8, 22.6], [13.6, 24.2]], 0.8, 0.5, 'pl');
+    for (const [dx, dy] of [[-0.9, 0.4], [0, 0.8], [0.8, 0.5]]) P.ell(13.6 + dx, 24.5 + dy, 0.4, 0.38, 'pl~');
+    // bracito de adelante, las manitos juntas
+    P.line([[11.8, 17], [10.4, 18.4], [11.2, 19.6]], 0.8, 0.6, 'pl');
+    P.ell(11.4, 19.8, 0.65, 0.5, 'pl~');
+    // ---- lo que queda detrás del ala de adelante se ve a través ----
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    // nervaduras, borde oscuro y puntitos blancos de mariposa
+    for (const [tx, ty] of [[18.6, 1.6 - fl], [23.2, 1.2 - fl], [24.6, 6.8], [22.4, 12]]) P.line([[14.8, 10.6 - fl * 0.5], [tx, ty]], 0.28, 0.18, 'v');
+    for (const [tx, ty] of [[26.4, 16], [23.6, 19]]) P.line([[19.4, 15.2], [tx, ty]], 0.24, 0.16, 'v');
+    P.line([[24.4, 1 - fl], [23.6, 4.4], [25.6, 7.2], [22.8, 9.4], [22.6, 12.6], [19.6, 14.8]], 0.38, 0.28, 'v');
+    P.line([[27, 15.4], [26.4, 18.8], [23, 19.6]], 0.32, 0.24, 'v');
+    for (const [x, y] of [[23.4, 5.4], [23.8, 8.2], [22, 11.4], [25.6, 17.6], [23.8, 18.6]]) P.fine(x, y, 'hl');
+    // borde de adelante naranja y garritas en la punta
+    P.line([[13.6, 14.2], [14.6, 8.6 - fl], [16.8, 3.4 - fl], [20.6, 0.6 - fl]], 0.7, 0.45, 'w4');
+    P.line([[20.6, 0.6 - fl], [22.2, -0.4 - fl]], 0.3, 0.12, 'v');
+    // ---- cabeza de perfil: redonda de rana, hocico corto y sonrisa enorme ----
+    const hx = 8.4, hy = 11.2;
+    P.ell(hx, hy, 4, 3.2, 'b');
+    P.poly([[hx - 1.6, hy - 1.8], [hx - 5.2, hy - 0.4], [hx - 5.6, hy + 1.2], [hx - 4, hy + 3], [hx + 1.2, hy + 3]], 'b');
+    P.recolor(['b'], 'h', (x, y) => y < hy - 1.4 && x > hx - 2.4);
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1.6 && inE(x, y, hx - 1.2, hy + 2.4, 4.4, 1.2));
+    // orejitas/cuernitos para atrás
+    P.line(bez([hx + 1.6, hy - 2.2], [hx + 3, hy - 3.4], [hx + 4, hy - 4], [hx + 4.4, hy - 5.6], 8), 0.55, 0.15, 'h~');
+    P.line(bez([hx + 0.4, hy - 2.6], [hx + 1.2, hy - 4], [hx + 2, hy - 4.8], [hx + 2, hy - 6], 8), 0.45, 0.12, 'h~');
+    // sonrisa grande que llega casi hasta el ojo, con lengüita rosa
+    P.poly([...bez([hx - 5.2, hy + 0.6], [hx - 3.6, hy + 3.4], [hx - 0.4, hy + 3.4], [hx + 1.8, hy + 0.4], 10), [hx - 1.6, hy + 1.2]], 'mo');
+    P.ell(hx - 2.2, hy + 2.3, 1.5, 0.55, 'm2');
+    P.fine(hx - 4.2, hy + 1.2, 't'); P.fine(hx - 0.4, hy + 1.2, 't');
+    // ojo grande amarillo y saltón
+    P.ell(hx - 0.2, hy - 1.8, 2.1, 1.9, 'b');
+    P.ell(hx - 0.4, hy - 1.7, 1.6, 1.45, 'e');
+    P.ell(hx - 0.9, hy - 1.6, 0.35, 0.85, 'k');
+    P.fine(hx + 0.2, hy - 2.4, 'hl');
+    // nariz
+    P.fine(hx - 4.6, hy - 0.2, 'k');
+    // polvito de hada flotando
+    for (const [x, y] of [[2.6, 17 - fl], [5.4, 21.4], [3, 24.6 - fl], [28.6, 14.6 - fl], [8.6, 4.4 - fl]]) P.fine(x, y, 'g');
   }
+
 
 
   // ============================================================
@@ -2655,7 +2669,7 @@
     // ---------- Tier 4-10 ----------
     ettin: { plan: 'humanoid', p: { sk: '#a08060', h: '#4a3a2a', cl: '#5a4a3a', cl2: '#3a2a1a', a: '#6a5a4a', wd: '#5a3a1a', e: '#ff3030' }, o: { size: 'huge', heads: 2, outfit: 'loincloth', weapon: 'club', hair: 'messy', mouth: 'teeth' } },
     ent: { plan: 'tree', p: { b: '#5a4030', a: '#3a7a3a', c: '#6aaa4a', e: '#ffcc00' } },
-    brightwing: { plan: 'faerieDragon', s: 0.9, p: { b: '#4fb88a', h: '#2f8a70', c: '#e2d6a0', e: '#ffc21a', w1: '#5fd4f0', w2: '#8a5ae0', w3: '#d04ab8', w4: '#ff8a2a', v: '#2a1a40', pl: '#a8488e', tl: '#e8a458', ts: '#6a3020', m2: '#f06a98', mo: '#4a1830', g: '#fff0a0' } }, // v3.53.15: Alafeliz propia (rana-hada con alas de mariposa)
+    brightwing: { plan: 'faerieDragon', s: 0.92, p: { b: '#4fb88a', h: '#2f8a70', c: '#e2d6a0', e: '#ffc21a', w1: '#5fd4f0', w2: '#8a5ae0', w3: '#d04ab8', w4: '#ff8a2a', v: '#2a1a40', wsee: '#8ac4c0', pl: '#a8488e', tl: '#e8a458', ts: '#6a3020', m2: '#f06a98', mo: '#4a1830', g: '#fff0a0', t: '#f4f0e0' } }, // v3.54.3: Alafeliz de perfil, estilo Nemora
     tentaculo: { plan: 'squid', s: 0.94, p: { b: '#8a3a6a', c: '#c06a9a', e: '#ffee00' } },
     medusa: { plan: 'humanoid', p: { sk: '#8ab07a', h: '#3a7a3a', b: '#4a8a4a', c: '#c8d088', cl: '#6a4a2a', a: '#d0c060', wd: '#6a4a2a', e: '#ffee00' }, o: { size: 'medium', hair: 'snakes', lower: 'serpent', weapon: 'bow', outfit: 'tunic', eyes: 'glow' } },
     espectro: { plan: 'ghost', p: { b: '#6a6a8a', c: '#9a9ab8', cl: '#24243a', e: '#ff2040' }, o: { hood: true } },
