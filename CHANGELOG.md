@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.55.0: el dragón de la Cima Estelar con dibujo propio
+
+- El jefe de la Cima Estelar deja el dibujo genérico de dragón: ahora es una serpiente que flota, con piel de cielo de noche (estrellas y nubes de nebulosa), casco dorado de caballero con cresta para atrás y gema celeste, aletas de nebulosa, bigotes de luz y una estrellita en la punta de la cola (plan `starDragon` en `js/core/sprites.js`, especie `dragon_estelar`).
+
 ## Versión 3.54.4: Brasanegra como Nemora
 
 - **Brasanegra** ahora está en la misma pose que Nemora: de perfil, echado sobre las patas de adelante y con el cuello alto. Cuerpo de basalto con grietas de lava, alas rojo oscuro con el borde en brasa, púas de roca por el lomo, la nuca y la cola, cuernos gruesos, ojo de fuego y la boca abierta con lava adentro.
