@@ -2458,89 +2458,103 @@
   }
 
   // ============================================================
-  // v3.54.0: Brasanegra: dragón de basalto de frente, con las alas abiertas,
-  // cuernos que se tuercen hacia atrás y ríos de lava que le cruzan el pecho.
+  // v3.54.4: Brasanegra, igual de pose que Nemora (de perfil, echado sobre
+  // las patas de adelante y con el cuello alto) pero de lava: cuerpo de
+  // basalto con grietas encendidas, alas de cuero rojo oscuro con el borde
+  // en brasa, púas de roca por el lomo y la nuca, cuernos gruesos que se
+  // tuercen, ojo de fuego, la boca abierta con lava adentro y chispas.
   // ============================================================
+
   function planMagmaDragon(P, o) {
-    const u = o.breath ? 1.2 : 0; // aletea: las alas bajan un poco
-    // alas abiertas atrás: membrana oscura con borde de brasa y dedos de hueso
-    for (const d of [-1, 1]) {
-      const X = (x) => 16 + d * x;
-      const tip = [X(15.6), 1.2 + u], f1 = [X(15.8), 11 + u * 0.6], f2 = [X(14.4), 17.6 + u * 0.4], f3 = [X(11.6), 21.4];
-      P.poly([[X(4.6), 11.6], [X(8), 4.4 + u], tip, [X(15.2), 5.6 + u], f1, [X(14.6), 13.6 + u * 0.5], f2, [X(12.8), 18.8], f3, [X(7.6), 18]], 'wg');
-      // borde de abajo encendido (la lava se le escurre por la membrana)
-      for (const [a, b] of [[f1, [X(14.6), 13.6 + u * 0.5]], [[X(14.6), 13.6 + u * 0.5], f2], [f2, [X(12.8), 18.8]], [[X(12.8), 18.8], f3]]) P.line([a, b], 0.35, 0.35, 'f');
-      P.recolor(['wg'], 'wg~', (x, y) => Math.abs(x - 16) > 9 && y < 9 + u);
-      // hueso del ala: brazo + dedos
-      P.line([[X(5), 11.4], [X(8.4), 4.6 + u], tip], 1.0, 0.45, 'b~');
-      for (const q of [f1, f2, f3]) P.line([[X(8.4), 4.8 + u], q], 0.4, 0.25, 'b~');
-      P.line([[X(8.4), 4.6 + u], [X(9.6), 2.6 + u]], 0.45, 0.1, 'a'); // garra del ala
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0; // aletea
+    // ---- ala de atrás ----
+    const farW = [[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl], [29.4, 8.4], [31, 11.6], [27.6, 13], [25.4, 16.6]];
+    P.poly(farW, 'w2');
+    for (const [tx, ty] of [[30.4, 4.8 - fl], [30.6, 11.6]]) P.line([[22.2, 7.6 - fl], [tx, ty]], 0.3, 0.2, 'wb~');
+    P.line([[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl]], 0.55, 0.35, 'wb~');
+    P.line([[30.6, 4.4 - fl], [29.4, 8.4], [31, 11.6], [27.6, 13]], 0.3, 0.3, 'f~');
+    // ---- ala de adelante ----
+    const nearW = [[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl], [26.6, 2.6 - fl], [25.2, 6.6], [27, 9.6], [24.4, 11.6], [24.8, 15], [21.8, 17.6], [18.4, 18.4]];
+    P.poly(nearW, 'wg');
+    // ---- cola: gruesa, con púas, termina en una punta de roca ----
+    const tail = bez([24.6, 23.4], [30.6, 26.6], [32, 21], [29.4, 17.6], 16);
+    P.line(tail, 2.5, 0.8, 'b');
+    for (let i = 3; i < tail.length - 2; i += 3) { const [x, y] = tail[i]; P.poly([[x - 0.7, y - 1.6], [x + 0.6, y - 3.2 + (i > 9 ? 0.6 : 0)], [x + 0.9, y - 1.4]], 'a~'); }
+    const tt = tail[tail.length - 1];
+    P.poly([[tt[0] - 1.4, tt[1] + 0.4], [tt[0] + 1.8, tt[1] + 0.6], [tt[0] + 0.6, tt[1] - 2.4], [tt[0] + 0.4, tt[1] - 5]], 'a');
+    // pata de atrás del otro lado
+    P.line([[22.4, 23], [23.4, 26], [22.2, GY - 1]], 1.6, 1.2, 'b~');
+    // ---- cuerpo ----
+    P.ell(19.2, 22.4, 7.2, 4.6, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 18, 26.2, 6.4, 2.3));
+    for (let s = 13.4; s < 24; s += 1.7) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.3);
+    P.recolor(['c'], 'f~', (x, y) => y < 24.6 && ((Math.floor(x * 2) + Math.floor(y * 2)) % 9 === 0));
+    // ---- cuello ----
+    const neck = bez([15.4, 21], [12.4, 19.6], [11.4, 16.4], [8.8, 13.2], 14);
+    P.line(neck, 3, 2.2, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 13.6 && y < 22.6 && x < 15.6 && !inE(x, y, 19.2, 22.4, 7.2, 4.6) && (x - 8.2) < (y - 13.6) * 0.78);
+    for (let y = 15; y < 22; y += 1.3) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.22);
+    // ---- púas de roca por la nuca ----
+    for (const [x, y, h] of [[10.6, 13.2, 2.8], [12.4, 15.2, 2.6], [14.2, 17.2, 2.2]]) {
+      P.poly([[x - 0.2, y + 1.2], [x + 2.6, y - h], [x + 2.2, y + 0.8]], 'a');
     }
-    // cola enroscada que asoma a la derecha
-    P.line(bez([19, 26], [25, 28.6], [29.6, 27], [29, 23.4], 14), 2.0, 0.5, 'b~');
-    P.poly([[29.6, 23.8], [30.6, 20.6], [28, 22.8]], 'a');
-    // hombros de roca con púas
-    for (const d of [-1, 1]) {
-      P.ell(16 + d * 6, 13.6, 3.6, 3, 'h');
-      for (const [x, y, l] of [[4.4, 11.2, 2.6], [6.6, 10.6, 2.2], [8.4, 11.6, 1.8]]) P.line([[16 + d * x, y + 1.4], [16 + d * (x + 0.6), y - l + 1]], 0.7, 0.1, 'a');
+    // ---- muslo de atrás y patas ----
+    P.ell(23.2, 23.8, 3.4, 3.2, 'b');
+    P.line([[24, 25.6], [25.2, 27.4], [23.8, GY - 0.8]], 1.6, 1.3, 'b');
+    P.ell(23, GY - 0.7, 2.2, 0.85, 'b');
+    for (const dx of [-1.8, -0.9, 0]) P.fine(23 + dx - 0.4, GY - 0.3, 't');
+    P.line([[14.2, 23.4], [13.6, 26.4], [13.2, GY - 1]], 1.9, 1.5, 'b');
+    P.ell(12.4, GY - 0.8, 2.3, 0.9, 'b');
+    for (const dx of [-2, -1.1, -0.2]) P.fine(12.4 + dx, GY - 0.3, 't');
+    // ---- púas de roca por el lomo ----
+    for (const [x, y, r] of [[17.6, 17.8, 1.1], [20.4, 17.6, 1.2], [23.2, 18.2, 1.1], [25.6, 19.6, 1], [27.2, 21.4, 0.8]]) {
+      P.poly([[x - r, y + 0.8], [x + r * 0.3, y - r * 1.9], [x + r, y + 0.7]], 'a');
     }
-    // patas delanteras gruesas, con garras
-    for (const d of [-1, 1]) {
-      P.line([[16 + d * 6.4, 15.6], [16 + d * 7.6, 21], [16 + d * 6.8, 27.6]], 2.4, 1.8, 'h', 2.6);
-      P.ell(16 + d * 6.8, 28.4, 2.6, 1.2, 'h');
-      for (const c of [-1.6, 0, 1.6]) P.line([[16 + d * 6.8 + c, 28.8], [16 + d * 6.8 + c * 1.2, 30.2]], 0.55, 0.15, 'a');
-      // placas de roca en la pata, con lava entre medio
-      P.line([[16 + d * 6.6, 18.6], [16 + d * 8.2, 19.6]], 0.25, 0.25, 'f');
-      P.line([[16 + d * 7.4, 23], [16 + d * 6, 23.8]], 0.25, 0.25, 'f');
-    }
-    // pecho ancho de basalto
-    P.poly([[10.6, 11], [21.4, 11], [22.6, 16], [21, 22], [18.6, 26.6], [13.4, 26.6], [11, 22], [9.4, 16]], 'b');
-    // escamas grandes del pecho (filas en V hacia abajo)
-    for (let r = 0; r < 6; r++) {
-      const y = 13 + r * 2.3;
-      P.recolor(['b'], 'c', (x, yy) => Math.abs(yy - (y + Math.abs(x - 16) * 0.35)) < 0.32 && Math.abs(x - 16) < 6.2 - r * 0.45);
-    }
-    // ríos de lava: una grieta que se abre en ramas desde el corazón
-    const heart = [16, 18.2];
-    P.ell(heart[0], heart[1], 1.5, 1.3, 'f');
-    const vein = (pts, r) => { P.line(pts, r, 0.2, 'f'); P.line(pts, r * 0.45, 0.1, 'g'); };
-    vein([heart, [14.6, 15.6], [13.8, 13.2], [12.4, 12]], 0.6);
-    vein([heart, [17.6, 15.8], [18.4, 13.6], [20.2, 12.2]], 0.6);
-    vein([[14.6, 15.6], [12, 15.4], [10.4, 16.6]], 0.4);
-    vein([[17.6, 15.8], [20, 16.2], [21.6, 17.6]], 0.4);
-    vein([heart, [15, 21], [13.4, 23.6], [13.8, 26]], 0.55);
-    vein([heart, [17.2, 21.4], [18.2, 23.4], [17.4, 26]], 0.5);
-    vein([[15, 21], [12.4, 20.4]], 0.35);
-    vein([[17.2, 21.4], [20, 20.6]], 0.35);
-    P.ell(heart[0], heart[1], 0.7, 0.6, 'g');
-    // cuello corto y grueso
-    P.poly([[12.8, 11.6], [19.2, 11.6], [18.4, 7.6], [13.6, 7.6]], 'b');
-    P.recolor(['b'], 'c', (x, y) => y > 8 && y < 11.6 && Math.abs(y - 9.6) < 0.3 && Math.abs(x - 16) < 2.6);
-    // cuernos: un par grande que se tuerce hacia atrás y arriba, y uno chico adelante
-    for (const d of [-1, 1]) {
-      P.line(bez([16 + d * 3.4, 4.4], [16 + d * 7.4, 4.4], [16 + d * 9.4, 2.4], [16 + d * 8.6, -0.6], 12), 1.2, 0.2, 'a');
-      P.line([[16 + d * 3.6, 6.4], [16 + d * 6, 6.6], [16 + d * 6.8, 5.6]], 0.6, 0.15, 'a~');
-      P.line([[16 + d * 1.6, 3.2], [16 + d * 2.2, 1.2]], 0.5, 0.1, 'a~');
-    }
-    // cabeza de frente: cráneo ancho, cejas de roca, hocico chato
-    P.poly([[13.6, 2.8], [18.4, 2.8], [20.4, 4.8], [20.2, 7.2], [18.6, 9.4], [17.8, 11.8], [14.2, 11.8], [13.4, 9.4], [11.8, 7.2], [11.6, 4.8]], 'b');
-    for (const d of [-1, 1]) { P.poly([[16 + d * 4, 7], [16 + d * 6.4, 8.2], [16 + d * 3.8, 8.6]], 'a~'); P.poly([[16 + d * 3, 9.2], [16 + d * 4.8, 10.8], [16 + d * 2.6, 10.4]], 'a~'); }
-    P.recolor(['b'], 'c', (x, y) => y > 3.2 && y < 6 && Math.abs(x - 16) < 0.35);
-    P.recolor(['b'], 'c', (x, y) => y > 7.8 && y < 9.4 && Math.abs(x - 16) < 2.4 - (y - 7.8) * 0.4); // hocico
-    P.poly([[12, 4.6], [15.4, 5.6], [15.4, 6.4], [12.2, 5.8]], 'h'); // ceja izq
-    P.poly([[20, 4.6], [16.6, 5.6], [16.6, 6.4], [19.8, 5.8]], 'h'); // ceja der
-    // ojos encendidos, rasgados
-    for (const d of [-1, 1]) {
-      P.poly([[16 + d * 1.1, 6.6], [16 + d * 3.6, 5.9], [16 + d * 3.1, 7.3], [16 + d * 1.3, 7.5]], o.blink ? 'h' : 'e');
-      if (!o.blink) P.fine(16 + d * 2.2, 6.9, 'g');
-    }
-    // fosas que humean y boca abierta con fuego adentro
-    P.fine(15.2, 8.6, 'k'); P.fine(16.8, 8.6, 'k');
-    P.poly([[13.9, 9.4], [18.1, 9.4], [17.4, 11.4], [14.6, 11.4]], 'k');
-    P.ell(16, 10.6, 1.4, 0.6, 'f');
-    P.fine(16, 10.6, 'g');
-    for (const x of [14.4, 15.4, 16.6, 17.6]) P.line([[x, 9.4], [x + (x < 16 ? 0.15 : -0.15), 10.2]], 0.3, 0.1, 't');
-    for (const x of [15, 17]) P.line([[x, 11.4], [x, 10.7]], 0.3, 0.1, 't');
+    // ---- grietas de lava en el cuerpo (ramas que salen del pecho) ----
+    const vein = (pts, r) => { P.line(pts, r, 0.15, 'f'); P.line(pts, r * 0.4, 0.08, 'g'); };
+    vein([[15.2, 21.4], [17.4, 20.6], [19.6, 21.4], [21.4, 20.2], [23.4, 21]], 0.5);
+    vein([[19.6, 21.4], [20.2, 23.4]], 0.32);
+    vein([[23.4, 21], [24.6, 23.2], [26, 23.4]], 0.32);
+    vein([[22.2, 24], [23.6, 26.4]], 0.28);
+    vein([[11.6, 17.2], [12.6, 18.6], [12.2, 20]], 0.3);
+    vein([[14.4, 24.4], [13.8, 26.6]], 0.26);
+    // ---- lo que queda detrás del ala se ve oscuro a través ----
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['a', 'a~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    // varillas y borde del ala, borde de abajo en brasa
+    for (const [tx, ty] of [[26.4, 2.8 - fl], [26.8, 9.6], [24.6, 14.8]]) P.line([[17.2, 9.6 - fl], [tx, ty]], 0.4, 0.22, 'wb');
+    P.line([[26.6, 2.6 - fl], [25.2, 6.6], [27, 9.6], [24.4, 11.6], [24.8, 15], [21.8, 17.6]], 0.35, 0.35, 'f');
+    P.line([[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl]], 0.8, 0.5, 'b');
+    P.line([[23.4, 1.8 - fl], [24.8, 0.6 - fl]], 0.35, 0.12, 'a');
+    // ---- cabeza (de perfil, más pesada, la boca abierta) ----
+    const hx = 7.4, hy = 11.8;
+    P.ell(hx + 0.4, hy, 3.3, 2.6, 'b');
+    P.poly([[hx - 0.6, hy - 2.1], [hx - 5.6, hy - 0.8], [hx - 6, hy + 0.6], [hx - 1, hy + 1], [hx + 0.8, hy + 1.6]], 'b'); // arriba
+    P.poly([[hx + 0.8, hy + 1.4], [hx - 1, hy + 1.4], [hx - 4.8, hy + 2.6], [hx - 4.4, hy + 3.4], [hx + 1.2, hy + 2.8]], 'b'); // mandíbula
+    P.poly([[hx - 0.8, hy + 1], [hx - 5.6, hy + 0.7], [hx - 4.8, hy + 2.5], [hx - 1, hy + 1.5]], 'k'); // boca
+    P.line([[hx - 4.6, hy + 1.3], [hx - 1.4, hy + 1.3]], 0.3, 0.3, 'f');
+    P.fine(hx - 2.6, hy + 1.3, 'g');
+    for (const x of [hx - 4.8, hx - 3.4, hx - 2]) { P.fine(x, hy + 0.9, 't'); P.fine(x + 0.6, hy + 2.2, 't'); }
+    P.recolor(['b'], 'c', (x, y) => y > hy + 2.5 && x < hx + 1.4 && x > hx - 4.6);
+    // púa en la quijada
+    P.poly([[hx + 1.2, hy + 1.4], [hx + 4.6, hy + 2.6], [hx + 1.2, hy + 3.2]], 'a');
+    // cuernos gruesos: uno grande que va atrás y se curva hacia arriba, otro chico
+    const horn = bez([hx + 1.2, hy - 1.8], [hx + 5, hy - 2.6], [hx + 7.4, hy - 3.6], [hx + 7.2, hy - 7.6], 12);
+    P.line(horn, 1.2, 0.2, 'a');
+    for (let i = 2; i < horn.length - 2; i += 2) P.fine(horn[i][0], horn[i][1] + 0.5, 'a~');
+    const horn2 = bez([hx + 0.2, hy - 2], [hx + 1.6, hy - 4.4], [hx + 3, hy - 5.2], [hx + 3.6, hy - 6.8], 10);
+    P.line(horn2, 0.8, 0.15, 'a~');
+    // cuernitos en la nariz y la ceja
+    P.poly([[hx - 4.4, hy - 0.9], [hx - 4, hy - 2.6], [hx - 3.3, hy - 1.2]], 'a');
+    P.poly([[hx - 1.6, hy - 1.8], [hx - 0.6, hy - 3.6], [hx - 0.1, hy - 1.8]], 'a');
+    // ojo de fuego, enojado (ceja baja)
+    P.poly([[hx - 2, hy - 0.9], [hx + 0.2, hy - 1.3], [hx - 0.2, hy - 0.1], [hx - 1.6, hy - 0.2]], o.blink ? 'b~' : 'e');
+    if (!o.blink) P.fine(hx - 0.7, hy - 0.7, 'g');
+    P.line([[hx - 2.4, hy - 1.3], [hx + 0.6, hy - 1.9]], 0.3, 0.3, 'b~');
+    P.fine(hx - 5.2, hy - 0.4, 'k');
+    // humito y chispas
+    for (const [x, y] of [[2.4, 16.6 - fl], [4.6, 20.4], [1.8, 23.8 - fl], [9.6, 5.2 - fl], [3.4, 9.2 + fl]]) P.fine(x, y, y < 12 ? 'g' : 'f');
   }
 
   const PLANS = {
@@ -2704,7 +2718,7 @@
     dragon_anciano: { plan: 'dragon', p: { b: '#8a1a1a', c: '#e0a060', a: '#e8e0d0', wg: '#a02a20', e: '#ffdd00' }, o: { big: true } },
     kraken: { plan: 'tentacle', p: { b: '#6a2a4a', c: '#a04a7a', e: '#ffcc00' }, o: { big: true } },
     tentaculo_kraken: { plan: 'tentacleArm', p: { b: '#5a2a5a', c: '#d08ad0' } },
-    alamuerte: { plan: 'magmaDragon', p: { b: '#34302e', c: '#48403c', h: '#26201f', a: '#9a887a', wg: '#5e2418', f: '#ff6a12', g: '#ffd23a', e: '#ffb020', t: '#ecdcc0', k: '#1a0604' } }, // v3.54.0: Brasanegra
+    alamuerte: { plan: 'magmaDragon', dx: -1, p: { b: '#443a36', c: '#6a4a3a', a: '#7a6a60', h: '#241e1c', wg: '#6a2418', w2: '#4a1a12', wb: '#2a1612', wsee: '#5a2a20', wsf: '#7a3a2a', f: '#ff6a12', g: '#ffd23a', e: '#ffb020', t: '#ecdcc0', k: '#1a0604' } }, // v3.54.4: Brasanegra como Nemora
     titan: { plan: 'humanoid', p: { sk: '#d8c8a0', h: '#e8e0d0', cl: '#6a6a8a', m: '#d4af37', a: '#d4af37', wd: '#6a4a2a', g: '#80c0ff', e: '#80c0ff' }, o: { size: 'huge', outfit: 'armor', beard: 'long', hair: 'long', hat: 'crown', weapon: 'hammer', eyes: 'glow' } },
     tarrasca: { plan: 'turtle', p: { b: '#6a5a3a', c: '#4a3a2a', a: '#c0b090', e: '#ff3030' }, o: { spikes: true, horns: true, big: true, fangs: true } },
   };

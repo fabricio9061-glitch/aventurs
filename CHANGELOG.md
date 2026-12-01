@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.54.4: Brasanegra como Nemora
+
+- **Brasanegra** ahora está en la misma pose que Nemora: de perfil, echado sobre las patas de adelante y con el cuello alto. Cuerpo de basalto con grietas de lava, alas rojo oscuro con el borde en brasa, púas de roca por el lomo, la nuca y la cola, cuernos gruesos, ojo de fuego y la boca abierta con lava adentro.
+
 ## Versión 3.54.3: Alafeliz como Nemora
 
 - **Alafeliz** rehecha con el mismo estilo que Nemora: de perfil mirando a la izquierda, con cuello, cabeza de rana grande, ojo amarillo saltón y sonrisa abierta con la lengua rosa. Vuela con las patitas violetas colgando. Alas de mariposa: la de adelante celeste, violeta y rosa con borde naranja (deja ver el cuerpo a través), la de atrás asomando, y un ala chiquita naranja abajo. La cola rayada termina en espiral.
