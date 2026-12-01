@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.54.1: Nemora, la dragona que sueña
+
+- La dragona verde del Sueño Esmeralda ahora se llama **Nemora** y tiene dibujo nuevo, propio: verde musgo, tranquila, con el cuello alto y los ojos celestes medio cerrados que brillan. Dos cuernos largos color hueso que se curvan para atrás, aletas violetas en la nuca y la quijada, alas verde clarito que dejan ver el cuerpo a través, florcitas y hojas en el lomo, y la punta de la cola es una hoja grande. Alrededor flotan lucecitas de sueño.
+- Su trofeo es la **Escama de Nemora** y las misiones la nombran así.
+
 ## Versión 3.54.0: Brasanegra, el dragón de lava
 
 - El jefe más fuerte de los dragones ahora se llama **Brasanegra** y tiene dibujo nuevo, propio: de frente, con el cuerpo de basalto, las alas abiertas con el borde encendido, cuernos que se tuercen hacia atrás, ojos de brasa y la boca con fuego adentro. Por el pecho le corren ríos de lava que salen del corazón.

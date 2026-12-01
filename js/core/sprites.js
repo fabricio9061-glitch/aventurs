@@ -2096,6 +2096,97 @@
 
 
   // ============================================================
+  // v3.53.16: Nemora, la dragona que sueña (dibujo propio): verde musgo,
+  // tranquila, echada sobre las patas de adelante y con el cuello alto.
+  // Alas verdes claras que dejan ver el cuerpo a través, dos cuernos
+  // largos color hueso, aletas violetas en el cuello y la quijada, ojos
+  // celestes que brillan, crin de hojas por el lomo con florcitas, y la
+  // punta de la cola como una hoja grande.
+  // ============================================================
+
+  function planDreamDragon(P, o) {
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0; // aletea
+    // ---- ala de atrás (más oscura, asoma a la derecha) ----
+    const farW = [[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl], [29.4, 8.4], [31, 11.6], [27.6, 13], [25.4, 16.6]];
+    P.poly(farW, 'w2');
+    for (const [tx, ty] of [[30.4, 4.8 - fl], [30.6, 11.6]]) P.line([[22.2, 7.6 - fl], [tx, ty]], 0.3, 0.2, 'wb~');
+    P.line([[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl]], 0.55, 0.35, 'wb~');
+    // ---- ala de adelante: membrana primero (lo que tapa se aclara al final, se ve a través) ----
+    const nearW = [[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl], [26.6, 2.6 - fl], [25.2, 6.6], [27, 9.6], [24.4, 11.6], [24.8, 15], [21.8, 17.6], [18.4, 18.4]];
+    P.poly(nearW, 'wg');
+    // ---- cola: sale de atrás, se levanta a la derecha y termina en una hoja ----
+    const tail = bez([24.6, 23.4], [30.6, 26.6], [32, 21], [29.4, 17.6], 16);
+    P.line(tail, 2.3, 0.7, 'b');
+    const tt = tail[tail.length - 1];
+    const leaf = [[tt[0] + 0.6, tt[1] + 0.6], [tt[0] + 2, tt[1] - 1.6], [tt[0] + 1.6, tt[1] - 4], [tt[0] + 0.2, tt[1] - 5.8], [tt[0] - 1.4, tt[1] - 3.8], [tt[0] - 1.2, tt[1] - 1.2]];
+    P.poly(leaf, 'lf');
+    P.line([[tt[0], tt[1]], [tt[0] + 0.3, tt[1] - 5.2]], 0.2, 0.12, 'lf~');
+    // pata de atrás del otro lado
+    P.line([[22.4, 23], [23.4, 26], [22.2, GY - 1]], 1.5, 1.1, 'b~');
+    // ---- cuerpo ----
+    P.ell(19.2, 22.4, 7, 4.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 18, 26.2, 6.4, 2.3));
+    for (let s = 13.4; s < 24; s += 1.7) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.3);
+    // ---- cuello (sube adelante hacia la cabeza) ----
+    const neck = bez([15.4, 21], [12.4, 19.6], [11.4, 16.4], [8.8, 13.2], 14);
+    P.line(neck, 2.8, 2.1, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 13.6 && y < 22.6 && x < 15.6 && !inE(x, y, 19.2, 22.4, 7, 4.4) && (x - 8.2) < (y - 13.6) * 0.78);
+    for (let y = 15; y < 22; y += 1.3) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.22);
+    // ---- aletas violetas por la nuca (para atrás, como velas con varillas) ----
+    for (const [x, y, w, h] of [[10.4, 13.6, 3.6, 2.6], [12, 15.8, 3.6, 2.4], [13.8, 17.8, 3, 2]]) {
+      P.poly([[x, y], [x + w, y - h], [x + w * 0.85, y - h * 0.2], [x + w * 0.6, y + 1.2], [x + 0.6, y + 1.4]], 'fn');
+      P.line([[x + 0.3, y + 0.4], [x + w * 0.95, y - h * 0.9]], 0.2, 0.12, 'fn~');
+    }
+    // ---- muslo de atrás y patas ----
+    P.ell(23.2, 23.8, 3.2, 3, 'b');
+    P.line([[24, 25.6], [25.2, 27.4], [23.8, GY - 0.8]], 1.5, 1.2, 'b');
+    P.ell(23, GY - 0.7, 2.1, 0.8, 'b');
+    for (const dx of [-1.8, -0.9, 0]) P.fine(23 + dx - 0.4, GY - 0.3, 'a');
+    P.line([[14.2, 23.4], [13.6, 26.4], [13.2, GY - 1]], 1.8, 1.4, 'b');
+    P.ell(12.4, GY - 0.8, 2.2, 0.85, 'b');
+    for (const dx of [-2, -1.1, -0.2]) P.fine(12.4 + dx, GY - 0.3, 'a');
+    // ---- crin de hojas y florcitas por el lomo ----
+    for (const [x, y, r] of [[23.6, 18.4, 1.1], [25.6, 19.6, 1], [27, 21.4, 0.8]]) {
+      P.poly([[x - r, y + 0.7], [x + r * 0.2, y - r * 1.5], [x + r, y + 0.6]], 'lf');
+    }
+    for (const [x, y] of [[24.6, 18.8], [17.6, 17.8]]) { P.ell(x, y, 0.6, 0.6, 'fw'); P.fine(x, y, 'fy'); }
+    // ---- lo que queda detrás del ala de adelante se ve a través ----
+    P.recolor(['b', 'b~', 'c', 'c~'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['fn', 'fn~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    // varillas y borde del ala
+    for (const [tx, ty] of [[26.4, 2.8 - fl], [26.8, 9.6], [24.6, 14.8]]) P.line([[17.2, 9.6 - fl], [tx, ty]], 0.4, 0.22, 'wb');
+    P.line([[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl]], 0.75, 0.45, 'b');
+    P.line([[23.4, 1.8 - fl], [24.6, 0.8 - fl]], 0.3, 0.12, 'a');
+    // ---- cabeza (de perfil, hocico largo y calmo) ----
+    const hx = 7.4, hy = 11.8;
+    P.ell(hx + 0.4, hy, 3.2, 2.5, 'b');
+    P.poly([[hx - 0.6, hy - 2], [hx - 5.4, hy - 0.4], [hx - 5.8, hy + 1.2], [hx - 4.6, hy + 2], [hx + 0.8, hy + 2.3]], 'b');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1.1 && x < hx + 2.4 && inE(x, y, hx - 1.6, hy + 2, 5, 1.2));
+    // aleta violeta en la quijada
+    P.poly([[hx + 1.2, hy + 1.4], [hx + 4.4, hy + 2], [hx + 2.6, hy + 3.4], [hx + 0.6, hy + 2.8]], 'fn');
+    // cuernos largos color hueso, para atrás y curvándose hacia arriba
+    const horn = bez([hx + 1.2, hy - 1.8], [hx + 4.8, hy - 3.4], [hx + 7, hy - 4.4], [hx + 7.4, hy - 7.8], 12);
+    P.line(horn, 0.9, 0.18, 'a');
+    for (let i = 2; i < horn.length - 2; i += 3) P.fine(horn[i][0], horn[i][1] + 0.35, 'a~');
+    const horn2 = bez([hx + 0.2, hy - 2], [hx + 2.2, hy - 4.6], [hx + 3.6, hy - 5.8], [hx + 3.2, hy - 8], 10);
+    P.line(horn2, 0.65, 0.15, 'a~');
+    // cuernitos en la nariz y la ceja
+    P.poly([[hx - 4.2, hy - 0.6], [hx - 3.8, hy - 2.2], [hx - 3.2, hy - 0.9]], 'a');
+    P.poly([[hx - 1.4, hy - 1.7], [hx - 0.8, hy - 3.1], [hx - 0.2, hy - 1.8]], 'a');
+    // ojo que brilla celeste, tranquilo (medio cerrado)
+    P.ell(hx - 0.9, hy - 0.5, 1, 0.55, 'e');
+    P.line([[hx - 2.1, hy - 1.2], [hx + 0.2, hy - 1.1]], 0.25, 0.25, 'b~');
+    P.fine(hx - 2.6, hy - 0.4, 'g'); P.fine(hx + 0.6, hy - 0.8, 'g');
+    // nariz y colmillitos
+    P.fine(hx - 5.2, hy + 0.2, 'k');
+    P.fine(hx - 4.2, hy + 2.3, 't'); P.fine(hx - 2.6, hy + 2.5, 't');
+    // lucecitas de sueño flotando
+    for (const [x, y] of [[2.6, 17 - fl], [5, 21.2], [2, 24.4 - fl], [9.4, 5.6 - fl]]) P.fine(x, y, 'g');
+  }
+
+
+  // ============================================================
   // v3.53.4: el Trono (ofanim): ruedas doradas entrelazadas llenas de ojos,
   // resplandor y aureola, seis alas blancas y ojos en llamas alrededor.
   // ============================================================
@@ -2445,7 +2536,7 @@
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, leviathan: planLeviathan, faerieDragon: planFaerieDragon, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, leviathan: planLeviathan, faerieDragon: planFaerieDragon, dreamDragon: planDreamDragon, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -2595,6 +2686,7 @@
     demonio_mayor: { plan: 'humanoid', p: { sk: '#8a1a1a', cl: '#2a0a0a', wg: '#4a0a0a', a: '#2a2222', h: '#1a0505', m: '#5a5a5a', wd: '#2a1a1a', e: '#ffcc00' }, o: { size: 'huge', horns: 'big', wings: 'bat', tail: 'demon', outfit: 'loincloth', mouth: 'fangs', weapon: 'trident', eyes: 'glow' } },
     hidra: { plan: 'dragon', p: { b: '#3a7a5a', c: '#a0c0a0', a: '#d0d0c0', e: '#ffee00' }, o: { heads: 3, wings: false } },
     balrog: { plan: 'humanoid', p: { sk: '#3a1a10', cl: '#2a0a05', wg: '#4a1a0a', a: '#1a0a05', f: '#ff8020', h: '#2a0a05', e: '#ffdd00' }, o: { size: 'huge', horns: 'big', wings: 'bat', hair: 'flame', weapon: 'whip', fire: true, outfit: 'none', eyes: 'glow', mouth: 'fangs' } },
+    ysera: { plan: 'dreamDragon', dx: -1, p: { b: '#4e9a4a', c: '#c8d89a', a: '#efe6c8', fn: '#9a5ab8', wg: '#9ee8b8', w2: '#5aa878', wb: '#3e7a48', wsee: '#7cc88c', wsf: '#9aa8c8', lf: '#8ad04a', fw: '#f4d8ec', fy: '#ffd84a', e: '#7af0ff', g: '#b8fff0', t: '#f4f0e0' } }, // v3.53.16: Nemora, dibujo propio
     dragon_anciano: { plan: 'dragon', p: { b: '#8a1a1a', c: '#e0a060', a: '#e8e0d0', wg: '#a02a20', e: '#ffdd00' }, o: { big: true } },
     kraken: { plan: 'tentacle', p: { b: '#6a2a4a', c: '#a04a7a', e: '#ffcc00' }, o: { big: true } },
     tentaculo_kraken: { plan: 'tentacleArm', p: { b: '#5a2a5a', c: '#d08ad0' } },
@@ -2994,7 +3086,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dreamDragon: 'Dragona del sueño', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */

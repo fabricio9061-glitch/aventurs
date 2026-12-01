@@ -821,7 +821,7 @@
 }
 .combat-view.cb .cb-arena.stage-titan .cb-unit.is-stage-boss .cb-plate { position: relative; z-index: 3; }
 
-/* ---------- Ysera: el Sueño Esmeralda ---------- */
+/* ---------- Nemora: el Sueño Esmeralda ---------- */
 .cb-arena.stage-ysera {
   --bi-glow: rgba(120, 255, 170, 0.9);
   background:

@@ -487,7 +487,7 @@
       fail: 'Una estrella te aplasta contra el suelo: {d} de daño.', resist: 'Te tirás a un costado y la estrella solo te quema: {d} de daño.',
       pet: 'Una estrella cae sobre {p}: {d} de daño.',
     },
-    aliento_sueno: { // Ysera
+    aliento_sueno: { // Nemora
       kind: 'active', name: 'Aliento del sueño', icon: 'breath', act: 'breath', cd: 5, mult: 0.9,
       element: 'poison', status: 'stun', turns: 1, save: 'ingenio',
       text: 'Una niebla verde y dulce: daño a todos (con ingenio, la mitad) y a veces el que no la resiste se duerme un turno.',
@@ -641,7 +641,7 @@
     if (again) { base.weak = true; if (sk.id !== 'llamar_crias') base.count = 1; }
     if (sk && sk.pack) { base.id = x.id; base.weak = true; base.count = 1; return base; } // v3.12: la manada, uno solo (también en grupo)
     const who = A.Data && A.Data.getById ? A.Data.getById('enemies', base.id) : null;
-    if (who && who.miniBoss) { base.count = 1; base.weak = false; return base; } // v3.12: Alafeliz hay una sola (Ysera la llama también en grupo)
+    if (who && who.miniBoss) { base.count = 1; base.weak = false; return base; } // v3.12: Alafeliz hay una sola (Nemora la llama también en grupo)
     // en grupo vienen más (uno más por cada héroe de más, hasta 4)
     const heroes = A.Party && A.Party.combatHeroes ? (A.Party.combatHeroes() || []).length : 1;
     if (heroes > 1) base.count = Math.min(4, (base.count || 1) + heroes - 1);
