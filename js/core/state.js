@@ -66,6 +66,9 @@
         State.combat = null;
         State.traveling = data.traveling || null;
         State.ui = data.ui || { activeTab: 'world', openModal: null, modalPayload: null };
+        // v3.56.1: al cargar nunca arranca con una ventana abierta
+        State.ui.openModal = null;
+        State.ui.modalPayload = null;
         State.chronicles = data.chronicles || [];
         // v1.7.0: prefs (default si no existe en save viejo)
         State.prefs = data.prefs || { travelMode: 'manual' };
@@ -383,7 +386,7 @@
           player: State.me(),
           world: State.world,
           traveling: State.traveling,
-          ui: State.ui,
+          ui: Object.assign({}, State.ui, { openModal: null, modalPayload: null }),
           chronicles: State.chronicles,
           prefs: State.prefs || { travelMode: 'manual' },
           savedAt: Date.now(),

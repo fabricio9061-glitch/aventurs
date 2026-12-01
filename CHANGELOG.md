@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.56.1: el juego ya no abre una ventana sola al cargar
+
+- Al abrir o recargar el juego aparecía abierta la última ventana que habías dejado (por ejemplo la ficha de un objeto). Pasaba porque la ventana abierta se guardaba en la partida. Ahora no se guarda y al cargar siempre arranca sin ninguna ventana abierta (`State.load`/`persist` en `js/core/state.js`).
+
 ## Versión 3.56.0: el dragón anciano con dibujo propio
 
 - El **Dragón anciano** deja el dibujo genérico de dragón rojo: ahora es un dragón viejo y pesado, agachado con la cabeza baja y la boca abierta. Piel gris azulada con escamas oscuras y púas negras por todo el lomo y la cola, melena de púas alrededor de la cabeza, panza clara manchada, colmillos largos, ojo amarillo chiquito y alas rojas levantadas con huesos negros y la tela rasgada (plan `elderDragon` en `js/core/sprites.js`).
