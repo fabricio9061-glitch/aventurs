@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.66.0: cada raza con su vida por nivel
+
+- Primera vuelta de igualar raza por raza (medido en rachas, contra grupos y contra jefes). Antes la más floja quedaba en 55 y la más fuerte en 82; ahora van de 64 a 76.
+- Vida que gana cada raza al subir de nivel:
+  - Suben: Humano, Elfo y Dracónido 8 (antes 6); Mediano, Elfo oscuro, Hada, Infernal y Gnomo 7 (antes 6); Licántropo 11 (antes 10).
+  - Bajan: Goliat, Robot y Minotauro 9 (antes 10); Dríade 5 (antes 6).
+  - Igual: Vampiro, Alienígena y Ángel 6; Enano y Orco 10.
+- Corteza espinosa (dríade): las espinas suben 1 cada 6 niveles (antes cada 4).
+- Si tu personaje ya subió de nivel, recibe (o devuelve) la diferencia de vida por cada nivel, y lo anota en la crónica.
+
 ## Versión 3.65.0: sin clases (paso 1)
 
 - Ya no hay guerreros, híbridos ni magos: **cada raza pelea a su manera**. Todavía nadie pelea distinto que antes; esto prepara el terreno para igualar raza por raza.

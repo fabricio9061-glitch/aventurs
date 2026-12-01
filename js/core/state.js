@@ -372,6 +372,19 @@
         p.schemaVersion = 23;
         dirty = true;
       }
+      // v3.66.0: cada raza con su vida por nivel. Si cambia la de tu raza, el que ya subió recibe
+      // (o devuelve) la diferencia por cada nivel. p.hpLvl = la que se le aplicó hasta ahora.
+      if (A.Balance && A.Balance.profileOf) {
+        const pr = A.Balance.profileOf(p);
+        const before = p.hpLvl != null ? p.hpLvl : ((A.Balance.TUNE.hpPerLevel || {})[pr.style] || 6);
+        const diff = (pr.hpLevel - before) * Math.max(0, (p.level || 1) - 1);
+        if (diff) {
+          p.maxHp = Math.max(1, (p.maxHp || 1) + diff);
+          p.hp = Math.max(1, Math.min(p.maxHp, (p.hp || 1) + Math.max(0, diff)));
+          State.addChronicle({ type: 'note', text: `Ajuste de tu raza: ahora ganás ${pr.hpLevel} de vida por nivel (${diff > 0 ? '+' : ''}${diff} de vida máxima).` });
+        }
+        if (p.hpLvl !== pr.hpLevel) { p.hpLvl = pr.hpLevel; dirty = true; }
+      }
       if (dirty) {
         State.persist();
         console.log('[State] Save migrado a estructura v1.5.0');
@@ -549,6 +562,7 @@
         // v2.1: cada raza con magia nace con su propio hechizo
         spells: hasMagic ? [((A.Data.getById('races', raceId) || {}).startSpell) || 'chispa'] : [],
         travelSteps: 0,
+        hpLvl: A.Balance && A.Balance.profileOf ? A.Balance.profileOf({ raceId }).hpLevel : undefined, // v3.66.0
         schemaVersion: 23,
       };
       // v3.3: el maná que da el arma de inicio (la varita: +2)

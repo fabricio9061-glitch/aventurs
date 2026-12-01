@@ -74,7 +74,7 @@
     sombras: { mode: 'actual', poison: [0.3, 0.4, 0.5, 0.5, 0.5], bonusBand: [1, 2, 3, 4, 5], bonus: 3, every: 4, poisonOld: 0.6, poisonDmg: [1, 1, 2, 2, 3], always: [0, 1, 1, 2, 2] },
     // v3.9 (dossier): Dardo arcano (humano) marca al blanco: tu próximo golpe con arma que le acierta hace más daño
     dardo: { bonus: [1, 2, 3, 4, 5], prec: [0, 0, 1, 1, 2], rounds: 2 },
-    espinas: { dmg: 1, every: 4 },         // Corteza espinosa (dríade): el que te pega de cerca se lastima
+    espinas: { dmg: 1, every: 6 },         // Corteza espinosa (dríade): el que te pega de cerca se lastima
   };
   // v3.3: los estados malos que cuenta el Cazador de sombras
   const BAD_FX = ['poison', 'fire', 'bleed', 'blind', 'cold', 'curse', 'stun', 'shock', 'sleep'];
