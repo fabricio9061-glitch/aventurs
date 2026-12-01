@@ -2208,81 +2208,88 @@
   // ============================================================
 
   function planStarDragon(P, o) {
-    const fl = o.breath ? 0.6 : 0; // ondula y flota
-    // recorrido del cuerpo (de la nuca a la cola), en forma de S
-    const neck = bez([9.8, 12.6], [13.6, 14], [11.6, 20.6], [14.6, 24], 14);
-    const body = bez([14.6, 24], [18.6, 28.6], [27, 28], [27.8, 21 + fl], 18)
-      .concat(bez([27.8, 21 + fl], [28.8, 14], [27.4, 6.6 - fl], [23, 7 - fl], 14).slice(1))
-      .concat(bez([23, 7 - fl], [20, 7.4 - fl], [19.4, 11], [21.4, 13], 10).slice(1));
-    const path = neck.concat(body.slice(1));
-    const n0 = neck.length;
-    const rad = (i) => (i < n0 ? 2.1 + (i / n0) * 0.9 : 3 - ((i - n0) / (path.length - n0)) * 2.55);
-    // normal "de la panza" (a la derecha del avance) y "del lomo" (a la izquierda)
-    const nrm = (i) => {
-      const a = path[Math.max(0, i - 1)], b = path[Math.min(path.length - 1, i + 1)];
-      const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-      return [-dy / l, dx / l];
-    };
-    // ---- aletas de nebulosa por el lomo (atrás de todo) ----
-    for (let i = 5; i < path.length - 8; i += 4) {
-      const [x, y] = path[i], [nx, ny] = nrm(i), r = rad(i);
-      const nxt = path[Math.min(path.length - 1, i + 3)];
-      const ext = r + 1.4 + r * 0.5 + (i % 2 ? fl : 0), bx = x - nx * ext, by = y - ny * ext;
-      P.poly([[x - nx * r * 0.6, y - ny * r * 0.6], [bx + (nxt[0] - x) * 0.9, by + (nxt[1] - y) * 0.9], [nxt[0] - nx * r * 0.5, nxt[1] - ny * r * 0.5]], i % 8 === 5 ? 'fn' : 'fn2');
-      P.line([[x - nx * r * 0.4, y - ny * r * 0.4], [bx + (nxt[0] - x) * 0.8, by + (nxt[1] - y) * 0.8]], 0.2, 0.1, i % 8 === 5 ? 'fn~' : 'fn2~');
-    }
+    const GY = 29.5;
+    const fl = o.breath ? 1 : 0; // aletea
+    // ---- ala de atrás (más oscura, asoma a la derecha) ----
+    const farW = [[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl], [29.4, 8.4], [31, 11.6], [27.6, 13], [25.4, 16.6]];
+    P.poly(farW, 'w2');
+    for (const [tx, ty] of [[30.4, 4.8 - fl], [30.6, 11.6]]) P.line([[22.2, 7.6 - fl], [tx, ty]], 0.3, 0.2, 'wb~');
+    P.line([[19, 15], [22, 7 - fl], [26.4, 3.2 - fl], [30.6, 4.4 - fl]], 0.55, 0.35, 'wb~');
+    // ---- ala de adelante: membrana primero (lo que tapa se aclara al final, se ve a través) ----
+    const nearW = [[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl], [26.6, 2.6 - fl], [25.2, 6.6], [27, 9.6], [24.4, 11.6], [24.8, 15], [21.8, 17.6], [18.4, 18.4]];
+    P.poly(nearW, 'wg');
+    // ---- cola: sale de atrás, se levanta a la derecha y termina en una hoja ----
+    const tail = bez([24.6, 23.4], [30.6, 26.6], [32, 21], [29.4, 17.6], 16);
+    P.line(tail, 2.3, 0.7, 'b');
+    const tt = tail[tail.length - 1];
+    // estrella de cuatro puntas en la punta de la cola
+    const sx = tt[0] + 0.2, sy = tt[1] - 2.2;
+    P.poly([[sx, sy - 3], [sx + 0.7, sy - 0.7], [sx + 2.4, sy], [sx + 0.7, sy + 0.7], [sx, sy + 2.6], [sx - 0.7, sy + 0.7], [sx - 2.4, sy], [sx - 0.7, sy - 0.7]], 'f');
+    P.dot(sx, sy, 0.8, 'g');
+    // pata de atrás del otro lado
+    P.line([[22.4, 23], [23.4, 26], [22.2, GY - 1]], 1.5, 1.1, 'b~');
     // ---- cuerpo ----
-    for (let i = 0; i < path.length - 1; i++) P.line([path[i], path[i + 1]], rad(i), rad(i + 1), 'b');
-    // panza más clara, con anillos
-    const belly = path.map((p, i) => { const [nx, ny] = nrm(i), r = rad(i); return [p[0] + nx * r * 0.62, p[1] + ny * r * 0.62]; });
-    for (let i = 0; i < belly.length - 1; i++) P.line([belly[i], belly[i + 1]], rad(i) * 0.3, rad(i + 1) * 0.3, 'c');
-    for (let i = 3; i < path.length - 4; i += 2) {
-      const [nx, ny] = nrm(i), r = rad(i), [x, y] = path[i];
-      P.recolor(['c'], 'c~', (px, py) => Math.abs((px - x) * -ny + (py - y) * nx) < 0.22 && Math.hypot(px - x, py - y) < r + 0.2);
+    P.ell(19.2, 22.4, 7, 4.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 18, 26.2, 6.4, 2.3));
+    for (let s = 13.4; s < 24; s += 1.7) P.recolor(['c'], 'c~', (x) => Math.abs(x - s) < 0.3);
+    // ---- cuello (sube adelante hacia la cabeza) ----
+    const neck = bez([15.4, 21], [12.4, 19.6], [11.4, 16.4], [8.8, 13.2], 14);
+    P.line(neck, 2.8, 2.1, 'b');
+    P.recolor(['b'], 'c', (x, y) => y > 13.6 && y < 22.6 && x < 15.6 && !inE(x, y, 19.2, 22.4, 7, 4.4) && (x - 8.2) < (y - 13.6) * 0.78);
+    for (let y = 15; y < 22; y += 1.3) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.22);
+    // ---- piel de cielo de noche: nubes de nebulosa y estrellas ----
+    P.recolor(['b'], 'n', (x, y) => inE(x, y, 21.6, 20.6, 2.8, 1.5) || inE(x, y, 12.8, 17, 1, 1.8) || inE(x, y, 29.6, 21.4, 1.1, 2.2));
+    P.recolor(['b', 'n'], 'g', (x, y) => (((Math.floor(x * 2) * 73856093) ^ (Math.floor(y * 2) * 19349663)) >>> 0) % 19 === 0);
+    // ---- aletas violetas por la nuca (para atrás, como velas con varillas) ----
+    for (const [x, y, w, h] of [[10.4, 13.6, 3.6, 2.6], [12, 15.8, 3.6, 2.4], [13.8, 17.8, 3, 2]]) {
+      P.poly([[x, y], [x + w, y - h], [x + w * 0.85, y - h * 0.2], [x + w * 0.6, y + 1.2], [x + 0.6, y + 1.4]], 'fn');
+      P.line([[x + 0.3, y + 0.4], [x + w * 0.95, y - h * 0.9]], 0.2, 0.12, 'fn~');
     }
-    // nubes de nebulosa y estrellas en la piel
-    P.recolor(['b'], 'n', (x, y) => inE(x, y, 21, 25.6, 3.4, 1.4) || inE(x, y, 27.4, 16, 1.2, 2.6) || inE(x, y, 12.8, 17.4, 1.1, 1.8));
-    P.recolor(['b', 'n'], 'g', (x, y) => { const h = ((Math.floor(x * 2) * 73856093) ^ (Math.floor(y * 2) * 19349663)) >>> 0; return h % 23 === 0; });
-    // ---- bracito con garras doradas ----
-    P.line([[13.4, 20.6], [10.6, 22.6], [9.2, 21.6]], 1.1, 0.8, 'b~');
-    for (const [dx, dy] of [[-1.2, -0.6], [-1.3, 0.4], [-0.6, 1.1]]) P.line([[9.2, 21.6], [9.2 + dx, 21.6 + dy]], 0.35, 0.12, 'a');
-    // ---- cola: estrellita en la punta ----
-    const tt = path[path.length - 1];
-    P.line([[tt[0] - 2.2, tt[1]], [tt[0] + 0.4, tt[1]]], 0.5, 0.1, 'f');
-    P.line([[tt[0] - 0.9, tt[1] - 1.6], [tt[0] - 0.9, tt[1] + 1.6]], 0.1, 0.1, 'f');
-    P.dot(tt[0] - 0.9, tt[1], 0.7, 'g');
-    // ---- cabeza (de perfil a la izquierda) ----
-    const hx = 8.6, hy = 10.6, K = 1.3; // cabeza un poco más grande
-    P.ell(hx + 0.6 * K, hy + 0.2 * K, 3 * K, 2.4 * K, 'b');
-    P.poly([[hx - 0.4 * K, hy - 1.6 * K], [hx - 5 * K, hy - 0.2 * K], [hx - 5.6 * K, hy + 0.9 * K], [hx - 4.8 * K, hy + 1.5 * K], [hx + 1 * K, hy + 1.3 * K]], 'b');
-    // quijada clara
-    P.poly([[hx - 4.6 * K, hy + 1.6 * K], [hx + 1.6 * K, hy + 1.4 * K], [hx + 2.4 * K, hy + 2.6 * K], [hx - 3.6 * K, hy + 2.5 * K]], 'c');
-    P.line([[hx - 4.4 * K, hy + 1.55 * K], [hx + 1.2 * K, hy + 1.45 * K]], 0.2, 0.2, 'k');
-    P.fine(hx - 3.4 * K, hy + 1.95 * K, 't'); P.fine(hx - 1.6 * K, hy + 2.0 * K, 't');
-    // bigotes de luz que flotan para atrás
-    P.line(bez([hx - 5 * K, hy + 0.9 * K], [hx - 6.6 * K, hy + 3.4 * K], [hx - 4 * K, hy + 5 * K + fl], [hx - 1.6 * K, hy + 6.6 * K + fl], 12), 0.22, 0.1, 'g');
-    // ---- casco dorado: tapa la frente y el hocico, cresta de hoja para atrás ----
-    const helm = [[hx - 4.6 * K, hy - 0.5 * K], [hx - 2.6 * K, hy - 1.7 * K], [hx - 0.6 * K, hy - 2.6 * K], [hx + 1.4 * K, hy - 3.1 * K], [hx + 3.2 * K, hy - 3 * K],
-      [hx + 9.4 * K, hy - 6.4 * K - fl * 0.5], [hx + 4.6 * K, hy - 1.4 * K], [hx + 3.6 * K, hy + 0.2 * K], [hx + 2.6 * K, hy + 1.8 * K], [hx + 1.2 * K, hy + 1.2 * K], [hx + 0.6 * K, hy - 0.2 * K], [hx - 1.8 * K, hy - 0.4 * K], [hx - 3.4 * K, hy + 0.1 * K]];
-    P.poly(helm, 'a');
-    // segunda hoja, más corta y más abajo
-    P.poly([[hx + 3.4 * K, hy - 0.4 * K], [hx + 8 * K, hy - 1.6 * K - fl * 0.5], [hx + 4 * K, hy + 1 * K]], 'a~');
-    // grabado: filo de la cresta y borde del casco
-    P.line([[hx + 3 * K, hy - 2.4 * K], [hx + 8.4 * K, hy - 5.6 * K - fl * 0.5]], 0.18, 0.12, 'a~');
-    P.line([[hx - 3.8 * K, hy - 0.4 * K], [hx - 1.8 * K, hy - 1.1 * K], [hx + 0.4 * K, hy - 1.2 * K]], 0.15, 0.15, 'a~');
-    // remaches
-    for (const [x, y] of [[hx + 2.2 * K, hy + 0.6 * K], [hx - 2.8 * K, hy - 0.7 * K]]) P.fine(x, y, 'hl');
+    // ---- muslo de atrás y patas ----
+    P.ell(23.2, 23.8, 3.2, 3, 'b');
+    P.line([[24, 25.6], [25.2, 27.4], [23.8, GY - 0.8]], 1.5, 1.2, 'b');
+    P.ell(23, GY - 0.7, 2.1, 0.8, 'b');
+    for (const dx of [-1.8, -0.9, 0]) P.fine(23 + dx - 0.4, GY - 0.3, 'a');
+    P.line([[14.2, 23.4], [13.6, 26.4], [13.2, GY - 1]], 1.8, 1.4, 'b');
+    P.ell(12.4, GY - 0.8, 2.2, 0.85, 'b');
+    for (const dx of [-2, -1.1, -0.2]) P.fine(12.4 + dx, GY - 0.3, 'a');
+    // ---- crin de hojas y florcitas por el lomo ----
+    for (const [x, y, r] of [[23.6, 18.4, 1.1], [25.6, 19.6, 1], [27, 21.4, 0.8]]) {
+      P.poly([[x - r, y + 0.7], [x + r * 0.5, y - r * 1.4], [x + r, y + 0.6]], 'a');
+    }
+    // ---- lo que queda detrás del ala de adelante se ve a través ----
+    P.recolor(['b', 'b~', 'c', 'c~', 'n', 'g'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['fn', 'fn~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    // varillas y borde del ala
+    for (const [tx, ty] of [[26.4, 2.8 - fl], [26.8, 9.6], [24.6, 14.8]]) P.line([[17.2, 9.6 - fl], [tx, ty]], 0.4, 0.22, 'wb');
+    P.line([[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl]], 0.75, 0.45, 'b');
+    P.line([[23.4, 1.8 - fl], [24.6, 0.8 - fl]], 0.3, 0.12, 'a');
+    for (const [x, y] of [[20.4, 6 - fl], [22.6, 9.4], [19.4, 12.4], [24, 4.4 - fl]]) P.fine(x, y, 'g'); // estrellas en el ala
+    // ---- cabeza (de perfil, hocico largo y calmo) ----
+    const hx = 7.4, hy = 11.8;
+    P.ell(hx + 0.4, hy, 3.2, 2.5, 'b');
+    P.poly([[hx - 0.6, hy - 2], [hx - 5.4, hy - 0.4], [hx - 5.8, hy + 1.2], [hx - 4.6, hy + 2], [hx + 0.8, hy + 2.3]], 'b');
+    P.recolor(['b'], 'c', (x, y) => y > hy + 1.1 && x < hx + 2.4 && inE(x, y, hx - 1.6, hy + 2, 5, 1.2));
+    // aleta violeta en la quijada
+    P.poly([[hx + 1.2, hy + 1.4], [hx + 4.4, hy + 2], [hx + 2.6, hy + 3.4], [hx + 0.6, hy + 2.8]], 'fn');
+    // casco dorado de caballero: tapa la frente y el hocico, cresta de hoja para atrás
+    P.poly([[hx - 4.8, hy - 0.4], [hx - 2.8, hy - 1.8], [hx - 0.8, hy - 2.8], [hx + 1.4, hy - 3.3], [hx + 3.2, hy - 3.1],
+      [hx + 9.6, hy - 6.6 - fl * 0.5], [hx + 4.8, hy - 1.4], [hx + 3.8, hy + 0.2], [hx + 2.8, hy + 1.6], [hx + 1.2, hy + 1], [hx + 0.4, hy - 0.4], [hx - 2, hy - 0.5], [hx - 3.6, hy]], 'a');
+    P.poly([[hx + 3.6, hy - 0.4], [hx + 8.2, hy - 1.8 - fl * 0.5], [hx + 4.2, hy + 1]], 'a~');
+    P.line([[hx + 3, hy - 2.5], [hx + 8.6, hy - 5.8 - fl * 0.5]], 0.18, 0.12, 'a~');
+    P.line([[hx - 4, hy - 0.3], [hx - 2, hy - 1.1], [hx + 0.2, hy - 1.3]], 0.15, 0.15, 'a~');
+    for (const [x, y] of [[hx + 2.3, hy + 0.4], [hx - 3, hy - 0.6]]) P.fine(x, y, 'hl');
     // gema en la frente
-    P.poly([[hx - 0.2 * K, hy - 3.6 * K], [hx + 0.7 * K, hy - 2.6 * K], [hx - 0.2 * K, hy - 1.7 * K], [hx - 1.1 * K, hy - 2.6 * K]], 'gm');
-    P.fine(hx - 0.5 * K, hy - 2.9 * K, 'hl');
-    // ojo que brilla (por la abertura del casco)
-    P.ell(hx - 0.6 * K, hy + 0.35 * K, 1.05, 0.6, 'e');
-    if (!o.blink) P.fine(hx - 0.3 * K, hy + 0.35 * K, 'k');
-    // nariz
-    P.fine(hx - 5.1 * K, hy + 0.3 * K, 'k');
-    // estrellitas alrededor
-    for (const [x, y] of [[3, 18 - fl], [5.6, 26], [17, 3.4 + fl], [30.6, 27], [16.6, 15 + fl], [2.4, 6 + fl]]) P.fine(x, y, 'g');
-    for (const [x, y] of [[4, 24.8 - fl], [30, 3.4]]) { P.fine(x, y, 'f'); P.fine(x - 0.5, y, 'g'); P.fine(x + 0.5, y, 'g'); P.fine(x, y - 0.5, 'g'); P.fine(x, y + 0.5, 'g'); }
+    P.poly([[hx - 0.4, hy - 3.9], [hx + 0.5, hy - 2.9], [hx - 0.4, hy - 2], [hx - 1.3, hy - 2.9]], 'gm');
+    P.fine(hx - 0.7, hy - 3.2, 'hl');
+    // ojo que brilla celeste, tranquilo (medio cerrado)
+    P.ell(hx - 0.9, hy - 0.5, 1, 0.55, 'e');
+    if (!o.blink) P.fine(hx - 0.6, hy - 0.5, 'k');
+    // nariz y colmillitos
+    P.fine(hx - 5.2, hy + 0.2, 'k');
+    P.fine(hx - 4.2, hy + 2.3, 't'); P.fine(hx - 2.6, hy + 2.5, 't');
+    // lucecitas de sueño flotando
+    for (const [x, y] of [[2.6, 17 - fl], [5, 21.2], [2, 24.4 - fl], [9.4, 5.6 - fl]]) P.fine(x, y, 'g');
   }
 
 
@@ -2800,7 +2807,7 @@
     demonio_mayor: { plan: 'humanoid', p: { sk: '#8a1a1a', cl: '#2a0a0a', wg: '#4a0a0a', a: '#2a2222', h: '#1a0505', m: '#5a5a5a', wd: '#2a1a1a', e: '#ffcc00' }, o: { size: 'huge', horns: 'big', wings: 'bat', tail: 'demon', outfit: 'loincloth', mouth: 'fangs', weapon: 'trident', eyes: 'glow' } },
     hidra: { plan: 'dragon', p: { b: '#3a7a5a', c: '#a0c0a0', a: '#d0d0c0', e: '#ffee00' }, o: { heads: 3, wings: false } },
     balrog: { plan: 'humanoid', p: { sk: '#3a1a10', cl: '#2a0a05', wg: '#4a1a0a', a: '#1a0a05', f: '#ff8020', h: '#2a0a05', e: '#ffdd00' }, o: { size: 'huge', horns: 'big', wings: 'bat', hair: 'flame', weapon: 'whip', fire: true, outfit: 'none', eyes: 'glow', mouth: 'fangs' } },
-    dragon_estelar: { plan: 'starDragon', p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', fn2: '#4a8ae8', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', t: '#f4f0e0' } }, // v3.55.0: dragón estelar, dibujo propio
+    dragon_estelar: { plan: 'starDragon', dx: -1, p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', wg: '#5466d0', w2: '#2e2a80', wb: '#22206a', wsee: '#6a74d8', wsf: '#8a5ac0', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', t: '#f4f0e0' } }, // v3.55.1: dragón estelar en la pose de Nemora
     ysera: { plan: 'dreamDragon', dx: -1, p: { b: '#4e9a4a', c: '#c8d89a', a: '#efe6c8', fn: '#9a5ab8', wg: '#9ee8b8', w2: '#5aa878', wb: '#3e7a48', wsee: '#7cc88c', wsf: '#9aa8c8', lf: '#8ad04a', fw: '#f4d8ec', fy: '#ffd84a', e: '#7af0ff', g: '#b8fff0', t: '#f4f0e0' } }, // v3.53.16: Nemora, dibujo propio
     dragon_anciano: { plan: 'dragon', p: { b: '#8a1a1a', c: '#e0a060', a: '#e8e0d0', wg: '#a02a20', e: '#ffdd00' }, o: { big: true } },
     kraken: { plan: 'tentacle', p: { b: '#6a2a4a', c: '#a04a7a', e: '#ffcc00' }, o: { big: true } },
