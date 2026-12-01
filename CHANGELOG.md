@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.53.15: Alafeliz nueva
+
+- **Alafeliz** tiene dibujo propio: una dragoncita-hada verde, como lagartija-rana, con ojos amarillos saltones y una sonrisa enorme con la lengua rosa. Alas de mariposa celestes, violetas y rosas con borde naranja, bracitos y patitas violetas, cola rayada que se enrosca y polvito de hada alrededor. Vuela y aletea.
+
 ## Versión 3.53.14: Querubín de alas blancas y Leviatán nuevo
 
 - **Querubín:** las alas ahora son blancas, con los ojos celestes y un párpado para que se vean.

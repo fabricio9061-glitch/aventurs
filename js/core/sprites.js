@@ -2024,6 +2024,78 @@
 
 
   // ============================================================
+  // v3.53.15: Alafeliz: dragoncita-hada tipo lagartija/rana verde, ojos
+  // amarillos grandes y sonrisa, alas de mariposa de colores (celeste,
+  // violeta, naranja), patitas violetas y cola rayada enroscada. Vuela.
+  // ============================================================
+
+  function planFaerieDragon(P, o) {
+    const fl = o.breath ? 1 : 0; // aletea
+    // ---- alas de mariposa (atrás) ----
+    const wing = (d) => {
+      const X = (x) => 16 + d * x;
+      // ala de arriba: grande, abierta hacia arriba y afuera, con puntas como garras
+      P.poly([[X(1.6), 11.6], [X(3.4), 6 - fl], [X(7), 1.6 - fl], [X(11.4), 0.2 - fl], [X(14.4), 1 - fl], [X(13.6), 3.4 - fl], [X(14.6), 5.6 - fl], [X(12.6), 7.4 - fl * 0.6], [X(12.8), 9.8], [X(9.6), 11.8], [X(4.6), 13.4]], 'w1');
+      // degradé: celeste arriba, violeta al medio, rosa abajo
+      P.recolor(['w1'], 'w2', (x, y) => y > 5.2 - fl + Math.abs(x - 16) * 0.12);
+      P.recolor(['w1', 'w2'], 'w3', (x, y) => y > 8.6 - fl * 0.5 + Math.abs(x - 16) * 0.05);
+      // franja naranja en el borde de adelante
+      P.line([[X(3.4), 9.4], [X(6.4), 3.6 - fl], [X(11), 1.2 - fl]], 0.8, 0.55, 'w4');
+      // ala de abajo: chica, colgando
+      P.poly([[X(2.2), 13], [X(8), 12.6], [X(11.2), 14.2], [X(10.6), 17.4], [X(7.4), 19], [X(4.4), 17.6]], 'w4');
+      P.recolor(['w4'], 'w3', (x, y) => y < 14.4 || Math.abs(x - 16) < 4.6);
+      // nervaduras oscuras
+      for (const [tx, ty] of [[6.4, 2.2 - fl], [10.6, 0.8 - fl], [13.8, 4 - fl], [12.4, 9.4]]) P.line([[X(2.4), 11.4], [X(tx), ty]], 0.28, 0.2, 'v');
+      for (const [tx, ty] of [[10.2, 15], [7.6, 18.4]]) P.line([[X(2.6), 13.6], [X(tx), ty]], 0.25, 0.2, 'v');
+      // borde oscuro y puntitos blancos como de mariposa
+      P.line([[X(14.4), 1 - fl], [X(13.6), 3.4 - fl], [X(14.6), 5.6 - fl], [X(12.6), 7.4 - fl * 0.6], [X(12.8), 9.8], [X(9.6), 11.8]], 0.4, 0.3, 'v');
+      for (const [x, y] of [[13.2, 6.6 - fl], [12, 9.6], [10, 11], [9.2, 17.4], [6.6, 18.2]]) P.fine(X(x), y, 'hl');
+      // garritas de la punta del ala
+      P.line([[X(11.4), 0.4 - fl], [X(13.4), -0.6 - fl], [X(15.2), -0.2 - fl]], 0.3, 0.15, 'v');
+    };
+    wing(1); wing(-1);
+    // ---- cola rayada que baja y se enrosca (anillos claros y oscuros) ----
+    const tail = bez([17.4, 19.6], [19.4, 24.4], [16, 27.8], [11.8, 27.4], 16);
+    for (let i = 4.2, n = 0; i <= 13.6; i += 1.4, n++) tail.push([10 + Math.cos(Math.PI * 0.5 + (i - 4.2) * 0.62) * (2.7 - (i - 4.2) * 0.17), 25 + Math.sin(Math.PI * 0.5 + (i - 4.2) * 0.62) * (2.4 - (i - 4.2) * 0.15)]);
+    const tw = (i) => Math.max(0.35, 1.35 - i * 0.04);
+    for (let i = 0; i < tail.length - 1; i++) P.line([tail[i], tail[i + 1]], tw(i), tw(i + 1), i % 2 ? 'ts' : 'tl');
+    // ---- cuerpo: panza de rana con pliegues claros ----
+    P.ell(16.6, 16.8, 3, 4.2, 'b');
+    P.ell(16, 17.2, 1.9, 3.3, 'c');
+    for (const y of [15.2, 16.6, 18, 19.4]) P.recolor(['c'], 'c~', (x, yy) => Math.abs(yy - y) < 0.2);
+    // patas de atrás (violetas, flacas, con deditos redondos)
+    P.line([[18.6, 18.6], [20.8, 20.8], [20.4, 23.4]], 0.9, 0.5, 'pl');
+    for (const [dx, dy] of [[-0.9, 0.5], [0, 0.8], [0.9, 0.5]]) P.ell(20.4 + dx, 23.6 + dy, 0.45, 0.45, 'pl~');
+    P.line([[14.6, 19.8], [13.4, 22], [14, 24.2]], 0.85, 0.5, 'pl');
+    for (const [dx, dy] of [[-0.9, 0.4], [0, 0.8], [0.9, 0.5]]) P.ell(14 + dx, 24.4 + dy, 0.42, 0.42, 'pl~');
+    // ---- cabeza grande y ancha de rana ----
+    P.ell(15.8, 10.2, 5.4, 3.6, 'b');
+    P.recolor(['b'], 'h', (x, y) => y < 8 && Math.abs(x - 15.8) < 2.4);
+    // cuernitos/orejitas
+    for (const d of [-1, 1]) P.line([[15.8 + d * 1.4, 7.4], [15.8 + d * 2, 5.2], [15.8 + d * 1.5, 4]], 0.55, 0.2, 'h~');
+    // ojos saltones amarillos arriba de la cabeza
+    for (const d of [-1, 1]) {
+      const ex = 15.8 + d * 3, ey = 8.2;
+      P.ell(ex, ey, 1.9, 1.8, 'b');
+      P.ell(ex, ey + 0.1, 1.4, 1.35, 'e');
+      P.ell(ex + d * 0.15, ey + 0.2, 0.35, 0.75, 'k');
+      P.fine(ex - d * 0.55, ey - 0.55, 'hl');
+    }
+    // sonrisa enorme, abierta, con la lengua rosa
+    P.poly(bez([11.2, 10.8], [12.8, 14.6], [18.8, 14.6], [20.4, 10.8], 12), 'mo');
+    P.ell(15.8, 13.1, 2.3, 0.75, 'm2');
+    P.line(bez([10.8, 10.6], [12.6, 11.8], [19, 11.8], [20.8, 10.6], 12), 0.3, 0.3, 'b');
+    P.fine(15, 10.6, 'k'); P.fine(16.6, 10.6, 'k');
+    // ---- bracitos violetas adelante, con las manos juntas ----
+    P.line([[13.6, 14.8], [12.6, 16.4], [13.8, 17.4]], 0.75, 0.55, 'pl');
+    P.line([[19.4, 14.8], [20.2, 16.6], [19, 17.6]], 0.75, 0.55, 'pl');
+    for (const [hx, hy] of [[14.2, 17.6], [18.6, 17.8]]) P.ell(hx, hy, 0.7, 0.55, 'pl~');
+    // brillitos de polvo de hada
+    for (const [x, y] of [[4.6, 21.6], [27.4, 20.6], [24.6, 25.4], [7.2, 27.6]]) P.fine(x, y + (fl ? -0.5 : 0), 'g');
+  }
+
+
+  // ============================================================
   // v3.53.4: el Trono (ofanim): ruedas doradas entrelazadas llenas de ojos,
   // resplandor y aureola, seis alas blancas y ojos en llamas alrededor.
   // ============================================================
@@ -2286,7 +2358,7 @@
     spider: planSpider, scorpion: planScorpion, crab: planCrab, serpent: planSerpent,
     slime: planSlime, ghost: planGhost, elemental: planElemental, golem: planGolem,
     tree: planTree, eye: planEye, tentacle: planTentacle, tentacleArm: planTentacleArm, fish: planFish, turtle: planTurtle,
-    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, leviathan: planLeviathan, // v3.53.2
+    humanoid: planHumanoid, cherub: planCherub, throne: planThrone, brain: planBrain, seraph: planSeraph, soulEater: planSoulEater, voidHorror: planVoidHorror, leviathan: planLeviathan, faerieDragon: planFaerieDragon, // v3.53.2
     beetle: planBeetle, ant: planAnt, worm: planWorm, larva: planLarva, squid: planSquid, jelly: planJelly, moth: planMoth, drone: planDrone,
   };
 
@@ -2405,7 +2477,7 @@
     // ---------- Tier 4-10 ----------
     ettin: { plan: 'humanoid', p: { sk: '#a08060', h: '#4a3a2a', cl: '#5a4a3a', cl2: '#3a2a1a', a: '#6a5a4a', wd: '#5a3a1a', e: '#ff3030' }, o: { size: 'huge', heads: 2, outfit: 'loincloth', weapon: 'club', hair: 'messy', mouth: 'teeth' } },
     ent: { plan: 'tree', p: { b: '#5a4030', a: '#3a7a3a', c: '#6aaa4a', e: '#ffcc00' } },
-    brightwing: { plan: 'dragon', s: 0.78, p: { b: '#c48ad6', c: '#f6d4ee', a: '#ffffff', wg: '#a6dcf4', e: '#2f9a5a' } }, // v3.11.1: Alafeliz, dragona feérica
+    brightwing: { plan: 'faerieDragon', s: 0.9, p: { b: '#4fb88a', h: '#2f8a70', c: '#e2d6a0', e: '#ffc21a', w1: '#5fd4f0', w2: '#8a5ae0', w3: '#d04ab8', w4: '#ff8a2a', v: '#2a1a40', pl: '#a8488e', tl: '#e8a458', ts: '#6a3020', m2: '#f06a98', mo: '#4a1830', g: '#fff0a0' } }, // v3.53.15: Alafeliz propia (rana-hada con alas de mariposa)
     tentaculo: { plan: 'squid', s: 0.94, p: { b: '#8a3a6a', c: '#c06a9a', e: '#ffee00' } },
     medusa: { plan: 'humanoid', p: { sk: '#8ab07a', h: '#3a7a3a', b: '#4a8a4a', c: '#c8d088', cl: '#6a4a2a', a: '#d0c060', wd: '#6a4a2a', e: '#ffee00' }, o: { size: 'medium', hair: 'snakes', lower: 'serpent', weapon: 'bow', outfit: 'tunic', eyes: 'glow' } },
     espectro: { plan: 'ghost', p: { b: '#6a6a8a', c: '#9a9ab8', cl: '#24243a', e: '#ff2040' }, o: { hood: true } },
@@ -2564,7 +2636,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['faerieDragon', 'soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
@@ -2835,7 +2907,7 @@
     crab: 'Cangrejo', serpent: 'Serpiente', slime: 'Limo', ghost: 'Fantasma', elemental: 'Elemental', golem: 'Gólem',
     tree: 'Árbol', eye: 'Ojo flotante', tentacle: 'Pulpo', tentacleArm: 'Tentáculo', fish: 'Pez', turtle: 'Tortuga', humanoid: 'Humanoide',
     beetle: 'Escarabajo', ant: 'Hormiga', worm: 'Gusano', larva: 'Larva', squid: 'Calamar', jelly: 'Medusa', moth: 'Polilla', drone: 'Dron',
-    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
+    cherub: 'Querubín', throne: 'Trono', brain: 'Cerebro', seraph: 'Serafín', soulEater: 'Devorador de almas', voidHorror: 'Horror del vacío', leviathan: 'Leviatán', faerieDragon: 'Dragoncito hada', dino: 'Dinosaurio', ptero: 'Pterodáctilo', tank: 'Tanque', core: 'Núcleo', // v3.38
   };
 
   /** Opciones del selector "Forma": cuerpos genéricos + copiar la forma de otra criatura. */
