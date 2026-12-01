@@ -40,7 +40,7 @@
     if (s.schoolRank) out.push(`<span class="book-tag is-race">Escuela · nivel ${s.schoolRank}</span>`); // v3.13
     if (s.quick) out.push('<span class="book-tag is-sure" title="No gasta tu turno: después atacás o lanzás otro hechizo (uno rápido por turno)">Rápido</span>');
     else if (s.racial) out.push('<span class="book-tag is-race">De tu raza</span>');
-    if (s.hybridOnly) out.push('<span class="book-tag">Solo híbridos</span>');
+    if (s.hybridOnly) out.push('<span class="book-tag">Solo armas comunes y maná</span>');
     if (s.selfOnly) out.push('<span class="book-tag" title="No se le puede tirar a otro">Solo a vos</span>');
     return out.join('');
   }

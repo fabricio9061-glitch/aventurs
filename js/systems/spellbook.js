@@ -45,8 +45,8 @@
     if (race && typeof race === 'string' && race !== p.raceId) return { ok: false, why: 'Es un hechizo de otra raza.', racial: true };
     // v3.14: la magia es de tu raza: los hechizos comunes ya no los enseña nadie
     if (A.Schools && A.Schools.isOwnMagic && !A.Schools.isOwnMagic(p, spell)) return { ok: false, why: 'Ya no se enseña: tu magia es la de la escuela de tu raza.', retired: true };
-    if (spell.hybridOnly && classOf(p) !== 'hybrid') return { ok: false, why: 'Solo los híbridos pueden aprenderlo.', hybridOnly: true };
-    if (who(spell) === 'mage' && classOf(p) !== 'mage') return { ok: false, why: 'Solo los magos pueden aprenderlo.', mageOnly: true };
+    if (spell.hybridOnly && classOf(p) !== 'hybrid') return { ok: false, why: 'Tu raza no lo puede aprender.', hybridOnly: true };
+    if (who(spell) === 'mage' && classOf(p) !== 'mage') return { ok: false, why: 'Tu raza no lo puede aprender.', mageOnly: true };
     // v3.3: los hechizos de los pergaminos piden su nivel
     if (spell.fromScroll && (p.level || 1) < (spell.tier || 1)) return { ok: false, why: `Necesitás nivel ${spell.tier} para aprenderlo.`, level: spell.tier };
     // v3.13: los de escuela los enseña tu maestro (nivel 5) o su prueba (nivel 9)

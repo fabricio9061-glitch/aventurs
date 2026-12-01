@@ -140,7 +140,7 @@
     },
     mente_expansiva: { // v3.11: Apoyo orbital (el id sigue siendo "mente_expansiva")
       name: 'Apoyo orbital', icon: 'signal',
-      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}${T.powMain ? ' + la mitad de tu poder mágico' : ''}) y a cada una de las demás criaturas (${T.others[b]}${T.powOthers ? ' + un tercio de tu poder mágico' : ''}). Después tarda ${NUM[T.wait] || T.wait} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que los otros magos.`; },
+      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}${T.powMain ? ' + la mitad de tu poder mágico' : ''}) y a cada una de las demás criaturas (${T.others[b]}${T.powOthers ? ' + un tercio de tu poder mágico' : ''}). Después tarda ${NUM[T.wait] || T.wait} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que las otras razas con armas mágicas.`; },
     },
     llama_interior: {
       name: 'Llama interior', icon: 'fireball',

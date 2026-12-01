@@ -214,7 +214,7 @@
   function cmpBox(id, opts = {}) {
     const cmp = compare(id);
     const esc = U().esc;
-    if (cmp.verdict === 'blocked') return `<p class="shop-hint is-bad">${esc(cmp.note || 'Tu clase no lo puede usar.')}</p>`;
+    if (cmp.verdict === 'blocked') return `<p class="shop-hint is-bad">${esc(cmp.note || 'Tu raza no lo puede usar.')}</p>`;
     if (!cmp.lines.length) return cmp.note ? `<p class="shop-hint">${esc(cmp.note)}</p>` : '';
     return `
       <div class="shop-cmp ${opts.compact ? 'is-compact' : ''}">
@@ -240,8 +240,8 @@
       // v3.4: las armas de mago son solo de magos, y los magos usan solo esas
       const mage = A.Balance && A.Balance.classOf ? A.Balance.classOf(player()) === 'mage' : false;
       return mage
-        ? `<span class="cmp-badge is-worse" title="Los magos solo usan armas de mago (bastones, varitas, cetros, orbes y tomos)">${U().icon('lock', 12)}<span class="cmp-label">No para magos</span></span>`
-        : `<span class="cmp-badge is-worse" title="Es un arma de mago: solo la pueden usar los magos">${U().icon('lock', 12)}<span class="cmp-label">Solo magos</span></span>`;
+        ? `<span class="cmp-badge is-worse" title="Tu raza solo usa armas mágicas (bastones, varitas, cetros, orbes y tomos)">${U().icon('lock', 12)}<span class="cmp-label">No para tu raza</span></span>`
+        : `<span class="cmp-badge is-worse" title="Es un arma mágica: tu raza no la usa">${U().icon('lock', 12)}<span class="cmp-label">No para tu raza</span></span>`;
     }
     return '';
   }
@@ -598,8 +598,8 @@
                 <span class="learn2-desc">${U().esc(s.description || '')}</span>
               </span>
               ${known ? `<span class="cmp-badge is-eq">${U().icon('check', 12)}<span>Aprendido</span></span>` : mageOnly ? `
-                <span class="cmp-badge is-worse" title="Solo los magos pueden aprenderlo (Curación y los grandes hechizos de área)">${U().icon('lock', 12)}<span>Solo magos</span></span>` : hybridOnly ? `
-                <span class="cmp-badge is-worse" title="Solo los híbridos pueden aprenderlo">${U().icon('lock', 12)}<span>Solo híbridos</span></span>` : `
+                <span class="cmp-badge is-worse" title="Tu raza no lo puede aprender">${U().icon('lock', 12)}<span>No para tu raza</span></span>` : hybridOnly ? `
+                <span class="cmp-badge is-worse" title="Tu raza no lo puede aprender">${U().icon('lock', 12)}<span>No para tu raza</span></span>` : `
                 <span class="learn2-buy">${U().price(price, 14)}<button class="btn-mini" data-learn="${U().esc(s.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'Sin dinero'}</button></span>`}
             </div>`;
         }).join('')}

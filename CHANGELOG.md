@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.65.0: sin clases (paso 1)
+
+- Ya no hay guerreros, híbridos ni magos: **cada raza pelea a su manera**. Todavía nadie pelea distinto que antes; esto prepara el terreno para igualar raza por raza.
+- Al crear personaje, las 18 razas están juntas (sin grupos). Debajo del nombre de cada una dice lo que trae: vida por nivel, su barra (energía o maná) y sus armas.
+- Cada raza tiene ahora su propia vida y maná por nivel en sus datos (antes salía de la clase).
+- Los textos que decían "solo magos", "solo híbridos" o "tu clase" ahora hablan de tu raza o de las armas mágicas.
+- La ayuda explica las razas en lugar de las clases.
+
 ## Versión 3.64.0: energía para las técnicas de los guerreros
 
 - Las técnicas que los guerreros aprenden en su escuela ahora gastan **energía**, igual que los hechizos gastan maná. Así en las peleas largas el guerrero también se cansa.

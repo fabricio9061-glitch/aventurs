@@ -30,9 +30,9 @@
   'use strict';
 
   const STATS = {
-    fuerza: { label: 'Fuerza', icon: 'fist', hint: 'Los guerreros son los más fuertes.' },
+    fuerza: { label: 'Fuerza', icon: 'fist', hint: 'Cada raza tiene la suya.' },
     agilidad: { label: 'Agilidad', icon: 'boot', hint: 'Depende de tu velocidad.' },
-    ingenio: { label: 'Ingenio', icon: 'book', hint: 'Los magos son los más astutos.' },
+    ingenio: { label: 'Ingenio', icon: 'book', hint: 'Cada raza tiene el suyo.' },
     punteria: { label: 'Puntería', icon: 'target', hint: 'Sale de tu precisión.' },
     suerte: { label: 'Suerte', icon: 'clover', hint: 'Solo el dado decide.' },
     // v3.1: huir es una carrera: tu velocidad contra la de la criatura más rápida

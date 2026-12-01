@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.64.0</span>
+            <span class="version-pill" title="Versión del juego">v3.65.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -247,7 +247,6 @@
   // ============================================================
 
   const RARITY_CLS = { common: '', uncommon: 'is-uncommon', rare: 'is-rare', epic: 'is-epic', legendary: 'is-legendary' };
-  const TYPE_NAME = { warrior: 'Guerrero', hybrid: 'Híbrido', mage: 'Mago' };
 
   function ic(name, size, cls) { return A.UI ? A.UI.icon(name, size, cls) : ''; }
   function escH(v) { return A.Utils.escapeHtml(String(v == null ? '' : v)); }
@@ -370,7 +369,7 @@
           <div class="sb-id">
             <div class="sb-name">${escH(p.name)}</div>
             ${look.title ? `<div class="sb-cos-title">${escH(look.title.text)}</div>` : ''}
-            <div class="sb-sub">${escH(race ? race.name : '')} · ${TYPE_NAME[type] || ''}</div>
+            <div class="sb-sub">${escH(race ? race.name : '')}</div>
             <div class="sb-chips">${passiveLine(p)}${masterChip(p)}</div>
           </div>
           <div class="sb-head-btns">

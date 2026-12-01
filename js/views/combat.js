@@ -1166,7 +1166,7 @@
               return btn('techs', icon('swords', 32), 'Técnicas', {
                 cls: nReady ? 'is-power' : '',
                 disabled: off || !nReady,
-                title: nReady ? 'Tus técnicas de guerrero: gastan energía, que vuelve un poco cada turno' : 'Todas en espera o sin energía',
+                title: nReady ? 'Tus técnicas: gastan energía, que vuelve un poco cada turno' : 'Todas en espera o sin energía',
                 hint: nReady ? `${nReady} ${nReady === 1 ? 'lista' : 'listas'}` : 'En espera',
                 hint2: A.Techniques && A.Techniques.energyMax ? `Energía ${A.Techniques.energyOf(c, p)}/${A.Techniques.energyMax(p)}` : '',
               });
@@ -1186,7 +1186,7 @@
             return btn('spell', icon('spell', 32), 'Hechizo', {
               disabled: off || spells.length === 0 || !cast.ok,
               title: !cast.ok ? cast.why : spells.length === 0 ? 'No conocés hechizos' : 'Lanzar un hechizo',
-              hint: !cast.ok ? 'Sin arma de mago' : `${p.mana}/${p.maxMana} maná`,
+              hint: !cast.ok ? 'Sin arma mágica' : `${p.mana}/${p.maxMana} maná`,
             });
           })() : ''}
           ${btn('item', icon('potion', 32), 'Objeto', {

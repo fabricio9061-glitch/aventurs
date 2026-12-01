@@ -206,15 +206,15 @@
      * La vida depende del tipo de raza (los guerreros no tienen magia,
      * así que compensan con más vida; los magos con más maná).
      */
-    gainsForLevel(newLevel, hasMagic, combatType) {
-      // v2.1.1: el guerrero es el que más aguanta
-      const HP_BY_TYPE = Balance_TUNE.hpPerLevel;
+    gainsForLevel(newLevel, hasMagic, combatType, race) {
+      // v3.65.0: la vida y el maná por nivel son de cada raza (profileOf); sin raza, los de su estilo
+      const pr = profileOf(race || { combatType: combatType || 'hybrid', bonuses: {} });
       return {
-        maxHp: HP_BY_TYPE[combatType] || 6,
+        maxHp: pr.hpLevel,
         precision: 1,
         dodge: newLevel % 2 === 1 ? 1 : 0,     // niveles 3, 5, 7, 9
         damage: newLevel % 3 === 1 ? 1 : 0,    // niveles 4, 7, 10
-        maxMana: hasMagic ? ((Balance_TUNE.manaPerLevel || {})[combatType === 'mage' ? 'mage' : 'hybrid'] || 3) : 0,
+        maxMana: hasMagic ? pr.manaLevel : 0,
       };
     },
 
@@ -223,7 +223,7 @@
       if (!p || p.level >= MAX_LEVEL) return null;
       p.level += 1;
       const race = A.Data && A.Data.getById ? A.Data.getById('races', p.raceId) : null;
-      const g = Progression.gainsForLevel(p.level, p.hasMagic, race ? race.combatType : 'hybrid');
+      const g = Progression.gainsForLevel(p.level, p.hasMagic, race ? race.combatType : 'hybrid', race);
       p.maxHp += g.maxHp;
       p.stats.precision = (p.stats.precision || 0) + g.precision;
       p.stats.dodge = (p.stats.dodge || 0) + g.dodge;
@@ -267,6 +267,42 @@
   function classOf(p) {
     const race = p && A.Data && A.Data.getById ? A.Data.getById('races', p.raceId) : null;
     return (race && race.combatType) || 'hybrid';
+  }
+
+  // ---------- v3.65.0: sin clases ----------
+  // Cada raza trae su perfil: vida y maná por nivel, su barra (energía o maná) y sus armas.
+  // combatType queda solo como "estilo" interno (de dónde salen los valores que la raza no dice);
+  // en pantalla ya no se habla de clases. Para darle a una raza otra vida o maná por nivel:
+  // hpLevel / manaLevel en js/data/seed-races.js.
+  const STYLE = {
+    warrior: { bar: 'energia', weapons: 'comunes', mastery: true },
+    hybrid: { bar: 'mana', weapons: 'comunes', mastery: false },
+    mage: { bar: 'mana', weapons: 'magicas', mastery: false },
+  };
+  function raceOf(x) {
+    if (!x) return null;
+    if (x.combatType || x.bonuses) return x; // ya es una raza
+    return A.Data && A.Data.getById ? A.Data.getById('races', x.raceId) : null;
+  }
+  /** { style, hpLevel, manaLevel, bar: 'energia'|'mana', weapons: 'comunes'|'magicas', mastery } de una raza o un personaje. */
+  function profileOf(x) {
+    const race = raceOf(x) || {};
+    const style = STYLE[race.combatType] ? race.combatType : 'hybrid';
+    const d = STYLE[style];
+    const magic = typeof race.magic === 'boolean' ? race.magic : style !== 'warrior';
+    return {
+      style,
+      hpLevel: race.hpLevel != null ? race.hpLevel : ((Balance_TUNE.hpPerLevel || {})[style] || 6),
+      manaLevel: !magic ? 0 : race.manaLevel != null ? race.manaLevel : ((Balance_TUNE.manaPerLevel || {})[style === 'mage' ? 'mage' : 'hybrid'] || 3),
+      bar: race.bar || (magic ? 'mana' : d.bar),
+      weapons: race.weapons || d.weapons,
+      mastery: race.mastery != null ? !!race.mastery : d.mastery,
+    };
+  }
+  /** Nombres de las razas que cumplen algo: "Gnomo, Hada y Dríade". */
+  function racesWhere(pred) {
+    const list = ((A.Data && A.Data.races) || []).filter((r) => { try { return pred(profileOf(r), r); } catch (e) { return false; } }).map((r) => r.name);
+    return list.length > 1 ? `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}` : list.join('');
   }
 
   /**
@@ -329,6 +365,7 @@
   // Armas de mago (las que tienen "magic"): bastones, varitas, cetros, orbes y tomos.
   // Solo las usan los magos, y les suman poder mágico. Guerreros e híbridos usan las comunes.
   const MAGE_WEAPONS_TXT = 'bastones, varitas, cetros, orbes y tomos';
+  function magicRacesTxt() { return racesWhere((pr) => pr.weapons === 'magicas') || 'pocas razas'; }
   function isMageWeapon(w) { return !!(w && w.magic); }
   /** Poder mágico que le suma un arma de mago a los hechizos del mago. */
   // v3.9: algunas armas de mago suman poder extra (la varita rúnica)
@@ -349,12 +386,12 @@
     const out = { type, atk: 0, dmg: 0, spell: 0, note: '' };
     if (!weapon) return out;
     if (type === 'mage') {
-      if (!magicW) { out.blocked = true; out.note = `Los magos solo usan armas de mago (${MAGE_WEAPONS_TXT}).`; return out; }
+      if (!magicW) { out.blocked = true; out.note = `Tu raza solo usa armas mágicas (${MAGE_WEAPONS_TXT}).`; return out; }
       out.spell = mageWeaponPower(weapon);
-      out.note = `Arma de mago: +${out.spell} de poder mágico a tus hechizos.`;
+      out.note = `Arma mágica: +${out.spell} de poder mágico a tus hechizos.`;
       return out;
     }
-    if (magicW) { out.blocked = true; out.note = 'Es un arma de mago: solo la pueden usar los magos.'; return out; }
+    if (magicW) { out.blocked = true; out.note = `Es un arma mágica: solo la usan ${magicRacesTxt()}.`; return out; }
     if (type === 'warrior') {
       out.dmg = 2 + Math.floor((lvl - 1) / 3); // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
       if (heavy) out.atk = 1;
@@ -367,8 +404,8 @@
   function canWield(p, weapon) {
     if (!weapon) return { ok: true, why: '' };
     const mage = classOf(p) === 'mage';
-    if (mage && !isMageWeapon(weapon)) return { ok: false, why: `Los magos solo usan armas de mago (${MAGE_WEAPONS_TXT}).` };
-    if (!mage && isMageWeapon(weapon)) return { ok: false, why: 'Es un arma de mago: solo la pueden usar los magos.' };
+    if (mage && !isMageWeapon(weapon)) return { ok: false, why: `Tu raza solo usa armas mágicas (${MAGE_WEAPONS_TXT}).` };
+    if (!mage && isMageWeapon(weapon)) return { ok: false, why: `Es un arma mágica: solo la usan ${magicRacesTxt()}.` };
     return { ok: true, why: '' };
   }
 
@@ -378,7 +415,7 @@
     if (classOf(p) !== 'mage') return { ok: true, why: '' };
     const w = p.equipment && p.equipment.weapon && A.Data && A.Data.getById ? A.Data.getById('weapons', p.equipment.weapon) : null;
     if (isMageWeapon(w)) return { ok: true, why: '' };
-    return { ok: false, why: 'Sin un arma de mago (bastón, varita, cetro, orbe o tomo) no podés lanzar hechizos.' };
+    return { ok: false, why: 'Sin un arma mágica (bastón, varita, cetro, orbe o tomo) no podés lanzar hechizos.' };
   }
 
   // v3.3: los hechizos de daño tiran el dado como un arma, con esta ayuda
@@ -893,6 +930,8 @@
     TUNE: Balance_TUNE,
     spellPowerOf,
     classOf,
+    profileOf, // v3.65.0
+    racesWhere,
     statusMods,
     STACK_MAX,
     stackFull,

@@ -1,6 +1,6 @@
 /* ============================================================
    Aventurs — View: Creación de personaje (v3.0)
-   - 15 razas en 3 filas de 5: Híbridos, Guerreros y Magos
+   - v3.65.0: sin clases: las 18 razas juntas, cada una con su forma de pelear
    - Botón "Al azar": los dados eligen una raza (se puede volver a tirar)
    - Cada raza muestra su pasiva (js/systems/passives.js)
    - A la derecha, la ficha de la raza elegida + nombre + botón
@@ -28,27 +28,27 @@
     licantropo: '#7a6a5a', elfo_oscuro: '#6a4a9a', driade: '#5a9a4a',
   };
 
-  const GROUPS = [
-    { type: 'hybrid', name: 'Híbridos', desc: 'Arma y algo de magia: el maná vuelve al pegar' },
-    { type: 'warrior', name: 'Guerreros', desc: 'Sin magia, pero maestros con las armas' },
-    { type: 'mage', name: 'Magos', desc: 'Magia en cada turno: el maná les vuelve solo' },
-  ];
-
-  const TYPE_LINE = { hybrid: 'Híbrido · arma y magia: pegar le da maná', warrior: 'Guerrero · maestría con armas y mucha vida', mage: 'Mago · disparo mágico y maná que vuelve' };
+  /** v3.65.0: sin clases: lo que trae la raza, en una línea (vida por nivel, su barra y sus armas). */
+  function styleLine(race) {
+    const pr = A.Balance && A.Balance.profileOf ? A.Balance.profileOf(race) : { hpLevel: 6, bar: 'mana', weapons: 'comunes', style: 'hybrid' };
+    const bar = pr.bar === 'energia' ? 'energía para sus técnicas' : pr.style === 'mage' ? 'maná que vuelve solo' : 'maná que vuelve al pegar';
+    const arms = pr.weapons === 'magicas' ? 'armas mágicas' : pr.mastery ? 'armas comunes con maestría' : 'armas comunes';
+    return `+${pr.hpLevel} de vida por nivel · ${bar} · ${arms}`;
+  }
   // v3.1: las cuentas salen de la configuración del juego (si cambian, el texto acompaña)
   const T = () => (A.Balance && A.Balance.TUNE) || {};
   const TYPE_KIT = {
     get hybrid() {
       const t = T(); const on = t.hybridManaOnHit || 1; const every = t.hybridManaEvery || 0;
-      return `Usa las armas comunes (las de mago no). Cada golpe con arma que acierta le devuelve ${on} de maná${every > 0 ? ` (${on + 1} desde el nivel ${every + 1})` : ''}; fuera de eso, el maná no le vuelve solo. Ritmo de combate: en peleas largas (desde el nivel 5) sus golpes y hechizos pegan cada vez más. Magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento (se cura a sí mismo) y 6 pergaminos de combate.`;
+      return `Usa las armas comunes (las mágicas no). Cada golpe con arma que acierta le devuelve ${on} de maná${every > 0 ? ` (${on + 1} desde el nivel ${every + 1})` : ''}; fuera de eso, el maná no le vuelve solo. Ritmo de combate: en peleas largas (desde el nivel 5) sus golpes y hechizos pegan cada vez más. Magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento (se cura a sí mismo) y 6 pergaminos de combate.`;
     },
     get warrior() {
-      return `Maestría: +2 de daño con las armas comunes (y 1 más cada 3 niveles) y +1 de precisión con las pesadas; las de mago no las usa. Gana ${(T().hpPerLevel || {}).warrior || 7} de vida por nivel, más que nadie. Sus técnicas las aprende en su escuela.`;
+      return `Maestría: +2 de daño con las armas comunes (y 1 más cada 3 niveles) y +1 de precisión con las pesadas; las mágicas no las usa. Gana ${(T().hpPerLevel || {}).warrior || 10} de vida por nivel. Sus técnicas las aprende en su escuela.`;
     },
     // v3.3: solo armas mágicas, y Curación es solo para ellos · v3.4: sin su arma de mago no lanza; aprende todo
-    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas de mago (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Su ataque con el arma es el Disparo mágico: no gasta maná y, si acierta, le devuelve maná. Concentración: en peleas largas (desde el nivel 5) sus hechizos pegan cada vez más.',
+    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas mágicas (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Su ataque con el arma es el Disparo mágico: no gasta maná y, si acierta, le devuelve maná. Concentración: en peleas largas (desde el nivel 5) sus hechizos pegan cada vez más.',
   };
-  /** El texto de la clase para esta raza (al mago se le suma lo que le cuesta Curación, con su descuento si tiene). */
+  /** Cómo pelea esta raza (al mago se le suma lo que le cuesta Curación, con su descuento si tiene). */
   function kitText(type, race) {
     const base = TYPE_KIT[type] || TYPE_KIT.hybrid;
     if (type !== 'mage') return base;
@@ -103,13 +103,8 @@
     if (!races.find((r) => r.id === selectedRaceId)) selectedRaceId = races[0] ? races[0].id : null;
     const selected = races.find((r) => r.id === selectedRaceId) || null;
 
-    const grouped = GROUPS.map((g) => ({ ...g, races: races.filter((r) => (r.combatType || 'hybrid') === g.type) }))
-      .filter((g) => g.races.length);
-    // Razas nuevas del editor con otro tipo: van al final
-    const known = new Set(GROUPS.map((g) => g.type));
-    const others = races.filter((r) => !known.has(r.combatType || 'hybrid'));
-    if (others.length) grouped.push({ type: 'other', name: 'Otras', desc: '', races: others });
-    const cols = Math.max(4, Math.min(6, Math.max(...grouped.map((g) => g.races.length))));
+    // v3.65.0: sin clases: todas juntas, en filas de 6
+    const cols = Math.max(4, Math.min(6, Math.ceil(races.length / 3)));
 
     rootEl.innerHTML = `
       <div class="cc-page cc3">
@@ -128,23 +123,17 @@
               <div class="cc-heading">
                 <div class="cc-heading-text">
                   <h1 class="cc-title">Nueva aventura</h1>
-                  <p class="cc-sub">Elegí tu raza. Todas tienen el mismo poder, repartido distinto, y una pasiva propia.</p>
+                  <p class="cc-sub">Elegí tu raza. Cada una pelea a su manera: su vida, su barra, sus armas y su pasiva.</p>
                 </div>
                 <button type="button" class="cc-random" data-action="random" title="Que los dados elijan tu raza">
                   ${icon('dice', 26)}<span>Al azar</span>
                 </button>
               </div>
-              ${grouped.map((g) => `
-                <div class="cc-group">
-                  <div class="cc-group-head">
-                    <span class="cc-group-name">${esc(g.name)}</span>
-                    <span class="cc-group-desc">${esc(g.desc)}</span>
-                  </div>
-                  <div class="cc-grid">
-                    ${g.races.map((r) => raceCard(r)).join('')}
-                  </div>
+              <div class="cc-group cc-all">
+                <div class="cc-grid">
+                  ${races.map((r) => raceCard(r)).join('')}
                 </div>
-              `).join('')}
+              </div>
             </section>
 
             <aside class="cc-detail" ${selected ? `style="--race-color:${colorOf(selected.id)}"` : ''}>
@@ -282,7 +271,7 @@
       <div class="cc-passive cc-class">
         <span class="cc-passive-icon">${icon(type === 'warrior' ? 'fist' : type === 'mage' ? 'spell' : 'swords', 32)}</span>
         <span class="cc-passive-body">
-          <span class="cc-passive-label">${type === 'warrior' ? 'Guerrero' : type === 'mage' ? 'Mago' : 'Híbrido'}</span>
+          <span class="cc-passive-label">Cómo pelea</span>
           <span class="cc-passive-text">${esc(kitText(type, race))}</span>
         </span>
       </div>`;
@@ -291,7 +280,7 @@
         <div class="cc-hero-portrait">${portrait(race, 104)}</div>
         <div class="cc-hero-text">
           <h2 class="cc-hero-name">${esc(race.name)}${rolledId === race.id ? `<span class="cc-rolled">${icon('dice', 16)}<span>Al azar</span></span>` : ''}</h2>
-          <div class="cc-hero-type">${esc(TYPE_LINE[type] || TYPE_LINE.hybrid)}</div>
+          <div class="cc-hero-type">${esc(styleLine(race))}</div>
           <p class="cc-desc">${esc(race.description)}</p>
         </div>
       </div>

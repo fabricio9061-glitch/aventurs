@@ -289,7 +289,7 @@
                   <div class="learn-price num">${price}c</div>
                   ${known
                     ? `<span class="pill">aprendido</span>`
-                    : mageOnly ? `<span class="pill" title="Solo los magos pueden aprenderlo">solo magos</span>`
+                    : mageOnly ? `<span class="pill" title="Tu raza no lo puede aprender">no para tu raza</span>`
                     : `<button class="btn-mini" data-learn-spell="${A.Utils.escapeHtml(s.id)}" data-npc-id="${A.Utils.escapeHtml(npc.id)}" ${canPay ? '' : 'disabled'}>Aprender</button>`}
                 </div>
               `;
@@ -421,7 +421,7 @@
     if (data.teachesSpell && data.subtype !== 'scroll_spell') {
       // v3.3: el pergamino que enseña un hechizo lo dice · v3.4: quién lo puede aprender
       const sp = A.Data.getById('spells', data.teachesSpell);
-      const whoTxt = sp && A.Spellbook && A.Spellbook.who ? ({ mage: ', solo magos', both: ', magos e híbridos', hybrid: ', solo híbridos' })[A.Spellbook.who(sp)] || '' : '';
+      const whoTxt = sp && A.Spellbook && A.Spellbook.who ? ({ mage: ', solo razas con armas mágicas', hybrid: ', solo razas con armas comunes y maná' })[A.Spellbook.who(sp)] || '' : '';
       if (sp) learnNote = `<li>${pxi('book', 14)}<span>Se puede aprender <b>${esc(sp.name)}</b> (hechizo de nivel ${sp.tier || 1}${whoTxt}${sp.cooldown ? `, cada ${sp.cooldown} turnos` : ''}). Al aprenderlo, el pergamino se gasta.</span></li>`;
     } else if (data.subtype === 'scroll_spell' && data.teachesSpell) {
       const sp = A.Data.getById('spells', data.teachesSpell);
@@ -547,8 +547,8 @@
         <h3>Explorar</h3>
         <p>Cada vez que explorás pasa algo: aparece una criatura (y elegís cómo encararla) o te toca una escena con dos o tres caminos. Explorar hace pasar el tiempo y da hambre.</p>
 
-        <h3>Clases</h3>
-        <p><b>Guerreros</b>: sin magia, pero pegan más fuerte con las armas comunes (maestría), tienen más vida que nadie y aprenden sus técnicas en su escuela. <b>Magos</b>: viven de la magia; el maná les vuelve solo, un poco en cada turno (más desde el nivel 5) y otro poco al ganar. Su ataque con el arma es el <b>Disparo mágico</b>: no gasta maná y, si acierta, les devuelve maná. <b>Solo usan armas de mago</b> (bastones, varitas, cetros, orbes y tomos), que les suman poder mágico, y <b>sin una puesta no pueden lanzar hechizos</b>. Aprenden todos los hechizos: Curación, los de área y los de todos los pergaminos. <b>Híbridos</b>: armas comunes y magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento y 6 pergaminos de combate; cada golpe con arma que aciertan les devuelve maná (más desde el nivel 9). Las armas de mago son solo de los magos. Cada raza nace con su propia arma, y cada raza con magia, con su propio hechizo.</p>
+        <h3>Razas</h3>
+        <p>No hay clases: cada raza pelea a su manera. Cada una trae su vida por nivel, su barra (<b>energía</b> para las técnicas o <b>maná</b> para los hechizos), sus armas, su pasiva y su escuela, donde aprende lo nuevo. Las que usan <b>energía</b> (${A.Balance && A.Balance.racesWhere ? A.Balance.racesWhere((pr) => pr.bar === 'energia') : ''}) pegan más fuerte con las armas comunes (maestría) y tienen más vida. Las que usan <b>armas mágicas</b> (${A.Balance && A.Balance.racesWhere ? A.Balance.racesWhere((pr) => pr.weapons === 'magicas') : ''}: bastones, varitas, cetros, orbes y tomos) recuperan maná solas cada turno y al ganar; su ataque con el arma es el <b>Disparo mágico</b>, que no gasta maná y, si acierta, devuelve maná; sin su arma puesta no pueden lanzar hechizos. Las demás (${A.Balance && A.Balance.racesWhere ? A.Balance.racesWhere((pr) => pr.bar === 'mana' && pr.weapons === 'comunes') : ''}) usan armas comunes y cada golpe que aciertan les devuelve maná. Cada raza nace con su propia arma, y cada raza con magia, con su propio hechizo.</p>
 
         <h3>Descansar</h3>
         <p>De día, una siesta te cura un poco (hasta la mitad de tu vida) y pasa la tarde. De noche dormís hasta la mañana y te curás más (hasta tres cuartos); al raso, algo puede acercarse. Descansar da hambre, y después de descansar tenés que moverte (explorar, pelear o viajar) antes de volver a descansar. Para recuperarte del todo: la posada del pueblo o una poción.</p>
