@@ -2240,11 +2240,16 @@
     // ---- piel de cielo de noche: nubes de nebulosa y estrellas ----
     P.recolor(['b'], 'n', (x, y) => inE(x, y, 21.6, 20.6, 2.8, 1.5) || inE(x, y, 12.8, 17, 1, 1.8) || inE(x, y, 29.6, 21.4, 1.1, 2.2));
     P.recolor(['b', 'n'], 'g', (x, y) => (((Math.floor(x * 2) * 73856093) ^ (Math.floor(y * 2) * 19349663)) >>> 0) % 19 === 0);
-    // ---- aletas violetas por la nuca (para atrás, como velas con varillas) ----
-    for (const [x, y, w, h] of [[10.4, 13.6, 3.6, 2.6], [12, 15.8, 3.6, 2.4], [13.8, 17.8, 3, 2]]) {
-      P.poly([[x, y], [x + w, y - h], [x + w * 0.85, y - h * 0.2], [x + w * 0.6, y + 1.2], [x + 0.6, y + 1.4]], 'fn');
-      P.line([[x + 0.3, y + 0.4], [x + w * 0.95, y - h * 0.9]], 0.2, 0.12, 'fn~');
+    // ---- rayas celestes que brillan (como constelaciones) ----
+    const near = (pts, w) => (x, y) => { for (let i = 0; i < pts.length - 1; i++) { const [ax, ay] = pts[i], [bx, by] = pts[i + 1], vx = bx - ax, vy = by - ay, t = Math.max(0, Math.min(1, ((x - ax) * vx + (y - ay) * vy) / (vx * vx + vy * vy))); if (Math.hypot(x - ax - vx * t, y - ay - vy * t) < w) return true; } return false; };
+    for (const pts of [bez([10, 13.4], [12.2, 15.4], [12.4, 18.6], [15, 20.6], 12), bez([15.6, 19.4], [18.4, 18.6], [20.4, 21.4], [24.4, 20.4], 12),
+      bez([16.8, 23.4], [19.4, 22.2], [21.4, 24.6], [23.4, 23], 10), bez([24.2, 21.4], [26.6, 22.6], [27.6, 25], [29.6, 23.6], 10), [[13.2, 21.6], [15, 23.6]]]) {
+      P.recolor(['b', 'n', 'g'], 'r', near(pts, 0.28));
     }
+    // ---- crin fucsia que cae por la nuca y el lomo ----
+    const mane = [[9.4, 9.4], [12.2, 9.4], [14.2, 11.4 - fl * 0.4], [15.4, 14.4], [15.4, 17.6], [14.4, 16.4], [14, 19], [12.8, 16.6], [12, 15.2], [11, 14], [10, 12.6]];
+    P.poly(mane, 'mn');
+    for (const pts of [[[10.4, 10.2], [13.2, 12], [14.8, 16.2]], [[10.8, 12], [12.8, 14], [13.8, 18]]]) P.line(pts, 0.2, 0.12, 'mn~');
     // ---- muslo de atrás y patas ----
     P.ell(23.2, 23.8, 3.2, 3, 'b');
     P.line([[24, 25.6], [25.2, 27.4], [23.8, GY - 0.8]], 1.5, 1.2, 'b');
@@ -2253,13 +2258,18 @@
     P.line([[14.2, 23.4], [13.6, 26.4], [13.2, GY - 1]], 1.8, 1.4, 'b');
     P.ell(12.4, GY - 0.8, 2.2, 0.85, 'b');
     for (const dx of [-2, -1.1, -0.2]) P.fine(12.4 + dx, GY - 0.3, 'a');
+    // ---- brazaletes dorados en las patas ----
+    P.line([[13.95, 24.9], [13.8, 26.1]], 1.95, 1.75, 'a');
+    P.line([[12.3, 25.4], [15.3, 25.4]], 0.14, 0.14, 'a~');
+    P.fine(13.6, 25, 'gm');
+    P.line([[24.6, 26.4], [25, 27.3]], 1.6, 1.5, 'a');
     // ---- crin de hojas y florcitas por el lomo ----
     for (const [x, y, r] of [[23.6, 18.4, 1.1], [25.6, 19.6, 1], [27, 21.4, 0.8]]) {
       P.poly([[x - r, y + 0.7], [x + r * 0.5, y - r * 1.4], [x + r, y + 0.6]], 'a');
     }
     // ---- lo que queda detrás del ala de adelante se ve a través ----
-    P.recolor(['b', 'b~', 'c', 'c~', 'n', 'g'], 'wsee', (x, y) => inPoly(x, y, nearW));
-    P.recolor(['fn', 'fn~'], 'wsf', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['b', 'b~', 'c', 'c~', 'n', 'g', 'r'], 'wsee', (x, y) => inPoly(x, y, nearW));
+    P.recolor(['fn', 'fn~', 'mn', 'mn~'], 'wsf', (x, y) => inPoly(x, y, nearW));
     // varillas y borde del ala
     for (const [tx, ty] of [[26.4, 2.8 - fl], [26.8, 9.6], [24.6, 14.8]]) P.line([[17.2, 9.6 - fl], [tx, ty]], 0.4, 0.22, 'wb');
     P.line([[15.6, 17], [16.8, 9.6 - fl], [19.4, 4.2 - fl], [23.4, 1.8 - fl]], 0.75, 0.45, 'b');
@@ -2271,7 +2281,7 @@
     P.poly([[hx - 0.6, hy - 2], [hx - 5.4, hy - 0.4], [hx - 5.8, hy + 1.2], [hx - 4.6, hy + 2], [hx + 0.8, hy + 2.3]], 'b');
     P.recolor(['b'], 'c', (x, y) => y > hy + 1.1 && x < hx + 2.4 && inE(x, y, hx - 1.6, hy + 2, 5, 1.2));
     // aleta violeta en la quijada
-    P.poly([[hx + 1.2, hy + 1.4], [hx + 4.4, hy + 2], [hx + 2.6, hy + 3.4], [hx + 0.6, hy + 2.8]], 'fn');
+    P.poly([[hx + 1.2, hy + 1.4], [hx + 4.4, hy + 2], [hx + 2.6, hy + 3.4], [hx + 0.6, hy + 2.8]], 'mn');
     // casco dorado de caballero: tapa la frente y el hocico, cresta de hoja para atrás
     P.poly([[hx - 4.8, hy - 0.4], [hx - 2.8, hy - 1.8], [hx - 0.8, hy - 2.8], [hx + 1.4, hy - 3.3], [hx + 3.2, hy - 3.1],
       [hx + 9.6, hy - 6.6 - fl * 0.5], [hx + 4.8, hy - 1.4], [hx + 3.8, hy + 0.2], [hx + 2.8, hy + 1.6], [hx + 1.2, hy + 1], [hx + 0.4, hy - 0.4], [hx - 2, hy - 0.5], [hx - 3.6, hy]], 'a');
@@ -2807,7 +2817,7 @@
     demonio_mayor: { plan: 'humanoid', p: { sk: '#8a1a1a', cl: '#2a0a0a', wg: '#4a0a0a', a: '#2a2222', h: '#1a0505', m: '#5a5a5a', wd: '#2a1a1a', e: '#ffcc00' }, o: { size: 'huge', horns: 'big', wings: 'bat', tail: 'demon', outfit: 'loincloth', mouth: 'fangs', weapon: 'trident', eyes: 'glow' } },
     hidra: { plan: 'dragon', p: { b: '#3a7a5a', c: '#a0c0a0', a: '#d0d0c0', e: '#ffee00' }, o: { heads: 3, wings: false } },
     balrog: { plan: 'humanoid', p: { sk: '#3a1a10', cl: '#2a0a05', wg: '#4a1a0a', a: '#1a0a05', f: '#ff8020', h: '#2a0a05', e: '#ffdd00' }, o: { size: 'huge', horns: 'big', wings: 'bat', hair: 'flame', weapon: 'whip', fire: true, outfit: 'none', eyes: 'glow', mouth: 'fangs' } },
-    dragon_estelar: { plan: 'starDragon', dx: -1, p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', wg: '#5466d0', w2: '#2e2a80', wb: '#22206a', wsee: '#6a74d8', wsf: '#8a5ac0', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', t: '#f4f0e0' } }, // v3.55.1: dragón estelar en la pose de Nemora
+    dragon_estelar: { plan: 'starDragon', dx: -1, p: { b: '#262c78', c: '#8a7ae0', a: '#f2c23a', fn: '#c25ad8', wg: '#5466d0', w2: '#2e2a80', wb: '#22206a', wsee: '#6a74d8', wsf: '#8a5ac0', n: '#5a2a9a', e: '#fff3b0', g: '#eaf4ff', f: '#ffd860', gm: '#5af0ff', mn: '#b8307e', r: '#5ae8ff', t: '#f4f0e0' } }, // v3.55.1: dragón estelar en la pose de Nemora
     ysera: { plan: 'dreamDragon', dx: -1, p: { b: '#4e9a4a', c: '#c8d89a', a: '#efe6c8', fn: '#9a5ab8', wg: '#9ee8b8', w2: '#5aa878', wb: '#3e7a48', wsee: '#7cc88c', wsf: '#9aa8c8', lf: '#8ad04a', fw: '#f4d8ec', fy: '#ffd84a', e: '#7af0ff', g: '#b8fff0', t: '#f4f0e0' } }, // v3.53.16: Nemora, dibujo propio
     dragon_anciano: { plan: 'dragon', p: { b: '#8a1a1a', c: '#e0a060', a: '#e8e0d0', wg: '#a02a20', e: '#ffdd00' }, o: { big: true } },
     kraken: { plan: 'tentacle', p: { b: '#6a2a4a', c: '#a04a7a', e: '#ffcc00' }, o: { big: true } },
