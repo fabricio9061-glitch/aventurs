@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.63.0: Concentración y Ritmo de combate (magos e híbridos en peleas largas)
+
+Medí las 18 razas contra cada jefe: al mismo nivel, los guerreros ganaban el 62%, los magos el 27% y los híbridos el 11%. En las peleas largas el guerrero no se cansa, y a los demás se les acaba el maná.
+
+- **Concentración (magos):** desde el nivel 5, a partir de la ronda 4 de una pelea, cada hechizo de daño pega +1 por cada ronda que pasó (×2 desde el nivel 13, ×3 desde el 21). Sin tope.
+- **Ritmo de combate (híbridos):** lo mismo, para sus golpes con arma **y** sus hechizos.
+- En las peleas cortas casi no se nota; contra jefes, sí. Se ve en el detalle del daño ("concentración" o "ritmo").
+- Cómo quedó, contra jefes al mismo nivel: guerreros 60 a 69%, magos 41 a 46%, híbridos 33 a 53%. Todavía no están parejos del todo: sigo.
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
 ## Versión 3.62.0: sin Golpe fuerte (menos botones, todos parejos)
 
 - **Se va el Golpe fuerte** (y la furia). Con él listo nadie usaba "Atacar", y el guerrero tenía más botones de daño que los demás. Los **híbridos** tampoco lo tienen: ya pegan con arma y con magia.

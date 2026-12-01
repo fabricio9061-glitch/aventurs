@@ -341,7 +341,9 @@
     if (wbane) extras.push({ label: st.weapon.bane.label || 'arma', n: wbane });
     const sealDmg = pmark ? pmark.dmg || 0 : 0; // v3.13
     if (sealDmg) extras.push({ label: pmark.label || 'sello', n: sealDmg });
-    rawDmg += frenzy + beast + markDmg + giant + (instinct ? instinct.n : 0) + rush + (core ? core.main : 0) + wbane + sealDmg;
+    const focus = B().focusBonus ? B().focusBonus(p, c, 'weapon') : 0; // v3.63.0: Ritmo de combate (híbridos)
+    if (focus) extras.push({ label: 'ritmo', n: focus });
+    rawDmg += frenzy + beast + markDmg + giant + (instinct ? instinct.n : 0) + rush + (core ? core.main : 0) + wbane + sealDmg + focus;
     let finalDmg = mitigate(rawDmg, es.armor, r.crit);
     addFury(c, p, 'hit'); // v3.61.0: cada golpe que acierta junta furia
     // v3.46.5: Caparazón / Gelatinoso: cada golpe de arma, un cuarto menos (el crítico no)
@@ -688,6 +690,8 @@
         if (dmgMult !== 1) rawDmg = Math.max(1, Math.round(rawDmg * dmgMult));
         if (tcrit) rawDmg *= 2;
         rawDmg += flame; // v3.11: Llama interior, después del crítico
+        const sfocus = B().focusBonus ? B().focusBonus(p, c, 'spell') : 0; // v3.63.0: Concentración (magos) y Ritmo (híbridos)
+        rawDmg += sfocus;
         // v3.13: Sello de cenizas: si ya se quemaba, la quemadura explota (daño de más) y se apaga
         const det = hadDet ? A.Utils.rollDice(SC().val(spell.detonate.dice, SC().band(p))) : 0;
         rawDmg += det;
@@ -705,7 +709,7 @@
           actor: p.name, target: t.displayName, actorIcon: '',
           rawDmg, targetArmor: armor, dmg: finalDmg, hpAfter: t.hp, hpMax: t.maxHp,
           damageDice: power ? `${tDice}+${power}` : tDice,
-          extras: flame || det ? [flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null].filter(Boolean) : undefined,
+          extras: flame || det || sfocus ? [flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null, sfocus ? { label: A.Balance.classOf(p) === 'mage' ? 'concentración' : 'ritmo', n: sfocus } : null].filter(Boolean) : undefined,
           spell: spell.name, ...roll, result: tcrit ? 'crit' : 'hit',
           fx: { kind: 'spell', actor: 'player', target: fxKey(t), element: spellElement(spell), icon: '', crit: tcrit, chain: i > 0 },
           spellId: spell.id,
