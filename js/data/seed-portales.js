@@ -174,7 +174,7 @@
       drops: [{ itemId: 'mat_aleacion', chance: 0.5, kind: 'related' }, { itemId: 'mat_circuito', chance: 0.35, kind: 'related' }] }),
     D({ id: 'virus_ia', name: 'Virus de la IA', tier: 19, category: 'normal', family: ['spirit', 'arcane'], tags: ['ethereal', 'machine'], biome: ['machine'], speed: 15, regions: ['torre_datos'], spawn: SPAWN(1, 2), ...stats(19, 'normal', { hp: 0.85, dmg: 1.1 }), skills: ['etereo', 'antimagia', 'ilusion'],
       description: 'Un fantasma hecho de luz verde y números. Se mete en tu cabeza como se mete en las máquinas, y apaga tu magia.',
-      sprite: { t: 'ghost', b: '#2aa050', c: '#80ffa0', e: '#ffffff', a: '#c0ffd0' },
+      sprite: { t: 'virus_ia', b: '#2aa050', c: '#80ffa0', e: '#ffffff', a: '#c0ffd0' },
       drops: [{ itemId: 'mat_codigo', chance: 0.45, kind: 'own' }, { itemId: 'mat_chip', chance: 0.25, kind: 'related' }] }),
     D({ id: 'exterminador', name: 'Exterminador', tier: 20, category: 'strong', family: ['construct', 'humanoid'], tags: ['machine', 'armored'], biome: ['machine'], speed: 11, regions: ['torre_datos'], spawn: SPAWN(1, 1), ...stats(20, 'strong'), skills: ['constructo', 'valiente', 'disparo', 'regeneracion'],
       description: 'El más nuevo. Debajo de la piel de mentira hay un esqueleto de metal que se vuelve a armar solo. No se detiene. Nunca.',

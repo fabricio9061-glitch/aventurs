@@ -1480,6 +1480,11 @@
     if (o.fire) for (const [x, y] of [[16 - sh - 1, tt - 1], [16 + sh + 1, tt - 1.5], [16 - sh, tt - 3], [16 + sh - 0.5, tt - 3.5]]) {
       P.line([[x, y + 1.5], [x + 0.3, y - 1.5]], 0.9, 0.3, 'f');
     }
+    // v3.57.0: el que camina dormido (zetas que suben)
+    if (o.sleep) {
+      const zz = (x, y, n) => { for (let i = 0; i < n; i++) { P.fine(x + i * 0.5, y, 'g'); P.fine(x + i * 0.5, y + (n - 1) * 0.5, 'g'); P.fine(x + (n - 1 - i) * 0.5, y + i * 0.5, 'g'); } };
+      zz(22.5, 6.5, 3); zz(25, 3.5, 4); zz(28, 0.5, 5);
+    }
   }
 
   // ============================================================
@@ -2660,7 +2665,194 @@
     for (const [x, y] of [[2.4, 16.6 - fl], [4.6, 20.4], [1.8, 23.8 - fl], [9.6, 5.2 - fl], [3.4, 9.2 + fl]]) P.fine(x, y, y < 12 ? 'g' : 'f');
   }
 
+  // ============================================================
+  // v3.57.0: criaturas que parecían fantasmas, con dibujo propio
+  // ============================================================
+
+  /** Unos y ceros que flotan (código), en píxeles finos. */
+  function codeBit(P, x, y, one, k) {
+    if (one) { for (let i = 0; i < 4; i++) P.fine(x + 0.5, y + i * 0.5, k); P.fine(x, y + 0.5, k); P.fine(x, y + 1.5, k); P.fine(x + 1, y + 1.5, k); return; }
+    for (const [dx, dy] of [[0, 0], [0.5, 0], [1, 0], [0, 0.5], [1, 0.5], [0, 1], [1, 1], [0, 1.5], [0.5, 1.5], [1, 1.5]]) P.fine(x + dx, y + dy, k);
+  }
+
+  /** Titán celeste: un gigante de mármol que sostiene un pedazo de cielo con los brazos. */
+  function planSkyTitan(P, o) {
+    const GY = 29.5, u = o.breath ? 0.5 : 0;
+    // el cielo que sostiene (con estrellas) y las nubes de abajo
+    P.ell(16, 4.4 - u, 15, 3.8, 'sky');
+    P.recolor(['sky'], 'sky~', (x, y) => y > 5.4 - u);
+    for (const [x, rx] of [[3.5, 2.6], [8.5, 3.2], [16, 3.6], [23.5, 3.2], [28.5, 2.6]]) P.ell(x, 7.6 - u, rx, 1.5, 'c');
+    for (const [x, y] of [[5.5, 3.6], [10.5, 2.2], [14.5, 4.4], [19.5, 2.4], [25, 3.8], [8, 5.2], [22, 5.4], [17.5, 2.8], [28, 4.6]]) P.fine(x, y - u, 'hl');
+    P.put(12.5, 2.6 - u, 'g'); P.put(23, 2.4 - u, 'g');
+    // piernas (abiertas, firmes en el piso)
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 2.8, 20], [16 + d * 4.4, 24.6], [16 + d * 4.8, GY - 1.8]], 2.4, 1.9, 'b');
+      P.rect(16 + d * 4.8 - 2.6, GY - 2, 5.2, 2, 'b~');
+      P.rect(16 + d * 4.6 - 1.8, 24, 3.6, 1, 'a');
+    }
+    // brazos levantados hasta el cielo
+    for (const d of [-1, 1]) {
+      P.line([[16 + d * 5.6, 12.6], [16 + d * 8.6, 11], [16 + d * 9.8, 8.2 - u]], 2, 1.6, 'b');
+      P.ell(16 + d * 9.8, 7.6 - u, 2, 1.5, 'b');
+      P.rect(16 + d * 8.8 - 1.7, 9.6, 3.4, 1.2, 'a');
+    }
+    // torso
+    P.poly([[9.2, 11.4], [22.8, 11.4], [21.4, 16.5], [19.8, 20.8], [12.2, 20.8], [10.6, 16.5]], 'b');
+    P.ell(13.3, 13.9, 2.6, 1.9, 'c'); P.ell(18.7, 13.9, 2.6, 1.9, 'c');
+    P.line([[16, 12.6], [16, 19.6]], 0.3, 0.3, 'b~');
+    for (const y of [16.9, 18.7]) { P.line([[13.4, y], [15.3, y]], 0.3, 0.3, 'b~'); P.line([[16.7, y], [18.6, y]], 0.3, 0.3, 'b~'); }
+    // cinturón dorado y faldón
+    P.poly([[12.2, 20.8], [19.8, 20.8], [20.8, 25], [11.2, 25]], 'cl');
+    P.recolor(['cl'], 'cl~', (x) => Math.floor(x) % 3 === 0);
+    P.rect(11.8, 19.8, 8.4, 1.5, 'a');
+    P.put(15.5, 19.9, 'g');
+    // cabeza chica entre los hombros, barba de nube
+    P.ell(16, 10.4, 2.8, 2.7, 'b');
+    P.ell(16, 12.6, 2.9, 1.9, 'c');
+    P.ell(14.2, 12.9, 1.2, 1.4, 'c'); P.ell(17.8, 12.9, 1.2, 1.4, 'c');
+    P.rect(14.4, 9.8, 1.2, 0.8, 'e'); P.rect(16.6, 9.8, 1.2, 0.8, 'e');
+    P.rect(13.6, 8.6, 4.8, 0.6, 'a');
+    // vetas del mármol
+    P.recolor(['b'], 'b~', (x, y) => ((Math.floor(x * 2) * 3 + Math.floor(y * 2) * 5) % 23 === 0));
+  }
+
+  /** Virus de la IA: un virus de máquina (cápsula de seis lados con pantalla, cola y patitas) entre unos y ceros. */
+  function planVirus(P, o) {
+    const u = o.breath ? 0.6 : 0, cy = 9.4 - u;
+    const hex = (r, dy = 0) => Array.from({ length: 6 }, (_, i) => { const a = Math.PI / 6 + i * Math.PI / 3; return [16 + Math.cos(a) * r, cy + dy + Math.sin(a) * r]; });
+    // patitas (tres por lado, dobladas)
+    for (const d of [-1, 1]) {
+      for (const [kx, fx, w] of [[6.5, 8.5, 0.55], [4.8, 6, 0.5], [3, 3.4, 0.45]]) {
+        P.line([[16 + d * 2.6, 23.4 - u], [16 + d * kx, 21.2 - u], [16 + d * fx, 29]], w, w * 0.8, d < 0 ? 'b' : 'b~');
+      }
+    }
+    // cola (vaina con anillos) y plato de abajo
+    P.rect(14.4, 16.4 - u, 3.2, 6.6, 'b~');
+    for (let y = 17 - u; y < 22.6 - u; y += 1.4) P.rect(14.4, y, 3.2, 0.6, 'c');
+    P.poly([[11.6, 22.6 - u], [20.4, 22.6 - u], [19.4, 24.2 - u], [12.6, 24.2 - u]], 'b');
+    P.rect(13.6, 15.4 - u, 4.8, 1.3, 'a');
+    // cápsula de seis lados con pantalla negra
+    P.poly(hex(7.2), 'b');
+    for (const [x, y] of hex(7.2)) P.line([[16, cy], [x, y]], 0.3, 0.3, 'c');
+    P.recolor(['b'], 'c', (x, y) => y < cy - 3.8 && x < 17);
+    P.poly(hex(5), 'k');
+    // ojos cuadrados y boca de dientes de sierra
+    if (o.blink) { P.rect(12.8, cy - 0.6, 2.4, 0.6, 'g'); P.rect(16.8, cy - 0.6, 2.4, 0.6, 'g'); }
+    else { P.rect(12.8, cy - 2, 2.4, 2.2, 'e'); P.rect(16.8, cy - 2, 2.4, 2.2, 'e'); P.rect(13.8, cy - 1.2, 1, 1, 'k'); P.rect(17.8, cy - 1.2, 1, 1, 'k'); }
+    P.line([[12.6, cy + 2.4], [13.6, cy + 1.6], [14.6, cy + 2.4], [15.6, cy + 1.6], [16.6, cy + 2.4], [17.6, cy + 1.6], [18.6, cy + 2.4], [19.4, cy + 1.8]], 0.3, 0.3, 'g');
+    // líneas de pantalla
+    P.recolor(['k'], 'k~', (x, y) => Math.floor(y * 2) % 3 === 0);
+    // pedacitos cortados (falla de imagen) y unos y ceros
+    for (const [x, y, w] of [[23.6, 6.2, 3], [3.2, 12, 2.6], [24.2, 13.4, 2], [5.6, 4.4, 2.2]]) P.rect(x, y - u, w, 0.5, 'g');
+    for (const [x, y, one] of [[2.4, 6.8, 1], [27.6, 8.8, 0], [3.4, 16.6, 0], [26.8, 17.4, 1], [6.6, 1.2, 0], [24.6, 1.6, 1], [28.4, 24.2, 0], [1.8, 23.4, 1]]) codeBit(P, x, y, one, 'g');
+  }
+
+  /** Pesadilla: un caballo de humo que galopa (patas y cola se deshacen en humo). */
+  function planNightmare(P, o) {
+    const u = o.breath ? 0.6 : 0;
+    // cola de humo
+    P.line(bez([24.5, 14.5], [28.5, 11.5], [30, 17], [31, 21 - u], 12), 1.9, 0.4, 'c');
+    P.line(bez([24.5, 16], [27.5, 17], [27.5, 22], [29.5, 25.5 - u], 10), 1.2, 0.3, 'c~');
+    // patas de lejos
+    P.line([[21.5, 19], [24.5, 22.5], [23.6, 26.8]], 1.3, 0.8, 'b~');
+    P.line([[12, 18.5], [8.6, 20.4], [9.6, 23.6]], 1.2, 0.8, 'b~');
+    // cuerpo y cuello
+    P.ell(18, 16.2, 7.6, 4.4, 'b');
+    P.line([[12.4, 15.6], [10.6, 11.6], [9.4, 8.8]], 2.9, 2, 'b');
+    // cabeza (mira a la izquierda, hocico abajo)
+    P.poly([[11, 7.6], [8.4, 5.6], [5.4, 7.8], [2.6, 11.2], [2.6, 13], [4.6, 13.4], [7.4, 11.4], [10.4, 10.6]], 'b');
+    P.poly([[8.4, 6.4], [9, 2.8], [10.4, 6.2]], 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 6, 8.6, 2.8, 1.6));
+    // patas de cerca
+    P.line([[13.6, 18.8], [12.4, 23.4], [12.6, 27.2]], 1.4, 0.9, 'b');
+    P.line([[22.6, 19.2], [25.4, 23.2], [23.8, 27.2]], 1.5, 0.9, 'b');
+    // panza oscura y costillas de luz
+    P.recolor(['b'], 'b~', (x, y) => y > 18.4 && x > 11.5);
+    for (let i = 0; i < 3; i++) P.line(bez([16.4 + i * 2.2, 13.4], [15.2 + i * 2.2, 15.6], [15.4 + i * 2.2, 17.6], [16.8 + i * 2.2, 19], 8), 0.3, 0.3, 't');
+    // las patas se deshacen en humo
+    P.recolor(['b', 'b~'], 'c', (x, y) => y > 24.6);
+    P.recolor(['c'], null, (x, y) => y > 25.8 && (Math.floor(x * 2) + Math.floor(y * 2)) % 2 === 0);
+    for (const [x0, y0, d] of [[12.6, 26.6, -1], [23.8, 26.6, 1], [9.6, 23.2, -1], [23.6, 26.2, -1]]) P.line(bez([x0, y0], [x0 + d * 0.4, y0 + 1.6], [x0 + d * 2.6, y0 + 2.2], [x0 + d * 3.2, y0 + 0.6], 8), 0.5, 0.15, 'c~');
+    // crin de humo que se levanta
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5, bx = 10.6 + t * 3.4, by = 5.8 + t * 8;
+      P.line([[bx, by], [bx + 2.4, by - 2.6 - (i % 2) * 0.8 + u], [bx + 4, by - 3.2 + u]], 1, 0.25, 'c');
+    }
+    // ojo encendido, ollar y humito de la nariz
+    if (o.blink) P.rect(6.6, 8.6, 1.6, 0.5, 'k');
+    else { P.rect(6.6, 8.2, 1.6, 1, 'e'); P.fine(6.8, 8.4, 'hl'); }
+    P.fine(3.4, 12, 'k');
+    for (const [x, y] of [[1.4, 13.6], [0.8, 14.8], [1.8, 15.6]]) P.fine(x, y - u, 'c');
+  }
+
+  /** Sombra viviente: una sombra larga que sale de un charco oscuro y estira las manos hacia tus pies. */
+  function planShadow(P, o) {
+    const u = o.breath ? 0.6 : 0;
+    // el charco en el piso
+    P.ell(18.5, 28.4, 11.5, 1.7, 'b');
+    // brazo de atrás (colgando)
+    P.line([[20.4, 13.6 + u], [24, 18.4], [25, 23]], 1, 0.4, 'b~');
+    // cuerpo estirado e inclinado hacia adelante, con los bordes deshilachados
+    P.poly([[18.4, 28.6], [25.2, 28.6], [23.8, 23], [23.2, 17.4], [21.8, 12.2 + u], [17.6, 10 + u], [13.6, 11 + u], [14.4, 15.4], [16.4, 20], [17.2, 24.6]], 'b');
+    for (const [x, y] of [[23.4, 15.4], [24.2, 20], [24.6, 24.2]]) P.poly([[x - 0.8, y - 1], [x + 1.8, y + 0.2], [x - 0.4, y + 1.2]], 'b');
+    // cabeza alargada
+    P.ell(14.6, 7.8 + u, 3, 3.6, 'b');
+    P.line([[16, 6 + u], [18.6, 4 + u], [20.4, 4.6 + u]], 0.8, 0.2, 'b');
+    // brazo de adelante: largo, baja hasta el piso con dedos de garra
+    P.line([[16, 12.4 + u], [11.6, 16.6], [7.4, 22.4], [5.4, 25.6]], 1.2, 0.6, 'b');
+    for (const [dx, dy] of [[-2.8, 2.6], [-1.4, 3.2], [0, 3.2], [1, 2.4]]) P.line([[5.4, 25.6], [5.4 + dx * 0.6, 25.6 + dy * 0.5], [5.4 + dx, 25.6 + dy]], 0.4, 0.2, 'b');
+    // borde de luz del lado de la luz
+    P.recolor(['b'], 'c', (x, y) => y < 27 && y > 4 && !inE(x, y, 15.2, 8.2 + u, 2.4, 3) && !inPoly(x - 0.6, y, [[18.4, 28.6], [25.2, 28.6], [23.8, 23], [23.2, 17.4], [21.8, 12.2], [17.6, 10], [13.6, 11], [14.4, 15.4], [16.4, 20], [17.2, 24.6]]) && x < 19);
+    // ojos encendidos y una sonrisa finita
+    if (o.blink) { P.rect(12.8, 8.4 + u, 1.2, 0.4, 'e~'); P.rect(15.2, 8.4 + u, 1.2, 0.4, 'e~'); }
+    else { P.rect(12.8, 7.8 + u, 1.2, 1, 'e'); P.rect(15.2, 7.8 + u, 1.2, 1, 'e'); }
+    P.line([[12.8, 10.6 + u], [14.2, 11.2 + u], [16, 10.6 + u]], 0.25, 0.25, 'e~');
+    // olas en el charco
+    for (const x of [10, 14, 26.5]) P.line([[x, 28.4], [x + 2, 28.4]], 0.25, 0.25, 'c');
+  }
+
+  /** Eco del vacío: algo que el Devorador se comió, partido en dos mitades que se separan, con ecos alrededor. */
+  function planEcho(P, o) {
+    const u = o.breath ? 0.7 : 0;
+    // ecos (anillos cortados) detrás
+    for (const r of [12.6, 14.6]) {
+      for (let a = -0.9; a <= 0.9; a += 0.06) {
+        if (Math.floor(a * 8) % 3 === 0) continue;
+        P.fine(16 + Math.cos(a + Math.PI) * r, 14 + Math.sin(a + Math.PI) * r * 0.9, 'c~');
+        P.fine(16 + Math.cos(a) * r, 14 + Math.sin(a) * r * 0.9, 'c~');
+      }
+    }
+    const crack = [[15.4, 2.6], [14, 6.4], [15.8, 9.6], [14.2, 13], [16, 16.4], [14.4, 19.6], [15.6, 23.2], [14.8, 26.6]];
+    const half = (d, sx, sy) => {
+      const edge = crack.map(([x, y]) => [x + (d > 0 ? 1.2 : 0) + sx, y + sy]);
+      const outer = [[16, 2.4], [10.4, 3.8], [6.8, 8.4], [5.8, 14], [7, 19.6], [9.6, 23.6], [12.6, 27.4], [15, 28]]
+        .map(([x, y]) => [d < 0 ? x + sx : 32 - x + sx, y + sy]);
+      P.poly(outer.concat(edge.slice().reverse()), d < 0 ? 'b' : 'b~');
+      // ojo grande en cada mitad
+      const ex = (d < 0 ? 10.8 : 21.2) + sx, ey = 11 + sy;
+      P.ell(ex, ey, 2.6, 2.2, 'k');
+      if (o.blink) P.rect(ex - 2, ey, 4, 0.5, 'e~');
+      else { P.ell(ex, ey, 1.8, 1.6, 'e'); P.ell(ex + d * 0.4, ey, 0.7, 1.2, 'k'); P.fine(ex - 1, ey - 0.8, 'hl'); }
+      // media boca con dientes
+      const my = 19.6 + sy;
+      for (let i = 0; i < 3; i++) {
+        const x = (d < 0 ? 9.6 + i * 1.6 : 19.2 + i * 1.6) + sx;
+        P.poly([[x, my], [x + 1.4, my], [x + 0.7, my + 1.6]], 't');
+      }
+      // estrellitas del vacío adentro
+      for (const [x, y] of [[9, 6.6], [12.4, 15.6], [8.4, 16.8], [11.6, 24.4], [13, 8]]) P.fine((d < 0 ? x : 32 - x) + sx, y + sy, 'hl');
+    };
+    half(-1, -1.6, -u);
+    half(1, 1.6, u);
+    // borde de luz arriba a la izquierda
+    P.recolor(['b'], 'c', (x, y) => !inE(x, y, 11.6, 15.6, 6.6, 12.4) && y < 15 && x < 12);
+    // pedazos sueltos y chispas en la grieta
+    for (const [x, y, s] of [[16, 5.4, 0.8], [16.4, 12, 0.6], [15.6, 21.4, 0.7], [27.6, 4, 0.7], [3.4, 25.6, 0.6]]) P.poly([[x - s, y], [x, y - s * 1.3], [x + s, y + 0.2], [x, y + s]], 'c');
+    for (const [x, y] of [[16, 8.4], [15.8, 15.4], [16.2, 18.6], [16, 25]]) P.fine(x, y, 'e');
+  }
+
   const PLANS = {
+    skyTitan: planSkyTitan, virus: planVirus, nightmare: planNightmare, shadow: planShadow, echo: planEcho, // v3.57.0
     magmaDragon: planMagmaDragon, // v3.54.0
     dino: planDino, ptero: planPtero, tank: planTank, core: planCore, // v3.38
     beast: planBeast, dragon: planDragon, bird: planBird, owl: planOwl, bat: planBat,
@@ -2720,7 +2912,13 @@
     cthulhu: { plan: 'humanoid', p: { sk: '#3a6a4a', h: '#1a3a2a', cl: '#1a2a20', cl2: '#0e1a14', wg: '#2a3a2e', a: '#6a8a5a', e: '#e0ff60' }, o: { size: 'huge', head: 'octopus', wings: 'bat', outfit: 'none', claws: true, weapon: 'none' } },
     unicornio: { plan: 'beast', s: 1, p: { b: '#f4f2fa', c: '#ffffff', h: '#c8a0f0', a: '#f0d060', e: '#6a4ac8', o: '#b8b0c8' }, o: { len: 17, h: 9.5, leg: 7, legW: 1.3, head: 3.8, snout: 3.8, snoutH: 2.6, ears: 'pointy', tail: 'bushy', neck: 3.4, mane: 'horse', feet: 'hoof', horns: 'unicorn' } },
     ciervo_astral: { plan: 'beast', s: 0.96, p: { b: '#c8d0f0', c: '#ffffff', a: '#9af0d0', e: '#3a6ac8' }, o: { len: 16, h: 9, leg: 7, legW: 1.2, head: 3.6, snout: 3.4, snoutH: 2.4, ears: 'pointy', tail: 'thin', neck: 3, horns: 'goat' } },
-    pesadilla: { plan: 'ghost', s: 1, p: { b: '#3a2a5a', c: '#6a4a9a', e: '#ff3a6a', t: '#d0c0f0' } },
+    pesadilla: { plan: 'nightmare', s: 1, p: { b: '#3a2a5a', c: '#8a6ac0', e: '#ff3a6a', t: '#d0c0f0' } }, // v3.57.0: caballo de humo
+    // v3.57.0: dibujos propios para los que parecían fantasmas
+    titan_celeste: { plan: 'skyTitan', s: 1, p: { b: '#e8e0d0', c: '#ffffff', a: '#e0c060', cl: '#5a7ad0', sky: '#3a5ab0', e: '#80d8ff', g: '#fff0a0' } },
+    virus_ia: { plan: 'virus', s: 1, p: { b: '#2aa050', c: '#80ffa0', a: '#c0ffd0', e: '#ffffff', g: '#60ff90', k: '#0a1a10' } },
+    sombra_viviente: { plan: 'shadow', s: 1, p: { b: '#1a1420', c: '#7a6a9a', e: '#c090ff' } },
+    eco_vacio: { plan: 'echo', s: 1, p: { b: '#1a1426', c: '#4a3a6a', e: '#c090ff', t: '#d8d0f0' } },
+    durmiente: { plan: 'humanoid', p: { sk: '#a8e0b8', h: '#6a7a60', cl: '#5a9a78', cl2: '#3a6a50', a: '#d8f0e0', g: '#e8fff0', e: '#e8fff0' }, o: { size: 'medium', hair: 'messy', hat: 'gnome', outfit: 'rags', pose: 'forward', weapon: 'none', sleep: true, blink: true } },
     esqueleto_pirata: { plan: 'humanoid', p: { t: '#e8e0c8', cl: '#5a4a3a', cl2: '#8a1a1a', m: '#a0a8b0', wd: '#5a3a1a', e: '#60c0ff' }, o: { size: 'medium', body: 'skeleton', head: 'skull', hat: 'bandana', weapon: 'sword' } },
     contramaestre: { plan: 'humanoid', p: { sk: '#b8805a', cl: '#6a3a2a', cl2: '#2a2a2a', h: '#2a1a12', m: '#a8b0ba', wd: '#5a3a1a', a: '#d4a42c', e: '#201510' }, o: { size: 'large', hat: 'bandana', beard: 'long', outfit: 'tunic', weapon: 'axe', brows: true } },
     capitan_pirata: { plan: 'humanoid', p: { sk: '#d0986e', h: '#141010', cl: '#7a1a1a', cl2: '#1a1418', a: '#d4a42c', t: '#e8e0c8', m: '#c8d0da', wd: '#5a3a1a', e: '#201510' }, o: { size: 'medium', hat: 'tricorn', patch: true, beard: 'long', outfit: 'suit', cloak: true, weapon: 'sword', weapon2: 'gun' } },
@@ -2947,7 +3145,7 @@
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
   // 1 píxel; los que pisan el piso bajan el lomo 1 píxel (las patas quedan).
-  const FLOATERS = new Set(['faerieDragon', 'soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
+  const FLOATERS = new Set(['faerieDragon', 'soulEater', 'voidHorror', 'seraph', 'throne', 'cherub', 'ptero', 'core', 'bat', 'ghost', 'virus', 'echo', 'elemental', 'eye', 'jelly', 'moth', 'drone', 'fish', 'tentacle']);
   const NO_SQUASH = new Set(['humanoid', 'worm', 'tank']);
 
   function shiftRowsDown(g, cut) {
@@ -2997,7 +3195,7 @@
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
       let o = spec.o || {};
-      if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 };
+      if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 || !!o.sleep }; // v3.57.0: el durmiente tiene siempre los ojos cerrados
       (PLANS[spec.plan] || planBeast)(P, o);
       if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
       return { cols: finalize(g, resolvePalette(spec.p || {})), w: W };
