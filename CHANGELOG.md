@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.68.0: habilidades de criaturas con porcentaje fijo
+
+- Maldición, Encantar, Telaraña, Rugido, los alientos y todas las habilidades de criaturas que antes se resistían con el dado más tu Fuerza, Agilidad o Ingenio ahora funcionan con un **porcentaje fijo, igual para todas las razas**:
+  - De una criatura común: funciona el 40% de las veces (resistís el 60%).
+  - De un jefe: 50%. De una élite: 5% más.
+  - Las que dicen "más difícil" (como la Mirada de piedra): 5% más por cada punto.
+- Se sigue tirando el dado para que lo veas, y el registro dice qué porcentaje tenías de resistir.
+- Se fue el +2 para resistir que les quedaba a las razas que antes eran guerreras.
+- La Suerte del Mediano (volver a tirar los 1) sigue funcionando.
+- Cambian las reglas del grupo: los dos tienen que actualizar.
+
 ## Versión 3.67.0: pasivas de raza, segunda vuelta
 
 - Segunda vuelta de igualar razas, cada una por su lado fuerte. Ahora todas van de 66 a 72 en el puntaje (rachas, grupos y jefes), salvo la Dríade (76), que gana curando y aguantando.

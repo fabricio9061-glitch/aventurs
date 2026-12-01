@@ -308,7 +308,7 @@
   const TAG_EFFECT_CHANCE = 0.25;
   // v2.5: sangrado y veneno se acumulan hasta 3 a la vez
   const MAX_STACKS = 3;
-  // v2.5: lo que suman los guerreros para resistir con agilidad o ingenio
+  // v2.5: lo que sumaban los guerreros para resistir (v3.68.0: ya no se usa; resistir es un porcentaje fijo)
   const WARRIOR_SAVE = 2;
   // v2.4: si una misión en curso pide un objeto y todavía te falta, cae al menos la mitad de las veces
   const QUEST_DROP_CHANCE = 0.5;

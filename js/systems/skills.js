@@ -107,7 +107,7 @@
     infectar: {
       kind: 'active', name: 'Mordida infecciosa', icon: 'poison', act: 'strike', cd: 3,
       onHit: { type: 'poison', save: 'fuerza', turns: 3 },
-      text: 'Si te muerde, resistí con fuerza o te infecta (veneno).',
+      text: 'Si te muerde, si no lo resistís, te infecta (veneno).',
       hit: ['{E} te muerde y la herida se pone negra: {d} de daño.'],
       miss: ['{E} intenta morderte, pero {lo} esquivás.'],
       fail: 'La infección te entra en la sangre.', resist: 'Tu cuerpo aguanta la infección.',
@@ -116,7 +116,7 @@
     colmillos_veneno: {
       kind: 'active', name: 'Colmillos venenosos', icon: 'poison', act: 'strike', cd: 3,
       onHit: { type: 'poison', save: 'fuerza', turns: 3, plus: 1 },
-      text: 'Si te muerde, resistí con fuerza o te envenena fuerte.',
+      text: 'Si te muerde, si no lo resistís, te envenena fuerte.',
       hit: ['{E} te clava los colmillos venenosos: {d} de daño.'],
       miss: ['{E} lanza la cabeza hacia vos, pero muerde el aire.'],
       fail: 'El veneno te quema por dentro.', resist: 'Apretás la herida y el veneno no prende.',
@@ -125,7 +125,7 @@
     picadura: {
       kind: 'active', name: 'Aguijón', icon: 'poison', act: 'strike', cd: 3,
       onHit: { type: 'poison', save: 'fuerza', turns: 3, plus: 1 },
-      text: 'Si te pica, resistí con fuerza o te envenena fuerte.',
+      text: 'Si te pica, si no lo resistís, te envenena fuerte.',
       hit: ['{E} te clava el aguijón: {d} de daño.', 'El aguijón de {e} se te hunde en la carne: {d} de daño.'],
       miss: ['El aguijón de {e} se clava en el suelo, al lado tuyo.'],
       fail: 'El veneno te quema por dentro.', resist: 'Apretás la herida y el veneno no prende.',
@@ -141,7 +141,7 @@
     picotazo: {
       kind: 'active', name: 'Picotazo a los ojos', icon: 'blind', act: 'strike', cd: 3,
       onHit: { type: 'blind', save: 'agilidad', turns: 2 },
-      text: 'Va directo a tus ojos: resistí con agilidad o quedás medio ciego.',
+      text: 'Va directo a tus ojos: si no lo resistís, quedás medio ciego.',
       hit: ['{E} se lanza a tu cara a picotazos: {d} de daño.'],
       miss: ['{E} va directo a tus ojos, pero te cubrís a tiempo.'],
       fail: 'Te lastima los ojos: no ves bien.', resist: 'Cerrás los ojos justo a tiempo.',
@@ -157,7 +157,7 @@
     embestida: {
       kind: 'active', name: 'Embestida', icon: 'arrow-down', act: 'strike', cd: 3, atk: -1, mult: 1.5,
       onHit: { type: 'prone', save: 'fuerza', turns: 2 },
-      text: 'Carga con todo: 50% más de daño y, si no resistís con fuerza, te tira al suelo.',
+      text: 'Carga con todo: 50% más de daño y, si no lo resistís, te tira al suelo.',
       hit: ['{E} toma carrera y te embiste con todo: {d} de daño.'],
       miss: ['{E} carga contra vos, pero te hacés a un lado y pasa de largo.'],
       fail: 'El golpe te tira al suelo: te cuesta defenderte.', resist: 'Aguantás el impacto sin caer.',
@@ -166,7 +166,7 @@
     derribo: {
       kind: 'active', name: 'Derribo', icon: 'arrow-down', act: 'strike', cd: 3,
       onHit: { type: 'prone', save: 'fuerza', turns: 2 },
-      text: 'Se te tira encima: si no resistís con fuerza, caés al suelo (−3 de defensa).',
+      text: 'Se te tira encima: si no lo resistís, caés al suelo (−3 de defensa).',
       hit: ['{E} se te tira encima para voltearte: {d} de daño.'],
       miss: ['{E} intenta voltearte, pero {lo} esquivás.'],
       fail: 'Caés al suelo: te cuesta defenderte.', resist: 'Afirmás los pies y no caés.',
@@ -175,7 +175,7 @@
     aturdir: {
       kind: 'active', name: 'Golpe aturdidor', icon: 'hourglass', act: 'strike', cd: 5, mult: 1.1,
       onHit: { type: 'stun', save: 'fuerza', turns: 1 },
-      text: 'Un golpe tremendo: si no resistís con fuerza, perdés tu próximo turno.',
+      text: 'Un golpe tremendo: si no lo resistís, perdés tu próximo turno.',
       hit: ['{E} te da un golpe tremendo en la cabeza: {d} de daño.'],
       miss: ['{E} descarga un golpe enorme, pero te agachás a tiempo.'],
       fail: 'Ves todo negro un momento: perdés el próximo turno.', resist: 'Sacudís la cabeza y seguís en pie.',
@@ -184,7 +184,7 @@
     agarre: {
       kind: 'active', name: 'Agarre', icon: 'lock', act: 'strike', cd: 3,
       onHit: { type: 'grab', save: 'fuerza', turns: 3 },
-      text: 'Te atrapa: si no resistís con fuerza, no podés huir y te cuesta pegar.',
+      text: 'Te atrapa: si no lo resistís, no podés huir y te cuesta pegar.',
       hit: ['{E} te atrapa y te aprieta: {d} de daño.'],
       miss: ['{E} intenta agarrarte, pero te escurrís.'],
       fail: 'Quedás atrapado: no podés escapar y te cuesta pegar.', resist: 'Te zafás de un tirón.',
@@ -193,7 +193,7 @@
     lengua: {
       kind: 'active', name: 'Lengua pegajosa', icon: 'lock', act: 'strike', cd: 3,
       onHit: { type: 'grab', save: 'agilidad', turns: 3 },
-      text: 'Te pega un lengüetazo: si no resistís con agilidad, quedás pegado.',
+      text: 'Te pega un lengüetazo: si no lo resistís, quedás pegado.',
       hit: ['La lengua de {e} te pega un latigazo y se te queda pegada: {d} de daño.'],
       miss: ['{E} lanza la lengua, pero te agachás.'],
       fail: 'Quedás pegado a su lengua: no podés escapar.', resist: 'Te despegás de un tirón.',
@@ -202,7 +202,7 @@
     acido: {
       kind: 'active', name: 'Escupitajo ácido', icon: 'poison', act: 'strike', cd: 3,
       onHit: { type: 'corrode', save: 'agilidad', turns: 3 },
-      text: 'Te escupe ácido: si no resistís con agilidad, te carcome la armadura (−2).',
+      text: 'Te escupe ácido: si no lo resistís, te carcome la armadura (−2).',
       hit: ['{E} te escupe ácido: {d} de daño.'],
       miss: ['El ácido de {e} chisporrotea en el suelo, al lado tuyo.'],
       fail: 'El ácido te carcome la armadura.', resist: 'Te sacudís el ácido antes de que haga efecto.',
@@ -260,7 +260,7 @@
     aliento_fuego: {
       kind: 'active', name: 'Aliento de fuego', icon: 'breath', act: 'breath', cd: 5, first: true, mult: 1,
       element: 'fire', status: 'fire', turns: 2, save: 'agilidad',
-      text: 'Escupe fuego a todos: resistí con agilidad para recibir la mitad; si no, te prendés fuego.',
+      text: 'Escupe fuego a todos: si lo resistís, recibís la mitad; si no, te prendés fuego.',
       use: ['{E} toma aire y escupe un torrente de fuego.'],
       fail: 'Las llamas te envuelven: {d} de daño.', resist: 'Te cubrís a tiempo y el fuego solo te roza: {d} de daño.',
       pet: 'Las llamas alcanzan a {p}: {d} de daño.',
@@ -269,7 +269,7 @@
     aliento_hielo: {
       kind: 'active', name: 'Aliento helado', icon: 'ice', act: 'breath', cd: 5, first: true, mult: 1,
       element: 'ice', status: 'cold', turns: 2, save: 'agilidad',
-      text: 'Sopla hielo a todos: resistí con agilidad para recibir la mitad; si no, quedás congelado.',
+      text: 'Sopla hielo a todos: si lo resistís, recibís la mitad; si no, quedás congelado.',
       use: ['{E} sopla una ráfaga helada.'],
       fail: 'El hielo te cubre entero: {d} de daño.', resist: 'Te cubrís a tiempo y la escarcha solo te roza: {d} de daño.',
       pet: 'La escarcha alcanza a {p}: {d} de daño.',
@@ -277,7 +277,7 @@
     },
     pisoton: {
       kind: 'active', name: 'Pisotón', icon: 'arrow-down', act: 'quake', cd: 5, mult: 1, save: 'agilidad', status: 'prone', turns: 2,
-      text: 'Hace temblar el suelo: resistí con agilidad o te caés y te lastimás.',
+      text: 'Hace temblar el suelo: si no lo resistís, te caés y te lastimás.',
       use: ['{E} da un pisotón que hace temblar el suelo.'],
       fail: 'El temblor te tira al suelo: {d} de daño.', resist: 'Saltás a tiempo y el temblor no te alcanza.',
       pet: 'El temblor voltea a {p}: {d} de daño.',
@@ -285,14 +285,14 @@
     },
     hechizo: {
       kind: 'active', name: 'Hechizo', icon: 'spell', act: 'bolt', cd: 3, mult: 1, save: 'ingenio',
-      text: 'Te lanza magia: resistí con ingenio para recibir la mitad.',
+      text: 'Te lanza magia: si lo resistís, recibís la mitad.',
     },
 
     // v3.10: más golpes que aturden (antes casi no había antes del nivel 4)
     cabezazo: {
       kind: 'active', name: 'Cabezazo', icon: 'hourglass', act: 'strike', cd: 5, mult: 1,
       onHit: { type: 'stun', save: 'fuerza', turns: 1 },
-      text: 'Un cabezazo seco: si no resistís con fuerza, perdés tu próximo turno.',
+      text: 'Un cabezazo seco: si no lo resistís, perdés tu próximo turno.',
       hit: ['{E} te da un cabezazo que te hace ver estrellas: {d} de daño.'],
       miss: ['{E} baja la cabeza y embiste, pero lo esquivás.'],
       fail: 'Te zumban los oídos: perdés el próximo turno.', resist: 'Te tambaleás, pero seguís firme.',
@@ -301,7 +301,7 @@
     paralizar: {
       kind: 'active', name: 'Picadura paralizante', icon: 'poison', act: 'strike', cd: 5, mult: 0.9,
       onHit: { type: 'stun', save: 'fuerza', turns: 1 },
-      text: 'Un veneno que paraliza: si no resistís con fuerza, perdés tu próximo turno.',
+      text: 'Un veneno que paraliza: si no lo resistís, perdés tu próximo turno.',
       hit: ['{E} te clava su aguijón: {d} de daño, y un frío te sube por el brazo.'],
       miss: ['{E} intenta picarte, pero te corrés a tiempo.'],
       fail: 'Se te duermen las piernas: perdés el próximo turno.', resist: 'El veneno te hormiguea, pero te movés igual.',
@@ -313,7 +313,7 @@
     herida_maldita: {
       kind: 'active', name: 'Herida maldita', icon: 'bleed', act: 'strike', cd: 4,
       onHit: { type: 'noheal', save: 'fuerza', turns: 3 },
-      text: 'Un golpe que deja la herida abierta: si no resistís con fuerza, durante 3 turnos te curás la mitad.',
+      text: 'Un golpe que deja la herida abierta: si no lo resistís, durante 3 turnos te curás la mitad.',
       hit: ['{E} te abre una herida que no quiere cerrar: {d} de daño.'],
       miss: ['{E} tira un zarpazo sucio, pero no te toca.'],
       fail: 'La herida queda abierta y negra: te curás la mitad.', resist: 'Apretás la herida y se cierra a tiempo.',
@@ -321,85 +321,85 @@
     },
     maldicion_sangre: {
       kind: 'active', name: 'Maldición de sangre', icon: 'skull', act: 'debuff', cd: 5, save: 'ingenio', status: 'noheal', turns: 3,
-      text: 'Te maldice la sangre: si no resistís con ingenio, durante 3 turnos te curás la mitad.',
+      text: 'Te maldice la sangre: si no lo resistís, durante 3 turnos te curás la mitad.',
       use: ['{E} te señala y murmura algo en una lengua muerta.'],
       fail: 'Sentís la sangre espesa y fría: te curás la mitad.', resist: 'Cerrás la mente y la maldición se te resbala.',
     },
     calambre: {
       kind: 'active', name: 'Calambre', icon: 'spark', act: 'debuff', cd: 5, save: 'agilidad', status: 'stun', turns: 1,
-      text: 'Una descarga que te acalambra: resistí con agilidad o perdés tu próximo turno.',
+      text: 'Una descarga que te acalambra: si no lo resistís, perdés tu próximo turno.',
       use: ['{E} chisporrotea y te tira una descarga.'],
       fail: 'Se te acalambra todo el cuerpo: perdés el próximo turno.', resist: 'Saltás a un costado y la descarga pega en el piso.',
     },
     chillido: {
       kind: 'active', name: 'Chillido', icon: 'warning', act: 'debuff', cd: 5, save: 'ingenio', status: 'stun', turns: 1,
-      text: 'Un chillido que aturde: resistí con ingenio o perdés tu próximo turno.',
+      text: 'Un chillido que aturde: si no lo resistís, perdés tu próximo turno.',
       use: ['{E} lanza un chillido que te perfora los oídos.'],
       fail: 'Te tapás los oídos y perdés el próximo turno.', resist: 'Apretás los dientes y aguantás el chillido.',
     },
     telarana: {
       kind: 'active', name: 'Telaraña', icon: 'lock', act: 'debuff', cd: 4, save: 'agilidad', status: 'grab', turns: 3,
-      text: 'Te tira una red: resistí con agilidad o quedás atrapado (no podés huir y pegás peor).',
+      text: 'Te tira una red: si no lo resistís, quedás atrapado (no podés huir y pegás peor).',
       use: ['{E} te lanza una red pegajosa.'],
       fail: 'La telaraña te envuelve: quedás atrapado.', resist: 'Esquivás la red de un salto.',
     },
     encantar: {
       kind: 'active', name: 'Encantar', icon: 'heart', act: 'debuff', cd: 5, save: 'ingenio', status: 'stun', turns: 1,
-      text: 'Te encanta con la voz: resistí con ingenio o perdés tu próximo turno.',
+      text: 'Te encanta con la voz: si no lo resistís, perdés tu próximo turno.',
       use: ['{E} te mira a los ojos y te habla con una voz dulce.'],
       fail: 'Te quedás embobado y perdés el próximo turno.', resist: 'Sacudís la cabeza y rompés el encanto.',
     },
     polvo_sueno: {
       kind: 'active', name: 'Polvo de sueño', icon: 'stars', act: 'debuff', cd: 5, save: 'ingenio', status: 'stun', turns: 1,
-      text: 'Un polvo que da sueño: resistí con ingenio o perdés tu próximo turno.',
+      text: 'Un polvo que da sueño: si no lo resistís, perdés tu próximo turno.',
       use: ['{E} sacude las alas y te tira un polvo brillante.'],
       fail: 'Te pesan los párpados: perdés el próximo turno.', resist: 'Contenés la respiración y el polvo no te hace nada.',
     },
     mirada: {
       kind: 'active', name: 'Mirada de piedra', icon: 'eye', act: 'debuff', cd: 5, save: 'ingenio', dcMod: 1, status: 'stun', turns: 1,
-      text: 'Su mirada te paraliza: resistí con ingenio (más difícil) o perdés tu próximo turno.',
+      text: 'Su mirada te paraliza: si no lo resistís (más difícil), perdés tu próximo turno.',
       use: ['{E} te clava la mirada.'],
       fail: 'Tu cuerpo se pone duro como piedra: perdés el próximo turno.', resist: 'Desviás la vista a tiempo.',
     },
     miedo: {
       kind: 'active', name: 'Aterrar', icon: 'warning', act: 'debuff', cd: 4, save: 'ingenio', status: 'fear', turns: 3,
-      text: 'Te llena de miedo: resistí con ingenio o pegás peor (−2 de precisión y −1 de daño).',
+      text: 'Te llena de miedo: si no lo resistís, pegás peor (−2 de precisión y −1 de daño).',
       use: ['{E} se alza sobre vos con un grito helado.'],
       fail: 'El miedo te paraliza las manos: pegás peor.', resist: 'Te sobreponés al miedo.',
     },
     rugido: {
       kind: 'active', name: 'Rugido', icon: 'warning', act: 'debuff', cd: 4, save: 'ingenio', status: 'fear', turns: 3,
-      text: 'Un rugido aterrador: resistí con ingenio o pegás peor (−2 de precisión y −1 de daño).',
+      text: 'Un rugido aterrador: si no lo resistís, pegás peor (−2 de precisión y −1 de daño).',
       use: ['{E} suelta un rugido que hace temblar el aire.'],
       fail: 'Te tiemblan las piernas: pegás peor.', resist: 'Te plantás firme y no te achicás.',
     },
     maldicion: {
       kind: 'active', name: 'Maldición', icon: 'skull', act: 'debuff', cd: 4, save: 'ingenio', status: 'curse', turns: 3,
-      text: 'Te maldice: resistí con ingenio o pegás y te defendés peor.',
+      text: 'Te maldice: si no lo resistís, pegás y te defendés peor.',
       use: ['{E} murmura una maldición y te señala.'],
       fail: 'La maldición cae sobre vos: pegás peor y te defendés peor.', resist: 'Sentís un escalofrío, pero la maldición no prende.',
     },
     oscuridad: {
       kind: 'active', name: 'Oscuridad', icon: 'blind', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
-      text: 'Una nube de oscuridad: resistí con agilidad o casi no acertás.',
+      text: 'Una nube de oscuridad: si no lo resistís, casi no acertás.',
       use: ['{E} conjura una nube de oscuridad a tu alrededor.'],
       fail: 'No ves nada: te cuesta acertar.', resist: 'Salís de la nube a tiempo.',
     },
     nube_tinta: {
       kind: 'active', name: 'Nube de tinta', icon: 'blind', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
-      text: 'Una nube de tinta: resistí con agilidad o casi no acertás.',
+      text: 'Una nube de tinta: si no lo resistís, casi no acertás.',
       use: ['{E} suelta una nube de tinta negra.'],
       fail: 'La tinta te ciega.', resist: 'Te cubrís la cara a tiempo.',
     },
     tierra_ojos: {
       kind: 'active', name: 'Tierra a los ojos', icon: 'blind', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
-      text: 'Juega sucio: resistí con agilidad o casi no acertás.',
+      text: 'Juega sucio: si no lo resistís, casi no acertás.',
       use: ['{E} junta un puñado de tierra y te lo tira a la cara.'],
       fail: 'Te entra tierra en los ojos.', resist: 'Te cubrís justo a tiempo.',
     },
     antimagia: {
       kind: 'active', name: 'Ojo antimagia', icon: 'eye', act: 'debuff', cd: 4, save: 'ingenio', status: 'silence', turns: 2, magicOnly: true,
-      text: 'Anula la magia: si usás magia, resistí con ingenio o no podés lanzar hechizos.',
+      text: 'Anula la magia: si usás magia y no lo resistís, no podés lanzar hechizos.',
       use: ['{E} abre su ojo central y te mira fijo.'],
       fail: 'Sentís que la magia se te escapa: no podés lanzar hechizos.', resist: 'Resistís su mirada: tu magia sigue ahí.',
     },
@@ -438,7 +438,7 @@
     romper_guardia: {
       kind: 'active', name: 'Romper la guardia', icon: 'arrow-down', act: 'strike', cd: 3, atk: 1,
       onHit: { type: 'exposed', save: 'agilidad', turns: 2 },
-      text: 'Busca tu punto débil: si no resistís con agilidad, quedás expuesto (−2 de defensa) por 2 turnos.',
+      text: 'Busca tu punto débil: si no lo resistís, quedás expuesto (−2 de defensa) por 2 turnos.',
       hit: ['{E} te golpea de costado para abrirte la guardia: {d} de daño.', '{E} amaga para un lado y te pega del otro: {d} de daño.'],
       miss: ['{E} intenta abrirte la guardia, pero no le das el hueco.'],
       fail: 'Te abre la guardia: quedás expuesto (−2 de defensa).', resist: 'Mantenés la guardia cerrada.',
@@ -477,7 +477,7 @@
     rompecielos: { // Volibear
       kind: 'active', name: 'Rompecielos', icon: 'spark', act: 'bolt', cd: 3, mult: 1.3, save: 'agilidad',
       bolt: { element: 'shock', status: 'shock', turns: 2, use: '{E} levanta una garra y un rayo parte el cielo en dos.', fail: 'El rayo te cae encima: {d} de daño.', own: '' },
-      text: 'Hace caer un rayo: resistí con agilidad para recibir la mitad; si no, a veces te electriza.',
+      text: 'Hace caer un rayo: si lo resistís, recibís la mitad; si no, a veces te electriza.',
     },
     caida_cielo: { // Aurelion Sol
       kind: 'active', name: 'Caída del cielo', icon: 'stars', act: 'breath', cd: 4, mult: 0.95,
@@ -497,13 +497,13 @@
     },
     telepatia: {
       kind: 'active', name: 'Telepatía', icon: 'eye', act: 'debuff', cd: 4, save: 'ingenio', status: 'fear', turns: 2,
-      text: 'Te habla dentro de la cabeza: resistí con ingenio o te da miedo.',
+      text: 'Te habla dentro de la cabeza: si no lo resistís, te da miedo.',
       use: ['{E} te mira fijo y escuchás su voz dentro de tu cabeza.'],
       fail: 'La voz te dice que no vas a salir de acá, y le creés.', resist: 'Pensás en otra cosa bien fuerte y la voz se va.',
     },
     bostezo: {
       kind: 'active', name: 'Bostezo', icon: 'moon', act: 'debuff', cd: 4, save: 'ingenio', status: 'stun', turns: 1,
-      text: 'Un bostezo que contagia: resistí con ingenio o te dormís un turno.',
+      text: 'Un bostezo que contagia: si no lo resistís, te dormís un turno.',
       use: ['{E} bosteza tan largo y tan hondo que el aire se pone pesado.'],
       fail: 'Se te cierran los ojos solos: perdés el próximo turno.', resist: 'Te pellizcás el brazo y seguís despierto.',
     },
@@ -522,7 +522,7 @@
     juicio: {
       kind: 'active', name: 'Juicio', icon: 'sun', act: 'bolt', cd: 3, mult: 1.3, save: 'ingenio',
       bolt: { element: 'holy', status: 'blind', turns: 1, use: '{E} levanta la mano y cae una columna de luz.', fail: 'La luz te aplasta: {d} de daño.', own: '' },
-      text: 'Una columna de luz: resistí con ingenio para recibir la mitad; si no, a veces te ciega.',
+      text: 'Una columna de luz: si lo resistís, recibís la mitad; si no, a veces te ciega.',
     },
     fuego_infernal: {
       kind: 'active', name: 'Fuego del infierno', icon: 'breath', act: 'breath', cd: 4, mult: 1.1,
@@ -534,20 +534,20 @@
     },
     abduccion: {
       kind: 'active', name: 'Abducción', icon: 'spark', act: 'debuff', cd: 4, save: 'fuerza', status: 'stun', turns: 1,
-      text: 'Un rayo de luz te levanta del suelo: resistí con fuerza o perdés tu próximo turno.',
+      text: 'Un rayo de luz te levanta del suelo: si no lo resistís, perdés tu próximo turno.',
       use: ['{E} apunta con un aparato y una luz verde te levanta del suelo.'],
       fail: 'Flotás sin poder hacer nada: perdés tu próximo turno.', resist: 'Te agarrás al suelo y no te lleva.',
     },
     rayo_desintegrador: {
       kind: 'active', name: 'Rayo desintegrador', icon: 'spark', act: 'bolt', cd: 3, mult: 1.25, save: 'agilidad',
       bolt: { element: 'shock', status: 'shock', turns: 1, use: '{E} dispara un rayo que deshace lo que toca.', fail: 'El rayo te atraviesa: {d} de daño.', own: '' },
-      text: 'Un rayo que deshace lo que toca: resistí con agilidad para recibir la mitad.',
+      text: 'Un rayo que deshace lo que toca: si lo resistís, recibís la mitad.',
     },
     // v3.11.3: Brasanegra, el más fuerte de los dragones
     cataclismo: {
       kind: 'active', name: 'Cataclismo', icon: 'breath', act: 'breath', cd: 6, mult: 1.25,
       element: 'fire', status: 'fire', turns: 3, save: 'agilidad',
-      text: 'Parte la tierra en dos y todo arde: daño a todos (resistí con agilidad para recibir la mitad) y fuego por tres turnos.',
+      text: 'Parte la tierra en dos y todo arde: daño a todos (si lo resistís, recibís la mitad) y fuego por tres turnos.',
       use: ['{E} abre las alas y la tierra se parte en dos: sale fuego de todas las grietas.'],
       fail: 'El fuego de las grietas te traga: {d} de daño.', resist: 'Saltás entre las grietas y el fuego solo te roza: {d} de daño.',
       pet: 'El fuego de las grietas alcanza a {p}: {d} de daño.',
@@ -566,12 +566,12 @@
     fuego_zorro: {
       kind: 'active', name: 'Fuego de zorro', icon: 'fire', act: 'bolt', cd: 3, mult: 1, save: 'ingenio',
       bolt: { element: 'fire', status: 'fire', turns: 2, use: '{E} sacude las colas y te lanza una llamarada azul.', fail: 'El fuego azul te envuelve: {d} de daño.', own: '{P} le lanza fuego azul a {e}: {d} de daño.' },
-      text: 'Llamas azules que salen de sus colas: resistí con ingenio para recibir la mitad; si no, te podés prender fuego.',
+      text: 'Llamas azules que salen de sus colas: si lo resistís, recibís la mitad; si no, te podés prender fuego.',
     },
     tragar: {
       kind: 'active', name: 'Tragar', icon: 'lock', act: 'strike', cd: 5, mult: 1.3,
       onHit: { type: 'grab', save: 'fuerza', turns: 2 },
-      text: 'Abre la boca enorme y te traga: pega más fuerte, y si no resistís con fuerza quedás atrapado.',
+      text: 'Abre la boca enorme y te traga: pega más fuerte, y si no lo resistís quedás atrapado.',
       hit: ['{E} abre una boca enorme y te traga a medias: {d} de daño.'],
       miss: ['{E} cierra la boca de golpe, pero saltás a un costado.'],
       fail: 'Quedás atrapado adentro: no podés escapar y te cuesta pegar.', resist: 'Te abrís paso a patadas y salís.',
@@ -580,7 +580,7 @@
     ventisca: {
       kind: 'active', name: 'Ventisca', icon: 'ice', act: 'breath', cd: 5, first: true, mult: 0.9,
       element: 'ice', status: 'cold', turns: 2, save: 'agilidad',
-      text: 'Levanta una tormenta de nieve: resistí con agilidad para recibir la mitad; si no, quedás congelado.',
+      text: 'Levanta una tormenta de nieve: si lo resistís, recibís la mitad; si no, quedás congelado.',
       use: ['{E} golpea el suelo y levanta una ventisca helada.'],
       fail: 'La nieve te azota y te congela: {d} de daño.', resist: 'Te cubrís de la ventisca: {d} de daño.',
       pet: 'La ventisca alcanza a {p}: {d} de daño.',
@@ -588,7 +588,7 @@
     },
     ola: {
       kind: 'active', name: 'Ola gigante', icon: 'storm', act: 'quake', cd: 5, first: true, mult: 1.1, save: 'fuerza', status: 'prone', turns: 2,
-      text: 'Levanta una ola enorme: resistí con fuerza o te arrastra y te tira al suelo.',
+      text: 'Levanta una ola enorme: si no lo resistís, te arrastra y te tira al suelo.',
       use: ['{E} se hunde y levanta una ola enorme que se te viene encima.'],
       fail: 'La ola te revuelca: {d} de daño.', resist: 'Te agarrás fuerte y la ola pasa de largo.',
       pet: 'La ola arrastra a {p}: {d} de daño.',
@@ -596,7 +596,7 @@
     },
     rafaga: {
       kind: 'active', name: 'Ráfaga de alas', icon: 'feather', act: 'quake', cd: 4, mult: 0.8, save: 'fuerza', status: 'prone', turns: 2,
-      text: 'Bate las alas con fuerza: resistí con fuerza o el viento te tira al suelo.',
+      text: 'Bate las alas con fuerza: si no lo resistís, el viento te tira al suelo.',
       use: ['{E} bate las alas y levanta un vendaval.'],
       fail: 'El viento te voltea: {d} de daño.', resist: 'Te plantás contra el viento y no caés.',
       pet: 'El vendaval voltea a {p}: {d} de daño.',
@@ -604,13 +604,13 @@
     },
     destello: {
       kind: 'active', name: 'Destello', icon: 'sun', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
-      text: 'Un destello de luz: resistí con agilidad o te encandila y casi no acertás.',
+      text: 'Un destello de luz: si no lo resistís, te encandila y casi no acertás.',
       use: ['{E} brilla de golpe con una luz blanca.'],
       fail: 'La luz te encandila: te cuesta acertar.', resist: 'Cerrás los ojos a tiempo.',
     },
     vision_abismo: {
       kind: 'active', name: 'Visión del abismo', icon: 'eye', act: 'debuff', cd: 5, save: 'ingenio', dcMod: 1, status: 'curse', turns: 3,
-      text: 'Te muestra lo que hay en el fondo del mar: resistí con ingenio (más difícil) o pegás y te defendés peor por 3 turnos.',
+      text: 'Te muestra lo que hay en el fondo del mar: si no lo resistís (más difícil), pegás y te defendés peor por 3 turnos.',
       use: ['{E} abre la mente y te muestra el fondo del abismo.'],
       fail: 'Lo que viste no se te va de la cabeza: pegás y te defendés peor.', resist: 'Te aferrás a la cordura y apartás la vista.',
     },

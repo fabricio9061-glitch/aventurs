@@ -7,7 +7,9 @@
 (function (A) {
   'use strict';
   const C = (A._pelea = A._pelea || {});
-  const { PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, WARRIOR_SAVE, ALLY_TARGET_CHANCE } = C;
+  const { PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, ALLY_TARGET_CHANCE } = C;
+  // v3.68.0: probabilidad de que una habilidad de criatura funcione (fija, igual para todas las razas)
+  const SAVE_TUNE = { base: 0.4, boss: 0.1, elite: 0.05, perDc: 0.05 };
   // De las otras partes
   function State(...a) { return C.State(...a); }
   function B(...a) { return C.B(...a); }
@@ -315,24 +317,36 @@
   // v2.5: herramientas para las habilidades (js/systems/skills.js)
   // ============================================================
 
-  /** Tirada para resistir una habilidad: D20 + tu modificador contra la dificultad. Devuelve true si resistís. */
+  /**
+   * Tirada para resistir una habilidad. v3.68.0: porcentaje fijo, igual para todas las razas
+   * (antes: D20 + Fuerza/Agilidad/Ingenio contra una dificultad, y +2 a los guerreros).
+   * La habilidad funciona el 40% de las veces; 50% si es de un jefe, 5% más si es élite,
+   * y 5% más o menos por cada punto de dcMod de la habilidad. Se tira el D20 igual, para verlo.
+   */
+  function saveChance(enemy, dcMod) {
+    let ch = SAVE_TUNE.base;
+    if (enemy && enemy.category === 'boss') ch += SAVE_TUNE.boss;
+    if (enemy && enemy.elite) ch += SAVE_TUNE.elite;
+    ch += (dcMod || 0) * SAVE_TUNE.perDc;
+    return Math.max(0.05, Math.min(0.95, ch));
+  }
   function playerSave(c, enemy, stat, opts = {}) {
     const p = State().player;
-    const dc = A.Skills ? A.Skills.saveDC(enemy, opts.dcMod) : 10;
     let roll = A.Utils.dice(20);
     if (roll === 1 && P() && P().rerollOnes(p)) {
       addLog(c, 'system', { text: 'Suerte: sacaste un 1 y el dado se vuelve a tirar.', fx: { kind: 'passive', passive: 'suerte' } });
       roll = A.Utils.dice(20);
     }
-    // v2.5: los guerreros aguantan: +2 para resistir con agilidad o ingenio (en fuerza ya son buenos)
-    const tough = stat !== 'fuerza' && B().classOf && B().classOf(p) === 'warrior' ? WARRIOR_SAVE : 0;
-    const mod = (A.Explore && A.Explore.statMod ? A.Explore.statMod(stat, p) : 0) + tough;
-    const total = roll + mod;
-    const ok = roll === 20 || (roll !== 1 && total >= dc);
+    // necesitás sacar "need" o más: con 40% de que funcione, 9 o más (12 de 20 caras = 60% de resistir)
+    const need = 1 + Math.round(20 * saveChance(enemy, opts.dcMod));
+    const mod = 0;
+    const total = roll;
+    const dc = need;
+    const ok = total >= need;
     const statName = (A.Skills && A.Skills.STAT_NAME[stat]) || stat;
     const text = ok ? opts.resist : opts.fail;
     addLog(c, 'system', {
-      text: `Tirada de ${statName} para resistir ${opts.label || 'la habilidad'}: ${ok ? 'resistís' : 'no resistís'}.`,
+      text: `Tirada para resistir ${opts.label || 'la habilidad'} (${Math.round((21 - need) * 5)}% de resistir): ${ok ? 'resistís' : 'no resistís'}.`,
       roll, bonus: mod, total, vs: dc, vsLabel: 'DC resistir', result: ok ? 'hit' : 'miss',
       fx: { kind: 'save', actor: 'player', target: 'player', stat: statName, from: fxKey(enemy), src: opts.look || undefined },
       say: { text: text ? A.Skills.fill(text, enemy) : '', tone: ok ? 'good' : 'bad' },
@@ -423,6 +437,7 @@
     strike: (enemy, opts) => enemyStrike(State().combat, enemy, opts),
     petStrike: (pet, target, opts) => petStrike(State().combat, pet, target, opts),
     save: (enemy, stat, opts) => playerSave(State().combat, enemy, stat, opts),
+    saveChance, // v3.68.0
     status: (victim, type, opts) => inflict(State().combat, victim, type, opts),
     immune: (victim, type) => (victim === State().player ? immunityOf(victim, type) : (A.Skills ? A.Skills.immune(victim, type) : null)),
     log: (type, payload) => addLog(State().combat, type, payload),
