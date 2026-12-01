@@ -282,6 +282,7 @@
           const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 70;
           const big = Math.max(128, Math.floor(Math.min(room, window.innerWidth < 761 ? 192 : 352) / 32) * 32);
           arenaEl.style.setProperty('--boss-fit', `${big}px`);
+          if (A.BossStage.ground) A.BossStage.ground(c, arenaEl); // v3.54.2: el jefe parado en el piso
           A.BossStage.intro(c, view.querySelector('.cb-stage') || view);
         }
       }
@@ -380,10 +381,40 @@
 
   /** v3.1: cuántos hay en la arena (héroes, mascotas y criaturas). */
   function unitCount(c) {
+    const enemies = (c.enemies || []).filter((e) => !isGone(c, e)).length; // v3.54.2: sin los que ya se desvanecieron
     const heroes = c.party && Array.isArray(c.heroIds) ? c.heroIds.map((id) => heroOf(id)).filter(Boolean) : [A.State.player];
-    if (c.duel) return heroes.length + (c.enemies || []).length; // v3.51: sin mascotas
+    if (c.duel) return heroes.length + enemies; // v3.51: sin mascotas
     const pets = heroes.filter((h) => h && h.pet).length;
-    return heroes.length + pets + (c.enemies || []).length;
+    return heroes.length + pets + enemies;
+  }
+
+  // v3.54.2: los enemigos caídos se quedan un ratito con el cartel "Caído" y después se desvanecen
+  // (dejan de ocupar lugar en la arena). Si vuelven a la vida (Fénix, Lich…), aparecen de nuevo.
+  const VANISH_WAIT = 1000;
+  const VANISH_FADE = 1200;
+  const VANISH_ALL = VANISH_WAIT + VANISH_FADE;
+  const fellAt = new Map(); // `${pelea}:${criatura}` -> cuándo se vio caer
+  let vanishTimer = null;
+  let vanishAt = 0;
+  function isGone(c, e) {
+    const t = fellAt.get(`${c.id}:${e.instanceId}`);
+    return t != null && e.hp <= 0 && now() - t >= VANISH_ALL;
+  }
+  /** null = en pie · número = ms desde que cayó (se está yendo) · 'gone' = ya no se dibuja. */
+  function vanishOf(c, e, snap) {
+    const k = `${c.id}:${e.instanceId}`;
+    if (!isFallen(e, snap)) { fellAt.delete(k); return null; }
+    if (!fellAt.has(k)) fellAt.set(k, now());
+    const t = now() - fellAt.get(k);
+    if (t >= VANISH_ALL) return 'gone';
+    // se vuelve a dibujar justo cuando termina de irse
+    const at = now() + (VANISH_ALL - t) + 40;
+    if (!vanishTimer || at < vanishAt) {
+      clearTimeout(vanishTimer);
+      vanishAt = at;
+      vanishTimer = setTimeout(() => { vanishTimer = null; if (A.State.combat) render(); }, at - now());
+    }
+    return Math.round(t);
   }
 
   /**
@@ -585,8 +616,11 @@
           <div class="cb-lair-arms is-right">${right.map((t, j) => arm(t, j, 'r')).join('')}</div>
         </div>`;
     }).join('');
-    const cards = lairHtml + c.enemies.map((e, i) => (inLair.has(e.instanceId) || (pile && isFallen(e, snap)) ? ''
-      : card(e, i))).join('');
+    const cards = lairHtml + c.enemies.map((e, i) => {
+      if (inLair.has(e.instanceId) || (pile && isFallen(e, snap))) return '';
+      const v = vanishOf(c, e, snap);
+      return v === 'gone' ? '' : card(e, i, { vanish: v });
+    }).join('');
     const bossCls = `${c.enemies.some((e) => e.category === 'boss') ? 'has-boss' : ''} ${lairs.length ? 'has-lair' : ''}`;
     // v3.24.0: cada jefe con su lugar (fondo, trono, criaturas alrededor…); ver js/views/jefes-escena.js
     const stageCls = A.BossStage ? A.BossStage.arenaCls(c) : '';
@@ -733,13 +767,14 @@
       : '<div class="cb-subbar is-empty" aria-hidden="true"></div>';
     const tag = u.clickable ? 'button' : 'div';
     const cls = ['cb-unit', `is-${u.kind}`, u.cat ? `cat-${u.cat}` : '', u.elite ? 'is-elite' : '',
-      u.lk || '', u.isActive ? 'is-active' : '', u.isTarget ? 'is-target' : '', u.dead ? 'is-dead' : '', u.ko ? 'is-ko' : ''].filter(Boolean).join(' ');
+      u.lk || '', u.isActive ? 'is-active' : '', u.isTarget ? 'is-target' : '', u.dead ? 'is-dead' : '', u.ko ? 'is-ko' : '',
+      u.dead && u.vanish != null ? 'is-vanishing' : ''].filter(Boolean).join(' ');
     const attrs = [
       tag === 'button' ? 'type="button"' : '',
       `class="${cls}"`,
       `data-fx-key="${esc(u.key)}"`,
       u.targetId ? `data-target="${esc(u.targetId)}"` : '',
-      `style="--i:${u.i || 0}${u.d != null ? `;--d:${u.d}` : ''}"`,
+      `style="--i:${u.i || 0}${u.d != null ? `;--d:${u.d}` : ''}${u.dead && u.vanish != null ? `;--vt:-${u.vanish}ms` : ''}"`,
       u.dead && tag === 'button' ? 'disabled' : '',
       `title="${esc(u.title || u.name)}"`,
     ].filter(Boolean).join(' ');
@@ -909,7 +944,7 @@
     return unitCard({
       kind: `${e.submerged ? 'enemy is-submerged' : 'enemy'}${o.arm ? ' is-arm' : ''}${o.lair ? ' is-lair-boss' : ''}${A.BossStage ? A.BossStage.unitCls(A.State.combat, e) : ''}`,
       key, targetId: e.instanceId, clickable: !e.submerged, i: idx + 2, d: o.d,
-      cat, elite: !!e.elite, isTarget: isTarget && !dead, isActive, dead,
+      cat, elite: !!e.elite, isTarget: isTarget && !dead, isActive, dead, vanish: o.vanish,
       // v3.23.3: los brazos del Kraken, con su letra nomás (el resto, al pasar por encima)
       name: o.arm ? (e.label || shownName) : shownName,
       title: dead ? `${e.displayName} (caído)` : `${e.displayName}: tocá para apuntarle${o.arm ? `\nPrecisión +${now.attack} · Daño ${dmgTxt} · Armadura ${now.armor} · Velocidad ${e.speed || 10}` : ''}${A.Tactics && A.Tactics.describe ? (() => { const d = A.Tactics.describe(e); return `\n\nCómo pelea: ${d.styleName} (${d.iqName}). ${d.text}`; })() : ''}${skills ? `\n\nHabilidades:\n${skills}` : ''}`,

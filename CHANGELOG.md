@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.54.2: los caídos se van y el jefe pisa el suelo
+
+- **Los enemigos caídos se desvanecen:** quedan un segundo con el cartel "Caído" y después se van apagando hasta desaparecer, así no llenan la arena. Pasa en todas las peleas. Si alguno vuelve a la vida (el Fénix, el Lich…), aparece de nuevo.
+- **El jefe parado en el piso:** cuando la pelea tiene mucha gente y el jefe va solo arriba, antes quedaba flotando en el cielo del fondo (la Kitsune de nueve colas se veía suspendida arriba del torii). Ahora se para en el suelo del dibujo, al medio (la Kitsune delante del torii, al pie de la escalera), más grande, con su tarjeta al costado. La Reina araña sigue colgando del techo.
+
 ## Versión 3.54.1: Nemora, la dragona que sueña
 
 - La dragona verde del Sueño Esmeralda ahora se llama **Nemora** y tiene dibujo nuevo, propio: verde musgo, tranquila, con el cuello alto y los ojos celestes medio cerrados que brillan. Dos cuernos largos color hueso que se curvan para atrás, aletas violetas en la nuca y la quijada, alas verde clarito que dejan ver el cuerpo a través, florcitas y hojas en el lomo, y la punta de la cola es una hoja grande. Alrededor flotan lucecitas de sueño.

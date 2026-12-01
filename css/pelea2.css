@@ -565,3 +565,19 @@
 .cb-sprite .cb-dc.is-down { filter: drop-shadow(0 0 6px rgba(255, 90, 70, 0.6)) drop-shadow(0 2px 3px rgba(0, 0, 0, 0.6)); }
 .cb-fx .cb-fx-tag { font-style: normal; font-weight: 800; font-size: 10px; letter-spacing: 0.02em; margin: 0 2px 0 1px; color: #ffd9d2; white-space: nowrap; }
 .cb-fx.is-good .cb-fx-tag { color: #d6ffd0; }
+
+/* v3.54.2: los enemigos caídos se desvanecen (un ratito con "Caído" y después se van).
+   --vt (negativo) es cuánto hace que cayó: así no vuelve a empezar cada vez que se redibuja. */
+.cb-unit.is-dead.is-vanishing {
+  animation: cb-vanish 2200ms ease-in var(--vt, 0ms) 1 both !important;
+  pointer-events: none;
+}
+.cb-unit.is-dead.is-vanishing .cb-sprite { animation: cb-vanish-sprite 2200ms ease-in var(--vt, 0ms) 1 both; }
+@keyframes cb-vanish {
+  0%, 45% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes cb-vanish-sprite {
+  0%, 45% { translate: 0 0; filter: grayscale(1) brightness(0.45); }
+  100% { translate: 0 10px; filter: grayscale(1) brightness(0.45) blur(2px); }
+}

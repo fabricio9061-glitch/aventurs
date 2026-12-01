@@ -260,5 +260,48 @@
     arenaEl.style.setProperty('--t', `${-Math.round(performance.now() - t0[c.id])}ms`);
   }
 
-  A.BossStage = { STAGES, bossOf, arenaCls, sceneHtml, propsOf, unitCls, intro, keepTime };
+  /**
+   * v3.54.2: con la arena llena (el jefe solo arriba), el jefe quedaba flotando en el cielo del fondo.
+   * Ahora se para en el piso del dibujo (donde empieza el suelo, al medio, delante del torii, del trono…),
+   * con su tarjeta al costado. El fondo es de 320x128 con el piso en el 78 y se agranda "cover" desde abajo.
+   */
+  const NO_GROUND = { hang: 1 }; // la Reina araña sigue colgando del techo
+  function ground(c, arenaEl) {
+    if (!arenaEl) return;
+    const s = bossOf(c);
+    const boss = arenaEl.querySelector('.cb-unit.is-stage-boss');
+    const on = !!(s && boss && arenaEl.classList.contains('is-stacked') && !NO_GROUND[s.st.pose]);
+    arenaEl.classList.toggle('is-grounded', on);
+    if (!on) return;
+    const aw = arenaEl.clientWidth;
+    const ah = arenaEl.clientHeight;
+    const box = arenaEl.getBoundingClientRect();
+    const bg = arenaEl.querySelector('.cb-bgart');
+    const k = Math.max(aw / 320, ah / 128);
+    const floor = bg ? ah - (128 - 80) * k : ah * 0.6;
+    // lo más alto de los de abajo (dados y chapitas incluidos): el jefe no los pisa
+    let rowTop = ah;
+    for (const u of arenaEl.querySelectorAll('.cb-side .cb-unit:not(.is-stage-boss)')) {
+      if (!u.offsetParent) continue;
+      const sp = u.querySelector('.cb-sprite > .px-sprite') || u;
+      rowTop = Math.min(rowTop, sp.getBoundingClientRect().top - box.top);
+    }
+    const feet = Math.round(Math.min(floor, rowTop + 26));
+    const size = Math.max(96, Math.min(256, Math.floor((feet - 18) / 32) * 32));
+    const plate = boss.querySelector('.cb-plate');
+    const pw = plate ? plate.offsetWidth : 160;
+    // el dibujo al medio de la arena (ahí están el torii, el trono, el puente…); la tarjeta a su derecha
+    let left = Math.round(aw / 2 - size / 2);
+    left = Math.max(8, Math.min(left, aw - size - pw - 16));
+    // se ubica contra lo que lo contiene (el lado de los enemigos), no contra la arena
+    const op = boss.offsetParent;
+    const ob = op ? op.getBoundingClientRect() : box;
+    const dx = Math.round(ob.left - box.left + (op ? op.clientLeft : 0));
+    const dy = Math.round(ob.top - box.top + (op ? op.clientTop : 0));
+    arenaEl.style.setProperty('--gb-size', `${size}px`);
+    arenaEl.style.setProperty('--gb-left', `${left - dx}px`);
+    arenaEl.style.setProperty('--gb-top', `${feet - size - dy}px`);
+  }
+
+  A.BossStage = { STAGES, bossOf, arenaCls, sceneHtml, propsOf, unitCls, intro, keepTime, ground };
 })();

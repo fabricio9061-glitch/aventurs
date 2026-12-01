@@ -1028,3 +1028,19 @@
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-tight .cb-unit.is-stage-boss .cb-sprite > .px-sprite { --px-size: 96px !important; }
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked:not(.is-packed).is-roomy .cb-unit.is-stage-boss .cb-sprite { height: 264px; }
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked:not(.is-packed).is-roomy .cb-unit.is-stage-boss .cb-sprite > .px-sprite { --px-size: 256px !important; }
+
+/* ---------- v3.54.2: arena llena: el jefe parado en el piso del fondo (no flotando arriba), tarjeta al costado ---------- */
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss {
+  position: absolute; z-index: 1; margin: 0;
+  left: var(--gb-left, 40%); top: var(--gb-top, 20%);
+  display: flex; flex-direction: row; align-items: flex-end; gap: 6px;
+}
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss .cb-sprite {
+  width: var(--gb-size, 160px); height: var(--gb-size, 160px); flex: none;
+}
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss .cb-sprite > .px-sprite {
+  --px-size: var(--gb-size, 160px) !important;
+}
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss .cb-plate {
+  flex: none; width: var(--card-w, 160px); margin-bottom: 4px;
+}
