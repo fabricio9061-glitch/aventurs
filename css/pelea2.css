@@ -175,7 +175,14 @@
 .cb-aura.is-bleed i { background: #c8221a; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%; width: 7px; height: 11px; animation-name: aura-drip; animation-duration: 1.3s; }
 .cb-aura.is-cold i { background: #d8f4ff; box-shadow: 0 0 6px #7ac8ff; animation-duration: 2.4s; }
 .cb-aura.is-shock i { background: #fff27a; box-shadow: 0 0 8px #ffe040; width: 4px; height: 18px; animation-name: aura-flick; animation-duration: 0.9s; top: 30%; bottom: auto; }
-.cb-aura.is-curse i { background: #8a5ad0; border-radius: 50%; box-shadow: 0 0 6px #5a2a8a; animation-duration: 2.6s; }
+.cb-aura.is-curse i { background: #b07aff; border-radius: 50%; box-shadow: 0 0 8px #7a3ad0, 0 0 2px #fff; width: 11px; height: 11px; animation-duration: 2.2s; }
+/* v3.56.1: maldito: una niebla violeta late detrás mientras dura */
+.cb-unit.is-cursed .cb-sprite::before { content: ''; position: absolute; left: 50%; top: 52%; width: 120%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(170, 90, 255, 0.55) 0%, rgba(120, 50, 210, 0.28) 40%, rgba(90, 30, 160, 0) 68%);
+  animation: curse-glow 1.8s ease-in-out infinite; }
+@keyframes curse-glow { 0%, 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(0.92); } 50% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); } }
+
 
 /* Foco en el que juega: los demás se apagan un poco */
 .cb-arena:has(.cb-unit.is-active:not(.is-dead)) .cb-unit:not(.is-active):not(.is-target):not(.is-dead) .cb-sprite > .px-sprite { filter: brightness(0.78) saturate(0.85); transition: filter 250ms ease; }

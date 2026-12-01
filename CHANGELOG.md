@@ -2,6 +2,48 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.58.0: las criaturas que parecían fantasmas tienen dibujo propio
+
+Varias criaturas usaban el dibujo del fantasma (o el del Titán) sin serlo. Ahora cada una tiene el suyo:
+
+- **Titán celeste**: un gigante de mármol que sostiene un pedazo de cielo con estrellas. Ya no es igual al **Titán**, que queda como estaba.
+- **Virus de la IA**: un virus de máquina con una pantalla de cara, ojos cuadrados, patitas y unos y ceros flotando alrededor.
+- **Pesadilla** y **Pesadilla esmeralda**: caballos de humo con costillas de luz; la crin y las patas se deshacen en humo.
+- **Durmiente**: un aventurero sonámbulo con gorro de dormir, los brazos estirados, los ojos siempre cerrados y zetas que suben.
+- **Sombra viviente**: una sombra larga que sale de un charco oscuro y estira la mano hasta tus pies.
+- **Eco del vacío**: un bicho partido en dos mitades que se separan, con un ojo y media boca cada una, y ecos alrededor.
+- **Aparición**: una figura alta con velo, un solo ojo verde que se ve entre el pelo, manos de hueso y el vestido hecho jirones.
+- **Alma condenada**: un alma encorvada con grilletes que arrastra una bola de hierro y llora brasas.
+- Los fantasmas de verdad (Fantasma, Banshee, Espectro, Espectro de la bruma) siguen con el dibujo de fantasma. No cambió ningún nombre.
+- Planes nuevos en `js/core/sprites.js`: `skyTitan`, `virus`, `nightmare`, `shadow`, `echo`, `apparition`, `damned`.
+
+## Versión 3.57.0: cada dragón con su dibujo propio
+
+Ningún dragón usa ya el dibujo genérico. Cada uno tiene pose y forma propias (de perfil, mirando a la izquierda):
+
+- **Dragón joven**: chiquito, cabezón y naranja, sentado sobre la cola, con ojos grandes, alitas cortas y humito saliendo de la nariz.
+- **Dragón rojo**: parado en las patas de atrás, con las garras en el aire, las alas abiertas de par en par y un chorro de fuego.
+- **Dragón de la tormenta**: volando sobre una nube de la que caen rayos, cuerpo largo, alas con venas de rayo, cresta de plumas blancas y la cola con punta de rayo.
+- **Dragón esmeralda**: echado y medio dormido, con las alas plegadas, cristales verdes en el lomo y un aliento de niebla verde en espiral.
+- **Guiverno**: de dos patas, con las alas como brazos, pico ganchudo con un cuerno, cresta rojiza y cola de látigo con aguijón. El **Guiverno ancestral** es igual pero marrón.
+- **Hidra**: metida en el lago, con tres cuellos de serpiente a distintas alturas, aletas y lengua bífida. La **Hidra primordial** tiene dos cabezas y musgo entre las escamas.
+- Planes nuevos en `js/core/sprites.js`: `youngDragon`, `redDragon`, `stormDragon`, `emeraldDragon`, `wyvern`, `hydra`.
+
+## Versión 3.56.2: la Maldición se ve
+
+- Cuando una criatura te maldice, la chapita ya no muestra solo la calavera y los turnos: dice cuánto te baja, por ejemplo "−2 PREC −2 DEF" (sube si se acumula). Al pasar el mouse también lo explica.
+- Mientras estás maldito, una niebla violeta late detrás de tu personaje (o de la criatura maldita), así se nota sin leer la chapita.
+- Otras chapitas que no decían nada ahora sí: Maldición de sangre "½ CURA", silencio "SIN MAGIA", aturdido "PIERDE TURNO".
+- La tirada de ingenio para resistir y el golpe violeta al caer ya estaban; no cambiaron.
+
+## Versión 3.56.1: el juego ya no abre una ventana sola al cargar
+
+- Al abrir o recargar el juego aparecía abierta la última ventana que habías dejado (por ejemplo la ficha de un objeto). Pasaba porque la ventana abierta se guardaba en la partida. Ahora no se guarda y al cargar siempre arranca sin ninguna ventana abierta (`State.load`/`persist` en `js/core/state.js`).
+
+## Versión 3.56.0: el dragón anciano con dibujo propio
+
+- El **Dragón anciano** deja el dibujo genérico de dragón rojo: ahora es un dragón viejo y pesado, agachado con la cabeza baja y la boca abierta. Piel gris azulada con escamas oscuras y púas negras por todo el lomo y la cola, melena de púas alrededor de la cabeza, panza clara manchada, colmillos largos, ojo amarillo chiquito y alas rojas levantadas con huesos negros y la tela rasgada (plan `elderDragon` en `js/core/sprites.js`).
+
 ## Versión 3.55.1: el dragón estelar, rehecho
 
 - El jefe de la Cima Estelar ahora está en la pose de Nemora: de perfil, con patas y alas azules con estrellas, casco dorado con cresta y gema celeste, rayas celestes que brillan por el cuerpo, brazaletes dorados en las patas, crin fucsia en la nuca y una estrella en la punta de la cola.
