@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.58.1: el zoom del mapa ya no se corre
+
+- En el **Mapa del reino**, al llegar al tope de acercar (o de alejar), cada clic en **+** / **−** corría el mapa a la derecha. Ahora el zoom queda centrado en lo que estás mirando.
+- Con la **rueda**, el lugar que está bajo el cursor queda quieto.
+
 ## Versión 3.58.0: las criaturas que parecían fantasmas tienen dibujo propio
 
 Varias criaturas usaban el dibujo del fantasma (o el del Titán) sin serlo. Ahora cada una tiene el suyo:

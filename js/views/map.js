@@ -804,9 +804,14 @@
 
   function zoomAt(factor, cx, cy) {
     userMoved = true;
-    const nw = view.w * factor;
-    const nh = view.h * factor;
-    setView({ x: cx - (cx - view.x) * factor, y: cy - (cy - view.y) * factor, w: nw, h: nh });
+    // v3.58.1: primero el tope de acercar/alejar y con ESE factor se corre la vista
+    // (antes, en el tope, el ancho no cambiaba pero la vista sí se corría a la derecha)
+    const minW = W / 3;
+    const maxW = Math.min(W, H / ASP);
+    const nw = Math.max(Math.min(minW, maxW), Math.min(maxW, view.w * factor));
+    const f = nw / view.w;
+    if (Math.abs(f - 1) < 1e-6) return;
+    setView({ x: cx - (cx - view.x) * f, y: cy - (cy - view.y) * f, w: nw, h: nw * ASP });
   }
 
   function svgPoint(svg, clientX, clientY) {
