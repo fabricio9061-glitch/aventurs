@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.64.0: energía para las técnicas de los guerreros
+
+- Las técnicas que los guerreros aprenden en su escuela ahora gastan **energía**, igual que los hechizos gastan maná. Así en las peleas largas el guerrero también se cansa.
+  - Arrancás cada pelea con la energía llena: 8, y 1 más cada 4 niveles.
+  - Vuelve 1 al empezar cada turno tuyo.
+  - Cada técnica cuesta lo mismo que su espera (4 a 7), y además sigue esperando sus turnos.
+- En el botón **Técnicas** ves cuánta energía tenés, y en la lista cuánto cuesta cada una.
+- La técnica de nacimiento (una vez por pelea) no gasta energía.
+- Cambian las reglas del grupo: **los dos tienen que actualizar** (Ctrl+F5).
+
 ## Versión 3.63.0: Concentración y Ritmo de combate (magos e híbridos en peleas largas)
 
 Medí las 18 razas contra cada jefe: al mismo nivel, los guerreros ganaban el 62%, los magos el 27% y los híbridos el 11%. En las peleas largas el guerrero no se cansa, y a los demás se les acaba el maná.

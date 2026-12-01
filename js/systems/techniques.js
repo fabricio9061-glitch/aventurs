@@ -272,6 +272,23 @@
     const t = of(p);
     return t ? { id: t.id, name: t.name, icon: t.icon, text: t.text(band(p)), free: !!t.free } : null;
   }
+  // ---------- v3.64.0: energía de los guerreros (como el maná de los demás) ----------
+  // Cada pelea arranca llena; vuelve un poco al empezar cada turno tuyo. Las disciplinas la gastan
+  // (lo mismo que su espera), así en las peleas largas el guerrero también se cansa.
+  const ENERGY = { base: 8, perLevels: 4, regen: 1, regenEvery: 99 };
+  function energyMax(p) { const l = Math.max(1, (p && p.level) || 1); return ENERGY.base + Math.floor(l / ENERGY.perLevels); }
+  function energyRegen(p) { const l = Math.max(1, (p && p.level) || 1); return ENERGY.regen + Math.floor((l - 1) / ENERGY.regenEvery); }
+  function hasEnergy(p) { return !!(p && A.Balance && A.Balance.classOf(p) === 'warrior'); }
+  function energyOf(c, p) { if (!c || !hasEnergy(p)) return 0; return c.energy == null ? energyMax(p) : c.energy; }
+  function costOf(t) { return t ? (t.cost != null ? t.cost : t.cd || 0) : 0; }
+  function spendEnergy(c, p, n) { c.energy = Math.max(0, energyOf(c, p) - n); }
+  /** Al empezar tu turno (lo llama combat-turnos). Devuelve lo que recuperaste. */
+  function regenEnergy(c, p) {
+    if (!c || !hasEnergy(p)) return 0;
+    const before = energyOf(c, p), max = energyMax(p);
+    c.energy = Math.min(max, before + energyRegen(p));
+    return c.energy - before;
+  }
   function key(c, p) { return c && c.party && A.State.hidOf ? A.State.hidOf(p) : 'solo'; }
   function used(c, p) { return !!(c && c.techUsed && c.techUsed[key(c, p)]); }
   function markUsed(c, p) { c.techUsed = Object.assign({}, c.techUsed || {}, { [key(c, p)]: true }); }
@@ -287,8 +304,9 @@
   function setWait(c, t) { if (!c.techCd) c.techCd = {}; c.techCd[t.id] = t.cd; }
   /** Para la pantalla: { id, name, icon, text, rank, cd, wait, ready } */
   function discInfo(c, p, t) {
-    return { id: t.id, name: t.name, icon: t.icon, text: t.text(band(p)), rank: t.rank, cd: t.cd, wait: waitOf(c, t.id), ready: !waitOf(c, t.id) };
+    const cost = costOf(t), en = energyOf(c, p);
+    return { id: t.id, name: t.name, icon: t.icon, text: t.text(band(p)), rank: t.rank, cd: t.cd, wait: waitOf(c, t.id), cost, energy: en, short: Math.max(0, cost - en), ready: !waitOf(c, t.id) && en >= cost };
   }
 
-  A.Techniques = { TECH, WOLF, DISC, of, info, used, markUsed, band, get, discOf, known, waitOf, setWait, discInfo };
+  A.Techniques = { TECH, WOLF, DISC, of, info, used, markUsed, band, get, discOf, known, waitOf, setWait, discInfo, ENERGY, energyMax, energyRegen, energyOf, hasEnergy, costOf, spendEnergy, regenEnergy };
 })(window.Aventurs);

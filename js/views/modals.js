@@ -1349,10 +1349,10 @@
       </button>`;
     const body = `
       <div class="combat-spell-modal">
-        <p class="combat-item-rule">No gastan maná. Cada una ocupa tu ataque del turno (salvo las que dicen que pegás igual) y después hay que esperar.</p>
+        <p class="combat-item-rule">Las de tu escuela gastan <b>energía</b> (tenés ${A.Techniques && A.Techniques.energyMax ? `${A.Techniques.energyOf(A.State.combat, A.State.player)} de ${A.Techniques.energyMax(A.State.player)}` : ''}; vuelve ${A.Techniques && A.Techniques.energyRegen ? A.Techniques.energyRegen(A.State.player) : 1} al empezar cada turno tuyo y arrancás cada pelea con toda). Cada una ocupa tu ataque del turno (salvo las que dicen que pegás igual) y después hay que esperar.</p>
         <div class="combat-spell-list">
           ${birth ? row(birth.id, birth.icon, birth.name, birth.text, !birth.used, birth.used ? '<b class="combat-spell-wait">Ya la usaste en esta pelea</b>' : `De nacimiento · una vez por pelea${birth.free ? ' · y pegás igual' : ''}`) : ''}
-          ${disc.map((t) => row(t.id, t.icon, t.name, t.text, t.ready, t.ready ? `Nivel ${t.rank} · espera ${t.cd} turnos después de usarla` : `<b class="combat-spell-wait">Lista en ${t.wait} ${t.wait === 1 ? 'turno' : 'turnos'}</b>`)).join('')}
+          ${disc.map((t) => row(t.id, t.icon, t.name, t.text, t.ready, t.ready ? `Nivel ${t.rank} · cuesta ${t.cost} de energía · espera ${t.cd} turnos` : t.wait ? `<b class="combat-spell-wait">Lista en ${t.wait} ${t.wait === 1 ? 'turno' : 'turnos'}</b>` : `<b class="combat-spell-wait">Te faltan ${t.short} de energía (cuesta ${t.cost})</b>`)).join('')}
         </div>
       </div>`;
     return modalShell('Técnicas', body);

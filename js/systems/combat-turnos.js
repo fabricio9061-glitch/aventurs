@@ -141,6 +141,8 @@
         if (cur.kind === 'player') {
           // v2.1.1: el golpe fuerte se recarga un turno por vez
           if (c.powerCd > 0) c.powerCd -= 1;
+          // v3.64.0: la energía del guerrero vuelve un poco cada turno
+          if (A.Techniques && A.Techniques.regenEnergy) A.Techniques.regenEnergy(c, State().player);
           // v3.3: los hechizos con espera también, y los objetos del turno vuelven a cero
           if (c.spellCd) {
             for (const k of Object.keys(c.spellCd)) {

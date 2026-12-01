@@ -165,6 +165,13 @@
       addLog(c, 'system', { text: `${T.name} todavía no: ${wait === 1 ? 'lista en tu próximo turno' : `lista en ${wait} turnos`}.`, fx: { kind: 'note' } });
       return;
     }
+    // v3.64.0: gastan energía (vuelve un poco cada turno)
+    const cost = A.Techniques.costOf ? A.Techniques.costOf(T) : 0;
+    if (cost > 0 && A.Techniques.energyOf(c, p) < cost) {
+      addLog(c, 'system', { text: `No te alcanza la energía para ${T.name} (cuesta ${cost}).`, fx: { kind: 'note' } });
+      return;
+    }
+    if (cost > 0) A.Techniques.spendEnergy(c, p, cost);
     A.Techniques.setWait(c, T);
     const b = A.Techniques.band(p);
     addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon }, say: { text: T.say, tone: 'crit' } });

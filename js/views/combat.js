@@ -1166,9 +1166,9 @@
               return btn('techs', icon('swords', 32), 'Técnicas', {
                 cls: nReady ? 'is-power' : '',
                 disabled: off || !nReady,
-                title: nReady ? 'Tus técnicas de guerrero: no gastan maná' : 'Todas en espera',
+                title: nReady ? 'Tus técnicas de guerrero: gastan energía, que vuelve un poco cada turno' : 'Todas en espera o sin energía',
                 hint: nReady ? `${nReady} ${nReady === 1 ? 'lista' : 'listas'}` : 'En espera',
-                hint2: 'Sin maná',
+                hint2: A.Techniques && A.Techniques.energyMax ? `Energía ${A.Techniques.energyOf(c, p)}/${A.Techniques.energyMax(p)}` : '',
               });
             }
             if (!tq) return '';
