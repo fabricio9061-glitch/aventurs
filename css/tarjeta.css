@@ -1,0 +1,113 @@
+/* v3.71.0: tarjeta de pelea compacta (la "D" que eligió Anibal).
+   El dado de defensa va a la izquierda con su lugar propio; a la derecha, en tres líneas:
+   nombre y nivel, la vida con el número adentro (y la barrita de maná), y los números con íconos. */
+
+.combat-view .cb-plate.has-def {
+  flex-direction: row;
+  align-items: stretch;
+  gap: 6px;
+  padding: 6px 8px 6px 5px;
+}
+.combat-view .cb-plate-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* el dado */
+.combat-view .cb-def {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 4px 0 1px;
+  border-right: 1px dashed rgba(120, 85, 35, 0.4);
+}
+.combat-view .cb-def > i {
+  font-style: normal;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a5a2a;
+  line-height: 1;
+}
+.combat-view .cb-def .cb-dc { position: static; transform: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.4)); }
+.combat-view .cb-def .cb-dc.is-up { filter: drop-shadow(0 0 5px rgba(60, 200, 100, 0.75)); }
+.combat-view .cb-def .cb-dc.is-down { filter: drop-shadow(0 0 5px rgba(230, 70, 50, 0.75)); }
+
+/* nombre y nivel */
+.combat-view .cb-plate-main .cb-plate-head { height: 17px; }
+.combat-view .cb-plate-main .cb-name { font-size: 13px; }
+
+/* la vida, gruesa y con el número adentro */
+.combat-view .cb-plate-main .cb-hp { display: block; position: relative; height: 14px; }
+.combat-view .cb-plate-main .cb-hp .bar { height: 14px; border-radius: 7px; }
+.combat-view .cb-plate-main .cb-hp .bar > span,
+.combat-view .cb-plate-main .cb-hp .bar > .bar-lag { border-radius: 7px; }
+.combat-view .cb-plate-main .cb-hp-num {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10.5px;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000;
+  pointer-events: none;
+}
+.combat-view .cb-plate-main .cb-hp-num small { font-size: 9.5px; color: rgba(255, 255, 255, 0.82); }
+.combat-view .cb-plate-main .cb-subbar { height: 4px; margin-top: -1px; }
+.combat-view .cb-plate-main .cb-subbar.is-empty { display: none; }
+
+/* los números en dos líneas, con íconos */
+.combat-view .cb-plate-main .cb-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px 6px;
+  padding-top: 3px;
+  border-top: 1px dashed rgba(140, 105, 50, 0.35);
+  font-size: 10.5px;
+}
+.combat-view .cb-plate-main .cb-stat {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  height: 14px;
+  min-width: 0;
+}
+.combat-view .cb-plate-main .cb-stat i { display: none; }
+.combat-view .cb-plate-main .cb-stat-ic { display: inline-flex; }
+.combat-view .cb-plate-main .cb-stat-ic .px-icon,
+.combat-view .cb-plate-main .cb-stat-ic .px-sprite,
+.combat-view .cb-plate-main .cb-stat-ic svg { width: 11px; height: 11px; }
+.combat-view .cb-plate-main .cb-stat b { margin-left: auto; font-size: 11px; letter-spacing: -0.02em; overflow: visible; text-overflow: clip; }
+.combat-view .cb-plate-main .cb-stat.is-long b { font-size: 10px; }
+.combat-view .cb-plate-main .cb-badges { gap: 2px; }
+.combat-view .cb-plate-main .cb-badge { padding: 0 5px; font-size: 9px; }
+
+/* tarjetas angostas (peleas muy llenas): dado más chico, sin el cartel "defensa" */
+.combat-view .cb-plate.has-def { container-type: inline-size; container-name: cbcard; }
+@container cbcard (max-width: 150px) {
+  .combat-view .cb-def { padding: 0 3px 0 0; margin-right: -2px; }
+  .combat-view .cb-def > i { display: none; }
+  .combat-view .cb-def .dc-badge { --dc-size: 28px !important; }
+  .combat-view .cb-plate-main .cb-name { font-size: 11px; }
+  .combat-view .cb-plate-main .cb-badges { display: none; }
+  .combat-view .cb-plate-main .cb-stats { gap: 1px 2px; }
+  .combat-view .cb-plate-main .cb-stat { gap: 0; }
+  .combat-view .cb-plate-main .cb-stat-ic .px-icon,
+  .combat-view .cb-plate-main .cb-stat-ic .px-sprite,
+  .combat-view .cb-plate-main .cb-stat-ic svg { width: 8px; height: 8px; }
+  .combat-view .cb-plate-main .cb-stat b,
+  .combat-view .cb-plate-main .cb-stat.is-long b { font-size: 9px; letter-spacing: -0.04em; }
+}

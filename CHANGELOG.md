@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.71.0: tarjeta de pelea nueva (compacta)
+
+- Las tarjetas de la pelea son nuevas: **el dado de defensa va a la izquierda de cada tarjeta**, con su lugar propio y la palabra "Defensa". Ya no flota suelto arriba de las criaturas y se ve enseguida de quién es.
+- A la derecha: nombre y nivel, la vida más gruesa con el número adentro (y la barrita de maná), y los números (precisión, daño, armadura, velocidad) con íconos.
+- Son más bajas que antes, así queda más lugar para los dibujos.
+- En peleas muy llenas el dado se achica y se esconde el nivel para que entre el nombre.
+- El dado se sigue poniendo verde o rojo cuando un efecto le sube o le baja la defensa.
+
 ## Versión 3.70.0: la tarjeta del jefe debajo de él
 
 - En las peleas de jefe con la arena llena (el jefe parado en el piso del fondo, como la Kitsune de nueve colas en el torii), **la tarjeta del jefe ahora va justo debajo de él**, no al final de la fila.

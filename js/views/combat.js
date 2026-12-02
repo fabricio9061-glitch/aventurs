@@ -774,6 +774,8 @@
     const sub = u.sub
       ? `<div class="cb-subbar ${u.sub.cls}" title="${esc(u.sub.title)}"><span style="width:${pct(u.sub.cur, u.sub.max)}%"></span></div>`
       : '<div class="cb-subbar is-empty" aria-hidden="true"></div>';
+    // v3.71.0: tarjeta compacta: el dado de defensa a la izquierda, con su lugar propio
+    const hasDc = u.dc != null && !!(A.ItemSprites && A.ItemSprites.dcBadge);
     const tag = u.clickable ? 'button' : 'div';
     const cls = ['cb-unit', `is-${u.kind}`, u.cat ? `cat-${u.cat}` : '', u.elite ? 'is-elite' : '',
       u.lk || '', u.isActive ? 'is-active' : '', u.isTarget ? 'is-target' : '', u.dead ? 'is-dead' : '', u.ko ? 'is-ko' : '',
@@ -792,25 +794,27 @@
       <${tag} ${attrs}>
         <div class="cb-sprite">
           ${effectsHtml(u.effects)}
-          ${u.dc != null && A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(u.dc, { size: 34, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle }) : ''}
           ${u.sprite}
           ${auraHtml(u.effects, u.dead)}
           <span class="cb-shadow"></span>
           ${u.isTarget && !u.dead ? '<span class="cb-target-mark" aria-label="objetivo">▼</span>' : ''}
         </div>
-        <div class="cb-plate">
+        <div class="cb-plate${hasDc ? ' has-def' : ''}">
           ${u.elite ? `<span class="cb-elite-mark" aria-hidden="true">${icon('elite', 40)}</span>` : ''}
           ${u.ribbon ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
-          <div class="cb-plate-head">
-            <span class="cb-name">${esc(u.name)}</span>
-            <span class="cb-badges">${u.badges || ''}</span>
+          ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
+          <div class="cb-plate-main">
+            <div class="cb-plate-head">
+              <span class="cb-name">${esc(u.name)}</span>
+              <span class="cb-badges">${u.badges || ''}</span>
+            </div>
+            <div class="cb-hp">
+              <div class="bar ${u.barCls} ${hpState}"><i class="bar-lag" style="width:${hpP}%"></i><span data-bar-key="hp:${esc(u.key)}" data-bar-owner="${esc(u.key)}" style="width:${hpP}%"></span></div>
+              <span class="cb-hp-num num">${Math.max(0, u.hp)}<small>/${u.hpMax}</small></span>
+            </div>
+            ${sub}
+            <div class="cb-stats">${u.stats.join('')}</div>
           </div>
-          <div class="cb-hp">
-            <div class="bar ${u.barCls} ${hpState}"><i class="bar-lag" style="width:${hpP}%"></i><span data-bar-key="hp:${esc(u.key)}" data-bar-owner="${esc(u.key)}" style="width:${hpP}%"></span></div>
-            <span class="cb-hp-num num">${Math.max(0, u.hp)}<small>/${u.hpMax}</small></span>
-          </div>
-          ${sub}
-          <div class="cb-stats">${u.stats.join('')}</div>
         </div>
         ${u.dead ? `<div class="cb-dead-tag ${u.deadTag ? 'is-left' : ''}">${esc(u.deadTag || 'Caído')}</div>` : ''}
       </${tag}>`;
