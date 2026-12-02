@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.74.0: el daño ya no sube con las rondas
+
+- **Sacamos la Concentración y el Ritmo de combate** (de la v3.63.0). Antes, desde el nivel 5 y la ronda 4, las razas de estilo mago (hechizos) e híbrido (golpes y hechizos) pegaban +1 más por cada ronda (+2 desde el nivel 13, +3 desde el 21). Ahora se pega igual en la ronda 1 que en la 20.
+- Se borró la mención en la ficha de cada estilo.
+- Grupo: versión 57 (actualicen los dos).
+
 ## Versión 3.73.0: sin efectos dobles
 
 - Algunas habilidades mostraban **dos efectos a la vez**: el suyo propio (de la 3.69.0) y el genérico de antes. Por ejemplo, el Rayo de plasma dibujaba su rayo verde y además le caía un rayo del cielo. Ahora se ve **solo el propio**.

@@ -26,7 +26,7 @@
     warriorPower: { mult: 2, cost: 4, cooldown: 4 },  // Golpe fuerte: x2 de daño · v3.61.0: gasta furia (cooldown: solo para el editor)
     fury: {}, // v3.62.0: sin Golpe fuerte no hay furia // v3.61.0: furia que se junta al pegar y al recibir golpes (sin tope)
     mageManaOnHit: 1, // v3.61.0: maná que recupera el mago al acertar con su disparo mágico
-    focus: { from: 3, lvlEvery: 8, mage: 1, hybrid: 1 }, // v3.63.0: Concentración (mago, hechizos) y Ritmo (híbrido, todo): desde el nivel 5 y la ronda 4, +1 de daño por ronda (×2 desde el nivel 13, ×3 desde el 21), sin tope
+    focus: {}, // v3.74.0: sacado (Anibal: el daño ya no sube con las rondas) · antes v3.63.0: Concentración (mago, hechizos) y Ritmo (híbrido, todo): desde el nivel 5 y la ronda 4, +1 de daño por ronda (×2 desde el nivel 13, ×3 desde el 21), sin tope
     hybridManaOnHit: 1,                               // maná que recupera un híbrido al acertar con el arma
     hybridManaEvery: 8,                               // ...y 1 más cada tantos niveles (0 = no crece) · v3.1: 8 (2 por golpe recién al nivel 9; antes al 6 y arrasaban)
     mageRegenEvery: 4,                                // el maná por turno de los magos sube 1 cada tantos niveles (0 = no crece) · v3.1: 4 (niveles 5 y 9; antes 4, 7 y 10)
@@ -318,7 +318,7 @@
   }
 
   /**
-   * v3.63.0: en peleas largas los magos y los híbridos se van soltando: desde el nivel 5 y la ronda 4, +1 de daño por ronda (sin tope; ×2 desde el nivel 13, ×3 desde el 21).
+   * v3.74.0: SACADO (focus vacío = siempre 0). Antes, v3.63.0: en peleas largas los magos y los híbridos se van soltando: desde el nivel 5 y la ronda 4, +1 de daño por ronda (sin tope; ×2 desde el nivel 13, ×3 desde el 21).
    * Mago (Concentración): sus hechizos. Híbrido (Ritmo de combate): sus golpes y sus hechizos.
    * kind: 'spell' | 'weapon'. Los guerreros no (ya tienen la maestría y la vida).
    */

@@ -40,13 +40,13 @@
   const TYPE_KIT = {
     get hybrid() {
       const t = T(); const on = t.hybridManaOnHit || 1; const every = t.hybridManaEvery || 0;
-      return `Usa las armas comunes (las mágicas no). Cada golpe con arma que acierta le devuelve ${on} de maná${every > 0 ? ` (${on + 1} desde el nivel ${every + 1})` : ''}; fuera de eso, el maná no le vuelve solo. Ritmo de combate: en peleas largas (desde el nivel 5) sus golpes y hechizos pegan cada vez más. Magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento (se cura a sí mismo) y 6 pergaminos de combate.`;
+      return `Usa las armas comunes (las mágicas no). Cada golpe con arma que acierta le devuelve ${on} de maná${every > 0 ? ` (${on + 1} desde el nivel ${every + 1})` : ''}; fuera de eso, el maná no le vuelve solo. Magia corta: su hechizo de raza, Chispa, Llama, Rayo helado, Segundo aliento (se cura a sí mismo) y 6 pergaminos de combate.`;
     },
     get warrior() {
       return `Maestría: +2 de daño con las armas comunes (y 1 más cada 3 niveles) y +1 de precisión con las pesadas; las mágicas no las usa. Gana ${(T().hpPerLevel || {}).warrior || 10} de vida por nivel. Sus técnicas las aprende en su escuela.`;
     },
     // v3.3: solo armas mágicas, y Curación es solo para ellos · v3.4: sin su arma de mago no lanza; aprende todo
-    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas mágicas (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Su ataque con el arma es el Disparo mágico: no gasta maná y, si acierta, le devuelve maná. Concentración: en peleas largas (desde el nivel 5) sus hechizos pegan cada vez más.',
+    mage: 'Vive de la magia: aprende todos los hechizos (Curación, los de área y los de todos los pergaminos). Solo usa armas mágicas (bastones, varitas, cetros, orbes y tomos), que le suman poder mágico; sin una puesta no puede lanzar hechizos. Su ataque con el arma es el Disparo mágico: no gasta maná y, si acierta, le devuelve maná.',
   };
   /** Cómo pelea esta raza (al mago se le suma lo que le cuesta Curación, con su descuento si tiene). */
   function kitText(type, race) {
