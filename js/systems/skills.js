@@ -1187,7 +1187,7 @@
     if (!opts.length) return heads ? headsAttack(x, k) : false;
     // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
     const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
-    if (planned && ACTS[planned.act]) { markUsed(x, planned); ACTS[planned.act](planned, x, k); return true; }
+    if (planned && ACTS[planned.act]) { markUsed(x, planned); withSign(planned.id, () => ACTS[planned.act](planned, x, k)); return true; }
     // v3.46.4: sin dado: si tiene algo listo que sirva ahora, usa lo que más conviene (el peso más alto).
     // El ataque normal queda para cuando todo está enfriándose.
     const urgent = opts.filter((o) => o.urgent);
@@ -1202,7 +1202,7 @@
     x._lastAct = sk.act;
     const fn = ACTS[sk.act];
     if (!fn) return false;
-    fn(sk, x, k);
+    withSign(sk.id, () => fn(sk, x, k));
     return true;
   }
 
@@ -1265,6 +1265,14 @@
       fx: { kind: 'status', target: 'player', effect: 'steal' },
       say: { text: fill(`{E} se guarda ${words} tuyas. Si lo vencés, las recuperás.`, x), tone: 'bad' },
     });
+  }
+
+  // v3.73.0: lo que se anota mientras actúa una habilidad lleva su id (así se dibuja un solo efecto: el propio)
+  function withSign(id, fn) {
+    const C = (A._pelea = A._pelea || {});
+    const prev = C.signCtx;
+    C.signCtx = { skill: id };
+    try { return fn(); } finally { C.signCtx = prev; }
   }
 
   const ACTS = {
@@ -1423,7 +1431,7 @@
   function deathBurst(x) {
     const k = kit();
     if (!k || !x || !has(x, 'estallido')) return false;
-    areaHit(BURST, x, k, { element: BURST.element, status: BURST.status, turns: BURST.turns, half: true, fromDead: true, noKill: true });
+    withSign('estallido', () => areaHit(BURST, x, k, { element: BURST.element, status: BURST.status, turns: BURST.turns, half: true, fromDead: true, noKill: true }));
     return true;
   }
 
@@ -1487,7 +1495,7 @@
     if (!opts.length || Math.random() >= USE_CHANCE.pet) return false;
     const sk = opts[Math.floor(Math.random() * opts.length)];
     markUsed(pet, sk);
-    PET[sk.act](sk, pet, target, k);
+    withSign(sk.id, () => PET[sk.act](sk, pet, target, k));
     return true;
   }
 

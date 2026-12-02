@@ -90,7 +90,15 @@
     if (!t) return null;
     return { ...t, used: A.Techniques.used(c, p) };
   }
+  // v3.73.0: lo que se anota durante la técnica lleva su id (un solo efecto: el propio)
   function playerTechnique(techId) {
+    const p0 = State().player;
+    const T0 = techId || (A.Techniques && A.Techniques.of && p0 ? (A.Techniques.of(p0) || {}).id : null);
+    const prev = C.signCtx;
+    C.signCtx = { tech: T0 };
+    try { return playerTechniqueRaw(techId); } finally { C.signCtx = prev; }
+  }
+  function playerTechniqueRaw(techId) {
     const c = State().combat;
     if (!c || c.result || !isPlayerTurn(c)) return;
     const p = State().player;

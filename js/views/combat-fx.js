@@ -593,13 +593,17 @@
           castGlow(fx.actor || me, fx.element);
         }
         // v3.16: el hechizo viaja de quien lo lanza a quien lo recibe
-        if (fx.target && (fx.actor || me) !== fx.target && !fx.orbital) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane'));
+        // v3.73: si la habilidad tiene su propio dibujo (firmas-fx.js), el genérico no se dibuja encima
+        const own = A.SignFx ? A.SignFx.owns(entry) : null;
+        if (fx.target && (fx.actor || me) !== fx.target && !fx.orbital && !(own && own.bolt)) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane'));
         later(at - t, () => {
           // v3.3: el hechizo puede fallar
           if (fx.miss) { floatText(fx.target, entry.result === 'fumble' ? '¡Pifia!' : 'Esquiva', 'is-miss'); return; }
-          burst(fx.target, fx.element || 'arcane');
-          shockwave(fx.target, fx.element || 'arcane', !!fx.crit);
-          elementFx(fx.target, fx.element || 'arcane', !!fx.crit);
+          if (!(own && own.impact)) {
+            burst(fx.target, fx.element || 'arcane');
+            shockwave(fx.target, fx.element || 'arcane', !!fx.crit);
+            elementFx(fx.target, fx.element || 'arcane', !!fx.crit);
+          }
           if (entry.dmg != null) hitShake(fx.target, entry.dmg, !!fx.crit);
           if (entry.dmg != null && isHeroKey(fx.target)) hurtVignette(!!fx.crit);
           if (entry.dmg != null) floatNumber(fx.target, `-${entry.dmg}`, `is-dmg is-spell-${fx.element || 'arcane'}${fx.crit ? ' is-crit' : ''}`);
@@ -612,7 +616,8 @@
           if (fx.amount > 0) floatNumber(fx.target || me, `+${fx.amount}`, 'is-heal');
           if (fx.mana > 0) later(fx.amount > 0 ? 220 : 0, () => floatNumber(fx.target || me, `+${fx.mana}`, 'is-mana'));
           sparkles(fx.target || me, 'heal');
-          if (fx.amount > 0) healBeam(fx.target || me, false); else if (fx.mana > 0) healBeam(fx.target || me, true);
+          const own = A.SignFx ? A.SignFx.owns(entry) : null; // v3.73: con dibujo propio, sin la luz genérica
+          if (!(own && own.beam)) { if (fx.amount > 0) healBeam(fx.target || me, false); else if (fx.mana > 0) healBeam(fx.target || me, true); }
           playCardFx(fx.target || me, 'fx-heal', 600);
         });
         break;
@@ -636,8 +641,8 @@
           for (const k of [fx.target || me].concat(Array.isArray(fx.also) ? fx.also : [])) {
             // v3.28.3: el Apoyo orbital ya tiene su cartel de pasiva arriba (no lo repetimos)
             if (entry.passive !== 'mente_expansiva') floatText(k, fx.label || 'Mejora', 'is-status is-buff', -20, fx.icon || 'star');
-            buffAura(k);
-            playCardFx(k, 'fx-heal', 500);
+            const own = A.SignFx ? A.SignFx.owns(entry) : null; // v3.73: con dibujo propio, sin el brillo genérico
+            if (!(own && own.aura)) { buffAura(k); playCardFx(k, 'fx-heal', 500); }
           }
         });
         break;

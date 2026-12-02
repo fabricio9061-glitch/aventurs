@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Efecto propio para cada habilidad (v3.69.0)
+   Aventurs — Efecto propio para cada habilidad (v3.69.0; v3.73: sin efectos dobles)
    Antes muchas habilidades solo mostraban su cartel y un brillo
    ("Mejora", estrellitas, el golpe de siempre). Ahora cada una tiene
    su dibujo:
@@ -488,12 +488,12 @@
   // ============================================================
   const SKILL = {
     // golpes
-    mordida: (e) => { R.fangs(e.target, '#f4f0e0'); R.drip(e.target, COL.blood, 5); },
-    zarpazo: (e) => { R.slash(e.target, COL.blood, 3); },
-    infectar: (e) => { R.fangs(e.target, '#d8f0b0'); R.drip(e.target, COL.poison, 6); },
-    colmillos_veneno: (e) => { R.fangs(e.target, '#d8f0b0'); R.drip(e.target, COL.poison, 6); },
+    mordida: (e) => R.drip(e.target, COL.blood, 7),
+    zarpazo: (e) => R.drip(e.target, COL.blood, 8),
+    infectar: (e) => { R.drip(e.target, COL.poison, 6); R.puff(e.target, '#8aa040'); },
+    colmillos_veneno: (e) => R.drip(e.target, COL.poison, 9),
     picadura: (e) => R.drip(e.target, COL.poison, 7),
-    hoja_envenenada: (e) => { R.slash(e.target, COL.poison, 1); R.drip(e.target, COL.poison, 5); },
+    hoja_envenenada: (e) => R.drip(e.target, COL.poison, 8),
     picotazo: (e) => R.reticle(e.target, '#ffe08a'),
     picada: (e) => R.gust(e.me, [e.target], COL.wind),
     embestida: (e) => R.charge(e.me, e.target, PSVG('horns')),
@@ -512,7 +512,7 @@
     lengua: (e) => R.beam(e.me, e.target, '#ff8fb0', 8),
     doble: (e) => R.ghost(e.me, 1, 26),
     barrido: (e) => e.foes.forEach((k) => R.slash(k, '#e8dcc0', 1, true)),
-    tres_cabezas: (e) => R.fangs(e.target || e.foes[0], '#f4f0e0'),
+    tres_cabezas: (e) => R.drip(e.target || e.foes[0], COL.blood, 6),
     ocho_tentaculos: (e) => e.foes.forEach((k) => R.sprout(k, SVG.tentacle, '#8a3a6a', 3)),
     // alientos y temblores (desde quien la usa a los de enfrente)
     aliento_fuego: (e) => R.stream(e.me, e.foes, SVG.flame, COL.fire, 14),
@@ -660,7 +660,7 @@
         const tgt = fx.target && fx.target !== who ? fx.target : null;
         run(CAST[sid], { me: who, target: tgt }, delay);
       }
-      if (HIT[sid] && fx.kind === 'spell' && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.target}`, 500, t)) {
+      if (HIT[sid] && fx.kind === 'spell' && !fx.orbital && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.target}`, 500, t)) {
         run(HIT[sid], { me: fx.actor || me, target: fx.target }, delay);
       }
       return;
@@ -676,7 +676,38 @@
     if (once(`s:${sk.id}|${sk.me}`, 1100, t)) run(SKILL[sk.id], { me: sk.me, target: sk.target || null }, delay);
   }
 
+  /** v3.73.0: dibuja con recorrido propio (rayo, columna, lo que cae o viaja): el viejo no tiene que viajar también. */
+  const travels = (fn) => /R\.(beam|drain|meteor|pillar|stream|wave|gust|charge)\(/.test(String(fn));
+  const ownSkill = (id) => !!(id && SKILL[id] && !HAS_OWN.includes(id) && !ON_HIT.has(id));
+
+  /**
+   * v3.73.0: qué partes del efecto viejo (genérico) no hay que dibujar porque esta frase ya tiene el suyo.
+   * { bolt: lo que viaja, impact: el efecto del elemento en el blanco, beam: la luz de la cura, aura: el brillo de "Mejora" } o null.
+   */
+  function owns(entry) {
+    if (!entry || !entry.fx) return null;
+    const fx = entry.fx;
+    if (fx.orbital) return null;
+    const sg = entry.sign || {};
+    const sid = entry.spellId || sg.spell || fx.spell || null;
+    if (fx.kind === 'spell') {
+      if (sid && HIT[sid]) return { bolt: travels(HIT[sid]), impact: true };
+      if (sg.tech && TECH[sg.tech]) return { bolt: true, impact: true };
+      if (ownSkill(sg.skill)) return { bolt: true, impact: true };
+      return null;
+    }
+    if (fx.kind === 'heal') {
+      if ((sid && CAST[sid]) || ownSkill(sg.skill) || ownSkill(fx.skill) || (sg.skill && ON_HIT.has(sg.skill) && SKILL[sg.skill])) return { beam: true };
+      return null;
+    }
+    if (fx.kind === 'buff') {
+      if ((fx.tech && TECH[fx.tech]) || (sid && CAST[sid])) return { aura: true };
+      return null;
+    }
+    return null;
+  }
+
   function reset() { last.clear(); }
 
-  A.SignFx = { play, reset, R, TECH, CAST, HIT, SKILL, HAS_OWN, _svg: SVG };
+  A.SignFx = { play, reset, owns, R, TECH, CAST, HIT, SKILL, HAS_OWN, _svg: SVG };
 })(window.Aventurs = window.Aventurs || {});

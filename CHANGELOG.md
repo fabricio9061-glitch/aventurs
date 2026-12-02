@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.73.0: sin efectos dobles
+
+- Algunas habilidades mostraban **dos efectos a la vez**: el suyo propio (de la 3.69.0) y el genérico de antes. Por ejemplo, el Rayo de plasma dibujaba su rayo verde y además le caía un rayo del cielo. Ahora se ve **solo el propio**.
+- Arreglado en todos los casos:
+  - Hechizos con dibujo propio (Rayo de plasma, Toque vampírico, Luz sagrada, Meteoro, Lanza de luz…): ya no viaja además la bola del elemento ni cae el efecto viejo encima.
+  - La nave del Alienígena ya no repite el rayo del hechizo en cada disparo.
+  - Técnicas de guerreros (Pulso de interferencia): sin los rayos del cielo de más.
+  - Habilidades de criaturas y mascotas (alientos, Rompecielos, Juicio, Rayo desintegrador, Estallido…): ya no viaja además una bola por cada blanco.
+  - Mordidas, zarpazos y venenos de criaturas: ya no se dibujan dos veces los colmillos o las garras.
+  - Curas y mejoras con dibujo propio: sin la luz verde o el brillo genérico encima.
+- Solo cambia lo que se ve.
+
 ## Versión 3.72.0: botones de la pelea en ranuras (boceto C)
 
 - Los botones de abajo ahora son **ranuras cuadradas al centro**, con el ícono grande (como una barra de habilidades). El ataque es la ranura dorada.
