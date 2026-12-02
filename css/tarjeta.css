@@ -116,3 +116,15 @@
   .combat-view .cb-plate-main .cb-stat b,
   .combat-view .cb-plate-main .cb-stat.is-long b { font-size: 9px; letter-spacing: -0.04em; }
 }
+
+/* v3.71.2: el jefe como en el boceto: marco dorado que brilla y la etiqueta JEFE dorada con letra blanca */
+.combat-view .cb-unit.cat-boss .cb-plate.has-def {
+  border-color: #c9a24a;
+  box-shadow: 0 0 0 2px rgba(216, 162, 58, 0.55), 0 0 12px rgba(242, 200, 90, 0.35), 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.combat-view .cb-unit.cat-boss.is-active .cb-plate.has-def { box-shadow: 0 0 0 3px #f3c96a, 0 0 18px rgba(243, 201, 106, 0.6); }
+.combat-view .cb-unit.cat-boss.is-target .cb-plate.has-def { border-color: #e0402c; box-shadow: 0 0 0 2px #e0402c, 0 0 14px rgba(224, 64, 44, 0.5); }
+.combat-view .cb-plate-main .cb-ribbon.is-inline.is-boss {
+  background: #c9932e; border: 0; color: #fff; text-shadow: none;
+  font-size: 8.5px; font-weight: 700; padding: 0 4px; line-height: 13px;
+}

@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.71.2: el jefe como en el boceto, y Alafeliz sin "Mini jefe"
+
+- La tarjeta del jefe tiene el **marco dorado que brilla** y la etiqueta **JEFE** dorada con letra blanca, como en el boceto D.
+- **Alafeliz** ya no muestra el título de "Mini jefe" (ni en la pelea, ni en el mapa, ni en el bestiario). Ahora aparece como "Fuerte". Sus reglas siguen iguales.
+
 ## Versión 3.71.1: la tarjeta igual al boceto D
 
 - Los cuatro números (precisión, daño, armadura, velocidad) van en **una sola línea** con íconos, como en el boceto.

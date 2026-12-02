@@ -858,9 +858,8 @@
     return `<span class="creature-chip-mini">${A.Utils.escapeHtml(s)}</span>`;
   }
 
-  function categoryLabel(c, e) {
-    const sid = e && (e.enemyId || e.id);
-    if (e && (e.miniBoss || (sid && (A.Data.getById('enemies', sid) || {}).miniBoss))) return 'Mini jefe'; // v3.11.1
+  function categoryLabel(c, e) { // eslint-disable-line no-unused-vars
+    // v3.71.2: Alafeliz ya no muestra el título de "Mini jefe" (sigue siendo única y dando más experiencia)
     return ({ weak: 'Débil', normal: 'Normal', strong: 'Fuerte', boss: 'Jefe' })[c] || c;
   }
 

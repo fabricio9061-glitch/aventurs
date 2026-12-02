@@ -947,7 +947,6 @@
       : '');
     // v3.18: jefe, mini jefe y fuerte van como una cinta arriba de la tarjeta (así entra el nombre)
     const ribbon = e.elite ? '' : cat === 'boss' ? { cls: 'is-boss', text: 'Jefe', title: 'Jefe' }
-      : e.miniBoss ? { cls: 'is-mini', text: 'Mini jefe', title: 'Mini jefe: más vida y mejor botín, y da más experiencia' }
       : cat === 'strong' ? { cls: 'is-strong', text: 'Fuerte', title: 'Criatura fuerte: más vida y pega más' } : null;
     const skillList = A.Skills ? A.Skills.listFor(e) : [];
     const shownName = e.elite && e.baseName ? `${e.baseName}${e.label ? ` ${e.label}` : ''}` : e.displayName;
