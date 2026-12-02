@@ -1257,6 +1257,11 @@
     return modalShell('Crónica del combate', `<div class="combat-fulllog-modal cb-chronicle" data-fulllog>${body}</div>`).replace('class="modal"', 'class="modal modal-fulllog"');
   }
 
+  /** v3.72.0: los datos de una fila (separados por " · ") en chapitas. */
+  function metaChips(html) {
+    return String(html || '').split(' · ').filter((t) => t.trim()).map((t) => `<span class="mchip">${t}</span>`).join('');
+  }
+
   /** v3.9: qué hace el hechizo, también en plena pelea (descripción y efecto extra) */
   function spellDescLine(s) {
     const esc = A.Utils.escapeHtml;
@@ -1297,7 +1302,7 @@
                 <span class="combat-spell-info">
                   <span class="combat-spell-name">${A.Utils.escapeHtml(s.name)}</span>
                   ${spellDescLine(s)}
-                  <span class="combat-spell-meta dim">${waitTxt}${s.damage ? `${A.Schools ? A.Schools.diceOf(s, p) : s.damage} daño${s.area ? (s.maxTargets ? ` a ${s.maxTargets}` : ' a todos') : ''}${s.stun ? ', sin turno' : ''}` : s.heal ? `${s.heal} cura${s.selfOnly ? ' (a vos)' : ''}` : (s.effect && A.ItemFx ? A.Utils.escapeHtml(A.ItemFx.summary({ effect: s.effect, subtype: 'scroll' })) : schoolMetaTxt(s))}${hitTxt ? ` · ${hitTxt}` : ''} · Maná ${cost}${cost < s.manaCost ? ` <s>${s.manaCost}</s>` : ''}${s.cooldown ? ` · cada ${s.cooldown} turnos` : ''}${pick ? ' · elegís a quién' : ''}</span>
+                  <span class="combat-spell-meta">${metaChips(`${waitTxt}${s.damage ? `${A.Schools ? A.Schools.diceOf(s, p) : s.damage} daño${s.area ? (s.maxTargets ? ` a ${s.maxTargets}` : ' a todos') : ''}${s.stun ? ', sin turno' : ''}` : s.heal ? `${s.heal} cura${s.selfOnly ? ' (a vos)' : ''}` : (s.effect && A.ItemFx ? A.Utils.escapeHtml(A.ItemFx.summary({ effect: s.effect, subtype: 'scroll' })) : schoolMetaTxt(s))}${hitTxt ? ` · ${hitTxt}` : ''} · Maná ${cost}${cost < s.manaCost ? ` <s>${s.manaCost}</s>` : ''}${s.cooldown ? ` · cada ${s.cooldown} turnos` : ''}${pick ? ' · elegís a quién' : ''}`)}</span>
                 </span>
               </button>
             `;
@@ -1305,7 +1310,7 @@
         </div>
       </div>
     `;
-    return modalShell('Lanzar hechizo', body);
+    return modalShell('Lanzar hechizo', body, { cls: 'cbm' });
   }
 
   /** v3.13: lo que hace en pocas palabras un hechizo de escuela que no es de daño. */
@@ -1343,7 +1348,7 @@
         <span class="combat-spell-info">
           <span class="combat-spell-name">${esc(name)}</span>
           <span class="combat-spell-desc">${esc(text)}</span>
-          <span class="combat-spell-meta dim">${meta}</span>
+          <span class="combat-spell-meta">${metaChips(meta)}</span>
         </span>
       </button>`;
     const body = `
@@ -1354,7 +1359,7 @@
           ${disc.map((t) => row(t.id, t.icon, t.name, t.text, t.ready, t.ready ? `Nivel ${t.rank} · cuesta ${t.cost} de energía · espera ${t.cd} turnos` : t.wait ? `<b class="combat-spell-wait">Lista en ${t.wait} ${t.wait === 1 ? 'turno' : 'turnos'}</b>` : `<b class="combat-spell-wait">Te faltan ${t.short} de energía (cuesta ${t.cost})</b>`)).join('')}
         </div>
       </div>`;
-    return modalShell('Técnicas', body);
+    return modalShell('Técnicas', body, { cls: 'cbm' });
   }
 
   // ---------- Combat: elegir item ----------
@@ -1391,7 +1396,7 @@
                   <span class="combat-item-icon">${A.ItemSprites ? A.ItemSprites.html(data, { size: 32 }) : ''}</span>
                   <span class="combat-item-info">
                     <span class="combat-item-name">${A.Utils.escapeHtml(data.name)} <span class="dim">×${s.qty}</span></span>
-                    <span class="combat-item-meta dim">${A.Utils.escapeHtml(what || data.description || '')}${pick ? ' · elegís a quién' : ''}</span>
+                    <span class="combat-item-meta">${metaChips(`${A.Utils.escapeHtml(what || data.description || '')}${pick ? ' · elegís a quién' : ''}`)}</span>
                   </span>
                 </button>
               `;
@@ -1400,7 +1405,7 @@
         `).join('')}
       </div>
     `;
-    return modalShell('Usar objeto', body);
+    return modalShell('Usar objeto', body, { cls: 'cbm' });
   }
 
   // ---------- v3.2: a quién va la poción o la curación ----------

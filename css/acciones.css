@@ -1,0 +1,251 @@
+/* ============================================================
+   v3.72.0: combate estilo "ranuras" (boceto C)
+   - Barra de arriba: Combate/ronda y el orden de turnos en caritas, centrados
+   - Botones: ranuras cuadradas al centro, con su tecla (1, 2, 3...)
+   - La explicación del turno a la izquierda de la barra
+   - Carteles de hechizo/objeto/técnicas oscuros, en dos columnas con chapitas
+   - El dragón del élite adentro de la chapita ALFA
+   ============================================================ */
+
+/* ---------- Élite: el dragón dentro de la chapita ---------- */
+.cb-badge.is-elite { display: inline-flex; align-items: center; gap: 2px; padding-left: 4px; }
+.cb-badge.is-elite .cb-elite-ic { width: 16px; height: 16px; margin: -3px 0 -3px -1px; flex: 0 0 auto; filter: drop-shadow(0 1px 0 rgba(0, 0, 0, 0.35)); }
+.cb-elite-mark { display: none !important; }
+
+/* ---------- Barra de arriba ---------- */
+.combat-view.cb .cb-header {
+  justify-content: center;
+  gap: 22px;
+  padding: 2px 4px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+.combat-view.cb .cb-title {
+  align-items: center;
+  padding: 4px 16px 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #2c2117, #1b140d);
+  border: 1px solid #8a6a32;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 220, 150, 0.12);
+}
+.combat-view.cb .combat-turn-queue {
+  flex-wrap: nowrap;
+  gap: 6px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 1px solid #5a4528;
+}
+.combat-view.cb .turn-queue-item,
+.combat-view.cb .combat-turn-queue.is-many .turn-queue-item {
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #d9c49a;
+}
+.combat-view.cb .turn-queue-item .tq-name { display: none; }
+.combat-view.cb .turn-queue-item .tq-face {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2a1e12;
+  transition: transform 160ms ease;
+}
+.combat-view.cb .turn-queue-item.is-active { background: transparent; box-shadow: none; padding-right: 4px; }
+.combat-view.cb .turn-queue-item.is-active .tq-face { transform: scale(1.22); box-shadow: 0 0 0 3px #f2cf73, 0 0 12px rgba(242, 207, 115, 0.8); }
+.combat-view.cb .turn-queue-item.is-active .tq-name { display: inline; margin-left: 8px; color: #f2cf73; font-weight: 700; font-size: 12px; }
+.combat-view.cb .turn-queue-item.is-dead { text-decoration: none; }
+.combat-view.cb .turn-queue-item.is-dead .tq-face { filter: grayscale(1); opacity: 0.45; }
+.combat-view.cb .turn-queue-arrow { color: #8a6a32; opacity: 0.8; margin: 0 -2px; }
+
+/* ---------- Abajo: explicación a la izquierda, ranuras al centro ---------- */
+.combat-view.cb .cb-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  column-gap: 16px;
+  row-gap: 6px;
+}
+.combat-view.cb .cb-actions > .cb-turn-line {
+  grid-column: 1;
+  justify-self: end;
+  max-width: 460px;
+  text-align: right;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.combat-view.cb .cb-actions > .cb-action-row {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2c2117, #120c07);
+  border: 2px solid #8a6a32;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 220, 150, 0.12);
+}
+.combat-view.cb .cb-actions > .cb-action-row.is-empty { min-height: 92px; min-width: 300px; }
+.combat-view.cb .cb-actions > .cb-fled-row { grid-column: 2; }
+
+.combat-view.cb .cb-btn {
+  flex: 0 1 132px;
+  width: 132px;
+  min-width: 96px;
+  min-height: 92px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px 6px;
+  text-align: center;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #3c2c1a, #22180e);
+  border: 1px solid #6e5634;
+  color: #f2e2bc;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.combat-view.cb .cb-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.12);
+  border-color: #c9a24a;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 12px rgba(242, 207, 115, 0.3);
+}
+.combat-view.cb .cb-btn:active:not(:disabled),
+.combat-view.cb .cb-btn.is-pressed { transform: translateY(1px) scale(0.97); filter: brightness(1.2); }
+.combat-view.cb .cb-btn:disabled { opacity: 0.45; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); filter: grayscale(0.6); }
+.combat-view.cb .cb-btn-icon {
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  background: none;
+}
+.combat-view.cb .cb-btn-icon > * { transform: scale(1.3); }
+.combat-view.cb .cb-btn-text { align-items: center; max-width: 100%; gap: 1px; }
+.combat-view.cb .cb-btn .combat-action-label { font-size: 12.5px; color: #f2cf73; white-space: nowrap; }
+.combat-view.cb .cb-btn-hint { font-size: 10.5px; color: #bfa77a; max-width: 100%; }
+.combat-view.cb .cb-btn-hint.is-2 { display: none; }
+.combat-view.cb .cb-key {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  color: #8a6a32;
+}
+/* El ataque: la ranura dorada */
+.combat-view.cb .cb-btn.is-primary {
+  background: linear-gradient(180deg, #7a5a20, #3e2b0f);
+  border-color: #f2cf73;
+  box-shadow: 0 0 0 1px #f2cf73, 0 0 14px rgba(242, 207, 115, 0.4);
+}
+.combat-view.cb .cb-btn.is-primary .combat-action-label { color: #fff0b8; }
+.combat-view.cb .cb-btn.is-primary .cb-btn-hint { color: #f0d99a; }
+.combat-view.cb .cb-btn.is-primary .cb-key { color: #f2cf73; }
+.combat-view.cb .cb-actions.is-your-turn .cb-btn.is-primary { animation: slot-ready 1.6s ease-in-out infinite; }
+@keyframes slot-ready {
+  0%, 100% { box-shadow: 0 0 0 1px #f2cf73, 0 0 10px rgba(242, 207, 115, 0.3); }
+  50% { box-shadow: 0 0 0 2px #ffe7a0, 0 0 20px rgba(242, 207, 115, 0.65); }
+}
+/* Golpe fuerte / técnicas: ranura cobriza */
+.combat-view.cb .cb-btn.is-power { background: linear-gradient(180deg, #7a3a14, #3a1a08); border-color: #e08a4a; }
+.combat-view.cb .cb-btn.is-power .combat-action-label { color: #ffd8b8; }
+.combat-view.cb .cb-btn.is-power .cb-btn-hint { color: #f0c0a0; }
+/* Domar: ranura verde */
+.combat-view.cb .cb-btn.combat-action-tame { background: linear-gradient(180deg, #34401e, #1c240e); border-color: #8fae5a; }
+.combat-view.cb .cb-btn.combat-action-tame .combat-action-label { color: #d8f0a8; }
+/* En cola: el cartelito arriba a la derecha */
+.combat-view.cb .cb-btn.is-queued::after { top: -9px; right: 4px; }
+
+/* Con mucha gente (crónica al lado): la explicación arriba y las ranuras debajo */
+@media (min-width: 1100px) and (min-height: 560px) {
+  .combat-view.cb.is-arena.is-crowded:not(.log-drawer) .cb-actions { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .combat-view.cb.is-arena.is-crowded:not(.log-drawer) .cb-actions > .cb-turn-line { grid-column: 1; justify-self: center; text-align: center; max-width: none; }
+  .combat-view.cb.is-arena.is-crowded:not(.log-drawer) .cb-actions > .cb-action-row { grid-column: 1; }
+  .combat-view.cb.is-arena.is-crowded .cb-action-row { display: flex; }
+  .combat-view.cb.is-arena.is-crowded .cb-btn { min-height: 80px; padding: 6px 4px 5px; }
+  .combat-view.cb.is-arena.is-crowded .cb-btn-icon { flex-basis: 36px; height: 36px; }
+  .combat-view.cb.is-arena.is-crowded .cb-btn-icon > * { transform: scale(1.1); }
+}
+
+/* ---------- Carteles: hechizo, objeto y técnicas ---------- */
+.modal.cbm {
+  width: min(780px, 94vw);
+  max-width: 780px;
+  background: #1d150d;
+  border: 2px solid #8a6a32;
+  color: #f2e2bc;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 220, 150, 0.12);
+}
+.modal.cbm .modal-header { border-bottom: 1px solid #5a4528; background: rgba(0, 0, 0, 0.2); }
+.modal.cbm .modal-title { color: #f2cf73; font-family: var(--font-display); letter-spacing: 0.06em; }
+.modal.cbm .modal-close { color: #f2cf73; }
+.modal.cbm .modal-close:hover { color: #fff0b8; background: rgba(255, 255, 255, 0.06); }
+.modal.cbm .dim,
+.modal.cbm .muted { color: #bfa77a; }
+.modal.cbm .mana-readout,
+.modal.cbm .combat-item-rule { color: #d9c49a; font-size: 13px; }
+.modal.cbm .mana-readout .num { color: #8ab8ff; font-weight: 700; }
+.modal.cbm .combat-item-rule b,
+.modal.cbm .combat-spell-desc b { color: #ffe08a; }
+.modal.cbm .combat-item-group { color: #c9a24a; font-family: var(--font-display); letter-spacing: 0.06em; margin-top: 6px; }
+.modal.cbm .combat-spell-list,
+.modal.cbm .combat-item-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.modal.cbm .combat-spell-row,
+.modal.cbm .combat-item-row {
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #3c2c1a, #22180e);
+  border: 1px solid #6e5634;
+  color: #f2e2bc;
+}
+.modal.cbm .combat-item-row { border-left-width: 1px; }
+.modal.cbm .combat-item-row.rarity-uncommon { box-shadow: inset 3px 0 0 #5a9a4a; }
+.modal.cbm .combat-item-row.rarity-rare { box-shadow: inset 3px 0 0 #4a7ac8; }
+.modal.cbm .combat-item-row.rarity-epic { box-shadow: inset 3px 0 0 #9a5ad0; }
+.modal.cbm .combat-item-row.rarity-legendary { box-shadow: inset 3px 0 0 #e0962a; }
+.modal.cbm .combat-spell-row:hover:not(:disabled),
+.modal.cbm .combat-item-row:hover:not(:disabled) { border-color: #f2cf73; filter: brightness(1.1); }
+.modal.cbm .combat-spell-row.is-disabled,
+.modal.cbm .combat-item-row.is-disabled { opacity: 0.45; }
+.modal.cbm .combat-spell-icon,
+.modal.cbm .combat-item-icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #120c07;
+  border: 1px solid #8a6a32;
+}
+.modal.cbm .combat-spell-info,
+.modal.cbm .combat-item-info { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.modal.cbm .combat-spell-name,
+.modal.cbm .combat-item-name { color: #f2cf73; font-weight: 700; }
+.modal.cbm .combat-item-name .dim { color: #d9c49a; font-weight: 600; }
+.modal.cbm .combat-spell-desc { color: #d9c49a; font-size: 12.5px; line-height: 1.35; }
+.modal.cbm .combat-spell-meta,
+.modal.cbm .combat-item-meta { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.modal.cbm .mchip {
+  font-size: 11px;
+  line-height: 1.45;
+  color: #f2e2bc;
+  background: #120c07;
+  border: 1px solid #5a4528;
+  border-radius: 4px;
+  padding: 0 6px;
+}
+.modal.cbm .mchip .combat-spell-wait { color: #ff9a7a; }
+.modal.cbm .mchip .combat-spell-quick { color: #9ae07a; }
+.modal.cbm .mchip s { opacity: 0.6; }
+/* Objetos: lo que hace, como texto; lo demás en chapitas */
+.modal.cbm .combat-item-meta .mchip:first-child { background: none; border: none; padding: 0; color: #d9c49a; font-size: 12.5px; line-height: 1.35; flex-basis: 100%; }

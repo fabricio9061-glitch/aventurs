@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.72.0: botones de la pelea en ranuras (boceto C)
+
+- Los botones de abajo ahora son **ranuras cuadradas al centro**, con el ícono grande (como una barra de habilidades). El ataque es la ranura dorada.
+- Cada ranura tiene su **número**: apretá **1, 2, 3...** en el teclado para usarla sin el mouse.
+- La explicación del turno ("Para acertarle necesitás...") va **a la izquierda** de las ranuras, así la arena gana lugar.
+- Arriba, "Combate / Ronda" y el **orden de turnos** van centrados; el orden muestra solo las caritas, con el nombre del que le toca.
+- Los carteles de **Lanzar hechizo**, **Usar objeto** y **Técnicas** son oscuros con borde dorado, en **dos columnas**, y los datos (daño, acierto, maná...) van en chapitas.
+- El dragoncito de las criaturas **alfa** (élite) ya no flota suelto: va **adentro de la chapita ALFA** de la tarjeta.
+
 ## Versión 3.71.2: el jefe como en el boceto, y Alafeliz sin "Mini jefe"
 
 - La tarjeta del jefe tiene el **marco dorado que brilla** y la etiqueta **JEFE** dorada con letra blanca, como en el boceto D.

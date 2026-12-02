@@ -800,7 +800,6 @@
           ${u.isTarget && !u.dead ? '<span class="cb-target-mark" aria-label="objetivo">▼</span>' : ''}
         </div>
         <div class="cb-plate${hasDc ? ' has-def' : ''}">
-          ${u.elite ? `<span class="cb-elite-mark" aria-hidden="true">${icon('elite', 40)}</span>` : ''}
           ${u.ribbon && !hasDc ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
           ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
           <div class="cb-plate-main">
@@ -943,7 +942,7 @@
     // v2.5: la élite lleva su marca (y le gana a "Fuerte")
     // (para que entre el nombre, la élite muestra su título en vez del nivel: "Lobo [ALFA]")
     const catBadge = (e.submerged ? '<span class="cb-badge is-submerged" title="Está bajo el agua: no le podés pegar hasta cortar sus tentáculos">Bajo el agua</span>' : '')
-      + (e.elite ? `<span class="cb-badge is-elite" title="Criatura de élite (nivel ${e.tier}): más vida, más daño y mejor botín">${esc(e.eliteTitle || 'Élite')}</span>`
+      + (e.elite ? `<span class="cb-badge is-elite" title="Criatura de élite (nivel ${e.tier}): más vida, más daño y mejor botín">${icon('elite', 16, 'cb-elite-ic')}${esc(e.eliteTitle || 'Élite')}</span>`
       : '');
     // v3.18: jefe, mini jefe y fuerte van como una cinta arriba de la tarjeta (así entra el nombre)
     const ribbon = e.elite ? '' : cat === 'boss' ? { cls: 'is-boss', text: 'Jefe', title: 'Jefe' }
@@ -1127,15 +1126,18 @@
       ? A.ItemSprites.html(p.equipment.weapon, { size: 32 }) : icon('fist', 32);
     const off = !ready;
 
-    const btn = (action, iconHtml, label, opts = {}) => `
-      <button type="button" class="combat-action-btn cb-btn ${opts.cls || ''}" data-combat-action="${action}" ${opts.disabled ? 'disabled' : ''} title="${esc(opts.title || label)}" ${opts.attrs || ''}>
+    // v3.72.0: barra de ranuras; cada botón con su tecla (1, 2, 3...)
+    let keyN = 0;
+    const btn = (action, iconHtml, label, opts = {}) => { keyN += 1; return `
+      <button type="button" class="combat-action-btn cb-btn ${opts.cls || ''}" data-combat-action="${action}" data-key="${keyN}" ${opts.disabled ? 'disabled' : ''} title="${esc(opts.title || label)} (tecla ${keyN})" ${opts.attrs || ''}>
+        <span class="cb-key" aria-hidden="true">${keyN}</span>
         <span class="cb-btn-icon">${iconHtml}</span>
         <span class="cb-btn-text">
           <span class="combat-action-label">${label}</span>
           <span class="cb-btn-hint">${opts.hint || '&nbsp;'}</span>
           ${opts.hint2 ? `<span class="cb-btn-hint is-2">${opts.hint2}</span>` : ''}
         </span>
-      </button>`;
+      </button>`; };
 
     return `
       <section class="cb-actions ${ready ? 'is-your-turn' : 'is-waiting'}" data-sec="actions">
@@ -1690,6 +1692,21 @@
     if (tEl && mainEl.contains(tEl) && !tEl.disabled) A.Combat.setTarget(tEl.dataset.target);
   }
 
+  /** v3.72.0: las teclas 1, 2, 3... tocan los botones de la barra (si no hay un cartel abierto ni estás escribiendo). */
+  function onKey(ev) {
+    if (!mainEl || !mainEl.isConnected || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
+    if (!/^[1-9]$/.test(ev.key)) return;
+    const t = ev.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+    if (document.querySelector('.modal-overlay')) return;
+    const b = mainEl.querySelector(`.cb-actions .cb-btn[data-key="${ev.key}"]`);
+    if (!b || b.disabled) return;
+    ev.preventDefault();
+    b.classList.add('is-pressed');
+    setTimeout(() => b.classList.remove('is-pressed'), 140);
+    b.click();
+  }
+
   function onChange(ev) {
     const t = ev.target;
     if (t && t.matches && t.matches('[data-combat-toggle="rolls"]')) {
@@ -1774,6 +1791,7 @@
     mainEl.removeEventListener('click', onClick);
     mainEl.removeEventListener('change', onChange);
     mainEl.removeEventListener('toggle', onTechToggle, true);
+    document.removeEventListener('keydown', onKey);
   }
 
   function onTechToggle(ev) {
@@ -1791,6 +1809,7 @@
         mainEl.addEventListener('click', onClick);
         mainEl.addEventListener('change', onChange);
         mainEl.addEventListener('toggle', onTechToggle, true);
+        document.addEventListener('keydown', onKey);
       }
       if (Fx()) Fx().mount(container, { rerender: render });
       window.removeEventListener('resize', onResize);
