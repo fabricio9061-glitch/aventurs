@@ -801,11 +801,12 @@
         </div>
         <div class="cb-plate${hasDc ? ' has-def' : ''}">
           ${u.elite ? `<span class="cb-elite-mark" aria-hidden="true">${icon('elite', 40)}</span>` : ''}
-          ${u.ribbon ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
+          ${u.ribbon && !hasDc ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
           ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
           <div class="cb-plate-main">
             <div class="cb-plate-head">
               <span class="cb-name">${esc(u.name)}</span>
+              ${u.ribbon && hasDc ? `<span class="cb-ribbon is-inline ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
               <span class="cb-badges">${u.badges || ''}</span>
             </div>
             <div class="cb-hp">

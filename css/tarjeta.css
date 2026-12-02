@@ -41,63 +41,68 @@
 .combat-view .cb-def .cb-dc.is-up { filter: drop-shadow(0 0 5px rgba(60, 200, 100, 0.75)); }
 .combat-view .cb-def .cb-dc.is-down { filter: drop-shadow(0 0 5px rgba(230, 70, 50, 0.75)); }
 
-/* nombre y nivel */
-.combat-view .cb-plate-main .cb-plate-head { height: 17px; }
-.combat-view .cb-plate-main .cb-name { font-size: 13px; }
+/* nombre, (JEFE) y nivel en una línea, como en el boceto D */
+.combat-view .cb-plate-main .cb-plate-head { height: 17px; justify-content: flex-start; gap: 4px; }
+.combat-view .cb-plate-main .cb-name { font-size: 13px; flex: 1; min-width: 3.2em; }
+.combat-view .cb-plate-main .cb-badges { gap: 3px; align-items: center; flex-shrink: 1; min-width: 0; overflow: hidden; }
+.combat-view .cb-plate-main .cb-badge { padding: 0 4px; font-size: 9px; }
+.combat-view .cb-plate-main .cb-badge.is-gold,
+.combat-view .cb-plate-main .cb-badge.is-green,
+.combat-view .cb-plate-main .cb-badge.is-lvl {
+  padding: 0; border: 0; background: none; box-shadow: none;
+  font-size: 10px; font-weight: 700; letter-spacing: 0; text-transform: lowercase; color: #7a5a2a;
+}
+.combat-view .cb-plate-main .cb-ribbon.is-inline {
+  position: static; transform: none; flex: none;
+  padding: 0 4px; border-radius: 3px; box-shadow: none;
+  font-family: Inter, sans-serif; font-size: 8.5px; letter-spacing: 0.04em; line-height: 13px;
+}
 
 /* la vida, gruesa y con el número adentro */
-.combat-view .cb-plate-main .cb-hp { display: block; position: relative; height: 14px; }
-.combat-view .cb-plate-main .cb-hp .bar { height: 14px; border-radius: 7px; }
+.combat-view .cb-plate-main .cb-hp { display: block; position: relative; height: 13px; }
+.combat-view .cb-plate-main .cb-hp .bar { height: 13px; border-radius: 7px; }
 .combat-view .cb-plate-main .cb-hp .bar > span,
 .combat-view .cb-plate-main .cb-hp .bar > .bar-lag { border-radius: 7px; }
 .combat-view .cb-plate-main .cb-hp-num {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10.5px;
-  line-height: 1;
-  color: #fff;
-  text-shadow: 0 1px 2px #000, 0 0 2px #000;
-  pointer-events: none;
+  position: absolute; inset: 0; z-index: 2; min-width: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10.5px; line-height: 1; color: #fff;
+  text-shadow: 0 1px 2px #000, 0 0 2px #000; pointer-events: none;
 }
-.combat-view .cb-plate-main .cb-hp-num small { font-size: 9.5px; color: rgba(255, 255, 255, 0.82); }
-.combat-view .cb-plate-main .cb-subbar { height: 4px; margin-top: -1px; }
+.combat-view .cb-plate-main .cb-hp-num small { font-size: 10.5px; color: #fff; font-weight: inherit; }
+.combat-view .cb-plate-main .cb-subbar { height: 4px; }
 .combat-view .cb-plate-main .cb-subbar.is-empty { display: none; }
 
-/* los números en dos líneas, con íconos */
+/* los cuatro números en una sola línea, con íconos */
 .combat-view .cb-plate-main .cb-stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1px 6px;
-  padding-top: 3px;
-  border-top: 1px dashed rgba(140, 105, 50, 0.35);
-  font-size: 10.5px;
+  display: flex; justify-content: space-between; align-items: center; gap: 0;
+  padding-top: 0; border-top: 0; font-size: 10px;
 }
 .combat-view .cb-plate-main .cb-stat {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  height: 14px;
-  min-width: 0;
+  flex: none; flex-direction: row; align-items: center; justify-content: flex-start;
+  gap: 1px; height: 13px; min-width: 0;
 }
 .combat-view .cb-plate-main .cb-stat i { display: none; }
 .combat-view .cb-plate-main .cb-stat-ic { display: inline-flex; }
 .combat-view .cb-plate-main .cb-stat-ic .px-icon,
 .combat-view .cb-plate-main .cb-stat-ic .px-sprite,
-.combat-view .cb-plate-main .cb-stat-ic svg { width: 11px; height: 11px; }
-.combat-view .cb-plate-main .cb-stat b { margin-left: auto; font-size: 11px; letter-spacing: -0.02em; overflow: visible; text-overflow: clip; }
-.combat-view .cb-plate-main .cb-stat.is-long b { font-size: 10px; }
-.combat-view .cb-plate-main .cb-badges { gap: 2px; }
-.combat-view .cb-plate-main .cb-badge { padding: 0 5px; font-size: 9px; }
+.combat-view .cb-plate-main .cb-stat-ic svg { width: 10px; height: 10px; }
+.combat-view .cb-plate-main .cb-stat b,
+.combat-view .cb-plate-main .cb-stat.is-long b { margin-left: 0; font-size: 10px; letter-spacing: -0.02em; overflow: visible; text-overflow: clip; }
 
-/* tarjetas angostas (peleas muy llenas): dado más chico, sin el cartel "defensa" */
+/* las tarjetas un poco más anchas cuando hay lugar (con 5 a 7 en la pelea) */
+.combat-view.cb.is-arena .cb-arena.units-5 { --card-w: clamp(172px, calc((100vw - 420px) / 5.9), 196px); }
+.combat-view.cb.is-arena .cb-arena.units-6 { --card-w: clamp(160px, calc((100vw - 420px) / 7), 188px); }
+.combat-view.cb.is-arena .cb-arena.units-7 { --card-w: clamp(148px, calc((100vw - 420px) / 8.1), 176px); }
+
+/* si la tarjeta queda angosta, los números pasan a dos líneas */
 .combat-view .cb-plate.has-def { container-type: inline-size; container-name: cbcard; }
-@container cbcard (max-width: 150px) {
+@container cbcard (max-width: 166px) {
+  .combat-view .cb-plate-main .cb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; }
+  .combat-view .cb-plate-main .cb-stat { justify-content: space-between; }
+}
+/* muy angosta (peleas muy llenas): dado más chico, sin "defensa" ni nivel */
+@container cbcard (max-width: 132px) {
   .combat-view .cb-def { padding: 0 3px 0 0; margin-right: -2px; }
   .combat-view .cb-def > i { display: none; }
   .combat-view .cb-def .dc-badge { --dc-size: 28px !important; }

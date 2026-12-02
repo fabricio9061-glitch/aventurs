@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.71.1: la tarjeta igual al boceto D
+
+- Los cuatro números (precisión, daño, armadura, velocidad) van en **una sola línea** con íconos, como en el boceto.
+- El nivel va como texto chico ("nv 7") al lado del nombre, y "JEFE" es una etiqueta al lado del nombre (antes era una cinta arriba de la tarjeta).
+- Las tarjetas son un poco más anchas cuando hay lugar y quedan más bajas que antes.
+- Si la tarjeta queda angosta (peleas muy llenas), los números pasan a dos líneas para que se lean.
+
 ## Versión 3.71.0: tarjeta de pelea nueva (compacta)
 
 - Las tarjetas de la pelea son nuevas: **el dado de defensa va a la izquierda de cada tarjeta**, con su lugar propio y la palabra "Defensa". Ya no flota suelto arriba de las criaturas y se ve enseguida de quién es.
