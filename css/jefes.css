@@ -1032,8 +1032,11 @@
 /* ---------- v3.54.2: arena llena: el jefe parado en el piso del fondo (no flotando arriba) ----------
    v3.58.3: su tarjeta va abajo, en la fila de las demás (a la derecha), no pegada al dibujo */
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss {
-  order: 5; align-self: flex-end; margin: 0; position: relative;
+  order: 0; align-self: flex-end; margin: 0; position: relative;
 }
+/* v3.70.0: la tarjeta del jefe debajo de él: unas criaturas a su izquierda y otras a su derecha */
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-minion.g-left { order: -1; }
+.combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-minion.g-right { order: 1; }
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss .cb-sprite {
   position: absolute; z-index: 0; margin: 0;
   left: var(--gb-left, 0px); top: var(--gb-top, -200px);

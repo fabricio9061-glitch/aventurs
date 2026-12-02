@@ -216,6 +216,7 @@
     const front = s.st.front ? `<span class="bs-front" aria-hidden="true">${s.st.front(e)}</span>` : '';
     return back + front;
   }
+  const leftN = {}; // v3.70.0: cuántas criaturas van a la izquierda de la tarjeta del jefe, por pelea
   /** Clases de las tarjetas: el jefe y sus criaturas (izquierda/derecha, según el lugar). */
   function unitCls(c, e) {
     const s = bossOf(c);
@@ -223,7 +224,16 @@
     if (e === s.boss) return ` is-stage-boss pose-${s.st.pose}`;
     const others = c.enemies.filter((x) => x !== s.boss);
     const j = others.indexOf(e);
-    return ` is-minion ${j % 2 === 0 ? 'm-left' : 'm-right'} m-${j}`;
+    // v3.70.0: con el jefe parado en el piso, su tarjeta va debajo de él: tantas criaturas a su izquierda
+    // como hagan falta para que la tarjeta quede lo más al medio posible de la fila (los héroes van a la izquierda)
+    // (ground() lo mide de verdad y lo guarda en leftN)
+    let nLeft = leftN[c.id];
+    if (nLeft == null) {
+      const heroes = (c.initiative || []).filter((x) => x.kind === 'player' || x.kind === 'pet').length || 1;
+      nLeft = Math.round((others.length + heroes) / 2 - heroes);
+    }
+    nLeft = Math.max(0, Math.min(others.length, nLeft));
+    return ` is-minion ${j % 2 === 0 ? 'm-left' : 'm-right'} m-${j} ${j < nLeft ? 'g-left' : 'g-right'}`;
   }
 
   // ---------- la presentación al empezar ----------
@@ -263,7 +273,7 @@
   /**
    * v3.54.2: con la arena llena (el jefe solo arriba), el jefe quedaba flotando en el cielo del fondo.
    * Ahora se para en el piso del dibujo (donde empieza el suelo, al medio, delante del torii, del trono…),
-   * v3.58.3: la tarjeta (vida) del jefe va abajo, en la fila de todos. El fondo es de 320x128 con el piso en el 78 y se agranda "cover" desde abajo.
+   * v3.58.3: la tarjeta (vida) del jefe va abajo, en la fila de todos (v3.70.0: debajo de él, al medio de la fila). El fondo es de 320x128 con el piso en el 78 y se agranda "cover" desde abajo.
    */
   const NO_GROUND = { hang: 1 }; // la Reina araña sigue colgando del techo
   function ground(c, arenaEl) {
@@ -288,8 +298,25 @@
     }
     const feet = Math.round(Math.min(floor, rowTop + 26));
     const size = Math.max(96, Math.min(256, Math.floor((feet - 18) / 32) * 32));
-    // el dibujo al medio de la arena (ahí están el torii, el trono, el puente…); la tarjeta queda abajo con las demás
-    let left = Math.round(aw / 2 - size / 2);
+    // v3.70.0: el dibujo justo arriba de su tarjeta; la tarjeta, lo más al medio posible de la fila
+    // (se prueba cuántas criaturas poner a su izquierda y se queda la que deja la tarjeta más al centro)
+    const plate = boss.querySelector('.cb-plate') || boss;
+    const minions = [...arenaEl.querySelectorAll('.cb-unit.is-minion')];
+    const place = (n) => minions.forEach((m, i) => { m.classList.toggle('g-left', i < n); m.classList.toggle('g-right', i >= n); });
+    const off = () => { const r = plate.getBoundingClientRect(); return Math.abs(r.left - box.left + r.width / 2 - aw / 2); };
+    let best = leftN[c.id] != null ? leftN[c.id] : minions.filter((m) => m.classList.contains('g-left')).length;
+    place(best);
+    let bestOff = off();
+    for (let n = 0; n <= minions.length; n++) {
+      if (n === best) continue;
+      place(n);
+      const o = off();
+      if (o < bestOff - 4) { best = n; bestOff = o; }
+    }
+    place(best);
+    leftN[c.id] = best;
+    const pb = plate.getBoundingClientRect();
+    let left = Math.round(pb.left - box.left + pb.width / 2 - size / 2);
     left = Math.max(8, Math.min(left, aw - size - 8));
     // se ubica contra lo que lo contiene (la tarjeta del jefe), no contra la arena
     const sprite = boss.querySelector('.cb-sprite');

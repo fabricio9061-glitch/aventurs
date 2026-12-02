@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.70.0: la tarjeta del jefe debajo de él
+
+- En las peleas de jefe con la arena llena (el jefe parado en el piso del fondo, como la Kitsune de nueve colas en el torii), **la tarjeta del jefe ahora va justo debajo de él**, no al final de la fila.
+- Sus criaturas se reparten a los costados para que la tarjeta quede lo más al medio posible, y el jefe se para arriba de su tarjeta.
+
 ## Versión 3.69.0: cada habilidad con su efecto
 
 - Las habilidades que solo mostraban su cartel y un brillo ahora tienen **dibujo propio** en la pelea:
