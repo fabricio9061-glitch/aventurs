@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.76.1: los jefes vuelven a tener su vida
+
+- Pedido de Anibal: no bajarles la vida. La Reina Araña vuelve a **85**, el Archimago a **80**, el Lich a **125**, Cthulhu a **140**, Dios a **222** y Satanás a **296**.
+- Lo que invocan sigue llegando fuerte (como en 3.75.0 y 3.76.0), así que estas peleas ahora son más difíciles.
+
 ## Versión 3.76.0: los que invocan los jefes ya no son de relleno
 
 Como con la Reina Araña, lo que llaman estos jefes y criaturas ahora llega a **dos niveles menos** que quien lo llama (antes venían mucho más flojos):
