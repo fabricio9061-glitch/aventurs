@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.75.0: las crías de la Reina Araña ya no son de nivel 1
+
+- La **Reina Araña** (nv 5) llamaba arañas comunes de nivel 1 (10 de vida, 1d4) que casi no hacían nada. Ahora sus crías llegan con **nivel 3**: 17 de vida, 1d6+1 de daño y mejor puntería, defensa y armadura. Las que llegan después siguen siendo jóvenes (menos vida), pero también de nivel 3.
+- Para que la pelea no quede imposible, la Reina tiene **60 de vida** (antes 85): ahora el peligro está repartido entre ella y sus crías.
+- Medido con tools/jefes.js (60 peleas, solo, dos niveles más que ella): orco 95% → 97%, humano 67% → 58%, gnomo 70% → 45%.
+- Por dentro: los jefes pueden pedir que lo que invocan suba de nivel con `summons: { id, count, lift: N }` (llega N niveles debajo del jefe). Por ahora solo la Reina Araña lo usa.
+
 ## Versión 3.74.3: en el viaje ya no se corta nada
 
 - Arreglado: con la columna del grupo a la izquierda, el escenario del viaje queda angosto y bajito, y algunos sucesos se cortaban abajo (por ejemplo **"Aparecieron 3 enemigos"**: no se veían Pelear / Evitar).

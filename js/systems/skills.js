@@ -451,7 +451,7 @@
     // v3.46.2: la Reina Araña vuelve a llamar a sus crías cuando se las matan
     llamar_crias: {
       kind: 'active', name: 'Llamar a las crías', icon: 'skulls', act: 'summon', cd: 4, count: 2, weakLater: true,
-      text: 'Cada 4 turnos, cuando le queda una cría o ninguna al lado, llama a dos más; las que llegan después de la primera vez son jóvenes (en grupo vienen más).',
+      text: 'Cada 4 turnos, cuando le queda una cría o ninguna al lado, llama a dos más (de dos niveles menos que ella); las que llegan después de la primera vez son jóvenes (en grupo vienen más).',
     },
     // v3.10: más invocaciones
     invocar_dos: {
@@ -1399,7 +1399,7 @@
       if (sk.pack) { const c = A.State.combat; if (c) (c._packCalled = c._packCalled || {})[x.id] = c.round; } // v3.46.4: uno por ronda en toda la manada
       const made = [];
       for (let n = 0; n < (spec.count || 1); n++) {
-        const inst = spec.id ? k.summon(x, spec.id, { tails: spec.tails, weak: spec.weak, hp: spec.hp }) : null;
+        const inst = spec.id ? k.summon(x, spec.id, { tails: spec.tails, weak: spec.weak, hp: spec.hp, lift: spec.lift }) : null;
         if (!inst) break;
         made.push(inst);
       }

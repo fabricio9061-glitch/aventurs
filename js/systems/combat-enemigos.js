@@ -419,6 +419,8 @@
     if (!data || !A.Encounter || !A.Encounter.spawnInstance) return null;
     const inst = A.Encounter.spawnInstance(data);
     if (inst.shiny) { inst.shiny = false; inst.name = data.name; } // las invocadas nunca son brillantes
+    // v3.75.0: llega a la altura de quien la llama (antes la Reina Araña traía arañas de nv 1)
+    if (by && opts.lift != null && A.Encounter.liftSummon) A.Encounter.liftSummon(inst, by.tier, opts.lift);
     // v3.10: invocaciones especiales (kitsunes de cinco colas, crías de la manada)
     const WORD = ['', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'];
     if (opts.tails) { inst.tails = opts.tails; inst.name = `${inst.name} de ${WORD[opts.tails] || opts.tails} colas`; }

@@ -103,7 +103,7 @@
   function summonNow(e) {
     const out = [];
     const d = A.Data.getById('enemies', e.summon.id);
-    for (let i = 0; d && i < (e.summon.count || 1); i++) { const s = instanceOf(d); s.maxHp = Math.max(1, Math.round(s.maxHp * (e.summon.hp || (e.summon.weak ? 0.6 : 1)))); s.hp = s.maxHp; out.push(s); }
+    for (let i = 0; d && i < (e.summon.count || 1); i++) { const s = instanceOf(d); if (e.summon.lift != null && A.Encounter && A.Encounter.liftSummon) A.Encounter.liftSummon(s, e.tier, e.summon.lift); s.maxHp = Math.max(1, Math.round(s.maxHp * (e.summon.hp || (e.summon.weak ? 0.6 : 1)))); s.hp = s.maxHp; out.push(s); }
     e.summon = null;
     return out;
   }

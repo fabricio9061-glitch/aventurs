@@ -193,6 +193,33 @@
     return `${n}d${f}${total >= 0 ? '+' : ''}${total}`;
   }
 
+  /**
+   * v3.75.0: lo que invoca un jefe llega a su altura. Si la criatura llamada es de mucho menos
+   * nivel que quien la llama (la Reina Araña, nv 5, llamaba arañas de nv 1 que no pegaban),
+   * sube hasta `gap` niveles debajo del que la llama: vida, daño, puntería, defensa y armadura
+   * según la curva de criaturas (A.Balance.Enemy). Las únicas (mini jefes) no se tocan.
+   * Se pide desde los datos del jefe: summons: { id, count, lift: 2 }.
+   */
+  function liftSummon(inst, byTier, gap) {
+    const B = A.Balance;
+    if (!inst || !B || !B.Enemy || inst.miniBoss) return inst;
+    const from = inst.tier || 1;
+    const to = (byTier || 1) - Math.max(0, gap || 0);
+    if (to <= from) return inst;
+    const E = B.Enemy;
+    inst.maxHp = Math.max(1, Math.round((inst.maxHp || 1) * E.hp(to) / E.hp(from)));
+    inst.hp = inst.maxHp;
+    const avg = B.avgOf ? B.avgOf(inst.damage) : 0;
+    if (avg > 0 && B.damageToNotation) inst.damage = B.damageToNotation(avg * E.dmg(to) / E.dmg(from));
+    else inst.dmgMult = (inst.dmgMult || 1) * E.dmg(to) / E.dmg(from);
+    inst.attack = (inst.attack || 0) + E.attack(to) - E.attack(from);
+    inst.difficulty = (inst.difficulty || 10) + E.defense(to) - E.defense(from);
+    inst.armor = (inst.armor || 0) + E.armor(to) - E.armor(from);
+    inst.tier = to;
+    inst.lifted = from;
+    return inst;
+  }
+
   /** Convierte una instancia en élite: más vida, más daño, +1 a todo y la pasiva Líder. */
   function makeElite(inst) {
     const EL = (A.Balance && A.Balance.ELITE) || null;
@@ -588,5 +615,7 @@
     bossChances,
     BOSS_CHANCE,
     makeShiny,
+    // v3.75.0
+    liftSummon,
   };
 })(window.Aventurs);
