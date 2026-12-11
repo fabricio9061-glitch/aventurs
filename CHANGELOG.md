@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.74.1: la franja del viaje ya no se aplasta
+
+- Arreglado: en el viaje, cuando aparecía alguien en el camino con mucho para mostrar (por ejemplo el **mercader con dos cosas**), la franja de arriba (Origen → Destino) se aplastaba y los dibujos de los lugares se veían cortados a la mitad. Ahora la franja mide siempre lo suyo.
+- Para que todo entre sin scroll, la gente del camino se acomoda distinto: el que habla a la izquierda y lo que dice al lado, y lo que vende el mercader en dos columnas.
+- En pantallas bajitas la franja se pone más finita (medallones más chicos) en vez de cortarse.
+
 ## Versión 3.74.0: el daño ya no sube con las rondas
 
 - **Sacamos la Concentración y el Ritmo de combate** (de la v3.63.0). Antes, desde el nivel 5 y la ronda 4, las razas de estilo mago (hechizos) e híbrido (golpes y hechizos) pegaban +1 más por cada ronda (+2 desde el nivel 13, +3 desde el 21). Ahora se pega igual en la ronda 1 que en la 20.

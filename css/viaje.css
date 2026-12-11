@@ -529,3 +529,53 @@
   .tv-stage .travel-encounter-v2 .encounter-icon-big .px-sprite { width: 72px !important; height: 72px !important; }
   .tv-stage .people-card .encounter-header { gap: 12px; }
 }
+
+/* ============================================================
+   v3.74.1: la cabecera del viaje (Origen → Destino) ya no se
+   aplasta cuando lo de abajo es alto (ej.: el mercader con dos
+   cosas). La cabecera mide siempre lo suyo y la gente del camino
+   se acomoda: el que habla a la izquierda, lo que dice al lado,
+   y lo que vende en dos columnas.
+   ============================================================ */
+.travel-view-v2 > .tv-head { flex-shrink: 0; }
+.travel-view-v2 > .travel-body-v2 { min-height: 0; }
+
+@media (min-width: 601px) {
+  .tv-stage > .people-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas: "text text" "face say" "party party" "offers offers" "acts acts";
+    align-items: center;
+    column-gap: 18px;
+    row-gap: 10px;
+  }
+  .tv-stage > .people-card > .encounter-header { display: contents; }
+  .tv-stage > .people-card .encounter-header-text { grid-area: text; text-align: center; }
+  .tv-stage > .people-card .people-face,
+  .tv-stage > .people-card.is-merchant .people-face,
+  .tv-stage > .people-card.is-wounded .people-face { grid-area: face; width: auto; min-width: 140px; min-height: 124px; justify-self: center; }
+  .tv-stage > .people-card .people-say { grid-area: say; margin: 0; align-self: center; }
+  .tv-stage > .people-card .road-vote { grid-area: party; margin: 0; }
+  .tv-stage > .people-card .people-offers { grid-area: offers; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
+  .tv-stage > .people-card .people-actions { grid-area: acts; margin: 0; }
+  .tv-stage > .people-card .people-offer { padding: 6px 8px; gap: 8px; }
+  .tv-stage > .people-card .people-offer-sprite { width: 42px; height: 42px; }
+  .tv-stage > .people-card .people-offer-name { font-size: 13.5px; }
+}
+
+/* Pantallas bajas: la cabecera más finita en vez de aplastada */
+@media (min-width: 601px) and (max-height: 740px) {
+  .travel-view-v2 { gap: 10px; padding-top: 10px; padding-bottom: 10px; }
+  .tv-head { padding: 10px 18px 8px; }
+  .tv-head .travel-route-v2 { margin-bottom: 4px; }
+  .tv-head .travel-endpoint-icon { width: 42px; height: 42px; margin-bottom: 2px; }
+  .tv-head .travel-endpoint-icon > * { transform: scale(0.75); }
+  .tv-head .travel-endpoint-label { display: none; }
+  .tv-head .travel-progress-v2 { padding-top: 4px; }
+  .tv-stage { padding: 8px 10px; }
+  .tv-stage > .people-card { row-gap: 6px; }
+  .tv-stage > .people-card .people-face,
+  .tv-stage > .people-card.is-merchant .people-face,
+  .tv-stage > .people-card.is-wounded .people-face { min-height: 0; }
+  .tv-stage .travel-encounter-v2 .encounter-icon-big { min-height: 110px; }
+}
