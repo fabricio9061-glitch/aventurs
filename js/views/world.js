@@ -612,7 +612,7 @@
             </span>
             <button class="btn-mini" data-meet="${o.id}" ${o.ok ? '' : `disabled title="${esc(o.why || '')}"`}>${o.sold ? 'Comprado' : 'Comprar'}</button>
           </div>`).join('')}</div>` : ''}
-        ${group ? `<div class="scene-party road-vote">${icon('party', 16)}<span>Cualquiera puede elegir. Si hay que pagar o dar algo, lo pone el que toca.</span></div>` : ''}
+        ${group ? `<div class="scene-party road-vote">${icon('party', 16)}<span>Cualquiera puede elegir. Si hay que pagar, lo pone el que toca.</span></div>` : ''}
         <div class="encounter-actions-v2 people-actions">
           ${acts.map((o) => `<button class="${o.tone === 'primary' ? 'btn-primary' : o.tone === 'secondary' ? 'btn-secondary' : 'btn-ghost'} people-btn" data-meet="${o.id}" ${o.ok ? (o.title ? `title="${esc(o.title)}"` : '') : `disabled title="${esc(o.why || '')}"`}>
             ${o.icon ? `<span class="btn-icon">${icon(o.icon, 20)}</span>` : ''}<span>${esc(o.label)}</span>${o.price ? `<span class="people-btn-price">${P(o.price)}</span>` : ''}
@@ -777,7 +777,7 @@
     const mine = !!votes[me];
     const waiting = voters.filter((h) => h !== me && !votes[h]);
     const others = Object.keys(votes).filter((h) => h !== me);
-    let text = 'Decidan entre todos: cada uno vota. Si votan distinto, gana lo más votado, y si empatan decide un dado.';
+    let text = 'Voten entre todos: gana lo más votado y, si empatan, decide un dado.';
     if (mine && waiting.length) text = `Votaste ${({ fight: 'pelear', avoid: 'evitar', tame: 'domar' })[votes[me]] || ''}. Esperando a ${namesYRoad(waiting.map(hidName))}… (podés cambiar tu voto)`;
     else if (!mine && others.length) text = `${namesYRoad(others.map(hidName))} ya ${others.length > 1 ? 'votaron' : 'votó'}. Te toca elegir.`;
     return `

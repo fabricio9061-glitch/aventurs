@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.74.3: en el viaje ya no se corta nada
+
+- Arreglado: con la columna del grupo a la izquierda, el escenario del viaje queda angosto y bajito, y algunos sucesos se cortaban abajo (por ejemplo **"Aparecieron 3 enemigos"**: no se veían Pelear / Evitar).
+- Ahora el escenario mide lo que le queda de pantalla y lo que se achica es el **dibujo** (criaturas, bandidos, mercader, herido): los textos y los botones siempre entran.
+- Con el escenario angosto: títulos un poco más chicos, las cosas del mercader una debajo de la otra, los botones en dos columnas y el cartel de cofres/tesoros más compacto.
+- Los carteles de grupo son más cortos: "Voten entre todos: gana lo más votado y, si empatan, decide un dado." y "Cualquiera puede elegir. Si hay que pagar, lo pone el que toca."
+- Probado con criatura sola, 2 y 3 criaturas, mercader, herido, 2 y 3 bandidos, tesoro, camino vacío y avance rápido, solo y en grupo, con y sin la columna del grupo, en 5 tamaños de pantalla: nada se corta y no hay scroll.
+
 ## Versión 3.74.2: los bandidos y su cartel, bien acomodados
 
 - Arreglado: con **varios bandidos** el globo de lo que dicen quedaba en una columna finita (una palabra por renglón), se cortaba abajo y no se veían los botones de Pagar / Pelear / Escaparse.

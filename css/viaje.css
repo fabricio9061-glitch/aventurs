@@ -587,3 +587,94 @@
   .tv-stage > .people-card.is-wounded .people-face { min-height: 0; }
   .tv-stage .travel-encounter-v2 .encounter-icon-big { min-height: 110px; }
 }
+
+/* ============================================================
+   v3.74.3: nada del camino se corta, en ninguna pantalla.
+   El escenario mide lo que le queda de alto (container "tvstage")
+   y lo que se achica es el dibujo de las criaturas / la gente:
+   los botones y los textos siempre entran.
+   ============================================================ */
+.tv-stage { container: tvstage / size; }
+.tv-stage > .travel-encounter-v2 { flex: 1 1 auto; min-height: 0; }
+.tv-stage > .travel-encounter-v2:not(.people-card) { display: flex; flex-direction: column; }
+.tv-stage .road-vote { margin: 0; padding: 6px 10px; font-size: 12.5px; line-height: 1.3; }
+.tv-stage .road-vote > span:not(:first-child) { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tv-stage .encounter-actions-v2, .tv-stage .people-actions { flex: none; }
+
+/* Criaturas: el dibujo toma el lugar que sobra y se achica si hace falta */
+.tv-stage > .travel-encounter-v2:not(.people-card) { gap: 8px; }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-header { flex: 1 1 auto; min-height: 0; }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-icon-big { flex: 1 1 0; min-height: 56px; container-type: size; align-items: flex-end; }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-icon-big .px-sprite { max-width: calc(100cqh - 12px); max-height: calc(100cqh - 12px); }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-desc-v2 { margin: 0; flex: none; }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-actions-v2 { flex-wrap: nowrap; }
+.tv-stage > .travel-encounter-v2:not(.people-card) .encounter-actions-v2 > button { min-width: 0; flex: 1 1 0; white-space: normal; line-height: 1.2; }
+
+/* Gente: la fila del dibujo y el globo es la que se estira o se achica */
+@media (min-width: 601px) {
+  .tv-stage > .people-card { grid-template-rows: auto minmax(min-content, 1fr) auto auto auto; }
+  .tv-stage > .people-card .people-face,
+  .tv-stage > .people-card.is-merchant .people-face,
+  .tv-stage > .people-card.is-wounded .people-face { min-height: 64px; height: 100%; container-type: size; align-self: stretch; }
+  .tv-stage > .people-card .people-face .px-sprite { max-width: calc(100cqh - 14px); max-height: calc(100cqh - 14px); }
+}
+
+/* Escenario angosto (con la columna del grupo a la izquierda) */
+@container tvstage (max-width: 470px) {
+  .tv-stage .encounter-title-v2, .tv-stage .people-card .encounter-title-v2 { font-size: 19px; line-height: 1.15; margin-bottom: 2px; }
+  .tv-stage > .people-card { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); column-gap: 10px; grid-template-areas: "text text" "face say" "party party" "offers offers" "acts acts"; }
+  .tv-stage > .people-card .people-say { font-size: 13.5px; padding: 8px 10px 8px 26px; }
+  .tv-stage > .people-card .people-say::before { left: 6px; font-size: 26px; }
+  .tv-stage > .people-card .people-offers { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .tv-stage > .people-card .people-offer { padding: 4px 8px; }
+  .tv-stage > .people-card .people-offer-sprite { width: 34px; height: 34px; }
+  .tv-stage > .people-card .people-offer-info { flex-direction: row; align-items: center; flex-wrap: wrap; column-gap: 8px; }
+  .tv-stage .people-actions .people-btn, .tv-stage .encounter-actions-v2 > button { padding-left: 8px; padding-right: 8px; font-size: 14px; }
+  .tv-stage .travel-encounter-v2 .encounter-meta-v2 { flex-wrap: wrap; }
+}
+/* Escenario bajito */
+@container tvstage (max-height: 420px) {
+  .tv-stage .people-kicker { margin-bottom: 0; font-size: 10.5px; }
+  .tv-stage .encounter-desc-v2 { font-size: 13.5px; line-height: 1.3; }
+  .tv-stage .people-actions .people-btn, .tv-stage .encounter-actions-v2 > button { min-height: 40px; padding-top: 6px; padding-bottom: 6px; }
+  .tv-stage > .people-card { row-gap: 6px; }
+}
+@container tvstage (max-width: 470px) {
+  .tv-stage > .people-card .people-actions { flex-wrap: wrap; }
+  .tv-stage > .people-card .people-actions .people-btn { flex: 1 1 40%; white-space: normal; }
+  .tv-stage .travel-stage-content { min-height: 0; padding: 8px 6px; }
+  .tv-stage .travel-stage-card { padding: 12px 14px; gap: 12px; }
+  .tv-stage .travel-stage-card .travel-stage-card-icon { width: 48px; height: 48px; }
+  .tv-stage .travel-stage-card-text { font-size: 14px; line-height: 1.4; }
+  .tv-stage .travel-actions-v2 > .btn-travel-step { flex-basis: 160px; }
+}
+.tv-stage .travel-stage-content { flex: 1 1 auto; min-height: 0; }
+@container tvstage (max-width: 470px) {
+  .tv-stage > .people-card { grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr); }
+  .tv-stage > .people-card .people-face.is-group .px-sprite { margin: 0 -9px; }
+}
+@container tvstage (max-height: 420px) {
+  .tv-stage > .people-card { row-gap: 5px; }
+  .tv-stage .road-vote { padding: 4px 8px; }
+  .tv-stage .people-actions { row-gap: 6px; }
+}
+/* En pantallas altas lo que sobra va arriba (el que habla queda parado en el suelo, cerca de los botones) */
+@media (min-width: 601px) {
+  .tv-stage > .people-card {
+    grid-template-rows: auto minmax(0, 1fr) minmax(min-content, 210px) auto auto auto;
+    grid-template-areas: "text text" ". ." "face say" "party party" "offers offers" "acts acts";
+  }
+}
+/* varios: tan grandes como entren (alto y ancho del lugar del dibujo) */
+@media (min-width: 601px) {
+  .tv-stage > .people-card .people-face.is-group .px-sprite {
+    width: var(--px-size) !important; height: var(--px-size) !important;
+    max-width: min(calc(100cqh - 14px), calc(100cqw / 2.5)); max-height: min(calc(100cqh - 14px), calc(100cqw / 2.5));
+  }
+}
+@container tvstage (max-width: 470px) {
+  .tv-stage > .people-card .people-face.is-group .px-sprite {
+    margin: 0 -12px;
+    max-width: min(calc(100cqh - 14px), calc(100cqw / 1.8)); max-height: min(calc(100cqh - 14px), calc(100cqw / 1.8));
+  }
+}
