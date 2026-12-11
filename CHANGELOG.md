@@ -2,6 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.76.0: los que invocan los jefes ya no son de relleno
+
+Como con la Reina Araña, lo que llaman estos jefes y criaturas ahora llega a **dos niveles menos** que quien lo llama (antes venían mucho más flojos):
+
+- **Nigromante** (nv 6): esqueleto de nv 2 → nv 4.
+- **Capitán pirata** (nv 6): grumetes de nv 3 → nv 4.
+- **Momia real** (nv 8): momia de nv 5 → nv 6.
+- **Archimago** (nv 9): aprendices de nv 3 → nv 6 (tres menos, porque son dos). El Archimago tiene **55 de vida** (antes 80).
+- **Lich** (nv 9): momias de nv 5 → nv 7. El Lich tiene **80 de vida** (antes 125).
+- **Kraken** (nv 10): tentáculo de nv 7 → nv 8.
+- **Cthulhu** (nv 10): profundo de nv 6 → nv 8. Cthulhu tiene **125 de vida** (antes 140).
+- **Dominación** y **Comandante gris** (nv 24): ángel y gris de nv 21 → nv 22.
+- **Dios** (nv 25): ángel de nv 21 → nv 23; tiene **210 de vida** (antes 222). **Satanás** (nv 25): cancerbero de nv 21 → nv 23; tiene **275 de vida** (antes 296).
+- A los jefes que se ponían mucho más difíciles les bajé la vida para que el peligro quede repartido entre ellos y lo que llaman. Medido con tools/jefes.js: en promedio quedan parecidos a antes (el gnomo sufre un poco más contra el Archimago).
+
 ## Versión 3.75.0: las crías de la Reina Araña ya no son de nivel 1
 
 - La **Reina Araña** (nv 5) llamaba arañas comunes de nivel 1 (10 de vida, 1d4) que casi no hacían nada. Ahora sus crías llegan con **nivel 3**: 17 de vida, 1d6+1 de daño y mejor puntería, defensa y armadura. Las que llegan después siguen siendo jóvenes (menos vida), pero también de nivel 3.

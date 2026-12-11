@@ -625,8 +625,9 @@
   // v3.10: cada uno con su invocación: { id, count, tails } (un texto suelto = 1 de esa criatura)
   const SUMMONS = {
     // (medido con tools/jefes.js: la cantidad es para uno solo; en grupo viene uno más por cada héroe de más)
-    nigromante: 'esqueleto', lich: { id: 'momia', count: 2 }, capitan_pirata: { id: 'grumete_pirata', count: 2 }, kraken: { id: 'tentaculo', count: 1 },
-    senor_vampiro: { id: 'murcielago_vampiro', count: 2 }, cthulhu: { id: 'profundo', count: 1 },
+    // v3.76.0: lift = llegan a 2 niveles del que llama (antes eran mucho más flojos)
+    nigromante: { id: 'esqueleto', count: 1, lift: 2 }, lich: { id: 'momia', count: 2, lift: 2 }, capitan_pirata: { id: 'grumete_pirata', count: 2, lift: 2 }, kraken: { id: 'tentaculo', count: 1, lift: 2 },
+    senor_vampiro: { id: 'murcielago_vampiro', count: 2 }, cthulhu: { id: 'profundo', count: 1, lift: 2 },
     // v3.10: la de nueve colas llama a kitsunes de cinco colas (dos si estás solo, tres con un compañero...)
     kyubi: { id: 'kitsune', count: 2, tails: 5, hp: 0.7 },
   };
