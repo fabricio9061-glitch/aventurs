@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.74.2: los bandidos y su cartel, bien acomodados
+
+- Arreglado: con **varios bandidos** el globo de lo que dicen quedaba en una columna finita (una palabra por renglón), se cortaba abajo y no se veían los botones de Pagar / Pelear / Escaparse.
+- Ahora el grupo de personajes va más juntito a la izquierda y el globo tiene siempre su lugar a la derecha.
+- Cuando viajan en grupo, el aviso "Cualquiera puede elegir…" va debajo del globo en vez de ocupar una fila entera, y los botones van en una sola fila.
+- Las cosas del mercader son más compactas (precio y "Caro/Barato" en el mismo renglón).
+- Probado con mercader, herido, 2 y 3 bandidos, solo y en grupo, a 1600×782 y 1366×680: todo entra sin scroll.
+
 ## Versión 3.74.1: la franja del viaje ya no se aplasta
 
 - Arreglado: en el viaje, cuando aparecía alguien en el camino con mucho para mostrar (por ejemplo el **mercader con dos cosas**), la franja de arriba (Origen → Destino) se aplastaba y los dibujos de los lugares se veían cortados a la mitad. Ahora la franja mide siempre lo suyo.
