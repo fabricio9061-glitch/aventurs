@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.80.0: las mascotas aprenden habilidades nuevas
+
+- Pedido de Anibal: en vez de bajar a la kitsune y al unicornio, subir a las demás. Ahora casi todas las mascotas **suman habilidades que solo usan con vos** (como criaturas salvajes siguen igual). Se ven en el bestiario, en "De mascota además aprende".
+- Algunas: el lobo suma Furia, Escurridizo y Regeneración; el oso Piel gruesa, Rugido y Regeneración; el grifo Picada, Furia y Escurridizo; el fénix Regeneración; los dinos del Pasado Furia, Regeneración y algo propio (el pterodáctilo Ráfaga, el triceratops Caparazón y Pisotón...).
+- Las más raras suman más: así cada rareza sigue arriba de la anterior.
+- Medido con `tools/mascotas.js` (niveles 6, 12 y 20). Puntos que suma la mascota a las rachas ganadas, en promedio: común 31 (antes 28) · poco común 40 (antes 32) · rara 48 (antes 39) · épica 56 (antes 49) · legendaria 66 (antes 54). La kitsune (65) y el unicornio (56) ya no se despegan.
+- Los números (vida, daño, armadura, precisión) quedan como en 3.79.0.
+- En el editor: "Habilidades que suma de mascota".
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.79.0: una mascota más rara nunca tiene peores números
 
 - Pedido de Anibal: un león (rara) tenía más vida que un grifo (épica). Pasaba porque cada especie movía sus números. Ahora, **a igual nivel, todas las mascotas de una rareza tienen la misma vida, daño, armadura y precisión**, y cada rareza está arriba de la anterior. Por ejemplo, al nivel 12:

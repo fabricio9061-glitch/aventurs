@@ -342,6 +342,7 @@
         { title: 'Domar', fields: [
           F.tog('tameable', 'Se puede domar', { on: 'Sí', off: 'No' }),
           F.ref('tameItem', 'Qué le das para domarla', 'items', { none: 'Carne cruda', when: (d) => !!d.tameable, filter: (i) => i.subtype === 'food' || i.subtype === 'tame' || i.rarity === 'rare' || i.rarity === 'epic' || i.rarity === 'legendary' }), // v3.8: también un objeto raro (la kitsune, una Perla)
+          F.tags('petSkills', 'Habilidades que suma de mascota', () => (A.Skills ? A.Skills.all().filter((sk) => sk.id !== 'lider').map((sk) => ({ value: sk.id, label: `${sk.name} (${sk.kind === 'passive' ? 'pasiva' : 'activa'})` })) : []), { add: 'Agregar habilidad', when: (d) => !!d.tameable }),
           F.sel('petRarity', 'Rareza como mascota', [{ value: '', label: 'Automática (por nivel y fuerza)' }, { value: 'common', label: 'Común' }, { value: 'uncommon', label: 'Poco común' }, { value: 'rare', label: 'Rara' }, { value: 'epic', label: 'Épica' }, { value: 'legendary', label: 'Legendaria' }], { when: (d) => !!d.tameable, help: 'v3.78.0: cuanto más rara, más vida y daño tiene como mascota (a igual nivel, todas las de una rareza tienen los mismos números).' }),
         ] },
         { title: 'Apariencia', fields: [
@@ -357,6 +358,7 @@
         d.drops = (d.drops || []).filter((x) => x && x.itemId);
         if (!d.tameable) delete d.tameItem;
         if (!d.tameable || !d.petRarity) delete d.petRarity;
+        if (!d.tameable || !(d.petSkills || []).length) delete d.petSkills;
       },
     },
 

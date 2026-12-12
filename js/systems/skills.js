@@ -692,7 +692,10 @@
     if (!x) return [];
     if (Array.isArray(x.skills)) return x.skills.filter((id) => LIB[id]);
     const d = speciesOf(x);
-    return d && Array.isArray(d.skills) ? d.skills.filter((id) => LIB[id]) : [];
+    if (!d || !Array.isArray(d.skills)) return [];
+    // v3.80.0: de mascota suma las habilidades que aprende con vos (petSkills de la especie)
+    const own = isPet(x) && Array.isArray(d.petSkills) ? d.petSkills.filter((id) => !d.skills.includes(id)) : [];
+    return d.skills.concat(own).filter((id) => LIB[id]);
   }
 
   function has(x, id) { return idsOf(x).includes(id); }

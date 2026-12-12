@@ -821,6 +821,13 @@
               <div class="creature-skills-title">Habilidades</div>
               ${list.map((sk) => `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon(sk.icon || 'star', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(sk.name)}</b> <span class="dim">· ${sk.kind === 'passive' ? 'pasiva' : 'activa'}</span><br><span class="dim small">${A.Utils.escapeHtml(sk.text || '')}</span></span></div>`).join('')}
             </div>` : ''}
+            ${canTame && Array.isArray(e.petSkills) && e.petSkills.length && A.Skills ? (() => {
+              const extra = e.petSkills.filter((id) => !(e.skills || []).includes(id)).map((id) => A.Skills.get(id)).filter(Boolean);
+              return extra.length ? `<div class="creature-skills creature-petskills">
+              <div class="creature-skills-title">De mascota además aprende</div>
+              ${extra.map((sk) => `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon(sk.icon || 'star', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(sk.name)}</b> <span class="dim">· ${sk.kind === 'passive' ? 'pasiva' : 'activa'}</span><br><span class="dim small">${A.Utils.escapeHtml(sk.text || '')}</span></span></div>`).join('')}
+            </div>` : '';
+            })() : ''}
             ${drops.length ? `<div class="creature-skills creature-drops">
               <div class="creature-skills-title">Puede soltar</div>
               <div class="creature-drop-list">${drops.slice(0, 10).map((d) => `<span class="creature-drop" title="${Math.round(d.chance * 100)}%">${A.ItemSprites ? A.ItemSprites.html(d.id, { size: 22 }) : ''}<span>${A.Utils.escapeHtml(d.name)}</span></span>`).join('')}</div>
