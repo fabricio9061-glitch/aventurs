@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.78.1: la kitsune, un poco más baja
+
+- Pedido de Anibal: la kitsune como mascota era la más fuerte de todas (sumaba 55 puntos a las rachas ganadas, el resto de las legendarias 48 a 51). Ahora pega menos (daño ×0,72 en vez de ×0,85) y suma 51, igual que las otras legendarias. La vida no cambia.
+- `tools/mascotas.js --mascotas=kitsune` mide solo las que pidas.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.78.0: las mascotas tienen rareza
 
 - Pedido de Anibal: antes una rata de nivel 20 era igual de fuerte que un fénix de nivel 20 (solo cambiaban las habilidades). Ahora cada mascota tiene **rareza**, y cuanto más rara, mejor:

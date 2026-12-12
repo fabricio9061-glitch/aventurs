@@ -24,6 +24,7 @@ const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith('--' + k
 const NIVELES = arg('niveles', '6,12,20').split(',').map(Number);
 const RACHAS = Number(arg('rachas', 300));
 const RAZA = arg('raza', 'humano');
+const SOLO = arg('mascotas', '') ? arg('mascotas').split(',') : null; // --mascotas=kitsune,fenix: solo esas
 
 function mulberry32(a) {
   return function () {
@@ -75,6 +76,7 @@ for (const L of NIVELES) {
   const filas = [];
   for (const e of domables) {
     if ((e.tier || 1) > L) continue;
+    if (SOLO && !SOLO.includes(e.id)) continue;
     const r = racha(L, e.id);
     out[e.id + '@' + L] = r;
     const rar = A.Tame.rarityOf ? A.Tame.rarityOf(e) : '-';

@@ -283,7 +283,7 @@
       maxFood: maxFoodFor(enemy),
       effects: [],
       since: Date.now(),
-      tuneV: 1,
+      tuneV: 2,
       health: 1,
       maxHealth: 1,
     };
@@ -295,7 +295,7 @@
   /** Mascotas de partidas viejas: les completa los campos nuevos. */
   function upgradeLegacyPet(pet) {
     if (pet) syncMaxFood(pet);
-    if (pet && pet.profile && (pet.rarity !== rarityOf(pet) || pet.tuneV !== 1)) { pet.tuneV = 1; applyPetLevelStats(pet); } // v3.78.0: mascotas de antes reciben su rareza
+    if (pet && pet.profile && (pet.rarity !== rarityOf(pet) || pet.tuneV !== 2)) { pet.tuneV = 2; applyPetLevelStats(pet); } // v3.78.0: mascotas de antes reciben su rareza
     if (!pet || pet.profile) return pet;
     const enemy = A.Data.getById('enemies', pet.species);
     pet.level = Math.max(1, Math.min(pet.level || 1, (player() && player().level) || 1));

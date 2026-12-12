@@ -738,7 +738,7 @@
       polilla_onirica: { dmg: 0.88 }, ciervo_astral: { dmg: 0.93 },
       tiburon: { hp: 1.08, dmg: 1.08 },
       quimera: { hp: 1.15, dmg: 1.15 }, pterodactilo: { hp: 1.17, dmg: 1.17 }, triceratops: { hp: 1.11, dmg: 1.11 }, fenix: { hp: 1.06, dmg: 1.06 },
-      compsognato: { dmg: 0.92 }, kitsune: { dmg: 0.85 },
+      compsognato: { dmg: 0.92 }, kitsune: { dmg: 0.72 }, // v3.78.1: kitsune 0.85 → 0.72 (pedido de Anibal)
     },
     rarityOf(enemy) {
       if (!enemy) return 'common';
