@@ -60,12 +60,13 @@
     if (!b || !t || t.hp <= 0) return;
     const power = Math.floor((playerStats().spellPower || 0) / 2);
     const raw = A.Utils.rollDice(b.echo) + power;
-    const dmg = Math.max(1, raw - Math.floor((t.armor || 0) / 2));
+    const arm = C.enemyStats ? C.enemyStats(t).armor : t.armor || 0; // v3.77.0: armadura entera
+    const dmg = Math.max(1, raw - arm);
     t.hp = Math.max(0, t.hp - dmg);
     const noun = A.Skills ? A.Skills.noun(t) : t.displayName;
     // (si lo tumba, lo cuenta el golpe que lo trajo)
     addLog(c, 'player', {
-      text: `Eco arcano: ${t.displayName} recibe ${dmg} de daño.`, target: t.displayName, dmg, rawDmg: raw, targetArmor: Math.floor((t.armor || 0) / 2), hpAfter: t.hp, hpMax: t.maxHp, result: 'hit',
+      text: `Eco arcano: ${t.displayName} recibe ${dmg} de daño.`, target: t.displayName, dmg, rawDmg: raw, targetArmor: arm, hpAfter: t.hp, hpMax: t.maxHp, result: 'hit',
       damageDice: power ? `${b.echo}+${power}` : b.echo, spell: b.name,
       fx: { kind: 'spell', actor: 'player', target: fxKey(t), element: 'arcane', chain: true },
       say: { text: `Tu arma resuena y un eco arcano golpea a ${noun}: ${dmg} de daño.`, tone: 'good' },

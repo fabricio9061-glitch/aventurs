@@ -716,8 +716,9 @@
         // v3.13: Sello de cenizas: si ya se quemaba, la quemadura explota (daño de más) y se apaga
         const det = hadDet ? A.Utils.rollDice(SC().val(spell.detonate.dice, SC().band(p))) : 0;
         rawDmg += det;
-        const armor = Math.floor((t.armor || 0) / 2);
-        // v3.9: la magia siempre hace al menos 1 (la armadura para golpes, no hechizos)
+        // v3.77.0: los hechizos restan la armadura entera (antes la mitad), con sus subas y bajas
+        const armor = enemyStats(t).armor;
+        // v3.9: la magia siempre hace al menos 1
         let finalDmg = mitigate(rawDmg, armor, true);
         // v3.12: los escudos (de fe, de fuerza, de monedas) también frenan los hechizos
         // v3.60.0: y el caparazón, la piel gruesa, lo gelatinoso y la coraza de basalto (igual que a los golpes)

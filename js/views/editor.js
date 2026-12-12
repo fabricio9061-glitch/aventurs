@@ -1565,7 +1565,7 @@
         row('Área (pega a todos)', chk('area', e.area)),
       ].join(''), 3),
       effectSection(e, 'Efecto en el objetivo'),
-      `<div class="dim small form-section-hint">💡 Los hechizos no se esquivan y la armadura cuenta la mitad. Suman poder mágico: +1 cada 2 niveles del jugador y más con arma mágica.</div>`,
+      `<div class="dim small form-section-hint">💡 Los hechizos restan la armadura entera (siempre hacen al menos 1). Suman poder mágico: +1 cada 2 niveles del jugador y más con arma mágica.</div>`,
       section('Descripción', '📝', row('Texto', txt('description', e.description, 3)), 1),
     ].join('');
   }

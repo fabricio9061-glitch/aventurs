@@ -1311,7 +1311,7 @@
       k.log('enemy', { text: `${x.displayName} lanza un hechizo.`, fx: { kind: 'cast', actor: k.fxKey(x), element: b.element, skill: sk.id }, say: { text: fill(b.use, x), tone: 'bad' } });
       const ok = k.save(x, sk.save, { label: sk.name, resist: '', fail: '' });
       const base = k.rollDamage(x, { mult: sk.mult || 1 });
-      const armor = Math.floor((k.playerStats().armor || 0) / 2);
+      const armor = k.playerStats().armor || 0; // v3.77.0: armadura entera
       let dmg = Math.max(1, (ok ? Math.floor(base / 2) : base) - armor);
       // v3.32.0: la armadura mágica (Tabardo arcano, túnicas, mantos) dispersa parte del hechizo
       const cut = A.Balance && A.Balance.spellWard ? A.Balance.spellWard(p) : 0;
@@ -1538,7 +1538,7 @@
     bolt(sk, pet, t, k) {
       const b = sk.bolt || boltKind(speciesOf(pet) || {});
       const tier = (speciesOf(pet) || {}).tier || 1;
-      const dmg = Math.max(1, k.rollPetDamage(pet, 1.1) - Math.floor((t.armor || 0) / 2));
+      const dmg = Math.max(1, k.rollPetDamage(pet, 1.1) - (t.armor || 0)); // v3.77.0: armadura entera
       k.hurtEnemy(t, dmg, { actor: 'pet', element: b.element, say: fill(b.own, t, { d: dmg, e: noun(t) }) });
       if (t.hp > 0 && b.status && Math.random() < 0.5) petStatusOn(t, b.status, b.turns, tier, k, sk.id);
     },

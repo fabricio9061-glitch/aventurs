@@ -18,7 +18,7 @@
      Daño = dados - armadura (mínimo 1 si pega).
      Frío: -2 defensa y -1 ataque. Ceguera: -4 ataque.
 
-   Hechizos: no se esquivan, la armadura cuenta la mitad, suman poder mágico.
+   Hechizos: restan la armadura entera (al menos 1), suman poder mágico.
 
    Mascota:
      - Ataca al mismo enemigo que vos (si cae, al que tenga menos vida).

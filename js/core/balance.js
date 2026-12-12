@@ -9,7 +9,7 @@
               D20 natural 1  -> falla siempre
               D20 natural 20 -> crítico (daño x2), pega siempre
      Daño:    dados - armadura del objetivo (si pega, mínimo 1)
-     Hechizo: v3.3: tira el dado con +2 (SPELL_HIT) y puede fallar; la armadura cuenta la mitad
+     Hechizo: v3.3: tira el dado con +2 (SPELL_HIT) y puede fallar; resta la armadura entera (v3.77.0)
 
    Escala: un personaje de nivel N está pensado para pelear contra
    enemigos de tier N. Contra un enemigo "normal" de su tier gana casi

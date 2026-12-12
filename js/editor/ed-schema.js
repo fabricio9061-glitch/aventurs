@@ -518,7 +518,7 @@
           F.sel('effect.status', 'Qué cura', opts(L.STATUS), { when: (d) => d.effect && d.effect.type === 'cure' }),
           F.sel('effect.stat', 'Qué mejora', opts(L.BUFF), { when: (d) => d.effect && d.effect.type === 'buff' }),
           F.chips('effect.types', 'Contra qué', opts(L.RESIST), { when: (d) => d.effect && d.effect.type === 'buff' && d.effect.stat === 'resist' }),
-          F.dice('effect.dice', 'Daño', { when: (d) => d.effect && d.effect.type === 'damage', help: 'No falla nunca; la armadura del enemigo cuenta la mitad.' }),
+          F.dice('effect.dice', 'Daño', { when: (d) => d.effect && d.effect.type === 'damage', help: 'No falla nunca; resta la armadura del enemigo (al menos 1).' }),
           F.sel('effect.element', 'Elemento', opts(L.ELEMENT), { when: (d) => d.effect && d.effect.type === 'damage' }),
           F.tog('effect.all', 'A quién', { on: 'A todos los enemigos', off: 'A uno', when: (d) => d.effect && ['damage', 'stun'].includes(d.effect.type) }),
           F.num('effect.stun', 'Además pierde turnos', { min: 0, max: 3, when: (d) => d.effect && d.effect.type === 'damage' }),

@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.77.0: los hechizos restan la armadura entera
+
+- Pedido de Anibal: antes los hechizos restaban **la mitad** de la armadura (por eso un Ettin con armadura 2 recibía Ascua infernal con "16 − 1 arm."). Ahora restan **toda** la armadura, igual que los golpes y las técnicas. La magia sigue haciendo al menos 1.
+- Vale para todos: tus hechizos y pergaminos, el Eco arcano, los rayos de las mascotas y los hechizos que te tiran las criaturas.
+- Ahora también cuentan las subas y bajas de armadura del blanco (corrosión, caparazón...), que antes los hechizos no miraban.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.76.1: los jefes vuelven a tener su vida
 
 - Pedido de Anibal: no bajarles la vida. La Reina Araña vuelve a **85**, el Archimago a **80**, el Lich a **125**, Cthulhu a **140**, Dios a **222** y Satanás a **296**.

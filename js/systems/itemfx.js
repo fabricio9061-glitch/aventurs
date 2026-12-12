@@ -583,7 +583,7 @@
     let drained = 0;
     targets.forEach((t, i) => {
       const raw = A.Utils.rollDice(ef.dice);
-      const armor = Math.floor((t.armor || 0) / 2);
+      const armor = A._pelea && A._pelea.enemyStats ? A._pelea.enemyStats(t).armor : t.armor || 0; // v3.77.0: armadura entera
       const dmg = Math.max(1, raw - armor);
       t.hp = Math.max(0, t.hp - dmg);
       drained += dmg;
