@@ -1082,6 +1082,7 @@
 .sb-pet-bond.is-off { color: #a8321f; }
 .sb-pet-meta.is-bad { color: #a8321f; font-weight: 600; }
 .creature-bond { display: flex; gap: 6px; align-items: flex-start; font-size: 13.5px; color: #3c6b2a; margin: 6px 0; }
+.creature-rar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 6px 0; }
 /* v3.9: la criatura que no se deja domar se eriza */
 @keyframes fxTameNo { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-6px) rotate(-3deg); } 40% { transform: translateX(6px) rotate(3deg); } 60% { transform: translateX(-4px); } 80% { transform: translateX(4px); } }
 .fx-tame-no .cb-sprite, .fx-tame-no { animation: fxTameNo .6s ease-in-out; }

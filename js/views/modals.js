@@ -797,6 +797,7 @@
           </div>
         </div>
         ${creatureDiceBlock(e)}
+        ${canTame && A.Tame.rarityOf ? (() => { const r = A.Tame.rarityOf(e); const R = A.Balance.Pet.RARITY[r] || {}; const bonus = Math.round(((R.hp || 1) - 1) * 100); return `<p class="creature-rar"><span class="rarity-tag rarity-${r}">${A.Tame.rarityLabel(e)}</span><span class="dim small">como mascota${bonus ? `: +${bonus}% vida y daño${R.armor ? `, +${R.armor} armadura` : ''}${R.attack ? `, +${R.attack} precisión` : ''}` : ''}</span></p>`; })() : ''}
         ${canTame && A.Tame.bondText && A.Tame.bondText(e.id) ? `<p class="creature-bond">${A.UI ? A.UI.icon('paw', 14) : ''}<span>${A.Utils.escapeHtml(A.Tame.bondText(e.id))}</span></p>` : ''}
         ${creatureWhere(e)}
         <div class="creature-stats">

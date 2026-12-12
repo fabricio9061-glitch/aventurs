@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.77.0</span>
+            <span class="version-pill" title="Versión del juego">v3.78.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -508,7 +508,7 @@
         <div class="pc-main">
           <span class="pc-medal"><span class="pc-sprite" title="${escH(pet.name)}, nivel ${lvl}">${A.Sprites ? A.Sprites.petHtml(pet, { size: 44 }) : ''}</span><i class="pc-lv" title="Nivel ${lvl}"><small>Nv</small>${lvl}</i></span>
           <div class="pc-info">
-            <div class="pc-name"><span>${escH(pet.name)}</span>${speciesName ? `<small>${escH(speciesName)}</small>` : ''}</div>
+            <div class="pc-name"><span>${escH(pet.name)}</span>${speciesName ? `<small>${escH(speciesName)}</small>` : ''}${A.Tame && A.Tame.rarityOf ? `<em class="rarity-tag pc-rar rarity-${escH(A.Tame.rarityOf(pet))}" title="Rareza: cuanto más rara, más vida y daño">${escH(A.Tame.rarityLabel(pet))}</em>` : ''}</div>
             ${petBondChip(A.State.player, pet)}
           </div>
           <button class="sb-pet-btn pc-release" data-pet-action="release" title="Liberarla (para poder domar otra)">${ic('close', 10)}</button>

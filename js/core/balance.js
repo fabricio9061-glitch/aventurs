@@ -714,6 +714,38 @@
     MAX_FOOD: 18, // v3.30.0: si una criatura no tiene tamaño, aguanta como una mediana (antes todas tenían 10)
     /** v3.30.0: saciedad máxima según el tamaño de la criatura (las grandes aguantan más sin comer). */
     SIZE_FOOD: { chica: 14, mediana: 18, grande: 24, enorme: 30 },
+    /**
+     * v3.78.0: rareza de la mascota. Antes una rata de nivel 20 era igual que un fénix de nivel 20 (solo cambiaban
+     * las habilidades). Ahora la rareza multiplica la vida y el daño (y las más raras suman armadura y precisión).
+     * Sale del nivel de la criatura y de qué tan fuerte es (débil −1, fuerte +2); `petRarity` en la criatura manda.
+     */
+    RARITY: {
+      common:    { hp: 1.00, dmg: 1.00, armor: 0, attack: 0, label: 'Común' },
+      uncommon:  { hp: 1.07, dmg: 1.07, armor: 0, attack: 0, label: 'Poco común' },
+      rare:      { hp: 1.14, dmg: 1.14, armor: 0, attack: 1, label: 'Rara' },
+      epic:      { hp: 1.22, dmg: 1.22, armor: 1, attack: 1, label: 'Épica' },
+      legendary: { hp: 1.30, dmg: 1.30, armor: 2, attack: 2, label: 'Legendaria' },
+    },
+    /**
+     * v3.78.0: ajuste fino SOLO como mascota (medido con tools/mascotas.js), para que las de una misma rareza
+     * rindan parecido. Las flojas suben vida y daño; las que se pasaban bajan solo un poco el daño (nunca la vida).
+     */
+    TUNE: {
+      arana: { hp: 1.03, dmg: 1.03 }, gato: { hp: 1.04, dmg: 1.04 }, murcielago: { hp: 1.06, dmg: 1.06 },
+      lobo: { hp: 1.11, dmg: 1.11 }, loro_pirata: { hp: 1.09, dmg: 1.09 }, rata_gigante: { hp: 1.04, dmg: 1.04 }, panda: { hp: 1.03, dmg: 1.03 },
+      aguila: { dmg: 0.93 }, slime: { dmg: 0.93 },
+      oso: { hp: 1.17, dmg: 1.17 }, salamandra: { hp: 1.14, dmg: 1.14 }, cangrejo: { hp: 1.08, dmg: 1.08 }, huargo: { hp: 1.05, dmg: 1.05 },
+      polilla_onirica: { dmg: 0.88 }, ciervo_astral: { dmg: 0.93 },
+      tiburon: { hp: 1.08, dmg: 1.08 },
+      quimera: { hp: 1.15, dmg: 1.15 }, pterodactilo: { hp: 1.17, dmg: 1.17 }, triceratops: { hp: 1.11, dmg: 1.11 }, fenix: { hp: 1.06, dmg: 1.06 },
+      compsognato: { dmg: 0.92 }, kitsune: { dmg: 0.85 },
+    },
+    rarityOf(enemy) {
+      if (!enemy) return 'common';
+      if (enemy.petRarity && Pet.RARITY[enemy.petRarity]) return enemy.petRarity;
+      const s = (enemy.tier || 1) + ({ weak: -1, strong: 2, boss: 3 }[enemy.category] || 0);
+      return s <= 1 ? 'common' : s <= 3 ? 'uncommon' : s <= 6 ? 'rare' : s <= 9 ? 'epic' : 'legendary';
+    },
   };
 
   // ---------- Economía ----------

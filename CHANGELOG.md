@@ -2,6 +2,22 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.78.0: las mascotas tienen rareza
+
+- Pedido de Anibal: antes una rata de nivel 20 era igual de fuerte que un fénix de nivel 20 (solo cambiaban las habilidades). Ahora cada mascota tiene **rareza**, y cuanto más rara, mejor:
+  - **Común** (cuervo, rata, búho, zorro, halcón...): como antes.
+  - **Poco común** (lobo, jabalí, slime, tortuga, águila...): +7% vida y daño.
+  - **Rara** (oso, león, salamandra, ciervo astral, huargo...): +14% vida y daño, +1 precisión.
+  - **Épica** (tiburón, unicornio, mantícora, grifo): +22% vida y daño, +1 armadura, +1 precisión.
+  - **Legendaria** (fénix, quimera, kitsune y los dinosaurios del Pasado): +30% vida y daño, +2 armadura, +2 precisión.
+- La rareza se ve en la ficha de tu mascota (al lado del nombre) y en el bestiario de las criaturas que se pueden domar. En el editor se puede cambiar ("Rareza como mascota").
+- También igualé a las mascotas de una misma rareza: las que quedaban flojas (oso, salamandra, lobo, loro, cangrejo, quimera, pterodáctilo, triceratops...) suben vida y daño; las que se pasaban (kitsune, polilla, compsognato, águila, slime, ciervo) pegan un poco menos. A ninguna se le bajó la vida.
+- Medido con la prueba nueva `tools/mascotas.js` (humano con la mascota de su nivel, rachas de 3 peleas contra parejas, niveles 6, 12 y 20). Cuántos puntos suma cada mascota a las rachas ganadas, en promedio:
+  - Común 26 (antes 26) · Poco común 31 (antes 27) · Rara 36 (antes 26) · Épica 41 (antes 28) · Legendaria 50 (antes 27).
+  - Dentro de cada rareza ahora están cerca (antes el oso sumaba 21 y la polilla 32, las dos del mismo nivel).
+- Tu mascota de antes recibe su rareza sola al cargar la partida.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.77.0: los hechizos restan la armadura entera
 
 - Pedido de Anibal: antes los hechizos restaban **la mitad** de la armadura (por eso un Ettin con armadura 2 recibía Ascua infernal con "16 − 1 arm."). Ahora restan **toda** la armadura, igual que los golpes y las técnicas. La magia sigue haciendo al menos 1.
