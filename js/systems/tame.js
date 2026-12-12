@@ -247,16 +247,15 @@
   /** Recalcula los stats de la mascota para su nivel actual (conserva el % de vida). */
   function applyPetLevelStats(pet) {
     const L = Math.max(1, pet.level || 1);
-    const prof = pet.profile || { hp: 1, dmg: 1, armor: 0 };
     const ratio = pet.maxHealth ? Math.max(0, pet.health) / pet.maxHealth : 1;
     pet.rarity = rarityOf(pet); // v3.78.0: la rareza de la especie mejora a la mascota
     const rar = B().Pet.RARITY[pet.rarity] || B().Pet.RARITY.common;
-    const tune = (B().Pet.TUNE || {})[pet.species] || {};
-    pet.maxHealth = Math.round(B().Pet.hp(L) * prof.hp * rar.hp * (tune.hp || 1));
+    // v3.79.0: solo nivel y rareza (la especie ya no mueve los números: una más rara nunca queda abajo)
+    pet.maxHealth = Math.round(B().Pet.hp(L) * rar.hp);
     pet.health = Math.round(pet.maxHealth * ratio);
-    pet.damage = B().damageToNotation(B().Pet.dmg(L) * prof.dmg * rar.dmg * (tune.dmg || 1));
+    pet.damage = B().damageToNotation(B().Pet.dmg(L) * rar.dmg);
     pet.attack = B().Pet.attack(L) + rar.attack;
-    pet.armor = B().Pet.armor(L) + (prof.armor || 0) + rar.armor;
+    pet.armor = B().Pet.armor(L) + rar.armor;
     pet.dodge = Math.floor((pet.speed || 10) / 3) + Math.floor((L - 1) / 2);
     pet.xpNeeded = B().Pet.xpToNext(L);
     return pet;
@@ -283,7 +282,7 @@
       maxFood: maxFoodFor(enemy),
       effects: [],
       since: Date.now(),
-      tuneV: 2,
+      tuneV: 3,
       health: 1,
       maxHealth: 1,
     };
@@ -295,7 +294,7 @@
   /** Mascotas de partidas viejas: les completa los campos nuevos. */
   function upgradeLegacyPet(pet) {
     if (pet) syncMaxFood(pet);
-    if (pet && pet.profile && (pet.rarity !== rarityOf(pet) || pet.tuneV !== 2)) { pet.tuneV = 2; applyPetLevelStats(pet); } // v3.78.0: mascotas de antes reciben su rareza
+    if (pet && pet.profile && (pet.rarity !== rarityOf(pet) || pet.tuneV !== 3)) { pet.tuneV = 3; applyPetLevelStats(pet); } // v3.78.0: mascotas de antes reciben su rareza
     if (!pet || pet.profile) return pet;
     const enemy = A.Data.getById('enemies', pet.species);
     pet.level = Math.max(1, Math.min(pet.level || 1, (player() && player().level) || 1));

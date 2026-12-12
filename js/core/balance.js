@@ -720,25 +720,13 @@
      * Sale del nivel de la criatura y de qué tan fuerte es (débil −1, fuerte +2); `petRarity` en la criatura manda.
      */
     RARITY: {
-      common:    { hp: 1.00, dmg: 1.00, armor: 0, attack: 0, label: 'Común' },
-      uncommon:  { hp: 1.07, dmg: 1.07, armor: 0, attack: 0, label: 'Poco común' },
-      rare:      { hp: 1.14, dmg: 1.14, armor: 0, attack: 1, label: 'Rara' },
-      epic:      { hp: 1.22, dmg: 1.22, armor: 1, attack: 1, label: 'Épica' },
-      legendary: { hp: 1.30, dmg: 1.30, armor: 2, attack: 2, label: 'Legendaria' },
-    },
-    /**
-     * v3.78.0: ajuste fino SOLO como mascota (medido con tools/mascotas.js), para que las de una misma rareza
-     * rindan parecido. Las flojas suben vida y daño; las que se pasaban bajan solo un poco el daño (nunca la vida).
-     */
-    TUNE: {
-      arana: { hp: 1.03, dmg: 1.03 }, gato: { hp: 1.04, dmg: 1.04 }, murcielago: { hp: 1.06, dmg: 1.06 },
-      lobo: { hp: 1.11, dmg: 1.11 }, loro_pirata: { hp: 1.09, dmg: 1.09 }, rata_gigante: { hp: 1.04, dmg: 1.04 }, panda: { hp: 1.03, dmg: 1.03 },
-      aguila: { dmg: 0.93 }, slime: { dmg: 0.93 },
-      oso: { hp: 1.17, dmg: 1.17 }, salamandra: { hp: 1.14, dmg: 1.14 }, cangrejo: { hp: 1.08, dmg: 1.08 }, huargo: { hp: 1.05, dmg: 1.05 },
-      polilla_onirica: { dmg: 0.88 }, ciervo_astral: { dmg: 0.93 },
-      tiburon: { hp: 1.08, dmg: 1.08 },
-      quimera: { hp: 1.15, dmg: 1.15 }, pterodactilo: { hp: 1.17, dmg: 1.17 }, triceratops: { hp: 1.11, dmg: 1.11 }, fenix: { hp: 1.06, dmg: 1.06 },
-      compsognato: { dmg: 0.92 }, kitsune: { dmg: 0.72 }, // v3.78.1: kitsune 0.85 → 0.72 (pedido de Anibal)
+      // v3.79.0: todas las mascotas de una rareza tienen los mismos números a igual nivel (antes la especie los movía
+      // y un león raro podía tener más vida que un grifo épico). Lo que las distingue: habilidades y velocidad.
+      common:    { hp: 1.10, dmg: 0.90, armor: 0, attack: 0, label: 'Común' },
+      uncommon:  { hp: 1.20, dmg: 1.00, armor: 0, attack: 0, label: 'Poco común' },
+      rare:      { hp: 1.30, dmg: 1.10, armor: 0, attack: 1, label: 'Rara' },
+      epic:      { hp: 1.40, dmg: 1.20, armor: 1, attack: 1, label: 'Épica' },
+      legendary: { hp: 1.50, dmg: 1.30, armor: 2, attack: 2, label: 'Legendaria' },
     },
     rarityOf(enemy) {
       if (!enemy) return 'common';

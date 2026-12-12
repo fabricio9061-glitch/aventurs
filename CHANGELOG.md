@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.79.0: una mascota más rara nunca tiene peores números
+
+- Pedido de Anibal: un león (rara) tenía más vida que un grifo (épica). Pasaba porque cada especie movía sus números. Ahora, **a igual nivel, todas las mascotas de una rareza tienen la misma vida, daño, armadura y precisión**, y cada rareza está arriba de la anterior. Por ejemplo, al nivel 12:
+  - Rata (común): 90 de vida, 2d6+1 · Lobo (poco común): 98, 2d8 · León (rara): 107, 2d8+1 · Grifo (épica): 115, 3d6, +1 armadura · Fénix (legendaria): 123, 3d6+1, +2 armadura.
+- Rareza → vida / daño: común +10% / −10% · poco común +20% / igual · rara +30% / +10% · épica +40% / +20% · legendaria +50% / +30% (más armadura y precisión las más raras).
+- Lo que diferencia a dos mascotas de la misma rareza ahora son sus habilidades y su velocidad.
+- Con el ok de Anibal, araña, perro salvaje, slime y tortuga bajan un poco de vida, y búho y zorro un 3%, para quedar parejas con las de su rareza. Las demás suben.
+- Se saca el ajuste por especie de 3.78.0 y 3.78.1.
+- Medido con `tools/mascotas.js` (niveles 6, 12 y 20). Puntos que suma la mascota a las rachas ganadas, en promedio: común 28 · poco común 32 · rara 39 · épica 49 · legendaria 54. La kitsune (65) y el unicornio (55) siguen arriba por sus habilidades.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.78.1: la kitsune, un poco más baja
 
 - Pedido de Anibal: la kitsune como mascota era la más fuerte de todas (sumaba 55 puntos a las rachas ganadas, el resto de las legendarias 48 a 51). Ahora pega menos (daño ×0,72 en vez de ×0,85) y suma 51, igual que las otras legendarias. La vida no cambia.

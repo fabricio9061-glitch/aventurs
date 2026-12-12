@@ -342,7 +342,7 @@
         { title: 'Domar', fields: [
           F.tog('tameable', 'Se puede domar', { on: 'Sí', off: 'No' }),
           F.ref('tameItem', 'Qué le das para domarla', 'items', { none: 'Carne cruda', when: (d) => !!d.tameable, filter: (i) => i.subtype === 'food' || i.subtype === 'tame' || i.rarity === 'rare' || i.rarity === 'epic' || i.rarity === 'legendary' }), // v3.8: también un objeto raro (la kitsune, una Perla)
-          F.sel('petRarity', 'Rareza como mascota', [{ value: '', label: 'Automática (por nivel y fuerza)' }, { value: 'common', label: 'Común' }, { value: 'uncommon', label: 'Poco común' }, { value: 'rare', label: 'Rara' }, { value: 'epic', label: 'Épica' }, { value: 'legendary', label: 'Legendaria' }], { when: (d) => !!d.tameable, help: 'v3.78.0: cuanto más rara, más vida y daño tiene como mascota (común +0%, poco común +7%, rara +14%, épica +22%, legendaria +30%).' }),
+          F.sel('petRarity', 'Rareza como mascota', [{ value: '', label: 'Automática (por nivel y fuerza)' }, { value: 'common', label: 'Común' }, { value: 'uncommon', label: 'Poco común' }, { value: 'rare', label: 'Rara' }, { value: 'epic', label: 'Épica' }, { value: 'legendary', label: 'Legendaria' }], { when: (d) => !!d.tameable, help: 'v3.78.0: cuanto más rara, más vida y daño tiene como mascota (a igual nivel, todas las de una rareza tienen los mismos números).' }),
         ] },
         { title: 'Apariencia', fields: [
           F.choice('sprite.t', 'Dibujo', () => A.Sprites.shapeOptions().map((o) => ({ ...o, thumbFor: o.value })), { none: 'Automático', thumbs: 'shape' }),
