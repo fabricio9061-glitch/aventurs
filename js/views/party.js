@@ -178,6 +178,9 @@
       if (guest && !together) actions.push(sameSpot
         ? `<button class="btn-primary" data-party="regroup">${icon('party', 18)}<span>Juntarme con ${esc(P.hostName())}</span></button>`
         : `<button class="btn-ghost" disabled title="Tienen que estar en el mismo lugar">${icon('map', 18)}<span>Viajá a ${esc(hostPlace || 'donde está')} para juntarte</span></button>`);
+      // v3.82: juntarte con otro compañero que está acá (vos pasás a guiar el grupo)
+      const matesHere = guest && !together && !sameSpot && P.matesHere ? P.matesHere() : [];
+      if (matesHere.length) actions.unshift(`<button class="btn-primary" data-party="lead" title="Vos pasás a guiar el grupo">${icon('party', 18)}<span>Juntarme con ${esc(matesHere.map((h) => (P.member(h) || {}).name).filter(Boolean).join(' y '))}</span></button>`);
       // v3.35: el anfitrión también puede juntarse o separarse
       if (!guest && P.hereApart && P.hereApart().length) actions.push(`<button class="btn-primary" data-party="invite">${icon('party', 18)}<span>Juntarnos</span></button>`);
       if (!guest && allies.some((m) => m.together)) actions.push(`<button class="btn-ghost" data-party="split" ${P.hostBusy() ? 'disabled title="Esperá a que termine la pelea, el viaje o la escena"' : ''}>${icon('map', 18)}<span>Separarnos</span></button>`);
@@ -234,6 +237,10 @@
     } else if (what === 'regroup') {
       const r = P.regroup();
       if (r && r.error) toast(r.error, 'bad');
+    } else if (what === 'lead') {
+      const r = P.lead();
+      if (r && r.error) toast(r.error, 'bad');
+      else if (r && r.ok) toast('Listo: armando el grupo con vos al frente…', 'good', 'party');
     } else if (what === 'split' || what === 'invite') {
       const r = what === 'split' ? P.split() : P.invite();
       if (r && r.error) toast(r.error, 'bad');
@@ -374,6 +381,15 @@
       const here = A.State.world ? A.State.world.regionId : null;
       if (hm && hm.traveling) return { html: btn('map', 'map', 'Ver en el mapa', 'is-ghost', `data-region="${esc(hm.traveling.toId)}"`), hint: `${host} va camino a ${regionName(hm.traveling.toId) || 'otro lugar'}.` };
       if (!hm || !hm.regionId || hm.regionId === here) return { html: btn('regroup', 'party', `Juntarme con ${host}`, 'is-go', busyNow ? 'disabled' : ''), hint: `${host} está acá.` };
+      // v3.82: otro compañero está acá, por su cuenta: se pueden juntar (el que toca guía el grupo)
+      const mates = P.matesHere ? P.matesHere() : [];
+      if (mates.length) {
+        const names = mates.map((h) => (P.member(h) || {}).name).filter(Boolean).join(' y ');
+        return {
+          html: btn('lead', 'party', `Juntarme con ${names}`, 'is-go', busyNow ? 'disabled' : ''),
+          hint: `${names} ${mates.length > 1 ? 'están' : 'está'} acá. Si se juntan, vos guiás el grupo (${host} sigue en el grupo, por su cuenta).`,
+        };
+      }
       return { html: btn('map', 'map', `Ir a ${regionName(hm.regionId) || 'donde está'}`, 'is-ghost', `data-region="${esc(hm.regionId)}"`), hint: `Para juntarte, viajá hasta donde está ${host}.` };
     }
     // anfitrión
@@ -432,6 +448,7 @@
     let r = null;
     if (what === 'separate') r = P.separate();
     else if (what === 'regroup') r = P.regroup();
+    else if (what === 'lead') { r = P.lead(); if (r && r.ok) toast('Listo: armando el grupo con vos al frente…', 'good', 'party'); }
     else if (what === 'split') r = P.split();
     else if (what === 'invite') { r = P.invite(); if (r && r.ok) toast('Listo: les avisé para que se junten con vos.', 'good', 'party'); }
     else if (what === 'map') {
