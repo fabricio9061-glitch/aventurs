@@ -581,10 +581,13 @@
   }
 
   // v3.9: qué se consigue en cada lugar (lo que sueltan las criaturas que ya viste y lo que se encuentra explorando)
+  // v3.80.2: también lo que se encuentra en el camino y en las escenas, lo que piden las misiones,
+  // las gemas de las brillantes y la Gema de temple de las élite y los jefes (lo mismo que reparte la pelea)
   const RAR_ORDER = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
   function lootBlock(r) {
     const foes = r.type === 'safe' ? [] : A.Data.enemiesInRegion(r.id);
     const isKnown = (e) => !A.Bestiary || A.Bestiary.isKnown(e.id);
+    const known = foes.filter(isKnown);
     const items = new Map();
     const add = (itemId, from, chance) => {
       if (!itemId || /^coin_/.test(itemId)) return;
@@ -595,25 +598,55 @@
       it.chance = Math.max(it.chance, chance || 0);
       items.set(itemId, it);
     };
-    for (const e of foes.filter(isKnown)) for (const dr of e.drops || []) add(dr.itemId, e.name.toLowerCase(), dr.chance);
+    const Q = A.Quests;
+    const qChance = (A._pelea && A._pelea.QUEST_DROP_CHANCE) || 0.5;
+    for (const e of known) {
+      const name = e.name.toLowerCase();
+      for (const dr of e.drops || []) if (dr.chance > 0) add(dr.itemId, name, dr.chance);
+      // lo que pide una misión en curso y suelta esta criatura
+      for (const id of (Q && Q.questDropsFor ? Q.questDropsFor(e.id) : [])) add(id, `${name} (misión)`, qChance);
+    }
+    const C = A.Combat || {};
+    // la Gema de temple: los jefes seguido, las élite a veces (los jefes no salen de élite)
+    const TC = C.TEMPLE_CHANCE || { boss: 0.35, elite: 0.12 };
+    if (known.some((e) => e.category === 'boss')) add('gema_temple', 'los jefes', TC.boss);
+    if (known.some((e) => e.category !== 'boss' && !e.miniBoss)) add('gema_temple', 'las élite', TC.elite * (((A.Balance && A.Balance.ELITE) || {}).chanceGroup || 0.07));
+    // las brillantes (muy de vez en cuando) dejan una gema según su nivel
+    if (C.shinyGemsFor) {
+      for (const e of known) {
+        if (e.category === 'boss') continue;
+        for (const id of C.shinyGemsFor(e.tier)) add(id, 'las brillantes', 0.005);
+      }
+    }
+    // los hallazgos fijos del lugar
     for (const ev of r.events || []) if (ev.type === 'find' && ev.reward) add(ev.reward, 'explorando', (ev.chance || 0) / 100);
+    // lo que se encuentra en el camino (y en los cofres de las escenas) según el paisaje
+    const road = A.Travel && A.Travel.biomeLootFor ? A.Travel.biomeLootFor(r) : [];
+    const roadTotal = road.reduce((s, e) => s + (e.weight || 1), 0) || 1;
+    for (const e of road) add(e.itemId, 'en el camino', 0.2 * (e.weight || 1) / roadTotal);
+    // lo que dan las escenas al explorar
+    const scenes = A.Explore && A.Explore.sceneLootFor ? A.Explore.sceneLootFor(r) : null;
+    if (scenes) for (const id of scenes.items) add(id, 'explorando', 0.1);
     const hidden = foes.filter((e) => !isKnown(e)).length;
     if (!items.size && !hidden) return '';
-    const wanted = A.Quests && A.Quests.wantedItems ? A.Quests.wantedItems() : new Set();
+    const wanted = Q && Q.wantedItems ? Q.wantedItems() : new Set();
     const list = [...items.entries()].sort((a, b) => (wanted.has(b[0]) - wanted.has(a[0])) || ((RAR_ORDER[b[1].d.rarity] || 1) - (RAR_ORDER[a[1].d.rarity] || 1)) || (b[1].chance - a[1].chance));
     const MAX = 12;
-    const shown = list.slice(0, MAX);
-    const often = (c) => (c >= 0.35 ? 'seguido' : c >= 0.15 ? 'a veces' : 'raro');
+    const often = (c) => (c >= 0.35 ? 'seguido' : c >= 0.15 ? 'a veces' : c >= 0.02 ? 'raro' : 'muy raro');
+    const chip = ([id, it]) => `
+            <span class="map3-loot-item rarity-${U().esc(it.d.rarity || 'common')} ${wanted.has(id) ? 'is-wanted' : ''}" title="${U().esc(`${it.d.name}: ${[...it.from].slice(0, 4).join(', ')} (${often(it.chance)})${wanted.has(id) ? ' · lo pide una misión' : ''}`)}">
+              ${U().itemSprite(it.d, 22)}<span>${U().esc(it.d.name)}</span>${wanted.has(id) ? U().icon('quest', 12) : ''}
+            </span>`;
     return `
       <div class="map3-sec">
         <h3 class="map3-h">${U().icon('bag', 16)}<span>Se consigue</span>${list.length ? `<span class="map3-count num">${list.length}</span>` : ''}</h3>
-        ${shown.length ? `<div class="map3-loot">
-          ${shown.map(([id, it]) => `
-            <span class="map3-loot-item rarity-${U().esc(it.d.rarity || 'common')} ${wanted.has(id) ? 'is-wanted' : ''}" title="${U().esc(`${it.d.name}: ${[...it.from].slice(0, 3).join(', ')} (${often(it.chance)})${wanted.has(id) ? ' · lo pide una misión' : ''}`)}">
-              ${U().itemSprite(it.d, 22)}<span>${U().esc(it.d.name)}</span>${wanted.has(id) ? U().icon('quest', 12) : ''}
-            </span>`).join('')}
-          ${list.length > MAX ? `<span class="map3-loot-more">+${list.length - MAX} más</span>` : ''}
-        </div>` : ''}
+        ${list.length ? `<div class="map3-loot">
+          ${list.slice(0, MAX).map(chip).join('')}
+        </div>
+        ${list.length > MAX ? `<details class="map3-loot-rest">
+          <summary class="map3-loot-more">Ver ${list.length - MAX} más</summary>
+          <div class="map3-loot">${list.slice(MAX).map(chip).join('')}</div>
+        </details>` : ''}` : ''}
         ${hidden ? `<p class="map3-note">${hidden === 1 ? 'Una criatura que todavía no viste puede' : `${hidden} criaturas que todavía no viste pueden`} tener más cosas.</p>` : ''}
       </div>`;
   }

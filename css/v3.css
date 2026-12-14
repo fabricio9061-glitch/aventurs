@@ -1478,3 +1478,8 @@
    también baja sola si es más alta que la pantalla (antes se cortaba la parte de abajo) */
 .shop-side { max-height: calc(100vh - 360px); overflow-y: auto; overscroll-behavior: contain; }
 @media (max-width: 900px) { .shop-side { position: static; max-height: none; overflow: visible; } }
+/* v3.80.2: lo que no entra en la primera tanda del mapa se abre con "Ver más" */
+.map3-loot-rest { margin-top: 5px; }
+.map3-loot-rest > summary { cursor: pointer; list-style: none; display: inline-block; text-decoration: underline; }
+.map3-loot-rest > summary::-webkit-details-marker { display: none; }
+.map3-loot-rest[open] > summary { margin-bottom: 5px; }

@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.80.2: el mapa muestra todo lo que se consigue en cada lugar
+
+- Pedido de Anibal: en el mapa, "Se consigue" estaba desactualizado y le faltaban cosas que sí se consiguen. Antes solo mostraba lo que sueltan las criaturas y los hallazgos fijos del lugar. Ahora también muestra:
+  - **lo que se encuentra en el camino** según el paisaje (hierbas, minerales, conchas...),
+  - **lo que dan las escenas al explorar** (cofres, viajeros, nidos...),
+  - **lo que pide una misión en curso** y suelta una criatura de ahí,
+  - la **Gema de temple** de las élite y los jefes,
+  - las **gemas de las criaturas brillantes**.
+- Pasando el mouse por cada cosa dice de dónde sale (una criatura, "en el camino", "explorando", "las élite"...) y qué tan seguido.
+- Lo que no entra en la primera tanda ya no queda escondido en "+N más": se abre con **Ver N más**.
+- El mapa usa las mismas listas que la pelea, el viaje y las escenas, así no se vuelve a desactualizar cuando cambian.
+- Arreglo: en el mar, las "escamas de pez" del camino apuntaban a un objeto que no existía y nunca salían. Ahora dan **Escama**.
+
 ## Versión 3.80.1: la calavera pirata sirve en el altar del Lich
 
 - Pedido de Anibal: el Altar de hueso de la Cripta del Lich pedía 3 cráneos y no aceptaba la calavera pirata. Ahora **cada calavera pirata cuenta como un cráneo** y se pueden mezclar (por ejemplo, 1 cráneo y 2 calaveras).

@@ -501,7 +501,7 @@
     sea: [
       { itemId: 'concha_iridiscente', weight: 40, qty: [1, 2], msg: 'El barco pasa sobre un banco de conchas.' },
       { itemId: 'perla_pequeña',      weight: 20, qty: [1, 1], msg: 'Tu red sube algo brillante: una perla.' },
-      { itemId: 'mat_escama_pez',     weight: 30, qty: [1, 4], msg: 'Escamas de pez quedan en cubierta.' },
+      { itemId: 'mat_escama',         weight: 30, qty: [1, 4], msg: 'Escamas de pez quedan en cubierta.' }, // v3.80.2: antes mat_escama_pez, que no existía (nunca salía nada)
       { itemId: 'fragmento_runa',     weight: 10, qty: [1, 1], msg: 'Un fragmento tallado emerge entre las olas.' },
     ],
     cave: [
@@ -606,11 +606,17 @@
    * v1.7.1: Resuelve un hallazgo específico del bioma.
    * Devuelve null si el bioma no tiene pool definido (cae a minor_loot regular).
    */
-  function resolveBiomeLoot(region, opts = {}) {
+  /** v3.80.2: lo que se puede encontrar en el camino de una zona (lo usa el mapa para mostrarlo). */
+  function biomeLootFor(region) {
     const biome = region ? region.biome : 'plains';
     // v3.12: algunas cosas salen solo en las zonas de cierto nivel (el hierro infernal, en el Infierno profundo)
     const lvl = region && Array.isArray(region.tier) ? region.tier[0] : 1;
-    const pool = (BIOME_LOOT_POOLS[biome] || []).filter((e) => (!e.minTier || lvl >= e.minTier) && (!e.maxTier || lvl <= e.maxTier));
+    return (BIOME_LOOT_POOLS[biome] || []).filter((e) => (!e.minTier || lvl >= e.minTier) && (!e.maxTier || lvl <= e.maxTier));
+  }
+
+  function resolveBiomeLoot(region, opts = {}) {
+    const biome = region ? region.biome : 'plains';
+    const pool = biomeLootFor(region);
     if (!pool || pool.length === 0) return null;
 
     // Pick weighted del pool
@@ -1298,6 +1304,7 @@
     evaluateRegionRequirements,
     // v1.7.1: helper público para explorar (genera biome_loot fuera del flow de travel)
     resolveBiomeLootStandalone: (region) => resolveBiomeLoot(region, { solo: true }),
+    biomeLootFor, // v3.80.2: para el mapa
     neighbors,
     start,
     step,
