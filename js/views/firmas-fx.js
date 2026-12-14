@@ -520,6 +520,7 @@
     ventisca: (e) => { R.stream(e.me, e.foes, SVG.flake, COL.ice, 10); R.gust(e.me, e.foes, COL.ice); },
     fuego_infernal: (e) => R.stream(e.me, e.foes, SVG.flame, '#ff3a1a', 16),
     cataclismo: (e) => { R.stream(e.me, e.foes, SVG.flame, '#ff3a1a', 10); e.foes.forEach((k) => R.meteor(k, SVG.flame, '#ff3a1a', true)); },
+    aliento_atomico: (e) => { R.stream(e.me, e.foes, SVG.star, '#6af4ff', 14); e.foes.forEach((k) => R.zapRing(k, '#6af4ff')); }, // v3.81
     caida_cielo: (e) => e.foes.forEach((k) => R.meteor(k, SVG.flame, COL.fire, true)),
     aliento_sueno: (e) => R.stream(e.me, e.foes, SVG.star, '#f4d8ff', 12),
     pisoton: (e) => R.quake(e.foes),

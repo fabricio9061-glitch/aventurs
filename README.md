@@ -28,6 +28,7 @@ aventurs/
 │   ├── pelea2.css          Pelea más limpia: crónica por turnos y efectos nuevos (v3.19)
 │   ├── oficios.css         Herrero y cosas para lucirse (v3.20)
 │   ├── portales.css        Las grietas del pasado y del futuro en el mapa y sus jefes (v3.38)
+│   ├── isla.css            Los dos reyes de la Isla Calavera en la pelea (v3.81)
 │   ├── pueblo.css          La pantalla del lugar con el estilo de las tarjetas nuevas (v3.20.1)
 │   ├── grupo.css           La barra "Tu grupo" con tarjetitas por compañero (v3.22.3); dónde está cada uno y botones de juntarse/separarse (v3.35)
 │   ├── listos.css          El cartel "¿Están listos?": en grupo cualquiera propone viajar y salen cuando todos dicen listo (v3.45)
@@ -65,6 +66,7 @@ aventurs/
 │   │   ├── seed-escuelas.js    las 18 escuelas de raza y los objetos retirados
 │   │   ├── seed-jefes-medidos.js  lo que mide tools/jefes.js --datos (lo muestra el editor)
 │   │   ├── seed-portales.js    v3.38: las grietas del pasado y del futuro (lugares, criaturas, objetos, gente y misiones)
+│   │   ├── seed-isla-calavera.js  v3.81: la Isla Calavera y sus kaijus (lugares, criaturas, objetos, gente y misiones)
 │   │   └── seed-trofeos.js     v3.44: con los trofeos de los jefes el herrero forja su equipo (recetas y equipo nuevo)
 │   ├── systems/            Las reglas:
 │   │   ├── combat.js           la pelea, parte 1: ayudas, grupo y cómo empieza

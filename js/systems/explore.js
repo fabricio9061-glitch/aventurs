@@ -495,7 +495,7 @@
   }
 
   function placeFor(region) {
-    const places = (A.Seed.creaturePlaces || {})[region.biome];
+    const places = (A.Seed.creaturePlaces || {})[region.paisaje || region.biome]; // v3.81
     return places && places.length ? pick(places) : 'cerca del camino';
   }
 

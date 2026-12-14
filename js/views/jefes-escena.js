@@ -172,6 +172,15 @@
       l: 'El rey de todos los lagartos', mode: 'feet', pose: 'giant',
       scene: () => many('sc-fall sc-leaf', 12) + many('sc-rise sc-spark', 8, { y: () => 90 }),
     },
+    // v3.81: los reyes de la Isla Calavera
+    gorrak: {
+      l: 'El rey de la isla', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-leaf', 14) + many('sc-rise sc-dust', 8, { y: () => 95 }),
+    },
+    tsunagor: {
+      l: 'Despierta el Rey del Abismo', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-drop', 16) + many('sc-rise sc-spark', 12, { y: () => 90 }),
+    },
     omega: {
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),

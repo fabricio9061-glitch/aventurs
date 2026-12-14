@@ -2,6 +2,25 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.81.0: la Isla Calavera y sus kaijus
+
+- Pedido de Anibal: una isla nueva con criaturas gigantes al estilo de los kaijus. Son todas propias del juego (nombres y dibujos nuevos), inspiradas en el simio gigante, el lagarto que escupe luz, la polilla gigante y compañía.
+- **Cómo se llega:** desde el **Mar de las Calaveras** sale un camino nuevo al **Mar de la Niebla** (nivel 20), y de ahí a la isla. En el mapa aparece abajo a la izquierda, como una tierra propia: **Isla Calavera**.
+- **Los lugares (nivel 20 a 24):**
+  - **Aldea de la Muralla** (zona segura): pescadores que viven al lado de una muralla gigante. Hay una guardiana con pociones y misiones, una herrera que trabaja con huesos de kaiju y un pescador con posada.
+  - **Selva Colosal** (20-21), **Ciénaga de los Huesos** (21-22), **Cráter Luminoso** (22-23) y **Costa de los Titanes** (23-24).
+  - Dos guaridas: **Cumbre del Simio** (nivel 22) y **Bahía del Abismo** (nivel 24).
+- **Los jefes:**
+  - **Gorrak, el Simio Colosal** (nivel 22): ruge, te agarra, pisa fuerte y llama a sus simios. Suelta el **Puño de Gorrak** (pega más fuerte contra los gigantes) y la **Piel de Gorrak**.
+  - **Tsunagor, el Rey del Abismo** (nivel 24): un lagarto del tamaño de una montaña con las espinas del lomo azules. Tiene una habilidad nueva, **Aliento atómico** (un rayo a todos que electriza), levanta olas y llama a sus crías. Suelta el **Colmillo del Abismo** y las **Escamas de Tsunagor**.
+  - Los dos tienen su pelea propia: fondo, presentación y cosas que se mueven. Con sus trofeos, el herrero forja su equipo, como con los demás jefes.
+- **14 criaturas nuevas:** calamar y serpiente de la niebla, araña colosal, ciempiés titán, simio de cresta plateada, varano de hueso, cocodrilo titán, murciélago colosal, larva luminosa, pteranodonte de fuego, **Polilla del Sol**, cangrejo titán, **tortuga isla** y cría del abismo.
+- **Botín nuevo:** hueso de kaiju, **cristal atómico** (lo que hace crecer a los gigantes), seda colosal, escamas de la polilla y más. En la herrera, armas y armaduras de nivel 22 hechas con partes de kaiju. Comida nueva: **fruta colosal**.
+- **5 misiones** en cadena: empiezan con Tuerto Salvo, el tabernero de Puerto Calavera (desde el nivel 20), y terminan con Tsunagor.
+- En el camino por la isla se encuentran cosas propias (no las del Pasado): los lugares pueden tener un paisaje propio (`paisaje` en el lugar) sin cambiar el dibujo.
+- Medido con `tools/jefes.js` (60 peleas, guerrero / híbrido / mago). Gorrak: 73 / 0 / 25 a su nivel y 93 / 5 / 65 con dos niveles más (parecido al Titán y al Devorador). Tsunagor: 78 / 0 / 15 y 100 / 0 / 27 (más fácil que los jefes del nivel 25).
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.80.3: una sola Cuerda
 
 - Pedido de Anibal: había dos objetos distintos que se llamaban "Cuerda" (uno lo soltaban los bandidos y los piratas, el otro lo vendían los mercaderes y salía explorando), y en el mapa aparecía dos veces. Ahora hay **una sola Cuerda**, que sirve para todo: las recetas (arco corto, armadura de huesos), las escenas que piden una soga y las tiendas.

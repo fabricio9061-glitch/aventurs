@@ -1,0 +1,8 @@
+/* v3.81: la Isla Calavera. Los dos reyes de la isla en la pelea (ver js/views/jefes-escena.js) */
+.stage-gorrak .sc-leaf { --drift: 80px; width: calc(13px * var(--s)); height: calc(6px * var(--s)); border-radius: 0 80% 0 80%; background: #3a6a2a; }
+.stage-gorrak .sc-leaf:nth-child(3n) { background: #5a8a3a; }
+.stage-gorrak .sc-dust { width: calc(6px * var(--s)); height: calc(6px * var(--s)); border-radius: 50%; background: rgba(150, 120, 90, 0.55); }
+.stage-gorrak.is-raged .sc-leaf { background: #6a3a1a; }
+.stage-tsunagor .sc-drop { --drift: 10px; border-radius: 1px; width: 2px; height: calc(10px * var(--s)); background: rgba(160, 220, 240, 0.6); }
+.stage-tsunagor .sc-spark { background: #6af4ff; color: #6af4ff; width: 3px; height: 3px; box-shadow: 0 0 6px 2px rgba(106, 244, 255, 0.5); }
+.stage-tsunagor.is-raged .sc-spark { background: #ffffff; box-shadow: 0 0 10px 3px rgba(106, 244, 255, 0.8); }

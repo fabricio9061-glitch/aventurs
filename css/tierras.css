@@ -10,12 +10,14 @@
 .mt-title.is-hell { fill: rgba(255, 200, 150, 0.55); }
 .mt-title.is-past { fill: rgba(30, 60, 20, 0.5); }
 .mt-title.is-sky { fill: rgba(150, 110, 30, 0.45); }
+.mt-title.is-isla { fill: rgba(235, 230, 200, 0.55); } /* v3.81 */
 .mt-art path, .mt-art rect, .mt-art circle { pointer-events: none; }
 .mt-cloud { fill: rgba(255, 255, 255, 0.75); stroke: rgba(120, 150, 170, 0.45); stroke-width: 1.5; }
 .mt-star { fill: rgba(240, 235, 255, 0.8); }
 .mt-ember { fill: rgba(255, 150, 60, 0.6); }
 .mt-fern { fill: none; stroke: rgba(40, 80, 25, 0.55); stroke-width: 2; stroke-linecap: round; }
 .mt-volc { fill: rgba(80, 50, 30, 0.5); }
+.mt-skull { fill: rgba(20, 24, 16, 0.55); } /* v3.81: los ojos de la montaña calavera */
 .mt-smoke { fill: none; stroke: rgba(80, 70, 60, 0.4); stroke-width: 2; }
 .mt-tower { fill: rgba(20, 24, 32, 0.6); }
 .mt-lit { fill: rgba(140, 220, 255, 0.8); }

@@ -552,6 +552,13 @@
       { itemId: 'mat_ambar', weight: 8, qty: [1, 1], msg: 'Una gota de resina dorada en un tronco. Adentro hay un mosquito.' },
       { itemId: 'hierba_vida', weight: 37, qty: [1, 2], msg: 'Hierbas que acá crecen del tamaño de un árbol.' },
     ],
+    // v3.81: la Isla Calavera (regiones con paisaje: 'isla')
+    isla: [
+      { itemId: 'mat_hueso_kaiju', weight: 35, qty: [1, 2], msg: 'Un hueso del tamaño de un remo, medio tapado por las raíces.' },
+      { itemId: 'fruta_colosal', weight: 30, qty: [1, 1], msg: 'Una fruta del tamaño de una sandía se cae de un árbol y casi te aplasta.' },
+      { itemId: 'mat_cristal_atomico', weight: 5, qty: [1, 1], msg: 'Una piedra azul que zumba, en el fondo de una huella gigante.' },
+      { itemId: 'hierba_vida', weight: 30, qty: [1, 2], msg: 'Hierbas que acá crecen del tamaño de un árbol.' },
+    ],
     machine: [
       { itemId: 'mat_chip', weight: 35, qty: [1, 2], msg: 'Un dron roto tirado en la calle. Le sacás lo que sirve.' },
       { itemId: 'mat_bateria', weight: 25, qty: [1, 1], msg: 'Una batería que todavía zumba, debajo de un auto quemado.' },
@@ -608,7 +615,7 @@
    */
   /** v3.80.2: lo que se puede encontrar en el camino de una zona (lo usa el mapa para mostrarlo). */
   function biomeLootFor(region) {
-    const biome = region ? region.biome : 'plains';
+    const biome = region ? region.paisaje || region.biome : 'plains'; // v3.81: paisaje propio (la Isla Calavera se ve como selva, pero no es la del Pasado)
     // v3.12: algunas cosas salen solo en las zonas de cierto nivel (el hierro infernal, en el Infierno profundo)
     const lvl = region && Array.isArray(region.tier) ? region.tier[0] : 1;
     return (BIOME_LOOT_POOLS[biome] || []).filter((e) => (!e.minTier || lvl >= e.minTier) && (!e.maxTier || lvl <= e.maxTier));
@@ -720,7 +727,7 @@
   }
 
   function resolveNarrative(region) {
-    const biome = region ? region.biome : 'plains';
+    const biome = region ? region.paisaje || region.biome : 'plains'; // v3.81
     // v1.6.9: narrativas por bioma expandidas (5+ por bioma) con icons y kinds variados
     const NARRATIVES = {
       // v2.1: biomas nuevos
@@ -867,6 +874,13 @@
         { text: 'Una pisada en el barro, más grande que tu cama.', icon: '' },
         { text: 'Un mosquito del tamaño de tu mano. Mejor que no pique.', icon: '' },
         { text: 'Hay dos lunas en el cielo. Una se va a caer dentro de un millón de años.', icon: '' },
+      ],
+      // v3.81: la Isla Calavera
+      isla: [
+        { text: 'Algo se golpea el pecho allá en la montaña. Suena como un tambor de guerra.', icon: '' },
+        { text: 'Una huella en el barro donde entra una casa entera. Está fresca.', icon: '' },
+        { text: 'Los árboles se mueven a lo lejos, como si algo enorme caminara entre ellos.', icon: '' },
+        { text: 'Una luz azul se prende un momento en el mar, y se apaga.', icon: '' },
       ],
       machine: [
         { text: 'Un cartel de luz parpadea con una palabra que no entendés.', icon: '' },

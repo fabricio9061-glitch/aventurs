@@ -961,6 +961,25 @@
       for (const cx of [60, W - 60]) for (let k = 0; k < 5; k++) { const x0 = cx - 28 + k * 13; for (let i = 0; i < 30; i++) b.rect(x0 + Math.sin(i / 10) * 6, HZ - i, 3, 1, '#e8dcc0'); }
       for (let i = 0; i < 6; i++) { const x = 30 + r() * (W - 60); b.flame(x, HZ + 2, 6 + r() * 4, ['#fff0a0', '#ffa030', '#c04010']); }
     },
+    // v3.81: los reyes de la Isla Calavera
+    gorrak(b) {
+      const r = b.r;
+      ART.montana(b);
+      b.ctx.globalAlpha = 0.35; b.rect(0, 0, W, H, '#5a2a10'); b.ctx.globalAlpha = 1; // atardecer en la cumbre
+      // la luna enorme detrás de la cumbre
+      b.glow(W / 2, 30, 50, 'rgba(255,200,120,1)', 0.35); b.disc(W / 2, 30, 18, '#f8e0a8');
+      bones(b, 16, HZ + 10);
+      for (let x = -4; x < W + 6; x += 14 + r() * 10) fern(b, x, HZ + 6, 10 + r() * 8, '#2a4a20', '#3a6a2a');
+    },
+    tsunagor(b) {
+      const r = b.r;
+      ART.costa(b);
+      b.ctx.globalAlpha = 0.6; b.rect(0, 0, W, H, '#0a1426'); b.ctx.globalAlpha = 1; // de noche
+      // la luz azul que sube del fondo de la bahía
+      b.glow(W / 2, HZ - 4, 90, 'rgba(106,244,255,1)', 0.35);
+      for (let i = 0; i < 40; i++) { const x = W / 2 - 80 + r() * 160; const y = HZ - 14 + r() * 18; b.rect(x, y, 2 + r() * 4, 1, r() < 0.5 ? '#6af4ff' : '#c8fcff'); }
+      bones(b, 10, HZ + 12);
+    },
     omega(b) {
       const r = b.r;
       b.rect(0, 0, W, H, '#0c0e14');
