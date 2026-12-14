@@ -543,6 +543,16 @@
       bolt: { element: 'shock', status: 'shock', turns: 1, use: '{E} dispara un rayo que deshace lo que toca.', fail: 'El rayo te atraviesa: {d} de daño.', own: '' },
       text: 'Un rayo que deshace lo que toca: si lo resistís, recibís la mitad.',
     },
+    // v3.81: Tsunagor, el Rey del Abismo (Isla Calavera)
+    aliento_atomico: {
+      kind: 'active', name: 'Aliento atómico', icon: 'breath', act: 'breath', cd: 5, mult: 1,
+      element: 'shock', status: 'shock', turns: 1, save: 'agilidad',
+      text: 'Las espinas del lomo se prenden de azul y escupe un rayo de luz a todos: si lo resistís, recibís la mitad; si no, quedás electrizado.',
+      use: ['Las espinas de {E} se prenden de azul, una por una... y escupe un rayo de luz que hierve el aire.'],
+      fail: 'El rayo azul te da de lleno: {d} de daño.', resist: 'Te tirás al suelo y el rayo te pasa por arriba: {d} de daño.',
+      pet: 'El rayo azul alcanza a {p}: {d} de daño.',
+      ownUse: ['{P} escupe un rayo de luz azul.'],
+    },
     // v3.11.3: Brasanegra, el más fuerte de los dragones
     cataclismo: {
       kind: 'active', name: 'Cataclismo', icon: 'breath', act: 'breath', cd: 6, mult: 1.25,

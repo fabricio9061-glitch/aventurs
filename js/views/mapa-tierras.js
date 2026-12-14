@@ -12,7 +12,7 @@
 
   /** A qué tierra pertenece cada lugar (lo que no está acá es de las Tierras Bajas, o de su vecino). */
   const TERR = {
-    sea: ['mar_calaveras', 'alta_mar', 'abismo_marino', 'fosa_leviatan', 'remolino_kraken', 'altar_cthulhu'],
+    sea: ['mar_calaveras', 'mar_niebla', 'alta_mar', 'abismo_marino', 'fosa_leviatan', 'remolino_kraken', 'altar_cthulhu'],
     high: ['lago_hidra', 'trono_alamuerte', 'monte_titan', 'paso_bruma', 'bastion_alba', 'bosque_petreo', 'tundra_eterna',
       'cienaga_primordial', 'ruinas_celestes', 'desierto_cristal', 'abismo_sombras', 'cumbre_mundo', 'fin_mundo', 'nido_fenix',
       'trono_escarcha', 'forja_primordial', 'palacio_sombras', 'trono_vacio', 'sueno_esmeralda', 'cumbre_tormenta', 'linde_sueno',
@@ -22,12 +22,13 @@
     hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas'],
     past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
+    isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio', 'bahia_abismo'], // v3.81
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -261,12 +262,15 @@
     </linearGradient>
     <linearGradient id="mt-future" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#4a5262"/><stop offset="100%" stop-color="#262b36"/>
+    </linearGradient>
+    <linearGradient id="mt-isla" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6f8f4a"/><stop offset="100%" stop-color="#3f5a30"/>
     </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -279,6 +283,9 @@
         ? `<path class="mt-volc" d="M ${f(x - 22)} ${f(y + 12)} L ${f(x - 5)} ${f(y - 12)} L ${f(x + 5)} ${f(y - 12)} L ${f(x + 22)} ${f(y + 12)} Z"/><path class="mt-smoke" d="M ${f(x)} ${f(y - 14)} q -6 -8 0 -14 q 6 -6 0 -12"/>`
         : `<path class="mt-fern" d="M ${f(x)} ${f(y + 8)} q -2 -10 -9 -14 M ${f(x)} ${f(y + 8)} q 2 -12 9 -15 M ${f(x)} ${f(y + 8)} l 0 -16"/>`;
       case 'future': { const h = 30 + rnd() * 30; return `<rect class="mt-tower" x="${f(x - 8)}" y="${f(y - h)}" width="16" height="${f(h)}"/><rect class="mt-lit" x="${f(x - 3)}" y="${f(y - h + 7)}" width="3" height="3"/><rect class="mt-lit" x="${f(x + 1)}" y="${f(y - h + 18)}" width="3" height="3"/>`; }
+      case 'isla': return rnd() < 0.25 // v3.81: montañas con forma de calavera y palmeras
+        ? `<path class="mt-volc" d="M ${f(x - 20)} ${f(y + 12)} Q ${f(x - 18)} ${f(y - 16)} ${f(x)} ${f(y - 16)} Q ${f(x + 18)} ${f(y - 16)} ${f(x + 20)} ${f(y + 12)} Z"/><circle class="mt-skull" cx="${f(x - 6)}" cy="${f(y - 4)}" r="3.5"/><circle class="mt-skull" cx="${f(x + 6)}" cy="${f(y - 4)}" r="3.5"/>`
+        : `<path class="mt-fern" d="M ${f(x)} ${f(y + 10)} q 2 -10 0 -18 M ${f(x)} ${f(y - 8)} q -7 -3 -11 3 M ${f(x)} ${f(y - 8)} q 7 -3 11 3 M ${f(x)} ${f(y - 8)} q -3 -6 -8 -7 M ${f(x)} ${f(y - 8)} q 3 -6 8 -7"/>`;
       case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;
       case 'high': return rnd() < 0.5
         ? `<path class="mt-peak" d="M ${f(x - 18)} ${f(y + 10)} L ${f(x)} ${f(y - 14)} L ${f(x + 18)} ${f(y + 10)}"/><path class="mt-snow" d="M ${f(x - 6)} ${f(y - 6)} L ${f(x)} ${f(y - 14)} L ${f(x + 6)} ${f(y - 6)}"/>`
@@ -288,7 +295,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12 };
 
   let cache = { key: '', html: '' };
   /** Todo el dibujo de las tierras (va debajo de los caminos y los lugares). */

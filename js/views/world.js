@@ -155,7 +155,7 @@
               ${region.type === 'road' ? `<span class="region2-tag is-road" title="En el camino hacia acá hay criaturas">${icon('swords', 14)}<span>Criaturas en el camino</span></span>` : ''}
               ${lairSt ? `<span class="region2-tag is-lair" title="Acá vive un jefe: lo desafiás cuando quieras">${icon('crown', 14)}<span>Guarida de jefe</span></span>` : ''}
               <span class="region2-tag">Nivel ${minLvl}+</span>
-              <span class="region2-tag is-soft">${esc(biomeLabel(region.biome))}</span>
+              <span class="region2-tag is-soft">${esc(biomeLabel(region.paisaje || region.biome))}</span>
             </div>
             <h1 class="region2-name">${esc(region.name)}</h1>
             <p class="region2-desc">${esc(region.description)}</p>
@@ -921,6 +921,7 @@
       grove: 'Santuario', gothic: 'Ciudad de la noche', pirate: 'Puerto pirata', bloodwood: 'Jardín maldito',
       sky: 'Cielo', space: 'Espacio', // v3.12
       jungle: 'Selva prehistórica', machine: 'Ciudad de las máquinas', factory: 'Fábrica', portal: 'Grieta del tiempo', // v3.38
+      isla: 'Isla de los gigantes', // v3.81
     };
     return map[b] || b;
   }
