@@ -26,6 +26,8 @@
     const slot = ((p && p.inventory) || []).find((s) => s.itemId === id);
     return slot ? slot.qty || 0 : 0;
   }
+  /** v3.80.1: lo que pide el altar y lo que vale igual (alts: p. ej. la calavera pirata cuenta como cráneo). */
+  const idsOf = (it) => [it.id].concat(it.alts || []);
 
   /**
    * Cómo está la guarida para un héroe:
@@ -40,8 +42,10 @@
     let altar = null;
     if (region.altar) {
       const items = (region.altar.items || []).map((it) => {
-        const h = have(p, it.id);
-        return { id: it.id, name: itemName(it.id), qty: it.qty || 1, have: h, ok: h >= (it.qty || 1) };
+        const ids = idsOf(it);
+        const h = ids.reduce((n, id) => n + have(p, id), 0);
+        const name = ids.map(itemName).join(' o ');
+        return { id: it.id, ids, name, qty: it.qty || 1, have: h, ok: h >= (it.qty || 1) };
       });
       altar = { name: region.altar.name, text: region.altar.text, items, ok: items.every((x) => x.ok) };
     }
@@ -75,7 +79,15 @@
     const chk = canChallenge(regionId);
     if (!chk.ok) return chk;
     const st = status(regionId);
-    if (st.altar) for (const it of st.altar.items) A.State.removeItem(it.id, it.qty);
+    // v3.80.1: gasta primero lo que pide el altar y completa con lo que vale igual
+    if (st.altar) for (const it of st.altar.items) {
+      let left = it.qty;
+      for (const id of it.ids || [it.id]) {
+        if (left <= 0) break;
+        const n = Math.min(left, have(A.State.player, id));
+        if (n > 0) { A.State.removeItem(id, n); left -= n; }
+      }
+    }
     const boss = A.Encounter.spawnInstance(st.boss);
     // v3.12: a veces el jefe sale en su forma suprema (élite): más fuerte, dorado y con mejor botín
     const EL = A.Balance && A.Balance.ELITE;

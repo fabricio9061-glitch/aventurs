@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.80.1: la calavera pirata sirve en el altar del Lich
+
+- Pedido de Anibal: el Altar de hueso de la Cripta del Lich pedía 3 cráneos y no aceptaba la calavera pirata. Ahora **cada calavera pirata cuenta como un cráneo** y se pueden mezclar (por ejemplo, 1 cráneo y 2 calaveras).
+- Al invocarlo se gastan primero los cráneos y se completa con calaveras piratas.
+- En la guarida se lee "3 × Cráneo o Calavera pirata".
+- Los altares ahora aceptan objetos que valen igual (`alts` en el altar de la región).
+
 ## Versión 3.80.0: las mascotas aprenden habilidades nuevas
 
 - Pedido de Anibal: en vez de bajar a la kitsune y al unicornio, subir a las demás. Ahora casi todas las mascotas **suman habilidades que solo usan con vos** (como criaturas salvajes siguen igual). Se ven en el bestiario, en "De mascota además aprende".
