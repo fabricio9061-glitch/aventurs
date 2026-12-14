@@ -450,7 +450,7 @@
     pirate: [
       { itemId: 'ron_anejo',        weight: 30, qty: [1, 1], msg: 'Una botella de ron olvidada en un barril.' },
       { itemId: 'doblon',           weight: 20, qty: [1, 1], msg: 'Un doblón de oro entre las tablas del muelle.' },
-      { itemId: 'mat_cuerda',       weight: 50, qty: [1, 2], msg: 'Cuerda de barco en buen estado.' },
+      { itemId: 'cuerda',       weight: 50, qty: [1, 2], msg: 'Cuerda de barco en buen estado.' },
     ],
     gothic: [
       { itemId: 'rosa_carmesi',     weight: 40, qty: [1, 1], msg: 'Una flor carmesí sobre una reja.' },

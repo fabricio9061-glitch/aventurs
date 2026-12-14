@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.80.3: una sola Cuerda
+
+- Pedido de Anibal: había dos objetos distintos que se llamaban "Cuerda" (uno lo soltaban los bandidos y los piratas, el otro lo vendían los mercaderes y salía explorando), y en el mapa aparecía dos veces. Ahora hay **una sola Cuerda**, que sirve para todo: las recetas (arco corto, armadura de huesos), las escenas que piden una soga y las tiendas.
+- Ahora se apila (hasta 40) y no pesa, como los demás materiales.
+- Partidas guardadas: las cuerdas que tenías en la mochila, de las dos clases, se juntan en una sola pila.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.80.2: el mapa muestra todo lo que se consigue en cada lugar
 
 - Pedido de Anibal: en el mapa, "Se consigue" estaba desactualizado y le faltaban cosas que sí se consiguen. Antes solo mostraba lo que sueltan las criaturas y los hallazgos fijos del lugar. Ahora también muestra:
