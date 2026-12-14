@@ -58,6 +58,15 @@
   // Resultado
   // ============================================================
 
+  // v3.9: las brillantes dejan una gema según su nivel (v3.80.2: acá afuera, así el mapa muestra las mismas)
+  const SHINY_GEMS = [['perla_pequeña', 'fragmento_cuarzo'], ['mat_amatista', 'mat_topacio'], ['mat_rubi', 'mat_zafiro', 'mat_esmeralda']];
+  function shinyGemsFor(tier) {
+    const band = (tier || 1) <= 3 ? 0 : (tier || 1) <= 6 ? 1 : 2;
+    return SHINY_GEMS[band].filter((id) => A.Inventory.resolveData(id));
+  }
+  /** v3.20: chance de la Gema de temple (para el herrero): las élite y los jefes, a veces. */
+  const TEMPLE_CHANCE = { boss: 0.35, elite: 0.12 };
+
   /** XP, subida de nivel, XP de mascota y loot de los enemigos indicados. */
   function grantRewards(c, defeated) {
     const p = A.State.player;
@@ -118,11 +127,9 @@
     // v2.4: Talismán de la fortuna y Trébol; y lo que pide una misión en curso cae más seguido
     const goldMult = 1 + acc('gold');
     // v3.9: las brillantes dejan una gema (según su nivel) y el triple de monedas
-    const SHINY_GEMS = [['perla_pequeña', 'fragmento_cuarzo'], ['mat_amatista', 'mat_topacio'], ['mat_rubi', 'mat_zafiro', 'mat_esmeralda']];
     for (const inst of defeated) {
       if (!inst.shiny || inst.summoned) continue;
-      const band = (inst.tier || 1) <= 3 ? 0 : (inst.tier || 1) <= 6 ? 1 : 2;
-      const pool = SHINY_GEMS[band].filter((id) => A.Inventory.resolveData(id));
+      const pool = shinyGemsFor(inst.tier);
       const gem = pool[Math.floor(Math.random() * pool.length)];
       if (gem && A.State.addItem(gem, 1)) {
         const gd = A.Inventory.resolveData(gem);
@@ -188,7 +195,7 @@
         }
       }
       // v3.20: Gema de temple (para el herrero): las élite y los jefes, a veces
-      const temple = enemyData.category === 'boss' ? 0.35 : inst.elite ? 0.12 : 0;
+      const temple = enemyData.category === 'boss' ? TEMPLE_CHANCE.boss : inst.elite ? TEMPLE_CHANCE.elite : 0;
       if (temple > 0 && Math.random() < temple && A.Data.getById('items', 'gema_temple')) {
         if (A.State.addItem('gema_temple', 1)) {
           const item = A.Data.getById('items', 'gema_temple');
@@ -517,6 +524,8 @@
     // v3.11: aliados invocados (lobo del Aullido)
     summonAlly, alliesOf,
     hittableEnemies,
+    // v3.80.2: para mostrar en el mapa lo que dejan las brillantes, las élite y los jefes
+    shinyGemsFor, TEMPLE_CHANCE,
     _checkEnd: checkEnd, // para las pruebas
     _enemyDown: enemyDown, // v3.12: para las pruebas (estallido, dividirse)
     _enemyStrikeForTest: enemyStrike, _hurtPlayerForTest: hurtPlayer, // v3.13: para las pruebas (escuelas)

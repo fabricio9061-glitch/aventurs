@@ -463,6 +463,30 @@
     return fresh.length ? fresh : fits;
   }
 
+  /**
+   * v3.80.2: lo que pueden dar las escenas de una zona (a cualquier hora, solo o en grupo).
+   * Devuelve { items: Set de ids, loot: true si alguna da un hallazgo del lugar }. Lo usa el mapa.
+   */
+  function sceneLootFor(region) {
+    const out = { items: new Set(), loot: false };
+    if (!region || region.type !== 'combat') return out;
+    const all = (A.Data.events && A.Data.events.length ? A.Data.events : (A.Seed.events || []));
+    const fits = all.filter((e) => (Array.isArray(e.regions) && e.regions.length
+      ? e.regions.includes(region.id)
+      : (e.biomes || ['any']).some((b) => b === 'any' || b === region.biome)));
+    const take = (res) => {
+      if (!res) return;
+      for (const it of res.items || []) if (it && it[0] && (it[2] || it[1] || 1) > 0) out.items.add(it[0]);
+      if ((res.loot || 0) > 0) out.loot = true;
+    };
+    const walk = (options) => { for (const o of options || []) { take(o.ok); take(o.fail); } };
+    for (const e of fits) {
+      walk(e.options);
+      for (const st of Object.values(e.steps || {})) walk(st && st.options);
+    }
+    return out;
+  }
+
   function weightedPick(list) {
     const total = list.reduce((s, e) => s + (e.weight || 1), 0);
     let r = Math.random() * total;
@@ -1347,6 +1371,7 @@
   A.Rewards = { apply: applyOutcome, chipText, gainXp, coinUnit, xpUnit };
 
   A.Explore = {
+    sceneLootFor, // v3.80.2: para el mapa
     STATS,
     statMod,
     sheet,
