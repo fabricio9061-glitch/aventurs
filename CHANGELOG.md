@@ -21,6 +21,13 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Medido con `tools/jefes.js` (60 peleas, guerrero / híbrido / mago). Gorrak: 73 / 0 / 25 a su nivel y 93 / 5 / 65 con dos niveles más (parecido al Titán y al Devorador). Tsunagor: 78 / 0 / 15 y 100 / 0 / 27 (más fácil que los jefes del nivel 25).
 - Si juegan en grupo, actualicen los dos (Ctrl+F5).
 
+## Versión 3.80.3: una sola Cuerda
+
+- Pedido de Anibal: había dos objetos distintos que se llamaban "Cuerda" (uno lo soltaban los bandidos y los piratas, el otro lo vendían los mercaderes y salía explorando), y en el mapa aparecía dos veces. Ahora hay **una sola Cuerda**, que sirve para todo: las recetas (arco corto, armadura de huesos), las escenas que piden una soga y las tiendas.
+- Ahora se apila (hasta 40) y no pesa, como los demás materiales.
+- Partidas guardadas: las cuerdas que tenías en la mochila, de las dos clases, se juntan en una sola pila.
+- Si juegan en grupo, actualicen los dos (Ctrl+F5).
+
 ## Versión 3.80.2: el mapa muestra todo lo que se consigue en cada lugar
 
 - Pedido de Anibal: en el mapa, "Se consigue" estaba desactualizado y le faltaban cosas que sí se consiguen. Antes solo mostraba lo que sueltan las criaturas y los hallazgos fijos del lugar. Ahora también muestra:

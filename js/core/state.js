@@ -385,6 +385,15 @@
         }
         if (p.hpLvl !== pr.hpLevel) { p.hpLvl = pr.hpLevel; dirty = true; }
       }
+      // v3.80.3: había dos "Cuerda" (cuerda y mat_cuerda); quedó una sola y se apila: la de la mochila se junta en una pila
+      const ropes = (p.inventory || []).filter((s) => s && (s.itemId === 'mat_cuerda' || s.itemId === 'cuerda'));
+      if (ropes.length > 1 || ropes.some((s) => s.itemId === 'mat_cuerda')) {
+        const total = ropes.reduce((n, s) => n + (s.qty || 0), 0);
+        const at = p.inventory.indexOf(ropes[0]);
+        p.inventory = p.inventory.filter((s) => !ropes.includes(s));
+        if (total > 0) p.inventory.splice(at, 0, { itemId: 'cuerda', qty: total });
+        dirty = true;
+      }
       if (dirty) {
         State.persist();
         console.log('[State] Save migrado a estructura v1.5.0');
