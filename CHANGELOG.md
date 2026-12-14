@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
+
+- Pedido de Anibal: en el Pueblo Inicial no podía juntarse con La Joya, aunque estaban los dos ahí. El problema: solo podías juntarte con el que creó el grupo (Aragok, que estaba en Velmora). Lo que comparten (peleas, viajes, escenas) corre en la compu del que guía el grupo, así que dos compañeros lejos de él no tenían cómo juntarse.
+- **Ahora:** si un compañero está en tu mismo lugar, por su cuenta, aparece el botón **Juntarme con…** (en la barra del grupo y en el panel). Al tocarlo, **vos pasás a guiar el grupo**: el grupo se abre de nuevo desde tu compu y todos se pasan solos en unos segundos. Los que están en tu lugar quedan juntos con vos; los demás (también el que guiaba antes) siguen en el grupo, por su cuenta donde estaban, y pueden juntarse cuando lleguen.
+- Si el que guía ya anda con alguien, no se puede: hay que viajar hasta donde están ellos (así no se corta lo que estaban haciendo).
+- Si alguno está peleando o de viaje por su cuenta, se pasa al grupo nuevo apenas termine. Si no puede entrar, le avisa el código nuevo para entrar a mano.
+- Arreglado de paso: al crear un grupo (o entrar a otro) estando ya en uno, la conexión nueva se podía cortar sola al instante.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
+
 ## Versión 3.81.0: la Isla Calavera y sus kaijus
 
 - Pedido de Anibal: una isla nueva con criaturas gigantes al estilo de los kaijus. Son todas propias del juego (nombres y dibujos nuevos), inspiradas en el simio gigante, el lagarto que escupe luz, la polilla gigante y compañía.

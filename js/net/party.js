@@ -30,12 +30,14 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 63;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63)
+  const VERSION = 64;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63 · v3.82.0: 64)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
   const STATUS_MS = 1200;   // estado mientras están separados
   const RETRY_MS = 2500;    // el anfitrión está ocupado: volver a pedir entrar
+  const MOVE_MS = 2000;     // v3.82: pasarse al grupo nuevo (reintento)
+  const MOVE_TRIES = 10;
 
   const PASS = Symbol('pass');
 
@@ -66,6 +68,9 @@
     acts: {},               // v3.45: (anfitrión) qué está haciendo cada uno (comprando, con la mochila...)
     lastAct: '',            // v3.45: (invitado) lo último que se mandó
     running: false,         // v3.45: el anfitrión está haciendo lo que votaron
+    move: null,             // v3.82: { code, leader, tries }: pasándose al grupo de otro
+    moveTimer: null,
+    handing: false,         // v3.82: (anfitrión) pasando el mando: los que se van no avisan
   };
 
   const ORIG = {};
@@ -431,7 +436,7 @@
   // Anfitrión
   // ============================================================
 
-  async function create() {
+  async function create(wantedCode) {
     if (!A.State.player) return { ok: false, error: 'Primero creá tu personaje.' };
     if (P.role) leave(true);
     if (!A.Link || !A.Link.available()) return { ok: false, error: A.Link ? A.Link.errorText({ type: 'browser-incompatible' }) : 'No se pudo cargar la conexión.' };
@@ -443,7 +448,8 @@
     changed();
     let code;
     try {
-      code = await A.Link.host(lastCode('host'));
+      linkGen += 1;
+      code = await A.Link.host(wantedCode || lastCode('host'));
     } catch (err) {
       if (err && err.type === 'unavailable-id') {
         try { code = await A.Link.host(A.Link.newCode()); } catch (e2) { return fail(e2); }
@@ -495,6 +501,7 @@
         return;
       }
       case 'together': return hostTogether(hid, msg, peerId);
+      case 'lead': return hostLead(hid, msg, peerId); // v3.82
       // v3.45: decidir entre todos
       case 'act': {
         if (!hid) return;
@@ -733,6 +740,7 @@
   function removeMember(hid, why) {
     const m = P.members[hid];
     if (!m || hid === P.hostHid) return;
+    if (P.handing) return; // v3.82: se están pasando al grupo nuevo
     if (A.State.combat && A.State.combat.party && A.Combat && A.Combat.dropHero) A.Combat.dropHero(hid);
     const peerId = P.peerOf[hid];
     delete P.members[hid];
@@ -958,6 +966,7 @@
     P.together = true;
     changed();
     try {
+      linkGen += 1;
       await A.Link.join(clean);
     } catch (err) {
       return fail(err);
@@ -1020,6 +1029,8 @@
       case 'snap': return applySnap(msg);
       case 'release': return onRelease(msg); // v3.3
       case 'invite': return onInvite(msg);   // v3.35: el anfitrión tocó "Juntarnos"
+      case 'leadok': return becomeLeader(msg); // v3.82: te toca guiar el grupo
+      case 'move': return moveTo(msg.code, msg.leader); // v3.82: el grupo se pasa a otro
       case 'ptoast': return toast(msg.text, msg.kind); // v3.45
       case 'gift': return receiveGift(msg);
       case 'giftres': return onGiftRes(msg);
@@ -1318,6 +1329,102 @@
   }
 
   // ============================================================
+  // v3.82: pasar el mando
+  //   Dos (o más) invitados en el mismo lugar, lejos del anfitrión, no
+  //   podían juntarse: lo compartido corre siempre en la compu del
+  //   anfitrión. Ahora el que toca "Juntarme" abre el grupo de nuevo
+  //   (con un código que eligió él) y todos se pasan solos: los que
+  //   están en su mismo lugar entran juntos, los demás (el anfitrión de
+  //   antes también) quedan en el grupo, por su cuenta donde estaban.
+  // ============================================================
+
+  /** (invitado) los compañeros que están en tu mismo lugar, por su cuenta (sin contar al anfitrión). */
+  function matesHere() {
+    if (!isGuest() || P.status !== 'connected' || P.together) return [];
+    const here = A.State.world ? A.State.world.regionId : null;
+    if (!here) return [];
+    return guestHids().filter((h) => {
+      const m = P.members[h];
+      return h !== P.localHid && m && !m.together && m.online !== false && !m.traveling && m.regionId === here;
+    });
+  }
+
+  /** (invitado) "Juntarme con…" un compañero que no es el anfitrión: pedirle el mando. */
+  function lead() {
+    if (!isGuest() || P.status !== 'connected' || P.together) return { ok: false };
+    if (A.State.combat || A.State.traveling) return { ok: false, error: 'Terminá la pelea o el viaje primero.' };
+    if (!matesHere().length) return { ok: false, error: 'Para juntarse tienen que estar en el mismo lugar.' };
+    const code = A.Link.newCode();
+    const ok = A.Link.send({ t: 'lead', code, regionId: A.State.world ? A.State.world.regionId : null });
+    if (!ok) return { ok: false, error: `No hay conexión con ${hostName()}.` };
+    return { ok: true };
+  }
+
+  /** (anfitrión) un invitado pide el mando para juntarse con otro. */
+  function hostLead(hid, msg, peerId) {
+    if (!hid || !P.members[hid]) return;
+    const code = A.Link.cleanCode(msg.code);
+    const no = (error) => A.Link.send({ t: 'rpcres', id: 'lead', ok: false, error }, peerId);
+    if (code.length < 6) return no('No se pudo armar el grupo nuevo. Probá de nuevo.');
+    if (P.handing) return no('Ya se están pasando a otro grupo.');
+    const me = A.State.me();
+    const withMe = guestsTogether();
+    if (withMe.length) {
+      const names = withMe.map((h) => (P.members[h] || {}).name).filter(Boolean).join(' y ');
+      return no(`${me.name} anda con ${names}. Para juntarte, viajá hasta ${regionName(A.State.world && A.State.world.regionId)}.`);
+    }
+    const leader = P.members[hid].name || 'tu compañero';
+    P.handing = true;
+    for (const h of guestHids()) if (h !== hid && P.peerOf[h]) A.Link.send({ t: 'move', code, leader }, P.peerOf[h]);
+    A.Link.send({ t: 'leadok', code }, peerId);
+    // el que era anfitrión también se pasa: queda en el grupo, por su cuenta donde está
+    setTimeout(() => moveTo(code, leader), 400);
+  }
+
+  /** (invitado) te toca guiar el grupo: abrirlo de nuevo con el código que elegiste. */
+  async function becomeLeader(msg) {
+    const code = A.Link.cleanCode(msg.code);
+    const r = await create(code);
+    if (!r || !r.ok) { toast(r && r.error ? r.error : 'No se pudo abrir el grupo nuevo.', 'bad'); return; }
+    if (r.code !== code) toast(`No se pudo usar el código de siempre: pasales el nuevo, ${A.Link.prettyCode(r.code)}.`, 'bad');
+    A.State.addChronicle({ type: 'system', text: 'Ahora guiás el grupo.' });
+    toast('Ahora guiás el grupo. Tus compañeros se pasan solos en un momento.', 'good');
+    changed();
+  }
+
+  /** Pasarse al grupo de otro (el que tocó "Juntarme"). Si estás peleando o de viaje, entrás al terminar. */
+  function moveTo(code, leader) {
+    const clean = A.Link.cleanCode(code);
+    if (!clean) return;
+    const apart = !isGuest() || !P.together;
+    const trip = A.State.traveling; // un viaje propio sigue (no es el del anfitrión)
+    leave(true);
+    if (apart && trip && !A.State.traveling) A.State.traveling = trip;
+    P.move = { code: clean, leader: leader || 'tu compañero', tries: 0 };
+    A.State.addChronicle({ type: 'system', text: `${P.move.leader} ahora guía el grupo.` });
+    toast(`${P.move.leader} ahora guía el grupo. Te pasás a su grupo…`);
+    changed();
+    clearTimeout(P.moveTimer);
+    P.moveTimer = setTimeout(tryMove, 800);
+  }
+
+  async function tryMove() {
+    clearTimeout(P.moveTimer);
+    const mv = P.move;
+    if (!mv) return;
+    if (P.role) { P.move = null; return; } // ya entraste (o abriste) otro grupo
+    if (A.State.combat || A.State.traveling) { P.moveTimer = setTimeout(tryMove, MOVE_MS); return; }
+    mv.tries += 1;
+    const r = await join(mv.code);
+    if (P.move !== mv) return;
+    if (r && r.ok) { P.move = null; return; }
+    if (mv.tries < MOVE_TRIES) { P.status = 'idle'; P.error = ''; P.moveTimer = setTimeout(tryMove, MOVE_MS); return; }
+    P.move = null;
+    toast(`No se pudo entrar al grupo de ${mv.leader}. Pedile el código: ${A.Link.prettyCode(mv.code)}.`, 'bad');
+    changed();
+  }
+
+  // ============================================================
   // v3.2: pasarse cosas entre jugadores
   //   El que da la saca de su mochila y la manda (por el anfitrión).
   //   El que recibe la guarda y avisa. Si no le entra, está ocupado o no
@@ -1441,6 +1548,7 @@
   // Salir
   // ============================================================
 
+  let linkGen = 0; // v3.82: cada conexión nueva invalida el cierre tardío de la anterior
   function leave(silent) {
     clearTimeout(P.retryTimer);
     // v3.2: lo que estaba en camino vuelve
@@ -1450,7 +1558,9 @@
     const role = P.role;
     if (role && A.Link) {
       try { A.Link.send({ t: 'bye' }); } catch (e) { /* nada */ }
-      setTimeout(() => A.Link.close(), 150);
+      // v3.82: si enseguida se abre otro grupo (o se entra a otro), este cierre tardío no lo corta
+      const gen = ++linkGen;
+      setTimeout(() => { if (gen === linkGen) A.Link.close(); }, 150);
     }
     if (role === 'guest') exitMirror();
     if (role === 'host' && A.State.combat && A.State.combat.party && A.Combat && A.Combat.dropHero) {
@@ -1467,6 +1577,7 @@
     P.sent = {};
     P.pending.clear();
     P.together = true;
+    P.handing = false;
     P.mirror = { owned: false, combatId: null, dismissed: null, sceneKey: null, sceneOpen: false };
     if (!(A.State.combat && A.State.combat.party)) A.State.party = null;
     if (!silent) changed();
@@ -1722,11 +1833,14 @@
     // acciones
     create,
     join,
-    leave: () => leave(false),
+    leave: () => { P.move = null; clearTimeout(P.moveTimer); leave(false); },
     separate,
     regroup,
     split,      // v3.35
     invite,     // v3.35
+    lead,       // v3.82: juntarse con otro invitado (pasar el mando)
+    matesHere,  // v3.82
+    get moving() { return P.move; },
     hereApart,  // v3.35
     // motor
     combatHeroes,
