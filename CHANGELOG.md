@@ -6,7 +6,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 - Pedido de Anibal: la ficha de cada criatura (bestiario y encuentros) ahora es un **libro de dos hojas** (boceto A). A la izquierda: nombre, nivel, rareza, el dibujo sobre el paisaje de su lugar, dónde vive, los 5 números y el dado. A la derecha: habilidades en dos columnas, cómo pelea, qué puede soltar y cómo es de mascota. Entra todo sin scroll (si no alcanza, la hoja se aprieta sola).
 - **Salvaje = mascota:** las habilidades que antes una criatura aprendía solo de mascota (Regeneración, Furia, Escurridizo…) ahora las tiene también salvaje. La ficha muestra una sola lista. El rasgo de familia (por ejemplo "Olfato de bestia") sigue siendo solo de salvaje y lo dice.
-- Ojo, los salvajes quedan más duros, sobre todo al principio (medido: nivel 1 y 3 ganan unos 15 puntos menos; de nivel 10 para arriba casi igual).
+- Para que el principio no se vuelva más difícil, las criaturas de nivel 1 a 6 que ganaron habilidades tienen menos vida: 12% menos por cada habilidad nueva, hasta 40% (por ejemplo, el lobo pasa de 15 a 10 y el perro salvaje de 10 a 6). Medido: sin compensar, en nivel 1 y 3 se ganaban unos 15 puntos menos; ahora la diferencia es de 2 a 6 puntos, y de nivel 10 para arriba queda casi igual. Las mascotas no cambian.
 - Grupo: VERSION 75 (actualicen los dos).
 
 ## Versión 3.101.1: las tiradas en el resumen de la crónica
