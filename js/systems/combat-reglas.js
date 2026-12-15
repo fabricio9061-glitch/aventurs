@@ -346,7 +346,7 @@
       const others = hittableEnemies().filter((e) => e !== target && e.hp > 0);
       const to = others[Math.floor(Math.random() * others.length)];
       if (to) {
-        // v3.82.1: el rayo que salta también resta la armadura del otro (al menos 1)
+        // v3.82.2: el rayo que salta también resta la armadura del otro (al menos 1)
         const chainArmor = enemyStats(to).armor;
         const n = mitigate(Math.max(1, w.chain), chainArmor, true);
         to.hp = Math.max(0, to.hp - n);

@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.82.1: la armadura de las criaturas cuenta en todos tus ataques
+## Versión 3.82.2: la armadura de las criaturas cuenta en todos tus ataques
 
 - Pedido de Anibal: los ataques de los jugadores no contemplaban la armadura del enemigo. Los golpes y los hechizos ya la restaban entera (desde 3.77.0, el caso del Ettin con "16 − 1 arm."), pero quedaban tres ataques que la ignoraban:
   - las **técnicas que pegan a todos** (la descarga de área),
@@ -10,6 +10,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - el **Apoyo orbital** de la nave nodriza.
 - Ahora los tres restan la armadura real de cada criatura (con corrosión, caparazón y demás), y como la magia hacen al menos 1. La crónica muestra "daño − armadura", igual que en los golpes.
 - Lo que sigue sin mirar la armadura, a propósito: las quemaduras, venenos y sangrados por turno, y el daño que devuelven las espinas o los campos al que te pega.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
+
+## Versión 3.82.1: la comida de mascota se apila mucho más
+
+- Pedido de Anibal: la comida de las mascotas se apilaba muy poco (10 a 20 por casilla).
+- **Ahora toda la comida que comen las mascotas se apila hasta 99 por casilla**: carnes (cruda, de bestia, de ave, de reptil, de insecto, de gigante, de dragón, seca), pescado fresco, carne de pez, carne salada, semillas, bayas, pan, queso, cactus, manzana, zanahoria y pan élfico.
 - Si juegan en grupo, actualicen todos (Ctrl+F5).
 
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar

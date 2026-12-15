@@ -135,7 +135,7 @@
     } else if (T.area) {
       const dice = T.area.dice(b);
       for (const e of hittableEnemies()) {
-        // v3.82.1: la descarga también resta la armadura de cada criatura (como la magia, al menos 1)
+        // v3.82.2: la descarga también resta la armadura de cada criatura (como la magia, al menos 1)
         const raw = Math.max(1, A.Utils.rollDice(dice));
         const armor = enemyStats(e).armor;
         const dmg = mitigate(raw, armor, true);

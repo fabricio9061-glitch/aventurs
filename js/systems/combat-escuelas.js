@@ -257,7 +257,7 @@
     addLog(c, 'system', { text: '¡Apoyo orbital!', passive: 'mente_expansiva', fx: { kind: 'buff', target: 'player', label: '¡Apoyo orbital!', icon: 'signal' }, say: { text: alive.length > 1 ? 'Tu nave nodriza aparece entre las nubes y bombardea a todas las criaturas.' : 'Tu nave nodriza aparece entre las nubes y bombardea a tu enemigo.', tone: 'crit' } });
     for (const e of alive) {
       if (e.hp <= 0) continue;
-      // v3.82.1: el bombardeo también resta la armadura de cada criatura (al menos 1)
+      // v3.82.2: el bombardeo también resta la armadura de cada criatura (al menos 1)
       const raw = Math.max(1, e === first ? A.Utils.rollDice(shot.main) + (shot.mainAdd || 0) : shot.others);
       const armor = C.enemyStats ? C.enemyStats(e).armor : e.armor || 0;
       const dmg = Math.max(1, raw - armor);
