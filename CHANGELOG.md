@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.106.0: la ventana del habitante con índice y libro de recetas
+
+Anibal eligió el boceto A: en Comprar, Vender y los talleres (Forjar, Encantar, Alquimia) la ventana ahora tiene tres partes.
+
+- **A la izquierda, las secciones.** En la tienda: Todo, Armas, Armaduras, Comida... En los talleres, primero **Listos** (lo que ya podés hacer con lo que tenés en la mochila, como un libro de recetas) y **Casi** (te falta un solo material). Después, cada parte del taller (Botín de jefes, Forja, Encantamiento).
+- **En el medio, la lista en una sola columna.** Los nombres entran enteros. En los talleres, cada renglón se lee como una receta: los materiales en casilleros (verdes los que tenés, rojos los que faltan) → lo que sale.
+- **A la derecha, la ficha** de lo que elegiste. La comparación con lo tuyo ahora es una tablita (Esto / Cambio); en los accesorios, lo nuevo y lo tuyo van uno al lado del otro.
+- Sin scroll: si la lista no entra, se pasa de hoja con las flechitas. Se acuerda en qué sección estabas.
+
 ## Versión 3.105.0: más criaturas para domar
 
 - Pedido de Anibal: había animales que no se podían domar sin motivo (como el Lobo de la bruma). Casi ninguna bestia de nivel 9 para arriba estaba marcada. Ahora se pueden domar 88 criaturas (antes 38), y hay mascotas hasta nivel 23.
