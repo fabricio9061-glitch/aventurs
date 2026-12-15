@@ -230,6 +230,21 @@
     return null;
   }
 
+  /** v3.91: marca de un lugar del mapa: lo que tiene su gente para vos.
+   *  Devuelve { kind: 'ready'|'talk'|'offer', ready, talk, offer } o null. */
+  function regionMarker(regionId) {
+    const npcs = A.Data && A.Data.npcsInRegion ? A.Data.npcsInRegion(regionId) : [];
+    const out = { kind: null, ready: 0, talk: 0, offer: 0 };
+    for (const n of npcs) {
+      const f = forNpc(n.id);
+      out.ready += f.ready.length;
+      out.talk += f.talk.length;
+      out.offer += f.offer.length;
+    }
+    out.kind = out.ready ? 'ready' : out.talk ? 'talk' : out.offer ? 'offer' : null;
+    return out.kind ? out : null;
+  }
+
   function activeList() {
     const ids = Object.keys(state().active);
     return ids.map(get).filter(Boolean).sort((a, b) => (b.main ? 1 : 0) - (a.main ? 1 : 0));
@@ -439,6 +454,7 @@
     status,
     forNpc,
     markerFor,
+    regionMarker,
     activeList,
     doneList,
     objectiveText,
