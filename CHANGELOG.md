@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.83.0: entrar al grupo aunque tu compañero esté peleando
+
+- Pedido de Anibal: si el que guía el grupo estaba peleando o viajando, el que quería entrar se quedaba esperando con la ruedita hasta que terminara.
+- El motivo: lo que comparten (peleas, viajes, escenas) corre en la compu del que guía, y no se puede sumar a alguien en medio de una pelea que ya empezó.
+- **Ahora:** entrás al grupo al instante, pero afuera (por tu cuenta). En tu barra dice "Peleando, ya viene" y, apenas termina la pelea o el viaje, **se juntan solos** si siguen en el mismo lugar.
+- Lo mismo si ya estabas en el grupo por tu cuenta y tocás "Juntarme" mientras el otro pelea: queda anotado ("Esperando…") y se juntan solos al terminar.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
+
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
 
 - Pedido de Anibal: en el Pueblo Inicial no podía juntarse con La Joya, aunque estaban los dos ahí. El problema: solo podías juntarte con el que creó el grupo (Aragok, que estaba en Velmora). Lo que comparten (peleas, viajes, escenas) corre en la compu del que guía el grupo, así que dos compañeros lejos de él no tenían cómo juntarse.
