@@ -294,7 +294,7 @@
     (P) => { for (const [x, y, r] of [[12, 12, 1.3], [20, 17, 1.6], [14, 22, 1.1], [21, 9, 1]]) P.dot(x, y, r, 'k'); },
     (P) => { P.dot(24, 24, 3.6, 'g'); P.dot(24, 24, 2, 'hl'); },
     // v3.99.2: antes era un chorro rojo que goteaba y quedaba roto en polvos, amuletos, geles…; ahora es un reflejo de luz
-    (P) => clip(P, () => { for (let i = 0; i < 4; i++) P.line([[6 + i * 2, 18 - i * 2], [12 + i * 2, 6 - i * 2]], 0.45, 0.45, 'hl'); }, 2),
+    (P) => gloss(P),
     // v3.99.2: antes era una raya negra en la esquina que parecía un palito suelto; ahora es una tira que lo envuelve
     (P) => clip(P, () => { P.line([[2, 21], [30, 13]], 1.1, 1.1, 'wd'); P.line([[2, 19.6], [30, 11.6]], 0.3, 0.3, 'c'); }),
     (P) => { for (const [x, y] of [[9, 9], [16, 7], [23, 9]]) P.poly([[x - 1.4, y], [x, y - 2.4], [x + 1.4, y], [x, y + 2.4]], 'g'); },
@@ -313,6 +313,18 @@
       if (!before[i]) g[i] = before[i];
       else if (every > 1 && g[i] !== before[i] && ((i % W) + Math.floor(i / W)) % every) g[i] = before[i];
     }
+  }
+
+  // v3.100.0: brillo de luz arriba a la izquierda del objeto (busca dónde empieza el dibujo)
+  function gloss(P) {
+    const g = P.g; if (!g) return;
+    const W = Math.round(Math.sqrt(g.length)), r = W / 32;
+    let x0 = W, y0 = W, x1 = 0, y1 = 0;
+    for (let i = 0; i < g.length; i++) if (g[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0) return;
+    const cx = (x0 + (x1 - x0) * 0.3) / r, cy = (y0 + (y1 - y0) * 0.28) / r;
+    const w = Math.max(2, (x1 - x0) / r * 0.18), h = Math.max(1.6, (y1 - y0) / r * 0.12);
+    clip(P, () => { P.line(bez([cx - w, cy + h], [cx - w, cy - h * 0.6], [cx - w * 0.3, cy - h], [cx + w * 0.6, cy - h], 8), 0.5, 0.35, 'hl'); P.dot(cx + w, cy - h, 0.45, 'hl'); });
   }
 
   // qué familia nueva usa cada forma vieja
@@ -420,6 +432,8 @@
   function xover(P, o) {
     const b = base(o.base);
     if (b) b(P, o);
+    // v3.100.0: la tira que envuelve queda bien en materiales, no en comidas ni plantas: ahí van dos destellos
+    if (o.over === 7) { for (const [x, y, r] of [[25, 6, 1.6], [28.5, 11, 1]]) { P.poly([[x - r, y], [x, y - r * 1.8], [x + r, y], [x, y + r * 1.8]], 'hl'); } return; }
     const ov = OVER[o.over];
     if (ov) ov(P);
   }
