@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.92.0: la carta de la taberna y la ficha nueva
+
+- Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).
+- **Comprar y Vender** son una carta: cada cosa en un renglón con puntitos hasta el precio, por secciones. Un puntito de color en el dibujo avisa si es mejor o peor que lo tuyo, si lo tenés puesto, si te encanta o rinde poco, o si lo pide una misión (la explicación va abajo). A la derecha, la ficha del objeto con el precio colgando como etiqueta y el botón siempre a la vista.
+- **Talleres** igual: las recetas en renglones con "Listo" o "Faltan N", y la ficha a la derecha.
+- La frase del habitante pasó a la cabecera. **Nunca scroll**: si algo no entra, se pasa de hoja con las flechitas ("Hoja 1 de 4"); la hoja se acuerda y salta a lo que elegiste. Si la ficha del objeto es larga, la letra se achica un poco.
+- **Ficha del costado**: arriba tu personaje grande con el equipo alrededor (arma y accesorio a la izquierda, armadura y mochila a la derecha) y el nivel debajo; después tu nombre, tus habilidades y las barras; los números en una tira; la mochila con una barrita de lugares y el dinero abajo (ya no se pisa con el título).
+- Código: `css/carta.css`, `css/ficha.css`; `menuRow`/`menuBook`/`setupPages` en `js/views/npc.js`; `renderSidebar` y `equipTile` en `js/views/shell.js`.
+
 ## Versión 3.91.0: el mapa marca dónde tenés misiones
 
 - Pedido de Anibal: que el mapa muestre en qué ciudades tenés misiones pendientes.
