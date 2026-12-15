@@ -9,6 +9,10 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - El dado que salió **al máximo** se ve dorado; el que salió **1**, rojizo.
 - En un **crítico** aparece **×2** (o lo que multiplique) después de los dados, así se entiende de dónde sale el número.
 - Se ve con la tilde **Ver tiradas** de la crónica, como el resto de las tiradas.
+## Versión 3.82.2: peleas con muchos enemigos más claras
+
+- Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
+- Pedido de Anibal: en la fila de turnos ya no aparecen los que murieron.
 
 ## Versión 3.82.1: la comida de mascota se apila mucho más
 
