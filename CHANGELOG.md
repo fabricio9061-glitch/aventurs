@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.103.1: hechizos y objetos en el lugar de los botones
+
+- Al tocar **Hechizos** u **Objetos**, el cinturón ocupa el lugar de los botones de abajo (ya no se abre encima ni tapa la pelea).
+- Para los hechizos ya no hay tarjeta del enemigo: el blanco se elige **tocando al enemigo** en la pelea; la ficha dice "a Lobo A · tocá otro enemigo para cambiar" y se actualiza al apuntar.
+- Todo en una sola barra: casilleros a la izquierda y la ficha del elegido a la derecha (nombre, efecto, descripción y a quién va).
+
 ## Versión 3.103.0: el Bestiario en su propia ventana
 
 - Pedido de Anibal: el Bestiario separado del Diario, con diseño propio. Eligió el boceto B, la **vitrina oscura**.
