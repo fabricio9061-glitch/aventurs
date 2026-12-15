@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.88.0: la ficha de zona del mapa, ordenada por criatura
+
+- Pedido de Anibal: la ficha de cada lugar en el mapa estaba desordenada, había que bajar para verla entera y las gemas que casi nunca caen quedaban arriba de todo.
+- Eligió el boceto B. **Ahora cada criatura tiene su fila con lo que suelta al lado**, así ves de una a quién cazar para conseguir algo. Lo que cae poco se ve apagado; lo que pide una misión tiene borde dorado. Pasá el mouse por un objeto para ver su nombre y qué tan seguido cae.
+- Una fila más con lo que se encuentra **en el camino y explorando**, y otra con lo **muy raro** (gemas de las brillantes y Gema de temple).
+- La descripción va en dos líneas, los habitantes en dos columnas y el botón de viajar es más finito. **Todas las zonas entran sin bajar** en la pantalla de Anibal; si alguna no entra, la ficha se achica sola.
+
 ## Versión 3.87.0: el panel del grupo como un campamento
 
 - Pedido de Anibal: acomodar el panel **Jugar en grupo**. Eligió el boceto D entre 4.

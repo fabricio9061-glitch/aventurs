@@ -561,7 +561,7 @@
             const role = n.roleName || n.role || '';
             return `
               <li class="map3-npc ${marker ? 'has-quest' : ''}">
-                ${A.UI && A.UI.portrait ? A.UI.portrait(n, 34, marker) : ''}
+                ${A.UI && A.UI.portrait ? A.UI.portrait(n, 28, marker) : ''}
                 <span class="map3-npc-text"><b>${U().esc(n.name)}</b><small>${U().esc(roleText(n, role))}</small></span>
               </li>`;
           }).join('')}
@@ -580,96 +580,97 @@
     return [label, what.join(', ')].filter(Boolean).join(' · ');
   }
 
-  // v3.9: qué se consigue en cada lugar (lo que sueltan las criaturas que ya viste y lo que se encuentra explorando)
-  // v3.80.2: también lo que se encuentra en el camino y en las escenas, lo que piden las misiones,
-  // las gemas de las brillantes y la Gema de temple de las élite y los jefes (lo mismo que reparte la pelea)
+  // v3.9: qué se consigue en cada lugar. v3.80.2: también el camino, las escenas, las misiones, las brillantes y la Gema de temple.
+  // v3.87.0 (boceto B que eligió Anibal): una fila por criatura con lo que suelta al lado,
+  // otra con lo del camino y la exploración, y una última con lo que cae muy de vez en cuando. Entra sin bajar.
   const RAR_ORDER = { legendary: 5, epic: 4, rare: 3, uncommon: 2, common: 1 };
-  function lootBlock(r) {
+  const often = (c) => (c >= 0.35 ? 'seguido' : c >= 0.15 ? 'a veces' : c >= 0.02 ? 'raro' : 'muy raro');
+  const DIM_BELOW = 0.1; // lo que cae menos que esto se ve apagado
+
+  function lootIcon(itemId, chance, from, wanted) {
+    const d = A.Inventory.resolveData(itemId);
+    if (!d) return '';
+    const tip = `${d.name} · ${often(chance)}${from ? ` · ${from}` : ''}${wanted ? ' · lo pide una misión' : ''}`;
+    return `<span class="map3-li rarity-${U().esc(d.rarity || 'common')} ${chance < DIM_BELOW && !wanted ? 'is-dim' : ''} ${wanted ? 'is-wanted' : ''}" title="${U().esc(tip)}">${U().itemSprite(d, 18)}</span>`;
+  }
+
+  /** Lo que suelta una criatura: { itemId: chance } (con lo que pide una misión en curso). */
+  function dropsOfFoe(e, wanted) {
+    const out = new Map();
+    const qChance = (A._pelea && A._pelea.QUEST_DROP_CHANCE) || 0.5;
+    for (const dr of e.drops || []) {
+      if (!dr.itemId || /^coin_/.test(dr.itemId) || !(dr.chance > 0) || !A.Inventory.resolveData(dr.itemId)) continue;
+      const ch = wanted.has(dr.itemId) ? Math.max(dr.chance, qChance) : dr.chance;
+      out.set(dr.itemId, Math.max(out.get(dr.itemId) || 0, ch));
+    }
+    for (const id of (A.Quests && A.Quests.questDropsFor ? A.Quests.questDropsFor(e.id) : [])) if (A.Inventory.resolveData(id)) out.set(id, Math.max(out.get(id) || 0, qChance));
+    return out;
+  }
+
+  const sortLoot = (wanted) => (a, b) => (wanted.has(b[0]) - wanted.has(a[0])) || (b[1] - a[1]) || ((RAR_ORDER[(A.Inventory.resolveData(b[0]) || {}).rarity] || 1) - (RAR_ORDER[(A.Inventory.resolveData(a[0]) || {}).rarity] || 1));
+
+  function zoneLootBlock(r) {
     const foes = r.type === 'safe' ? [] : A.Data.enemiesInRegion(r.id);
     const isKnown = (e) => !A.Bestiary || A.Bestiary.isKnown(e.id);
     const known = foes.filter(isKnown);
-    const items = new Map();
-    const add = (itemId, from, chance) => {
-      if (!itemId || /^coin_/.test(itemId)) return;
-      const d = A.Inventory.resolveData(itemId);
-      if (!d) return;
-      const it = items.get(itemId) || { d, from: new Set(), chance: 0 };
-      it.from.add(from);
-      it.chance = Math.max(it.chance, chance || 0);
-      items.set(itemId, it);
-    };
     const Q = A.Quests;
-    const qChance = (A._pelea && A._pelea.QUEST_DROP_CHANCE) || 0.5;
-    for (const e of known) {
-      const name = e.name.toLowerCase();
-      for (const dr of e.drops || []) if (dr.chance > 0) add(dr.itemId, name, dr.chance);
-      // lo que pide una misión en curso y suelta esta criatura
-      for (const id of (Q && Q.questDropsFor ? Q.questDropsFor(e.id) : [])) add(id, `${name} (misión)`, qChance);
+    const wanted = Q && Q.wantedItems ? Q.wantedItems() : new Set();
+    const rows = [];
+    // una fila por criatura
+    for (const e of foes) {
+      const ok = isKnown(e);
+      const tl = ok && A.Encounter && A.Encounter.timeLabel ? A.Encounter.timeLabel(e) : '';
+      const drops = ok ? [...dropsOfFoe(e, wanted).entries()].sort(sortLoot(wanted)) : [];
+      rows.push(`
+          <li class="map3-row ${ok ? '' : 'is-unknown'}">
+            <span class="map3-row-spr" title="${U().esc(ok ? `${e.name}${tl ? ` · ${tl}` : ''}` : 'Todavía no la viste')}">${A.Sprites ? A.Sprites.html(e, { size: 24, silhouette: !ok }) : ''}${tl ? `<span class="map3-row-time">${U().icon(e.time === 'night' ? 'moon' : 'sun', 11)}</span>` : ''}</span>
+            <span class="map3-row-name" lang="es">${ok ? U().esc(e.name) : '¿?'}${e.category === 'boss' ? '<span class="map3-row-tag">Jefe</span>' : ''}</span>
+            <span class="map3-row-items">${ok ? (drops.length ? drops.map(([id, ch]) => lootIcon(id, ch, '', wanted.has(id))).join('') : '<small>no suelta nada</small>') : '<small>Todavía no la viste</small>'}</span>
+          </li>`);
     }
-    const C = A.Combat || {};
-    // la Gema de temple: los jefes seguido, las élite a veces (los jefes no salen de élite)
-    const TC = C.TEMPLE_CHANCE || { boss: 0.35, elite: 0.12 };
-    if (known.some((e) => e.category === 'boss')) add('gema_temple', 'los jefes', TC.boss);
-    if (known.some((e) => e.category !== 'boss' && !e.miniBoss)) add('gema_temple', 'las élite', TC.elite * (((A.Balance && A.Balance.ELITE) || {}).chanceGroup || 0.07));
-    // las brillantes (muy de vez en cuando) dejan una gema según su nivel
-    if (C.shinyGemsFor) {
-      for (const e of known) {
-        if (e.category === 'boss') continue;
-        for (const id of C.shinyGemsFor(e.tier)) add(id, 'las brillantes', 0.005);
-      }
-    }
-    // los hallazgos fijos del lugar
-    for (const ev of r.events || []) if (ev.type === 'find' && ev.reward) add(ev.reward, 'explorando', (ev.chance || 0) / 100);
-    // lo que se encuentra en el camino (y en los cofres de las escenas) según el paisaje
+    // lo del lugar: hallazgos fijos, el camino y las escenas al explorar
+    const ground = new Map();
+    const addG = (id, ch, from) => {
+      if (!id || /^coin_/.test(id) || !A.Inventory.resolveData(id)) return;
+      const g = ground.get(id) || { ch: 0, from: new Set() };
+      g.ch = Math.max(g.ch, ch || 0); g.from.add(from); ground.set(id, g);
+    };
+    for (const ev of r.events || []) if (ev.type === 'find' && ev.reward) addG(ev.reward, (ev.chance || 0) / 100, 'explorando');
     const road = A.Travel && A.Travel.biomeLootFor ? A.Travel.biomeLootFor(r) : [];
     const roadTotal = road.reduce((s, e) => s + (e.weight || 1), 0) || 1;
-    for (const e of road) add(e.itemId, 'en el camino', 0.2 * (e.weight || 1) / roadTotal);
-    // lo que dan las escenas al explorar
+    for (const e of road) addG(e.itemId, 0.2 * (e.weight || 1) / roadTotal, 'en el camino');
     const scenes = A.Explore && A.Explore.sceneLootFor ? A.Explore.sceneLootFor(r) : null;
-    if (scenes) for (const id of scenes.items) add(id, 'explorando', 0.1);
-    const hidden = foes.filter((e) => !isKnown(e)).length;
-    if (!items.size && !hidden) return '';
-    const wanted = Q && Q.wantedItems ? Q.wantedItems() : new Set();
-    const list = [...items.entries()].sort((a, b) => (wanted.has(b[0]) - wanted.has(a[0])) || ((RAR_ORDER[b[1].d.rarity] || 1) - (RAR_ORDER[a[1].d.rarity] || 1)) || (b[1].chance - a[1].chance));
-    const MAX = 12;
-    const often = (c) => (c >= 0.35 ? 'seguido' : c >= 0.15 ? 'a veces' : c >= 0.02 ? 'raro' : 'muy raro');
-    const chip = ([id, it]) => `
-            <span class="map3-loot-item rarity-${U().esc(it.d.rarity || 'common')} ${wanted.has(id) ? 'is-wanted' : ''}" title="${U().esc(`${it.d.name}: ${[...it.from].slice(0, 4).join(', ')} (${often(it.chance)})${wanted.has(id) ? ' · lo pide una misión' : ''}`)}">
-              ${U().itemSprite(it.d, 22)}<span>${U().esc(it.d.name)}</span>${wanted.has(id) ? U().icon('quest', 12) : ''}
-            </span>`;
+    if (scenes) for (const id of scenes.items) addG(id, 0.1, 'explorando');
+    if (ground.size) {
+      const list = [...ground.entries()].map(([id, g]) => [id, g.ch, [...g.from].join(' y ')]).sort(sortLoot(wanted));
+      rows.push(`
+          <li class="map3-row is-ground">
+            <span class="map3-row-spr">${U().icon('compass', 20)}</span>
+            <span class="map3-row-name">Camino y explorar</span>
+            <span class="map3-row-items">${list.map(([id, ch, from]) => lootIcon(id, Math.max(ch, DIM_BELOW), from, wanted.has(id))).join('')}</span>
+          </li>`);
+    }
+    // muy de vez en cuando: las gemas de las brillantes y la Gema de temple (élite y jefes)
+    const C = A.Combat || {};
+    const rare = new Map();
+    if (known.length) {
+      if (C.shinyGemsFor) for (const e of known) if (e.category !== 'boss') for (const id of C.shinyGemsFor(e.tier)) rare.set(id, 'las brillantes');
+      if (A.Data.getById('items', 'gema_temple')) rare.set('gema_temple', known.some((e) => e.category === 'boss') ? 'los jefes y las élite' : 'las élite');
+    }
+    if (rare.size) {
+      rows.push(`
+          <li class="map3-row is-rare">
+            <span class="map3-row-spr">${U().icon('star', 18)}</span>
+            <span class="map3-row-name">Muy raro</span>
+            <span class="map3-row-items">${[...rare.entries()].map(([id, from]) => lootIcon(id, 0.005, from, wanted.has(id))).join('')}</span>
+          </li>`);
+    }
+    if (!rows.length) return '';
+    const title = !foes.length ? 'Se consigue' : r.type === 'road' ? 'En el camino y qué suelta' : 'Quién vive y qué suelta';
     return `
-      <div class="map3-sec">
-        <h3 class="map3-h">${U().icon('bag', 16)}<span>Se consigue</span>${list.length ? `<span class="map3-count num">${list.length}</span>` : ''}</h3>
-        ${list.length ? `<div class="map3-loot">
-          ${list.slice(0, MAX).map(chip).join('')}
-        </div>
-        ${list.length > MAX ? `<details class="map3-loot-rest">
-          <summary class="map3-loot-more">Ver ${list.length - MAX} más</summary>
-          <div class="map3-loot">${list.slice(MAX).map(chip).join('')}</div>
-        </details>` : ''}` : ''}
-        ${hidden ? `<p class="map3-note">${hidden === 1 ? 'Una criatura que todavía no viste puede' : `${hidden} criaturas que todavía no viste pueden`} tener más cosas.</p>` : ''}
-      </div>`;
-  }
-
-  function foesBlock(r) {
-    if (r.type === 'safe') return '';
-    const foes = A.Data.enemiesInRegion(r.id);
-    if (!foes.length) return '';
-    const known = foes.filter((e) => !A.Bestiary || A.Bestiary.isKnown(e.id)).length;
-    return `
-      <div class="map3-sec">
-        <h3 class="map3-h">${U().icon('skulls', 16)}<span>${r.type === 'road' ? 'Criaturas en el camino' : 'Criaturas'}</span><span class="map3-count num">${known}/${foes.length}</span></h3>
-        <div class="map3-foes">
-          ${foes.map((e) => {
-            const ok = !A.Bestiary || A.Bestiary.isKnown(e.id);
-            const tl = ok && A.Encounter && A.Encounter.timeLabel ? A.Encounter.timeLabel(e) : '';
-            return `
-              <span class="map3-foe ${ok ? '' : 'is-unknown'}" title="${U().esc(ok ? `${e.name}${tl ? ` · ${tl}` : ''}` : 'Todavía no la viste')}">
-                ${A.Sprites ? A.Sprites.html(e, { size: 30, silhouette: !ok }) : ''}
-                ${tl ? `<span class="map3-foe-time">${U().icon(e.time === 'night' ? 'moon' : 'sun', 12)}</span>` : ''}
-              </span>`;
-          }).join('')}
-        </div>
+      <div class="map3-sec map3-who">
+        <h3 class="map3-h" title="Apagado: cae poco. Pasá el mouse por un objeto para ver su nombre.">${U().icon(foes.length ? 'skulls' : 'bag', 16)}<span>${title}</span>${foes.length ? `<span class="map3-count num">${known.length}/${foes.length}</span>` : ''}</h3>
+        <ul class="map3-rows">${rows.join('')}</ul>
       </div>`;
   }
 
@@ -715,7 +716,6 @@
     const isNear = (cur.connections || []).includes(id);
     const steps = isNear && A.Travel.calculateTravelSteps ? A.Travel.calculateTravelSteps(r, cur) : null;
     const path = !isHere && !isNear ? route(here, id) : null;
-    const enemies = A.Data.enemiesInRegion(id).length;
 
     let action = '';
     if (isHere) {
@@ -741,7 +741,7 @@
           <div class="map3-top-text">
             <div class="map2-card-name">${U().esc(r.name)}${isHere ? '<span class="map2-here-tag">Estás acá</span>' : ''}</div>
             <div class="map2-card-pills">
-              <span class="pill ${(r.type === 'safe' || r.type === 'road') ? 'pill-safe' : 'pill-combat'}">${r.type === 'road' ? 'Segura adentro · criaturas en el camino' : r.type === 'safe' ? 'Zona segura' : r.type === 'lair' ? `Guarida de jefe${r.altar ? ' · se invoca' : ''}` : 'Zona de peligro'}</span>
+              <span class="pill ${(r.type === 'safe' || r.type === 'road') ? 'pill-safe' : 'pill-combat'}">${r.type === 'road' ? 'Segura · criaturas en el camino' : r.type === 'safe' ? 'Zona segura' : r.type === 'lair' ? `Guarida de jefe${r.altar ? ' · se invoca' : ''}` : 'Zona de peligro'}</span>
               <span class="pill pill-tier">Nivel ${minLevel(r)}+</span>
               ${visited.has(id) ? '' : '<span class="map2-meta">Sin visitar</span>'}
             </div>
@@ -754,8 +754,7 @@
         ${locked ? `<ul class="map2-reqs">${reqs.map((q) => `<li class="${q.met ? 'is-met' : ''}">${U().icon(q.met ? 'check' : 'lock', 14)}<span>${U().esc(q.label)}${q.current != null && q.target != null && !q.met ? ` (${q.current}/${q.target})` : ''}</span></li>`).join('')}</ul>` : ''}
         ${action}
         ${npcsBlock(r, visited)}
-        ${enemies ? foesBlock(r) : ''}
-        ${lootBlock(r)}
+        ${zoneLootBlock(r)}
       </div>`;
   }
 
@@ -791,6 +790,19 @@
     `;
     bind();
     fitHeight();
+    fitCard();
+  }
+
+  /** v3.87.0: si la ficha no entra, se achica en pasos (descripción a 1 línea, después sin descripción) para no tener que bajar. */
+  function fitCard() {
+    const box = mainEl && mainEl.querySelector('.map2-info');
+    const card = box && box.querySelector('.map3-card');
+    if (!card) return;
+    card.classList.remove('is-tight', 'is-tighter');
+    for (const cls of ['is-tight', 'is-tighter']) {
+      if (box.scrollHeight <= box.clientHeight + 1) return;
+      card.classList.add(cls);
+    }
   }
 
   /** v3.1: el mapa ocupa justo lo que queda de pantalla (sin bajar). */
@@ -817,7 +829,7 @@
 
   function refreshCard() {
     const box = mainEl && mainEl.querySelector('.map2-info');
-    if (box) { box.innerHTML = cardHtml(); box.scrollTop = 0; }
+    if (box) { box.innerHTML = cardHtml(); box.scrollTop = 0; fitCard(); }
     mainEl.querySelectorAll('.node').forEach((n) => n.classList.toggle('is-selected', n.dataset.region === selectedId));
     bindCard();
   }
@@ -974,7 +986,7 @@
       }
       // v3.1: el compañero se mueve en el mapa; la pantalla cambia de tamaño
       if (!offParty && A.Bus) offParty = A.Bus.on('party:changed', () => { refreshSvg(); refreshCard(); });
-      if (!resizeHandler) { resizeHandler = () => { fitHeight(); syncAspect(); }; window.addEventListener('resize', resizeHandler); }
+      if (!resizeHandler) { resizeHandler = () => { fitHeight(); syncAspect(); fitCard(); }; window.addEventListener('resize', resizeHandler); }
       // v3.19.1: cuando termina de acomodarse la pantalla, la vista toma la forma justa
       requestAnimationFrame(() => syncAspect());
       setTimeout(() => syncAspect(), 350);
