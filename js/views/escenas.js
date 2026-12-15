@@ -176,7 +176,8 @@
     const make = BY_ID[region.id] || SCENES[region.biome];
     if (!make) return '';
     const r = seeded(String(region.id || region.biome));
-    const s = make(r);
+    let s;
+    try { s = make(r); } catch (e) { console.warn('[Scenes]', region.id, e); s = SCENES[region.biome] ? SCENES[region.biome](seeded(String(region.id))) : {}; }
     return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
       <g class="scene-back">${s.back || ''}</g>
       <g class="scene-front">${s.front || ''}</g>
