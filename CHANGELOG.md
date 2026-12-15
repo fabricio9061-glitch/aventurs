@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.99.1: criaturas más listas para salvarse
+
+- Pedido de Anibal: que las criaturas sepan salvarse, salvar al jefe y a sus compañeros, elijan bien qué activa usar y respeten su enfriamiento.
+- **Todas** eligen con cabeza, no solo las más listas: no se curan con la vida casi llena, se cubren cuando están heridas y, si estás por caer, te rematan en vez de gastar el turno en un hechizo sin daño.
+- **Salvarse:** si una criatura está por caer (poca vida o menos que tu mejor golpe) y no tiene cura lista, usa Vigor o Guardia para aguantar.
+- **Salvar a los suyos:** Sanar va primero al jefe herido y después al más herido; Bendición de vida sale cuando alguno de los suyos se está por caer; cualquier criatura se pone delante del jefe cuando está en peligro.
+- El enfriamiento se respeta siempre: lo que está enfriándose no se usa (ya era así; lo revisé de nuevo).
+- Grupo: versión 74 (actualicen los dos).
 ## Versión 3.99.0: la ficha "medallón"
 
 - Pedido de Anibal: la ficha del costado no se veía integrada; eligió el boceto A. Ahora es **toda oscura y de una pieza**: arriba tu nombre y los botones; tu personaje en un **pedestal que brilla** con el nivel debajo; el **equipo engarzado en círculos dorados** alrededor (el color del aro dice la rareza, con su número al lado y el nombre abajo); tu habilidad y las barras; los números y la mochila en el mismo tono.

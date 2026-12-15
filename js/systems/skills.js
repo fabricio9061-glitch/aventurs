@@ -1435,7 +1435,9 @@
 
     // v3.12: cura al más herido de los suyos (puede ser ella misma)
     healAlly(sk, x, k) {
-      const hurtOnes = k.alive().filter((e) => e.hp > 0 && e.hp < e.maxHp).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
+      // v3.98.1: el jefe herido primero (si está a menos de 60%), después la más herida
+      const bossHurt = (e) => (e.category === 'boss' || e.miniBoss) && e.hp <= e.maxHp * 0.6 ? 1 : 0;
+      const hurtOnes = k.alive().filter((e) => e.hp > 0 && e.hp < e.maxHp).sort((a, b) => (bossHurt(b) - bossHurt(a)) || ((a.hp / a.maxHp) - (b.hp / b.maxHp)));
       // v3.96.0: si eligió a quién salvar (Tactics.rescue), cura a esa
       const pref = x._healWho && x._healWho.hp > 0 && x._healWho.hp < x._healWho.maxHp ? x._healWho : null;
       x._healWho = null;
