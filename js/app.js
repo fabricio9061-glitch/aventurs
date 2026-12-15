@@ -10,7 +10,7 @@
   'use strict';
 
   function boot() {
-    console.log('[Aventurs] v3.105.0');
+    console.log('[Aventurs] v3.106.0');
 
     // 1. Cargar contenido del juego (seeds + overrides del editor)
     A.Data.init();

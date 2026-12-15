@@ -216,11 +216,18 @@
     const esc = U().esc;
     if (cmp.verdict === 'blocked') return `<p class="shop-hint is-bad">${esc(cmp.note || 'Tu raza no lo puede usar.')}</p>`;
     if (!cmp.lines.length) return cmp.note ? `<p class="shop-hint">${esc(cmp.note)}</p>` : '';
+    // v3.106.0: los números en tablita (Esto / Cambio) y, en los accesorios, lo nuevo y lo tuyo uno al lado del otro
+    const num = cmp.lines.filter((l) => !l.text);
+    const txt = cmp.lines.filter((l) => l.text);
+    const mine = cmp.current ? esc(cmp.current.name) : '';
+    const pair = txt.length === 2 && txt[1].label === 'El tuyo';
     return `
       <div class="shop-cmp ${opts.compact ? 'is-compact' : ''}">
-        <div class="shop-cmp-head">${opts.title ? esc(opts.title) + ' · ' : ''}Comparado con ${cmp.current ? `<b>${esc(cmp.current.name)}</b>` : 'nada puesto'} ${verdictBadge(cmp.verdict)}</div>
-        ${cmp.lines.map((l) => `<div class="shop-cmp-row ${l.text ? 'is-text' : ''}"><span>${esc(l.label)}</span><span class="num">${esc(l.value)}</span>${l.diff == null ? '' : diffText(l.diff)}</div>`).join('')}
-        ${cmp.note && cmp.lines.length && cmp.verdict !== 'blocked' ? `<div class="shop-cmp-note">${esc(cmp.note)}</div>` : ''}
+        <div class="shop-cmp-head"><span>${opts.title ? esc(opts.title) + ' · ' : ''}Comparado con ${mine ? `<b>${mine}</b>` : 'nada puesto'}</span>${num.length ? '<span>Esto</span><span>Cambio</span>' : verdictBadge(cmp.verdict)}</div>
+        ${num.map((l) => `<div class="shop-cmp-row"><span>${esc(l.label)}</span><span class="num">${esc(l.value)}</span><span>${l.diff == null ? '' : diffText(l.diff)}</span></div>`).join('')}
+        ${pair ? `<div class="shop-cmp-pair"><div class="is-new"><small>Esto</small>${esc(txt[0].value)}</div><div><small>Lo tuyo</small>${esc(txt[1].value)}</div></div>`
+    : txt.map((l) => `<div class="shop-cmp-row is-text"><span>${esc(l.label)}</span><span>${esc(l.value)}</span></div>`).join('')}
+        ${cmp.note && cmp.verdict !== 'blocked' ? `<div class="shop-cmp-note">${esc(cmp.note)}</div>` : ''}
       </div>`;
   }
 
@@ -487,69 +494,97 @@
     fav: ['is-fav', 'Te encanta'], half: ['is-half', 'Rinde poco'], no: ['is-no', 'No lo comés'],
   };
   function dotHtml(k) { const x = DOT[k]; return x ? `<span class="mn-dot ${x[0]}" title="${x[1]}"></span>` : ''; }
-  function verdictDot(v) { return dotHtml(v); }
   function dietDot(d) {
     const p = player();
     if (!p || !A.Survival || !A.Survival.isFood || !A.Survival.isFood(d)) return '';
     return dotHtml(A.Survival.foodFor(p, d).kind);
   }
-  /** La explicación de los puntitos, abajo de la carta (solo de los que aparecen). */
-  function dietKey(ids) {
-    const p = player();
-    const seen = new Set();
-    for (const id of ids) {
-      const d = U().itemData(id);
-      const cmp = compare(id);
-      if (cmp.verdict && cmp.verdict !== 'same' && DOT[cmp.verdict]) seen.add(cmp.verdict);
-      else if (p && A.Survival && A.Survival.isFood && A.Survival.isFood(d)) seen.add(A.Survival.foodFor(p, d).kind);
-    }
-    return ['better', 'equipped', 'worse', 'fav', 'half', 'no', 'blocked'].filter((k) => seen.has(k))
-      .map((k) => `<span><i class="mn-dot ${DOT[k][0]}"></i>${DOT[k][1].toLowerCase()}</span>`).join('');
-  }
-  function menuRow({ d, attr, sel, price, off, qty, quest, mark }) {
-    return `
-      <button class="mn-row ${sel ? 'is-selected' : ''} ${off ? 'is-pricey' : ''} ${quest ? 'is-quest' : ''} rarity-${U().esc(d.rarity || 'common')}" ${attr} title="${U().esc(d.name)}${d.rarity && d.rarity !== 'common' ? ` (${RARITY[d.rarity] || d.rarity})` : ''}">
-        <span class="mn-sprite">${U().itemSprite(d, 24)}${mark || ''}</span>
-        <span class="mn-name">${U().esc(d.name)}${qty > 1 ? ` <span class="mn-qty num">×${qty}</span>` : ''}</span>
-        <span class="mn-dots"></span>
-        <span class="mn-price">${U().price(price, 13)}</span>
-      </button>`;
-  }
   /** Las hojas: si no entra todo, se pasa de hoja con las flechitas (nunca scroll). */
   function pagerHtml() {
     return `<div class="book-pager" hidden><button class="book-turn" data-book-turn="-1" aria-label="Hoja anterior">‹</button><span class="book-pager-n num"></span><button class="book-turn" data-book-turn="1" aria-label="Hoja siguiente">›</button></div>`;
   }
-  /** Libro abierto: a la izquierda la carta por secciones, a la derecha la ficha del objeto. */
-  function menuBook(groups, card, detail, keys, cls) {
+
+  // ============================================================
+  // v3.106.0: el índice (boceto A que eligió Anibal) para Comprar, Vender y los talleres.
+  // A la izquierda las secciones, en el medio la lista en una sola columna (nombres enteros) y
+  // a la derecha la ficha. En los talleres, primero "Listos" (lo que ya podés hacer con tu
+  // mochila, como un libro de recetas) y "Casi" (te falta un material).
+  // ============================================================
+  const VERDICT_IC = { better: ['arrow-up', 'Mejor que lo tuyo'], worse: ['arrow-down', 'Peor que lo tuyo'], blocked: ['lock', 'No lo podés usar'], equipped: ['check', 'Lo tenés puesto'] };
+  function verdictIc(v) {
+    const x = VERDICT_IC[v];
+    return x ? `<i class="ix-v is-${v}" title="${x[1]}">${U().icon(x[0], 12)}</i>` : '';
+  }
+  function gearVerdict(id) {
+    if (!['weapon', 'armor', 'accessory', 'bag'].includes(kindOf(id))) return null;
+    const v = compare(id).verdict;
+    return v && v !== 'same' ? v : null;
+  }
+  function subLine(id) {
+    const st = itemStatsLine(id);
+    if (st) return st;
+    const g = gainsOf(id)[0];
+    return g ? g.text : '';
+  }
+  /** Un renglón de Comprar o Vender: dibujo, nombre entero, qué es, y a la derecha si conviene y el precio. */
+  function ixRow({ d, attr, sel, price, off, qty, mark, cats }) {
     return `
-      <div class="book-spread is-menu ${cls || ''}">
-        <div class="book-page is-left">
-          <div class="book-flow" data-book-flow><div class="book-flow-in mn-groups">
-            ${groups.map(([label, list]) => `
-              <div class="mn-group">
-                <div class="mn-label">${U().esc(label)}</div>
-                ${list.map(card).join('')}
-              </div>`).join('')}
-          </div></div>
-          <div class="book-foot">${keys ? `<div class="mn-key">${keys}</div>` : ''}${pagerHtml()}</div>
-        </div>
+      <button class="ix-row ${sel ? 'is-selected' : ''} ${off ? 'is-pricey' : ''} rarity-${U().esc(d.rarity || 'common')}" ${attr} data-cats="${cats}">
+        <span class="ix-sprite">${U().itemSprite(d, 32)}</span>
+        <span class="ix-tx"><b>${U().esc(d.name)}${qty > 1 ? ` <span class="ix-qty num">×${qty}</span>` : ''}</b><small>${U().esc(subLine(d.id))}</small></span>
+        <span class="ix-mark">${mark || ''}</span>
+        <span class="ix-price">${U().price(price, 13)}</span>
+      </button>`;
+  }
+  /** La explicación de las marcas (solo las que aparecen). */
+  function ixKey(ids, extra) {
+    const p = player();
+    const seen = new Set();
+    for (const id of ids) {
+      const v = gearVerdict(id);
+      if (v) seen.add(v);
+      else {
+        const d = U().itemData(id);
+        if (p && A.Survival && A.Survival.isFood && A.Survival.isFood(d)) seen.add(A.Survival.foodFor(p, d).kind);
+      }
+    }
+    const out = ['better', 'worse', 'equipped', 'blocked'].filter((k) => seen.has(k)).map((k) => `<span>${verdictIc(k)}${VERDICT_IC[k][1].replace(' que lo tuyo', '').toLowerCase()}</span>`);
+    ['fav', 'half', 'no'].filter((k) => seen.has(k)).forEach((k) => out.push(`<span><i class="mn-dot ${DOT[k][0]}"></i>${DOT[k][1].toLowerCase()}</span>`));
+    return out.join('') + (extra || '');
+  }
+  /** El libro con índice: secciones | lista | ficha. `cats`: [{ id, label, icon, n, cls }] o { sec: 'Título' }. */
+  function indexBook({ cats, rows, detail, key, tools, def, cls }) {
+    return `
+      <div class="book-spread is-index ${cls || ''}" data-ix-default="${U().esc(def)}">
+        <nav class="ix-nav">
+          ${cats.map((c) => c.sec ? `<div class="ix-sec">${U().esc(c.sec)}</div>` : `
+            <button class="ix-cat ${c.cls || ''}" data-ix-cat="${U().esc(c.id)}">${c.icon ? `<span class="ix-cat-ic">${U().icon(c.icon, 18)}</span>` : ''}<span class="ix-cat-name">${U().esc(c.label)}</span><small class="num">${c.n}</small></button>`).join('')}
+          <div class="ix-bottom">${tools || ''}${key ? `<div class="ix-key">${key}</div>` : ''}</div>
+        </nav>
+        <section class="ix-list">
+          <div class="ix-rows" data-ix-rows>${rows}</div>
+          <p class="ix-empty" hidden></p>
+          <div class="book-foot">${pagerHtml()}</div>
+        </section>
         <aside class="book-page is-right shop-side">${detail}</aside>
       </div>`;
   }
+  function sepRow(label, cats) { return `<div class="ix-sep" data-cats="${cats}">${U().esc(label)}</div>`; }
 
   function renderBuy(npc, payload) {
     const all = (npc.sells || []).filter((id) => U().itemData(id));
     const sel = payload.sel && all.includes(payload.sel) ? payload.sel : null;
-    const groups = SHOP_GROUPS.map(([g, label]) => [label, all.filter((id) => shopGroupOf(id) === g).sort((a, b) => priceOf(npc, a) - priceOf(npc, b))]).filter(([, l]) => l.length);
-    // v3.92.0: la carta de la taberna (boceto D): cada cosa en un renglón con puntitos hasta el precio
-    const card = (id) => {
+    const groups = SHOP_GROUPS.map(([g, label]) => [g, label, all.filter((id) => shopGroupOf(id) === g).sort((a, b) => priceOf(npc, a) - priceOf(npc, b))]).filter(([, , l]) => l.length);
+    const row = (id, g) => {
       const d = U().itemData(id);
       const price = priceOf(npc, id);
-      const cmp = compare(id);
-      return menuRow({ id, d, attr: `data-shop-sel="${U().esc(id)}"`, sel: sel === id, price, off: !A.Currency.canPay(price),
-        mark: cmp.verdict && cmp.verdict !== 'same' ? verdictDot(cmp.verdict) : dietDot(d) });
+      const v = gearVerdict(id);
+      return ixRow({ d, attr: `data-shop-sel="${U().esc(id)}"`, sel: sel === id, price, off: !A.Currency.canPay(price), cats: `all ${g}`,
+        mark: v ? verdictIc(v) : dietDot(d) });
     };
-    return menuBook(groups, card, buyDetail(npc, sel), dietKey(all));
+    const rows = groups.map(([g, label, list]) => sepRow(label, 'all') + list.map((id) => row(id, g)).join('')).join('');
+    const cats = [{ id: 'all', label: 'Todo', icon: 'shop', n: all.length }, ...groups.map(([g, label, l]) => ({ id: g, label, n: l.length }))];
+    return indexBook({ cats, rows, detail: buyDetail(npc, sel), key: ixKey(all), def: 'all', cls: 'is-buy' });
   }
 
   function questNeeds() {
@@ -590,18 +625,19 @@
     const qtyOf = (id) => rows.filter((s) => s.itemId === id).reduce((n, s) => n + (s.qty || 1), 0);
     const ids = [...new Set(rows.map((s) => s.itemId))];
     const sel = payload && payload.sel && ids.includes(payload.sel) ? payload.sel : null;
-    const groups = SHOP_GROUPS.map(([g, label]) => [label, ids.filter((id) => shopGroupOf(id) === g)
-      .sort((a, b) => sellPrice(U().itemData(b)) - sellPrice(U().itemData(a)))]).filter(([, l]) => l.length);
-    const card = (id) => {
+    const groups = SHOP_GROUPS.map(([g, label]) => [g, label, ids.filter((id) => shopGroupOf(id) === g)
+      .sort((a, b) => sellPrice(U().itemData(b)) - sellPrice(U().itemData(a)))]).filter(([, , l]) => l.length);
+    const row = (id, g) => {
       const d = U().itemData(id);
-      const qty = qtyOf(id);
       const quest = need.has(id);
-      const cmp = ['weapon', 'armor', 'accessory', 'bag'].includes(kindOf(id)) ? compare(id) : {};
-      return menuRow({ id, d, attr: `data-sell-sel="${U().esc(id)}"`, sel: sel === id, price: sellPrice(d), qty, quest,
-        mark: quest ? `<span class="mn-dot is-quest" title="Lo pide una misión"></span>` : cmp.verdict && cmp.verdict !== 'same' ? verdictDot(cmp.verdict) : '' });
+      const v = gearVerdict(id);
+      return ixRow({ d, attr: `data-sell-sel="${U().esc(id)}"`, sel: sel === id, price: sellPrice(d), qty: qtyOf(id), cats: `all ${g}`,
+        mark: quest ? `<span class="mn-dot is-quest" title="Lo pide una misión"></span>` : v ? verdictIc(v) : '' });
     };
-    const keys = need.size ? '<span><i class="mn-dot is-quest"></i>lo pide una misión</span>' : '';
-    return menuBook(groups, card, sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel)), keys, 'sell2');
+    const html = groups.map(([g, label, list]) => sepRow(label, 'all') + list.map((id) => row(id, g)).join('')).join('');
+    const cats = [{ id: 'all', label: 'Todo', icon: 'bag', n: ids.length }, ...groups.map(([g, label, l]) => ({ id: g, label, n: l.length }))];
+    const extra = need.size ? '<span><i class="mn-dot is-quest"></i>lo pide una misión</span>' : '';
+    return indexBook({ cats, rows: html, detail: sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel)), key: ixKey(ids, extra), def: 'all', cls: 'is-sell sell2' });
   }
 
   function renderLearn(npc) {
@@ -740,51 +776,55 @@
       </div>`;
   }
 
+  /** Un renglón del taller, como en un libro de recetas: materiales → lo que sale. */
+  function recipeRow(r, g, picked, tab) {
+    const ok = A.Crafting.canCraft(r.id).ok;
+    const res = U().itemData(r.result) || { name: r.result };
+    const ings = r.ingredients || [];
+    const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
+    const v = gearVerdict(r.result);
+    const boss = r.boss ? (A.Data.getById('enemies', r.boss) || {}).name : '';
+    const cats = [g.w, ok ? 'ready' : '', !ok && missing === 1 ? 'near' : ''].filter(Boolean).join(' ');
+    const slots = ings.map((ing) => {
+      const d = U().itemData(ing.itemId) || { name: ing.itemId };
+      const have = haveOf(ing.itemId);
+      return `<span class="ix-slot ${have >= ing.qty ? 'is-ok' : 'is-miss'}" title="${U().esc(d.name)}: tenés ${have} de ${ing.qty}">${U().itemSprite(d, 24)}${ing.qty > 1 ? `<b class="num">${ing.qty}</b>` : ''}</span>`;
+    }).join('<i class="ix-plus">+</i>');
+    return `
+      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}">
+        <span class="ix-ings">${slots}</span>
+        <span class="ix-arrow">→</span>
+        <span class="ix-out">${U().itemSprite(res, 32)}${r.qty > 1 ? `<b class="num">${r.qty}</b>` : ''}</span>
+        <span class="ix-tx"><b>${U().esc(res.name)}</b><small>${boss ? `<em>${U().esc(boss)}</em> · ` : ''}${U().esc(subLine(r.result))}</small></span>
+        <span class="ix-mark">${verdictIc(v)}</span>
+      </button>`;
+  }
+
   function renderCraft(npc, only, payload = {}) {
     const groups = craftGroups(npc, only);
     const tab = only === 'alchemy' ? 'alchemy' : 'craft';
     const all = groups.flatMap((g) => g.recipes.map((r) => ({ r, g })));
     const picked = all.find((x) => x.r.id === payload.sel) || all.find((x) => A.Crafting.canCraft(x.r.id).ok) || all[0] || null;
-    const html = groups.map((g) => `
-        <div class="shop-group">
-          <div class="shop-group-label">${U().icon(g.ic, 14)} ${U().esc(g.label)} <span class="dim">${g.recipes.length}</span></div>
-          <div class="craft3-list">
-            ${g.recipes.map((r) => {
-              const ok = A.Crafting.canCraft(r.id).ok;
-              const res = U().itemData(r.result);
-              const kind = kindOf(r.result);
-              const cmp = ['weapon', 'armor', 'accessory', 'bag'].includes(kind) ? compare(r.result) : { verdict: null };
-              const missing = (r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length;
-              const short = gainsOf(r.result)[0];
-              return `
-                <button class="craft3-row ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}">
-                  <span class="craft3-sprite">${U().itemSprite(res, 32)}</span>
-                  <span class="craft3-info">
-                    <span class="craft3-name">${U().esc(res ? res.name : r.result)}</span>
-                    <span class="craft3-what">${U().esc(itemStatsLine(r.result) || (short ? short.text : ''))}</span>
-                    ${r.boss ? `<span class="craft3-boss">${U().esc((A.Data.getById('enemies', r.boss) || {}).name || '')}</span>` : ''}
-                  </span>
-                  <span class="craft3-side">
-                    ${cmp.verdict && cmp.verdict !== 'same' ? verdictBadge(cmp.verdict) : ''}
-                    <span class="craft3-mats ${ok ? 'is-ok' : ''}" title="${ok ? 'Tenés todos los materiales' : 'Materiales que te faltan'}">${ok ? 'Listo' : `Faltan ${missing}`}</span>
-                  </span>
-                </button>`;
-            }).join('')}
-          </div>
-        </div>`).join('');
     const lead = only === 'alchemy'
       ? `<p class="npc2-note">${U().esc(npc.name.split(' ')[0])} te prepara pociones con lo que juntes al explorar y viajar (hierbas, flores, hongos).</p>`
       : '';
-    if (!html) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
-    return `
-      <div class="book-spread is-menu craft3">
-        <div class="book-page is-left">
-          ${lead}
-          <div class="book-flow" data-book-flow><div class="book-flow-in shop-groups">${html}</div></div>
-          <div class="book-foot">${pagerHtml()}</div>
-        </div>
-        <aside class="book-page is-right shop-side">${craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab)}</aside>
-      </div>`;
+    if (!all.length) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
+    const ready = all.filter((x) => A.Crafting.canCraft(x.r.id).ok);
+    const near = all.filter((x) => !A.Crafting.canCraft(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
+    const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab)).join('');
+    const cats = [
+      { id: 'ready', label: 'Listos', icon: 'check', n: ready.length, cls: ready.length ? 'is-ready' : '' },
+      { id: 'near', label: 'Casi', icon: 'hourglass', n: near.length },
+      { sec: 'Todo el taller' },
+      ...groups.map((g) => ({ id: g.w, label: g.label, icon: g.ic, n: g.recipes.length })),
+    ];
+    const key = `<span><i class="ix-slot is-ok"></i>lo tenés</span><span><i class="ix-slot is-miss"></i>te falta</span>${ixKey(all.map((x) => x.r.result))}`;
+    return indexBook({
+      cats, rows, key,
+      detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab),
+      def: ready.length ? 'ready' : (groups[0] || {}).w,
+      cls: 'is-craft craft3',
+    });
   }
 
   function renderInn(npc) {
@@ -1024,10 +1064,75 @@
     });
   }
 
+  // v3.106.0: el índice. Cada renglón dice en qué secciones va (data-cats); se muestra la sección
+  // elegida y, si no entra, se pasa de hoja con las flechitas. Se acuerda la sección por habitante y pestaña.
+  const IX = {};
+  const IX_EMPTY = { ready: 'Todavía no te alcanza para nada. Fijate en "Casi": ahí está lo que te queda a un material.', near: 'Nada a un solo material por ahora.' };
+  function setupIndex(overlay, payload) {
+    const sp = overlay.querySelector('.book-spread.is-index');
+    if (!sp) return;
+    const act = overlay.querySelector('.npc2-tab.is-active');
+    const key = `${payload.npcId}:${act ? act.dataset.npc2Tab : ''}`;
+    const st = IX[key] || (IX[key] = { cat: sp.dataset.ixDefault, page: null });
+    if (!sp.querySelector(`[data-ix-cat="${st.cat}"]`)) st.cat = sp.dataset.ixDefault;
+    const box = sp.querySelector('[data-ix-rows]');
+    const rows = [...box.children];
+    const pager = sp.querySelector('.book-pager');
+    const empty = sp.querySelector('.ix-empty');
+    let pages = [[]];
+    const paginate = () => {
+      const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
+      rows.forEach((r) => { r.hidden = !vis.includes(r); });
+      const H = box.clientHeight;
+      pages = [[]];
+      let used = 0;
+      vis.forEach((r) => {
+        const h = r.getBoundingClientRect().height;
+        if (used + h > H + 0.5 && pages[pages.length - 1].length) {
+          const cur = pages[pages.length - 1];
+          const carry = cur.length && cur[cur.length - 1].classList.contains('ix-sep') ? [cur.pop()] : [];
+          pages.push(carry);
+          used = carry.reduce((n, x) => n + x.getBoundingClientRect().height, 0);
+        }
+        pages[pages.length - 1].push(r);
+        used += h;
+      });
+      empty.hidden = vis.length > 0;
+      empty.textContent = vis.length ? '' : (IX_EMPTY[st.cat] || 'No hay nada acá.');
+    };
+    const show = () => {
+      st.page = Math.max(0, Math.min(pages.length - 1, st.page || 0));
+      rows.forEach((r) => { if (!r.hidden) r.style.display = pages[st.page].includes(r) ? '' : 'none'; });
+      pager.hidden = pages.length < 2;
+      pager.querySelector('.book-pager-n').textContent = `Hoja ${st.page + 1} de ${pages.length}`;
+      pager.querySelector('[data-book-turn="-1"]').disabled = st.page === 0;
+      pager.querySelector('[data-book-turn="1"]').disabled = st.page === pages.length - 1;
+    };
+    const draw = (jump) => {
+      sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.classList.toggle('is-on', b.dataset.ixCat === st.cat));
+      rows.forEach((r) => { r.style.display = ''; });
+      pager.hidden = false; // se mide con las flechitas puestas, así la última fila no queda tapada
+      paginate();
+      if (jump) {
+        const selRow = rows.find((r) => r.classList.contains('is-selected') && !r.hidden);
+        if (selRow) st.page = pages.findIndex((pg) => pg.includes(selRow));
+      }
+      show();
+    };
+    sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.ixCat; st.page = 0; draw(false); }));
+    pager.querySelectorAll('[data-book-turn]').forEach((b) => b.addEventListener('click', () => { st.page += Number(b.dataset.bookTurn); show(); }));
+    // si hay muchas secciones y la pantalla es baja, se achican y, si hace falta, se saca la explicación
+    const nav = sp.querySelector('.ix-nav');
+    if (nav.scrollHeight > nav.clientHeight + 1) nav.classList.add('is-tight');
+    if (nav.scrollHeight > nav.clientHeight + 1) nav.classList.add('is-tighter');
+    draw(st.page == null);
+  }
+
   function bind(overlay, payload) {
     const npc = npcOf(payload.npcId);
     if (!npc) return;
     const cur = { ...payload }; // misma frase mientras el modal sigue abierto
+    setupIndex(overlay, payload);
     setupPages(overlay, payload);
 
     overlay.querySelectorAll('[data-npc2-tab]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.npc2Tab, sel: null })));
