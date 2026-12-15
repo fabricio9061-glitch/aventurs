@@ -2,6 +2,26 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.96.0: cada criatura con su identidad
+
+- Pedido de Anibal: las habilidades de las criaturas eran muy repetitivas y todas se sentían genéricas. Antes: de 257 criaturas solo 12 tenían algo propio, los 31 jefes tenían la misma Furia de jefe y había 10 habilidades distintas que hacían lo mismo (perdés tu turno).
+- **Jefes:** ya no se enfurecen todos igual. Con la mitad de la vida cada uno saca **su truco propio** (se ve en su ficha como "truco de jefe"). Algunos: la Hidra echa una cuarta cabeza (y una quinta con un cuarto de vida, si no la quemaste); el Lich esconde el alma en la filacteria y se levanta una vez; el Rey Goblin se esconde detrás de los suyos (recibe la mitad); el Titán levanta una roca que se ve venir y la tira al turno siguiente; el Devorador se come a los suyos; Omega carga un rayo final en dos turnos; el Leviatán arma un remolino con olas cada 3 turnos.
+- **Habilidades parecidas, ahora distintas** (mismos nombres): Polvo de sueño y Bostezo te duermen (el primer golpe te despierta y pega 50% más); Encantar también deja quieta a tu mascota; Mirada de piedra te endurece y, si te vuelve a mirar, quedás de piedra; Chillido, Rugido, Oscuridad y Bostezo les llegan a todos; Cabezazo y Embestida dejan abierta a la criatura; Picadura bombea el doble si ya tenías veneno; cada escudo se rompe distinto (el de fe cura a los demás, el campo de fuerza devuelve una descarga, el de monedas te encandila, el de rayos les pega a todos); un crítico da vuelta a los de caparazón; Vuela ya no se deja tirar al suelo; y más (ver cada ficha).
+- **Rasgo de familia** (se ve como "rasgo de su familia"): bestias huelen la sangre, no muertos a veces se vuelven a armar (no con fuego ni crítico), constructos se recalientan después de una habilidad, dragones **toman aire** antes del aliento (se ve venir: ese turno pegan normal y el siguiente sueltan el aliento más fuerte), demonios pagan con su sangre para pegar más, el enjambre se altera cuando cae un insecto, la marea sube cada 3 rondas, celestiales reparten su luz al caer, y así las 16 familias.
+- **Especies que eran copia de otra** tienen algo suyo: Cíclope (un solo ojo), Ogro (glotón), Cuervo (carroñero), Búho (ojos de la noche), Perro salvaje (rastreo), Espectro (lamento a todos), Lobo de la bruma, y 15 más. Ninguna criatura tiene ya exactamente las mismas habilidades que otra.
+- Sin topes de acumulación y nada que pegue más por ronda que pasa. No cambió ningún nombre.
+- Medido con jefes, equilibrio y hordas antes y después; se ajustaron los jefes que quedaban mucho más difíciles.
+- Grupo: versión 73 (actualicen los dos).
+- Código: `js/systems/identidad.js` (A.Ident: tablas PHASE, TWEAKS, FAMILY; lo llaman skills.js y combat-*.js).
+
+## Versión 3.95.0: los objetos también tienen su propio dibujo
+
+- Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
+- Ahora cada familia tiene formas de verdad distintas: una gema puede ser corazón, gota, esmeralda, ovalada, estrella o un grupo de cristales; un cuerno puede ser en espiral, de carnero, astas de ciervo, de caza; los ojos tienen pupila de gato, varias pupilas, ojo compuesto, con tentáculos; las alas son de murciélago, de plumas, de insecto, de polilla, de piedra, de hada…
+- Las formas siguen al nombre cuando se puede (astas para el ciervo, pinza para el cangrejo, tintero para la tinta, ámbar con su mosquito, chip y circuito para los del futuro, la tortuga isla con pasto encima).
+- Encima va un detalle propio (grietas, brillos, un cordón para colgar, manchas, una gota de sangre, una esquina rota, una etiqueta…), así no hay dos iguales.
+- Los grupos chicos que se parecían (llaves, hongos, telas, colas, cráneos, cuerdas…) mantienen su dibujo con un detalle distinto cada uno.
+- Resultado: los 520 objetos tienen forma distinta entre sí. Nada cambia de cómo funcionan: solo el dibujo. Código nuevo en `js/core/item-materiales.js`.
 ## Versión 3.94.0: cada raza con su propia panza
 
 - Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.

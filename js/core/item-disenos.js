@@ -667,7 +667,7 @@
   function signature() { return lists().map((l) => l.length).join(','); }
 
   // opts: array de tamaños; fixed: { index: valor } que el nombre obliga
-  function pick(fam, id, sizes, fixed) {
+  function pick(fam, id, sizes, fixed, ok) {
     let F = families[fam];
     const sig = signature();
     if (F && F.sig !== sig) { for (const k of Object.keys(families)) delete families[k]; F = null; }
@@ -681,6 +681,7 @@
       combo = decode((n + tries * 7919) % total);
       for (const [i, v] of Object.entries(fixed || {})) combo[i] = v;
       const key = combo.join('.');
+      if (ok && !ok(combo)) continue;
       if (!F.used.has(key)) { F.used.add(key); break; }
     }
     F.by.set(id, combo);
@@ -690,6 +691,8 @@
   // Antes de repartir, pasar por todos los de la familia en orden fijo, así
   // la combinación no depende de qué objeto se dibujó primero.
   let warmed = '';
+  const rawCount = {};
+  const rawKey = (sh) => sh.shape + JSON.stringify(sh.o || {});
   function warm() {
     const sig = signature();
     if (warmed === sig) return;
@@ -698,6 +701,12 @@
     const all = [];
     for (const l of lists()) for (const it of l) if (it && it.id) all.push(it);
     all.sort((a, b) => (a.id < b.id ? -1 : 1));
+    // cuántos objetos comparten la forma de antes (sin contar armas y armaduras)
+    for (const k of Object.keys(rawCount)) delete rawCount[k];
+    for (const it of all) {
+      if (it.type === 'weapon' || it.type === 'armor' || it.slots != null) continue;
+      try { const r = A.ItemSprites._raw(it); const k = rawKey(r); rawCount[k] = (rawCount[k] || 0) + 1; } catch (e) { /* nada */ }
+    }
     for (const it of all) { try { A.ItemSprites.shapeOf(it); } catch (e) { /* nada */ } }
   }
 
@@ -854,7 +863,7 @@
   // Pergaminos
   // ============================================================
   function designScroll(it, t, sh) {
-    const want = /tiempo/.test(t) ? 'hourglass' : /invisib/.test(t) ? 'moon' : /meteoro/.test(t) ? 'star' : /fuego|llama|quemar|ascua|brasa/.test(t) ? 'flame' : /hielo|escarcha|congel|ventisca|helad/.test(t) ? 'flake'
+    const want = /tiempo/.test(t) ? 'hourglass' : /misil/.test(t) ? 'spiral' : /deseo/.test(t) ? 'heart' : /invenc/.test(t) ? 'chain' : /invisib/.test(t) ? 'moon' : /meteoro/.test(t) ? 'star' : /fuego|llama|quemar|ascua|brasa/.test(t) ? 'flame' : /hielo|escarcha|congel|ventisca|helad/.test(t) ? 'flake'
       : /rayo|chispa|rel[aá]mpago|est[aá]tica|tormenta|trueno/.test(t) ? 'bolt' : /curaci|sanar/.test(t) ? 'cross' : /escudo|armadura|barrera/.test(t) ? 'shield'
         : /veneno/.test(t) ? 'drop' : /maldici|terror|muerte|drenar/.test(t) ? 'skull' : /enredar|regenera/.test(t) ? 'leaf' : /espinas/.test(t) ? 'thorns'
           : /fuerza/.test(t) ? 'fist' : /precisi/.test(t) ? 'eye' : /prisa|escape/.test(t) ? 'wind' : /purific/.test(t) ? 'sun' : /aliento/.test(t) ? 'flame' : null;
@@ -923,6 +932,10 @@
     if (it.type === 'weapon' || it.damage != null && it.defense == null && it.type !== 'item') return designWeapon(it, t, sh);
     if (sh.shape === 'armor') return designArmor(it, t, sh);
     if (sh.shape === 'scroll') return designScroll(it, t, sh);
+    // v3.91.0: objetos (js/core/item-materiales.js)
+    const X = A.ItemSprites._ext ? A.ItemSprites._ext() : {};
+    if (X.matDesign) { const d = X.matDesign(it, t, sh); if (d) return d; }
+    if (X.overDesign && it.slots == null && it.subtype !== 'bag') { const k = rawKey(sh); if ((rawCount[k] || 0) > 1) return X.overDesign(it, t, sh, k); }
     return null;
   }
 
@@ -975,6 +988,8 @@
     if (o.bee) { P.ell(25, 7, 2.4, 1.6, 'e'); P.line([[24, 5.6], [24, 8.4]], 0.3, 0.3, 'k'); P.line([[26, 5.8], [26, 8.2]], 0.3, 0.3, 'k'); P.ell(24.6, 4.6, 1.5, 1, 'hl'); }
     if (o.pouch) { P.ell(9, 24, 5, 4.5, 'a'); P.line([[6, 20.5], [12, 20.5]], 0.5, 0.5, 'a~'); }
   }
+
+  A.ItemSprites._pick = (fam, id, sizes, fixed, ok) => pick(fam, id, sizes, fixed, ok);
 
   A.ItemSprites._extend({
     shapes: {
