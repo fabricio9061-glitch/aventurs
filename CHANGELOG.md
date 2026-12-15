@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.96.1: la ficha del costado ya no se pisa
+
+- Bug que mandó Anibal: con la ficha más angosta (otra pantalla o tipografía), en el equipo el dibujo tapaba el nombre ("Ropajes oscuros", "Mochila avanzada", "Amuleto vampírico") y la etiqueta ARMADURA se pisaba con el +1; en "Tus números" se pisaban ARMADURA y VELOCIDAD.
+- Ahora cada pieza del equipo lleva el dibujo y su número arriba y el nombre entero abajo (hasta 2 renglones); los números van en dos filas de tres. Probado con la ficha a 330 y 358 px de ancho y con piezas mejoradas (+1, +2), sin scroll a 1280×720.
+
 ## Versión 3.96.0: la crónica nueva y el cinturón de objetos y hechizos
 
 Anibal pidió que la crónica muestre el daño de las pasivas y que se entienda el orden de ataque, y que las ventanas de pelea no scrolleen. Eligió el boceto D para la crónica y el C para las ventanas.
