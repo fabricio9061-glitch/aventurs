@@ -1,0 +1,121 @@
+/* ============================================================
+   Aventurs — Ficha del costado (v3.92.0, boceto D que eligió Anibal)
+   Arriba tu personaje grande con el equipo alrededor y el nivel
+   debajo; después tu nombre, tus habilidades y las barras; los
+   números en una tira; la mochila con su barrita y el dinero abajo.
+   ============================================================ */
+
+/* ---------- Equipo alrededor del personaje ---------- */
+.sb.fc .fc-doll-in { display: grid; grid-template-columns: minmax(0, 1fr) 92px minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.sb.fc .fc-col { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.sb.fc .fc-hero {
+  position: relative;
+  display: flex; align-items: flex-end; justify-content: center;
+  min-height: 128px;
+  padding-bottom: 22px;
+  border-radius: 46px 46px 12px 12px;
+  border: 1px solid #d8c08e;
+  background: radial-gradient(ellipse at 50% 82%, rgba(201, 162, 74, 0.35), transparent 60%), radial-gradient(circle at 50% 40%, #fffaf0, #eedcb4);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(140, 105, 50, 0.18);
+}
+.sb.fc .fc-hero > img, .sb.fc .fc-hero > canvas, .sb.fc .fc-hero > .px-hero, .sb.fc .fc-hero > span:not(.fc-level) { max-width: 100%; }
+.sb.fc .fc-hero[class*="lk-"] { border: 2px solid var(--lk); box-shadow: 0 0 0 1px var(--lk2), 0 0 12px color-mix(in srgb, var(--lk) 55%, transparent); }
+.sb.fc .fc-hero.lk-estelar { animation: lk-star 3s ease-in-out infinite; }
+.sb.fc .fc-level {
+  position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%);
+  display: inline-flex; align-items: baseline; gap: 3px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  border: 1px solid #7a5a1c;
+  background: linear-gradient(180deg, #f2d27a, #c9a24a);
+  color: #2a1a06; font-family: var(--font-display); font-weight: 800; font-size: 13px; line-height: 16px; white-space: nowrap;
+  box-shadow: 0 0 8px rgba(242, 210, 122, 0.35), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+.sb.fc .fc-level small { font-size: 9px; letter-spacing: 0.05em; text-transform: uppercase; opacity: 0.8; }
+
+.sb.fc .fc-eq {
+  flex: 1 1 0;
+  display: grid; grid-template-columns: 36px minmax(0, 1fr); grid-template-rows: auto auto auto; column-gap: 6px; align-content: center;
+  min-width: 0;
+  padding: 5px 6px 5px 4px;
+  border-radius: 10px;
+  border: 1px solid #dcc79b;
+  background: linear-gradient(180deg, #fffaf0, #f5e8ca);
+  box-shadow: inset 0 1px 0 #fff, 0 1px 0 rgba(140, 105, 50, 0.18);
+  font: inherit; color: #2b2014; text-align: left; cursor: pointer;
+}
+.sb.fc .fc-eq:hover { border-color: #c9a24a; }
+.sb.fc .fc-eq.is-empty { cursor: default; opacity: 0.7; border-style: dashed; }
+.sb.fc .fc-col.is-right .fc-eq { grid-template-columns: minmax(0, 1fr) 36px; text-align: right; }
+.sb.fc .fc-eq-sprite {
+  position: relative; grid-row: 1 / 4; grid-column: 1;
+  width: 36px; height: 36px; align-self: center;
+  display: grid; place-items: center;
+  border-radius: 8px; background: #efdfba;
+}
+.sb.fc .fc-col.is-right .fc-eq-sprite { grid-column: 2; }
+.sb.fc .fc-eq-sprite img { width: 32px; height: 32px; }
+.sb.fc .fc-eq-sprite .sb-eq-plus { position: absolute; top: -5px; left: -5px; }
+.sb.fc .fc-eq-slot, .sb.fc .fc-eq-name, .sb.fc .fc-eq-stat { grid-column: 2; min-width: 0; }
+.sb.fc .fc-col.is-right .fc-eq-slot, .sb.fc .fc-col.is-right .fc-eq-name, .sb.fc .fc-col.is-right .fc-eq-stat { grid-column: 1; }
+.sb.fc .fc-eq-slot { font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; color: #85704d; font-weight: 800; line-height: 1.2; }
+.sb.fc .fc-eq-name { font-size: 11.5px; font-weight: 700; line-height: 1.12; }
+.sb.fc .fc-eq-stat { font-size: 11px; font-weight: 800; color: #7a5410; line-height: 1.25; }
+.sb.fc .fc-eq.is-rare .fc-eq-sprite { box-shadow: inset 0 0 0 2px #7d9fd0; }
+.sb.fc .fc-eq.is-epic .fc-eq-sprite { box-shadow: inset 0 0 0 2px #b48ad6; }
+.sb.fc .fc-eq.is-legendary .fc-eq-sprite { box-shadow: inset 0 0 0 2px #e0a42c; }
+.sb.fc .fc-eq.is-uncommon .fc-eq-sprite { box-shadow: inset 0 0 0 2px #7fb04a; }
+
+/* ---------- Nombre, habilidades y barras (franja oscura debajo del equipo) ---------- */
+.sb.fc .sb-head.fc-id {
+  display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+  margin: 2px 0;
+  padding: 9px 12px 10px;
+  border-radius: 12px;
+  border: 1px solid #6a5232;
+}
+.sb.fc .fc-id-top { display: flex; align-items: center; gap: 8px; }
+.sb.fc .fc-id-name { flex: 1 1 auto; min-width: 0; }
+.sb.fc .fc-id .sb-name { font-size: 18px; }
+.sb.fc .fc-id .sb-sub { margin: 0; }
+.sb.fc .fc-id .sb-cos-title { display: inline; font-size: 11.5px; }
+.sb.fc .fc-id .sb-chips { margin: 0; }
+.sb.fc .fc-id .sb-vitals { margin: 0; padding-top: 6px; }
+.sb.fc .fc-id .sb-magic, .sb.fc .fc-id .sb-xbtn { width: 32px; height: 32px; }
+
+/* ---------- Tus números: una tira ---------- */
+.sb.fc .fc-stats {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; gap: 0;
+  border: 1px solid #dcc79b; border-radius: 10px; overflow: hidden;
+  background: #fffaf0;
+}
+.sb.fc .fc-stats .sb-stat {
+  position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0;
+  min-width: 0; min-height: 0;
+  padding: 5px 1px 4px;
+  border: 0; border-right: 1px solid #ecdcb7; border-radius: 0;
+  background: none; box-shadow: none;
+}
+.sb.fc .fc-stats .sb-stat:last-child { border-right: 0; }
+.sb.fc .fc-stats .sb-stat > svg, .sb.fc .fc-stats .sb-stat > .px-icon, .sb.fc .fc-stats .sb-stat > img { display: none; }
+.sb.fc .fc-stats .sb-stat-val { font-size: 15px; line-height: 1.15; }
+.sb.fc .fc-stats .sb-stat-label { font-size: 8.5px; letter-spacing: 0.03em; text-transform: uppercase; color: #85704d; font-weight: 800; white-space: nowrap; }
+.sb.fc .fc-stats .sb-stat.is-up { background: #eef7e0; }
+.sb.fc .fc-stats .sb-stat.is-up .sb-stat-val { color: #3d6b16; }
+.sb.fc .fc-stats .sb-stat.is-down { background: #fbe9e2; }
+.sb.fc .fc-stats .sb-stat.is-down .sb-stat-val { color: #9c2828; }
+.sb.fc .fc-stats .sb-stat::after, .sb.fc .fc-stats .sb-stat::before { display: none; }
+
+/* ---------- Mochila: barrita de lugares y el dinero abajo ---------- */
+.sb.fc .fc-bagcount {
+  position: relative; flex: none;
+  display: inline-flex; align-items: center;
+  width: 70px; height: 16px; margin-left: auto;
+  border-radius: 999px; overflow: hidden;
+  background: rgba(90, 60, 25, 0.14);
+}
+.sb.fc .fc-bagcount i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, #c9a24a, #e2bf63); }
+.sb.fc .fc-bagcount.is-full i { background: linear-gradient(90deg, #b8432a, #e0664a); }
+.sb.fc .fc-bagcount b { position: relative; width: 100%; text-align: center; font-size: 11px; font-weight: 800; color: #3a2610; letter-spacing: 0; }
+.sb.fc .fc-wallet { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 2px; font-weight: 700; }
