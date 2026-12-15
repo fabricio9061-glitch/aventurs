@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.88.2: la hidra ya no trae su charco a todos lados
+
+- Pedido de Anibal: la Hidra primordial salía con un pedazo de agua debajo aunque peleara en el pasto o en el pueblo, y no pegaba con el lugar.
+- **Ahora las dos hidras están paradas en el piso**, con cuatro patas cortas con garras y la cola enroscada atrás. Así encajan en cualquier fondo.
+- En el Lago de la Hidra se sigue viendo metida en el agua, porque el agua la pone el lago y no el dibujo.
+
 ## Versión 3.88.1: la Mochila arcana ya no se regala
 
 - Pedido de Anibal (captura en el Bastión del Alba): Seren la sabia vendía la **Mochila arcana** (32 espacios, la mejor del juego) a 90 de plata, menos que un bastón de nivel 12. Con lo que tenés al llegar al Bastión te la llevabas enseguida.

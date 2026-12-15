@@ -3395,18 +3395,29 @@
   function planHydra(P, o) {
     const fl = o.breath ? 0.8 : 0;
     const n = Math.max(2, Math.min(3, o.heads || 3));
-    // cola que sale del agua atrás
-    const tail = bez([24, 24], [29, 22], [31, 18.6], [29.4, 16.4], 12);
-    P.line(tail, 2.2, 0.5, 'b');
+    // v3.88.1: parada en el piso, con cuatro patas cortas (antes salía de un charco y no pegaba con el lugar)
+    const GY = 29.5;
+    const leg = (x, top, k, dir) => {
+      P.line([[x, top], [x + dir * 0.9, GY - 2.2], [x + dir * 0.5, GY - 0.9]], 1.7, 1.4, k);
+      P.ell(x + dir * 0.5 - 0.5, GY - 0.8, 1.7, 0.8, k);
+      for (const dx of [-2, -1]) P.fine(x + dir * 0.5 + dx, GY - 0.5, 'a');
+    };
+    // patas de atrás (las del otro lado, más oscuras)
+    leg(14.6, 25, 'b~', -1); leg(23.6, 25, 'b~', 1);
+    // cola en el piso, que se enrosca atrás
+    const tail = bez([25.4, 25], [30, 25.6], [31.6, 22.4], [29.6, 19.6], 12);
+    P.line(tail, 2.4, 0.5, 'b');
     for (let i = 1; i < tail.length - 2; i += 2) { const [x, y] = tail[i]; P.poly([[x - 0.4, y - 0.8], [x + 1.4, y - 1.6], [x + 0.8, y + 0.2]], 'fn'); }
-    // cuerpo (lomo que sale del agua)
-    P.ell(19, 25.4, 8, 4.4, 'b');
-    for (const [x, y] of [[14.4, 21.4], [17.4, 21], [20.4, 21.2], [23.2, 22]]) P.poly([[x - 0.8, y + 0.6], [x + 0.4, y - 1.6], [x + 1, y + 0.6]], 'fn');
-    if (o.moss) P.recolor(['b'], 'lf', (x, y) => { const h = ((Math.floor(x * 1.6) * 73856093) ^ (Math.floor(y * 1.6) * 19349663)) >>> 0; return y < 24.6 && h % 5 === 0; });
+    // cuerpo
+    P.ell(19, 23.6, 8, 4.2, 'b');
+    for (const [x, y] of [[14.4, 19.8], [17.4, 19.4], [20.4, 19.6], [23.2, 20.4]]) P.poly([[x - 0.8, y + 0.6], [x + 0.4, y - 1.6], [x + 1, y + 0.6]], 'fn');
+    if (o.moss) P.recolor(['b'], 'lf', (x, y) => { const h = ((Math.floor(x * 1.6) * 73856093) ^ (Math.floor(y * 1.6) * 19349663)) >>> 0; return y < 23 && h % 5 === 0; });
+    // patas de adelante
+    leg(12.4, 25.6, 'b', -1); leg(21.6, 25.8, 'b', 1);
     // cuellos y cabezas
     const heads = n === 3
-      ? [{ base: [17.4, 22], c1: [17, 15], c2: [12, 15.4], hd: [8.4, 12.2], k: 'b~' }, { base: [14.6, 23], c1: [12.6, 18], c2: [8, 21.4], hd: [5, 19.4], k: 'b' }, { base: [19.4, 22], c1: [19.6, 12], c2: [16.4, 8], hd: [13.2, 5.6], k: 'b' }]
-      : [{ base: [15, 22.6], c1: [12.6, 17], c2: [8.4, 18.6], hd: [5.6, 15.8], k: 'b' }, { base: [18.6, 22], c1: [18.8, 13], c2: [14.4, 9], hd: [10.6, 7], k: 'b' }];
+      ? [{ base: [17.4, 20.4], c1: [17, 15], c2: [12, 15.4], hd: [8.4, 12.2], k: 'b~' }, { base: [14.6, 21.4], c1: [12.6, 18], c2: [8, 21.4], hd: [5, 19.4], k: 'b' }, { base: [19.4, 20.4], c1: [19.6, 12], c2: [16.4, 8], hd: [13.2, 5.6], k: 'b' }]
+      : [{ base: [15, 21], c1: [12.6, 17], c2: [8.4, 18.6], hd: [5.6, 15.8], k: 'b' }, { base: [18.6, 20.4], c1: [18.8, 13], c2: [14.4, 9], hd: [10.6, 7], k: 'b' }];
     heads.forEach((H, idx) => {
       const sway = idx % 2 ? fl : -fl;
       const hd = [H.hd[0], H.hd[1] + sway];
@@ -3427,11 +3438,6 @@
       P.ell(hx - 0.6, hy - 0.4, 0.6, 0.4, o.blink ? 'b~' : 'e');
       P.fine(hx - 2.8, hy - 0.2, 'k');
     });
-    // agua del lago tapando la parte de abajo
-    P.rect(0, 26.6, 32, 3.4, 'w');
-    P.recolor(['w'], 'w~', (x, y) => y > 28.4);
-    for (const [x, w] of [[3, 3], [10.6, 2.4], [17, 4], [25.6, 3]]) P.line([[x, 26.8 + (x % 2 ? 0 : fl * 0.4)], [x + w, 26.8]], 0.2, 0.2, 'hl');
-    for (const [x, y] of [[6.6, 28], [21, 28.6], [28.4, 28]]) P.line([[x, y], [x + 1.6, y]], 0.15, 0.15, 'g');
   }
 
   const PLANS = {
