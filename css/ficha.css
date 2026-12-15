@@ -120,7 +120,7 @@
 .sb.fc .fc-bagcount b { position: relative; width: 100%; text-align: center; font-size: 11px; font-weight: 800; color: #3a2610; letter-spacing: 0; }
 .sb.fc .fc-wallet { display: flex; justify-content: center; align-items: center; gap: 6px; margin-top: 2px; font-weight: 700; }
 
-/* v3.96.1: en pantallas donde la ficha queda más angosta el dibujo tapaba el nombre y los números
+/* v3.97.1: en pantallas donde la ficha queda más angosta el dibujo tapaba el nombre y los números
    se pisaban. Ahora el dibujo y el número van arriba, y el nombre entero abajo; los números en 3x2. */
 .sb.fc .fc-doll-in { grid-template-columns: minmax(0, 1fr) 80px minmax(0, 1fr); gap: 5px; }
 .sb.fc .fc-eq,

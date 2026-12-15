@@ -2,10 +2,22 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.96.1: la ficha del costado ya no se pisa
+## Versión 3.97.1: la ficha del costado ya no se pisa
 
 - Bug que mandó Anibal: con la ficha más angosta (otra pantalla o tipografía), en el equipo el dibujo tapaba el nombre ("Ropajes oscuros", "Mochila avanzada", "Amuleto vampírico") y la etiqueta ARMADURA se pisaba con el +1; en "Tus números" se pisaban ARMADURA y VELOCIDAD.
 - Ahora cada pieza del equipo lleva el dibujo y su número arriba y el nombre entero abajo (hasta 2 renglones); los números van en dos filas de tres. Probado con la ficha a 330 y 358 px de ancho y con piezas mejoradas (+1, +2), sin scroll a 1280×720.
+
+## Versión 3.97.0: la Plaza, todos en un mismo mundo
+
+Anibal pidió que estemos todos conectados en un solo mundo y que podamos juntarnos con todos o solo con algunos. Eligió hacerlo con PeerJS (gratis, sin servidor ni cuentas).
+
+- **En el mundo ahora.** Apenas abrís el juego con tu personaje entrás a la Plaza. En el panel **Grupo** ves a todos los que están jugando: raza, nivel, dónde están, si andan solos o en el grupo de alguien, y si están peleando o viajando. El botón Grupo muestra un numerito con cuántos más hay.
+- **Invitar a todos o a algunos.** "Invitar a todos" o marcás a quiénes y "Invitar a los elegidos". Si no tenés grupo, se abre solo. A ellos les aparece un cartel abajo a la derecha: **"Fulano te invita a su grupo"** con Unirme / Ahora no. Ya no hace falta pasar el código (sigue andando igual para quien lo quiera usar).
+- **Pedir jugar.** Al lado de cada uno: le aparece "Fulano quiere jugar con vos"; si acepta, entrás a su grupo solo.
+- **Sin servidor.** El primero que abre el juego sostiene la Plaza; si se va, otro la toma solo en unos segundos y todos se vuelven a anotar. Si se corta la Plaza, el grupo sigue igual.
+- **No aparecer.** Abajo de la lista, para que nadie te vea ni te invite (se vuelve con "Aparecer en el mundo").
+- Los grupos siguen siendo de hasta 4.
+- Código: `js/net/plaza.js` (A.Plaza), `js/views/plaza.js` (lista, carteles, numerito) y `css/plaza.css`. En el panel de grupo, el botón "Mundo" muestra la lista estando en grupo.
 
 ## Versión 3.96.0: la crónica nueva y el cinturón de objetos y hechizos
 

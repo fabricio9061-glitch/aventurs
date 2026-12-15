@@ -73,6 +73,9 @@
   // Panel
   // ============================================================
 
+  /** v3.96: los que están jugando ahora (la plaza). */
+  function plazaBlock() { return A.Views.Plaza ? A.Views.Plaza.block() : ''; }
+
   function howItWorks() {
     return `
       <ul class="pt-how">
@@ -96,6 +99,7 @@
       body = `
         <p class="pt-lead">Jugá con alguien en su compu: cada uno con su personaje, su mochila y su mascota.</p>
         ${st === 'error' && P.error ? `<div class="pt-error">${icon('warning', 20)}<span>${esc(P.error)}</span></div>` : ''}
+        ${plazaBlock()}
         <div class="pt-choices">
           <section class="pt-choice">
             <h3>${icon('crown', 20)}<span>Crear un grupo</span></h3>
@@ -135,6 +139,7 @@
         </div>
         <p class="pt-lead">Pasale este código a tus compañeros (pueden ser hasta ${(P.MAX_MEMBERS || 4) - 1}). Cada uno abre el juego en su compu, toca <b>Grupo</b> y lo escribe en <b>Unirme a un grupo</b>.</p>
         <div class="pt-wait is-small"><span class="pt-spinner" aria-hidden="true"></span><p>Esperando que se una alguien…</p></div>
+        ${plazaBlock()}
         <div class="pt-actions"><button class="btn-ghost is-danger" data-party="leave">${icon('logout', 18)}<span>Cerrar el grupo</span></button></div>`;
     } else {
       // conectados
@@ -172,7 +177,12 @@
         : (!apart.length ? 'Van juntos. Vos elegís a dónde viajar; todos pueden explorar y descansar.'
           : `${esc(apart.map((m) => m.name).join(', '))} ${apart.length > 1 ? 'andan' : 'anda'} por su cuenta. ${apart.length > 1 ? 'Pueden' : 'Puede'} volver con vos cuando quiera${apart.length > 1 ? 'n' : ''}.`);
       const duelBtn = A.Views.Duelo ? `<button class="btn-ghost" data-party-view="${view === 'duel' ? 'camp' : 'duel'}">${icon(view === 'duel' ? 'party' : 'swords', 18)}<span>${view === 'duel' ? 'Volver al grupo' : 'Duelo'}</span></button>` : '';
-      const main = view === 'duel' && A.Views.Duelo
+      // v3.96: la plaza (todos los que están jugando) como otra vista del panel
+      const nWorld = A.Views.Plaza ? A.Views.Plaza.count() : 0;
+      const worldBtn = A.Views.Plaza ? `<button class="btn-ghost" data-party-view="${view === 'world' ? 'camp' : 'world'}">${icon(view === 'world' ? 'party' : 'map', 18)}<span>${view === 'world' ? 'Volver al grupo' : `Mundo${nWorld ? ` (${nWorld})` : ''}`}</span></button>` : '';
+      const main = view === 'world' && A.Views.Plaza
+        ? `<div class="pt-world-view">${A.Views.Plaza.block()}</div>`
+        : view === 'duel' && A.Views.Duelo
         ? `<div class="pt-duel-view">${A.Views.Duelo.panel()}</div>`
         : `<div class="pt-scene">${campsHtml(ordered, me, room)}</div><p class="pt-note pt-camp-note">${icon(together ? 'party' : 'map', 16)}<span>${note}</span></p>`;
       body = `
@@ -180,7 +190,7 @@
         <footer class="pt-foot">
           <span class="pt-code-chip">${icon('key', 15)}<span>Código</span><b data-party-codeval>${esc(A.Link.prettyCode(P.code))}</b><button class="pt-copy-ic" data-party="copy" title="Copiar el código">${icon('copy', 15)}</button></span>
           <span class="pt-foot-sp"></span>
-          ${duelBtn}${actions.join('')}
+          ${worldBtn}${duelBtn}${actions.join('')}
         </footer>`;
     }
 
@@ -357,6 +367,7 @@
     });
     overlay.querySelectorAll('[data-party-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.partyView; rerender(); }));
     if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.51
+    if (A.Views.Plaza) A.Views.Plaza.bind(overlay); // v3.96
     const input = overlay.querySelector('[data-party-code]');
     if (input) {
       input.addEventListener('input', () => {
@@ -595,7 +606,7 @@
   function headerButton() {
     const P = A.Party;
     const st = P && P.role ? (P.status === 'connected' ? 'is-on' : 'is-wait') : '';
-    return `<button class="btn-ghost head-btn pt-head-btn ${st}" data-action="party" title="Jugar en grupo">${icon('party', 18)}<span>Grupo</span>${st ? '<i class="pt-dot"></i>' : ''}</button>${A.Views.Trade ? A.Views.Trade.headerButton() : ''}`;
+    return `<button class="btn-ghost head-btn pt-head-btn ${st}" data-action="party" title="Jugar en grupo">${icon('party', 18)}<span>Grupo</span>${st ? '<i class="pt-dot"></i>' : ''}${A.Views.Plaza && A.Views.Plaza.count() ? `<b class="pz-head-n">${A.Views.Plaza.count()}</b>` : ''}</button>${A.Views.Trade ? A.Views.Trade.headerButton() : ''}`;
   }
 
   // ============================================================
