@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.90.1: la tarjeta del Kraken bajo el agua
+
+- Bug que mandó Anibal: en la tarjeta del Kraken, las etiquetas JEFE y BAJO EL AGUA se salían de la tarjeta y tapaban el nombre. Ahora BAJO EL AGUA va colgada del borde de arriba de la tarjeta y el nombre entra entero.
+
 ## Versión 3.90.0: cada objeto con su propio dibujo
 
 - Pedido de Anibal: que cada arma, armadura, comida y objeto tenga un dibujo distinto. Antes 257 objetos compartían dibujo con otro (todas las espadas, hachas, martillos, bastones, lanzas y arcos eran el mismo dibujo con otro color, igual que muchas armaduras y pergaminos).

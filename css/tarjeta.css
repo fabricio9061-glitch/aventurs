@@ -133,3 +133,9 @@
   background: #c9932e; border: 0; color: #fff; text-shadow: none;
   font-size: 8.5px; font-weight: 700; padding: 0 4px; line-height: 13px;
 }
+
+/* v3.90.1: "Bajo el agua" va colgada del borde de arriba (como FUERTE en tarjetas angostas), así no tapa el nombre */
+.combat-view .cb-plate-main .cb-badge.is-submerged {
+  position: absolute; top: -8px; left: 8px; z-index: 3;
+  white-space: nowrap; font-size: 8.5px; line-height: 13px; padding: 0 5px; border-radius: 3px;
+}
