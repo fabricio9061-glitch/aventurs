@@ -74,6 +74,7 @@
       this.lastSeen = Date.now();
       this.closed = false;
       this.seq = 0;
+      this.sent = 0;          // v3.96: cuántos mensajes salieron (el grupo no repite fotos iguales)
       dc.on('data', (data) => this.recv(data));
       dc.on('close', () => this.close('closed'));
       dc.on('error', (err) => { console.warn('[Link] canal:', err && err.type); });
@@ -83,6 +84,7 @@
       if (this.closed || !this.dc || !this.dc.open) return false;
       let str;
       try { str = JSON.stringify(obj); } catch (e) { console.error('[Link] no se pudo armar el mensaje', e); return false; }
+      this.sent += 1;
       try {
         if (str.length <= CHUNK) {
           this.dc.send(`J${str}`);
@@ -271,6 +273,8 @@
     on,
     role: () => role,
     peers: () => [...conns.keys()],
+    /** v3.96: cuántos mensajes se le mandaron a esa conexión (cambia con cada envío). */
+    sentCount: (peerId) => { const c = conns.get(peerId); return c ? c.sent : -1; },
     isOpen: () => conns.size > 0,
   };
 })(window.Aventurs);
