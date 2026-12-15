@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.93.0: cada lugar con su propio dibujo
+
+- Pedido de Anibal: que los dibujos de las zonas y los pueblos sean todos distintos y vayan con su nombre. Antes los 103 lugares compartían el dibujo de su tipo (todas las aldeas iguales, todas las cuevas iguales, todos los mares iguales…).
+- Ahora cada lugar tiene **su ícono** (el redondo del mapa, de la cabecera del lugar, del viaje y del diario) y **su silueta** al fondo de la cabecera:
+  - Pueblo Inicial con techos de paja y el pozo; Piedrahonda con la fragua y el pico; Aldea de los Faroles con guirnaldas de faroles azules; Bastión del Alba con la muralla blanca y los estandartes dorados.
+  - Minas Olvidadas con vigas, rieles y la vagoneta; Cuevas Ancestrales con la boca tallada y dibujos antiguos; Lago Espejo con la montaña y la luna reflejadas; Puerto con muelle, grúa y barcos.
+  - Las guaridas muestran lo suyo: la telaraña de la Reina Araña, el trono de chatarra del Rey Goblin, el remolino del Kraken, las tres cabezas de la Hidra, el círculo con velas negras, el ojo rojo del Núcleo Omega…
+- Nada cambia de cómo se juega: solo los dibujos. Si se agrega un lugar nuevo sin dibujo propio, usa el de su tipo como antes.
+- Código: íconos en `js/core/zona-disenos.js` ('zone-<id>'), siluetas en `js/views/escenas-lugares.js` (A.Scenes.addById).
 ## Versión 3.92.0: la carta de la taberna y la ficha nueva
 
 - Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).
