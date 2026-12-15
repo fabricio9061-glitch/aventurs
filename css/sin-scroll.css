@@ -55,6 +55,16 @@
   .world2 .act2-label { font-size: 18px; }
 
   .world2 .lair-card { max-height: 34vh; overflow: hidden; }
+  /* v3.82.2: en la guarida, la ficha del jefe cede lugar (fitScreen la achica)
+     para que el panel de abajo (Misiones…) no quede cortado */
+  .world2 > .lair-card { flex: 0 1 auto; min-height: 0; }
+  .world2:has(> .lair-card) > .ztabs { min-height: 128px; }
+  .world2 .lair-card { padding-top: 12px; padding-bottom: 12px; }
+  .world2 .lair-portrait { width: 92px; height: 92px; }
+  .world2 .lair-altar { padding: 8px 12px; }
+  .world2 .lair-altar p { margin: 2px 0 4px; }
+  .world2 .lair-altar ul { flex-direction: row; flex-wrap: wrap; gap: 4px 22px; }
+  .world2 .lair-altar li span:nth-child(2) { flex: 0 1 auto; }
 
   /* el aviso: flota abajo, sobre el panel, y se va solo */
   .world2 > .note2.is-toast {
