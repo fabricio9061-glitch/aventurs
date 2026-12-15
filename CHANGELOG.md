@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.102.0: ficha de criatura nueva y las mismas habilidades salvaje o mascota
+
+- Pedido de Anibal: la ficha de cada criatura (bestiario y encuentros) ahora es un **libro de dos hojas** (boceto A). A la izquierda: nombre, nivel, rareza, el dibujo sobre el paisaje de su lugar, dónde vive, los 5 números y el dado. A la derecha: habilidades en dos columnas, cómo pelea, qué puede soltar y cómo es de mascota. Entra todo sin scroll (si no alcanza, la hoja se aprieta sola).
+- **Salvaje = mascota:** las habilidades que antes una criatura aprendía solo de mascota (Regeneración, Furia, Escurridizo…) ahora las tiene también salvaje. La ficha muestra una sola lista. El rasgo de familia (por ejemplo "Olfato de bestia") sigue siendo solo de salvaje y lo dice.
+- Pedido de Anibal: se revisaron las habilidades que aprendían de mascota. **Regeneración** queda solo para las que de verdad se regeneran: salamandra (la cola), cangrejo (las pinzas) y fénix. Se la sacamos a lobo, huargo, rata gigante, tortuga, oso, león, panda, sapo, tiburón, mantícora, quimera y los dinosaurios. También se sacaron Piel gruesa al perro salvaje y al slime (ya es gelatinoso), Picadura paralizante al compsognato y Furia a la araña (ahora aprende Picadura paralizante). La rata gigante y la tortuga aprenden Mordida feroz.
+- Para que el principio no se vuelva más difícil, las criaturas de nivel 1 a 6 que ganaron habilidades tienen menos vida: 12% menos por cada habilidad nueva, hasta 40% (por ejemplo, el lobo pasa de 15 a 11 y el perro salvaje de 10 a 6). Medido: sin compensar, en nivel 1 y 3 se ganaban unos 15 puntos menos; ahora la diferencia es de 0 a 6 puntos, y de nivel 10 para arriba queda casi igual. Las mascotas que perdieron Regeneración pegan igual pero aguantan menos en peleas largas.
+- Grupo: VERSION 75 (actualicen los dos).
+
 ## Versión 3.101.1: las tiradas en el resumen de la crónica
 
 - Pedido de Anibal: en la crónica por ronda no se veía cuánto salió en cada dado, y había que abrir "Ver tiradas" para verlo.

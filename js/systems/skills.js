@@ -700,12 +700,20 @@
   /** Ids de habilidades de una instancia, de un dato de criatura o de una mascota. */
   function idsOf(x) {
     if (!x) return [];
-    if (Array.isArray(x.skills)) return identIds(x, x.skills.filter((id) => LIB[id]));
     const d = speciesOf(x);
+    // v3.102.0: el dato de la especie (bestiario) muestra todas: las suyas y las que antes solo aprendía de mascota
+    if (d && d === x) return identIds(x, speciesSkills(d).filter((id) => LIB[id]));
+    if (Array.isArray(x.skills)) return identIds(x, x.skills.filter((id) => LIB[id]));
     if (!d || !Array.isArray(d.skills)) return [];
-    // v3.80.0: de mascota suma las habilidades que aprende con vos (petSkills de la especie)
-    const own = isPet(x) && Array.isArray(d.petSkills) ? d.petSkills.filter((id) => !d.skills.includes(id)) : [];
-    return identIds(x, d.skills.concat(own).filter((id) => LIB[id]));
+    return identIds(x, speciesSkills(d).filter((id) => LIB[id]));
+  }
+
+  /** v3.102.0: las habilidades de una especie, salvaje o mascota: las suyas y las que antes solo aprendía de mascota (petSkills). */
+  function speciesSkills(d) {
+    if (!d) return [];
+    const base = Array.isArray(d.skills) ? d.skills : [];
+    const own = Array.isArray(d.petSkills) ? d.petSkills.filter((id) => !base.includes(id)) : [];
+    return base.concat(own);
   }
   // v3.95.0: truco propio de cada jefe y rasgo de familia (js/systems/identidad.js)
   function identIds(x, list) { return A.Ident ? A.Ident.ids(x, list).filter((id) => LIB[id]) : list; }
@@ -1658,7 +1666,7 @@
 
   A.Skills = {
     LIB, SUMMONS, STAT_NAME,
-    get, info, all, idsOf, has, listFor,
+    get, info, all, idsOf, speciesSkills, has, listFor,
     petDodge, petReactions, // v3.9
     statMods, damageMult, bonusDamage, immune, regenOf, lifesteal, poisonBoost,
     deathBurst, shieldAbsorb, // v3.12

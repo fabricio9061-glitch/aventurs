@@ -92,11 +92,11 @@
   const D = (o) => Object.assign({ icon: '', tameable: false, autoLoot: true, _source: 'v338' }, o);
   const enemies = [
     // ---------------- el pasado ----------------
-    D({ id: 'compsognato', petSkills: ['doble', 'furia', 'paralizar', 'regeneracion'], name: 'Compsognato', tier: 12, category: 'weak', family: ['beast', 'reptile'], tags: ['small', 'pack'], biome: ['jungle'], speed: 15, regions: ['selva_helechos'], spawn: SPAWN(2, 4), ...stats(12, 'weak'), skills: ['manada', 'mordida', 'escurridizo'], tameable: true,
+    D({ id: 'compsognato', petSkills: ['doble', 'furia'], name: 'Compsognato', tier: 12, category: 'weak', family: ['beast', 'reptile'], tags: ['small', 'pack'], biome: ['jungle'], speed: 15, regions: ['selva_helechos'], spawn: SPAWN(2, 4), ...stats(12, 'weak'), skills: ['manada', 'mordida', 'escurridizo'], tameable: true,
       description: 'Un dinosaurio del tamaño de una gallina. Solo no asusta a nadie; el problema es que nunca anda solo.',
       sprite: { t: 'dino', b: '#7a8a3a', c: '#d0d890', h: '#4a5a2a', a: '#efe6d0', e: '#ffdd00', s: 0.7, o: { kind: 'raptor', stripes: true } },
       drops: [{ itemId: 'mat_hueso_dino', chance: 0.4, kind: 'own' }, { itemId: 'carne_cruda', chance: 0.3, kind: 'related' }] }),
-    D({ id: 'velocirraptor', petSkills: ['escurridizo', 'doble', 'furia', 'regeneracion'], name: 'Velocirraptor', tier: 12, category: 'normal', family: ['beast', 'reptile'], tags: ['pack', 'fast'], biome: ['jungle'], speed: 15, regions: ['selva_helechos', 'campamento_ambar'], spawn: SPAWN(1, 3), ...stats(12, 'normal', { dmg: 1.1, hp: 0.9 }), skills: ['manada', 'emboscada', 'zarpazo'], tameable: true,
+    D({ id: 'velocirraptor', petSkills: ['escurridizo', 'doble', 'furia'], name: 'Velocirraptor', tier: 12, category: 'normal', family: ['beast', 'reptile'], tags: ['pack', 'fast'], biome: ['jungle'], speed: 15, regions: ['selva_helechos', 'campamento_ambar'], spawn: SPAWN(1, 3), ...stats(12, 'normal', { dmg: 1.1, hp: 0.9 }), skills: ['manada', 'emboscada', 'zarpazo'], tameable: true,
       description: 'Rápido, listo y con una garra en cada pata como un cuchillo. Cazan en grupo: mientras uno te mira, otro te rodea.',
       sprite: { t: 'dino', b: '#8a6a3a', c: '#d8c090', h: '#4a3a20', a: '#efe6d0', e: '#ffdd00', o: { kind: 'raptor', stripes: true } },
       drops: [{ itemId: 'mat_garra_raptor', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_dino', chance: 0.25, kind: 'related' }, { itemId: 'carne_cruda', chance: 0.25, kind: 'related' }] }),
@@ -104,7 +104,7 @@
       description: 'De la tribu de los Colmillos, enemigos de los del Ámbar. Te ven como una presa rara y te tiran lanzas desde los helechos.',
       sprite: { t: 'humanoid', sk: '#b07a50', h: '#2a1a10', cl: '#8a6a3a', cl2: '#5a4020', m: '#e8e0c8', wd: '#6a4a2a', a: '#d0a040', e: '#201510', o: { size: 'medium', hair: 'messy', outfit: 'fur', weapon: 'spear', beard: 'short' } },
       drops: [{ itemId: 'mat_hueso_dino', chance: 0.35, kind: 'related' }, { itemId: 'mat_ambar', chance: 0.12, kind: 'related' }] }),
-    D({ id: 'pterodactilo', petSkills: ['picada', 'escurridizo', 'rafaga', 'furia', 'regeneracion'], name: 'Pterodáctilo', tier: 13, category: 'normal', family: ['beast', 'reptile', 'flying'], tags: ['flying'], biome: ['jungle', 'swamp', 'volcano'], speed: 14, regions: ['selva_helechos', 'pantano_brea', 'valle_volcanes'], spawn: SPAWN(1, 2), ...stats(13, 'normal', { hp: 0.85, dmg: 1.05 }), skills: ['vuelo', 'picotazo', 'chillido'], tameable: true,
+    D({ id: 'pterodactilo', petSkills: ['picada', 'escurridizo', 'rafaga', 'furia'], name: 'Pterodáctilo', tier: 13, category: 'normal', family: ['beast', 'reptile', 'flying'], tags: ['flying'], biome: ['jungle', 'swamp', 'volcano'], speed: 14, regions: ['selva_helechos', 'pantano_brea', 'valle_volcanes'], spawn: SPAWN(1, 2), ...stats(13, 'normal', { hp: 0.85, dmg: 1.05 }), skills: ['vuelo', 'picotazo', 'chillido'], tameable: true,
       description: 'Alas de cuero tan anchas como un carro y un pico largo como una espada. Baja en picada y vuelve a subir antes de que lo toques.',
       sprite: { t: 'ptero', b: '#8a5a3a', c: '#d0a070', wg: '#a06a4a', a: '#e0c080', r: '#d04020', e: '#ffdd00' },
       drops: [{ itemId: 'mat_cuero_ptero', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_dino', chance: 0.25, kind: 'related' }] }),
@@ -112,7 +112,7 @@
       description: 'Abre una gorguera de colores para asustarte y, cuando te quedás mirando, te escupe veneno a los ojos.',
       sprite: { t: 'dino', b: '#4a8a4a', c: '#c0d080', a: '#e0a030', r: '#d04020', e: '#ffdd00', o: { kind: 'dilo' } },
       drops: [{ itemId: 'mat_glandula_dilo', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_dino', chance: 0.25, kind: 'related' }] }),
-    D({ id: 'triceratops', petSkills: ['caparazon', 'furia', 'pisoton', 'regeneracion'], name: 'Triceratops', tier: 14, category: 'strong', family: ['beast', 'reptile'], tags: ['big', 'armored'], biome: ['swamp', 'volcano'], speed: 9, regions: ['pantano_brea', 'valle_volcanes'], spawn: SPAWN(1, 1), ...stats(14, 'strong', { hp: 1.0, dmg: 0.9 }), skills: ['embestida', 'piel_gruesa', 'derribo'], tameable: true,
+    D({ id: 'triceratops', petSkills: ['caparazon', 'furia', 'pisoton'], name: 'Triceratops', tier: 14, category: 'strong', family: ['beast', 'reptile'], tags: ['big', 'armored'], biome: ['swamp', 'volcano'], speed: 9, regions: ['pantano_brea', 'valle_volcanes'], spawn: SPAWN(1, 1), ...stats(14, 'strong', { hp: 1.0, dmg: 0.9 }), skills: ['embestida', 'piel_gruesa', 'derribo'], tameable: true,
       description: 'Tres cuernos, una gorguera de hueso y el carácter de un toro con dolor de muelas. No come carne, pero eso no lo hace menos peligroso.',
       sprite: { t: 'beast', b: '#7a6a4a', c: '#c0b080', a: '#a05a30', t: '#f0e8d0', o: { len: 18, h: 10, leg: 4, legW: 2.2, head: 4, snout: 2.4, ears: 'none', tail: 'dino', frill: true, horns: 'tri', headLow: true, cx: 19.5 } },
       drops: [{ itemId: 'mat_cuerno_tri', chance: 0.55, kind: 'own' }, { itemId: 'mat_hueso_dino', chance: 0.25, kind: 'related' }, { itemId: 'carne_gigante', chance: 0.25, kind: 'related' }] }),

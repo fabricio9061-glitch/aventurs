@@ -540,7 +540,7 @@
     // v2.5: instancias de partidas viejas no traen las habilidades
     if (!Array.isArray(inst.skills)) {
       const d = A.Data.getById('enemies', inst.id);
-      inst.skills = d && Array.isArray(d.skills) ? d.skills.slice() : [];
+      inst.skills = d && Array.isArray(d.skills) ? (A.Skills && A.Skills.speciesSkills ? A.Skills.speciesSkills(d) : d.skills.slice()) : [];
     }
   }
 

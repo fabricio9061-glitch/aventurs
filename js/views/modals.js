@@ -749,18 +749,15 @@
   }
 
   function renderCreature(payload) {
-    const html = renderCreatureInner(payload);
-    if (!payload || payload.back !== 'bestiary') return html;
-    // v3.1: desde el bestiario, un botón para volver
-    return html.replace(/(<\/div>\s*)$/, `<div class="creature-back"><button class="btn-ghost" data-back-bestiary>${A.ItemSprites ? A.ItemSprites.icon('skulls', { size: 18 }) : ''}<span>Volver al bestiario</span></button></div>$1`);
+    // v3.1: desde el bestiario, un botón para volver (v3.102.0: va en el pie del libro)
+    return renderCreatureInner(payload || {}, !!(payload && payload.back === 'bestiary'));
   }
 
-  function renderCreatureInner({ enemyId }) {
+  function renderCreatureInner({ enemyId }, back) {
     const e = A.Data.getById('enemies', enemyId);
     if (!e) return modalShell('Criatura', `<p class="muted">No encontrada.</p>`);
     // v3.1: bestiario: "???" hasta que la ves; habilidades y botín, cuando la conocés
     const known = !A.Bestiary || A.Bestiary.isKnown(e.id);
-    const studied = !A.Bestiary || A.Bestiary.isStudied(e.id);
     if (!known) {
       return modalShell('???', `
         <div class="creature-modal is-unknown">
@@ -772,98 +769,84 @@
             </div>
           </div>
           <p class="muted">Todavía no la viste. Explorá y viajá por las zonas para descubrirla: cuando la encuentres, entra a tu bestiario.</p>
+          ${back ? `<div class="creature-back"><button class="btn-ghost" data-back-bestiary>${A.ItemSprites ? A.ItemSprites.icon('skulls', { size: 18 }) : ''}<span>Volver al bestiario</span></button></div>` : ''}
         </div>`);
     }
+    return creatureBook(e, back);
+  }
+
+  /** v3.102.0: ficha de criatura como libro de dos hojas (boceto A): todo entra sin scroll. */
+  function creatureBook(e, back) {
+    const esc = A.Utils.escapeHtml;
+    const I = (n, s) => (A.ItemSprites ? A.ItemSprites.icon(n, { size: s || 18 }) : '');
+    const studied = !A.Bestiary || A.Bestiary.isStudied(e.id);
     const bk = A.Bestiary ? A.Bestiary.entry(e.id) : null;
-    const families = (e.family || []).map(escapeChip).join(' ');
-    const tags = (e.tags || []).map(escapeChip).join(' ');
     const canTame = !!e.tameable;
     const havePet = !!A.State.player.pet;
-    // v1.8.0: requisitos reales de domesticación (nivel, jefe, inteligencia)
     const tameCheck = canTame && A.Tame ? A.Tame.canTame(e.id) : null;
     const tameBlocked = tameCheck && !tameCheck.ok && !['missing-item', 'already-have-pet'].includes(tameCheck.reason);
     const diet = canTame && A.Tame ? A.Tame.dietInfo(e) : null;
-    const body = `
-      <div class="creature-modal">
-        <div class="creature-modal-header">
-          <div class="creature-modal-icon">${A.Sprites ? A.Sprites.html(e, { size: 80 }) : ''}</div>
-          <div>
-            <div class="creature-modal-name">${A.Utils.escapeHtml(e.name)}</div>
-            <div class="creature-modal-meta dim">
-              <span class="pill pill-tier">Nivel ${e.tier}</span>
-              <span class="pill">${categoryLabel(e.category, e)}</span>
-              ${canTame ? `<span class="pill pill-tameable">Domable</span>` : ''}
-            </div>
-          </div>
-        </div>
-        ${creatureDiceBlock(e)}
-        ${canTame && A.Tame.rarityOf ? (() => { const r = A.Tame.rarityOf(e); const R = A.Balance.Pet.RARITY[r] || {}; const hp = Math.round(((R.hp || 1) - 1) * 100), dm = Math.round(((R.dmg || 1) - 1) * 100); return `<p class="creature-rar"><span class="rarity-tag rarity-${r}">${A.Tame.rarityLabel(e)}</span><span class="dim small">como mascota: +${hp}% vida${dm ? `, +${dm}% daño` : ''}${R.armor ? `, +${R.armor} armadura` : ''}${R.attack ? `, +${R.attack} precisión` : ''}</span></p>`; })() : ''}
-        ${canTame && A.Tame.bondText && A.Tame.bondText(e.id) ? `<p class="creature-bond">${A.UI ? A.UI.icon('paw', 14) : ''}<span>${A.Utils.escapeHtml(A.Tame.bondText(e.id))}</span></p>` : ''}
-        ${creatureWhere(e)}
-        <div class="creature-stats">
-          <div class="stat-row"><span class="dim">Salud</span><span class="num">${e.health}</span></div>
-          <div class="stat-row"><span class="dim">Daño</span><span class="num">${e.damage}</span></div>
-          <div class="stat-row"><span class="dim">Precisión</span><span class="num">+${e.attack != null ? e.attack : '?'}</span></div>
-          <div class="stat-row"><span class="dim">Armadura</span><span class="num">${e.armor}</span></div>
-          <div class="stat-row"><span class="dim">Velocidad</span><span class="num">${e.speed}</span></div>
-        </div>
-        ${studied ? (() => {
-          // v2.5: pasivas y activas de la criatura
-          const list = A.Skills ? A.Skills.listFor(e) : [];
-          const drops = A.Bestiary ? A.Bestiary.dropsOf(e) : [];
-          const how = A.Tactics && A.Tactics.describe ? A.Tactics.describe(e) : null; // v3.42
-          return `
-            ${how ? `<div class="creature-skills creature-how">
-              <div class="creature-skills-title">Cómo pelea</div>
-              <div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon('target', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(how.styleName)}</b> <span class="dim">· ${how.iqName}</span><br><span class="dim small">${A.Utils.escapeHtml(how.text)}</span></span></div>
-            </div>` : ''}
-            ${list.length ? `<div class="creature-skills">
-              <div class="creature-skills-title">Habilidades</div>
-              ${list.map((sk) => `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon(sk.icon || 'star', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(sk.name)}</b> <span class="dim">· ${sk.family ? 'rasgo de su familia' : sk.phase ? 'truco de jefe' : sk.kind === 'passive' ? 'pasiva' : 'activa'}</span><br><span class="dim small">${A.Utils.escapeHtml(sk.text || '')}</span></span></div>`).join('')}
-            </div>` : ''}
-            ${canTame && Array.isArray(e.petSkills) && e.petSkills.length && A.Skills ? (() => {
-              const extra = e.petSkills.filter((id) => !(e.skills || []).includes(id)).map((id) => A.Skills.get(id)).filter(Boolean);
-              return extra.length ? `<div class="creature-skills creature-petskills">
-              <div class="creature-skills-title">De mascota además aprende</div>
-              ${extra.map((sk) => `<div class="creature-skill">${A.ItemSprites ? A.ItemSprites.icon(sk.icon || 'star', { size: 20 }) : ''}<span><b>${A.Utils.escapeHtml(sk.name)}</b> <span class="dim">· ${sk.family ? 'rasgo de su familia' : sk.phase ? 'truco de jefe' : sk.kind === 'passive' ? 'pasiva' : 'activa'}</span><br><span class="dim small">${A.Utils.escapeHtml(sk.text || '')}</span></span></div>`).join('')}
-            </div>` : '';
-            })() : ''}
-            ${drops.length ? `<div class="creature-skills creature-drops">
-              <div class="creature-skills-title">Puede soltar</div>
-              <div class="creature-drop-list">${drops.slice(0, 10).map((d) => `<span class="creature-drop" title="${Math.round(d.chance * 100)}%">${A.ItemSprites ? A.ItemSprites.html(d.id, { size: 22 }) : ''}<span>${A.Utils.escapeHtml(d.name)}</span></span>`).join('')}</div>
-            </div>` : ''}`;
-        })() : `<p class="creature-secret">${A.ItemSprites ? A.ItemSprites.icon('question', { size: 18 }) : ''}<span>Sus habilidades y su botín, todavía no. Observala al explorar o vencela ${A.Bestiary ? A.Bestiary.KNOW_KILLS : 3} veces.</span></p>`}
-        ${bk && bk.killed ? `<p class="muted small">La venciste ${bk.killed} ${bk.killed === 1 ? 'vez' : 'veces'}.</p>` : ''}
-        <div class="creature-notes">
-          <p class="muted small">Aparece al explorar o al viajar por la zona. A veces sale de élite (alfa, campeón o mayor): más fuerte y con mejor botín.</p>
-          ${canTame && !tameBlocked ? `<p class="muted small">Se puede domar si es el último enemigo en pie y tenés la comida que le gusta${diet ? ` (come ${A.Utils.escapeHtml(diet.eats)})` : ''}.</p>` : ''}
-          ${tameBlocked ? `<p class="muted small">No se puede domar: ${A.Utils.escapeHtml(A.Tame.reasonText(tameCheck.reason))}${tameCheck.requiredLevel ? ` (nivel ${tameCheck.requiredLevel})` : ''}.</p>` : ''}
-          ${canTame && havePet ? `<p class="muted small">Ya tenés una mascota: para domar otra, primero liberá a ${A.Utils.escapeHtml(A.State.player.pet.name)} (botón "Liberar" en su ficha, en la barra del costado).</p>` : ''}
-        </div>
-      </div>
-    `;
-    return modalShell(e.name, body);
-  }
-
-  /** La dificultad del dado de una criatura y lo que tenés que sacar vos. */
-  function creatureDiceBlock(e) {
+    const rar = canTame && A.Tame && A.Tame.rarityOf ? A.Tame.rarityOf(e) : null;
+    const R = rar ? (A.Balance.Pet.RARITY[rar] || {}) : {};
+    const bonus = rar ? [`+${Math.round(((R.hp || 1) - 1) * 100)}% vida`, R.dmg > 1 ? `+${Math.round((R.dmg - 1) * 100)}% daño` : '', R.armor ? `+${R.armor} armadura` : '', R.attack ? `+${R.attack} precisión` : ''].filter(Boolean) : [];
+    const bond = canTame && A.Tame.bondText ? A.Tame.bondText(e.id) : '';
+    // fondo: el paisaje de pelea de su lugar
+    const BG = { volcano: 'volcan', forest: 'bosque', cave: 'cueva', crypt: 'cripta', swamp: 'pantano', mountain: 'montana', desert: 'desierto', plains: 'campo', village: 'pueblo', jungle: 'selva', coast: 'costa', sea: 'costa', ruins: 'ruinas', arcane: 'arcano', sky: 'cielo', space: 'espacio', hell: 'infierno', abyss: 'abismo', dream: 'sueno' };
+    const kinds = (A.ArenaBg && A.ArenaBg.kinds) || [];
+    const bgKind = e.category === 'boss' && kinds.includes(`jefe-${e.id}`) ? `jefe-${e.id}` : (BG[(e.biome || [])[0]] || (kinds.includes((e.biome || [])[0]) ? e.biome[0] : 'bosque'));
+    const bgUrl = A.ArenaBg ? A.ArenaBg.url(bgKind) : '';
+    const stats = [['heart', 'Vida', e.health], ['swords', 'Daño', e.damage], ['target', 'Precisión', `+${e.attack != null ? e.attack : '?'}`], ['shield', 'Armadura', e.armor], ['boot', 'Velocidad', e.speed]];
+    // dado
     const dc = e.difficulty != null ? e.difficulty : 10;
     const p = A.State.player;
     const atk = p && A.Balance && A.Balance.playerCombatStats ? (A.Balance.playerCombatStats(p).attack || 0) : 0;
     const need = Math.max(2, Math.min(20, dc - atk));
     const pct = A.Balance && A.Balance.hitChance ? Math.round(A.Balance.hitChance(atk, dc) * 100) : null;
-    return `
-      <div class="creature-dice">
-        ${A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(dc, { size: 44 }) : `<b>${dc}</b>`}
-        <div class="creature-dice-text">
-          <div class="creature-dice-title">Dificultad del dado: ${dc}</div>
-          <div class="muted small">Con tu precisión (+${atk}) necesitás sacar <b>${need} o más</b> en el dado de 20${pct != null ? ` (${pct}% de acertarle)` : ''}.</div>
-        </div>
+    const left = `
+      <section class="cbk-page cbk-left">
+        <header class="cbk-head"><h2 class="cbk-name">${esc(e.name)}</h2><button class="modal-close" data-modal-close aria-label="Cerrar">×</button></header>
+        <div class="cbk-chips"><span class="pill pill-tier">Nivel ${e.tier}</span><span class="pill">${categoryLabel(e.category, e)}</span>${rar ? `<span class="rarity-tag rarity-${rar}">${esc(A.Tame.rarityLabel(e))}</span>` : ''}</div>
+        <div class="cbk-art" ${bgUrl ? `style="background-image:url('${bgUrl}')"` : ''}>${A.Sprites ? A.Sprites.html(e, { size: 176 }) : ''}</div>
+        ${creatureWhere(e)}
+        <div class="cbk-stats">${stats.map(([ic, l, v]) => `<div>${I(ic, 18)}<span>${l}</span><b class="num">${esc(String(v))}</b></div>`).join('')}</div>
+        <div class="cbk-dice">${A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(dc, { size: 40 }) : `<b>${dc}</b>`}<div><b>Dado ${dc}</b><span>Con tu precisión (+${atk}) sacá <b>${need} o más</b>${pct != null ? ` · ${pct}% de acertarle` : ''}</span></div></div>
+      </section>`;
+    let right;
+    if (studied) {
+      const list = A.Skills ? A.Skills.listFor(e) : [];
+      const petIds = canTame && A.Skills ? A.Skills.idsOf({ species: e.id }) : null;
+      const tag = (sk) => sk.family ? 'rasgo de su familia' : sk.phase ? 'truco de jefe' : sk.kind === 'passive' ? 'pasiva' : 'activa';
+      const drops = A.Bestiary ? A.Bestiary.dropsOf(e) : [];
+      const how = A.Tactics && A.Tactics.describe ? A.Tactics.describe(e) : null;
+      right = `
+        <h3 class="cbk-title">Habilidades${canTame ? ' <small>salvaje o de mascota, las mismas</small>' : ''}</h3>
+        <div class="cbk-skills">${list.map((sk) => `<div class="cbk-sk is-${sk.kind}">${I(sk.icon || 'star', 22)}<div><div class="cbk-sk-h"><b>${esc(sk.name)}</b><i>${tag(sk)}${petIds && !petIds.includes(sk.id) ? ' · solo salvaje' : ''}</i></div><p>${esc(sk.text || '')}</p></div></div>`).join('')}</div>
+        <div class="cbk-two">
+          ${how ? `<div><h3 class="cbk-title">Cómo pelea</h3><p class="cbk-line">${I('target', 18)}<span><b>${esc(how.styleName)}</b> · ${how.iqName}<br><small>${esc(how.text)}</small></span></p></div>` : ''}
+          ${drops.length ? `<div><h3 class="cbk-title">Puede soltar</h3><div class="cbk-drops">${drops.slice(0, 10).map((d) => `<span class="cbk-drop" title="${esc(d.name)} · ${Math.round(d.chance * 100)}%">${A.ItemSprites ? A.ItemSprites.html(d.id, { size: 26 }) : esc(d.name)}<em>${Math.round(d.chance * 100)}%</em></span>`).join('')}</div></div>` : ''}
+        </div>`;
+    } else {
+      right = `
+        <h3 class="cbk-title">Habilidades</h3>
+        <p class="creature-secret">${I('question', 18)}<span>Sus habilidades y su botín, todavía no. Observala al explorar o vencela ${A.Bestiary ? A.Bestiary.KNOW_KILLS : 3} veces.</span></p>`;
+    }
+    const petNotes = [];
+    if (canTame && !tameBlocked) petNotes.push(`Se doma si es la última en pie y tenés su comida${diet ? ` (come ${esc(diet.eats)})` : ''}.`);
+    if (tameBlocked) petNotes.push(`No se puede domar: ${esc(A.Tame.reasonText(tameCheck.reason))}${tameCheck.requiredLevel ? ` (nivel ${tameCheck.requiredLevel})` : ''}.`);
+    if (canTame && havePet) petNotes.push(`Ya tenés a ${esc(A.State.player.pet.name)}: para domar otra, primero liberala.`);
+    const petBox = canTame ? `
+        <div class="cbk-pet">${I('paw', 18)}<span><b>De mascota:</b> ${bonus.join(', ')}.${bond ? ` ${esc(bond)}` : ''}${petNotes.length ? `<br><small>${petNotes.join(' ')}</small>` : ''}</span></div>` : '';
+    const killed = bk && bk.killed ? `La venciste ${bk.killed} ${bk.killed === 1 ? 'vez' : 'veces'}` : '';
+    const body = `
+      <div class="cbk">
+        ${left}
+        <section class="cbk-page cbk-right">
+          ${right}
+          ${petBox}
+          <footer class="cbk-foot">${back ? `<button class="btn-ghost" data-back-bestiary>${I('skulls', 18)}<span>Volver al bestiario</span></button>` : '<span></span>'}<span class="cbk-kills">${killed}</span></footer>
+        </section>
       </div>`;
-  }
-
-  function escapeChip(s) {
-    return `<span class="creature-chip-mini">${A.Utils.escapeHtml(s)}</span>`;
+    return modalShell(e.name, body, { cls: 'is-creature-book', noHeader: true });
   }
 
   function categoryLabel(c, e) { // eslint-disable-line no-unused-vars
@@ -1704,6 +1687,12 @@
     if (id === 'creature') {
       const back = overlay.querySelector('[data-back-bestiary]');
       if (back) back.addEventListener('click', () => A.State.openModal('journal', { tab: 'bestiary' }));
+      // v3.102.0: sin scroll: si una hoja del libro no alcanza, se aprieta
+      overlay.querySelectorAll('.cbk-page').forEach((pg) => {
+        const over = () => pg.scrollHeight > pg.clientHeight + 1;
+        if (over()) pg.classList.add('is-tight');
+        if (over()) pg.classList.add('is-tighter');
+      });
     }
 
     if (id === 'all-creatures') {
