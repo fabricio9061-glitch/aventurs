@@ -2787,6 +2787,52 @@
   }
 
   /** Sombra viviente: una sombra larga que sale de un charco oscuro y estira las manos hacia tus pies. */
+  // v3.106: unicornio con cuerpo de caballo (sobre la base de la pesadilla):
+  // cuello arqueado, cabeza chica de hocico redondo, patas finas con cascos,
+  // crin y cola de mechones, cuerno largo en espiral.
+  function planUnicorn(P, o) {
+    const u = o.breath ? 0.5 : 0;
+    // cola: sale hacia atrás en curva y cae en mechones
+    P.line(bez([24.6, 14.2], [28.4, 12.6], [30.2, 16.6], [30.6, 22.4 - u], 12), 1.9, 0.5, 'h');
+    P.line(bez([24.8, 15.2], [27.2, 16.6], [27.6, 21], [28.6, 24.6 - u], 10), 1.3, 0.3, 'h~');
+    P.line(bez([25.6, 14], [29.2, 14.4], [31, 19], [31.2, 21.6 - u], 8), 0.8, 0.25, 'h');
+    // patas de lejos
+    P.line([[21.4, 19], [23.6, 22.6], [23.2, 26.6], [23.4, 28.2]], 1.25, 0.65, 'b~');
+    P.line([[12.6, 18.8], [12.4, 23], [12.6, 26.8], [12.4, 28.2]], 1.15, 0.65, 'b~');
+    P.rect(22.6, 28.1, 1.7, 1.1, 'a~'); P.rect(11.6, 28.1, 1.7, 1.1, 'a~');
+    // cuerpo, pecho, grupa y cuello arqueado
+    P.ell(18, 16.4, 7.2, 4, 'b');
+    P.ell(12.6, 15.8, 3.4, 3.6, 'b');
+    P.ell(22.8, 15.6, 3.6, 3.7, 'b');
+    P.line(bez([12.6, 14.6], [12.2, 11.4], [10.6, 8.8], [8.6, 6.8], 10), 3, 2, 'b');
+    // cabeza chica, hocico redondo (mira a la izquierda)
+    P.ell(8, 7.2, 2.6, 2.3, 'b');
+    P.line([[7.4, 8.2], [5.4, 10], [4, 11.2]], 2.2, 1.9, 'b');
+    P.ell(4, 11.3, 1.6, 1.4, 'b');
+    P.recolor(['b'], 'c', (x, y) => inE(x, y, 4.2, 11.4, 1.4, 1.1));
+    P.poly([[8.6, 5.6], [9.4, 2.4], [10.2, 5.4]], 'b');
+    // patas de cerca, finas, con rodilla, menudillo y casco
+    P.line([[14, 18.6], [13.6, 22.2], [13.8, 23.4], [13.4, 26.8], [13.2, 28]], 1.45, 0.7, 'b');
+    P.line([[23, 18.8], [25.2, 22.6], [24.6, 26.6], [24.8, 28]], 1.5, 0.7, 'b');
+    P.rect(12.3, 28, 1.9, 1.2, 'a'); P.rect(23.8, 28, 1.9, 1.2, 'a');
+    // panza con sombra suave
+    P.recolor(['b'], 'b~', (x, y) => y > 18.6 && x > 12 && x < 24.5 && y < 20.6);
+    // crin: mechones que caen por el costado del cuello
+    for (let i = 0; i < 6; i++) {
+      const t = i / 5, bx = 8.6 + t * 4.2, by = 5.4 + t * 8.2;
+      P.line([[bx, by], [bx + 1.6, by + 1.4 + u * 0.5], [bx + 2, by + 3.6 + u]], 1.1, 0.3, i % 2 ? 'h~' : 'h');
+    }
+    P.line([[8.4, 5.2], [7.2, 6.6], [6.6, 8]], 0.9, 0.3, 'h'); // flequillo
+    // cuerno en espiral
+    P.line([[7.6, 5.4], [4.6, 0.6]], 0.95, 0.25, 'a');
+    for (let i = 0; i < 4; i++) P.fine(7 - i * 0.75, 4.4 - i * 1.2, 'a~');
+    // ojo grande con brillo, ollar y rubor
+    if (o.blink) P.rect(6.4, 7.6, 1.6, 0.5, 'k');
+    else { P.rect(6.4, 7, 1.6, 1.4, 'e'); P.fine(6.6, 7.2, 'hl'); P.fine(7.6, 8, 'hl'); }
+    P.fine(3, 11, 'k');
+    P.fine(5.6, 10.2, 'r');
+  }
+
   function planShadow(P, o) {
     const u = o.breath ? 0.6 : 0;
     // el charco en el piso
@@ -3442,7 +3488,7 @@
   }
 
   const PLANS = {
-    skyTitan: planSkyTitan, virus: planVirus, nightmare: planNightmare, shadow: planShadow, echo: planEcho, apparition: planApparition, damned: planDamned, // v3.58.0
+    skyTitan: planSkyTitan, virus: planVirus, nightmare: planNightmare, unicorn: planUnicorn, shadow: planShadow, echo: planEcho, apparition: planApparition, damned: planDamned, // v3.58.0
     youngDragon: planYoungDragon, redDragon: planRedDragon, stormDragon: planStormDragon, emeraldDragon: planEmeraldDragon, hydra: planHydra, // v3.57.0
     wyvern: planWyvern, // v3.57.0
     elderDragon: planElderDragon, // v3.56.0
@@ -3506,7 +3552,7 @@
     kitsune: { plan: 'beast', s: 0.9, dx: -3, p: { b: '#f4ecdc', c: '#ffffff', a: '#c83a2a', e: '#ff6a20' }, o: { len: 16, h: 7.5, leg: 4.5, legW: 1.3, head: 3.9, snout: 4, snoutH: 2.3, ears: 'pointy', tail: 'plume', tailTip: 'a', tails: 1, tailRoom: 3.5, neck: 1.5, eyes: 'glow' } },
     kyubi: { plan: 'beast', s: 0.98, dx: -3.5, p: { b: '#f4ecdc', c: '#ffffff', a: '#c83a2a', e: '#ff6a20' }, o: { len: 16, h: 7.5, leg: 4.5, legW: 1.3, head: 3.9, snout: 4, snoutH: 2.3, ears: 'pointy', tail: 'plume', tailTip: 'a', tails: 9, tailRoom: 3.5, neck: 1.5, eyes: 'glow' } }, // v3.8: la de nueve colas
     cthulhu: { plan: 'humanoid', p: { sk: '#3a6a4a', h: '#1a3a2a', cl: '#1a2a20', cl2: '#0e1a14', wg: '#2a3a2e', a: '#6a8a5a', e: '#e0ff60' }, o: { size: 'huge', head: 'octopus', wings: 'bat', outfit: 'none', claws: true, weapon: 'none' } },
-    unicornio: { plan: 'beast', s: 1, p: { b: '#f4f2fa', c: '#ffffff', h: '#c8a0f0', a: '#f0d060', e: '#6a4ac8', o: '#b8b0c8' }, o: { len: 17, h: 9.5, leg: 7, legW: 1.3, head: 3.8, snout: 3.8, snoutH: 2.6, ears: 'pointy', tail: 'bushy', neck: 3.4, mane: 'horse', feet: 'hoof', horns: 'unicorn' } },
+    unicornio: { plan: 'unicorn', s: 1, p: { b: '#eef0fc', c: '#fbe4f6', h: '#a8d4fa', a: '#f6c844', e: '#2a40c8', o: '#8a93e0', r: '#f4c0e4' } }, // v3.106: forma de caballo
     ciervo_astral: { plan: 'beast', s: 0.96, p: { b: '#c8d0f0', c: '#ffffff', a: '#9af0d0', e: '#3a6ac8' }, o: { len: 16, h: 9, leg: 7, legW: 1.2, head: 3.6, snout: 3.4, snoutH: 2.4, ears: 'pointy', tail: 'thin', neck: 3, horns: 'goat' } },
     pesadilla: { plan: 'nightmare', s: 1, p: { b: '#3a2a5a', c: '#8a6ac0', e: '#ff3a6a', t: '#d0c0f0' } }, // v3.58.0: caballo de humo
     // v3.58.0: dibujos propios para los que parecían fantasmas
