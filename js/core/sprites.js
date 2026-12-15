@@ -29,6 +29,9 @@
   // v3.47: cada trazo del lápiz tiene un número (para dibujar la línea donde
   // una parte de adelante tapa a una de atrás del mismo color).
   let PID = null, pidNow = 0;
+  // Estilos de dibujo (bocetos): otro archivo registra cómo se pinta la grilla.
+  const STYLES = {};
+  let STYLE = null, CUR_PLAN = null;
 
   // ============================================================
   // Colores
@@ -343,6 +346,7 @@
 
   /** Pasa de claves a colores: sombreado por bordes + contorno exterior. */
   function finalize(g, pal) {
+    if (CUR_PLAN && STYLE && STYLES[STYLE]) return STYLES[STYLE].fin(g, pal, { W, R, PID, plan: CUR_PLAN, get, mix, shade, rgb, hex, FLAT, NO_OUTLINE, baseKey });
     if (R > 1) return finalizeHi(g, pal);
     const col = new Array(N * N).fill(null);
     for (let y = 0; y < N; y++) {
@@ -3789,9 +3793,10 @@
   }
 
   function renderCols(spec, frame) {
-    const keepR = R, keepW = W, keepPid = PID;
-    R = HI; W = N * HI;
+    const keepR = R, keepW = W, keepPid = PID, keepPlan = CUR_PLAN;
+    R = (STYLE && STYLES[STYLE] && STYLES[STYLE].hi) || HI; W = N * R;
     PID = new Int32Array(W * W); pidNow = 0;
+    CUR_PLAN = spec.plan || 'beast';
     try {
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
@@ -3800,7 +3805,7 @@
       (PLANS[spec.plan] || planBeast)(P, o);
       if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
       return { cols: finalize(g, resolvePalette(spec.p || {})), w: W };
-    } finally { R = keepR; W = keepW; PID = keepPid; }
+    } finally { R = keepR; W = keepW; PID = keepPid; CUR_PLAN = keepPlan; }
   }
 
   function colsToSvg(res) {
@@ -3846,7 +3851,7 @@
   // v3.21.4: la silueta se dibuja en el dibujo mismo (un filtro CSS
   // la dejaba vacía en el iPhone).
   function urlForSpec(spec, silhouette, frame) {
-    const key = (silhouette ? 'sil:' : '') + (frame ? `f${frame}:` : '') + JSON.stringify(spec);
+    const key = (STYLE ? `st:${STYLE}:` : '') + (silhouette ? 'sil:' : '') + (frame ? `f${frame}:` : '') + JSON.stringify(spec);
     if (cache.has(key)) return cache.get(key);
     const res = renderCols(spec, frame);
     if (silhouette) res.cols = res.cols.map((c) => (c ? '#76644a' : null));
@@ -4111,6 +4116,9 @@
     SPECIES, HEROES: Object.keys(HEROES), PLANS: Object.keys(PLANS), PLAN_LABELS,
     _kit: { N, bez, inE, inPoly, shade, mix, hashStr, hsl, renderCustom, imgTag },
     /** v3.83: otros archivos suman dibujos propios (planes) y especies. */
+    addStyle(name, def) { STYLES[name] = def; },
+    setStyle(name) { STYLE = name && STYLES[name] ? name : null; },
+    getStyle() { return STYLE; },
     addPlans(plans, floaters) { Object.assign(PLANS, plans); for (const f of floaters || []) FLOATERS.add(f); cache.clear(); },
   };
 })(window.Aventurs);
