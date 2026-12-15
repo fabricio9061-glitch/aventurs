@@ -47,8 +47,12 @@
       label: 'herbívoro', eats: 'semillas, pan y frutas',
       foods: ['semillas', 'baya_negra', 'pan', 'queso', 'cactus_carnoso', 'manzana', 'zanahoria', 'pan_elfico'], // v3.9: frutas y verduras
     },
+    maquina: { // v3.105.0: el perro robot
+      label: 'máquina', eats: 'aceite',
+      foods: ['lata_aceite', 'bateria_runica'],
+    },
   };
-  const DIET_BY_TAME_ITEM = { carne_cruda: 'carnivoro', pescado_fresco: 'pescado', semillas: 'herbivoro', manzana: 'herbivoro' }; // v3.9
+  const DIET_BY_TAME_ITEM = { carne_cruda: 'carnivoro', pescado_fresco: 'pescado', semillas: 'herbivoro', manzana: 'herbivoro', lata_aceite: 'maquina' }; // v3.9
 
   // v3.30.0: tamaño de cada mascota → cuánta saciedad aguanta (A.Balance.Pet.SIZE_FOOD)
   const PET_SIZE = {
@@ -60,6 +64,11 @@
     tortuga: 'grande', cangrejo: 'grande', oso: 'grande', leon: 'grande', panda: 'grande', ciervo_astral: 'grande',
     huargo: 'grande', unicornio: 'grande', fenix: 'grande',
     tiburon: 'enorme', manticora: 'enorme', quimera: 'enorme', grifo: 'enorme',
+    // v3.105.0: las que se pueden domar desde esta versión
+    gaviota_ladrona: 'chica', murcielago_vampiro: 'chica',
+    escarabajo_minero: 'mediana', medusa_abisal: 'mediana', pez_abisal: 'mediana', cocatriz: 'mediana', sanguijuela_gigante: 'mediana',
+    escorpion_gigante: 'grande', tentaculo: 'grande', lobo_bruma: 'grande', lobo_escarcha: 'grande', dilofosaurio: 'grande', raptor_alfa: 'grande', escorpion_cristal: 'grande', lodo_primordial: 'grande', sabueso_infernal: 'grande', bestia_sangre: 'grande', medusa_estelar: 'grande', perro_robot: 'grande',
+    serp_marina: 'enorme', cangrejo_abisal: 'enorme', calamar_gigante: 'enorme', grifo_tormenta: 'enorme', basilisco: 'enorme', mamut: 'enorme', estegosaurio: 'enorme', anquilosaurio: 'enorme', espinosaurio: 'enorme', roc: 'enorme', calamar_niebla: 'enorme', murcielago_colosal: 'enorme', pteranodonte_fuego: 'enorme', yeti: 'enorme', yeti_anciano: 'enorme', gusano_arena: 'enorme', gusano_cienaga: 'enorme', gusano_cristal: 'enorme', gusano_lunar: 'enorme', cancerbero: 'enorme', braquiosaurio: 'enorme', arana_colosal: 'enorme', cienpies_titan: 'enorme', serpiente_niebla: 'enorme', simio_cresta: 'enorme', varano_hueso: 'enorme', cocodrilo_titan: 'enorme', cangrejo_titan: 'enorme', larva_luminosa: 'enorme', polilla_sol: 'enorme', cria_abismo: 'enorme',
   };
   const SIZE_BY_CATEGORY = { weak: 'chica', normal: 'mediana', strong: 'grande', boss: 'enorme' };
   const SIZE_LABEL = { chica: 'chica', mediana: 'mediana', grande: 'grande', enorme: 'enorme' };
@@ -165,6 +174,7 @@
 
   function isInstinctive(enemy) {
     if (!enemy || !enemy.family) return false;
+    if (enemy.instinct) return true; // v3.105.0: perros del infierno y simios: de familia lista, pero se doman
     return !enemy.family.some((f) => INTELLIGENT.includes(f));
   }
 
