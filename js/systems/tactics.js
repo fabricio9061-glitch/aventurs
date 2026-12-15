@@ -209,8 +209,7 @@
    * (las que una criatura lista no deja pasar). opts: [{ sk, w }].
    */
   function adjust(x, opts, k) {
-    const n = iq(x);
-    if (!n) return opts;
+    const n = iq(x); // v3.98.1 (pedido de Anibal): todas eligen con cabeza; las que piensan más, además, con estilo
     const p = A.State.player;
     const mine = ratio(x.hp, x.maxHp);
     const theirs = p ? ratio(p.hp, p.maxHp) : 1;
@@ -237,6 +236,8 @@
           if (mine < 0.5) w *= 2; // v3.23: herida, se cubre
           break;
         case 'debuff':
+          // v3.98.1: si estás por caer, te remata en vez de gastar el turno en un hechizo sin daño
+          if (theirs < 0.25 && !(sk.status === 'noheal' && p && isHealer(p))) { w *= 0.3; break; }
           if (sk.status === 'noheal' && p && isHealer(p)) { w *= 3; if (n >= 2) urgent = true; }
           else if (n >= 2 && CONTROL.includes(sk.status) && theirs > 0.5) w *= 2; // al más peligroso, cuando está entero
           else if (n >= 2 && sk.status === 'silence' && p && p.hasMagic) w *= 2;
@@ -285,8 +286,8 @@
       return 'fled';
     }
     // Los escoltas se ponen delante del jefe herido (una vez por ronda)
-    if (n >= 1 && x.category !== 'boss') {
-      const boss = alive.find((e) => e !== x && (e.category === 'boss' || e.miniBoss) && ratio(e.hp, e.maxHp) < 0.6);
+    if (x.category !== 'boss') {
+      const boss = alive.find((e) => e !== x && (e.category === 'boss' || e.miniBoss) && (n >= 1 ? ratio(e.hp, e.maxHp) < 0.6 : danger(e)));
       if (boss && (c._covered || 0) !== c.round && !A.Balance.stackFull(boss, 'guard')) {
         c._covered = c.round;
         A.Balance.stackEffect(boss, 'guard', 2, 2, 'escolta');
@@ -615,6 +616,16 @@
     }
     const heal = opts.find((o) => o.sk.act === 'heal');
     if (heal && x.hp < x.maxHp && (ratio(x.hp, x.maxHp) < 0.35 || danger(x))) return { sk: heal.sk, who: x };
+    // v3.98.1: sin cura a mano, Bendición de vida (a todos) si alguno de los suyos se cae
+    const gv = opts.find((o) => o.sk.act === 'vigor' && o.sk.group);
+    if (gv && k.alive().some((e) => danger(e) && !A.Balance.stackFull(e, 'vigor'))) return { sk: gv.sk, who: x };
+    // v3.98.1: y si la que se cae es ella: Vigor o Guardia para aguantar
+    if (danger(x)) {
+      const v = opts.find((o) => o.sk.act === 'vigor' && !A.Balance.stackFull(x, 'vigor'));
+      if (v) return { sk: v.sk, who: x };
+      const g = opts.find((o) => o.sk.act === 'guard' && !A.Balance.stackFull(x, 'guard') && !(x.effects || []).some((e) => e.type === 'guard'));
+      if (g) return { sk: g.sk, who: x };
+    }
     return null;
   }
 
@@ -622,7 +633,7 @@
     if (!c || !x || !opts || !opts.length) return null;
     // 1. curarse a tiempo o salvar a la compañera que se cae (todas, piensen mucho o poco)
     const r = rescue(c, x, opts, k);
-    if (r) { x._healWho = r.who; return r.sk; }
+    if (r) { x._healWho = r.sk.act === 'healAlly' ? r.who : null; return r.sk; }
     const n = iq(x);
     const boss = x.category === 'boss' || !!x.miniBoss;
     if (n < 1 && !boss) return null;

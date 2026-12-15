@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.98.1: criaturas más listas para salvarse
+
+- Pedido de Anibal: que las criaturas sepan salvarse, salvar al jefe y a sus compañeros, elijan bien qué activa usar y respeten su enfriamiento.
+- **Todas** eligen con cabeza, no solo las más listas: no se curan con la vida casi llena, se cubren cuando están heridas y, si estás por caer, te rematan en vez de gastar el turno en un hechizo sin daño.
+- **Salvarse:** si una criatura está por caer (poca vida o menos que tu mejor golpe) y no tiene cura lista, usa Vigor o Guardia para aguantar.
+- **Salvar a los suyos:** Sanar va primero al jefe herido y después al más herido; Bendición de vida sale cuando alguno de los suyos se está por caer; cualquier criatura se pone delante del jefe cuando está en peligro.
+- El enfriamiento se respeta siempre: lo que está enfriándose no se usa (ya era así; lo revisé de nuevo).
+- Grupo: versión 74 (actualicen los dos).
+
 ## Versión 3.98.0: cada criatura con su identidad
 
 - Pedido de Anibal: las habilidades de las criaturas eran muy repetitivas y todas se sentían genéricas. Antes: de 257 criaturas solo 12 tenían algo propio, los 31 jefes tenían la misma Furia de jefe y había 10 habilidades distintas que hacían lo mismo (perdés tu turno).
