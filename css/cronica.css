@@ -1,0 +1,84 @@
+/* ============================================================
+   v3.93.0 — La crónica como resumen de ronda (boceto D que eligió Anibal)
+   Cada ronda es una tarjeta: arriba cómo quedó cada uno y de dónde vino
+   cada daño (las pasivas en violeta), después el orden de los turnos
+   numerado, y abajo "Ver lo que pasó contado" con las frases de siempre.
+   Sirve igual en el costado de la pelea y en "Ver entera".
+   ============================================================ */
+
+.cr-round {
+  flex: none;
+  margin: 8px 0 2px;
+  border: 1px solid #e0cfa8;
+  border-radius: 12px;
+  background: #fffaf0;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(80, 55, 20, 0.12);
+}
+.cr-rhead {
+  padding: 5px 10px;
+  background: #3a2a18;
+  color: #f4e2b8;
+  font: 700 12px/1.2 var(--font-display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ---------- cómo quedó cada uno ---------- */
+.cr-units { display: grid; grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); gap: 5px 6px; padding: 7px 7px 4px; }
+.cr-unit { display: flex; gap: 6px; align-items: flex-start; min-width: 0; padding: 4px 5px; border-radius: 8px; background: #eef6e6; }
+.cr-unit.side-them { background: #fcebe3; }
+.cr-unit.is-down { opacity: 0.75; }
+.cr-unit.is-down .cr-ava { filter: grayscale(0.9) brightness(0.7); }
+.cr-ava { flex: none; display: inline-flex; width: 32px; height: 32px; align-items: center; justify-content: center; line-height: 0; }
+.cr-ava .px-sprite, .cr-ava img, .cr-who .px-sprite, .cr-who img, .cr-calm-u .px-sprite, .cr-calm-u img { image-rendering: pixelated; }
+.cr-ub { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cr-un { display: flex; align-items: center; gap: 4px; font: 700 12px/1.2 var(--font); color: #3a2a18; }
+.cr-un b { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cr-n { flex: none; padding: 0 6px; border-radius: 999px; font: 800 11.5px/1.45 var(--font); color: #fff; }
+.cr-n.is-dmg.is-them { background: #2f7a3a; }  /* a ellos: bueno para vos */
+.cr-n.is-dmg.is-us { background: #b0342a; }    /* a tu lado: malo */
+.cr-n.is-heal { background: #3f8a8a; }
+.cr-hp { position: relative; display: block; height: 14px; border-radius: 7px; background: #d9ccb0; overflow: hidden; }
+.cr-hp i { position: absolute; inset: 0 auto 0 0; background: linear-gradient(180deg, #7cc26a, #3f8a36); }
+.cr-hp.is-them i { background: linear-gradient(180deg, #e06a55, #a8321f); }
+.cr-hp s { position: absolute; top: 0; bottom: 0; text-decoration: none; background: repeating-linear-gradient(45deg, #f5c34a, #f5c34a 3px, #e8a020 3px, #e8a020 6px); }
+.cr-hp em { position: relative; display: block; text-align: center; font: 700 10px/14px var(--font); font-style: normal; color: #fff; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.65); }
+.cr-whys { display: flex; flex-wrap: wrap; gap: 3px; }
+.cr-why { padding: 0 5px; border-radius: 4px; background: rgba(60, 40, 15, 0.08); font: 600 10.5px/15px var(--font); color: #5a4428; white-space: nowrap; }
+.cr-why.is-pas { background: #6a4aa8; color: #fff; }
+.cr-why.is-heal { background: #d6ecdf; color: #22604a; }
+.cr-calm { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 0 9px 4px; font: 600 10.5px/1 var(--font); color: #9a8460; }
+.cr-calm > span:first-child { margin-right: 3px; }
+.cr-calm-u { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; line-height: 0; opacity: 0.85; }
+
+/* ---------- el orden de los turnos ---------- */
+.cr-seq { list-style: none; margin: 0; padding: 2px 8px 4px; }
+.cr-turn { display: flex; align-items: flex-start; gap: 5px; padding: 4px 0; border-top: 1px solid #efe4cc; font: 500 12.5px/1.4 var(--font); color: #3a2a18; }
+.cr-num { flex: none; width: 19px; height: 19px; margin-top: 2px; border-radius: 50%; background: #3f8a36; color: #fff; font: 700 10.5px/19px var(--font); text-align: center; }
+.cr-turn.side-them .cr-num { background: #b0342a; }
+.cr-who { flex: none; display: inline-flex; align-items: center; gap: 3px; width: 112px; }
+.cr-who > span:first-child { display: inline-flex; width: 24px; height: 24px; align-items: center; justify-content: center; line-height: 0; }
+.cr-who b { min-width: 0; font-weight: 700; line-height: 1.15; }
+.cr-parts { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 3px; padding-top: 2px; }
+.cr-act .cb-res { font-size: 11px; vertical-align: 0.05em; }
+.cr-to { color: #7a6446; }
+.cr-sep { color: #b8a27a; font-style: normal; }
+.cr-pas, .cr-minor { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 3px; padding: 0 6px; border-radius: 6px; font-size: 11.5px; line-height: 1.5; }
+.cr-pas { background: #6a4aa8; color: #fff; }
+.cr-pas b { font-weight: 700; }
+.cr-minor { background: #efe8f8; color: #3e2a66; flex-wrap: nowrap; align-items: flex-start; }
+.cr-minor > :first-child { flex: none; margin-top: 2px; }
+.cr-minor .cb-res { font-size: 10.5px; }
+.cr-turn.is-loose { padding-left: 24px; }
+
+/* ---------- contado ---------- */
+.cr-story { border-top: 1px solid #efe4cc; }
+.cr-story > summary { cursor: pointer; padding: 5px 10px 6px; font: 600 12px/1.2 var(--font); color: #8a6a3a; list-style: none; }
+.cr-story > summary::-webkit-details-marker { display: none; }
+.cr-story > summary::before { content: "▸ "; }
+.cr-story[open] > summary::before { content: "▾ "; }
+.cr-story-body { display: flex; flex-direction: column; gap: 2px; padding: 0 6px 6px; }
+
+/* en "Ver entera" hay más ancho: tres tarjetas por fila */
+.combat-fulllog-modal .cr-units { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
