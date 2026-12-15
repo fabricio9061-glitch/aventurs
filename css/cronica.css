@@ -82,3 +82,18 @@
 
 /* en "Ver entera" hay más ancho: tres tarjetas por fila */
 .combat-fulllog-modal .cr-units { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+
+/* v3.96.1: cada acción en su renglón con sus tiradas abajo (el d20, cada dado de daño y la armadura) */
+.cr-parts > .cr-act, .cr-parts > .cr-rollrow, .cr-parts > .cr-minor, .cr-parts > .cr-pas { flex-basis: 100%; box-sizing: border-box; }
+.cr-parts > .cr-minor, .cr-parts > .cr-pas { flex-basis: auto; max-width: 100%; }
+.cr-rollrow .cb-rolls { margin: 1px 0 3px; font-size: 11px; }
+.cr-dice { display: inline-flex; align-items: center; gap: 2px; margin-left: 4px; padding: 0 4px; border-radius: 5px; background: rgba(255, 255, 255, 0.16); }
+.cr-dice .dice-pill { font-size: 10px; }
+.cr-dice .cb-face { font-size: 10px; }
+.cr-arm { font-size: 10px; opacity: 0.85; margin-left: 2px; }
+.cr-rollrow { min-width: 0; }
+.cr-rollrow .cb-rolls, .cr-rollrow .cb-rg { flex-wrap: wrap; min-width: 0; }
+.cr-pas .cr-hit { display: inline-flex; align-items: center; gap: 3px; margin-right: 6px; }
+.cr-rollrow .cb-rg { white-space: normal; border-radius: 10px; }
+.cr-pas .cr-hit { flex-basis: 100%; flex-wrap: wrap; margin-right: 0; }
+.cr-dice { white-space: nowrap; }

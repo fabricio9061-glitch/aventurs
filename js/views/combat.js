@@ -1656,7 +1656,7 @@
       const said = short(e.say && e.say.text);
       const txt = said && said.length <= 70 ? said : (short(e.text) || said);
       if (!txt) return null;
-      return { minor: true, html: `${icon(fx.kind === 'tick' ? (fx.effect || 'poison') : fx.kind === 'stun' || fx.kind === 'status' ? 'hourglass' : fx.kind === 'death' ? 'skull' : fx.kind === 'heal' ? 'heart' : (fx.icon || 'feather'), 12)}${esc(txt)}${resultTag(e)}`, pas: pn };
+      return { minor: true, rolls: e.roll != null || e.healDice ? rollsHtml(e) : '', html: `${icon(fx.kind === 'tick' ? (fx.effect || 'poison') : fx.kind === 'stun' || fx.kind === 'status' ? 'hourglass' : fx.kind === 'death' ? 'skull' : fx.kind === 'heal' ? 'heart' : (fx.icon || 'feather'), 12)}${esc(txt)}${resultTag(e)}`, pas: pn };
     };
     for (const e of r.items) {
       const fx = e.fx || {};
@@ -1666,7 +1666,9 @@
         const t = T || turnFor(normKey('player', e));
         let chip = t.parts.find((x) => x.orbital);
         if (!chip) { chip = { orbital: true, pas: 'Apoyo orbital', hits: [] }; t.parts.push(chip); }
-        chip.hits.push(`${esc(keyName(normKey(fx.target, e), c))} ${e.dmg > 0 ? `<b>−${e.dmg}</b>` : '<b>0</b>'}`);
+        // v3.96.1: con lo que salió en el dado de la nave
+        const dice = e.damageDice ? `<span class="cr-dice"><span class="dice-pill">${esc(String(e.damageDice).replace(/\s+/g, ''))}</span>${facesHtml(e)}${e.targetArmor && e.rawDmg != null ? `<span class="cr-arm">${e.rawDmg} − ${e.targetArmor} arm.</span>` : ''}</span>` : '';
+        chip.hits.push(`${esc(keyName(normKey(fx.target, e), c))} ${e.dmg > 0 ? `<b>−${e.dmg}</b>` : '<b>0</b>'}${dice}`);
         continue;
       }
       if (fx.kind === 'buff' && (e.passive === 'mente_expansiva')) {
@@ -1684,14 +1686,15 @@
       if (!T || T.actor !== actor) turnFor(actor);
       if (mine.length) T.pre.push(...mine.map((x) => x.m));
       const target = normKey(fx.target, e);
-      T.parts.push({ html: `${esc(actLabel(e))}${target && target !== actor ? ` <span class="cr-to">→ ${esc(keyName(target, c))}</span>` : ''}${resultTag(e)}` });
+      // v3.96.1: las tiradas (el d20, cada dado de daño, la armadura) van en el resumen, no escondidas
+      T.parts.push({ html: `${esc(actLabel(e))}${target && target !== actor ? ` <span class="cr-to">→ ${esc(keyName(target, c))}</span>` : ''}${resultTag(e)}`, rolls: rollsHtml(e) });
     }
     if (pending.length) { if (T) T.parts.push(...pending.map((x) => x.m)); else turnFor(null).parts.push(...pending.map((x) => x.m)); }
     const part = (x, i) => {
-      if (x.orbital) return `<span class="cr-pas">${icon('signal', 12)}<b>Apoyo orbital</b>${x.hits.length ? ` ${x.hits.join(' · ')}` : ''}</span>`;
-      if (x.minor) return `<span class="cr-minor ${x.pas ? 'is-pas' : ''}">${x.html}</span>`;
+      if (x.orbital) return `<span class="cr-pas">${icon('signal', 12)}<b>Apoyo orbital</b>${x.hits.map((h) => `<span class="cr-hit">${h}</span>`).join('')}</span>`;
+      if (x.minor) return `<span class="cr-minor ${x.pas ? 'is-pas' : ''}">${x.html}</span>${x.rolls ? `<span class="cr-rollrow">${x.rolls}</span>` : ''}`;
       if (x.pas && !x.html) return `<span class="cr-pas">${icon('star', 12)}<b>${esc(x.pas)}</b></span>`;
-      return `<span class="cr-act">${i ? '<i class="cr-sep">·</i> ' : ''}${x.html}</span>`;
+      return `<span class="cr-act">${x.html}</span>${x.rolls ? `<span class="cr-rollrow">${x.rolls}</span>` : ''}`;
     };
     let n = 0;
     const seq = turns.map((t) => {
@@ -1709,7 +1712,7 @@
         ${cards.length ? `<div class="cr-units">${cards.join('')}</div>` : ''}
         ${calm.length ? `<div class="cr-calm"><span>Sin cambios</span>${calm.join('')}</div>` : ''}
         ${seq ? `<ol class="cr-seq">${seq}</ol>` : ''}
-        ${told ? `<details class="cr-story" data-story="${esc(sk)}" ${open ? 'open' : ''}><summary>Ver lo que pasó contado${opts.rolls ? ', con las tiradas' : ''}</summary><div class="cr-story-body">${storyHtml(r.items, { ...opts, combat: c })}</div></details>` : ''}
+        ${told ? `<details class="cr-story" data-story="${esc(sk)}" ${open ? 'open' : ''}><summary>Ver lo que pasó contado</summary><div class="cr-story-body">${storyHtml(r.items, { ...opts, combat: c })}</div></details>` : ''}
       </section>`;
   }
 

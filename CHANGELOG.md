@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.101.1: las tiradas en el resumen de la crónica
+
+- Pedido de Anibal: en la crónica por ronda no se veía cuánto salió en cada dado, y había que abrir "Ver tiradas" para verlo.
+- Ahora cada acción del orden de turnos trae abajo sus tiradas: el d20 con el bono contra la defensa, cada dado de daño (2d6: 5 y 3…), lo que restó la armadura y la vida que le queda. También las tiradas para resistir y las curaciones con dados.
+- **Apoyo orbital** muestra el dado de la nave y lo que salió para cada criatura.
+- Cada acción va en su renglón para que no se mezclen.
+
 ## Versión 3.101.0: barra de arriba más limpia y Bestiario rápido
 
 - Pedido de Anibal: en la barra de arriba se sacó **Diario** y se puso **Bestiario** (abre directo las criaturas). El Diario sigue a mano desde "Misiones" y desde la barra de Crónicas.
