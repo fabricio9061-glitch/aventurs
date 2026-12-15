@@ -167,6 +167,8 @@
         dirty = true;
       }
       if (typeof p.travelSteps === 'undefined') { p.travelSteps = 0; dirty = true; }
+      // v3.91.0: la comida máxima depende de la raza y del nivel
+      if (A.Survival && A.Survival.syncMaxFood && A.Survival.syncMaxFood(p)) dirty = true;
 
       // v2.4: las mejoras y los efectos son de una pelea: al cargar no hay pelea en curso
       // v3.52.0: menos lo malo que te sigue entre peleas (veneno, sangrado...)
@@ -537,8 +539,8 @@
         maxHp: stats.maxHp,
         mana: hasMagic ? stats.maxMana : 0,
         maxMana: hasMagic ? stats.maxMana : 0,
-        food: 20,
-        maxFood: 20,
+        food: A.Survival && A.Survival.maxFoodFor ? A.Survival.maxFoodFor({ raceId, level: 1 }) : 20,
+        maxFood: A.Survival && A.Survival.maxFoodFor ? A.Survival.maxFoodFor({ raceId, level: 1 }) : 20,
         hasMagic,
         bagId: DEFAULT_BAG_ID,
         pet: null,

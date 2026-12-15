@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.93.0: los objetos también tienen su propio dibujo
+## Versión 3.95.0: los objetos también tienen su propio dibujo
 
 - Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
 - Ahora cada familia tiene formas de verdad distintas: una gema puede ser corazón, gota, esmeralda, ovalada, estrella o un grupo de cristales; un cuerno puede ser en espiral, de carnero, astas de ciervo, de caza; los ojos tienen pupila de gato, varias pupilas, ojo compuesto, con tentáculos; las alas son de murciélago, de plumas, de insecto, de polilla, de piedra, de hada…
@@ -10,6 +10,23 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Encima va un detalle propio (grietas, brillos, un cordón para colgar, manchas, una gota de sangre, una esquina rota, una etiqueta…), así no hay dos iguales.
 - Los grupos chicos que se parecían (llaves, hongos, telas, colas, cráneos, cuerdas…) mantienen su dibujo con un detalle distinto cada uno.
 - Resultado: los 520 objetos tienen forma distinta entre sí. Nada cambia de cómo funcionan: solo el dibujo. Código nuevo en `js/core/item-materiales.js`.
+## Versión 3.94.0: cada raza con su propia panza
+
+- Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.
+- Ahora **cada raza aguanta distinto** en nivel 1: hada 16, gnomo 18, elfo/ángel/elfo oscuro/dríade 20, humano/alienígena 22, vampiro 24, infernal 26, dracónido/enano/orco 28, mediano/licántropo 30, goliat/minotauro 32, robot 34 (tanque de aceite).
+- **Crece con el nivel**: +1 cada 2 niveles (en nivel 25, +12). Al subir de nivel lo dice ("+1 comida máxima") y te llena ese punto.
+- Lo que come cada raza no cambia (ya era distinto desde v3.1). La creación de personaje y la barra de comida dicen cuánto aguanta.
+- Las partidas guardadas se acomodan solas al cargar. Grupo: versión 72 (actualicen los dos).
+
+## Versión 3.93.0: cada lugar con su propio dibujo
+
+- Pedido de Anibal: que los dibujos de las zonas y los pueblos sean todos distintos y vayan con su nombre. Antes los 103 lugares compartían el dibujo de su tipo (todas las aldeas iguales, todas las cuevas iguales, todos los mares iguales…).
+- Ahora cada lugar tiene **su ícono** (el redondo del mapa, de la cabecera del lugar, del viaje y del diario) y **su silueta** al fondo de la cabecera:
+  - Pueblo Inicial con techos de paja y el pozo; Piedrahonda con la fragua y el pico; Aldea de los Faroles con guirnaldas de faroles azules; Bastión del Alba con la muralla blanca y los estandartes dorados.
+  - Minas Olvidadas con vigas, rieles y la vagoneta; Cuevas Ancestrales con la boca tallada y dibujos antiguos; Lago Espejo con la montaña y la luna reflejadas; Puerto con muelle, grúa y barcos.
+  - Las guaridas muestran lo suyo: la telaraña de la Reina Araña, el trono de chatarra del Rey Goblin, el remolino del Kraken, las tres cabezas de la Hidra, el círculo con velas negras, el ojo rojo del Núcleo Omega…
+- Nada cambia de cómo se juega: solo los dibujos. Si se agrega un lugar nuevo sin dibujo propio, usa el de su tipo como antes.
+- Código: íconos en `js/core/zona-disenos.js` ('zone-<id>'), siluetas en `js/views/escenas-lugares.js` (A.Scenes.addById).
 ## Versión 3.92.0: la carta de la taberna y la ficha nueva
 
 - Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).

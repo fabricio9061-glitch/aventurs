@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Objetos con forma propia (v3.93.0)
+   Aventurs — Objetos con forma propia (v3.95.0)
    Anibal: "faltan los objetos". Las escamas, plumas, colmillos, ojos,
    gemas, cuernos, corazones, alas, pieles, frascos, coronas… eran el mismo
    dibujo con otro color. Acá cada familia tiene varias formas de verdad

@@ -2383,8 +2383,11 @@
   // v3.90.0: item-disenos.js agrega formas y elige el dibujo de cada objeto
   const EXT = { shapes: {}, design: null, warm: null, warming: false };
   function _extend(x) { Object.assign(EXT.shapes, x.shapes || {}); for (const k of Object.keys(x)) if (k !== 'shapes') EXT[k] = x[k]; }
-  // v3.93.0: la forma de antes, sin el dibujo propio (para saber qué objetos se parecen)
+  // v3.95.0: la forma de antes, sin el dibujo propio (para saber qué objetos se parecen)
   function _raw(item) { EXT.raw = true; try { return shapeOf(item); } finally { EXT.raw = false; } }
 
-  A.ItemSprites = { _extend, _raw, _ext: () => EXT, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
+  // v3.93.0: zona-disenos.js suma un ícono propio por lugar ('zone-<id>')
+  function _addIcons(defs) { Object.assign(ICONS, defs); }
+
+  A.ItemSprites = { _extend, _raw, _ext: () => EXT, _addIcons, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
 })(window.Aventurs);

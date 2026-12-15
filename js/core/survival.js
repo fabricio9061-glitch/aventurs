@@ -181,27 +181,48 @@
   // v3.27.0: cada raza arranca con lo que le gusta comer y todas con unos 15 puntos de comida
   // (contando que lo favorito llena x1,5). Antes iba de 9 a 36 según la raza; ahora de 15 a 18.
   const DIETS = {
-    humano: { label: 'De todo', fav: [], half: [], start: [['pan', 5]], startText: '5 panes' },
-    elfo: { label: 'Frutas, verduras y pan', fav: ['fruta', 'verdura', 'pan', 'nectar'], half: ['carne', 'pescado'], start: [['manzana', 5]], startText: '5 manzanas' },
-    mediano: { label: 'De todo, y mucho', fav: ['pan', 'dulce', 'granja', 'guiso'], half: [], start: [['queso', 2]], startText: '2 quesos' },
-    draconido: { label: 'Carne', fav: ['carne', 'pescado'], half: ['fruta', 'verdura', 'dulce'], start: [['huevos', 5]], startText: '5 huevos' },
-    vampiro: { label: 'Sangre', only: ['sangre', 'carne'], fav: ['sangre'], half: [], start: [['botella_sangre', 2]], startText: '2 botellas de sangre' },
-    enano: { label: 'Carne y cerveza', fav: ['carne', 'bebida'], half: [], start: [['cerveza', 5]], startText: '5 cervezas' },
-    orco: { label: 'Carne', fav: ['carne'], half: ['fruta', 'verdura', 'dulce'], start: [['pan', 5]], startText: '5 panes' },
-    robot: { label: 'Aceite', only: ['aceite'], fav: [], half: [], start: [['lata_aceite', 3]], startText: '3 latas de aceite' },
-    goliat: { label: 'Carne y guisos', fav: ['carne', 'guiso'], half: [], start: [['pan', 5]], startText: '5 panes' },
-    minotauro: { label: 'Verduras, fruta y pan', fav: ['verdura', 'fruta', 'pan'], half: ['carne', 'pescado'], start: [['zanahoria', 5]], startText: '5 zanahorias' },
-    gnomo: { label: 'Dulces y hongos', fav: ['dulce', 'hongo'], half: [], start: [['galletas', 5]], startText: '5 galletas' },
-    alienigena: { label: 'Algas y hongos', fav: ['algas', 'hongo'], half: '*', start: [['gel_algas', 2]], startText: '2 geles de algas' },
-    infernal: { label: 'Brasas y carne', fav: ['brasa', 'carne'], half: ['fruta', 'verdura'], start: [['carbon_ardiente', 2]], startText: '2 carbones ardientes' },
-    angel: { label: 'Pan, miel y fruta', fav: ['pan', 'dulce', 'fruta', 'nectar'], half: ['carne'], start: [['manzana', 5]], startText: '5 manzanas' },
-    hada: { label: 'Néctar, miel y fruta', only: ['nectar', 'dulce', 'fruta'], fav: ['nectar'], half: [], start: [['frasco_nectar', 3]], startText: '3 frascos de néctar' },
+    humano: { label: 'De todo', fav: [], half: [], stomach: 22, start: [['pan', 5]], startText: '5 panes' },
+    elfo: { label: 'Frutas, verduras y pan', fav: ['fruta', 'verdura', 'pan', 'nectar'], half: ['carne', 'pescado'], stomach: 20, start: [['manzana', 5]], startText: '5 manzanas' },
+    mediano: { label: 'De todo, y mucho', fav: ['pan', 'dulce', 'granja', 'guiso'], half: [], stomach: 30, start: [['queso', 2]], startText: '2 quesos' },
+    draconido: { label: 'Carne', fav: ['carne', 'pescado'], half: ['fruta', 'verdura', 'dulce'], stomach: 28, start: [['huevos', 5]], startText: '5 huevos' },
+    vampiro: { label: 'Sangre', only: ['sangre', 'carne'], fav: ['sangre'], half: [], stomach: 24, start: [['botella_sangre', 2]], startText: '2 botellas de sangre' },
+    enano: { label: 'Carne y cerveza', fav: ['carne', 'bebida'], half: [], stomach: 28, start: [['cerveza', 5]], startText: '5 cervezas' },
+    orco: { label: 'Carne', fav: ['carne'], half: ['fruta', 'verdura', 'dulce'], stomach: 28, start: [['pan', 5]], startText: '5 panes' },
+    robot: { label: 'Aceite', only: ['aceite'], fav: [], half: [], stomach: 34, start: [['lata_aceite', 3]], startText: '3 latas de aceite' },
+    goliat: { label: 'Carne y guisos', fav: ['carne', 'guiso'], half: [], stomach: 32, start: [['pan', 5]], startText: '5 panes' },
+    minotauro: { label: 'Verduras, fruta y pan', fav: ['verdura', 'fruta', 'pan'], half: ['carne', 'pescado'], stomach: 32, start: [['zanahoria', 5]], startText: '5 zanahorias' },
+    gnomo: { label: 'Dulces y hongos', fav: ['dulce', 'hongo'], half: [], stomach: 18, start: [['galletas', 5]], startText: '5 galletas' },
+    alienigena: { label: 'Algas y hongos', fav: ['algas', 'hongo'], half: '*', stomach: 22, start: [['gel_algas', 2]], startText: '2 geles de algas' },
+    infernal: { label: 'Brasas y carne', fav: ['brasa', 'carne'], half: ['fruta', 'verdura'], stomach: 26, start: [['carbon_ardiente', 2]], startText: '2 carbones ardientes' },
+    angel: { label: 'Pan, miel y fruta', fav: ['pan', 'dulce', 'fruta', 'nectar'], half: ['carne'], stomach: 20, start: [['manzana', 5]], startText: '5 manzanas' },
+    hada: { label: 'Néctar, miel y fruta', only: ['nectar', 'dulce', 'fruta'], fav: ['nectar'], half: [], stomach: 16, start: [['frasco_nectar', 3]], startText: '3 frascos de néctar' },
     // v3.3
-    licantropo: { label: 'Carne, cuanto más cruda mejor', fav: ['carne'], half: ['fruta', 'verdura', 'dulce', 'pan'], start: [['tocino', 3]], startText: '3 tiras de tocino' },
-    elfo_oscuro: { label: 'Hongos, carne y pan', fav: ['hongo', 'carne'], half: ['fruta', 'dulce'], start: [['pan', 5]], startText: '5 panes' },
-    driade: { label: 'Fruta, verdura y néctar', fav: ['fruta', 'verdura', 'nectar'], half: ['carne', 'pescado'], start: [['manzana', 5]], startText: '5 manzanas' },
+    licantropo: { label: 'Carne, cuanto más cruda mejor', fav: ['carne'], half: ['fruta', 'verdura', 'dulce', 'pan'], stomach: 30, start: [['tocino', 3]], startText: '3 tiras de tocino' },
+    elfo_oscuro: { label: 'Hongos, carne y pan', fav: ['hongo', 'carne'], half: ['fruta', 'dulce'], stomach: 20, start: [['pan', 5]], startText: '5 panes' },
+    driade: { label: 'Fruta, verdura y néctar', fav: ['fruta', 'verdura', 'nectar'], half: ['carne', 'pescado'], stomach: 20, start: [['manzana', 5]], startText: '5 manzanas' },
   };
   const DEFAULT_DIET = DIETS.humano;
+
+  // v3.91.0: cada raza tiene su panza (antes todas 20 y no crecía nunca).
+  // stomach = comida máxima en nivel 1; después +1 cada 2 niveles (nivel 25: +12).
+  const STOMACH_PER_LEVELS = 2;
+  function maxFoodFor(p) {
+    const d = dietOf(p);
+    const base = d.stomach || 20;
+    const lvl = Math.max(1, (p && p.level) || 1);
+    return base + Math.floor((lvl - 1) / STOMACH_PER_LEVELS);
+  }
+  /** Pone la comida máxima que le toca (al cargar, al subir de nivel). Devuelve cuánto creció. */
+  function syncMaxFood(p) {
+    if (!p) return 0;
+    const max = maxFoodFor(p);
+    const was = p.maxFood || 20;
+    if (was === max) return 0;
+    p.maxFood = max;
+    if (max > was) p.food = Math.min(max, (p.food || 0) + (max - was));
+    else p.food = Math.min(max, p.food || 0);
+    return max - was;
+  }
   const FAV_MULT = 1.5;
   const HALF_MULT = 0.5;
 
@@ -260,6 +281,7 @@
     if (d.half === '*') parts.push('Lo demás le rinde la mitad.');
     else if ((d.half || []).length) parts.push(`${kindWords(d.half).replace(/^./, (c) => c.toUpperCase())}: le rinde la mitad.`);
     if (!parts.length) parts.push('Come de todo.');
+    if (d.stomach) parts.push(`Aguanta ${d.stomach} de comida (y más con cada nivel).`);
     return parts.join(' ');
   }
 
@@ -288,6 +310,8 @@
     FOOD_KINDS,
     DIETS,
     dietOf,
+    maxFoodFor,
+    syncMaxFood,
     isFood,
     kindsOf,
     foodFor,
