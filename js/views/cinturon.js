@@ -102,12 +102,9 @@
   function targetsHtml(x) {
     const c = A.State.combat;
     if (x.kind === 'spell' && x.enemyPick) {
+      // v3.101.2: el blanco se elige apuntando en la pelea (Anibal): acá solo dice a quién va
       const cur = A.Combat.getTarget ? A.Combat.getTarget() : null;
-      return c.enemies.filter((e) => e.hp > 0 && !e.submerged).map((e) => `
-        <button type="button" class="cbt-tg is-them ${cur && cur.instanceId === e.instanceId ? 'is-on' : ''}" data-belt-enemy="${esc(e.instanceId)}" ${x.off ? 'disabled' : ''}>
-          <span class="cbt-tg-ava">${A.Sprites ? A.Sprites.html(e, { size: 40 }) : ''}</span>
-          <span class="cbt-tg-b"><b>${esc(e.displayName)}</b>${bar(e.hp, e.maxHp, 'is-them')}</span>
-        </button>`).join('');
+      return `<button type="button" class="cbt-go" data-belt-go ${x.off ? 'disabled' : ''}>Lanzar <kbd>Enter</kbd></button>${cur ? `<span class="cbt-aim">a <b>${esc(cur.displayName)}</b> · tocá otro enemigo para cambiar</span>` : ''}`;
     }
     const list = M().needsAllyPick(x.kind, x.d) ? M().pickTargets(x.kind, x.d) : [];
     if (!list.length) {
@@ -156,21 +153,24 @@
       ? `<span class="cbt-free" title="Pociones, comida y hierbas no gastan tu turno: hasta 3 por turno. Los pergaminos sí lo gastan.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
       : `<span class="cbt-mana">${ico('spell', 16)} Maná ${bar(p().mana, p().maxMana, 'is-mana')}</span>`;
     const desc = sel.kind === 'spell' ? sel.descHtml : `<span>${esc(sel.sum)}</span>`;
+    // v3.101.2: todo en una sola barra, en el lugar de los botones: casilleros a la izquierda y la ficha del elegido a la derecha
     return `
       <div class="modal cbelt" role="dialog" aria-label="${kind === 'item' ? 'Usar objeto' : 'Lanzar hechizo'}">
-        <div class="cbt-tip ${sel.off ? 'is-off' : ''}">
-          <span class="cbt-tip-ic">${sel.icon(64)}</span>
-          <div class="cbt-tip-b">
-            <div class="cbt-tip-h"><b>${esc(sel.name)}</b><em class="cbt-n ${sel.isMana ? 'is-mana' : ''}">${esc(sel.count)}</em><span class="cbt-note">${esc(sel.note)}</span></div>
-            ${sel.short ? `<div class="cbt-big">${esc(sel.short)}</div>` : ''}
-            <div class="cbt-desc">${desc}</div>
-            ${sel.off && sel.offWhy ? `<div class="cbt-offwhy">${esc(sel.offWhy)}</div>` : ''}
-            <div class="cbt-tgs">${targetsHtml(sel)}</div>
-          </div>
-        </div>
         <div class="cbt-bar">
-          <div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b>${head}<span class="cbt-help">Tocá uno para ver qué hace · tocalo otra vez o Enter para usarlo</span><button type="button" class="cbt-x" data-modal-close>Cerrar <kbd>Esc</kbd></button></div>
-          <div class="cbt-secs">${secs}</div>
+          <div class="cbt-left">
+            <div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b>${head}<button type="button" class="cbt-x" data-modal-close>Cerrar <kbd>Esc</kbd></button></div>
+            <div class="cbt-secs">${secs}</div>
+          </div>
+          <div class="cbt-tip ${sel.off ? 'is-off' : ''}">
+            <span class="cbt-tip-ic">${sel.icon(48)}</span>
+            <div class="cbt-tip-b">
+              <div class="cbt-tip-h"><b>${esc(sel.name)}</b>${sel.short ? `<span class="cbt-big">${esc(sel.short)}</span>` : ''}</div>
+              <div class="cbt-note">${esc(sel.note)}</div>
+              <div class="cbt-desc">${desc}</div>
+              ${sel.off && sel.offWhy ? `<div class="cbt-offwhy">${esc(sel.offWhy)}</div>` : ''}
+              <div class="cbt-tgs">${targetsHtml(sel)}</div>
+            </div>
+          </div>
         </div>
       </div>`;
   }
@@ -186,7 +186,6 @@
     const slot = overlay.querySelector(`[data-belt-slot="${CSS.escape(id)}"]`);
     if (!slot || slot.classList.contains('is-off')) return;
     const tg = overlay.querySelector('.cbt-tg.is-on:not([disabled])') || overlay.querySelector('.cbt-tg:not([disabled])');
-    if (tg && tg.dataset.beltEnemy) { A.Combat.setTarget(tg.dataset.beltEnemy); use(kind, id); return; }
     if (tg && tg.dataset.beltAlly) { use(kind, id, tg.dataset.beltAlly); return; }
     if (overlay.querySelector('[data-belt-go]:not([disabled])')) use(kind, id);
   }
@@ -195,16 +194,35 @@
   function bind(kind) {
     return (overlay, payload) => {
       overlay.classList.add('is-belt');
-      // justo arriba de los botones de la pelea, mida lo que mida la ventana
-      const bar = document.querySelector('.cb-actions');
-      if (bar) { const top = bar.getBoundingClientRect().top; if (top > 200) overlay.style.paddingBottom = `${Math.round(window.innerHeight - top + 6)}px`; }
+      // v3.101.2: el cinturón ocupa el lugar de los botones de la pelea (que se esconden mientras está abierto)
+      const row = document.querySelector('.cb-actions .cb-action-row') || document.querySelector('.cb-actions');
+      if (row) {
+        const r = row.getBoundingClientRect();
+        if (r.bottom > 200) {
+          overlay.style.paddingBottom = `${Math.max(8, Math.round(window.innerHeight - r.bottom))}px`;
+          const barEl = overlay.querySelector('.cbt-bar');
+          if (barEl) barEl.style.minHeight = `${Math.round(r.height)}px`;
+        }
+      }
+      document.body.classList.add('belt-open');
+      // al apuntar a otro enemigo en la pelea, la ficha dice el nuevo blanco
+      const offTarget = A.Bus && A.Bus.on ? A.Bus.on('combat:target-changed', () => {
+        const aim = overlay.querySelector('.cbt-aim b');
+        const cur = A.Combat.getTarget ? A.Combat.getTarget() : null;
+        if (aim && cur) aim.textContent = cur.displayName;
+      }) : null;
+      const watch = () => {
+        if (overlay.isConnected) { requestAnimationFrame(watch); return; }
+        if (offTarget) offTarget();
+        if (!document.querySelector('.modal-overlay.is-belt')) document.body.classList.remove('belt-open');
+      };
+      requestAnimationFrame(watch);
       const modalId = kind === 'item' ? 'combat-item' : 'combat-spell';
       const selId = () => lastSel[kind];
       overlay.querySelectorAll('[data-belt-slot]').forEach((b) => b.addEventListener('click', () => {
         if (b.dataset.beltSlot === selId()) useSelected(overlay, kind, selId());
         else A.State.openModal(modalId, { sel: b.dataset.beltSlot });
       }));
-      overlay.querySelectorAll('[data-belt-enemy]').forEach((b) => b.addEventListener('click', () => { A.Combat.setTarget(b.dataset.beltEnemy); use(kind, selId()); }));
       overlay.querySelectorAll('[data-belt-ally]').forEach((b) => b.addEventListener('click', () => use(kind, selId(), b.dataset.beltAlly)));
       const go = overlay.querySelector('[data-belt-go]');
       if (go) go.addEventListener('click', () => use(kind, selId()));
