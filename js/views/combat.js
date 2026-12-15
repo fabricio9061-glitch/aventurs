@@ -502,7 +502,9 @@
 
   function turnQueueHtml(c, frozen, snap) {
     if (!c.initiative || c.initiative.length === 0) return '';
-    const items = c.initiative.map((a, idx) => {
+    // v3.82.1: los muertos ya no aparecen en la fila de turnos (pedido de Anibal)
+    const list = c.initiative.map((a, idx) => ({ a, idx })).filter(({ a, idx }) => (!frozen && idx === c.currentActorIdx) || !isActorDead(c, a, snap));
+    const items = list.map(({ a, idx }) => {
       const isActive = !frozen && idx === c.currentActorIdx;
       const ally = c.party && a.kind !== 'enemy' && a.hid !== localHid();
       const kindCls = (a.kind === 'enemy' ? 'is-enemy' : a.kind === 'pet' ? 'is-pet' : a.kind === 'ally' ? 'is-pet is-summon' : 'is-player') + (ally ? ' is-ally' : '');
@@ -510,7 +512,7 @@
       const mine = a.kind === 'player' && (!c.party || a.hid === localHid());
       return `<span class="turn-queue-item ${kindCls} ${mine ? 'is-mine' : ''} ${isActive ? 'is-active' : ''} ${isActorDead(c, a, snap) ? 'is-dead' : ''}" title="${esc(a.name)}${isActive ? ': le toca' : ''}">${queueFace(c, a)}<span class="tq-name">${esc(a.name)}</span></span>`;
     }).join('<span class="turn-queue-arrow">›</span>');
-    const many = c.initiative.length > 6;
+    const many = list.length > 6;
     return `<div class="combat-turn-queue ${many ? 'is-many' : ''}">${items}</div>`;
   }
 
@@ -1312,6 +1314,28 @@
     return '';
   }
 
+  /** v3.83.0: cuánto salió en cada dado: [4d6+5] 3 5 1 6 +5 */
+  function facesHtml(entry) {
+    const g = entry.rolled;
+    if (!Array.isArray(g) || !g.length) return '';
+    const out = [];
+    for (const grp of g) {
+      if (Array.isArray(grp.f)) {
+        const neg = String(grp.e || '').startsWith('-');
+        if (out.length || neg) out.push(`<span class="cb-face-op">${neg ? '−' : '+'}</span>`);
+        out.push(grp.f.map((f) => `<span class="cb-face${f === grp.s && grp.s > 1 ? ' is-max' : f === 1 && grp.s > 1 ? ' is-min' : ''}" title="Dado de ${grp.s}: salió ${f}">${f}</span>`).join(''));
+      } else if (grp.v) out.push(`<span class="cb-face-op">${grp.v > 0 ? '+' : '−'}${Math.abs(grp.v)}</span>`);
+    }
+    const rest = entry.rolledRest ? String(entry.rolledRest).replace(/^\+/, '+').replace(/^-/, '−') : '';
+    if (rest) out.push(`<span class="cb-face-op">${esc(rest)}</span>`);
+    // el crítico multiplica lo que salió
+    if (entry.result === 'crit' && entry.rawDmg != null) {
+      const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+      if (sum > 0 && entry.rawDmg >= sum * 2) out.push(`<span class="cb-face-op is-crit">×${Math.floor(entry.rawDmg / sum)}</span>`);
+    }
+    return `<span class="cb-faces" title="Lo que salió en cada dado">${out.join('')}</span>`;
+  }
+
   /** v3.19: las tiradas en una fila de fichas: [12] +8 = 20 contra 12 ✓ · [2d4+1] 3 de daño · queda 18/21 */
   function rollsHtml(entry) {
     const parts = [];
@@ -1333,7 +1357,11 @@
       const arm = entry.targetArmor && entry.rawDmg != null
         ? `<span class="cb-r is-dim" title="${esc(`${entry.rawDmg} menos ${entry.targetArmor} de armadura${blocked ? (entry.dmg > 0 ? (entry.fx && entry.fx.kind === 'spell' ? ': la magia hace al menos 1' : ': mínimo 1 por crítico') : ': la armadura lo para') : ''}`)}">${entry.rawDmg} − ${entry.targetArmor} arm.</span>` : '';
       const life = entry.hpAfter != null ? `<span class="cb-r is-dim">queda ${entry.hpAfter}/${entry.hpMax}</span>` : '';
-      parts.push(`<span class="cb-rg">${dice}${extras}<span class="cb-r"><b>${entry.dmg}</b> de daño</span>${arm}${life}</span>`);
+      parts.push(`<span class="cb-rg">${dice}${facesHtml(entry)}${extras}<span class="cb-r"><b>${entry.dmg}</b> de daño</span>${arm}${life}</span>`);
+    }
+    // v3.83.0: curación con dados (pociones, hechizos): qué salió en cada uno
+    if (entry.fx && entry.fx.kind === 'heal' && entry.healDice && Array.isArray(entry.rolled)) {
+      parts.push(`<span class="cb-rg"><span class="dice-pill is-heal" title="Dados de curación">${esc(String(entry.healDice).replace(/\s+/g, ''))}</span>${facesHtml(entry)}<span class="cb-r"><b>+${entry.fx.amount || 0}</b> de vida</span></span>`);
     }
     if (!parts.length && entry.text && entry.fx && ['tick', 'heal'].includes(entry.fx.kind)) parts.push(`<span class="cb-rg is-text">${esc(techFor(entry))}</span>`);
     return parts.length ? `<div class="cb-rolls">${parts.join('')}</div>` : '';
@@ -1555,9 +1583,9 @@
       const j = A.Duelo.joinY;
       const riv = j(dr.rivals);
       const with_ = dr.mates.length ? ` con ${j(dr.mates)}` : '';
-      if (dr.draw) Object.assign(meta, { title: 'Empate', icon: 'swords', sub: `Nadie quedó en pie. Todos vuelven a como estaban antes del duelo.` });
-      else if (dr.won) Object.assign(meta, { title: '¡Ganaste el duelo!', icon: 'trophy', sub: `${dr.mates.length ? `Junto${with_}, le ganaron` : 'Le ganaste'} a ${riv}. Fue amistoso: todos vuelven a como estaban.` });
-      else Object.assign(meta, { title: 'Perdiste el duelo', icon: 'swords', sub: `${riv} ${dr.rivals.length > 1 ? 'ganaron' : 'ganó'} esta vez. Fue amistoso: volvés a como estabas.` });
+      if (dr.draw) Object.assign(meta, { title: 'Empate', icon: 'swords', sub: `Nadie quedó en pie. Fue amistoso: quedan con 1 de vida y el maná que les quedó.` });
+      else if (dr.won) Object.assign(meta, { title: '¡Ganaste el duelo!', icon: 'trophy', sub: `${dr.mates.length ? `Junto${with_}, le ganaron` : 'Le ganaste'} a ${riv}. La vida y el maná quedan como terminó el duelo.` });
+      else Object.assign(meta, { title: 'Perdiste el duelo', icon: 'swords', sub: `${riv} ${dr.rivals.length > 1 ? 'ganaron' : 'ganó'} esta vez. Fue amistoso: quedás con la vida (al menos 1) y el maná que te quedó.` });
       const rec = me() && me().duels;
       if (rec) meta.sub += ` Tus duelos: ${rec.won} ${rec.won === 1 ? 'ganado' : 'ganados'} y ${rec.lost} ${rec.lost === 1 ? 'perdido' : 'perdidos'}.`;
     }
