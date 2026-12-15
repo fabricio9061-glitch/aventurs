@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Un dibujo propio para cada lugar (v3.91.0)
+   Aventurs — Un dibujo propio para cada lugar (v3.93.0)
    Antes cada zona usaba el ícono de su tipo (todas las aldeas
    iguales, todas las cuevas iguales...). Acá cada lugar tiene el
    suyo, de acuerdo a su nombre: 'zone-<id del lugar>'.

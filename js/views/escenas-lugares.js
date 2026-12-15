@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — La silueta propia de cada lugar (v3.91.0)
+   Aventurs — La silueta propia de cada lugar (v3.93.0)
    escenas.js dibuja una silueta por tipo de zona; acá cada lugar
    tiene la suya, de acuerdo a su nombre (Faroles con sus faroles,
    Bastión con su muralla, Lago Espejo con el reflejo...).

@@ -2384,7 +2384,7 @@
   const EXT = { shapes: {}, design: null, warm: null, warming: false };
   function _extend(x) { Object.assign(EXT.shapes, x.shapes || {}); if (x.design) EXT.design = x.design; if (x.warm) EXT.warm = x.warm; }
 
-  // v3.91.0: zona-disenos.js suma un ícono propio por lugar ('zone-<id>')
+  // v3.93.0: zona-disenos.js suma un ícono propio por lugar ('zone-<id>')
   function _addIcons(defs) { Object.assign(ICONS, defs); }
 
   A.ItemSprites = { _extend, _addIcons, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
