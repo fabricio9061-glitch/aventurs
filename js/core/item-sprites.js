@@ -1741,7 +1741,7 @@
     else if (item.slots != null && !item.subtype) sh = itemShape({ ...item, subtype: 'bag' }, t);
     else sh = itemShape(item, t);
     // v3.90.0: dibujo propio por objeto (js/core/item-disenos.js)
-    if (EXT.design) {
+    if (EXT.design && !EXT.raw) {
       if (EXT.warm && !EXT.warming) { EXT.warming = true; try { EXT.warm(); } finally { EXT.warming = false; } }
       const d = EXT.design(item, t, { shape: sh.shape, p: sh.p || {}, o: sh.o || {} });
       if (d) sh = d;
@@ -2382,7 +2382,9 @@
 
   // v3.90.0: item-disenos.js agrega formas y elige el dibujo de cada objeto
   const EXT = { shapes: {}, design: null, warm: null, warming: false };
-  function _extend(x) { Object.assign(EXT.shapes, x.shapes || {}); if (x.design) EXT.design = x.design; if (x.warm) EXT.warm = x.warm; }
+  function _extend(x) { Object.assign(EXT.shapes, x.shapes || {}); for (const k of Object.keys(x)) if (k !== 'shapes') EXT[k] = x[k]; }
+  // v3.92.0: la forma de antes, sin el dibujo propio (para saber qué objetos se parecen)
+  function _raw(item) { EXT.raw = true; try { return shapeOf(item); } finally { EXT.raw = false; } }
 
-  A.ItemSprites = { _extend, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
+  A.ItemSprites = { _extend, _raw, _ext: () => EXT, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
 })(window.Aventurs);

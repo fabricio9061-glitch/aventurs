@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.92.0: los objetos también tienen su propio dibujo
+
+- Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
+- Ahora cada familia tiene formas de verdad distintas: una gema puede ser corazón, gota, esmeralda, ovalada, estrella o un grupo de cristales; un cuerno puede ser en espiral, de carnero, astas de ciervo, de caza; los ojos tienen pupila de gato, varias pupilas, ojo compuesto, con tentáculos; las alas son de murciélago, de plumas, de insecto, de polilla, de piedra, de hada…
+- Las formas siguen al nombre cuando se puede (astas para el ciervo, pinza para el cangrejo, tintero para la tinta, ámbar con su mosquito, chip y circuito para los del futuro, la tortuga isla con pasto encima).
+- Encima va un detalle propio (grietas, brillos, un cordón para colgar, manchas, una gota de sangre, una esquina rota, una etiqueta…), así no hay dos iguales.
+- Los grupos chicos que se parecían (llaves, hongos, telas, colas, cráneos, cuerdas…) mantienen su dibujo con un detalle distinto cada uno.
+- Resultado: los 520 objetos tienen forma distinta entre sí. Nada cambia de cómo funcionan: solo el dibujo. Código nuevo en `js/core/item-materiales.js`.
+
 ## Versión 3.91.0: el mapa marca dónde tenés misiones
 
 - Pedido de Anibal: que el mapa muestre en qué ciudades tenés misiones pendientes.
