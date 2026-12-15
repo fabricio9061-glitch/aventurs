@@ -80,6 +80,8 @@
   // ============================================================
 
   function changed() { A.Bus.emitView('party:changed', {}); }
+  /** v3.96: huella de un dato, para saber si cambió de verdad (y no redibujar de balde). */
+  function sig(v) { try { return v == null ? '' : JSON.stringify(v); } catch (e) { return String(Math.random()); } }
   function toast(text, kind) { if (A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(text, kind); }
   function say(text) { A.Bus.emitView('party:status', { text }); }
 
@@ -487,15 +489,22 @@
         if (!hid || !msg.hero) return;
         // mientras hay algo compartido en curso, manda la copia de acá
         if (hostBusy() && P.members[hid] && P.members[hid].together) return;
+        // v3.96: si llegó igual que lo que ya teníamos, no se redibuja nada
+        const oldHero = A.State.party && A.State.party.heroes ? A.State.party.heroes[hid] : null;
+        const sameHero = !!oldHero && sig(oldHero) === sig(msg.hero);
+        const oldCard = sig(P.members[hid]);
         addToRegistry(hid, msg.hero);
         P.members[hid] = memberOf(msg.hero, { together: P.members[hid] ? P.members[hid].together : true, regionId: P.members[hid] && !P.members[hid].together ? P.members[hid].regionId : (A.State.world && A.State.world.regionId), joinAfter: !!(P.members[hid] && P.members[hid].joinAfter) });
+        if (sameHero && oldCard === sig(P.members[hid])) return;
         changed();
         scheduleSnap();
         return;
       }
       case 'status': {
         if (!hid || !msg.member) return;
+        const before = sig(P.members[hid]);
         P.members[hid] = Object.assign({}, P.members[hid] || {}, msg.member, { hid, together: P.members[hid] ? P.members[hid].together : false });
+        if (before === sig(P.members[hid])) return; // v3.96: nada nuevo
         changed();
         scheduleSnap(); // v3.2: los otros invitados también lo ven en el mapa
         return;
@@ -505,7 +514,9 @@
       // v3.45: decidir entre todos
       case 'act': {
         if (!hid) return;
-        P.acts[hid] = String(msg.act || '').slice(0, 60);
+        const act = String(msg.act || '').slice(0, 60);
+        if ((P.acts[hid] || '') === act) return; // v3.96: ya lo sabíamos
+        P.acts[hid] = act;
         changed();
         scheduleSnap();
         return;
@@ -533,7 +544,7 @@
         return;
       }
       case 'resync': {
-        if (hid && P.sent[hid]) { P.sent[hid].combatId = null; P.sent[hid].logLen = 0; }
+        if (hid && P.sent[hid]) { P.sent[hid].combatId = null; P.sent[hid].logLen = 0; P.sent[hid].last = null; }
         scheduleSnap();
         return;
       }
@@ -865,7 +876,14 @@
     }
     if (P.outChron[hid] && P.outChron[hid].length) { snap.chron = P.outChron[hid]; P.outChron[hid] = []; }
     if (P.outNotes[hid] && P.outNotes[hid].length) { snap.notes = P.outNotes[hid]; P.outNotes[hid] = []; }
+    // v3.96: si la foto es igual a la última que le llegó (y no se le mandó nada más en el medio), no se manda
+    const box = P.sent[hid] || (P.sent[hid] = {});
+    const body = sig(snap);
+    const count = A.Link.sentCount ? A.Link.sentCount(peerId) : -1;
+    if (box.last === body && box.lastCount === count && count >= 0) return;
     A.Link.send(snap, peerId);
+    box.last = body;
+    box.lastCount = A.Link.sentCount ? A.Link.sentCount(peerId) : -1;
   }
 
   // ---------- Acciones del invitado ----------
@@ -1083,35 +1101,47 @@
 
   // ---------- Aplicar la foto del anfitrión ----------
 
+  /**
+   * v3.96: cada foto que llega se compara con lo que ya hay: solo se avisa (y se
+   * redibuja) lo que cambió de verdad. Antes cada foto redibujaba la ficha, las
+   * crónicas, el botón del grupo y la pelea, aunque nada hubiera cambiado.
+   */
   function applySnap(snap) {
+    const beforeGroup = P.groupSig || '';
     P.members = {};
     for (const m of snap.members || []) P.members[m.hid] = m;
     P.hostHid = snap.hostHid || P.hostHid;
     if (P.status !== 'connected') P.status = 'connected';
     const wasTogether = P.together;
     P.together = !!snap.together;
+    let dirty = false; // hay algo para guardar en esta compu
 
-    if (snap.chron) for (const e of snap.chron) addMyChronicle(e);
+    if (snap.chron && snap.chron.length) { for (const e of snap.chron) addMyChronicle(e); dirty = true; }
 
     P.prop = snap.together ? (snap.prop || null) : null; // v3.45
     if (!snap.together) {
       P.lastAct = '';
       if (wasTogether) exitMirror();
-      changed();
+      P.groupSig = sig([snap.members, snap.hostHid, false]);
+      if (wasTogether || P.groupSig !== beforeGroup) changed();
       if (snap.notes) for (const n of snap.notes) handleNote(n);
       return;
     }
     if (!A.State.party) setRegistry(P.localHid, A.State.me());
 
     // Los compañeros (para sus tarjetas). v3.2: pueden ser hasta tres
+    let matesChanged = false;
     const heroes = snap.heroes || {};
     for (const hid of Object.keys(heroes)) {
       if (hid === P.localHid) continue;
       const h = heroes[hid];
       h._hid = hid;
+      const old = A.State.party.heroes[hid];
+      if (!old || sig(old) !== sig(h)) matesChanged = true;
       A.State.party.heroes[hid] = h;
       if (!A.State.party.order.includes(hid)) {
         if (hid === P.hostHid) A.State.party.order.unshift(hid); else A.State.party.order.push(hid);
+        matesChanged = true;
       }
     }
     // los que ya no van juntos se borran (salvo que sigan en la pelea, por sus tarjetas)
@@ -1120,25 +1150,34 @@
       if (hid === P.localHid || heroes[hid] || fighting.includes(hid)) continue;
       delete A.State.party.heroes[hid];
       A.State.party.order = A.State.party.order.filter((x) => x !== hid);
+      matesChanged = true;
     }
 
     const wasOwned = P.mirror.owned;
     P.mirror.owned = !!snap.owned;
     const mine = snap.heroes && snap.heroes[P.localHid];
-    if (mine) adoptHero(mine);
+    let mineChanged = false;
+    if (mine) {
+      mine._hid = P.localHid;
+      mineChanged = sig(mine) !== sig(A.State.player);
+      if (mineChanged) { adoptHero(mine); dirty = true; }
+    }
     if (!wasOwned && P.mirror.owned) closeLocalModals();
 
-    applyWorld(snap.world, !wasTogether);
-    applyTravel(snap.traveling);
+    if (applyWorld(snap.world, !wasTogether)) dirty = true;
+    if (applyTravel(snap.traveling)) dirty = true;
     applyCombat(snap.combat);
     applyScene(snap.scene, snap.sceneSeq);
     if (snap.notes) for (const n of snap.notes) handleNote(n);
     if (!wasTogether) { P.lastAct = null; sendAct(); } // v3.45: que el anfitrión sepa qué estás haciendo
     // guardar en esta compu cómo quedó todo (sin mandárselo de vuelta)
-    P.adopting = true;
-    try { A.State.persist(); } finally { P.adopting = false; }
-    A.Bus.emitView('player:hp-changed', {});
-    changed();
+    if (dirty || !wasTogether) {
+      P.adopting = true;
+      try { A.State.persist(); } finally { P.adopting = false; }
+    }
+    if (mineChanged) A.Bus.emitView('player:hp-changed', {});
+    P.groupSig = sig([snap.members, snap.hostHid, true, snap.owned, snap.prop || null]);
+    if (!wasTogether || matesChanged || P.groupSig !== beforeGroup) changed();
   }
 
   /** Toma la copia de su héroe que manda el anfitrión (y la guarda en esta compu). */
@@ -1164,13 +1203,16 @@
     A.Bus.emitView('chronicle:added', { entry: list[0] });
   }
 
+  /** Devuelve true si algo del mundo cambió. */
   function applyWorld(w, teleport) {
-    if (!w || !A.State.world) return;
+    if (!w || !A.State.world) return false;
     const world = A.State.world;
     const from = world.regionId;
     const phase = world.phase;
     const day = world.day;
+    const before = sig([world.regionId, world.day, world.phase, world.timeOfDay, world.timeProgress, !!world.restLock]);
     Object.assign(world, w);
+    if (before === sig([world.regionId, world.day, world.phase, world.timeOfDay, world.timeProgress, !!world.restLock])) return false; // v3.96: igual que antes
     if (!Array.isArray(world.visited)) world.visited = [];
     if (w.regionId && !world.visited.includes(w.regionId)) world.visited.push(w.regionId);
     if (from !== w.regionId) {
@@ -1183,14 +1225,19 @@
     }
     if (phase !== world.phase || day !== world.day) A.Bus.emitView('time:phase-changed', {});
     else A.Bus.emitView('time:advanced', {});
+    return true;
   }
 
+  /** Devuelve true si el viaje cambió. v3.96: si llega igual, no se redibuja la pantalla del viaje. */
   function applyTravel(t) {
     const had = !!A.State.traveling;
+    if (had && t && sig(A.State.traveling) === sig(t)) return false;
+    if (!had && !t) return false;
     A.State.traveling = t || null;
     if (!had && t) A.Bus.emitView('travel:started', {});
     else if (had && !t) A.Bus.emitView('travel:completed', {});
     else if (t) A.Bus.emitView('travel:step', {});
+    return true;
   }
 
   const MIRROR_FIELDS_OPTIONAL = ['passives', 'itemUsed', 'itemSurvivor', 'powerCd', 'fury', 'energy', 'targetInstanceId', 'result', 'goneHids', 'fleeAttempts', 'fledHids', 'rescue', 'spellCd', 'techCd', 'yieldHids', 'duel']; // v3.13: spellCd y techCd · v3.51: duelos
@@ -1214,12 +1261,18 @@
       c.log = [];
       A.State.combat = c;
       P.mirror.combatId = cs.id;
+      P.mirror.combatSig = sig(Object.keys(cs).filter((k) => k !== 'logFrom' && k !== 'logAdd' && k !== 'log').map((k) => [k, cs[k]]));
       A.Bus.emitView('combat:started', {});
       appendLog(c, cs.logAdd || []);
       if (c.result) A.Bus.emitView('combat:ended', { result: c.result });
       return;
     }
     if (cs.logFrom > cur.log.length) { A.Link.send({ t: 'resync' }); return; }
+    // v3.96: si no hay nada nuevo en la pelea, no se redibuja
+    const fresh0 = (cs.logAdd || []).length - (cur.log.length - cs.logFrom);
+    const csSig = sig(Object.keys(cs).filter((k) => k !== 'logFrom' && k !== 'logAdd' && k !== 'log').map((k) => [k, cs[k]]));
+    if (fresh0 <= 0 && csSig === P.mirror.combatSig) return;
+    P.mirror.combatSig = csSig;
     const hadResult = cur.result;
     for (const k of MIRROR_FIELDS_OPTIONAL) if (!(k in cs)) delete cur[k];
     for (const k of Object.keys(cs)) if (k !== 'logFrom' && k !== 'logAdd' && k !== 'log') cur[k] = cs[k];

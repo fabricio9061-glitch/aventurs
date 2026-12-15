@@ -22,6 +22,9 @@
   let wideHandler = null;
   let chroniclesEl = null;
   let mobStatusEl = null;
+  let lastSidebar = '';   // v3.96: lo último que se dibujó en la ficha (para no rehacerla igual)
+  let lastChron = '';     // v3.96: lo mismo en la barra de crónicas
+  let lastPartyHead = ''; // v3.96: y en el botón del grupo
   let unsubscribers = [];
 
   function tabConfig() {
@@ -40,6 +43,7 @@
       A.State.ui.activeTab = 'world';
     }
 
+    lastSidebar = ''; lastChron = ''; lastPartyHead = ''; // v3.96: todo se arma de nuevo
     rootEl.innerHTML = `
       <div class="game-shell">
         <header class="shell-header">
@@ -191,7 +195,10 @@
   function renderPartyHead() {
     const slot = rootEl && rootEl.querySelector('#pt-head-slot');
     if (!slot || !A.Views.Party) return;
-    slot.innerHTML = A.Views.Party.headerButton();
+    const html = A.Views.Party.headerButton();
+    if (html === lastPartyHead && slot.firstElementChild) return; // v3.96: igual que antes
+    lastPartyHead = html;
+    slot.innerHTML = html;
     slot.querySelectorAll('[data-action]').forEach((btn) => btn.addEventListener('click', () => handleAction(btn.dataset.action)));
   }
 
@@ -320,7 +327,7 @@
   function renderSidebar() {
     if (!sidebarEl) return;
     const p = A.State.player;
-    if (!p) { sidebarEl.innerHTML = ''; return; }
+    if (!p) { sidebarEl.innerHTML = ''; lastSidebar = ''; return; }
     renderMobStatus(p);
 
     const race = A.Data.getById('races', p.raceId);
@@ -357,15 +364,15 @@
     const leftHtml = `${partyHtml || ''}${p.pet ? renderPetSidebar(p.pet) : ''}`;
     const useLeft = !!leftHtml.trim() && leftWide();
     leftShown = useLeft;
+    const leftMarkup = useLeft ? `<div class="sb sb-left ${compact ? 'is-party' : ''}"><div class="sb-body">${leftHtml}</div></div>` : '';
     if (leftEl) {
-      leftEl.innerHTML = useLeft ? `<div class="sb sb-left ${compact ? 'is-party' : ''}"><div class="sb-body">${leftHtml}</div></div>` : '';
       const body = leftEl.parentElement;
       if (body) body.classList.toggle('has-left', useLeft);
     }
 
     // v3.92.0: ficha nueva (boceto D que eligió Anibal): arriba el muñeco con el equipo alrededor
     // y el nivel debajo; después nombre, habilidades y barras; los números en una tira; la mochila.
-    sidebarEl.innerHTML = `
+    const sideMarkup = `
       <div class="sb fc ${compact ? 'is-party' : ''}">
         <div class="sb-body">
           ${useLeft ? '' : leftHtml}
@@ -430,6 +437,14 @@
         </div>
       </div>
     `;
+
+    // v3.96: si la ficha quedó igual, no se toca (antes se rehacía entera con cada
+    // aviso, y en grupo eso pasaba cada vez que el otro hacía cualquier cosa)
+    const key = `${wideKey()}\n${leftMarkup}\n${sideMarkup}`;
+    if (key === lastSidebar && sidebarEl.firstElementChild && (!leftEl || !!leftEl.firstElementChild === !!leftMarkup)) return;
+    lastSidebar = key;
+    if (leftEl) leftEl.innerHTML = leftMarkup;
+    sidebarEl.innerHTML = sideMarkup;
 
     bindSidebarEvents();
     // v3.21.4: en el celular, la cabecera grande de la ficha (retrato, barras, XP) va arriba
@@ -683,7 +698,7 @@
       `;
     }
 
-    chroniclesEl.innerHTML = `
+    const chronMarkup = `
       <div class="chronicles-bar">
         ${clockBlock}
         <span class="chronicles-bar-label">${A.UI ? A.UI.icon('feather', 16) : ''}<span>Crónicas</span></span>
@@ -697,6 +712,9 @@
         </button>
       </div>
     `;
+    if (chronMarkup === lastChron && chroniclesEl.firstElementChild) return; // v3.96: igual que antes
+    lastChron = chronMarkup;
+    chroniclesEl.innerHTML = chronMarkup;
     chroniclesEl.querySelectorAll('[data-action]').forEach((btn) => {
       btn.addEventListener('click', () => handleAction(btn.dataset.action));
     });
