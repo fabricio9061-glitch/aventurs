@@ -841,9 +841,15 @@
     bind(true);
   }
 
-  function refreshCard() {
+  /** v3.96: dónde está cada uno del grupo (lo único del grupo que muestra el mapa). */
+  let lastPartyKey = '';
+  function partyKey() {
+    if (!A.Party || !A.Party.isActive || !A.Party.isActive()) return '';
+    try { return JSON.stringify(A.Party.members().map((m) => [m.hid, m.name, m.raceId, m.level, m.regionId, m.traveling, m.together, m.online, m.look])); } catch (e) { return String(Date.now()); }
+  }
+  function refreshCard(keepScroll) {
     const box = mainEl && mainEl.querySelector('.map2-info');
-    if (box) { box.innerHTML = cardHtml(); box.scrollTop = 0; fitCard(); }
+    if (box) { const top = box.scrollTop; box.innerHTML = cardHtml(); box.scrollTop = keepScroll ? top : 0; fitCard(); }
     mainEl.querySelectorAll('.node').forEach((n) => n.classList.toggle('is-selected', n.dataset.region === selectedId));
     bindCard();
   }
@@ -999,7 +1005,14 @@
         document.addEventListener('keydown', escHandler);
       }
       // v3.1: el compañero se mueve en el mapa; la pantalla cambia de tamaño
-      if (!offParty && A.Bus) offParty = A.Bus.on('party:changed', () => { refreshSvg(); refreshCard(); });
+      lastPartyKey = partyKey();
+      // v3.96: solo si cambió dónde está alguien del grupo (antes se rehacía con cualquier cosa y la ficha volvía arriba)
+      if (!offParty && A.Bus) offParty = A.Bus.on('party:changed', () => {
+        const key = partyKey();
+        if (key === lastPartyKey) return;
+        lastPartyKey = key;
+        refreshSvg(); refreshCard(true);
+      });
       if (!resizeHandler) { resizeHandler = () => { fitHeight(); syncAspect(); fitCard(); }; window.addEventListener('resize', resizeHandler); }
       // v3.19.1: cuando termina de acomodarse la pantalla, la vista toma la forma justa
       requestAnimationFrame(() => syncAspect());

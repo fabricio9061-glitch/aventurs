@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.95.1: el grupo ya no redibuja todo con cada cosa
+
+- Pedido de Anibal: en grupo, cada vez que alguno hacía algo (aunque fuera abrir el menú o guardar) a los demás se les volvía a dibujar la ficha del costado (dos veces), la barra de crónicas, el botón del grupo, la pantalla del viaje y la de la pelea, aunque nada hubiera cambiado.
+- Ahora cada foto que manda el anfitrión se compara con lo que ya hay y **solo se redibuja lo que cambió de verdad** (tu héroe, los compañeros, el lugar, la hora, el viaje, la pelea).
+- El anfitrión **no manda una foto si es igual a la última** que le llegó a ese compañero.
+- La ficha, las crónicas y el botón del grupo no se tocan si quedaron iguales. El mapa solo se rehace si alguien del grupo cambió de lugar, y la ficha del lugar ya no vuelve arriba sola.
+- Medido con 2 jugadores de prueba: 20 guardadas del anfitrión antes redibujaban unos 260 pedazos de pantalla del compañero en el pueblo y 350 en la pelea; ahora 0 en el pueblo, y en la pelea solo lo que pasa de verdad (los turnos de cada uno).
+- Revisión general: crear personaje, ventanas, mapa, NPC y varias peleas seguidas sin errores en la consola; el chequeo de datos da 0 avisos; no quedan oyentes colgados al entrar y salir de pantallas. Grupo probado con 2 y 3 jugadores (pelea juntos, viaje votado, separarse y juntarse).
+- No cambian los mensajes del grupo (sigue la versión 72), pero conviene que actualicen todos.
+
 ## Versión 3.95.0: los objetos también tienen su propio dibujo
 
 - Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
