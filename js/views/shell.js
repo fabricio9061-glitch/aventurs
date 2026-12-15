@@ -64,8 +64,7 @@
           <div class="shell-actions">
             ${A.Sound && A.Sound.button ? `<span class="head-sound-slot">${A.Sound.button(20, 'head-btn head-sound')}${voiceHeadBtn()}</span>` : voiceHeadBtn()}
             <span class="pt-head-slot" id="pt-head-slot">${A.Views.Party ? A.Views.Party.headerButton() : ''}</span>
-            <button class="btn-ghost head-btn" data-action="journal" title="Misiones y crónicas">${A.UI ? A.UI.icon('book', 18) : ''}<span>Diario</span></button>
-            ${canEdit() ? `<button class="btn-ghost head-btn head-editor" data-action="editor" title="Editor del mundo">${A.UI ? A.UI.icon('pencil', 18) : ''}<span>Editor</span></button>` : ''}
+            <button class="btn-ghost head-btn" data-action="bestiary" title="Las criaturas que descubriste">${A.UI ? A.UI.icon('skulls', 18) : ''}<span>Bestiario</span></button>
             <button class="btn-ghost head-btn head-menu" data-action="menu" title="Menú">${A.UI ? A.UI.icon('menu', 18) : ''}<span>Menú</span></button>
           </div>
         </header>
@@ -168,7 +167,6 @@
     return `<button type="button" class="btn-ghost head-btn head-sound head-voice ${on ? 'is-on' : ''}" data-voice-toggle data-size="20" title="${t}" aria-label="${t}" aria-pressed="${on ? 'true' : 'false'}">${A.UI ? A.UI.icon(on ? 'voice' : 'mute', 20) : ''}</button>`;
   }
 
-  /** v3.0: el editor es solo de la cuenta del dueño (ver js/core/accounts.js). */
   /** v3.21.6: abre el mapa con la zona de tu maestro elegida. */
   function findMaster() {
     const p = A.State.player;
@@ -189,7 +187,6 @@
     document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('[data-find-master]')) findMaster(); });
   }
 
-  function canEdit() { return !A.Accounts || !A.Accounts.canEdit || A.Accounts.canEdit(); }
 
   /** v3.0: el botón del grupo (con su puntito) se redibuja solo. */
   function renderPartyHead() {
@@ -877,7 +874,7 @@
   function handleAction(action) {
     if (action === 'party') { A.State.openModal('party', {}); return; }
     if (action === 'trade') { A.State.openModal('trade', {}); return; } // v3.48
-    if (action === 'editor') { if (canEdit()) A.Views.Editor.mount(rootEl); return; }
+    if (action === 'bestiary') { A.State.openModal('journal', { tab: 'bestiary' }); return; }
     else if (action === 'rules') A.State.openModal('rules');
     else if (action === 'menu') A.State.openModal('menu');
     else if (action === 'open-magic') A.State.openModal('magic');
