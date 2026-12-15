@@ -1740,6 +1740,12 @@
     else if (item.type === 'armor' || item.defense != null) sh = armorShape(item, t);
     else if (item.slots != null && !item.subtype) sh = itemShape({ ...item, subtype: 'bag' }, t);
     else sh = itemShape(item, t);
+    // v3.90.0: dibujo propio por objeto (js/core/item-disenos.js)
+    if (EXT.design) {
+      if (EXT.warm && !EXT.warming) { EXT.warming = true; try { EXT.warm(); } finally { EXT.warming = false; } }
+      const d = EXT.design(item, t, { shape: sh.shape, p: sh.p || {}, o: sh.o || {} });
+      if (d) sh = d;
+    }
     // v3.15: cada objeto puede traer sus propios colores (tint)
     const p = item.tint ? { ...(sh.p || {}), ...item.tint } : (sh.p || {});
     return { shape: sh.shape, p, o: sh.o || {} };
@@ -1773,7 +1779,7 @@
       const def = ICONS[sh.shape.slice(3)];
       return renderCustom(key, def.d, { ...def.p, ...sh.p });
     }
-    const draw = SHAPES[sh.shape] || SHAPES.rock;
+    const draw = SHAPES[sh.shape] || EXT.shapes[sh.shape] || SHAPES.rock;
     return renderCustom(key, (P) => draw(P, sh.o), { b: '#8a7a68', ...sh.p });
   }
 
@@ -2374,5 +2380,9 @@
     return def ? renderCustom(`icon:${name}`, def.d, def.p) : '';
   }
 
-  A.ItemSprites = { html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
+  // v3.90.0: item-disenos.js agrega formas y elige el dibujo de cada objeto
+  const EXT = { shapes: {}, design: null, warm: null, warming: false };
+  function _extend(x) { Object.assign(EXT.shapes, x.shapes || {}); if (x.design) EXT.design = x.design; if (x.warm) EXT.warm = x.warm; }
+
+  A.ItemSprites = { _extend, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
 })(window.Aventurs);

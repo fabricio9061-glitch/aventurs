@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.90.0: cada objeto con su propio dibujo
+
+- Pedido de Anibal: que cada arma, armadura, comida y objeto tenga un dibujo distinto. Antes 257 objetos compartían dibujo con otro (todas las espadas, hachas, martillos, bastones, lanzas y arcos eran el mismo dibujo con otro color, igual que muchas armaduras y pergaminos).
+- **Armas** armadas por partes: la espada tiene hoja (recta, de hoja, ondulada, dentada, curva, de cristal, ancha, partida…), guarda, pomo y empuñadura; el hacha tiene filo, espalda, punta y mango; el bastón tiene cabeza (luna, estrella, sol, ojo, calavera, rama, jaula, colmena…) y vara; igual martillos, mazas, lanzas, arcos, varitas y cetros.
+- **Armaduras** con hombreras, cuello, cinto, emblema, ruedo y dibujo de la tela (escamas, bandas, circuitos, panal, plumas, telaraña…).
+- Los **juegos de equipo** tienen su color y su adorno: oricalco (olas turquesa), astral (estrellas), alba (sol), crepúsculo (luna), eterna (brillo), estelar, plasma (circuitos), infernal (llamas), hueso de dino y kaiju, araña, colmena…
+- **Pergaminos** con el dibujo del hechizo en el centro y la tinta de su elemento (llama, copo, rayo, cruz, escudo, calavera, reloj de arena…).
+- **Comidas y materiales** que se repetían tienen un detalle propio (el tomate con sus hojitas, la cebolla con raíces, el filete con marcas de parrilla, la miel con su cucharón, el diente de tiburón triangular, el ídolo de R'lyeh con tentáculos…).
+- Nada cambia de cómo funcionan los objetos: solo el dibujo. Las mochilas siguen teniendo un dibujo cada una (la del inventario y la equipada son la misma).
+- El código nuevo está en `js/core/item-disenos.js`. Si se agrega un objeto nuevo, toma solo una combinación que no use otro de su familia.
+
 ## Versión 3.89.0: la armadura de las criaturas cuenta en todos tus ataques
 
 - Pedido de Anibal: los ataques de los jugadores no contemplaban la armadura del enemigo. Los golpes y los hechizos ya la restaban entera (desde 3.77.0, el caso del Ettin con "16 − 1 arm."), pero quedaban tres ataques que la ignoraban:
