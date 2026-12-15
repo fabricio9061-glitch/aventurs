@@ -60,12 +60,12 @@
     pacto_demonio: { kind: 'passive', family: true, name: 'Precio de sangre', icon: 'bleed', text: 'A veces (1 de cada 3 ataques normales) se abre una herida propia para pegar con todo: pierde un poco de vida y el golpe hace 40% más.' },
     enjambre: { kind: 'passive', family: true, name: 'Enjambre', icon: 'skulls', text: 'Cada vez que cae un insecto de su lado, las que quedan se alteran: 10% más de daño por cada uno que cayó.' },
     marea: { kind: 'passive', family: true, name: 'Marea', icon: 'biome-abyss', text: 'Cada tres rondas sube la marea: esa ronda tiene +2 de precisión y +2 de defensa.' },
-    martirio: { kind: 'passive', family: true, name: 'Martirio', icon: 'heal', text: 'Si cae, su luz se reparte: los de su lado recuperan un décimo de su vida.' },
+    martirio: { kind: 'passive', family: true, name: 'Martirio', icon: 'heal', text: 'Si cae, su luz enciende a los suyos: pegan con +1 de precisión y +1 de daño por 2 turnos.' },
     frio_tumba: { kind: 'passive', family: true, name: 'Frío de tumba', icon: 'cold', text: 'Sus golpes traen el frío del más allá: 1 de cada 5 te congela (−2 de defensa y −1 de precisión).' },
     raices: { kind: 'passive', family: true, name: 'Raíces', icon: 'shield', text: 'Está plantada: no se la puede tirar al suelo ni agarrar, y tiene +1 de armadura.', immune: ['prone', 'grab'] },
     inestable: { kind: 'passive', family: true, name: 'Inestable', icon: 'spark', text: 'Un crítico lo hace estallar un poco: el que se lo dio recibe su elemento (fuego, frío o una descarga).' },
     mente_rota: { kind: 'passive', family: true, name: 'Mente rota', icon: 'warning', text: 'No siente miedo, y lo que te tira a la cabeza cuesta más resistirlo.', immune: ['fear'] },
-    formacion: { kind: 'passive', family: true, name: 'Formación', icon: 'shield', text: 'Pelea en fila: +1 de defensa mientras quede otro de su lado en pie.' },
+    formacion: { kind: 'passive', family: true, name: 'Formación', icon: 'shield', text: 'Pelea en fila: +1 de defensa mientras queden por lo menos otros dos de su lado en pie.' },
     muda: { kind: 'passive', family: true, name: 'Muda de piel', icon: 'heart', text: 'La primera vez que queda con la mitad de la vida cambia la piel: se le van todos los efectos y recupera un poco.' },
     travesura: { kind: 'passive', family: true, name: 'Travesura', icon: 'stars', text: 'Cuando la golpeás, a veces (1 de cada 4) salta a un costado riéndose: +2 de defensa hasta su próximo turno.' },
     mole: { kind: 'passive', family: true, name: 'Mole', icon: 'arrow-down', text: 'Al que está en el suelo lo aplasta: 30% más de daño contra el derribado.' },
@@ -120,7 +120,7 @@
     beber_sangre: { onHit: { type: 'bleed', chance: 0.35, turns: 2 }, extra: 'drink', text: 'Si te muerde, se cura todo el daño que te hace (el doble si estás sangrando) y puede hacerte sangrar.' },
     sed_sangre: { text: 'Recupera un cuarto del daño que hace con sus golpes; la mitad si estás sangrando.' },
     // ---- Escudos que se rehacen: cada uno se rompe distinto ----
-    escudo_fe: { text: 'Un escudo de luz frena el daño de golpes y hechizos hasta romperse; al romperse, su luz cura un poco a los demás de su lado. Se vuelve a formar de a poco (un quinto por turno).' },
+    escudo_fe: { text: 'Un escudo de luz frena el daño de golpes y hechizos hasta romperse; al romperse, se arrodilla a rezar (+2 de defensa hasta su próximo turno). Se vuelve a formar de a poco (un quinto por turno).' },
     campo_fuerza: { text: 'Un campo que zumba frena el daño de golpes y hechizos hasta romperse; al romperse suelta una descarga contra el que lo rompió. Se vuelve a formar de a poco (un quinto por turno).' },
     escudo_oro: { text: 'Una pared de monedas frena el daño de golpes y hechizos hasta romperse; al romperse, las monedas saltan a la cara del que la rompió (lo pueden encandilar). Se vuelve a formar de a poco.' },
     escudo_tormenta: { text: 'Un escudo de rayos frena el daño de golpes y hechizos hasta romperse; al romperse, los rayos les pegan a todos los héroes. Se vuelve a formar de a poco.' },
@@ -152,7 +152,7 @@
   const PHASE = {
     archimago: { name: 'Torre de espejos', text: 'Con la mitad de la vida se llena de reflejos: desde ahí, 2 de cada 10 golpes o hechizos le pegan a un espejo.', mods: { dodge: 0.2 },
       say: '{E} levanta las manos y la sala se llena de espejos: ya no sabés cuál es el de verdad.' },
-    lich: { name: 'Filacteria', text: 'Con la mitad de la vida esconde el alma en su filacteria: la primera vez que cae vuelve con un quinto de la vida.', mods: { revive: 0.2 },
+    lich: { name: 'Filacteria', text: 'Con la mitad de la vida esconde el alma en su filacteria: la primera vez que cae vuelve con un octavo de la vida.', mods: { revive: 0.12 },
       say: '{E} se arranca un pedazo del alma y lo esconde en su filacteria. Se ríe: "No me vas a matar dos veces".' },
     senor_vampiro: { name: 'Festín', text: 'Con la mitad de la vida se deshace en murciélagos y vuelve: desde ahí recupera la mitad del daño que hace.', mods: { lifesteal: 0.5 },
       say: '{E} se deshace en una nube de murciélagos y vuelve a armarse con los colmillos afuera: tiene hambre.' },
@@ -192,7 +192,7 @@
       say: '{E} se traga la luz. Todo se vuelve noche.' },
     devorador: { name: 'Hambre sin fin', text: 'Con la mitad de la vida se come a los suyos y se cura con ellos; desde ahí pega 25% más.', mods: { dmg: 1.25 }, start: 'devour',
       say: '{E} abre una boca que no termina nunca y se traga todo lo que tiene cerca.' },
-    dios: { name: 'Gloria', text: 'Con la mitad de la vida su escudo de luz vuelve entero de golpe.', start: 'shieldFull',
+    dios: { name: 'Gloria', text: 'Con la mitad de la vida brilla como el sol: cada 4 turnos suelta su Gracia del sol sin esperar.', mods: { every: { n: 4, skill: 'gracia_sol' } },
       say: 'Un coro canta desde ninguna parte y la luz alrededor de {e} se vuelve el doble de espesa.' },
     satanas: { name: 'Contrato', text: 'Con la mitad de la vida te hace firmar: al que no lo resiste lo maldice (se cura la mitad), y desde ahí recupera la mitad del daño que hace.', mods: { lifesteal: 0.5 }, start: 'contract',
       say: '{E} saca un pergamino que arde y te lo pone delante. Tu nombre ya está escrito.' },
@@ -208,7 +208,7 @@
       say: '{E} baja la cabeza y olfatea: busca al más herido.' },
     omega: { name: 'Protocolo final', text: 'Con la mitad de la vida carga el rayo final: dos turnos después lo dispara mucho más fuerte (se ve venir).', windup: 'rayo_omega', windupTurns: 2,
       say: '{E} dice con voz de metal: "Protocolo final". Algo empieza a cargarse con un zumbido.' },
-    gorrak: { name: 'Golpes en el pecho', text: 'Con la mitad de la vida se golpea el pecho: ruge a todos y desde ahí la primera vez que lo voltean se queda en pie con 1 de vida.', mods: { lastStand: true }, start: 'roarAll',
+    gorrak: { name: 'Golpes en el pecho', text: 'Con la mitad de la vida se golpea el pecho: la primera vez que lo voltean se queda en pie con 1 de vida.', mods: { lastStand: true },
       say: '{E} se golpea el pecho como un tambor de guerra.' },
     tsunagor: { name: 'Marea atómica', text: 'Con la mitad de la vida se le prenden las espinas: pega 10% más y cada 3 turnos suelta su aliento atómico.', mods: { dmg: 1.1, every: { n: 3, skill: 'aliento_atomico' } },
       say: 'Las espinas del lomo de {e} se prenden de azul, una tras otra.' },
@@ -267,7 +267,7 @@
     const others = c && Array.isArray(c.enemies) ? c.enemies.filter((e) => e !== inst && e.hp > 0) : [];
     if (has(inst, 'olfato') && p && effOf(p, 'bleed')) out.attack += 1;
     if (has(inst, 'marea') && c && c.round % 3 === 0) { out.attack += 2; out.defense += 2; }
-    if (has(inst, 'formacion') && others.length) out.defense += 1;
+    if (has(inst, 'formacion') && others.length >= 2) out.defense += 1;
     if (has(inst, 'raices')) out.armor += 1;
     if (has(inst, 'carronero') && p && p.hp <= p.maxHp / 2) out.attack += 2;
     if (has(inst, 'ojos_noche')) out.attack += 1;
@@ -372,8 +372,12 @@
         return true;
       }
     }
-    // fase: cada n turnos
+    // fase: cada n turnos (pero si puede salvar a alguien curando, primero cura: el truco espera)
     const ev = mods(x).every;
+    if (ev && A.Tactics && A.Tactics.rescue) {
+      const ready = (S().idsOf(x) || []).map((id) => S().get(id)).filter((sk) => sk && (sk.act === 'heal' || sk.act === 'healAlly') && !(x._cds && x._cds[sk.id] > 0)).map((sk) => ({ sk, w: 1 }));
+      if (ready.length && A.Tactics.rescue(c, x, ready, k)) return false;
+    }
     if (ev && x._phaseTurn != null && (x._turns - x._phaseTurn) > 0 && (x._turns - x._phaseTurn) % ev.n === 0) {
       const sk = S().get(ev.skill);
       if (sk) { S().act(sk, x); afterSkill(sk, x, k); return true; }
@@ -511,13 +515,13 @@
       }
       case 'mindDrain':
         if (!ok && p.hasMagic && p.mana > 0) {
-          const n = Math.min(p.mana, Math.max(2, Math.round(p.maxMana * 0.15)));
+          const n = Math.min(p.mana, Math.max(1, Math.round(p.maxMana * 0.08)));
           A.State.setMana(p.mana - n);
           k.log('enemy', { text: `${x.displayName} te vacía ${n} de maná.`, fx: { kind: 'note', actor: k.fxKey(x), skill: sk.id }, say: say(x, `La voz te deja la cabeza vacía: perdés ${n} de maná.`) });
         }
         break;
       case 'bloodFeed':
-        if (!ok && x.hp > 0) k.healEnemy(x, Math.max(1, Math.round(x.maxHp * 0.08)), { say: '{E} se alimenta de tu sangre maldita: recupera {n} de vida.', skill: sk.id });
+        if (!ok && x.hp > 0) k.healEnemy(x, Math.max(1, Math.round(x.maxHp * 0.04)), { say: '{E} se alimenta de tu sangre maldita: recupera {n} de vida.', skill: sk.id });
         break;
       default: break;
     }
@@ -646,8 +650,10 @@
     const tier = t.tier || 1;
     const p = A.State.player;
     if (id === 'escudo_fe') {
-      const mates = k.alive().filter((e) => e !== t && e.hp > 0 && e.hp < e.maxHp);
-      mates.forEach((e) => k.healEnemy(e, Math.max(1, Math.round(e.maxHp * 0.05)), { say: 'La luz del escudo roto cae sobre {e}: recupera {n} de vida.', skill: id }));
+      if (t.hp > 0) {
+        A.Balance.stackEffect(t, 'guard', 1, 2, id);
+        k.log('enemy', { text: `${t.displayName} se arrodilla a rezar (+2 de defensa).`, fx: { kind: 'status', target: k.fxKey(t), effect: 'guard', skill: id }, say: say(t, 'Se le rompe el escudo y {e} se arrodilla a rezar: hasta su próximo turno cuesta más pegarle.') });
+      }
     } else if (id === 'campo_fuerza') {
       const n = 1 + Math.floor(tier / 4);
       if (byPet && victim) k.hurtPet(t, n, { element: 'shock', say: 'El campo estalla y le pega una descarga a {p}: {d} de daño.' });
@@ -697,7 +703,10 @@
     const k = kit();
     if (!k || !t) return;
     const left = (c.enemies || []).filter((e) => e !== t && e.hp > 0);
-    if (has(t, 'martirio')) left.forEach((e) => { if (e.hp < e.maxHp) k.healEnemy(e, Math.max(1, Math.round(e.maxHp / 10)), { say: `La luz de ${S().noun(t)} cae sobre {e}: recupera {n} de vida.`, skill: 'martirio' }); });
+    if (has(t, 'martirio') && left.length) {
+      left.forEach((e) => A.Balance.stackEffect(e, 'rally', 2, 1, 'martirio'));
+      k.log('enemy', { text: `La luz de ${t.displayName} enciende a los suyos (+1 de precisión y daño).`, fx: { kind: 'status', target: k.fxKey(left[0]), effect: 'rally', skill: 'martirio' }, say: { text: `Al caer, ${S().noun(t)} se deshace en luz y los suyos pelean con más fuerza.`, tone: 'bad' } });
+    }
     if (famOf(t) === 'insect') {
       const mad = left.filter((e) => has(e, 'enjambre'));
       mad.forEach((e) => { e._swarm = (e._swarm || 0) + 1; });
@@ -779,7 +788,7 @@
       if (x._used) x._used.llamar_crias = false;
     },
     freezeAll: (x, k) => allSave(x, k, 'cold', 2, { name: 'Invierno eterno', save: 'fuerza', resist: 'Te frotás los brazos y el hielo no te agarra.' }),
-    blindAll: (x, k) => allSave(x, k, 'blind', 2, { name: 'Eclipse', save: 'agilidad', resist: 'Te acostumbrás rápido a la oscuridad.' }),
+    blindAll: (x, k) => allSave(x, k, 'blind', 1, { name: 'Eclipse', save: 'agilidad', resist: 'Te acostumbrás rápido a la oscuridad.' }),
     contract: (x, k) => allSave(x, k, 'noheal', 3, { name: 'Contrato', save: 'ingenio', resist: 'Rompés el pergamino antes de que lo firmes.' }),
     roarAll: (x, k) => { const sk = S().get('rugido'); if (sk) S().act(sk, x); },
     sunBurst: (x) => { const sk = S().get('aliento_fuego'); if (sk) S().act(Object.assign({}, sk, { name: 'Sol naciente' }), x); },

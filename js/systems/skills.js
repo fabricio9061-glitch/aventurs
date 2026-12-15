@@ -1436,7 +1436,10 @@
     // v3.12: cura al más herido de los suyos (puede ser ella misma)
     healAlly(sk, x, k) {
       const hurtOnes = k.alive().filter((e) => e.hp > 0 && e.hp < e.maxHp).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
-      const who = hurtOnes[0] || x;
+      // v3.96.0: si eligió a quién salvar (Tactics.rescue), cura a esa
+      const pref = x._healWho && x._healWho.hp > 0 && x._healWho.hp < x._healWho.maxHp ? x._healWho : null;
+      x._healWho = null;
+      const who = pref || hurtOnes[0] || x;
       const n = Math.max(1, Math.round(who.maxHp * (sk.amount || 0.25)));
       const say = who === x ? healLine(x) : fill(`{E} pone las manos sobre ${noun(who)} y le cierra las heridas.`, x);
       k.healEnemy(who, n, { say, cast: true, skill: sk.id });
