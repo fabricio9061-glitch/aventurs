@@ -462,7 +462,8 @@
       tier: enemyData.tier,
       family: (enemyData.family || []).slice(),
       tags: (enemyData.tags || []).slice(),
-      skills: (enemyData.skills || []).slice(), // v2.5: pasivas y activas de la especie
+      // v2.5: pasivas y activas de la especie; v3.102.0: también las que antes solo aprendía de mascota
+      skills: A.Skills && A.Skills.speciesSkills ? A.Skills.speciesSkills(enemyData) : (enemyData.skills || []).slice(),
       // v3.11: el dibujo propio (las criaturas nuevas copian el de otra con otros colores; antes en combate se perdía)
       ...(enemyData.sprite && typeof enemyData.sprite === 'object' ? { sprite: { ...enemyData.sprite } } : {}),
       ...(enemyData.miniBoss ? { miniBoss: true } : {}), // v3.11.1: mini jefe (Alafeliz)

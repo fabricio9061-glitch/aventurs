@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.102.0: ficha de criatura nueva y las mismas habilidades salvaje o mascota
+
+- Pedido de Anibal: la ficha de cada criatura (bestiario y encuentros) ahora es un **libro de dos hojas** (boceto A). A la izquierda: nombre, nivel, rareza, el dibujo sobre el paisaje de su lugar, dónde vive, los 5 números y el dado. A la derecha: habilidades en dos columnas, cómo pelea, qué puede soltar y cómo es de mascota. Entra todo sin scroll (si no alcanza, la hoja se aprieta sola).
+- **Salvaje = mascota:** las habilidades que antes una criatura aprendía solo de mascota (Regeneración, Furia, Escurridizo…) ahora las tiene también salvaje. La ficha muestra una sola lista. El rasgo de familia (por ejemplo "Olfato de bestia") sigue siendo solo de salvaje y lo dice.
+- Ojo, los salvajes quedan más duros, sobre todo al principio (medido: nivel 1 y 3 ganan unos 15 puntos menos; de nivel 10 para arriba casi igual).
+- Grupo: VERSION 75 (actualicen los dos).
+
 ## Versión 3.101.1: las tiradas en el resumen de la crónica
 
 - Pedido de Anibal: en la crónica por ronda no se veía cuánto salió en cada dado, y había que abrir "Ver tiradas" para verlo.
