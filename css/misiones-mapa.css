@@ -1,0 +1,15 @@
+/* v3.91.0: en el mapa, qué lugares tienen misiones para vos */
+.node-quest { pointer-events: auto; }
+.node-quest-bob { animation: node-quest-bob 1.6s ease-in-out infinite; }
+.node-quest circle {
+  fill: #2a1d0c; stroke: #e8b830; stroke-width: 3;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 60, 0.8));
+}
+.node-quest text {
+  font: 900 21px/1 Georgia, serif; fill: #ffd84a;
+  paint-order: stroke; stroke: #2a1d0c; stroke-width: 1px;
+}
+.node-quest.is-ready circle, .node-quest.is-talk circle { fill: #e8b830; stroke: #fff3c0; }
+.node-quest.is-ready text, .node-quest.is-talk text { fill: #2a1d0c; stroke: none; }
+@keyframes node-quest-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .node-quest-bob { animation: none; } }

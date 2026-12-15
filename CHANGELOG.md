@@ -2,10 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.90.2: se puede leer la crónica después de la pelea
+## Versión 3.91.1: se puede leer la crónica después de la pelea
 
 - Bug que encontró Anibal: en la pantalla de Victoria, "Leer la crónica completa" se desplegaba abajo de Continuar y quedaba cortada (la pantalla no tiene scroll), así que no se podía leer.
 - Ahora es un botón que abre la crónica en grande, en una ventana propia con las tiradas, que arranca en la última ronda (la misma que "Ver entera" en plena pelea).
+## Versión 3.91.0: el mapa marca dónde tenés misiones
+
+- Pedido de Anibal: que el mapa muestre en qué ciudades tenés misiones pendientes.
+- Cada lugar del mapa que ya conocés lleva un globito arriba a la izquierda cuando alguien de ahí tiene algo para vos:
+  - **?** dorado: una misión lista para entregar, o alguien con quien tenés que hablar.
+  - **!** oscuro: una misión nueva para tomar.
+- Si hay de las dos, gana el **?** (lo de entregar va primero). Al pasar el mouse dice cuántas hay de cada una.
+- Son las mismas marcas que ya tenían los retratos de los habitantes en la ficha del lugar.
 
 ## Versión 3.90.1: la tarjeta del Kraken bajo el agua
 
