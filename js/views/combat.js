@@ -1672,20 +1672,10 @@
             ${chips.length ? `<div class="cb-res-label">${lost ? 'Lo que pasó' : 'Lo que ganaste'}</div><div class="cb-rewards">${chips.join('')}</div>` : ''}
             ${xpHtml}
             <button type="button" class="btn-primary cb-continue" data-combat-action="finish">Continuar</button>
-            <details class="cb-result-log" data-result-log>
-              <summary>Leer la crónica completa</summary>
-              <div class="combat-result-log">${chronicleHtml(c.log, { rolls: showRolls, combat: c })}</div>
-            </details>
+            <button type="button" class="cb-result-logbtn" data-combat-action="show-full-log" title="Toda la crónica en grande, con las tiradas">${icon('book', 14)}<span>Leer la crónica completa</span></button>
           </div>
         </div>
       </section>`;
-    // v3.9: al abrir la crónica, arranca en la última ronda
-    const det = mainEl.querySelector('[data-result-log]');
-    if (det) det.addEventListener('toggle', () => {
-      if (!det.open) return;
-      const box = det.querySelector('.combat-result-log');
-      requestAnimationFrame(() => { if (box) box.scrollTop = box.scrollHeight; });
-    });
   }
 
   // ============================================================

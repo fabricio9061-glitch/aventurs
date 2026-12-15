@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.90.2: se puede leer la crónica después de la pelea
+
+- Bug que encontró Anibal: en la pantalla de Victoria, "Leer la crónica completa" se desplegaba abajo de Continuar y quedaba cortada (la pantalla no tiene scroll), así que no se podía leer.
+- Ahora es un botón que abre la crónica en grande, en una ventana propia con las tiradas, que arranca en la última ronda (la misma que "Ver entera" en plena pelea).
+
 ## Versión 3.90.1: la tarjeta del Kraken bajo el agua
 
 - Bug que mandó Anibal: en la tarjeta del Kraken, las etiquetas JEFE y BAJO EL AGUA se salían de la tarjeta y tapaban el nombre. Ahora BAJO EL AGUA va colgada del borde de arriba de la tarjeta y el nombre entra entero.
