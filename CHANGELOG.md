@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.87.0: el panel del grupo como un campamento
+
+- Pedido de Anibal: acomodar el panel **Jugar en grupo**. Eligió el boceto D entre 4.
+- **Ahora:** cada lugar es una escenita con los personajes parados y su mascota al lado. Los que van juntos comparten escena ("Juntos en Puerto Calavera"); el que anda por su cuenta tiene la suya con el nombre del lugar, y si está de viaje dice a dónde va. El fondo cambia según el lugar (mar, bosque, volcán, noche...).
+- Cada uno muestra la vida y el maná con números, su raza y nivel, y el botón **Intercambiar** (antes se caía debajo del retrato).
+- Si hay lugar, aparece un lugar libre con el código para pasarle a un amigo.
+- Abajo, siempre a mano: el código (con botón de copiar), **Duelo** (abre los equipos en el mismo panel, con "Volver al grupo"), Juntarme / Separarme y Salir.
+- Todo entra sin scroll.
+
 ## Versión 3.86.1: en la guarida de un jefe ya no se cortan las Misiones
 
 - Arreglo pedido por Anibal (captura en la Cripta del Lich): con la ficha del jefe y su altar, el panel de abajo (Misiones) quedaba cortado y no se veían las misiones.
