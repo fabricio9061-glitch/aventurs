@@ -151,11 +151,12 @@
 
   function bladeWeapon(P, o) {
     const kind = o.kind || 'sword';
-    const L = kind === 'dagger' ? 11 : kind === 'great' ? 24 : 21;
-    const w = (kind === 'great' ? 1.75 : kind === 'dagger' ? 1.25 : 1.4) * (o.wk || 1);
-    const F = kind === 'dagger' ? frame(13.5, 18.5) : kind === 'great' ? frame(10, 22) : frame(11.5, 20.5);
-    const G = kind === 'great' ? 3.8 : kind === 'dagger' ? 2.2 : 3;
-    const gl = kind === 'great' ? 6.5 : kind === 'dagger' ? 4.2 : 5;
+    // v3.100.0: dagas más grandes (antes eran muy chiquitas al lado de las espadas)
+    const L = kind === 'dagger' ? 14 : kind === 'great' ? 24 : 21;
+    const w = (kind === 'great' ? 1.75 : kind === 'dagger' ? 1.4 : 1.4) * (o.wk || 1);
+    const F = kind === 'dagger' ? frame(12.5, 19.5) : kind === 'great' ? frame(10, 22) : frame(11.5, 20.5);
+    const G = kind === 'great' ? 3.8 : kind === 'dagger' ? 2.6 : 3;
+    const gl = kind === 'great' ? 6.5 : kind === 'dagger' ? 5 : 5;
     blade(P, F, o.blade, L, w, o);
     motifAlong(P, F, o.motif, 0.5, L - 1, bladeOffset(o.blade, L * 0.4, L) * 0.5);
     grip(P, F, o.grip, gl);
@@ -279,9 +280,10 @@
       for (const [x, y] of [[6, 25], [8, 23], [21, 7.3], [24, 8.6]]) P.fine(x, y, 'a');
       return;
     }
-    const F = frame(21.5, 10.5);
-    haft(P, F, o.haft, -19, 0, 0.62);
+    const F = frame(20.5, 11.5);
+    haft(P, F, o.haft, -18, 0, 0.62);
     const [cx, cy] = F(1.5);
+    P = scaled(P, ...F(0), 1.2);
     if (h === 'flanged') { for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; P.poly([[cx, cy], [cx + Math.cos(a - 0.25) * 5, cy + Math.sin(a - 0.25) * 5], [cx + Math.cos(a + 0.25) * 5, cy + Math.sin(a + 0.25) * 5]], 'm'); } P.dot(cx, cy, 2.6, 'm~'); }
     else if (h === 'knobs') { P.dot(cx, cy, 3.6, 'm'); for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; P.dot(cx + Math.cos(a) * 3.6, cy + Math.sin(a) * 3.6, 1.2, 'm'); } }
     else if (h === 'crown') { P.ell(cx, cy, 3.4, 3, 'm'); for (const a of [-2.4, -1.6, -0.8, 0]) P.poly([[cx + Math.cos(a - 0.25) * 2.8, cy + Math.sin(a - 0.25) * 2.8], [cx + Math.cos(a) * 6, cy + Math.sin(a) * 6], [cx + Math.cos(a + 0.25) * 2.8, cy + Math.sin(a + 0.25) * 2.8]], 'a'); }
@@ -351,20 +353,23 @@
   }
 
   function staffWeapon(P, o) {
-    const F = frame(21, 12);
-    staffShaft(P, F, o.shaft, -23, 0.5);
-    staffHead(P, F, o.head, 0);
+    // v3.100.0: cabeza más grande (antes era una bolita en la punta de un palito)
+    const F = frame(19.6, 13.4);
+    staffShaft(P, F, o.shaft, -21, 0.5);
+    staffHead(scaled(P, ...F(0), 1.4), F, o.head, 0);
   }
 
   const WAND_TIP = ['star', 'orb', 'gem', 'spark', 'leaf', 'gear', 'heart', 'moon'];
   function wandWeapon(P, o) {
-    const F = frame(19, 14);
-    P.line([F(-13), F(1)], 0.55, 0.35, 'wd');
+    const F = frame(18, 15);
+    const P0 = P;
+    P.line([F(-13), F(1)], 0.6, 0.42, 'wd');
     if (o.shaft === 'banded') for (const s of [-9, -5]) P.line([F(s, -0.6), F(s, 0.6)], 0.3, 0.3, 'a');
     if (o.shaft === 'twisted') for (let s = -12; s < 0; s += 1.4) P.fine(...F(s, Math.round(s) % 2 ? 0.3 : -0.3), 'wd~');
     P.dot(...F(-13), 0.7, 'a');
     const [x, y] = F(3.5);
     const t = o.head;
+    P = scaled(P0, ...F(1), 1.45);
     if (t === 'star') { const q = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 - Math.PI / 2; const r = i % 2 ? 1.3 : 3.2; q.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } P.poly(q, 'g'); P.fine(x, y, 'hl'); }
     else if (t === 'orb') { P.dot(x, y, 2.2, 'g'); P.fine(x - 0.6, y - 0.6, 'hl'); P.line([F(0.6, -1.2), F(1.3, 0), F(0.6, 1.2)], 0.3, 0.3, 'a'); }
     else if (t === 'gem') { P.poly([[x, y - 3], [x + 2, y], [x, y + 3], [x - 2, y]], 'g'); P.line([[x, y - 2.4], [x, y + 2]], 0.2, 0.2, 'hl'); }
@@ -377,10 +382,11 @@
 
   const SCEPTER_HEAD = ['crown', 'cage', 'wings', 'fleur', 'disk', 'horns'];
   function scepterWeapon(P, o) {
-    const F = frame(20, 13);
-    P.line([F(-17), F(0)], 0.62, 0.55, 'a');
+    const F = frame(19, 14);
+    P.line([F(-16), F(0)], 0.62, 0.55, 'a');
     for (const s of [-12, -6]) P.dot(...F(s), 0.75, 'a~');
-    P.dot(...F(-17), 0.8, 'a');
+    P.dot(...F(-16), 0.8, 'a');
+    P = scaled(P, ...F(0), 1.35);
     const [x, y] = F(3.5);
     const h = o.head;
     if (h === 'cage') { for (const b of [-1, 1]) P.line(bez(F(0, 0), F(1, b * 3.5), F(6, b * 3.5), F(7, 0), 8), 0.3, 0.3, 'a'); P.dot(x, y, 1.9, 'g'); }
@@ -411,7 +417,7 @@
     } else if (b === 'cupid') {
       P.line(bez(top, [29, 6], [25, 15], [21, 17], 8), 1.0, 1.1, 'wd'); P.line(bez([21, 17], [16, 21], [10, 22], bot, 8), 1.1, 1.0, 'wd');
     } else {
-      P.line(bez(top, ctl[0], ctl[1], bot, 18), b === 'long' ? 0.85 : 1.0, b === 'long' ? 0.85 : 1.0, 'wd', 1.7);
+      P.line(bez(top, ctl[0], ctl[1], bot, 18), b === 'long' ? 1.1 : 1.3, b === 'long' ? 1.1 : 1.3, 'wd', 2.1);
     }
     P.dot(22.5, 22, 1.3, 'a');
     if (o.grip) P.line([[21.3, 20.6], [23.7, 23.6]], 0.6, 0.6, 'k');

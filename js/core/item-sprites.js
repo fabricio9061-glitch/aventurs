@@ -433,9 +433,11 @@
     const n = o.pearls ? 11 : 16;
     for (let i = 0; i <= n; i++) {
       const t = Math.PI * (0.06 + 0.88 * i / n);
-      P.dot(16 + Math.cos(t) * 11.5, 15 + Math.sin(t) * 10, o.pearls ? 1.9 : 0.9, o.pearls ? 'hl' : 'a');
+      // v3.100.0: perlas una por una (antes eran del mismo color plano y se veían como un tubo blanco)
+      if (o.pearls) { const x = 16 + Math.cos(t) * 11.5, y = 15 + Math.sin(t) * 10; P.dot(x, y, 1.7, i % 2 ? 'pl' : 'pl~'); P.fine(x - 0.6, y - 0.6, 'hl'); }
+      else P.dot(16 + Math.cos(t) * 11.5, 15 + Math.sin(t) * 10, 0.9, 'a');
     }
-    if (o.pearls) { P.dot(16, 27, 2.6, 'hl'); P.put(15, 26, 'c'); return; }
+    if (o.pearls) { P.dot(16, 27.5, 2.8, 'pl'); P.dot(15, 26.4, 0.7, 'hl'); return; }
     P.poly([[16, 14], [22.5, 20.5], [16, 29.5], [9.5, 20.5]], 'a');
     P.poly([[16, 16.5], [20, 20.5], [16, 26.5], [12, 20.5]], 'g');
     P.put(14.5, 19, 'hl'); P.put(15.5, 18, 'hl');
@@ -584,11 +586,13 @@
   function plant(P, o) {
     const kind = o.kind || 'herb';
     if (kind === 'mushroom') {
-      P.rect(13, 16, 6, 12, 'c');
-      P.ell(16, 15, 11, 7, 'b');
-      P.recolor(['b'], null, (x, y) => y > 17);
-      P.rect(5, 16.5, 22, 1.5, 'b~');
-      for (const [x, y] of [[11, 11], [18, 10], [22, 14], [14, 14]]) P.dot(x, y, 1.2, 'hl');
+      // v3.100.0: el tallo quedaba cortado (el sombrero lo borraba al recortarse); ahora va pegado
+      P.ell(16, 15, 11, 7.5, 'b');
+      P.recolor(['b'], null, (x, y) => y > 16.5);
+      P.ell(16, 17, 9.5, 1.6, 'c~');
+      P.poly([[13.2, 17], [18.8, 17], [19.2, 25], [20.5, 28.5], [11.5, 28.5], [12.8, 25]], 'c');
+      P.line([[14.6, 19], [14.2, 27]], 0.3, 0.3, 'c~');
+      for (const [x, y, r] of [[11, 11, 1.5], [18, 9.5, 1.7], [22.5, 13.5, 1.2], [14.5, 14.2, 1], [7.5, 14.6, 0.9]]) P.dot(x, y, r, 'hl');
       if (o.glow) { P.put(5, 9, 'g'); P.put(27, 8, 'g'); P.put(24, 4, 'g'); }
       return;
     }
@@ -1578,7 +1582,7 @@
       if (/hueso/.test(t)) return { shape: 'fang', p: { t: '#f2ead6', c: '#ffffff', r: '#a02a1a' } };
     }
     // amuletos
-    if (/collar de perlas/.test(t)) return { shape: 'amulet', p: { a: '#c0a040', hl: '#f8f4ec' }, o: { pearls: true } };
+    if (/collar de perlas/.test(t)) return { shape: 'amulet', p: { a: '#c0a040', hl: '#ffffff', pl: '#ece4d8' }, o: { pearls: true } };
     if (/amuleto|talism[aá]n|colgante/.test(t)) return { shape: 'amulet', p: { a: '#c9a24a', g: (el && el.g) || '#ff5a3a' } };
     // varios
     if (/linterna|farol|antorcha/.test(t)) return { shape: 'lantern', p: { m: '#4a4a52', g: '#ffd070', f: '#fff6c0' } };
@@ -1769,6 +1773,49 @@
     return null;
   }
 
+  let HI_ITEMS = true;
+  // v3.100.0: las armas se dibujan en diagonal (de abajo a la izquierda a arriba a la derecha) y quedaban
+  // finitas como palitos. Este lápiz las engorda de costado: lo que se aparta de la diagonal se aleja más,
+  // y los trazos, puntos y círculos salen más gruesos. Lo largo del arma no cambia.
+  let BOLD = 1.45;
+  const BOLD_SHAPES = new Set(['xblade', 'xaxe', 'xhammer', 'xclub', 'xmace', 'xwand', 'xscepter', 'xstaff', 'xspear', 'halberd', 'scythe']);
+  function boldPen(P, k, fit) {
+    const C = 16;
+    const f = fit ? fit.f : 1, ox = fit ? fit.dx : 0, oy = fit ? fit.dy : 0;
+    const T = ([x, y]) => { const n = ((x - C) + (y - C)) / 2 * (k - 1); return [C + (x + n - C) * f + ox, C + (y + n - C) * f + oy]; };
+    const TT = (pts) => pts.map(T);
+    const kr = Math.sqrt(k) * f, kl = k * f;
+    return Object.assign(Object.create(P), {
+      put: (x, y, c) => P.put(...T([x, y]), c),
+      fine: (x, y, c) => P.fine(...T([x, y]), c),
+      ell: (cx, cy, rx, ry, c) => P.ell(...T([cx, cy]), rx * kr, ry * kr, c),
+      dot: (cx, cy, r, c) => P.dot(...T([cx, cy]), r * kr, c),
+      poly: (q, c) => P.poly(TT(q), c),
+      rect: (x, y, w, h, c) => P.poly(TT([[x, y], [x + w, y], [x + w, y + h], [x, y + h]]), c),
+      line: (q, r0, r1, c, rm) => P.line(TT(q), Math.max(r0 * kl, 0.5), Math.max(r1 * kl, 0.45), c, rm != null ? rm * kl : rm),
+      recolor: (from, to, test) => P.recolor(from, to, (x, y) => { const ux = (x - ox - C) / f + C, uy = (y - oy - C) / f + C; const n = ((ux - C) + (uy - C)) / 2 * (1 / k - 1); return test(ux + n, uy + n); }),
+    });
+  }
+  // mide hasta dónde llega el dibujo engordado y, si se sale del cuadro, lo achica y lo centra
+  function boldFit(draw, o, k) {
+    let x0 = 99, y0 = 99, x1 = -99, y1 = -99;
+    const at = (x, y, r = 0.5) => { if (r === 0 || !isFinite(x)) return; x0 = Math.min(x0, x - r); x1 = Math.max(x1, x + r); y0 = Math.min(y0, y - r); y1 = Math.max(y1, y + r); };
+    const M = { put: (x, y) => at(x, y), fine: (x, y) => at(x, y, 0.3), ell: (x, y, rx, ry) => { at(x - rx, y - ry, 0.01); at(x + rx, y + ry, 0.01); }, dot: (x, y, r) => at(x, y, r),
+      poly: (q, c) => { if (c) q.forEach(([x, y]) => at(x, y, 0.3)); }, rect: (x, y, w, h) => { at(x, y, 0.01); at(x + w, y + h, 0.01); },
+      line: (q, r0, r1) => q.forEach(([x, y]) => at(x, y, Math.max(r0, r1))), recolor: () => {}, g: null };
+    try { draw(boldPen(M, k), o); } catch (e) { return null; }
+    const lo = 0.6, hi = 31.4;
+    if (x0 >= lo && y0 >= lo && x1 <= hi && y1 <= hi) return null;
+    const f = Math.min(1, (hi - lo) / (x1 - x0), (hi - lo) / (y1 - y0));
+    const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+    // achica alrededor del centro del cuadro y corre para que entre
+    let dx = 0, dy = 0;
+    const nx0 = 16 + (x0 - 16) * f, nx1 = 16 + (x1 - 16) * f, ny0 = 16 + (y0 - 16) * f, ny1 = 16 + (y1 - 16) * f;
+    if (nx0 < lo) dx = lo - nx0; else if (nx1 > hi) dx = hi - nx1;
+    if (ny0 < lo) dy = lo - ny0; else if (ny1 > hi) dy = hi - ny1;
+    void cx; void cy;
+    return { f, dx, dy };
+  }
   function dataUrl(itemOrId) {
     const it = resolveItem(itemOrId);
     if (!it) return '';
@@ -1777,10 +1824,11 @@
     // v3.15: algunos objetos usan un dibujo de la interfaz (corona, mapa, trofeo)
     if (/^ui:/.test(sh.shape) && ICONS[sh.shape.slice(3)]) {
       const def = ICONS[sh.shape.slice(3)];
-      return renderCustom(key, def.d, { ...def.p, ...sh.p });
+      return renderCustom(key, def.d, { ...def.p, ...sh.p }, 1, HI_ITEMS);
     }
     const draw = SHAPES[sh.shape] || EXT.shapes[sh.shape] || SHAPES.rock;
-    return renderCustom(key, (P) => draw(P, sh.o), { b: '#8a7a68', ...sh.p });
+    const bold = HI_ITEMS && BOLD_SHAPES.has(sh.shape) ? BOLD : 0;
+    return renderCustom(key + (bold ? '|b' + bold : ''), (P) => draw(bold ? boldPen(P, bold, boldFit(draw, sh.o, bold)) : P, sh.o), { b: '#8a7a68', ...sh.p }, 1, HI_ITEMS);
   }
 
   function html(itemOrId, opts = {}) {
@@ -1789,7 +1837,9 @@
       const it = resolveItem(itemOrId);
       return it && it.icon ? `<span class="item-emoji">${it.icon}</span>` : '';
     }
-    return imgTag(url, opts.size || 32, ['px-item', opts.cls || ''].filter(Boolean).join(' '));
+    const size = opts.size || 32;
+    // v3.100.0: el dibujo es de 64×64; achicado se ve mejor suavizado (como las criaturas)
+    return imgTag(url, size, ['px-item', HI_ITEMS && size < 60 ? 'px-soft' : '', opts.cls || ''].filter(Boolean).join(' '));
   }
 
   // ============================================================
@@ -2389,5 +2439,5 @@
   // v3.93.0: zona-disenos.js suma un ícono propio por lugar ('zone-<id>')
   function _addIcons(defs) { Object.assign(ICONS, defs); }
 
-  A.ItemSprites = { _extend, _raw, _ext: () => EXT, _addIcons, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
+  A.ItemSprites = { _hi: (v) => { HI_ITEMS = v; }, _bold: (v) => { BOLD = v; }, _extend, _raw, _ext: () => EXT, _addIcons, _base: (n) => SHAPES[n] || null, html, dataUrl, shapeOf, icon, iconUrl, spellIcon, dcBadge, SHAPES: Object.keys(SHAPES), ICONS: Object.keys(ICONS) };
 })(window.Aventurs);

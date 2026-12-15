@@ -254,6 +254,7 @@
     return amt > 0 ? mix(base, WARM, Math.min(0.6, amt * 1.05)) : mix(base, COOL, Math.min(0.75, -amt * 1.2));
   }
   const TEXTURE = true;
+  let texOn = true; // v3.100.0: los objetos van sin textura de pelo/escamas
   const baseKey = (k) => (k && k.endsWith('~') ? k.slice(0, -1) : k);
 
   /**
@@ -304,7 +305,7 @@
         else if (dr === 1) amt = Math.min(amt, -0.16);
         else if (dl === 1) amt += 0.05;
         // textura (pelo, escamas, piedra): trazos cortos sueltos adentro de las partes grandes
-        if (TEXTURE && du > 2 && dd > 2 && dl > 2 && dr > 2 && amt <= 0) {
+        if (TEXTURE && texOn && du > 2 && dd > 2 && dl > 2 && dr > 2 && amt <= 0) {
           const hsh = ((x * 73856093) ^ (y * 19349663) ^ (x * y * 83492791)) >>> 0;
           if (hsh % 11 === 0 || (get(g, x - 1, y - 1) === k && TEX[(y - 1) * w + x - 1])) {
             if (!TEX[i - w - 1] || hsh % 11 === 0) { TEX[i] = hsh % 11 === 0 ? 1 : 0; amt -= 0.1; }
@@ -4051,9 +4052,21 @@
   }
 
   /** Herramientas del motor para otros dibujos (ítems). */
-  function renderCustom(key, draw, palette, s) {
-    const k = `custom:${key}`;
+  function renderCustom(key, draw, palette, s, hi) {
+    const k = `custom:${hi ? 'hi:' : ''}${key}`;
     if (cache.has(k)) return cache.get(k);
+    if (hi) {
+      // v3.100.0: objetos a 64×64 con el mismo sombreado con volumen que las criaturas
+      const keepR = R, keepW = W, keepPid = PID, keepTex = texOn;
+      R = HI; W = N * HI; PID = new Int32Array(W * W); pidNow = 0; texOn = false;
+      try {
+        const g = new Array(W * W).fill(null);
+        draw(makePen(g, s || 1));
+        const url = colsToUrl({ cols: finalize(g, resolvePalette(palette || {})), w: W });
+        cache.set(k, url);
+        return url;
+      } finally { R = keepR; W = keepW; PID = keepPid; texOn = keepTex; }
+    }
     const g = new Array(N * N).fill(null);
     draw(makePen(g, s || 1));
     const url = colsToUrl({ cols: finalize(g, resolvePalette(palette || {})), w: N });

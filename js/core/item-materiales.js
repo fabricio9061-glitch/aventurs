@@ -288,17 +288,44 @@
   // ============================================================
   const OVER = [
     null,
-    (P) => { P.line([[11, 8], [14, 14], [12, 19], [15, 25]], 0.4, 0.3, 'k'); P.line([[14, 14], [19, 16]], 0.3, 0.2, 'k'); },
+    (P) => clip(P, () => { P.line([[11, 8], [14, 14], [12, 19], [15, 25]], 0.4, 0.3, 'k'); P.line([[14, 14], [19, 16]], 0.3, 0.2, 'k'); }),
     (P) => { for (const [x, y] of [[7, 7], [25, 6], [26, 25], [6, 24]]) { P.fine(x, y, 'hl'); P.fine(x + 0.5, y + 0.5, 'hl'); P.fine(x - 0.5, y + 0.5, 'hl'); } },
     (P) => { P.line(bez([16, 6], [10, 0], [22, 0], [16, 6], 8), 0.35, 0.35, 'wd'); P.dot(16, 6, 1, 'wd'); },
     (P) => { for (const [x, y, r] of [[12, 12, 1.3], [20, 17, 1.6], [14, 22, 1.1], [21, 9, 1]]) P.dot(x, y, r, 'k'); },
     (P) => { P.dot(24, 24, 3.6, 'g'); P.dot(24, 24, 2, 'hl'); },
-    (P) => { P.line([[16, 22], [16, 30]], 0.6, 0.2, 'r'); P.dot(16, 30, 0.9, 'r'); P.line([[11, 20], [11, 26]], 0.5, 0.2, 'r'); },
-    (P) => { P.poly([[22, 3], [29, 3], [29, 10]], null); P.line([[21, 3], [29, 11]], 0.3, 0.3, 'k'); },
+    // v3.99.2: antes era un chorro rojo que goteaba y quedaba roto en polvos, amuletos, geles…; ahora es un reflejo de luz
+    (P) => gloss(P),
+    // v3.99.2: antes era una raya negra en la esquina que parecía un palito suelto; ahora es una tira que lo envuelve
+    (P) => clip(P, () => { P.line([[2, 21], [30, 13]], 1.1, 1.1, 'wd'); P.line([[2, 19.6], [30, 11.6]], 0.3, 0.3, 'c'); }),
     (P) => { for (const [x, y] of [[9, 9], [16, 7], [23, 9]]) P.poly([[x - 1.4, y], [x, y - 2.4], [x + 1.4, y], [x, y + 2.4]], 'g'); },
     (P) => { P.line([[20, 22], [24, 25]], 0.25, 0.25, 'wd'); P.poly([[23, 24], [28, 25], [27, 30], [22, 29]], 'hl'); P.dot(23.6, 25.3, 0.5, 'wd'); P.line([[24, 27], [26.5, 27.5]], 0.2, 0.2, 'wd'); },
     (P) => { for (const y of [9, 14, 19, 24]) P.fine(4, y, 'g'); for (const y of [11.5, 16.5, 21.5]) P.fine(28, y, 'g'); },
   ];
+
+  // v3.99.2: los detalles "sobre la superficie" (grietas, brillo, tira) solo pintan encima del dibujo,
+  // nunca en el aire. every>1 deja un píxel sí y otro no (brillo suave).
+  function clip(P, fn, every) {
+    const g = P.g; if (!g) { fn(); return; }
+    const before = Array.from(g);
+    fn();
+    const W = Math.round(Math.sqrt(g.length));
+    for (let i = 0; i < g.length; i++) {
+      if (!before[i]) g[i] = before[i];
+      else if (every > 1 && g[i] !== before[i] && ((i % W) + Math.floor(i / W)) % every) g[i] = before[i];
+    }
+  }
+
+  // v3.100.0: brillo de luz arriba a la izquierda del objeto (busca dónde empieza el dibujo)
+  function gloss(P) {
+    const g = P.g; if (!g) return;
+    const W = Math.round(Math.sqrt(g.length)), r = W / 32;
+    let x0 = W, y0 = W, x1 = 0, y1 = 0;
+    for (let i = 0; i < g.length; i++) if (g[i]) { const x = i % W, y = (i / W) | 0; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0) return;
+    const cx = (x0 + (x1 - x0) * 0.3) / r, cy = (y0 + (y1 - y0) * 0.28) / r;
+    const w = Math.max(2, (x1 - x0) / r * 0.18), h = Math.max(1.6, (y1 - y0) / r * 0.12);
+    clip(P, () => { P.line(bez([cx - w, cy + h], [cx - w, cy - h * 0.6], [cx - w * 0.3, cy - h], [cx + w * 0.6, cy - h], 8), 0.5, 0.35, 'hl'); P.dot(cx + w, cy - h, 0.45, 'hl'); });
+  }
 
   // qué familia nueva usa cada forma vieja
   const FAMILY_OF = (sh) => {
@@ -405,6 +432,8 @@
   function xover(P, o) {
     const b = base(o.base);
     if (b) b(P, o);
+    // v3.100.0: la tira que envuelve queda bien en materiales, no en comidas ni plantas: ahí van dos destellos
+    if (o.over === 7) { for (const [x, y, r] of [[25, 6, 1.6], [28.5, 11, 1]]) { P.poly([[x - r, y], [x, y - r * 1.8], [x + r, y], [x, y + r * 1.8]], 'hl'); } return; }
     const ov = OVER[o.over];
     if (ov) ov(P);
   }
