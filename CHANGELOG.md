@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.98.1: criaturas más listas para salvarse
+## Versión 3.99.1: criaturas más listas para salvarse
 
 - Pedido de Anibal: que las criaturas sepan salvarse, salvar al jefe y a sus compañeros, elijan bien qué activa usar y respeten su enfriamiento.
 - **Todas** eligen con cabeza, no solo las más listas: no se curan con la vida casi llena, se cubren cuando están heridas y, si estás por caer, te rematan en vez de gastar el turno en un hechizo sin daño.
@@ -10,6 +10,11 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - **Salvar a los suyos:** Sanar va primero al jefe herido y después al más herido; Bendición de vida sale cuando alguno de los suyos se está por caer; cualquier criatura se pone delante del jefe cuando está en peligro.
 - El enfriamiento se respeta siempre: lo que está enfriándose no se usa (ya era así; lo revisé de nuevo).
 - Grupo: versión 74 (actualicen los dos).
+## Versión 3.99.0: la ficha "medallón"
+
+- Pedido de Anibal: la ficha del costado no se veía integrada; eligió el boceto A. Ahora es **toda oscura y de una pieza**: arriba tu nombre y los botones; tu personaje en un **pedestal que brilla** con el nivel debajo; el **equipo engarzado en círculos dorados** alrededor (el color del aro dice la rareza, con su número al lado y el nombre abajo); tu habilidad y las barras; los números y la mochila en el mismo tono.
+- Se sacó "Tu maestro" de la ficha: ya lo marca el mapa.
+- El amuleto quedaba pegado al personaje cuando la ficha era angosta: ahora el equipo tiene su espacio fijo a los costados. Probado a 330 px y a 1280×720 sin scroll.
 
 ## Versión 3.98.0: cada criatura con su identidad
 
