@@ -196,7 +196,7 @@
     const meta = !known ? 'Sin descubrir' : bk && bk.killed ? `${bk.killed} ${bk.killed === 1 ? 'vencida' : 'vencidas'}` : 'Vista';
     return `
       <button class="bestiary-card ${known ? '' : 'is-unknown'} ${studied ? 'is-studied' : ''} ${e.category === 'boss' ? 'is-boss' : ''}" data-bestiary="${U().esc(e.id)}" title="${U().esc(known ? `${e.name}${tl ? ` · ${tl}` : ''}` : 'Todavía no la viste')}">
-        <span class="bestiary-sprite">${A.Sprites ? A.Sprites.html(e, { size: 48, silhouette: !known }) : ''}</span>
+        <span class="bestiary-sprite" data-bs-id="${U().esc(e.id)}"${known ? '' : ' data-bs-sil="1"'}></span>
         <span class="bestiary-name">${known ? U().esc(e.name) : '???'}</span>
         <span class="bestiary-meta">${meta}</span>
         ${tl ? `<span class="bestiary-time">${U().icon(e.time === 'night' ? 'moon' : 'sun', 14)}</span>` : ''}
@@ -234,6 +234,28 @@
     `;
   }
 
+  // v3.100: los dibujos se ponen de a poco después de abrir (antes se
+  // dibujaban las 257 criaturas, 3 cuadros cada una, y el juego se trababa).
+  // Quieto (un solo cuadro): con tantas a la vez, animarlas también pesa.
+  let fillJob = 0;
+  function fillSprites(overlay) {
+    if (!A.Sprites) return;
+    const job = ++fillJob;
+    const todo = Array.from(overlay.querySelectorAll('.bestiary-sprite[data-bs-id]'));
+    let i = 0;
+    const step = () => {
+      if (job !== fillJob || !overlay.isConnected) return;
+      const t0 = performance.now();
+      while (i < todo.length && performance.now() - t0 < 10) {
+        const el = todo[i++];
+        const e = A.Data.getById('enemies', el.dataset.bsId);
+        if (e) el.innerHTML = A.Sprites.html(e, { size: 48, still: true, silhouette: !!el.dataset.bsSil });
+      }
+      if (i < todo.length) requestAnimationFrame(step);
+    };
+    step();
+  }
+
   // ============================================================
 
   function render(payload) {
@@ -265,6 +287,7 @@
     overlay.querySelectorAll('[data-bestiary]').forEach((b) => {
       b.addEventListener('click', () => A.State.openModal('creature', { enemyId: b.dataset.bestiary, back: 'bestiary' }));
     });
+    fillSprites(overlay);
   }
 
   A.ModalViews = A.ModalViews || {};

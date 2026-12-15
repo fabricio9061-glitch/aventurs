@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.101.0: barra de arriba más limpia y Bestiario rápido
+
+- Pedido de Anibal: en la barra de arriba se sacó **Diario** y se puso **Bestiario** (abre directo las criaturas). El Diario sigue a mano desde "Misiones" y desde la barra de Crónicas.
+- **Bestiario sin trabarse:** antes dibujaba las 257 criaturas (3 cuadros cada una) antes de abrir y el juego se quedaba pegado más de un segundo. Ahora abre al toque y los dibujos aparecen de a poco, sin trabar; la segunda vez ya están listos.
+- **Se quitó el Editor** del juego por completo (botón de la barra, botón de la pantalla de personajes y sus archivos). Lo que ya estaba guardado del editor en tu compu se sigue respetando.
+- En GitHub hay que borrar a mano (si subís a mano): `js/editor/` entera, `js/views/editor.js`, `css/editor.css` y `css/editor2.css`.
+
 ## Versión 3.100.0: objetos y armas más lindos
 
 - Pedido de Anibal: los dibujos de objetos y armas eran feos ("si necesitás más píxeles, agregalos").
