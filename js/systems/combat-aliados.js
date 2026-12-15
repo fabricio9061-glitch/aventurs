@@ -225,7 +225,7 @@
   function petStrike(c, pet, target, opts = {}) {
     const ps = petStats(pet);
     const es = enemyStats(target);
-    const atk = ps.attack + (opts.atkMod || 0);
+    const atk = ps.attack + (opts.atkMod || 0) + (A.Ident && A.Ident.petAtk ? A.Ident.petAtk(pet, target) : 0); // v3.102.0
     const r = attackRoll(atk, es.defense);
     const hungry = (pet.food != null && pet.food <= 0);
     const dodge = A.Skills ? A.Skills.dodgeHit(target, r, pet) : null;
@@ -244,7 +244,7 @@
       addLog(c, 'pet', miss);
       return { hit: false };
     }
-    let rawDmg = rollPetDamage(pet, opts.mult || 1);
+    let rawDmg = rollPetDamage(pet, opts.mult || 1) + (A.Ident && A.Ident.petDmg ? A.Ident.petDmg(pet, target) : 0);
     if (r.crit) rawDmg *= 2;
     let finalDmg = mitigate(rawDmg, opts.pierce ? 0 : es.armor, r.crit);
     const soft = A.Skills ? A.Skills.softenHit(target, finalDmg, { crit: r.crit }) : { dmg: finalDmg, skill: null };

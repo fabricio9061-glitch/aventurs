@@ -629,6 +629,221 @@
       say: '{E} se sienta, mordisquea un brote de bambú y recupera {n} de vida.',
       text: 'Con poca vida se sienta a comer bambú y se cura un cuarto de la vida (cada 4 turnos).',
     },
+    // ---------- v3.102.0: lo propio de cada criatura domable (salvaje y de mascota) ----------
+    chupasangre: {
+      kind: 'active', name: 'Chupasangre', icon: 'bleed', act: 'strike', cd: 3, drain: 0.5,
+      text: 'Se te prende del cuello y chupa: se cura la mitad del daño que te hace.',
+      hit: ['{E} se te prende del cuello y chupa: {d} de daño.'], miss: ['{E} aletea hacia tu cuello, pero lo apartás.'],
+      own: ['{P} se le prende a {e} y le chupa la sangre: {d} de daño.'],
+    },
+    roer: {
+      kind: 'active', name: 'Roer', icon: 'arrow-down', act: 'strike', cd: 3,
+      onHit: { type: 'corrode', save: 'agilidad', turns: 3 },
+      text: 'Se mete en tu armadura y la roe: si no lo resistís, −2 de armadura por 3 turnos.',
+      hit: ['{E} se te mete entre las correas y roe: {d} de daño.'], miss: ['{E} busca un hueco en tu armadura, pero no lo encuentra.'],
+      fail: 'Te dejó la armadura roída (−2).', resist: 'Te la sacás de encima antes de que roa.',
+      own: ['{P} le roe la armadura a {e}: {d} de daño.'],
+    },
+    capullo: {
+      kind: 'active', name: 'Capullo de seda', icon: 'lock', act: 'strike', cd: 5, mult: 0.6,
+      onHit: { type: 'stun', save: 'fuerza', turns: 1 },
+      text: 'Te envuelve en seda: si no lo resistís, perdés tu próximo turno.',
+      hit: ['{E} te da vueltas y vueltas con su seda: {d} de daño.'], miss: ['{E} tira seda, pero te corrés.'],
+      fail: 'Quedás envuelto en seda: perdés tu próximo turno.', resist: 'Rompés la seda a tirones.',
+      own: ['{P} envuelve a {e} en seda: {d} de daño.'],
+    },
+    siete_vidas: {
+      kind: 'active', name: 'Siete vidas', icon: 'heart', act: 'heal', cd: 99, amount: 0.35, when: 'hurt',
+      say: '{E} da una vuelta en el aire, cae parado y recupera {n} de vida.',
+      ownSay: 'da una vuelta en el aire, cae parado y recupera {n} de vida.',
+      text: 'Una vez por pelea, con poca vida, cae parado: recupera un tercio de la vida.',
+    },
+    finta: {
+      kind: 'active', name: 'Finta', icon: 'target', act: 'strike', cd: 3, atk: 3, mult: 1.2,
+      text: 'Amaga para un lado y muerde por el otro: +3 de precisión y un poco más de daño.',
+      hit: ['{E} amaga para un lado y te muerde del otro: {d} de daño.'], miss: ['{E} amaga, pero no le creés.'],
+      own: ['{P} engaña a {e} con una finta y lo muerde: {d} de daño.'],
+    },
+    constriccion: {
+      kind: 'active', name: 'Enroscarse', icon: 'lock', act: 'strike', cd: 4, mult: 0.8,
+      onHit: { type: 'grab', save: 'fuerza', turns: 2 },
+      text: 'Se te enrosca y aprieta: si no lo resistís, quedás atrapado (−2 de precisión).',
+      hit: ['{E} se te enrosca y aprieta: {d} de daño.'], miss: ['{E} intenta enroscarse, pero te soltás.'],
+      fail: 'Quedás apretado entre sus anillos.', resist: 'Te zafás de sus anillos.',
+      own: ['{P} se enrosca en {e} y aprieta: {d} de daño.'],
+    },
+    vista_aguda: {
+      kind: 'active', name: 'Vista aguda', icon: 'eye', act: 'strike', cd: 3, pierce: true,
+      text: 'Ve el hueco de tu armadura: el golpe no la cuenta.',
+      hit: ['{E} encuentra el hueco de tu armadura: {d} de daño.'], miss: ['{E} busca un hueco, pero no lo hay.'],
+      own: ['{P} ve el hueco en la armadura de {e}: {d} de daño.'],
+    },
+    peste: {
+      kind: 'active', name: 'Mordida sucia', icon: 'poison', act: 'strike', cd: 4,
+      onHit: { type: 'noheal', save: 'fuerza', turns: 3 },
+      text: 'Una mordida con mugre de cloaca: si no lo resistís, no te curás por 3 turnos.',
+      hit: ['{E} te muerde con los dientes sucios: {d} de daño.'], miss: ['{E} tira un tarascón al aire.'],
+      fail: 'La herida se infecta: no te curás por 3 turnos.', resist: 'Te limpiás la herida a tiempo.',
+      own: ['{P} le da una mordida sucia a {e}: {d} de daño.'],
+    },
+    acorralar: {
+      kind: 'active', name: 'Acorralar', icon: 'arrow-down', act: 'strike', cd: 3,
+      onHit: { type: 'exposed', save: 'agilidad', turns: 2 },
+      text: 'Te da vueltas hasta encerrarte: si no lo resistís, quedás expuesto (−2 de defensa).',
+      hit: ['{E} te encierra contra un rincón y muerde: {d} de daño.'], miss: ['{E} te da vueltas, pero no te deja sin salida.'],
+      fail: 'Quedás acorralado: −2 de defensa.', resist: 'Te abrís paso y no te dejás encerrar.',
+      own: ['{P} acorrala a {e}: {d} de daño.'],
+    },
+    revolcon: {
+      kind: 'active', name: 'Revolcón en el barro', icon: 'shield', act: 'guard', cd: 4, value: 3, turns: 2,
+      text: 'Se revuelca en el barro y queda resbaloso: +3 de defensa por dos turnos.',
+    },
+    absorber: {
+      kind: 'active', name: 'Absorber', icon: 'heart', act: 'strike', cd: 4, mult: 0.7, drain: 1,
+      text: 'Se te pega y te chupa: se cura todo el daño que te hace.',
+      hit: ['{E} se te pega encima y te chupa: {d} de daño.'], miss: ['{E} se estira, pero no te alcanza.'],
+      own: ['{P} se le pega a {e} y lo absorbe: {d} de daño.'],
+    },
+    esconderse: {
+      kind: 'active', name: 'Esconderse', icon: 'shield', act: 'guard', cd: 4, value: 5, turns: 1,
+      text: 'Mete la cabeza en el caparazón: +5 de defensa hasta su próximo turno.',
+    },
+    alzar_vuelo: {
+      kind: 'active', name: 'Alzar y soltar', icon: 'feather', act: 'strike', cd: 4, mult: 1.1,
+      onHit: { type: 'prone', save: 'fuerza', turns: 1 },
+      text: 'Te agarra con las garras, te levanta y te suelta: si no lo resistís, caés al suelo.',
+      hit: ['{E} te levanta con las garras y te suelta: {d} de daño.'], miss: ['{E} baja en picada, pero no te agarra.'],
+      fail: 'Caés de lleno al suelo.', resist: 'Caés de pie.',
+      own: ['{P} levanta a {e} y lo suelta de golpe: {d} de daño.'],
+    },
+    aguijon_hondo: {
+      kind: 'active', name: 'Aguijón hondo', icon: 'poison', act: 'strike', cd: 4, pierce: true,
+      onHit: { type: 'poison', save: 'fuerza', turns: 3 },
+      text: 'Clava el aguijón por debajo de la armadura (no la cuenta): si no lo resistís, te envenena.',
+      hit: ['{E} te clava el aguijón por debajo de la armadura: {d} de daño.'], miss: ['El aguijón de {e} pega en tu armadura.'],
+      fail: 'El veneno te entra hondo.', resist: 'Te arrancás el aguijón a tiempo.',
+      own: ['{P} le clava el aguijón a {e}: {d} de daño.'],
+    },
+    tenaza: {
+      kind: 'active', name: 'Tenaza', icon: 'bleed', act: 'strike', cd: 3, mult: 1.2,
+      onHit: { type: 'bleed', save: 'fuerza', turns: 2 },
+      text: 'Te corta con la pinza: si no lo resistís, quedás sangrando.',
+      hit: ['{E} te apreta con la pinza y corta: {d} de daño.'], miss: ['La pinza de {e} se cierra en el aire.'],
+      fail: 'El corte sangra.', resist: 'Te soltás antes de que corte hondo.',
+      own: ['{P} le corta a {e} con la pinza: {d} de daño.'],
+    },
+    abrazo_oso: {
+      kind: 'active', name: 'Abrazo de oso', icon: 'lock', act: 'strike', cd: 4, mult: 1.3,
+      onHit: { type: 'grab', save: 'fuerza', turns: 2 },
+      text: 'Te abraza y te aprieta las costillas: si no lo resistís, quedás atrapado.',
+      hit: ['{E} te abraza y te aprieta las costillas: {d} de daño.'], miss: ['{E} abre los brazos, pero te agachás.'],
+      fail: 'Quedás atrapado entre sus brazos.', resist: 'Te escurrís de su abrazo.',
+      own: ['{P} le da un abrazo de oso a {e}: {d} de daño.'],
+    },
+    cola_suelta: {
+      kind: 'active', name: 'Soltar la cola', icon: 'shield', act: 'guard', cd: 5, value: 4, turns: 1,
+      text: 'Suelta la cola, que se queda moviendo y te distrae: +4 de defensa hasta su próximo turno (después le vuelve a crecer).',
+    },
+    frenesi: {
+      kind: 'active', name: 'Frenesí', icon: 'bleed', act: 'strike', cd: 4, mult: 1.4,
+      onHit: { type: 'bleed', save: 'fuerza', turns: 2 },
+      text: 'Huele sangre y muerde a lo loco: mucho daño y, si no lo resistís, sangrás.',
+      hit: ['{E} entra en frenesí y te muerde a lo loco: {d} de daño.'], miss: ['{E} muerde el agua a tu lado.'],
+      fail: 'Te deja sangrando.', resist: 'Te apartás de los dientes.',
+      own: ['{P} entra en frenesí contra {e}: {d} de daño.'],
+    },
+    puas: {
+      kind: 'active', name: 'Lluvia de púas', icon: 'bleed', act: 'strike', cd: 4, mult: 1.1,
+      onHit: { type: 'bleed', chance: 1, turns: 2 },
+      text: 'Sacude la cola y te dispara púas: te dejan sangrando.',
+      hit: ['{E} sacude la cola y te llena de púas: {d} de daño.'], miss: ['Las púas de {e} se clavan en el suelo.'],
+      own: ['{P} le dispara púas a {e}: {d} de daño.'],
+    },
+    ceniza_ardiente: {
+      kind: 'active', name: 'Ceniza ardiente', icon: 'fire', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
+      text: 'Sacude las alas y te tira ceniza caliente a los ojos: si no lo resistís, casi no acertás.',
+      use: ['{E} sacude las alas y llueve ceniza caliente.'],
+      fail: 'La ceniza te arde en los ojos.', resist: 'Te tapás los ojos a tiempo.',
+    },
+    bramido_triple: {
+      kind: 'active', name: 'Bramido triple', icon: 'warning', act: 'debuff', cd: 5, save: 'ingenio', status: 'fear', turns: 2, area: true,
+      text: 'León, cabra y serpiente gritan a la vez: a todos, el que no lo resiste se asusta (−2 de precisión y −1 de daño).',
+      use: ['Las tres cabezas de {e} gritan a la vez.'],
+      fail: 'Te tiemblan las piernas.', resist: 'Te tapás los oídos y seguís.',
+    },
+    remedo: {
+      kind: 'active', name: 'Remedo', icon: 'warning', act: 'debuff', cd: 4, save: 'ingenio', status: 'silence', turns: 2,
+      text: 'Te imita la voz y se burla: si no lo resistís, perdés la concentración y no podés usar magia por 2 turnos.',
+      use: ['{E} repite todo lo que decís, con tu misma voz.'],
+      fail: 'Te saca de quicio: no te sale ni un hechizo.', resist: 'No le das el gusto.',
+    },
+    escamas_brillo: {
+      kind: 'active', name: 'Escamas brillantes', icon: 'sun', act: 'debuff', cd: 4, save: 'agilidad', status: 'blind', turns: 2,
+      text: 'Bate las alas y suelta escamas que brillan: si no lo resistís, te encandila.',
+      use: ['{E} bate las alas y el aire se llena de escamas que brillan.'],
+      fail: 'Las escamas te encandilan.', resist: 'Mirás para otro lado.',
+    },
+    astas_estelares: {
+      kind: 'active', name: 'Astas estelares', icon: 'stars', act: 'strike', cd: 4, mult: 1.2, pierce: true,
+      text: 'Sus astas brillan como estrellas y atraviesan la armadura (no la cuenta).',
+      hit: ['Las astas de {e} brillan y te atraviesan: {d} de daño.'], miss: ['Las astas de {e} pasan rozando.'],
+      own: ['Las astas de {P} brillan y atraviesan a {e}: {d} de daño.'],
+    },
+    rey_selva: {
+      kind: 'active', name: 'Rey de la selva', icon: 'arrow-up', act: 'rally', cd: 5, first: true, value: 1, turns: 3,
+      text: 'Se para en lo alto y los suyos se agrandan: él y sus compañeros pegan con +1 de precisión y +1 de daño por 3 turnos.',
+      use: ['{E} se para en lo alto y los suyos se agrandan.'], alone: ['{E} sacude la melena y se agranda.'],
+    },
+    garra_real: {
+      kind: 'active', name: 'Garra real', icon: 'bleed', act: 'strike', cd: 4, mult: 1.3,
+      onHit: { type: 'bleed', save: 'fuerza', turns: 2 },
+      text: 'Mitad águila, mitad león: te abre con la garra delantera y, si no lo resistís, sangrás.',
+      hit: ['{E} te abre de un zarpazo con la garra de águila: {d} de daño.'], miss: ['La garra de {e} se lleva solo aire.'],
+      fail: 'El zarpazo sangra.', resist: 'Te cubrís y no corta hondo.',
+      own: ['{P} le pega con la garra real a {e}: {d} de daño.'],
+    },
+    zorro_humo: {
+      kind: 'active', name: 'Cuerpo de humo', icon: 'stars', act: 'guard', cd: 4, value: 3, turns: 2,
+      text: 'Se vuelve humo de colores: +3 de defensa por dos turnos.',
+    },
+    cuerno_luz: {
+      kind: 'active', name: 'Cuerno de luz', icon: 'sun', act: 'strike', cd: 4, mult: 1.2,
+      onHit: { type: 'blind', save: 'agilidad', turns: 2 },
+      text: 'Embiste con el cuerno encendido: si no lo resistís, la luz te encandila.',
+      hit: ['El cuerno de {e} se enciende y te pega: {d} de daño.'], miss: ['El cuerno de {e} brilla a tu lado.'],
+      fail: 'La luz te encandila.', resist: 'Cerrás los ojos a tiempo.',
+      own: ['{P} embiste a {e} con el cuerno encendido: {d} de daño.'],
+    },
+    acecho_bruma: {
+      kind: 'active', name: 'Acecho en la bruma', icon: 'eye', act: 'strike', cd: 4, atk: 2, mult: 1.3,
+      text: 'Se pierde en la niebla y sale de donde no lo esperás: +2 de precisión y más daño.',
+      hit: ['{E} sale de la bruma a tu espalda: {d} de daño.'], miss: ['{E} sale de la bruma, pero lo oíste venir.'],
+      own: ['{P} sale de la bruma detrás de {e}: {d} de daño.'],
+    },
+    mordisquitos: {
+      kind: 'active', name: 'Mordisquitos', icon: 'swords', act: 'multi', cd: 3, hits: 3, atk: -3,
+      text: 'Tres mordiditas rápidas, una tras otra (con −3 de precisión cada una).',
+      use: ['{E} te tira tres mordiditas rápidas.'], ownUse: ['{P} tira tres mordiditas rápidas.'],
+    },
+    garra_hoz: {
+      kind: 'active', name: 'Garra de hoz', icon: 'bleed', act: 'strike', cd: 4, mult: 1.2, pierce: true,
+      text: 'La garra curva del pie se clava hondo: no cuenta la armadura.',
+      hit: ['{E} salta y te clava la garra de hoz: {d} de daño.'], miss: ['{E} salta, pero la garra no llega.'],
+      own: ['{P} salta y le clava la garra de hoz a {e}: {d} de daño.'],
+    },
+    vuelo_rasante: {
+      kind: 'active', name: 'Vuelo rasante', icon: 'feather', act: 'multi', cd: 4, hits: 2, atk: 0,
+      text: 'Pasa rozando el suelo y vuelve: dos picotazos (sin perder precisión).',
+      use: ['{E} pasa rozando el suelo, da la vuelta y vuelve.'], ownUse: ['{P} pasa rozando y vuelve.'],
+    },
+    tres_cuernos: {
+      kind: 'active', name: 'Tres cuernos', icon: 'arrow-down', act: 'strike', cd: 5, mult: 1.5,
+      onHit: { type: 'stun', save: 'fuerza', turns: 1 },
+      text: 'Baja la cabeza y carga con los tres cuernos: mucho daño y, si no lo resistís, perdés tu próximo turno.',
+      hit: ['{E} te carga con los tres cuernos: {d} de daño.'], miss: ['{E} carga y pasa de largo.'],
+      fail: 'Quedás aturdido: perdés tu próximo turno.', resist: 'Aguantás el golpe de pie.',
+      own: ['{P} carga a {e} con los tres cuernos: {d} de daño.'],
+    },
   };
 
   // Lo que invoca cada criatura (si no está, no invoca)
@@ -713,7 +928,9 @@
     if (!d) return [];
     const base = Array.isArray(d.skills) ? d.skills : [];
     const own = Array.isArray(d.petSkills) ? d.petSkills.filter((id) => !base.includes(id)) : [];
-    return base.concat(own);
+    // lo propio de cada criatura (js/systems/firmas-criaturas.js): salvaje y de mascota
+    const sign = A.Firmas ? A.Firmas.of(d.id) : null;
+    return base.concat(own, sign && !base.includes(sign) && !own.includes(sign) ? [sign] : []);
   }
   // v3.95.0: truco propio de cada jefe y rasgo de familia (js/systems/identidad.js)
   function identIds(x, list) { return A.Ident ? A.Ident.ids(x, list).filter((id) => LIB[id]) : list; }
@@ -1620,7 +1837,7 @@
       }
     },
     heal(sk, pet, t, k) {
-      const line = sk.id === 'merienda' ? 'se sienta a comer un brote de bambú y recupera {n} de vida.' : 'se lame las heridas y recupera {n} de vida.';
+      const line = sk.ownSay || (sk.id === 'merienda' ? 'se sienta a comer un brote de bambú y recupera {n} de vida.' : 'se lame las heridas y recupera {n} de vida.');
       k.healPet(Math.max(1, Math.round(pet.maxHealth * (sk.amount || 0.25))), { say: `${cap(noun(pet))} ${line}` });
     },
     guard(sk, pet, t, k) {

@@ -813,14 +813,15 @@
       </section>`;
     let right;
     if (studied) {
-      const list = A.Skills ? A.Skills.listFor(e) : [];
+      const mine = A.Firmas ? A.Firmas.of(e.id) : null; // v3.102.0: lo propio de esta criatura, primero
+      const list = (A.Skills ? A.Skills.listFor(e) : []).sort((a, b) => (b.id === mine) - (a.id === mine));
       const petIds = canTame && A.Skills ? A.Skills.idsOf({ species: e.id }) : null;
       const tag = (sk) => sk.family ? 'rasgo de su familia' : sk.phase ? 'truco de jefe' : sk.kind === 'passive' ? 'pasiva' : 'activa';
       const drops = A.Bestiary ? A.Bestiary.dropsOf(e) : [];
       const how = A.Tactics && A.Tactics.describe ? A.Tactics.describe(e) : null;
       right = `
         <h3 class="cbk-title">Habilidades${canTame ? ' <small>salvaje o de mascota, las mismas</small>' : ''}</h3>
-        <div class="cbk-skills">${list.map((sk) => `<div class="cbk-sk is-${sk.kind}">${I(sk.icon || 'star', 22)}<div><div class="cbk-sk-h"><b>${esc(sk.name)}</b><i>${tag(sk)}${petIds && !petIds.includes(sk.id) ? ' · solo salvaje' : ''}</i></div><p>${esc(sk.text || '')}</p></div></div>`).join('')}</div>
+        <div class="cbk-skills">${list.map((sk) => `<div class="cbk-sk is-${sk.kind}${sk.id === mine ? ' is-own' : ''}">${I(sk.icon || 'star', 22)}<div><div class="cbk-sk-h"><b>${esc(sk.name)}</b>${sk.id === mine ? '<em class="cbk-own">solo ella</em>' : ''}<i>${tag(sk)}${petIds && !petIds.includes(sk.id) ? ' · solo salvaje' : ''}</i></div><p>${esc(sk.text || '')}</p></div></div>`).join('')}</div>
         <div class="cbk-two">
           ${how ? `<div><h3 class="cbk-title">Cómo pelea</h3><p class="cbk-line">${I('target', 18)}<span><b>${esc(how.styleName)}</b> · ${how.iqName}<br><small>${esc(how.text)}</small></span></p></div>` : ''}
           ${drops.length ? `<div><h3 class="cbk-title">Puede soltar</h3><div class="cbk-drops">${drops.slice(0, 10).map((d) => `<span class="cbk-drop" title="${esc(d.name)} · ${Math.round(d.chance * 100)}%">${A.ItemSprites ? A.ItemSprites.html(d.id, { size: 26 }) : esc(d.name)}<em>${Math.round(d.chance * 100)}%</em></span>`).join('')}</div></div>` : ''}
