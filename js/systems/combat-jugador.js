@@ -135,9 +135,12 @@
     } else if (T.area) {
       const dice = T.area.dice(b);
       for (const e of hittableEnemies()) {
-        const dmg = Math.max(1, A.Utils.rollDice(dice));
+        // v3.89.0: la descarga también resta la armadura de cada criatura (como la magia, al menos 1)
+        const raw = Math.max(1, A.Utils.rollDice(dice));
+        const armor = enemyStats(e).armor;
+        const dmg = mitigate(raw, armor, true);
         e.hp = Math.max(0, e.hp - dmg);
-        addLog(c, 'player', { text: `${T.name}: ${e.displayName} recibe ${dmg} de daño.`, target: e.displayName, dmg, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'shock' }, say: { text: `La descarga sacude a ${A.Skills ? A.Skills.noun(e) : e.displayName}: ${dmg} de daño.`, tone: 'good' } });
+        addLog(c, 'player', { text: `${T.name}: ${e.displayName} recibe ${dmg} de daño.`, target: e.displayName, dmg, rawDmg: raw, targetArmor: armor, hpAfter: e.hp, hpMax: e.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(e), element: 'shock' }, say: { text: `La descarga sacude a ${A.Skills ? A.Skills.noun(e) : e.displayName}: ${dmg} de daño.`, tone: 'good' } });
         if (e.hp <= 0) enemyDown(c, e, 'player');
         else if (T.area.status) inflict(c, e, T.area.status, { turns: T.area.turns || 2, source: T.id });
       }

@@ -346,9 +346,11 @@
       const others = hittableEnemies().filter((e) => e !== target && e.hp > 0);
       const to = others[Math.floor(Math.random() * others.length)];
       if (to) {
-        const n = Math.max(1, w.chain);
+        // v3.89.0: el rayo que salta también resta la armadura del otro (al menos 1)
+        const chainArmor = enemyStats(to).armor;
+        const n = mitigate(Math.max(1, w.chain), chainArmor, true);
         to.hp = Math.max(0, to.hp - n);
-        addLog(c, 'player', { text: `Un rayo salta de ${w.name} a ${to.displayName}: ${n} de daño.`, target: to.displayName, dmg: n, hpAfter: to.hp, hpMax: to.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(to), element: 'shock', chain: true }, say: { text: `Un rayo salta de ${w.name} y alcanza a ${A.Skills ? A.Skills.noun(to) : to.displayName}: ${n} de daño.`, tone: 'good' } });
+        addLog(c, 'player', { text: `Un rayo salta de ${w.name} a ${to.displayName}: ${n} de daño.`, target: to.displayName, dmg: n, rawDmg: Math.max(1, w.chain), targetArmor: chainArmor, hpAfter: to.hp, hpMax: to.maxHp, result: 'hit', fx: { kind: 'spell', actor: 'player', target: fxKey(to), element: 'shock', chain: true }, say: { text: `Un rayo salta de ${w.name} y alcanza a ${A.Skills ? A.Skills.noun(to) : to.displayName}: ${n} de daño.`, tone: 'good' } });
         if (to.hp <= 0) enemyDown(c, to, 'player');
       }
     }
