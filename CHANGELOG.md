@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.83.0: cada dado que salió, a la vista
+
+- Pedido de Anibal: cuando un golpe tira varios dados (por ejemplo **4d6+5**) o una poción cura con dados (**4d8+8**), ahora el registro te muestra **cuánto salió en cada dado**, en cuadraditos al lado de la fórmula: `4d6+5 [3] [5] [1] [6] +5 → 20 de daño`.
+- Vale para los golpes de las criaturas, tus ataques, los hechizos, las pociones y los hechizos de curación.
+- El dado que salió **al máximo** se ve dorado; el que salió **1**, rojizo.
+- En un **crítico** aparece **×2** (o lo que multiplique) después de los dados, así se entiende de dónde sale el número.
+- Se ve con la tilde **Ver tiradas** de la crónica, como el resto de las tiradas.
+
 ## Versión 3.82.1: la comida de mascota se apila mucho más
 
 - Pedido de Anibal: la comida de las mascotas se apilaba muy poco (10 a 20 por casilla).
