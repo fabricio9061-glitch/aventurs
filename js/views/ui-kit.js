@@ -91,6 +91,9 @@
 
   function biomeIcon(region, size) {
     const b = region && region.biome ? region.biome : 'plains';
+    // v3.91.0: cada lugar con su propio dibujo (zona-disenos.js); si no tiene, el de su tipo
+    const own = region && region.id ? icon(`zone-${region.id}`, size || 32) : '';
+    if (own) return own;
     return icon(`biome-${b}`, size || 32) || icon('map', size || 32);
   }
 

@@ -172,7 +172,8 @@
   /** El dibujo para la cabecera de un lugar ('' si no hay escena para su tipo). */
   function html(region) {
     if (!region) return '';
-    const make = SCENES[region.biome];
+    // v3.91.0: cada lugar puede tener su propia escena (escenas-lugares.js)
+    const make = BY_ID[region.id] || SCENES[region.biome];
     if (!make) return '';
     const r = seeded(String(region.id || region.biome));
     const s = make(r);
@@ -183,5 +184,12 @@
     </svg>`;
   }
 
-  A.Scenes = { html, kinds: Object.keys(SCENES) };
+  const BY_ID = {};
+  A.Scenes = {
+    html, kinds: Object.keys(SCENES),
+    /** v3.91.0: escenas propias por id de lugar. */
+    addById(defs) { Object.assign(BY_ID, defs); },
+    has(id) { return !!BY_ID[id]; },
+    _kit: { W, H, f, seeded, hills, peaks, house, pine, roundTree, deadTree, grave, tower, waves, ship, column, crystal, spike, stalactite, cloud, stars, flame, SCENES },
+  };
 })(window.Aventurs);
