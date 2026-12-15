@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.84.0: los duelos ya no te devuelven la vida y el maná
+
+- Al terminar un duelo, la vida y el maná de cada jugador quedan como terminó la pelea (antes volvían a como estaban antes de empezar).
+- Sigue siendo amistoso: nadie muere, el que cae queda con 1 de vida.
+- Los efectos del duelo se borran y vuelve lo malo que traías de antes (como hasta ahora).
+- Cambian las reglas del grupo: actualicen los dos (Ctrl+F5).
+
 ## Versión 3.83.0: cada dado que salió, a la vista
 
 - Pedido de Anibal: cuando un golpe tira varios dados (por ejemplo **4d6+5**) o una poción cura con dados (**4d8+8**), ahora el registro te muestra **cuánto salió en cada dado**, en cuadraditos al lado de la fórmula: `4d6+5 [3] [5] [1] [6] +5 → 20 de daño`.
