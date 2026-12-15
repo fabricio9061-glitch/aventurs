@@ -109,6 +109,8 @@
       if (!entity || entity.hp <= 0) { c.currentActorIdx += 1; return advanceIfNotPlayer(); }
       // v3.10: los jefes (y los que tienen Furia de jefe) se enfurecen con la mitad de la vida
       if (!entity.enraged && entity.hp <= entity.maxHp / 2 && (entity.category === 'boss' || (entity.skills || []).includes('enfurecer'))) {
+        // v3.95.0: cada jefe saca su truco propio (js/systems/identidad.js); el que no tiene, se enfurece como antes
+        if (A.Ident && A.Ident.halfLife(c, entity)) { /* listo */ } else {
         entity.enraged = true;
         entity.dmgMult = (entity.dmgMult || 1) * ((B().BOSS && B().BOSS.rage) || 1.2);
         const n = A.Skills ? A.Skills.noun(entity) : entity.displayName;
@@ -116,6 +118,7 @@
         // v3.11.3: Brasanegra: con la mitad de la vida se le caen las placas
         if (A.Skills && A.Skills.has && A.Skills.has(entity, 'placas_adamantita')) {
           addLog(c, 'system', { text: `A ${entity.displayName} se le parte la coraza de basalto.`, say: { text: `A ${n} se le parte la coraza de basalto: ahora los golpes le entran enteros.`, tone: 'good' } });
+        }
         }
       }
     } else if (cur.kind === 'pet') {
@@ -247,6 +250,7 @@
       addLog(c, 'enemy', { text: `${x.displayName} sale a la superficie.`, fx: { kind: 'note', actor: fxKey(x) }, say: { text: `${cap1(A.Skills.noun(x))} sale del agua de golpe.`, tone: 'bad' } });
     }
     tailPassive(c, kind, x);
+    if (kind === 'enemy' && A.Ident) A.Ident.creatureTurn(c, x); // v3.95.0: marea, muda, raíces, pacto
     const n = A.Skills.regenOf(x);
     if (!n) return;
     const isPetX = kind === 'pet';
@@ -328,6 +332,14 @@
       });
       return false;
     }
+    if (saved && saved !== 'renacer' && A.Ident) { // v3.95.0: No descansa, Filacteria
+      addLog(c, 'system', {
+        text: `${t.displayName} se vuelve a levantar con ${t.hp} de vida.`,
+        fx: { kind: 'heal', actor: fxKey(t), target: fxKey(t), amount: t.hp, skill: saved },
+        say: { text: A.Ident.reviveSay(saved, t), tone: 'bad' },
+      });
+      return false;
+    }
     if (saved) {
       const n = A.Skills.noun(t);
       addLog(c, 'system', {
@@ -355,6 +367,7 @@
     }
     // v3.12: Estallido: al caer explota
     if (A.Skills && A.Skills.deathBurst) A.Skills.deathBurst(t);
+    if (A.Ident) A.Ident.onDown(c, t); // v3.95.0: Martirio, Enjambre, Glotón
     surfaceIfNoTargets(c);
     return true;
   }
