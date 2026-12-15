@@ -139,3 +139,22 @@
   position: absolute; top: -8px; left: 8px; z-index: 3;
   white-space: nowrap; font-size: 8.5px; line-height: 13px; padding: 0 5px; border-radius: 3px;
 }
+
+/* v3.103.2: todas las tarjetas iguales. En la línea del nombre va solo el nivel;
+   las chapitas (Aliado, raza, élite, bajo el agua...) cuelgan del borde de arriba a la izquierda
+   y FUERTE/JEFE del borde de arriba a la derecha, siempre (no solo en tarjetas angostas). */
+.combat-view .cb-plate.has-def { position: relative; }
+.combat-view .cb-plate.has-def > .cb-tags {
+  position: absolute; top: -9px; left: 6px; z-index: 3;
+  display: flex; gap: 3px; align-items: center; white-space: nowrap; pointer-events: auto;
+}
+.combat-view .cb-plate.has-def > .cb-tags .cb-badge {
+  position: static; font-size: 8.5px; line-height: 13px; padding: 0 5px; border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+}
+.combat-view .cb-plate.has-def > .cb-tags .cb-badge .px-icon,
+.combat-view .cb-plate.has-def > .cb-tags .cb-badge .px-sprite,
+.combat-view .cb-plate.has-def > .cb-tags .cb-badge svg { width: 11px; height: 11px; }
+.combat-view .cb-plate.has-def > .cb-tags .cb-elite-ic { width: 14px; height: 14px; margin: -2px 0; }
+.combat-view .cb-plate-main .cb-ribbon.is-inline { position: absolute; top: -7px; right: 8px; z-index: 3; }
+.cb-lair .cb-unit.is-arm .cb-tags { display: none; }

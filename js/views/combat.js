@@ -792,6 +792,12 @@
       u.dead && tag === 'button' ? 'disabled' : '',
       `title="${esc(u.title || u.name)}"`,
     ].filter(Boolean).join(' ');
+    // v3.103.2: en la línea del nombre va solo el nivel; las chapitas (Aliado, raza, élite...) cuelgan del borde de arriba,
+    // así todas las tarjetas son iguales y el nombre y el nivel siempre entran
+    const allBadges = u.badges || '';
+    const lvlM = hasDc ? allBadges.match(/<span class="cb-badge is-(?:gold|green|lvl)\b[^>]*>[^<]*<\/span>/) : null;
+    const lvlBadge = hasDc ? (lvlM ? lvlM[0] : '') : allBadges;
+    const tagBadges = hasDc ? (lvlM ? allBadges.replace(lvlM[0], '') : allBadges) : '';
     return `
       <${tag} ${attrs}>
         <div class="cb-sprite">
@@ -802,13 +808,14 @@
           ${u.isTarget && !u.dead ? '<span class="cb-target-mark" aria-label="objetivo">▼</span>' : ''}
         </div>
         <div class="cb-plate${hasDc ? ' has-def' : ''}">
+          ${tagBadges ? `<span class="cb-tags">${tagBadges}</span>` : ''}
           ${u.ribbon && !hasDc ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
           ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
           <div class="cb-plate-main">
             <div class="cb-plate-head">
               <span class="cb-name">${esc(u.name)}</span>
               ${u.ribbon && hasDc ? `<span class="cb-ribbon is-inline ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
-              <span class="cb-badges">${u.badges || ''}</span>
+              <span class="cb-badges">${lvlBadge}</span>
             </div>
             <div class="cb-hp">
               <div class="bar ${u.barCls} ${hpState}"><i class="bar-lag" style="width:${hpP}%"></i><span data-bar-key="hp:${esc(u.key)}" data-bar-owner="${esc(u.key)}" style="width:${hpP}%"></span></div>
@@ -963,7 +970,7 @@
       // v3.23.3: los brazos del Kraken, con su letra nomás (el resto, al pasar por encima)
       name: o.arm ? (e.label || shownName) : shownName,
       title: dead ? `${e.displayName} (caído)` : `${e.displayName}: tocá para apuntarle${o.arm ? `\nPrecisión +${now.attack} · Daño ${dmgTxt} · Armadura ${now.armor} · Velocidad ${e.speed || 10}` : ''}${A.Tactics && A.Tactics.describe ? (() => { const d = A.Tactics.describe(e); return `\n\nCómo pelea: ${d.styleName} (${d.iqName}). ${d.text}`; })() : ''}${skills ? `\n\nHabilidades:\n${skills}` : ''}`,
-      badges: `${e.elite ? '' : `<span class="cb-badge is-lvl" title="Nivel ${e.tier}">Nv ${e.tier}</span>`}${catBadge}`,
+      badges: `<span class="cb-badge is-lvl" title="Nivel ${e.tier}">Nv ${e.tier}</span>${catBadge}`,
       ribbon,
       sprite: (A.Sprites ? A.Sprites.html(e, { size: 128 }) : '') + (A.BossStage ? A.BossStage.propsOf(A.State.combat, e) : ''),
       hp, hpMax: e.maxHp, barCls: 'bar-enemy-hp',

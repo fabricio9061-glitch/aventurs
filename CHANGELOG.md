@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.103.2: tarjetas de pelea todas iguales
+
+- En la línea del nombre va solo el nombre y el nivel, en todas las tarjetas. Las chapitas (Alfa y otras élites, Aliado, Nave, gotas de sangre, Bajo el agua...) cuelgan del borde de arriba a la izquierda, y FUERTE/JEFE del borde de arriba a la derecha.
+- Las élites (Alfa...) ahora también muestran su nivel.
+
 ## Versión 3.103.1: hechizos y objetos en el lugar de los botones
 
 - Al tocar **Hechizos** u **Objetos**, el cinturón ocupa el lugar de los botones de abajo (ya no se abre encima ni tapa la pelea).
