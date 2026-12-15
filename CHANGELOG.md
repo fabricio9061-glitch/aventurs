@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.88.1: la Mochila arcana ya no se regala
+
+- Pedido de Anibal (captura en el Bastión del Alba): Seren la sabia vendía la **Mochila arcana** (32 espacios, la mejor del juego) a 90 de plata, menos que un bastón de nivel 12. Con lo que tenés al llegar al Bastión te la llevabas enseguida.
+- **Ahora cuesta 5 de oro** (50.000 de cobre), entre el Bastón astral y el Bastón estelar que vende ella misma. Venderla te sigue dando lo mismo que antes (10 de plata), así no se puede comprar y vender para ganar.
+- Las otras mochilas quedan igual (reforzada 4 de plata, grande 11, avanzada 31).
+- Se revisó que los cambios subidos hoy (v3.80.1 a v3.88.0) no hayan pisado nada anterior: no se perdió ningún cambio.
+
 ## Versión 3.88.0: la ficha de zona del mapa, ordenada por criatura
 
 - Pedido de Anibal: la ficha de cada lugar en el mapa estaba desordenada, había que bajar para verla entera y las gemas que casi nunca caen quedaban arriba de todo.
