@@ -502,7 +502,9 @@
 
   function turnQueueHtml(c, frozen, snap) {
     if (!c.initiative || c.initiative.length === 0) return '';
-    const items = c.initiative.map((a, idx) => {
+    // v3.82.1: los muertos ya no aparecen en la fila de turnos (pedido de Anibal)
+    const list = c.initiative.map((a, idx) => ({ a, idx })).filter(({ a, idx }) => (!frozen && idx === c.currentActorIdx) || !isActorDead(c, a, snap));
+    const items = list.map(({ a, idx }) => {
       const isActive = !frozen && idx === c.currentActorIdx;
       const ally = c.party && a.kind !== 'enemy' && a.hid !== localHid();
       const kindCls = (a.kind === 'enemy' ? 'is-enemy' : a.kind === 'pet' ? 'is-pet' : a.kind === 'ally' ? 'is-pet is-summon' : 'is-player') + (ally ? ' is-ally' : '');
@@ -510,7 +512,7 @@
       const mine = a.kind === 'player' && (!c.party || a.hid === localHid());
       return `<span class="turn-queue-item ${kindCls} ${mine ? 'is-mine' : ''} ${isActive ? 'is-active' : ''} ${isActorDead(c, a, snap) ? 'is-dead' : ''}" title="${esc(a.name)}${isActive ? ': le toca' : ''}">${queueFace(c, a)}<span class="tq-name">${esc(a.name)}</span></span>`;
     }).join('<span class="turn-queue-arrow">›</span>');
-    const many = c.initiative.length > 6;
+    const many = list.length > 6;
     return `<div class="combat-turn-queue ${many ? 'is-many' : ''}">${items}</div>`;
   }
 
