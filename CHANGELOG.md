@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.82.1: peleas con muchos enemigos más claras
+
+- Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
+- Pedido de Anibal: en la fila de turnos ya no aparecen los que murieron.
+
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
 
 - Pedido de Anibal: en el Pueblo Inicial no podía juntarse con La Joya, aunque estaban los dos ahí. El problema: solo podías juntarte con el que creó el grupo (Aragok, que estaba en Velmora). Lo que comparten (peleas, viajes, escenas) corre en la compu del que guía el grupo, así que dos compañeros lejos de él no tenían cómo juntarse.

@@ -43,8 +43,10 @@
 
 /* nombre, (JEFE) y nivel en una línea, como en el boceto D */
 .combat-view .cb-plate-main .cb-plate-head { height: 17px; justify-content: flex-start; gap: 4px; }
-.combat-view .cb-plate-main .cb-name { font-size: 13px; flex: 1; min-width: 3.2em; }
-.combat-view .cb-plate-main .cb-badges { gap: 3px; align-items: center; flex-shrink: 1; min-width: 0; overflow: hidden; }
+.combat-view .cb-plate-main .cb-name { font-size: 13px; flex: 1 1 auto; min-width: 2.2em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* v3.82.1: el nivel siempre se ve (se achica el nombre, no el nivel) */
+.combat-view .cb-plate-main .cb-badges { gap: 3px; align-items: center; flex: none; min-width: 0; }
+.combat-view .cb-plate-main .cb-badge.is-lvl { white-space: nowrap; }
 .combat-view .cb-plate-main .cb-badge { padding: 0 4px; font-size: 9px; }
 .combat-view .cb-plate-main .cb-badge.is-gold,
 .combat-view .cb-plate-main .cb-badge.is-green,
@@ -98,6 +100,8 @@
 /* si la tarjeta queda angosta, los números pasan a dos líneas */
 .combat-view .cb-plate.has-def { container-type: inline-size; container-name: cbcard; }
 @container cbcard (max-width: 166px) {
+  /* v3.82.1: FUERTE/JEFE sube al borde de arriba, así entran el nombre y el nivel */
+  .combat-view .cb-plate-main .cb-ribbon.is-inline { position: absolute; top: -7px; right: 8px; z-index: 3; }
   .combat-view .cb-plate-main .cb-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px 6px; }
   .combat-view .cb-plate-main .cb-stat { justify-content: space-between; }
 }
@@ -107,7 +111,8 @@
   .combat-view .cb-def > i { display: none; }
   .combat-view .cb-def .dc-badge { --dc-size: 28px !important; }
   .combat-view .cb-plate-main .cb-name { font-size: 11px; }
-  .combat-view .cb-plate-main .cb-badges { display: none; }
+  .combat-view .cb-plate-main .cb-badge:not(.is-lvl) { display: none; }
+  .combat-view .cb-plate-main .cb-badge.is-lvl { font-size: 9px; }
   .combat-view .cb-plate-main .cb-stats { gap: 1px 2px; }
   .combat-view .cb-plate-main .cb-stat { gap: 0; }
   .combat-view .cb-plate-main .cb-stat-ic .px-icon,
