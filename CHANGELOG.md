@@ -2,10 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.82.1: peleas con muchos enemigos más claras
+## Versión 3.82.2: peleas con muchos enemigos más claras
 
 - Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
 - Pedido de Anibal: en la fila de turnos ya no aparecen los que murieron.
+
+## Versión 3.82.1: la comida de mascota se apila mucho más
+
+- Pedido de Anibal: la comida de las mascotas se apilaba muy poco (10 a 20 por casilla).
+- **Ahora toda la comida que comen las mascotas se apila hasta 99 por casilla**: carnes (cruda, de bestia, de ave, de reptil, de insecto, de gigante, de dragón, seca), pescado fresco, carne de pez, carne salada, semillas, bayas, pan, queso, cactus, manzana, zanahoria y pan élfico.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
 
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
 
