@@ -43,6 +43,7 @@
     return s + `<path d="M${f(x)} ${f(H - 16 - h)} L${f(x - 26)} ${H - 18} M${f(x)} ${f(H - 16 - h)} L${f(x + 26)} ${H - 18}" stroke-width="0.8" fill="none"/>`;
   }
   function crate(x, s) { return `<rect x="${f(x)}" y="${f(H - 14 - s)}" width="${f(s)}" height="${f(s)}"/>`; }
+  const smokeK = (x, y, n) => smoke(x, y, n);
   function fern(x, h) { return `<path d="M${f(x)} ${H} q-2 ${f(-h * 0.6)} -7 ${f(-h)} M${f(x)} ${H} q2 ${f(-h * 0.6)} 7 ${f(-h)} M${f(x)} ${H} v${f(-h - 3)}" stroke-width="1.6" fill="none"/>`; }
   function mausoleum(x, w, h) { return `<rect x="${f(x)}" y="${f(H - h)}" width="${f(w)}" height="${f(h)}"/><path d="M${f(x - 6)} ${f(H - h)} L${f(x + w / 2)} ${f(H - h - 20)} L${f(x + w + 6)} ${f(H - h)} Z"/><rect x="${f(x + w / 2 - 1.5)}" y="${f(H - h - 34)}" width="3" height="16"/><rect x="${f(x + w / 2 - 6)}" y="${f(H - h - 28)}" width="12" height="3"/>`; }
   function milestone(x) { return `<rect x="${f(x - 7)}" y="${H - 26}" width="14" height="26" rx="6"/>`; }
@@ -500,6 +501,126 @@
       let front = `<path d="M240 ${H} L240 ${H - 40} L470 ${H - 46} L478 ${H - 30} L466 ${H - 14} L474 ${H} Z"/>`;
       for (const [x, y, s] of [[510, H - 30, 10], [550, H - 12, 7], [590, H - 50, 5], [620, H - 20, 4]]) front += `<rect x="${x}" y="${y}" width="${s}" height="${s}" transform="rotate(20 ${x} ${y})"/>`;
       return { back: front + front, front: '', light: stars(r, 30, H).replace(/<circle cx="([\d.]+)"/g, (m, x) => (+x < 470 ? '<circle cx="-10"' : m)) };
+    },
+    // ---------- Tierras altas, cielo, espacio e infierno ----------
+    nido_fenix(r) {
+      let front = `<rect x="462" y="${H - 70}" width="16" height="70"/><path d="M470 ${H - 50} l-40 -20 M470 ${H - 40} l40 -26" stroke-width="5" fill="none"/><ellipse cx="470" cy="${H - 72}" rx="40" ry="9"/>`;
+      for (let x = 280; x < W; x += 70) if (Math.abs(x - 470) > 50) front += `<rect x="${x - 5}" y="${H - 60}" width="10" height="60"/><path d="M${x} ${H - 44} l-16 -14" stroke-width="3" fill="none"/>`;
+      const light = `<path d="M470 ${H - 80} L410 ${H - 116} L430 ${H - 92} L400 ${H - 90} L462 ${H - 76} Z"/><path d="M470 ${H - 80} L530 ${H - 116} L510 ${H - 92} L540 ${H - 90} L478 ${H - 76} Z"/><ellipse cx="470" cy="${H - 88}" rx="7" ry="12"/>`;
+      return { back: hills(r, 108, 10, 3), front, light };
+    },
+    trono_escarcha(r) {
+      let front = ''; for (let x = 270; x < W; x += 30 + r() * 20) front += K.crystal(x, 40 + r() * 60, 16 + r() * 8);
+      front += `<rect x="440" y="${H - 50}" width="60" height="50"/><path d="M434 ${H - 50} L446 ${H - 80} L458 ${H - 60} L470 ${H - 92} L482 ${H - 60} L494 ${H - 80} L506 ${H - 50} Z"/>`;
+      let snow = ''; for (let i = 0; i < 18; i++) snow += `<circle cx="${f(260 + r() * 380)}" cy="${f(r() * 110)}" r="1.4" style="fill:rgba(255,255,255,.7)"/>`;
+      return { back: '', front, light: `<circle cx="464" cy="${H - 34}" r="2.4" style="fill:rgba(128,255,255,.9)"/><circle cx="476" cy="${H - 34}" r="2.4" style="fill:rgba(128,255,255,.9)"/>` + snow };
+    },
+    forja_primordial(r) {
+      const front = `<path d="M300 ${H} L360 ${H - 96} L580 ${H - 96} L640 ${H} Z"/><rect x="380" y="${H - 112}" width="20" height="18"/><rect x="520" y="${H - 108}" width="16" height="14"/><rect x="290" y="${H - 18}" width="40" height="8"/><rect x="302" y="${H - 10}" width="16" height="10"/>`;
+      const light = `<path d="M430 ${H} L430 ${H - 40} Q470 ${H - 76} 510 ${H - 40} L510 ${H} Z" style="opacity:.75"/><circle cx="460" cy="${H - 36}" r="3"/><circle cx="480" cy="${H - 36}" r="3"/>`;
+      return { back: smokeK(390, H - 116, 4) + smokeK(528, H - 112, 3), front, light };
+    },
+    palacio_sombras(r) {
+      let front = ''; const parts = [[330, 26, 60], [380, 30, 80], [430, 40, 104], [490, 30, 80], [540, 26, 60]];
+      for (const [x, w, h] of parts) front += `<rect x="${x}" y="${H - h}" width="${w}" height="${h}"/><path d="M${x - 3} ${H - h} L${x + w / 2} ${H - h - w} L${x + w + 3} ${H - h} Z"/>`;
+      return { back: '', front: `<g style="opacity:.55">${front}</g>`, light: `<path d="M434 ${H - 60} q8 6 16 0 M454 ${H - 60} q8 6 16 0" stroke-width="2" fill="none" style="stroke:rgba(190,160,255,.9)"/>` + stars(r, 10, 50) };
+    },
+    trono_vacio(r) {
+      const front = `<ellipse cx="470" cy="${H - 26}" rx="130" ry="16"/><path d="M340 ${H - 26} L380 ${H} L560 ${H} L600 ${H - 26} Z"/><path d="M450 ${H - 30} L450 ${H - 80} L470 ${H - 92} L490 ${H - 80} L490 ${H - 30} Z"/>`;
+      const light = [[400, 'rgba(160,112,255,.9)'], [440, 'rgba(255,112,192,.9)'], [500, 'rgba(112,224,255,.9)'], [540, 'rgba(255,224,112,.9)']].map(([x, c]) => `<ellipse cx="${x}" cy="${H - 24}" rx="7" ry="3" style="fill:${c}"/>`).join('') + stars(r, 26, H);
+      return { back: '', front, light };
+    },
+    puertas_cielo(r) {
+      let front = ''; for (let i = 0; i < 5; i++) front += K.cloud(330 + i * 34, H - 6 - i * 14, 1.1 - i * 0.08);
+      front += `<rect x="470" y="10" width="8" height="56"/><rect x="530" y="10" width="8" height="56"/><path d="M466 12 Q504 -14 542 12" stroke-width="7" fill="none"/>`;
+      return { back: '', front, light: `<rect x="478" y="14" width="52" height="52"/>` };
+    },
+    salones_luz(r) {
+      let light = ''; for (let x = 380; x < W; x += 50) light += `<rect x="${x}" y="0" width="14" height="${H - 8}" style="opacity:.45"/>`;
+      const front = `<path d="M240 ${H} L270 ${H - 10} L${W} ${H - 10} L${W} ${H} Z"/>` + Array.from({ length: 8 }, (_, i) => `<rect x="${286 + i * 50}" y="${H - 14}" width="22" height="4"/>`).join('');
+      return { back: '', front, light: light + `<circle cx="470" cy="40" r="16"/>` };
+    },
+    empireo(r) {
+      let light = ''; const cx = 470; const cy = 58;
+      light += `<circle cx="${cx}" cy="${cy}" r="44" fill="none" stroke-width="5" style="stroke:rgba(255,180,60,.8)"/><ellipse cx="${cx}" cy="${cy}" rx="44" ry="16" fill="none" stroke-width="4" style="stroke:rgba(255,210,90,.7)" transform="rotate(40 ${cx} ${cy})"/>`;
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5; light += `<ellipse cx="${f(cx + Math.cos(a) * 44)}" cy="${f(cy + Math.sin(a) * 44)}" rx="5" ry="3.4" style="fill:#fff"/><circle cx="${f(cx + Math.cos(a) * 44)}" cy="${f(cy + Math.sin(a) * 44)}" r="1.6" style="fill:#3a6ad8"/>`; }
+      const front = `<path d="M${cx} ${cy} L${cx - 110} ${cy - 30} L${cx - 70} ${cy + 10} Z"/><path d="M${cx} ${cy} L${cx + 110} ${cy - 30} L${cx + 70} ${cy + 10} Z"/>`;
+      return { back: '', front: `<g style="opacity:.4">${front}</g>`, light };
+    },
+    camino_estrellas(r) {
+      const back = `<path d="M330 ${H} L520 0 L540 0 L420 ${H} Z"/>`;
+      let light = ''; for (let i = 0; i < 40; i++) { const t = r(); light += `<circle cx="${f(330 + 190 * t + 50 * (1 - t) + r() * 40)}" cy="${f(H - t * H)}" r="${f(0.8 + r())}"/>`; }
+      return { back, front: peaks(r, 120, 10, 30, 5, false).d, light: light + stars(r, 20, H) };
+    },
+    luna_rota(r) {
+      let front = ''; for (const [x, y, s] of [[420, 40, 34], [500, 54, 26], [450, 90, 20], [560, 30, 16], [360, 80, 14]]) front += `<path d="M${x - s} ${y} L${x - s * 0.3} ${y - s * 0.8} L${x + s * 0.7} ${y - s * 0.6} L${x + s} ${y + s * 0.2} L${x + s * 0.2} ${y + s * 0.8} L${x - s * 0.8} ${y + s * 0.6} Z"/>`;
+      return { back: '', front: `<g style="opacity:.75">${front}</g>`, light: stars(r, 30, H) + `<circle cx="470" cy="66" r="2" style="fill:rgba(128,255,160,.9)"/>` };
+    },
+    nave_nodriza(r) {
+      const front = `<ellipse cx="470" cy="40" rx="190" ry="26"/><ellipse cx="470" cy="22" rx="70" ry="18"/>`;
+      let light = ''; for (let i = 0; i < 12; i++) light += `<circle cx="${300 + i * 30}" cy="44" r="3" style="fill:${i % 2 ? 'rgba(128,255,160,.9)' : 'rgba(255,90,90,.9)'}"/>`;
+      light += `<path d="M440 64 L500 64 L540 ${H} L400 ${H} Z" style="fill:rgba(160,255,190,.25)"/>`;
+      return { back: '', front, light: light + stars(r, 16, H) };
+    },
+    rio_estigia(r) {
+      let front = `<path d="M240 ${H} L240 ${H - 50} L300 ${H - 40} L330 ${H - 20} L330 ${H} Z"/><path d="M${W} ${H} L${W} ${H - 60} L590 ${H - 46} L560 ${H - 20} L560 ${H} Z"/>`;
+      front += `<path d="M410 ${H - 24} L510 ${H - 24} L496 ${H - 12} L424 ${H - 12} Z"/><path d="M450 ${H - 24} L456 ${H - 70} L470 ${H - 78} L480 ${H - 66} L478 ${H - 24} Z"/><path d="M490 ${H - 90} L500 ${H - 4}" stroke-width="2" fill="none"/><path d="M450 ${H - 60} l-20 -6 v14" stroke-width="2" fill="none"/>`;
+      return { back: `<rect x="240" y="${H - 22}" width="${W - 240}" height="22"/>`, front, light: `<rect x="426" y="${H - 54}" width="8" height="9" rx="2"/>` };
+    },
+    circulo_pecados(r) {
+      let front = ''; for (let i = 0; i < 7; i++) front += `<ellipse cx="470" cy="${H - 6 + i * 0}" rx="${180 - i * 24}" ry="${30 - i * 4}" fill="none" stroke-width="5"/>`;
+      let light = ''; for (let i = 0; i < 7; i++) light += `<circle cx="${470 + (180 - i * 24)}" cy="${H - 6}" r="3"/><circle cx="${470 - (180 - i * 24)}" cy="${H - 6}" r="3"/>`;
+      return { back: '', front: `<g transform="translate(0 -14)">${front}</g>`, light: `<g transform="translate(0 -14)">${light}</g>` };
+    },
+    ciudad_dite(r) {
+      let front = crenWall(270, W, H - 44) + keepTower(300, 30, 84) + keepTower(420, 36, 100) + keepTower(540, 30, 90);
+      let light = `<rect x="270" y="${H - 44}" width="${W - 270}" height="3"/>` + `<path d="M454 ${H} v-20 a14 14 0 0 1 28 0 v20 Z"/>`;
+      for (const x of [312, 435, 552]) light += `<rect x="${x}" y="${H - 72}" width="6" height="9"/>`;
+      return { back: smokeK(315, H - 100, 4) + smokeK(438, H - 116, 4) + smokeK(555, H - 106, 3), front, light };
+    },
+    cuna_sol(r) {
+      let light = `<circle cx="470" cy="56" r="46"/>`;
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; light += `<path d="M${f(470 + Math.cos(a) * 54)} ${f(56 + Math.sin(a) * 54)} L${f(470 + Math.cos(a) * 74)} ${f(56 + Math.sin(a) * 74)}" stroke-width="3" fill="none" style="stroke:rgba(255,220,120,.7)"/>`; }
+      const front = `<path d="M430 54 L510 54 L500 74 L440 74 Z"/><path d="M432 80 Q470 92 508 80" stroke-width="3" fill="none"/>`;
+      return { back: '', front, light };
+    },
+    nucleo_colmena(r) {
+      const front = `<rect x="420" y="16" width="100" height="16"/><rect x="420" y="${H - 18}" width="100" height="18"/><path d="M300 ${H} L300 40 L420 26 M640 ${H} L640 40 L520 26" stroke-width="6" fill="none"/>`;
+      const light = `<rect x="428" y="32" width="84" height="${H - 50}" style="fill:rgba(64,255,128,.22)"/><ellipse cx="470" cy="62" rx="22" ry="16" style="fill:rgba(240,160,176,.85)"/><path d="M470 78 v20" stroke-width="3" style="stroke:rgba(240,160,176,.85)" fill="none"/>`;
+      return { back: '', front, light };
+    },
+    trono_satanas(r) {
+      let front = ''; for (let x = 240; x < W; x += 30) if (Math.abs(x - 470) > 50) front += K.spike(x, 30 + r() * 40, 18);
+      front += `<rect x="430" y="${H - 70}" width="80" height="70"/><path d="M430 ${H - 70} L410 ${H - 110} L440 ${H - 80} Z M510 ${H - 70} L530 ${H - 110} L500 ${H - 80} Z"/>`;
+      for (const x of [440, 470, 500]) front += `<circle cx="${x}" cy="${H - 76}" r="8"/>`;
+      let light = `<circle cx="462" cy="${H - 46}" r="2.6" style="fill:rgba(255,50,50,.95)"/><circle cx="478" cy="${H - 46}" r="2.6" style="fill:rgba(255,50,50,.95)"/>`;
+      for (let x = 250; x < W; x += 36) light += K.flame(x, 14 + r() * 16);
+      return { back: '', front, light };
+    },
+    sueno_esmeralda(r) {
+      let front = ''; for (let x = 270; x < W; x += 66) if (Math.abs(x - 470) > 60) front += roundTree(x, 50 + r() * 20, 20);
+      front += `<ellipse cx="470" cy="${H - 14}" rx="60" ry="14"/><path d="M430 ${H - 22} L460 ${H - 70} L480 ${H - 22} Z"/><path d="M466 ${H - 22} L500 ${H - 60} L512 ${H - 18} Z"/><ellipse cx="410" cy="${H - 16}" rx="16" ry="10"/>`;
+      let light = ''; for (let i = 0; i < 16; i++) light += `<circle cx="${f(260 + r() * 370)}" cy="${f(10 + r() * 80)}" r="${f(1.4 + r() * 2)}" style="fill:rgba(160,255,210,.8)"/>`;
+      return { back: hills(r, 104, 12, 3), front, light };
+    },
+    cumbre_tormenta(r) {
+      let back = ''; for (let i = 0; i < 5; i++) back += K.cloud(280 + i * 80 + r() * 20, 14 + r() * 10, 1.6);
+      const front = `<path d="M330 ${H} L470 ${H - 70} L610 ${H} Z"/><path d="M470 ${H - 70} L410 ${H - 100} L440 ${H - 78} L400 ${H - 74} L466 ${H - 66} Z"/><path d="M470 ${H - 70} L530 ${H - 100} L500 ${H - 78} L540 ${H - 74} L474 ${H - 66} Z"/>`;
+      const bolt = (x) => `<path d="M${x} 20 l-10 22 h10 l-12 28" stroke-width="2.6" fill="none" style="stroke:rgba(255,240,128,.95)"/>`;
+      return { back, front, light: bolt(560) + bolt(620) + bolt(400) };
+    },
+    linde_sueno(r) {
+      let front = ''; for (let x = 270; x < 450; x += 40 + r() * 20) front += deadTree(x, 50 + r() * 20, r);
+      for (let x = 480; x < W; x += 56) front += roundTree(x, 50 + r() * 20, 18);
+      let back = ''; for (let i = 0; i < 5; i++) back += `<ellipse cx="${f(300 + r() * 320)}" cy="${f(H - 20 - r() * 40)}" rx="70" ry="6"/>`;
+      let light = ''; for (let i = 0; i < 10; i++) light += `<circle cx="${f(480 + r() * 150)}" cy="${f(20 + r() * 80)}" r="2" style="fill:rgba(160,255,210,.85)"/>`;
+      return { back, front, light };
+    },
+    picos_dragon(r) {
+      const b = peaks(r, 104, 50, 92, 4, false); const fr = peaks(r, 118, 20, 50, 5, false);
+      const front = fr.d + `<path d="M440 22 q20 -16 40 0 q10 -6 20 0 q-10 4 -20 2 q-20 10 -40 -2 Z"/><path d="M460 22 l-10 -16 l18 12 Z"/>`;
+      let light = ''; for (const [x, y] of [[330, 90], [420, 100], [560, 96]]) light += `<path d="M${x} ${y} l6 10 l-4 8" stroke-width="2" fill="none" style="stroke:rgba(255,120,40,.85)"/>`;
+      return { back: b.d + smokeK(330, 40, 3) + smokeK(600, 30, 3), front, light };
     },
   };
 

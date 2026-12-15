@@ -693,6 +693,202 @@
       // el borde del mapa, enrollado
       P.rect(4, 6, 8, 5, 'mp'); P.ell(12, 8.5, 0.9, 2.6, 'mp2'); P.line([[5, 8], [10, 8]], 0.15, 0.15, 'mp2'); P.line([[5, 9.4], [9, 9.4]], 0.15, 0.15, 'mp2');
     } },
+    // ---------- Tierras altas, cielo, espacio e infierno ----------
+    // Nido de piedra en la punta del árbol petrificado, con el ave de fuego
+    nido_fenix: { p: { sky: '#ffb070', sky2: '#ffd8a0', st: '#8a8680', st2: '#6a6660', n: '#7a5a3a', f: '#ff6a10', f2: '#ffc030', w: '#fff0a0' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 20, 12, 8, 'sky2');
+      P.rect(14, 18, 4, 13, 'st'); P.line([[14, 22], [8, 18]], 0.7, 0.4, 'st2'); P.line([[18, 21], [24, 17]], 0.7, 0.4, 'st2');
+      P.ell(16, 17.4, 8, 2.6, 'n'); P.line([[9, 17], [23, 17.6]], 0.2, 0.2, 'st2');
+      // fénix con alas abiertas
+      P.poly([[16, 15], [5, 4], [9, 11], [4, 12], [12, 15]], 'f'); P.poly([[16, 15], [27, 4], [23, 11], [28, 12], [20, 15]], 'f');
+      P.ell(16, 12.6, 2.4, 3.4, 'f2'); P.dot(16, 8.6, 1.6, 'f2'); P.poly([[16, 6], [15, 3.4], [16.6, 4.6], [17.6, 2.6], [17, 6.4]], 'f'); P.put(16.4, 8.4, 'w');
+      P.poly([[14.6, 15], [16, 20], [17.4, 15]], 'f');
+    } },
+    // Palacio de hielo azul con el trono escarchado
+    trono_escarcha: { p: { sky: '#a8d0f0', ic: '#c8ecff', ic2: '#8ac8f0', ic3: '#5aa0d8', w: '#ffffff', k: '#2a4a6a', e: '#80ffff' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, h, w] of [[4, 18, 3], [9, 24, 3.4], [16, 28, 4], [23, 24, 3.4], [28, 18, 3]]) { P.poly([[x - w / 2, 30], [x - w / 2, 30 - h + 3], [x, 30 - h], [x + w / 2, 30 - h + 3], [x + w / 2, 30]], 'ic2'); P.line([[x - w / 4, 30], [x - w / 4, 30 - h + 4]], 0.25, 0.25, 'w'); }
+      P.rect(10, 15, 12, 16, 'ic'); P.poly([[10, 15], [12, 10], [14, 13], [16, 8], [18, 13], [20, 10], [22, 15]], 'ic'); P.rect(9, 24, 14, 3, 'ic3');
+      P.ell(16, 19.6, 2.6, 3, 'k'); P.put(15, 19, 'e'); P.put(16.6, 19, 'e'); P.poly([[13.6, 17.4], [14, 15.4], [15, 16.8], [16, 15], [17, 16.8], [18, 15.4], [18.4, 17.4]], 'w');
+    } },
+    // Un horno del tamaño de una montaña, con algo moviéndose adentro
+    forja_primordial: { p: { sky: '#5a3a30', m: '#4a3a34', m2: '#3a2c28', st: '#6a5a50', k: '#120806', l: '#ff7010', y: '#ffd040', an: '#8a929c', an2: '#5a6068' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[1, 31], [8, 6], [24, 6], [31, 31]], 'm'); P.poly([[24, 6], [31, 31], [25, 31], [20, 6]], 'm2');
+      P.rect(6, 4, 20, 3, 'st'); P.rect(12, 1, 3, 4, 'st'); P.rect(18, 2, 3, 3, 'st');
+      P.ell(16, 18, 7, 6, 'st'); P.ell(16, 18.6, 5.4, 4.8, 'k'); P.rect(10.6, 18.6, 10.8, 6, 'k');
+      P.ell(16, 21, 3.6, 2.6, 'l'); P.put(14.6, 19.4, 'y'); P.put(17, 19.4, 'y');
+      P.rect(4, 26, 8, 2.2, 'an'); P.rect(6.4, 28, 3.2, 3, 'an2'); P.poly([[2.6, 26], [4, 26], [4, 27.4]], 'an');
+      P.line([[22, 30], [27, 25]], 0.5, 0.4, 'an2'); P.rect(25.6, 23, 3.6, 2.4, 'an');
+    } },
+    // Palacio que solo se ve con los ojos cerrados: siluetas que se desvanecen
+    palacio_sombras: { p: { sky: '#1a1428', p1: '#3a2a5a', p2: '#5a4a8a', p3: '#2a2040', e: '#c0a0ff', cr: '#e0d0ff', k: '#08060c' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, w, top, k] of [[2, 6, 12, 'p3'], [24, 6, 12, 'p3'], [8, 5, 7, 'p1'], [19, 5, 7, 'p1'], [12.5, 7, 2, 'p2']]) { P.rect(x, top + 3, w, 28 - top, k); P.poly([[x - 0.5, top + 3], [x + w / 2, top - 2], [x + w + 0.5, top + 3]], k); }
+      P.ell(16, 24, 2.8, 3, 'k'); P.rect(13.2, 24, 5.6, 6, 'k');
+      // ojos cerrados (el palacio que se ve así) y corona
+      P.line([[12, 15], [14, 16.4], [16, 15]], 0.3, 0.3, 'e'); P.line([[16, 15], [18, 16.4], [20, 15]], 0.3, 0.3, 'e');
+      P.poly([[13.6, 11], [14, 8.6], [15, 10], [16, 8], [17, 10], [18, 8.6], [18.4, 11]], 'cr');
+      for (const [x, y] of [[4, 20], [27, 18], [10, 22], [22, 21]]) P.put(x, y, 'e');
+    } },
+    // Plataforma de piedra sobre la nada con cuatro huecos para los sellos
+    trono_vacio: { p: { k: '#06040c', k2: '#120c22', st: '#6a6478', st2: '#4a4458', g: '#a070ff', g2: '#ff70c0', g3: '#70e0ff', g4: '#ffe070', w: '#ffffff' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'k'); P.ell(16, 10, 12, 7, 'k2');
+      for (const [x, y] of [[5, 6], [26, 5], [3, 17], [29, 20], [8, 28], [24, 28]]) P.put(x, y, 'w');
+      P.ell(16, 19, 12, 5, 'st'); P.poly([[4, 19], [28, 19], [24, 26], [8, 26]], 'st2'); P.ell(16, 18, 12, 4.6, 'st');
+      P.poly([[13, 13], [13, 5], [16, 3], [19, 5], [19, 13]], 'st2'); P.rect(12, 13, 8, 3, 'st2');
+      for (const [x, y, k] of [[9, 18, 'g'], [23, 18, 'g2'], [12.6, 21, 'g3'], [19.4, 21, 'g4']]) { P.ell(x, y, 1.6, 0.9, 'k'); P.put(x, y - 0.4, k); }
+    } },
+    // Escalera de nubes que sube a un portón de luz
+    puertas_cielo: { p: { sky: '#8ac8f0', sky2: '#c8e8fc', c: '#ffffff', c2: '#dfe8f4', gd: '#f0c840', gd2: '#c89a20', lt: '#fff8d0' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 9, 11, 6, 'sky2');
+      // portón dorado
+      P.rect(10, 4, 2.4, 14, 'gd'); P.rect(19.6, 4, 2.4, 14, 'gd'); P.ell(16, 5, 6, 3, 'gd'); P.ell(16, 5.6, 3.6, 2, 'sky2');
+      P.rect(12.4, 6, 7.2, 12, 'lt'); for (const x of [13.6, 16, 18.4]) P.line([[x, 6], [x, 18]], 0.2, 0.2, 'gd2');
+      // escalera de nubes
+      for (const [y, w] of [[19, 10], [22, 14], [25, 18], [28, 22]]) { P.ell(16, y, w / 2, 1.6, 'c'); P.ell(16 - w / 3, y + 0.6, w / 4, 1.2, 'c2'); }
+      P.dot(6, 9, 1.8, 'c'); P.dot(8, 8.4, 1.4, 'c'); P.dot(26, 11, 1.8, 'c');
+    } },
+    // Salones sin techo con columnas de luz sólida
+    salones_luz: { p: { sky: '#f8f0c8', sky2: '#fffbe8', lt: '#ffe890', lt2: '#fff8d0', fl: '#e8dcb0', fl2: '#d0c090', w: '#ffffff', gd: '#e0b030' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 12, 11, 8, 'sky2');
+      P.poly([[0, 31], [4, 24], [28, 24], [32, 31]], 'fl'); for (const x of [8, 16, 24]) P.line([[x, 24], [x + (x - 16) * 0.3, 31]], 0.2, 0.2, 'fl2');
+      for (const x of [5, 11, 21, 27]) { P.rect(x - 1.6, 3, 3.2, 21, 'lt'); P.line([[x - 0.6, 3], [x - 0.6, 24]], 0.3, 0.3, 'lt2'); P.ell(x, 24, 2.4, 0.8, 'gd'); }
+      P.dot(16, 13, 3, 'w'); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.line([[16 + Math.cos(a) * 4, 13 + Math.sin(a) * 4], [16 + Math.cos(a) * 6, 13 + Math.sin(a) * 6]], 0.3, 0.2, 'gd'); }
+    } },
+    // El cielo más alto: rueda de fuego llena de ojos
+    empireo: { p: { sky: '#fff0c0', sky2: '#ffffff', f: '#ff9a20', f2: '#ffd040', e: '#ffffff', ir: '#3a6ad8', k: '#1a1a30', wg: '#f4f0e0' }, d: (P) => {
+      P.ell(16, 16, 15, 15, 'sky'); P.ell(16, 16, 10, 10, 'sky2');
+      const ring = (rx, ry, rot) => { const pts = []; for (let i = 0; i <= 32; i++) { const a = i * Math.PI / 16; const x = Math.cos(a) * rx; const y = Math.sin(a) * ry; pts.push([16 + x * Math.cos(rot) - y * Math.sin(rot), 16 + x * Math.sin(rot) + y * Math.cos(rot)]); } return pts; };
+      P.line(ring(11, 11, 0), 0.9, 0.9, 'f'); P.line(ring(11, 4.4, 0.7), 0.7, 0.7, 'f2');
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; const x = 16 + Math.cos(a) * 11; const y = 16 + Math.sin(a) * 11; P.ell(x, y, 1.6, 1.1, 'e'); P.put(x - 0.4, y - 0.4, 'ir'); }
+      P.poly([[16, 16], [4, 8], [8, 14]], 'wg'); P.poly([[16, 16], [28, 8], [24, 14]], 'wg');
+      P.dot(16, 16, 2.4, 'e'); P.dot(16, 16, 1.2, 'ir'); P.put(15.8, 15.8, 'k');
+    } },
+    // Sendero de polvo de estrellas que sube hasta el negro
+    camino_estrellas: { p: { k: '#0e0a24', k2: '#1e1650', st: '#ffffff', y: '#ffe070', p1: '#b07ad8', dust: '#e0d0ff', dust2: '#9a8ad8', m: '#7a7a8e' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'k'); P.ell(16, 22, 13, 8, 'k2');
+      for (const [x, y] of [[5, 6], [24, 4], [28, 13], [4, 15], [10, 3], [20, 9]]) P.put(x, y, 'st');
+      P.dot(25, 8, 1.2, 'y');
+      P.poly([[4, 31], [14, 31], [17.4, 10], [16, 3]], 'dust2'); P.poly([[7, 31], [11.6, 31], [16.6, 9], [16, 4]], 'dust');
+      for (const [x, y] of [[9, 26], [12, 20], [14, 15], [15.4, 10]]) P.put(x, y, 'y');
+      P.poly([[18, 31], [24, 22], [32, 31]], 'm'); P.poly([[0, 31], [0, 24], [4, 28]], 'm');
+    } },
+    // Una luna partida en pedazos que flotan
+    luna_rota: { p: { k: '#0e0a24', st: '#ffffff', m: '#d8d4c8', m2: '#b0aca0', m3: '#8a867a', g: '#80ffa0' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'k');
+      for (const [x, y] of [[4, 5], [27, 6], [5, 24], [28, 25], [14, 2]]) P.put(x, y, 'st');
+      P.poly([[6, 10], [12, 5], [16, 9], [14, 16], [8, 17]], 'm'); P.ell(10, 10, 1.4, 1.2, 'm3');
+      P.poly([[18, 8], [25, 9], [27, 16], [20, 17], [17, 12]], 'm2'); P.ell(23, 13, 1.6, 1.2, 'm3');
+      P.poly([[9, 20], [16, 19], [18, 26], [12, 28], [8, 25]], 'm'); P.ell(13, 24, 1.6, 1.2, 'm3');
+      P.poly([[21, 21], [25, 20], [26, 24], [22, 25]], 'm2');
+      P.put(16.6, 17.6, 'g'); P.put(19.4, 18.4, 'g');
+    } },
+    // Nave más grande que una ciudad, con luces que parpadean
+    nave_nodriza: { p: { k: '#0e0a24', st: '#ffffff', s: '#7a8494', s2: '#5a6474', s3: '#9aa4b4', l: '#80ffa0', r: '#ff5050', bm: '#a0ffc0' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'k');
+      for (const [x, y] of [[4, 5], [27, 4], [26, 26], [5, 26]]) P.put(x, y, 'st');
+      P.ell(16, 13, 14, 5, 's'); P.ell(16, 14.4, 14, 3.4, 's2'); P.ell(16, 10, 6, 3.6, 's3');
+      for (let i = 0; i < 7; i++) P.put(5 + i * 3.6, 14.6, i % 2 ? 'l' : 'r');
+      P.poly([[12, 17], [20, 17], [24, 30], [8, 30]], 'bm');
+      P.ell(16, 29, 4, 1, 'l');
+    } },
+    // Río negro que no refleja nada y el barquero con su farol
+    rio_estigia: { p: { sky: '#2a1a1a', r: '#3a2424', r2: '#2a1818', w: '#0a0808', w2: '#1a1414', wd: '#4a3a2a', cl: '#3a3448', l: '#ffc860', fg: '#5a4a4a' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 31], [0, 12], [8, 16], [6, 31]], 'r'); P.poly([[32, 31], [32, 10], [25, 15], [26, 31]], 'r2');
+      P.poly([[5, 31], [8, 18], [24, 18], [27, 31]], 'w'); P.line([[10, 24], [16, 24]], 0.15, 0.15, 'w2'); P.line([[14, 28], [22, 28]], 0.15, 0.15, 'w2');
+      // barquero
+      P.poly([[10, 22], [22, 22], [20, 24.4], [12, 24.4]], 'wd');
+      P.poly([[14, 22], [15, 15], [17, 13.6], [18.4, 15.4], [18, 22]], 'cl'); P.dot(16.6, 13.6, 1.4, 'cl');
+      P.line([[20, 12], [22, 26]], 0.25, 0.25, 'wd'); P.line([[13, 16], [11, 15]], 0.3, 0.3, 'cl'); P.line([[11, 15], [11, 17]], 0.15, 0.15, 'wd'); P.rect(10.2, 17, 1.6, 1.8, 'l');
+      P.ell(10, 19, 4, 0.9, 'fg'); P.ell(24, 20, 4, 0.9, 'fg');
+    } },
+    // Siete círculos de piedra, uno dentro del otro
+    circulo_pecados: { p: { r: '#4a2020', l: '#ff5020', s: '#7a5a50', s2: '#5a3e36', s3: '#3e2822', k: '#140806', y: '#ffc040' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r');
+      const ks = ['s', 's2', 's', 's2', 's', 's3', 'k'];
+      for (let i = 0; i < 7; i++) { const rx = 14 - i * 2; const ry = 9.4 - i * 1.34; P.ell(16, 19 - i * 0.4, rx, ry, ks[i]); }
+      for (let i = 0; i < 6; i++) { const rx = 14 - i * 2; P.put(16 + rx - 0.8, 19 - i * 0.4, 'l'); P.put(16 - rx + 0.4, 19 - i * 0.4, 'l'); }
+      P.dot(16, 16.4, 1, 'y');
+      P.ell(16, 4, 10, 2, 'l');
+    } },
+    // Ciudad de murallas al rojo vivo con torres que echan humo
+    ciudad_dite: { p: { sky: '#6a1a10', sm: '#3a2a28', s: '#5a1e14', s2: '#3e140e', l: '#ff6a10', y: '#ffc040', k: '#1a0604' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, y] of [[8, 5], [16, 3], [24, 5]]) { P.ell(x, y, 2.6, 1.6, 'sm'); }
+      for (const [x, w, top] of [[3, 5, 9], [13.5, 5, 5], [24, 5, 8]]) { P.rect(x, top, w, 22 - top, 's2'); for (let i = 0; i < 2; i++) P.rect(x + i * 3, top - 1.6, 1.8, 1.6, 's2'); P.rect(x + 1.6, top + 3, 1.6, 2, 'y'); }
+      P.rect(1, 16, 30, 8, 's'); for (let x = 1; x < 31; x += 3) P.rect(x, 14.4, 1.8, 1.6, 's');
+      P.line([[1, 16.4], [31, 16.4]], 0.3, 0.3, 'l'); P.ell(16, 20.6, 2.4, 2.2, 'k'); P.rect(13.6, 20.6, 4.8, 3.4, 'k');
+      P.rect(0, 24, 32, 7, 'k'); for (const [x, y] of [[3, 26], [9, 28], [15, 26.4], [21, 28.6], [27, 26]]) P.ell(x, y, 1.6, 0.8, 'l');
+    } },
+    // Cuna de oro flotando en el centro de un sol
+    cuna_sol: { p: { s1: '#ff9a20', s2: '#ffd040', s3: '#fff4b0', w: '#ffffff', gd: '#e0a020', gd2: '#b07a10', bb: '#ffd8b0' }, d: (P) => {
+      P.ell(16, 16, 15, 15, 's1'); P.ell(16, 16, 11.5, 11.5, 's2'); P.ell(16, 16, 8, 8, 's3');
+      for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; P.line([[16 + Math.cos(a) * 12.4, 16 + Math.sin(a) * 12.4], [16 + Math.cos(a) * 14.6, 16 + Math.sin(a) * 14.6]], 0.5, 0.3, 'w'); }
+      // cuna
+      P.poly([[9, 17], [23, 17], [21, 22], [11, 22]], 'gd'); P.line([[9, 17], [23, 17]], 0.4, 0.4, 'gd2'); P.line([[10, 23.4], [16, 25.4], [22, 23.4]], 0.4, 0.4, 'gd2');
+      P.dot(14, 15.6, 2, 'bb'); P.put(13.4, 15.2, 'gd2'); P.ell(18, 16.4, 3, 1.4, 'w');
+    } },
+    // Tanque de luz verde con un cerebro flotando
+    nucleo_colmena: { p: { k: '#0e1418', mt: '#5a6474', mt2: '#3a424e', g: '#40ff80', g2: '#a0ffc0', br: '#f0a0b0', br2: '#c07080', bb: '#e0fff0' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'k');
+      P.rect(8, 6, 16, 20, 'g'); P.rect(9.6, 6, 2, 20, 'g2');
+      P.rect(6.6, 3, 18.8, 3.6, 'mt'); P.rect(6.6, 26, 18.8, 4, 'mt'); P.rect(6.6, 26, 18.8, 1, 'mt2');
+      for (const x of [3, 29]) { P.line([[x, 30], [x, 8], [7, 6]], 0.5, 0.5, 'mt2'); }
+      P.ell(16, 15, 5.4, 4.4, 'br'); P.line([[16, 11], [16, 19]], 0.25, 0.25, 'br2'); P.line([[12, 13.6], [14.4, 15], [12.4, 17]], 0.2, 0.2, 'br2'); P.line([[20, 13.6], [17.6, 15], [19.6, 17]], 0.2, 0.2, 'br2');
+      P.line([[16, 19.4], [16, 24]], 0.3, 0.2, 'br2');
+      for (const [x, y] of [[11, 22], [20, 9], [21, 21]]) P.put(x, y, 'bb');
+    } },
+    // Trono de huesos y fuego en el fondo del infierno
+    trono_satanas: { p: { r: '#4a0a08', f: '#ff4010', f2: '#ffb020', t: '#e8dcc0', t2: '#b0a080', k: '#100404', e: '#ff3030' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r');
+      for (const [x, h] of [[3, 12], [7, 16], [25, 16], [29, 12]]) P.poly([[x - 2.6, 31], [x, 31 - h], [x + 2.6, 31]], 'f');
+      P.rect(9, 10, 14, 17, 't2'); P.rect(8, 20, 16, 3, 't');
+      for (const [x, y] of [[9.6, 9], [16, 7], [22.4, 9]]) { P.dot(x, y, 2, 't'); P.put(x - 0.8, y - 0.4, 'k'); P.put(x + 0.4, y - 0.4, 'k'); }
+      P.poly([[8, 6], [6, 1.4], [9.6, 5]], 't'); P.poly([[24, 6], [26, 1.4], [22.4, 5]], 't');
+      P.rect(12, 12, 8, 8, 'k'); P.put(14, 14.6, 'e'); P.put(17.4, 14.6, 'e');
+      P.ell(16, 28, 10, 2.4, 'f2');
+    } },
+    // Bosque verde esmeralda y un dragón dormido en el centro
+    sueno_esmeralda: { p: { sky: '#2a6a5a', g: '#3ac890', g2: '#7af0c0', g3: '#1a8a6a', dr: '#4ad8a0', dr2: '#2a9a7a', y: '#fff6b0', fg: '#c0ffe8' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, y] of [[6, 8], [26, 8]]) { P.rect(x - 0.8, y + 3, 1.6, 12, 'g3'); P.ell(x, y, 5, 4, 'g'); P.ell(x - 1, y - 1, 3, 2, 'g2'); }
+      P.ell(16, 26, 15, 5, 'g3');
+      // dragón dormido enroscado
+      P.ell(16, 22.4, 7, 3.6, 'dr'); P.line([[22, 23], [26, 25], [24, 27.4], [19, 27]], 0.9, 0.4, 'dr2');
+      P.ell(10, 21.4, 2.6, 1.8, 'dr'); P.line([[8.6, 21], [10.6, 21]], 0.2, 0.2, 'dr2');
+      P.poly([[14, 19.4], [17, 13], [20, 19.4]], 'dr2'); P.poly([[17, 19.4], [21, 15], [22.6, 20]], 'dr2');
+      for (const [x, y] of [[5, 18], [27, 17], [12, 5], [20, 4]]) P.put(x, y, 'y');
+      P.ell(16, 30, 12, 1.2, 'fg');
+    } },
+    // Pico pelado con rayos que no paran y una sombra con alas
+    cumbre_tormenta: { p: { sky: '#3a3a52', cl: '#5a5a74', cl2: '#4a4a62', m: '#6a6a7a', m2: '#52525e', y: '#fff080', k: '#14141c' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.ell(8, 5, 7, 3, 'cl'); P.ell(22, 4, 8, 3.4, 'cl2'); P.ell(16, 7, 7, 2.4, 'cl');
+      P.line([[8, 7], [6, 11], [8.6, 11], [5.6, 16.6]], 0.5, 0.3, 'y'); P.line([[25, 6.6], [27, 10], [24.6, 10.4], [26.6, 14]], 0.5, 0.3, 'y');
+      P.poly([[4, 31], [16, 13], [28, 31]], 'm'); P.poly([[16, 13], [28, 31], [21, 31]], 'm2');
+      // sombra alada en la punta
+      P.poly([[16, 13], [10, 8.6], [13, 12.6], [9, 13.4], [15, 14.6]], 'k'); P.poly([[16, 13], [22, 8.6], [19, 12.6], [23, 13.4], [17, 14.6]], 'k'); P.dot(16, 11.6, 1.2, 'k');
+    } },
+    // Donde el mundo despierto se gasta: árboles de luz verde y niebla tibia
+    linde_sueno: { p: { sky: '#3a5a6a', fg: '#a8d8c8', fg2: '#c8f0e0', tr: '#5ad8a0', tr2: '#a0ffd0', wd: '#2a4a4a', gr: '#2a5a4a', y: '#ffffff' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.rect(0, 25, 32, 6, 'gr');
+      // la mitad izquierda dormida, la derecha soñada
+      for (const [x, h] of [[5, 16], [10, 12]]) { P.rect(x - 0.8, 25 - h, 1.6, h, 'wd'); P.line([[x, 25 - h * 0.6], [x - 3, 25 - h * 0.8]], 0.3, 0.2, 'wd'); P.line([[x, 25 - h * 0.7], [x + 3, 25 - h * 0.95]], 0.3, 0.2, 'wd'); }
+      for (const [x, h] of [[21, 16], [27, 13]]) { P.rect(x - 0.8, 25 - h + 3, 1.6, h - 3, 'tr'); P.ell(x, 25 - h + 2, 4, 3.4, 'tr'); P.ell(x - 1, 25 - h + 1, 2, 1.6, 'tr2'); }
+      P.ell(16, 22, 14, 2.4, 'fg'); P.ell(10, 25, 10, 1.6, 'fg2'); P.ell(22, 18, 6, 1.4, 'fg2');
+      for (const [x, y] of [[18, 6], [24, 4], [29, 9], [15, 12]]) P.put(x, y, 'y');
+    } },
+    // Arriba del nido viven los dragones viejos: rocas negras y quemadas
+    picos_dragon: { p: { sky: '#7a4a3a', m: '#2a2220', m2: '#3a302c', sc: '#5a4a44', l: '#ff7020', sm: '#5a4a4a', dr: '#1a1414', y: '#ffc040' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.ell(9, 6, 3, 1.6, 'sm'); P.ell(22, 4, 3.4, 1.6, 'sm');
+      P.poly([[0, 31], [7, 9], [14, 31]], 'm2'); P.poly([[9, 31], [19, 4], [29, 31]], 'm'); P.poly([[22, 31], [28, 14], [32, 31]], 'm2');
+      P.line([[19, 4], [17, 14], [19, 22]], 0.4, 0.3, 'sc'); P.line([[12, 22], [14, 26]], 0.3, 0.3, 'l'); P.line([[23, 18], [25, 23]], 0.3, 0.3, 'l');
+      // dragón viejo encaramado
+      P.ell(19, 5, 2.6, 1.6, 'dr'); P.poly([[18, 5], [12, 1], [15, 5.6]], 'dr'); P.poly([[20, 5], [27, 1], [23, 5.6]], 'dr'); P.line([[21, 5], [23.4, 6.6]], 0.5, 0.3, 'dr'); P.put(23.2, 6.2, 'y');
+    } },
   };
 
   const defs = {};
