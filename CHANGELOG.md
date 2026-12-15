@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.97.1: la ficha del costado ya no se pisa
+
+- Bug que mandó Anibal: con la ficha más angosta (otra pantalla o tipografía), en el equipo el dibujo tapaba el nombre ("Ropajes oscuros", "Mochila avanzada", "Amuleto vampírico") y la etiqueta ARMADURA se pisaba con el +1; en "Tus números" se pisaban ARMADURA y VELOCIDAD.
+- Ahora cada pieza del equipo lleva el dibujo y su número arriba y el nombre entero abajo (hasta 2 renglones); los números van en dos filas de tres. Probado con la ficha a 330 y 358 px de ancho y con piezas mejoradas (+1, +2), sin scroll a 1280×720.
+
 ## Versión 3.97.0: la Plaza, todos en un mismo mundo
 
 Anibal pidió que estemos todos conectados en un solo mundo y que podamos juntarnos con todos o solo con algunos. Eligió hacerlo con PeerJS (gratis, sin servidor ni cuentas).
