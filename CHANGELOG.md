@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.83.0: cada dado que salió, a la vista
+
+- Pedido de Anibal: cuando un golpe tira varios dados (por ejemplo **4d6+5**) o una poción cura con dados (**4d8+8**), ahora el registro te muestra **cuánto salió en cada dado**, en cuadraditos al lado de la fórmula: `4d6+5 [3] [5] [1] [6] +5 → 20 de daño`.
+- Vale para los golpes de las criaturas, tus ataques, los hechizos, las pociones y los hechizos de curación.
+- El dado que salió **al máximo** se ve dorado; el que salió **1**, rojizo.
+- En un **crítico** aparece **×2** (o lo que multiplique) después de los dados, así se entiende de dónde sale el número.
+- Se ve con la tilde **Ver tiradas** de la crónica, como el resto de las tiradas.
 ## Versión 3.82.2: peleas con muchos enemigos más claras
 
 - Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.

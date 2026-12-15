@@ -605,7 +605,8 @@
     if (spell.heal) {
       // v2.1: la curación suma solo la mitad del poder mágico (si no, con maná que vuelve solo sería vida infinita)
       // v3.14: las curaciones de nacimiento (ángel y dríade) crecen por tramo de nivel
-      let heal = A.Utils.rollDice(spell.bandHeal && SC() ? SC().val(spell.bandHeal, SC().band(p)) : spell.heal) + Math.floor(power / 2);
+      const healDice = spell.bandHeal && SC() ? SC().val(spell.bandHeal, SC().band(p)) : spell.heal;
+      let heal = A.Utils.rollDice(healDice) + Math.floor(power / 2);
       // v3.9: Segundo aliento cura más cuanto más herido estás (se suma una parte de lo que te falta)
       if (spell.healMissing && (!ally || ally.self)) heal += Math.round(Math.max(0, p.maxHp - p.hp) * spell.healMissing);
       const boost = A.Accessories ? A.Accessories.bonus(p, 'heal') : 0; // v2.4: Cruz sagrada
@@ -625,13 +626,14 @@
         const who = ally.ownerName ? `${ally.name} (de ${ally.ownerName})` : ally.name;
         addLog(c, 'player', {
           text: `Lanzaste ${spell.name} sobre ${who}: +${r.hp} de vida${r.revived ? ' (se levanta)' : ''}.`,
+          healDice: Math.floor(power / 2) ? `${healDice}+${Math.floor(power / 2)}` : healDice,
           fx: { kind: 'heal', actor: 'player', target: ally.key, amount: r.hp },
           say: { text: r.revived ? `Lanzás ${spell.name.toLowerCase()} sobre ${who} y se levanta con ${r.hp} de vida.` : `Lanzás ${spell.name.toLowerCase()} sobre ${who}: recupera ${r.hp} de vida${cleanTxt}.`, tone: 'good' },
         });
       } else {
         const before = p.hp;
         A.State.healHp(heal);
-        addLog(c, 'player', { text: `Lanzaste ${spell.name} y recuperaste ${p.hp - before} de salud.`, fx: { kind: 'heal', actor: 'player', target: 'player', amount: p.hp - before, icon: '' }, ...(cleanTxt ? { say: { text: `Lanzás ${spell.name.toLowerCase()}: recuperás ${p.hp - before} de vida${cleanTxt.replace(' y le saca', ' y te saca')}.`, tone: 'good' } } : {}) });
+        addLog(c, 'player', { text: `Lanzaste ${spell.name} y recuperaste ${p.hp - before} de salud.`, healDice: Math.floor(power / 2) ? `${healDice}+${Math.floor(power / 2)}` : healDice, fx: { kind: 'heal', actor: 'player', target: 'player', amount: p.hp - before, icon: '' }, ...(cleanTxt ? { say: { text: `Lanzás ${spell.name.toLowerCase()}: recuperás ${p.hp - before} de vida${cleanTxt.replace(' y le saca', ' y te saca')}.`, tone: 'good' } } : {}) });
       }
       // v3.14: Bálsamo de savia: además cura un poco por turno (al héroe que curaste)
       if (spell.hot && SC()) {

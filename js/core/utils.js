@@ -31,8 +31,35 @@ window.Aventurs = window.Aventurs || {};
       const sides = parseInt(m[2], 10);
       const mod = m[3] ? parseInt(m[3], 10) : 0;
       let total = 0;
-      for (let i = 0; i < count; i++) total += Utils.dice(sides);
+      const faces = [];
+      for (let i = 0; i < count; i++) { const f = Utils.dice(sides); faces.push(f); total += f; }
+      Utils.traceDice(plain, [{ e: `${count}d${sides}`, s: sides, f: faces }].concat(mod ? [{ e: m[3], v: mod }] : []));
       return total + mod;
+    },
+
+    // v3.83.0: cada dado que sale queda anotado un ratito, para que el registro de la pelea
+    // muestre cuánto salió en cada uno (4d6+5 → 3 5 1 6 +5). Se lo lleva la entrada que lo usa.
+    _diceTrace: [],
+    traceDice(notation, groups) {
+      const t = Utils._diceTrace;
+      t.push({ n: String(notation).replace(/\s+/g, '').toLowerCase(), g: groups });
+      if (t.length > 40) t.shift();
+    },
+    clearDice() { Utils._diceTrace = []; },
+    /** Saca del anotador la última tirada de esa notación (o que la empiece: "2d6" sirve para "2d6+3"). */
+    takeDice(notation) {
+      if (notation == null) return null;
+      const want = String(notation).replace(/\s+/g, '').toLowerCase();
+      const t = Utils._diceTrace;
+      for (let i = t.length - 1; i >= 0; i--) {
+        const n = t[i].n;
+        if (want === n || want.startsWith(n + '+') || want.startsWith(n + '-') || want.startsWith(n + '×')) {
+          const hit = t[i];
+          t.splice(0, i + 1); // lo anterior ya no le sirve a nadie
+          return { g: hit.g, rest: want.slice(n.length) };
+        }
+      }
+      return null;
     },
 
     /**
@@ -47,6 +74,7 @@ window.Aventurs = window.Aventurs || {};
       // Ej: "1d3+1d4-2" -> ["1d3", "+1d4", "-2"]
       const parts = expr.split(/(?=[+-])/g).filter(Boolean);
       const components = [];
+      const traceGroups = [];
       let total = 0;
       for (const raw of parts) {
         if (!raw) continue;
@@ -59,7 +87,10 @@ window.Aventurs = window.Aventurs || {};
           const sides = parseInt(m[3], 10);
           const innerMod = m[4] ? parseInt(m[4], 10) : 0;
           let rolled = 0;
-          for (let i = 0; i < count; i++) rolled += Utils.dice(sides);
+          const faces = [];
+          for (let i = 0; i < count; i++) { const f = Utils.dice(sides); faces.push(f); rolled += f; }
+          traceGroups.push({ e: `${m[1] === '-' ? '-' : ''}${count}d${sides}`, s: sides, f: faces });
+          if (innerMod) traceGroups.push({ e: m[4], v: innerMod * sign });
           rolled = (rolled + innerMod) * sign;
           components.push({ expr: raw, rolled });
           total += rolled;
@@ -68,10 +99,12 @@ window.Aventurs = window.Aventurs || {};
           const v = parseInt(raw, 10);
           if (!isNaN(v)) {
             components.push({ expr: raw, rolled: v });
+            traceGroups.push({ e: raw, v });
             total += v;
           }
         }
       }
+      if (traceGroups.some((g) => g.f)) Utils.traceDice(expr, traceGroups);
       return { total, components };
     },
 

@@ -399,6 +399,9 @@
     let food = 0;
     if (ef.type === 'heal') hp += ef.pct ? Math.round(p.maxHp * ef.pct) : A.Utils.rollDice(ef.amount);
     if (ef.heal && ef.type !== 'heal') hp += A.Utils.rollDice(String(ef.heal));
+    // v3.83.0: con qué dados curó (para mostrar cada uno en el registro)
+    const healDice = ef.type === 'heal' && !ef.pct && typeof ef.amount === 'string' && /d/i.test(ef.amount) ? ef.amount
+      : ef.heal && ef.type !== 'heal' && /d/i.test(String(ef.heal)) ? String(ef.heal) : null;
     if (item.healAmount) hp += item.healAmount;
     if (ef.type === 'cleanse' && ef.pct) hp += Math.round(p.maxHp * ef.pct);
     if (hp > 0) hp = boosted(p, hp);
@@ -420,7 +423,7 @@
     if (ef.manaRestore) mana += A.Utils.rollDice(ef.manaRestore);
     if (ef.type === 'restore') mana = p.maxMana || 0;
 
-    const out = { parts, hp: 0, mana: 0, food: 0, cleaned: [], why: '' };
+    const out = { parts, hp: 0, mana: 0, food: 0, cleaned: [], why: '', healDice };
     if (hp > 0 && p.hp < p.maxHp) {
       const b = p.hp;
       A.State.healHp(hp);
@@ -700,7 +703,7 @@
         else if (r.cleaned.length) say = `${verbFor(item)} ${theName(item)}: te sacás de encima ${joinY(r.cleaned.map((t) => WORD[t] || t))}.`;
         else if (r.food > 0) say = `${verbFor(item)} ${theName(item)} al paso: +${r.food} de comida.`;
         else say = `${verbFor(item)} ${theName(item)}.`;
-        ctx.log('player', { text, fx: { kind: 'heal', actor: 'player', target: 'player', amount: r.hp, mana: r.mana }, say: { text: say, tone: 'good' } });
+        ctx.log('player', { text, healDice: r.hp > 0 ? r.healDice : null, fx: { kind: 'heal', actor: 'player', target: 'player', amount: r.hp, mana: r.mana }, say: { text: say, tone: 'good' } });
         return { ok: true };
       }
     }
