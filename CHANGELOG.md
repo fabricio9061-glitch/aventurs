@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.82.1: la comida de mascota se apila mucho más
+
+- Pedido de Anibal: la comida de las mascotas se apilaba muy poco (10 a 20 por casilla).
+- **Ahora toda la comida que comen las mascotas se apila hasta 99 por casilla**: carnes (cruda, de bestia, de ave, de reptil, de insecto, de gigante, de dragón, seca), pescado fresco, carne de pez, carne salada, semillas, bayas, pan, queso, cactus, manzana, zanahoria y pan élfico.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
+
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
 
 - Pedido de Anibal: en el Pueblo Inicial no podía juntarse con La Joya, aunque estaban los dos ahí. El problema: solo podías juntarte con el que creó el grupo (Aragok, que estaba en Velmora). Lo que comparten (peleas, viajes, escenas) corre en la compu del que guía el grupo, así que dos compañeros lejos de él no tenían cómo juntarse.
