@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.88.1: la comida de mascota se apila según qué comida es
+## Versión 3.88.2: la comida de mascota se apila según qué comida es
 
 - Pedido de Anibal: en la v3.82.1 toda la comida de mascota pasó a apilarse hasta 99, y era una exageración. Ahora depende de la comida: lo chico apila más, lo grande menos.
   - **50:** semillas, bayas.
@@ -11,6 +11,13 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - **20:** cactus carnoso.
   - **15:** carne de gigante, carne de dragón, pan élfico.
 - Si juegan en grupo, actualicen todos (Ctrl+F5).
+
+## Versión 3.88.1: la Mochila arcana ya no se regala
+
+- Pedido de Anibal (captura en el Bastión del Alba): Seren la sabia vendía la **Mochila arcana** (32 espacios, la mejor del juego) a 90 de plata, menos que un bastón de nivel 12. Con lo que tenés al llegar al Bastión te la llevabas enseguida.
+- **Ahora cuesta 5 de oro** (50.000 de cobre), entre el Bastón astral y el Bastón estelar que vende ella misma. Venderla te sigue dando lo mismo que antes (10 de plata), así no se puede comprar y vender para ganar.
+- Las otras mochilas quedan igual (reforzada 4 de plata, grande 11, avanzada 31).
+- Se revisó que los cambios subidos hoy (v3.80.1 a v3.88.0) no hayan pisado nada anterior: no se perdió ningún cambio.
 
 ## Versión 3.88.0: la ficha de zona del mapa, ordenada por criatura
 
