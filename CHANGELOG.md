@@ -2,6 +2,30 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.101.0: barra de arriba más limpia y Bestiario rápido
+
+- Pedido de Anibal: en la barra de arriba se sacó **Diario** y se puso **Bestiario** (abre directo las criaturas). El Diario sigue a mano desde "Misiones" y desde la barra de Crónicas.
+- **Bestiario sin trabarse:** antes dibujaba las 257 criaturas (3 cuadros cada una) antes de abrir y el juego se quedaba pegado más de un segundo. Ahora abre al toque y los dibujos aparecen de a poco, sin trabar; la segunda vez ya están listos.
+- **Se quitó el Editor** del juego por completo (botón de la barra, botón de la pantalla de personajes y sus archivos). Lo que ya estaba guardado del editor en tu compu se sigue respetando.
+- En GitHub hay que borrar a mano (si subís a mano): `js/editor/` entera, `js/views/editor.js`, `css/editor.css` y `css/editor2.css`.
+
+## Versión 3.100.0: objetos y armas más lindos
+
+- Pedido de Anibal: los dibujos de objetos y armas eran feos ("si necesitás más píxeles, agregalos").
+- **El doble de píxeles:** todos los objetos, armas y armaduras se dibujan a 64×64 (antes 32×32) con la misma luz y sombra con volumen que las criaturas. Achicados en la mochila o la tienda se ven suavizados.
+- **Armas más gruesas:** espadas, hachas, martillos, mazas, lanzas, bastones y varitas ya no son palitos finitos; las cabezas de bastones, varitas, cetros y mazas son más grandes, y las dagas también. Si un arma no entra en el cuadro, se achica sola para no quedar cortada.
+- Arcos con la madera más gruesa.
+- **Hongos:** el tallo quedaba separado del sombrero; ahora está pegado y tiene forma.
+- **Collar de perlas:** se ven las perlas una por una (antes era un tubo blanco).
+- El brillo de los objetos ahora es un reflejo de luz arriba a la izquierda (antes era un rayado), y en comidas y plantas la tira que envolvía se cambió por destellos.
+
+## Versión 3.99.2: objetos sin dibujos rotos
+
+- Pedido de Anibal: algunos objetos tenían el dibujo roto (Polvo arcano, Amuleto de fuego, Gel de algas…). Revisé los 524.
+- Un detalle que se sumaba al azar era un **chorro rojo que goteaba**: quedaba como sangre en polvos, amuletos, frutas y geles (37 objetos). Ahora es un **brillo de luz** sobre el objeto.
+- Otro detalle era una **raya negra en la esquina** que parecía un palito suelto (42 objetos, como la Moneda de cobre o el Hongo rojo). Ahora es una **tira que envuelve** el objeto.
+- Las grietas, el brillo y la tira ahora se pintan solo encima del objeto, nunca en el aire.
+
 ## Versión 3.99.1: criaturas más listas para salvarse
 
 - Pedido de Anibal: que las criaturas sepan salvarse, salvar al jefe y a sus compañeros, elijan bien qué activa usar y respeten su enfriamiento.
