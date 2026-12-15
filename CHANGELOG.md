@@ -2,9 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.88.1: la comida de mascota se apila hasta 40
+## Versión 3.88.1: la comida de mascota se apila según qué comida es
 
-- Pedido de Anibal: en la v3.82.1 la comida de mascota pasó a apilarse hasta 99, y era una exageración. Ahora **toda la comida que comen las mascotas se apila hasta 40 por casilla** (carnes, pescado, semillas, frutas, pan, queso y pan élfico).
+- Pedido de Anibal: en la v3.82.1 toda la comida de mascota pasó a apilarse hasta 99, y era una exageración. Ahora depende de la comida: lo chico apila más, lo grande menos.
+  - **50:** semillas, bayas.
+  - **40:** carne seca, carne de insecto.
+  - **30:** carne cruda, de bestia, de ave, de reptil, de pez, pescado fresco, carne salada, pan, queso, manzana, zanahoria.
+  - **20:** cactus carnoso.
+  - **15:** carne de gigante, carne de dragón, pan élfico.
 - Si juegan en grupo, actualicen todos (Ctrl+F5).
 
 ## Versión 3.88.0: la ficha de zona del mapa, ordenada por criatura
