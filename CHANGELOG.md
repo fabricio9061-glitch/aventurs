@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.83.1: el Elixir de vida más caro y cada poción con su frasco
+## Versión 3.84.1: el Elixir de vida más caro y cada poción con su frasco
 
 - Pedido de Anibal: el **Elixir de vida** estaba muy barato al lado de las otras pociones de curación. Te cura **toda** la vida (a nivel 17-20 son unos 150 a 240 puntos), y la Poción de curación divina cura unos 74 y valía 2800. Ahora el elixir vale **6000** (antes 567): en tienda sale como 10 veces más que antes. El Elixir eterno sigue siendo el más caro.
 - Pedido de Anibal: **cada poción tiene su propio dibujo**. Antes eran casi todas el mismo frasco redondo con otro color. Ahora:
@@ -10,6 +10,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - Maná: menor en frasquito cónico, normal en botella alta con estrella, mayor en matraz con luna, suprema en bola de cristal sobre un pie dorado, divina en frasco de plata con una gema y estrellas adentro.
   - Antídoto con hoja, purificadora en forma de gota con un sol, fuerza en botellón con aros de hierro, lodo en vasija de barro, piel de piedra en frasco de piedra, velocidad con un ala, regeneración con un brote, invisibilidad casi transparente, contra el fuego con escudo y llama, contra el frío con bufanda, vial de sangre con tapón negro, elixir de vida en forma de corazón con corona y elixir eterno en tres capas (luz, fuego y estrellas).
 - Los dibujos van por el id de cada poción, así que si le cambiás el nombre no se pierden.
+## Versión 3.84.0: los duelos ya no te devuelven la vida y el maná
+
+- Al terminar un duelo, la vida y el maná de cada jugador quedan como terminó la pelea (antes volvían a como estaban antes de empezar).
+- Sigue siendo amistoso: nadie muere, el que cae queda con 1 de vida.
+- Los efectos del duelo se borran y vuelve lo malo que traías de antes (como hasta ahora).
+- Cambian las reglas del grupo: actualicen los dos (Ctrl+F5).
 
 ## Versión 3.83.0: cada dado que salió, a la vista
 

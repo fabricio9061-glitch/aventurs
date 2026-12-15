@@ -356,7 +356,7 @@
     for (const p of heroes) {
       if (!p) continue;
       // v3.52.0: lo malo que te quedó (veneno, sangrado, aturdido...) te sigue hasta que lo cures.
-      // En un duelo (amistoso) todos vuelven como estaban antes (combat-duelo lo devuelve).
+      // En un duelo (amistoso) nadie muere: quedan con la vida (mín. 1) y el maná del final (combat-duelo).
       if (!(c && c.duel) && A.Balance.keepAfterFight) A.Balance.keepAfterFight(p);
       else { p.effects = []; if (p.pet) p.pet.effects = []; }
     }
