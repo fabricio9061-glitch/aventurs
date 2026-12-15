@@ -41,6 +41,9 @@
   .world2 .region2 { padding: 12px 20px; gap: 16px; border-radius: 12px; }
   .world2 .region2-art { width: 76px; height: 76px; }
   .world2 .region2-art svg { width: 52px; height: 52px; }
+  /* v3.107.1: el dibujo del lugar entra entero en el círculo (antes 60px se salía por arriba) */
+  .world2 .region2-art { overflow: hidden; }
+  .world2 .region2-art .px-icon { width: 50px; height: 50px; }
   .world2 .region2-kicker { margin-bottom: 4px; }
   .world2 .region2-name { font-size: clamp(24px, 2.4vw, 32px); margin-bottom: 4px; }
   .world2 .region2-desc {
