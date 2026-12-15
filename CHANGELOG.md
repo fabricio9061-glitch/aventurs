@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.107.0: el unicornio con cuerpo de caballo
+
+Anibal dijo que la pesadilla parecía más caballo que el unicornio. Ahora el unicornio usa la misma forma de caballo (cuello arqueado, cabeza chica, patas finas con cascos) pero blanco perlado, con crin y cola celestes, cuerno dorado en espiral y ojo azul.
+
 ## Versión 3.106.0: la ventana del habitante con índice y libro de recetas
 
 Anibal eligió el boceto A: en Comprar, Vender y los talleres (Forjar, Encantar, Alquimia) la ventana ahora tiene tres partes.
