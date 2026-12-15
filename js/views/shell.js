@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.98.0</span>
+            <span class="version-pill" title="Versión del juego">v3.99.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -370,43 +370,43 @@
       if (body) body.classList.toggle('has-left', useLeft);
     }
 
-    // v3.92.0: ficha nueva (boceto D que eligió Anibal): arriba el muñeco con el equipo alrededor
-    // y el nivel debajo; después nombre, habilidades y barras; los números en una tira; la mochila.
+    // v3.99.0: ficha "medallón" (boceto A que eligió Anibal): toda oscura y de una pieza. Arriba tu nombre;
+    // tu personaje en un pedestal con el equipo engarzado alrededor y el nivel debajo; tu habilidad y las barras;
+    // los números; la mochila. "Tu maestro" ya no va acá: lo marca el mapa.
     const sideMarkup = `
-      <div class="sb fc ${compact ? 'is-party' : ''}">
+      <div class="sb fc fm ${compact ? 'is-party' : ''}">
         <div class="sb-body">
           ${useLeft ? '' : leftHtml}
 
-          <section class="sb-sec fc-doll">
-            <h3 class="sb-title"><span>Equipo</span></h3>
-            <div class="fc-doll-in">
-              <div class="fc-col">
-                ${equipTile('Arma', weapon, 'weapon')}
-                ${equipTile('Accesorio', accessory, 'accessory')}
-              </div>
-              <div class="fc-hero ${look.frame ? `lk-${look.frame.id}` : ''}" ${look.frame ? `title="${escH(look.frame.name)}"` : ''}>
-                ${A.Sprites ? A.Sprites.heroFor(p, { size: 84 }) : ''}
-                <span class="fc-level" title="Nivel ${p.level}"><small>Nivel</small>${p.level}</span>
-              </div>
-              <div class="fc-col is-right">
-                ${equipTile('Armadura', armor, 'armor')}
-                ${equipTile('Mochila', bag, 'bag')}
-              </div>
+          <header class="sb-head fm-head sb-type-${type}">
+            <div class="fm-name">
+              <div class="sb-name">${escH(p.name)}</div>
+              <div class="sb-sub">${escH(race ? race.name : '')}${look.title ? ` · <i class="sb-cos-title">${escH(look.title.text)}</i>` : ''}</div>
+            </div>
+            <div class="sb-head-btns">
+              ${p.hasMagic ? `<button class="sb-magic" data-action="open-magic" title="Tus hechizos">${ic('spell', 18)}</button>` : (A.Techniques && A.Techniques.of(p) ? `<button class="sb-magic" data-action="open-magic" title="Tus técnicas">${ic('swords', 18)}</button>` : '')}
+              <button class="sb-xbtn" data-action="open-explore" title="Tus números al explorar (Fuerza, Agilidad, Ingenio...)">${ic('d20', 16)}</button>
+            </div>
+          </header>
+
+          <section class="fm-doll" aria-label="Equipo">
+            <div class="fc-col">
+              ${equipTile('Arma', weapon, 'weapon')}
+              ${equipTile('Accesorio', accessory, 'accessory')}
+            </div>
+            <div class="fm-pedestal ${look.frame ? `lk-${look.frame.id}` : ''}" ${look.frame ? `title="${escH(look.frame.name)}"` : ''}>
+              <span class="fm-glow"></span>
+              ${A.Sprites ? A.Sprites.heroFor(p, { size: 88 }) : ''}
+              <span class="fc-level" title="Nivel ${p.level}"><small>Nivel</small>${p.level}</span>
+            </div>
+            <div class="fc-col is-right">
+              ${equipTile('Armadura', armor, 'armor')}
+              ${equipTile('Mochila', bag, 'bag')}
             </div>
           </section>
 
-          <header class="sb-head fc-id sb-type-${type}">
-            <div class="fc-id-top">
-              <div class="fc-id-name">
-                <div class="sb-name">${escH(p.name)}</div>
-                <div class="sb-sub">${escH(race ? race.name : '')}${look.title ? ` · <i class="sb-cos-title">${escH(look.title.text)}</i>` : ''}</div>
-              </div>
-              <div class="sb-head-btns">
-                ${p.hasMagic ? `<button class="sb-magic" data-action="open-magic" title="Tus hechizos">${ic('spell', 18)}</button>` : (A.Techniques && A.Techniques.of(p) ? `<button class="sb-magic" data-action="open-magic" title="Tus técnicas">${ic('swords', 18)}</button>` : '')}
-                <button class="sb-xbtn" data-action="open-explore" title="Tus números al explorar (Fuerza, Agilidad, Ingenio...)">${ic('d20', 16)}</button>
-              </div>
-            </div>
-            <div class="sb-chips">${passiveLine(p)}${masterChip(p)}</div>
+          <div class="fm-vitals">
+            <div class="sb-chips">${passiveLine(p)}</div>
             <div class="sb-vitals">
               ${thinBar('is-hp', 'heart', hpLabel, p.hp, p.maxHp)}
               ${p.hasMagic ? thinBar('is-mana', 'spell', manaLabel, p.mana, p.maxMana, regen.turn > 0 ? `<em class="sb-vital-regen" title="${escH(manaHint)}">+${A.Balance.regenLabel(regen.turn)}</em>` : '') : ''}
@@ -418,7 +418,7 @@
               </div>
             </div>
             ${lingerRow(p, false)}
-          </header>
+          </div>
 
           <section class="sb-sec">
             <h3 class="sb-title"><span>Tus números</span><button class="sb-title-link" data-action="rules" title="Qué es cada número">${ic('question', 12)}<span>¿Qué es cada uno?</span></button></h3>

@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.99.0: la ficha "medallón"
+
+- Pedido de Anibal: la ficha del costado no se veía integrada; eligió el boceto A. Ahora es **toda oscura y de una pieza**: arriba tu nombre y los botones; tu personaje en un **pedestal que brilla** con el nivel debajo; el **equipo engarzado en círculos dorados** alrededor (el color del aro dice la rareza, con su número al lado y el nombre abajo); tu habilidad y las barras; los números y la mochila en el mismo tono.
+- Se sacó "Tu maestro" de la ficha: ya lo marca el mapa.
+- El amuleto quedaba pegado al personaje cuando la ficha era angosta: ahora el equipo tiene su espacio fijo a los costados. Probado a 330 px y a 1280×720 sin scroll.
+
 ## Versión 3.98.0: cada criatura con su identidad
 
 - Pedido de Anibal: las habilidades de las criaturas eran muy repetitivas y todas se sentían genéricas. Antes: de 257 criaturas solo 12 tenían algo propio, los 31 jefes tenían la misma Furia de jefe y había 10 habilidades distintas que hacían lo mismo (perdés tu turno).
