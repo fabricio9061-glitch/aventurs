@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.103.0: el Bestiario en su propia ventana
+
+- Pedido de Anibal: el Bestiario separado del Diario, con diseño propio. Eligió el boceto B, la **vitrina oscura**.
+- El botón **Bestiario** de arriba abre su ventana: **todas las criaturas de una mirada**, ordenadas por nivel (el número dorado marca dónde empieza cada nivel), sin scroll.
+- **Filtros por familia** arriba (Bestias, No muertos, Dragones...): apagan las que no son de esa familia.
+- Tocás una criatura y su **ficha aparece al costado**: vida, daño, precisión, armadura, velocidad, dónde vive y cuántas venciste. Si la conocés a fondo, también cómo pelea, sus habilidades y qué suelta. "Ver ficha completa" (o doble clic) abre el libro de la criatura, y "Volver al bestiario" te deja en la misma.
+- El Diario queda con Misiones y Crónicas.
+
 ## Versión 3.102.0: ficha de criatura nueva y las mismas habilidades salvaje o mascota
 
 - Pedido de Anibal: la ficha de cada criatura (bestiario y encuentros) ahora es un **libro de dos hojas** (boceto A). A la izquierda: nombre, nivel, rareza, el dibujo sobre el paisaje de su lugar, dónde vive, los 5 números y el dado. A la derecha: habilidades en dos columnas, cómo pelea, qué puede soltar y cómo es de mascota. Entra todo sin scroll (si no alcanza, la hoja se aprieta sola).

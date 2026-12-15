@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.102.0</span>
+            <span class="version-pill" title="Versión del juego">v3.103.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -874,7 +874,7 @@
   function handleAction(action) {
     if (action === 'party') { A.State.openModal('party', {}); return; }
     if (action === 'trade') { A.State.openModal('trade', {}); return; } // v3.48
-    if (action === 'bestiary') { A.State.openModal('journal', { tab: 'bestiary' }); return; }
+    if (action === 'bestiary') { A.State.openModal('bestiary'); return; }
     else if (action === 'rules') A.State.openModal('rules');
     else if (action === 'menu') A.State.openModal('menu');
     else if (action === 'open-magic') A.State.openModal('magic');
