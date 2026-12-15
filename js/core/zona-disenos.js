@@ -403,6 +403,296 @@
       P.line([[4, 30], [5, 24], [3.6, 20], [5.6, 16]], 0.7, 0.4, 't'); P.line([[28, 30], [27, 25], [29, 22]], 0.6, 0.3, 't2');
       for (const [x, y] of [[8, 10], [9, 6], [24, 9]]) P.put(x, y, 'lt');
     } },
+    // ---------- Tierras del medio y guaridas ----------
+    // Cumbres blancas, viento y un yeti
+    picos_helados: { p: { sky: '#c8e0f4', m: '#a8b8cc', m2: '#8a9ab0', sn: '#ffffff', ic: '#a8e0ff', ye: '#8a9aac', k: '#3a4a5a', fl: '#ffffff' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 30], [9, 5], [18, 30]], 'm'); P.poly([[9, 5], [5, 14], [8, 12], [10, 14.4], [12.4, 12]], 'sn');
+      P.poly([[13, 30], [23, 8], [32, 30]], 'm2'); P.poly([[23, 8], [19.6, 15], [22, 13.4], [24.4, 15.4], [26.6, 13]], 'sn');
+      P.rect(0, 25, 32, 6, 'sn'); P.poly([[3, 25], [4, 20], [5.4, 25]], 'ic'); P.poly([[27, 25], [28.4, 19], [29.6, 25]], 'ic');
+      P.ell(16, 21, 3.4, 4, 'ye'); P.dot(16, 16.4, 2.2, 'ye'); P.put(15.2, 16, 'k'); P.put(16.6, 16, 'k'); P.line([[12.6, 19], [11.4, 23]], 0.8, 0.7, 'ye'); P.line([[19.4, 19], [20.6, 23]], 0.8, 0.7, 'ye'); P.rect(14, 24.6, 1.6, 2, 'ye'); P.rect(16.6, 24.6, 1.6, 2, 'ye');
+      for (const [x, y] of [[5, 4], [27, 5], [3, 15], [29, 14], [12, 3]]) P.put(x, y, 'fl');
+    } },
+    // Fortaleza que perdió su guerra: torre partida y un caballero espectral de guardia
+    fortaleza_caida: { p: { sky: '#6a7484', s: '#8a8478', s2: '#6a6458', k: '#1e1a18', gh: '#9ae0d0', gh2: '#5ab0a0', gr: '#4a5a3a', bn: '#6a2a2a' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.rect(0, 26, 32, 5, 'gr');
+      P.poly([[1, 27], [1, 8], [3, 6], [5, 9], [7, 5], [9, 9], [9, 27]], 's'); P.rect(4, 13, 2, 3, 'k');
+      P.poly([[9, 27], [9, 16], [14, 18], [17, 14], [20, 17], [24, 13], [24, 27]], 's2');
+      P.poly([[24, 27], [24, 10], [27, 12], [29, 8], [31, 11], [31, 27]], 's'); P.rect(26.6, 15, 2, 3, 'k');
+      P.line([[4.6, 6], [4.6, 1]], 0.25, 0.25, 'k'); P.poly([[4.8, 1.2], [8, 2], [6, 3], [8, 4], [4.8, 4]], 'bn');
+      // caballero fantasma
+      P.ell(16, 21, 3, 4.6, 'gh'); P.ell(16, 15.6, 2, 2.2, 'gh'); P.rect(14.8, 15.4, 2.4, 0.6, 'k'); P.poly([[13, 25], [16, 23], [19, 25], [17.4, 27], [14.6, 27]], 'gh2');
+      P.line([[19.6, 26], [21, 14]], 0.3, 0.3, 'gh2'); P.line([[19.6, 18], [22.4, 18.4]], 0.3, 0.3, 'gh2');
+    } },
+    // Caverna llena de cosas robadas y un trono de chatarra con corona
+    trono_goblin: { p: { r: '#6a5a48', r2: '#4a3e30', k: '#1a120c', mt: '#8a929c', mt2: '#5a6068', gd: '#f0c030', gd2: '#c8901a', gb: '#6aa040', e: '#ffe040', rd: '#c03a2a' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r'); P.ell(16, 18, 12, 11, 'k');
+      // pilas de botín
+      P.ell(6, 28, 6, 3, 'gd2'); for (const [x, y] of [[4, 26.6], [6.6, 26], [8, 27.6], [5, 28.4]]) P.dot(x, y, 0.9, 'gd');
+      P.ell(26, 28, 6, 3, 'gd2'); for (const [x, y] of [[24, 26.6], [27, 26], [28, 27.6]]) P.dot(x, y, 0.9, 'gd');
+      // trono de chatarra
+      P.rect(10, 12, 12, 16, 'mt2'); P.poly([[9, 12], [11, 6], [13, 10], [16, 4], [19, 10], [21, 6], [23, 12]], 'mt'); P.rect(9, 20, 14, 3, 'mt');
+      P.line([[11, 14], [13, 18]], 0.3, 0.3, 'mt'); P.line([[21, 14], [19.4, 18]], 0.3, 0.3, 'mt');
+      // goblin coronado
+      P.ell(16, 18, 3, 3.4, 'gb'); P.poly([[12.6, 16], [11, 14.4], [13.6, 16.6]], 'gb'); P.poly([[19.4, 16], [21, 14.4], [18.4, 16.6]], 'gb');
+      P.put(15, 17.6, 'e'); P.put(16.6, 17.6, 'e'); P.poly([[13.6, 15], [14, 12.6], [15, 14], [16, 12], [17, 14], [18, 12.6], [18.4, 15]], 'gd'); P.put(15.6, 13.8, 'rd');
+      P.rect(13.6, 21, 4.8, 3.4, 'rd');
+    } },
+    // Telarañas gruesas tapando la entrada y la reina colgando
+    nido_reina_arana: { p: { r: '#5a5048', r2: '#3e3630', k: '#0e0a0c', wb: '#e8e8f0', sp: '#2a1a2a', sp2: '#6a2a5a', e: '#ff4060' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r'); P.ell(16, 18, 11.5, 11, 'k');
+      // telaraña
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.line([[16, 16], [16 + Math.cos(a) * 12, 16 + Math.sin(a) * 12]], 0.18, 0.18, 'wb'); }
+      for (const rr of [3.5, 7, 10.5]) { const pts = []; for (let i = 0; i <= 16; i++) { const a = i * Math.PI / 8; const k = rr * (i % 2 ? 0.88 : 1); pts.push([16 + Math.cos(a) * k, 16 + Math.sin(a) * k]); } P.line(pts, 0.16, 0.16, 'wb'); }
+      // la reina
+      P.line([[16, 2], [16, 9]], 0.15, 0.15, 'wb');
+      P.ell(16, 16, 3.6, 4.4, 'sp'); P.dot(16, 11, 2.2, 'sp'); P.line([[15, 15], [16, 19]], 0.5, 0.5, 'sp2');
+      for (const s of [-1, 1]) for (const [dy, sx, ey] of [[-1, 6, -4], [0.5, 7, 0], [2, 6.4, 4], [3.4, 4.6, 7]]) P.line([[16 + s * 2.6, 15 + dy], [16 + s * (2.6 + sx * 0.5), 13 + dy + ey * 0.2], [16 + s * (2.6 + sx), 15 + dy + ey]], 0.4, 0.25, 'sp');
+      P.put(15, 10.4, 'e'); P.put(16.6, 10.4, 'e'); P.put(15.8, 11.4, 'e');
+    } },
+    // Claro donde los árboles se inclinan hacia el árbol más viejo, que tiene cara
+    corazon_bosque: { p: { sky: '#7ab07a', b: '#2e6a32', b2: '#3e7a3a', wd: '#5a3a22', wd2: '#3a2414', g: '#a8f0a0', gr: '#4a7a2a', e: '#d8ff80' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 31], [2, 10], [10, 3], [6, 12], [5, 31]], 'wd2'); P.ell(8, 5, 5, 3, 'b'); P.poly([[32, 31], [30, 10], [22, 3], [26, 12], [27, 31]], 'wd2'); P.ell(24, 5, 5, 3, 'b');
+      P.rect(0, 27, 32, 4, 'gr');
+      // árbol viejo con cara
+      P.poly([[10, 28], [12, 12], [20, 12], [22, 28]], 'wd'); P.line([[10, 28], [7, 30]], 0.7, 0.4, 'wd'); P.line([[22, 28], [25, 30]], 0.7, 0.4, 'wd');
+      P.ell(16, 9, 9, 6, 'b2'); P.ell(12, 7, 4, 3, 'b'); P.ell(21, 7.4, 4, 3, 'b');
+      P.ell(13.6, 17, 1.2, 1, 'wd2'); P.ell(18.4, 17, 1.2, 1, 'wd2'); P.put(13.4, 16.6, 'e'); P.put(18.2, 16.6, 'e');
+      P.line([[13.4, 22], [16, 23], [18.6, 22]], 0.35, 0.35, 'wd2'); P.line([[16, 18], [15.6, 20]], 0.25, 0.25, 'wd2');
+      for (const [x, y] of [[4, 20], [28, 18], [9, 24], [24, 23]]) P.put(x, y, 'g');
+    } },
+    // Templo de madera roja entre la niebla, con fuego azul
+    santuario_nueve_colas: { p: { sky: '#3a3a5a', fg: '#8a8aa8', rd: '#c03028', rd2: '#8a1e1a', k: '#1a1418', rf: '#2a2a34', bf: '#5ab0ff', bf2: '#c8ecff', st: '#8a8478' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      // torii adelante
+      P.rect(3, 12, 2, 17, 'rd'); P.rect(27, 12, 2, 17, 'rd'); P.poly([[0, 9], [32, 9], [30.6, 11.4], [1.4, 11.4]], 'rd'); P.rect(1.6, 13.4, 28.8, 1.4, 'rd2'); P.rect(0, 8.4, 32, 0.8, 'k');
+      // templo atrás
+      P.rect(10, 17, 12, 10, 'rd2'); P.poly([[7, 18], [16, 13], [25, 18]], 'rf'); P.poly([[9, 15.4], [16, 12], [23, 15.4], [22, 16], [10, 16]], 'rf');
+      P.rect(14.2, 21, 3.6, 6, 'k');
+      P.rect(0, 27, 32, 4, 'st');
+      // fuego azul (fuegos fatuos)
+      for (const [x, y] of [[8, 22], [24, 21], [16, 5]]) { P.ell(x, y, 1.4, 2.2, 'bf'); P.dot(x, y + 0.6, 0.7, 'bf2'); }
+      P.ell(8, 28, 8, 1.4, 'fg'); P.ell(24, 29, 8, 1.2, 'fg');
+    } },
+    // El fondo desaparece: una sombra larga da vueltas abajo
+    fosa_leviatan: { p: { w: '#2a5a8a', w2: '#1a3a60', k: '#040a12', lv: '#1e4a5a', lv2: '#3a7a8a', e: '#ffe040', fo: '#c8e4f4' }, d: (P) => {
+      P.ell(16, 16, 15, 15, 'w'); P.ell(16, 18, 12, 11, 'w2'); P.ell(16, 19, 8.5, 8, 'k');
+      // el leviatán dando vueltas
+      const pts = []; for (let i = 0; i <= 28; i++) { const a = 0.4 + i * 0.2; const rr = 10.4 - i * 0.06; pts.push([16 + Math.cos(a) * rr, 18 + Math.sin(a) * rr * 0.8]); }
+      P.line(pts, 1.8, 0.6, 'lv'); P.line(pts.slice(0, 22), 0.5, 0.3, 'lv2');
+      P.ell(pts[0][0] + 0.6, pts[0][1] - 0.4, 2.6, 1.8, 'lv'); P.put(pts[0][0] + 1.2, pts[0][1] - 1, 'e');
+      for (const [x, y] of [[6, 5], [26, 6], [16, 2.6]]) P.ell(x, y, 2, 0.6, 'fo');
+    } },
+    // Torre negra sin sombra, con escaleras que flotan alrededor
+    torre_archimago: { p: { sky: '#3a2a5a', sky2: '#5a3a8a', s: '#2a2438', s2: '#1a1626', p1: '#a070ff', p2: '#e0c8ff', st: '#6a6a8a', y: '#ffe070' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 6, 9, 4, 'sky2');
+      P.poly([[11, 30], [12.6, 8], [19.4, 8], [21, 30]], 's'); P.poly([[17.6, 8], [19.4, 8], [21, 30], [19, 30]], 's2');
+      P.poly([[11, 9], [16, 0.5], [21, 9]], 's2'); P.dot(16, 1.4, 1, 'p2');
+      P.rect(14.8, 11, 2.4, 3, 'p1'); P.rect(14.8, 18, 2.4, 3, 'p1'); P.rect(15, 25, 2, 5, 'p1');
+      // escalones flotando
+      for (const [x, y] of [[5, 25], [7, 21], [4, 17], [24, 22], [26, 18], [25, 13], [6, 12]]) { P.rect(x, y, 4, 1.4, 'st'); P.put(x + 1, y + 1.6, 'p1'); }
+      for (const [x, y] of [[3, 6], [28, 8], [27, 27]]) P.put(x, y, 'y');
+    } },
+    // Cripta sellada con el altar y el hueco de la cajita
+    cripta_lich: { p: { s: '#5a5868', s2: '#3e3c4a', k: '#0e0c14', t: '#ece4cc', gr: '#7affc0', gr2: '#2a8a6a', c: '#a080ff' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 's2');
+      P.rect(3, 6, 4, 24, 's'); P.rect(25, 6, 4, 24, 's'); P.rect(2, 4, 28, 3, 's');
+      P.ell(16, 13, 8, 7, 'k'); P.rect(8, 13, 16, 17, 'k');
+      // altar con el hueco
+      P.rect(9, 22, 14, 5, 's'); P.rect(10.4, 20.6, 11.2, 1.6, 's'); P.rect(14.4, 20.2, 3.2, 2.2, 'k'); P.dot(16, 21.2, 0.8, 'gr');
+      // calavera con corona flotando sobre el altar
+      P.dot(16, 13, 2.8, 't'); P.rect(14.6, 15, 2.8, 1.6, 't'); P.put(15, 12.6, 'gr'); P.put(16.6, 12.6, 'gr');
+      P.poly([[13.2, 11], [13.6, 8.6], [14.8, 10], [16, 8], [17.2, 10], [18.4, 8.6], [18.8, 11]], 'c');
+      P.ell(16, 13, 5.4, 5.4, 'gr2'); P.dot(16, 13, 2.8, 't'); P.rect(14.6, 15, 2.8, 1.6, 't'); P.put(15, 12.6, 'gr'); P.put(16.6, 12.6, 'gr');
+      P.poly([[13.2, 11], [13.6, 8.6], [14.8, 10], [16, 8], [17.2, 10], [18.4, 8.6], [18.8, 11]], 'c');
+      for (const x of [5, 27]) { P.ell(x, 4, 1, 1.6, 'gr'); }
+    } },
+    // Castillo sobre la colina, ventanas tapiadas y siempre de noche
+    castillo_velmora: { p: { sky: '#1e1428', m: '#c83040', s: '#2e283a', s2: '#221c2c', hl: '#3a2a30', wd: '#5a3a22', bt: '#0a0610' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.dot(8, 7, 3.6, 'm');
+      P.ell(16, 31, 18, 7, 'hl');
+      P.rect(7, 14, 18, 12, 's'); for (let x = 7; x < 25; x += 3) P.rect(x, 12.6, 1.8, 1.6, 's');
+      for (const [x, w, top] of [[4, 5, 6], [23, 5, 8], [13.5, 5, 2]]) { P.rect(x, top + 3, w, 24 - top, 's2'); P.poly([[x - 0.6, top + 3], [x + w / 2, top - 3], [x + w + 0.6, top + 3]], 's2'); }
+      // ventanas tapiadas con tablas
+      for (const [x, y] of [[5.4, 13], [24.4, 15], [15, 8], [10, 18], [20, 18]]) { P.rect(x, y, 2, 3, 'bt'); P.line([[x - 0.3, y + 0.6], [x + 2.3, y + 2.2]], 0.2, 0.2, 'wd'); }
+      P.ell(16, 23, 2.4, 2.2, 'bt'); P.rect(13.6, 23, 4.8, 3, 'bt');
+      P.line([[24, 6], [25.6, 7], [27, 5.6]], 0.3, 0.2, 'bt');
+    } },
+    // Círculo grabado en la roca con velas negras que no se apagan
+    circulo_infernal: { p: { r: '#3a2420', r2: '#2a1814', l: '#ff5020', l2: '#ffb030', cd: '#1a1418', fl: '#ffd050', k: '#0a0606' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r'); P.ell(16, 20, 13, 7, 'r2');
+      const ring = (rx, ry) => { const pts = []; for (let i = 0; i <= 36; i++) { const a = i * Math.PI / 18; pts.push([16 + Math.cos(a) * rx, 20 + Math.sin(a) * ry]); } return pts; };
+      P.line(ring(11, 5.6), 0.35, 0.35, 'l'); P.line(ring(7.6, 3.8), 0.25, 0.25, 'l');
+      const st = []; for (let i = 0; i <= 5; i++) { const a = -Math.PI / 2 + i * 4 * Math.PI / 5; st.push([16 + Math.cos(a) * 7.4, 20 + Math.sin(a) * 3.7]); } P.line(st, 0.25, 0.25, 'l2');
+      for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + 0.3; const x = 16 + Math.cos(a) * 12.4; const y = 20 + Math.sin(a) * 6.4; P.rect(x - 0.8, y - 4, 1.6, 4, 'cd'); P.ell(x, y - 5, 0.7, 1.2, 'fl'); }
+      P.dot(16, 20, 1.6, 'k');
+    } },
+    // Lago verde y caliente con tres cabezas asomando
+    lago_hidra: { p: { sky: '#6a8a5a', w: '#3a8a4a', w2: '#5ab060', st: '#c8e8b0', hd: '#2a6a4a', hd2: '#4a9a6a', e: '#ffe040', k: '#0a1a0a', mud: '#4a3a22' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.rect(0, 20, 32, 11, 'mud'); P.ell(16, 25, 15, 6, 'w'); P.ell(12, 26, 6, 2, 'w2');
+      for (const [x0, top, lean] of [[9, 9, -3], [16, 5, 0], [23, 9, 3]]) {
+        P.line([[x0, 26], [x0 + lean * 0.3, 18], [x0 + lean, top + 2]], 1.6, 1.1, 'hd'); P.line([[x0 - 0.8, 25], [x0 + lean * 0.3 - 0.8, 18]], 0.4, 0.3, 'hd2');
+        P.ell(x0 + lean + (lean >= 0 ? 0.8 : -0.8), top, 2.8, 1.8, 'hd'); P.put(x0 + lean + (lean >= 0 ? 1 : -1.6), top - 0.8, 'e'); P.line([[x0 + lean + (lean >= 0 ? 2 : -2), top + 0.8], [x0 + lean + (lean >= 0 ? 3.2 : -3.2), top + 0.6]], 0.2, 0.2, 'k');
+      }
+      for (const [x, y] of [[4, 8], [28, 6], [20, 2]]) P.ell(x, y, 1.6, 2.4, 'st');
+    } },
+    // Grieta que baja al fuego de la tierra, con una sombra de cuernos
+    grieta_balrog: { p: { r: '#3a2820', r2: '#2a1a14', l: '#ff6010', y: '#ffd040', w: '#fff0a0', k: '#0a0404', sm: '#5a4a48' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r');
+      P.poly([[12, 31], [10, 22], [13, 16], [11, 9], [16, 3], [21, 9], [19, 16], [22, 22], [20, 31]], 'l');
+      P.poly([[14, 31], [13, 23], [15, 17], [14, 10], [16, 6], [18, 10], [17, 17], [19, 23], [18, 31]], 'y'); P.line([[16, 8], [16, 30]], 0.4, 0.3, 'w');
+      // sombra con cuernos y alas
+      P.ell(16, 14, 3.6, 4, 'k'); P.poly([[13, 11], [11, 6], [14, 9.6]], 'k'); P.poly([[19, 11], [21, 6], [18, 9.6]], 'k');
+      P.poly([[13, 15], [5, 9], [7, 16], [4, 19], [12.6, 18]], 'k'); P.poly([[19, 15], [27, 9], [25, 16], [28, 19], [19.4, 18]], 'k');
+      P.put(15, 13, 'l'); P.put(16.8, 13, 'l');
+      P.poly([[0, 31], [3, 20], [8, 24], [10, 31]], 'r2'); P.poly([[32, 31], [29, 20], [24, 24], [22, 31]], 'r2');
+    } },
+    // El pico más alto, donde las estrellas se pueden tocar
+    cima_dragon: { p: { sky: '#141a40', sky2: '#2a2a6a', m: '#4a4a6a', m2: '#34344e', sn: '#c8d0f0', st: '#ffffff', y: '#ffe070', dr: '#e0c050' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 10, 12, 6, 'sky2');
+      for (const [x, y] of [[4, 8], [8, 4], [25, 4], [28, 10], [20, 2], [12, 9]]) P.put(x, y, 'st');
+      P.dot(24, 8, 1, 'y');
+      P.poly([[2, 31], [16, 9], [30, 31]], 'm'); P.poly([[16, 9], [24, 22], [30, 31], [20, 31]], 'm2'); P.poly([[16, 9], [13.6, 13.4], [16, 12.4], [18, 14]], 'sn');
+      // dragón dorado enroscado en la punta
+      P.line([[11, 14], [13, 11], [16, 10], [19, 11], [21, 14]], 0.8, 0.5, 'dr'); P.ell(10.6, 14.6, 1.6, 1.1, 'dr'); P.poly([[17, 10], [20, 5], [21, 10.6]], 'dr');
+    } },
+    // Caverna de roca fundida con grietas de lava
+    trono_alamuerte: { p: { r: '#1e1614', r2: '#2e2220', l: '#ff5a10', y: '#ffc030', k: '#080404', s: '#3a2c28' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 'r2'); P.ell(16, 18, 12, 11, 'r');
+      for (const ln of [[[3, 8], [7, 12], [5, 18], [9, 24]], [[29, 6], [25, 12], [27, 17], [23, 23]], [[10, 3], [13, 7]], [[20, 28], [24, 31]]]) P.line(ln, 0.6, 0.3, 'l');
+      // trono de piedra negra
+      P.rect(11, 12, 10, 14, 's'); P.poly([[10, 12], [12, 6], [14, 10], [16, 4], [18, 10], [20, 6], [22, 12]], 's'); P.rect(10, 20, 12, 3, 's');
+      P.rect(13, 13, 6, 7, 'k'); P.put(14.6, 15, 'y'); P.put(16.8, 15, 'y');
+      P.ell(16, 28, 9, 2, 'l'); P.ell(16, 28, 5, 1, 'y');
+    } },
+    // Remolino que no para nunca y brazos en el ojo del agua
+    remolino_kraken: { p: { w: '#2a5a8a', w2: '#3a7ab0', fo: '#d8ecf8', k: '#0a1424', t: '#a83a5a', t2: '#d86a8a' }, d: (P) => {
+      P.ell(16, 16, 15, 15, 'w');
+      for (let j = 0; j < 3; j++) { const sp = []; for (let i = 0; i <= 30; i++) { const a = j * 2.1 + i * 0.32; const rr = 13 - i * 0.38; sp.push([16 + Math.cos(a) * rr, 16 + Math.sin(a) * rr]); } P.line(sp, 0.6, 0.3, j === 0 ? 'fo' : 'w2'); }
+      P.dot(16, 16, 3.4, 'k');
+      for (const [a, l] of [[0.3, 8], [1.9, 7], [3.4, 8], [4.8, 7]]) { const pts = []; for (let i = 0; i <= 8; i++) { const t = i / 8; pts.push([16 + Math.cos(a + t * 0.9) * (2 + l * t), 16 + Math.sin(a + t * 0.9) * (2 + l * t) - Math.sin(t * Math.PI) * 2]); } P.line(pts, 1.1, 0.35, 't'); P.put(pts[5][0], pts[5][1], 't2'); }
+    } },
+    // Piedra negra con dibujos que duelen de mirar, en el fondo del mar
+    altar_cthulhu: { p: { w: '#1a3a4a', w2: '#0e2430', s: '#1e1e28', s2: '#2e2e3e', g: '#6affb0', t: '#3a7a5a', t2: '#5aa07a', e: '#e0ff60' }, d: (P) => {
+      P.ell(16, 16, 15, 15, 'w'); P.ell(16, 26, 15, 5, 'w2');
+      // monolito
+      P.poly([[9, 29], [10.6, 6], [16, 2], [21.4, 6], [23, 29]], 's'); P.poly([[16, 2], [21.4, 6], [23, 29], [18, 29]], 's2');
+      // cara de pulpo tallada
+      P.ell(16, 11, 3.6, 3.4, 't'); P.put(14.6, 10.6, 'e'); P.put(16.8, 10.6, 'e');
+      for (const x of [13.6, 15.2, 16.8, 18.4]) P.line([[x, 13.6], [x + (x < 16 ? -0.6 : 0.6), 17], [x, 19]], 0.4, 0.25, 't2');
+      // glifos
+      for (const [x, y] of [[12, 21], [14.6, 23], [18, 21.4], [19.6, 24.4], [13, 25.6], [16.6, 26]]) P.put(x, y, 'g');
+      P.line([[3, 30], [4, 24], [2.6, 20]], 0.6, 0.3, 't'); P.line([[29, 30], [28, 25], [30, 21]], 0.6, 0.3, 't');
+    } },
+    // La montaña que tiene ojos: el titán sentado hace mil años
+    monte_titan: { p: { sky: '#b0c4d8', m: '#8a8070', m2: '#6e6458', m3: '#5a5248', sn: '#f4f4f8', e: '#ffd040', k: '#2a2018', ms: '#6a8a4a' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 31], [6, 10], [16, 3], [26, 10], [32, 31]], 'm'); P.poly([[16, 3], [26, 10], [32, 31], [22, 31]], 'm2');
+      P.poly([[16, 3], [12, 6], [14, 6.6], [16, 5.4], [18, 6.6], [20, 6]], 'sn');
+      // cara de roca
+      P.poly([[10.6, 13], [14.4, 12], [14.4, 14]], 'm3'); P.poly([[21.4, 13], [17.6, 12], [17.6, 14]], 'm3');
+      P.ell(12.6, 14.6, 1.4, 0.9, 'k'); P.ell(19.4, 14.6, 1.4, 0.9, 'k'); P.put(12.4, 14.2, 'e'); P.put(19.2, 14.2, 'e');
+      P.line([[16, 14], [15.4, 18], [16.6, 18.4]], 0.4, 0.3, 'm3'); P.line([[12.6, 22], [16, 23], [19.4, 22]], 0.5, 0.4, 'k');
+      // manos de piedra apoyadas
+      P.ell(4, 28, 4, 2.6, 'm3'); P.ell(28, 28, 4, 2.6, 'm3'); P.ell(10, 30, 6, 1.4, 'ms'); P.ell(23, 30, 5, 1.2, 'ms');
+    } },
+    // Hondonada entre arena y roca con un caparazón enorme
+    cubil_tarrasca: { p: { sky: '#e8b878', s: '#e2bc66', r: '#7a5a48', sh: '#6a5a3a', sh2: '#8a7a4a', sp: '#d8d0b8', k: '#2a1e14', e: '#ff8020' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 31], [0, 18], [6, 14], [10, 20], [10, 31]], 'r'); P.ell(22, 31, 16, 8, 's');
+      // caparazón con púas
+      P.ell(17, 22, 11, 7, 'sh'); P.ell(17, 20.6, 8.6, 5, 'sh2');
+      for (const [x, y] of [[10, 18], [13, 15], [17, 14], [21, 15], [24, 18]]) P.poly([[x - 1.3, y + 1.4], [x, y - 2.6], [x + 1.3, y + 1.4]], 'sp');
+      P.line([[11, 22], [23, 22]], 0.2, 0.2, 'sh'); P.line([[17, 16], [17, 28]], 0.2, 0.2, 'sh');
+      P.ell(6.6, 25, 3, 2.2, 'sh'); P.put(5.4, 24.4, 'e'); P.line([[4.4, 26.4], [7, 26.4]], 0.15, 0.15, 'k');
+    } },
+    // Paso entre montañas donde la niebla no se levanta nunca
+    paso_bruma: { p: { sky: '#b0b8c4', m: '#6a7080', m2: '#525868', fg: '#e0e4ea', fg2: '#c8ced8', rd: '#9a907c', k: '#3a3430' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      P.poly([[0, 31], [0, 6], [6, 3], [11, 14], [12, 31]], 'm'); P.poly([[32, 31], [32, 6], [26, 2], [21, 14], [20, 31]], 'm2');
+      P.poly([[12, 31], [20, 31], [17, 14], [15, 14]], 'rd');
+      P.ell(16, 16, 14, 3, 'fg'); P.ell(10, 22, 10, 2.4, 'fg2'); P.ell(23, 26, 9, 2.4, 'fg'); P.ell(16, 10, 8, 2, 'fg2');
+      // viajero con farol
+      P.rect(15.4, 19, 1.4, 3.6, 'k'); P.dot(16.1, 18.2, 0.8, 'k'); P.put(17.2, 20, 'fg');
+    } },
+    // Árboles convertidos en piedra y ojos que miran fijo
+    bosque_petreo: { p: { sky: '#a8a098', st: '#8a8680', st2: '#6a6660', st3: '#a8a49e', gr: '#7a766e', e: '#ffd040', k: '#1a1814' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.rect(0, 26, 32, 5, 'gr');
+      for (const [x, h, w] of [[6, 22, 3], [16, 25, 4], [26, 20, 3]]) {
+        P.rect(x - w / 2, 27 - h, w, h, 'st'); P.line([[x - w / 2 + 0.6, 27 - h], [x - w / 2 + 0.6, 27]], 0.2, 0.2, 'st3');
+        P.line([[x, 27 - h * 0.7], [x - 5, 27 - h * 0.9], [x - 6, 27 - h]], 0.6, 0.3, 'st2'); P.line([[x, 27 - h * 0.55], [x + 5, 27 - h * 0.78], [x + 6.4, 27 - h * 0.92]], 0.6, 0.3, 'st2');
+        P.line([[x - 2, 27 - h * 0.3], [x + 1, 27 - h * 0.4]], 0.2, 0.2, 'st2');
+      }
+      P.ell(11, 18, 1.6, 1.1, 'k'); P.put(10.6, 17.6, 'e'); P.put(11.6, 17.6, 'e');
+      P.ell(22, 12, 1.6, 1.1, 'k'); P.put(21.6, 11.6, 'e'); P.put(22.6, 11.6, 'e');
+    } },
+    // Hielo hasta donde da la vista y algo enorme a lo lejos
+    tundra_eterna: { p: { sky: '#d0e4f4', sky2: '#a8c8e8', ic: '#e8f4fc', ic2: '#b8d8f0', ic3: '#8ab8e0', mm: '#6a7a8a', k: '#2a3440', au: '#8af0c0' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 6, 12, 3, 'sky2');
+      P.line([[3, 7], [9, 5], [16, 7], [23, 4.6], [29, 6.4]], 0.6, 0.4, 'au');
+      P.rect(0, 18, 32, 13, 'ic'); P.ell(8, 18.6, 10, 1.6, 'ic2'); P.line([[3, 24], [12, 22.6], [18, 25], [28, 23]], 0.2, 0.2, 'ic3'); P.line([[6, 28], [14, 27], [24, 29]], 0.2, 0.2, 'ic3');
+      // mamut gigante lejos
+      P.ell(23, 14, 5, 3.6, 'mm'); P.dot(18.6, 13, 2.4, 'mm'); P.line([[17.4, 14], [16.4, 17], [17.4, 18]], 0.7, 0.4, 'mm'); P.line([[18, 15], [16, 16.4]], 0.25, 0.2, 'ic');
+      for (const x of [19.6, 21.6, 25, 27]) P.rect(x, 16, 1.4, 2.6, 'mm');
+      P.poly([[2, 18.4], [4, 13], [6, 18.4]], 'ic2'); P.poly([[9, 18.4], [10.4, 15], [12, 18.4]], 'ic3');
+    } },
+    // Pantano de antes de los hombres: helechos gigantes y barro que respira
+    cienaga_primordial: { p: { sky: '#8a9a5a', mud: '#5a4a2a', mud2: '#7a6a3a', w: '#4a6a3a', fe: '#3a7a2a', fe2: '#5a9a3a', bb: '#a8b870', k: '#2a2a14' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, s] of [[5, 1], [26, 0.9]]) { P.line([[x, 30], [x, 8]], 0.7, 0.5, 'fe'); for (let i = 0; i < 6; i++) { const y = 9 + i * 3.4; P.line([[x, y], [x - 5 * s, y + 2.6]], 0.5, 0.2, i % 2 ? 'fe' : 'fe2'); P.line([[x, y], [x + 5 * s, y + 2.6]], 0.5, 0.2, i % 2 ? 'fe2' : 'fe'); } }
+      P.rect(0, 22, 32, 9, 'mud'); P.ell(16, 25, 11, 4, 'w');
+      for (const [x, y, r] of [[13, 24, 1.6], [18, 25.4, 1.2], [21, 23.6, 0.9], [10, 26.4, 0.8]]) { P.dot(x, y, r, 'bb'); P.put(x - r * 0.4, y - r * 0.5, 'mud2'); }
+      P.line([[12, 28], [20, 28.6]], 0.2, 0.2, 'mud2');
+    } },
+    // Una ciudad que cayó del cielo: columnas flotando sobre el suelo
+    ruinas_celestes: { p: { sky: '#a8d0f4', sky2: '#d8ecfc', s: '#f2ecdc', s2: '#c8c0a8', gd: '#e8c050', cl: '#ffffff', sh: '#7a9ab8', gr: '#8ab060' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 10, 12, 6, 'sky2');
+      P.ell(6, 6, 4, 1.6, 'cl'); P.ell(25, 4, 5, 1.8, 'cl');
+      P.rect(0, 27, 32, 4, 'gr');
+      for (const [x, y, h] of [[6, 10, 13], [16, 6, 15], [26, 11, 12]]) {
+        P.rect(x - 2, y, 4, h, 's'); P.rect(x - 3, y - 1.6, 6, 1.6, 's2'); P.rect(x - 3, y + h, 6, 1.4, 's2'); P.line([[x - 0.8, y], [x - 0.8, y + h]], 0.2, 0.2, 's2');
+        P.ell(x, 28.4, 3, 0.8, 'sh'); P.put(x, y + h + 2.4, 'gd');
+      }
+      P.rect(3, 4, 14, 1.4, 's2'); P.poly([[17, 4], [19, 3], [18, 5.4]], 's2');
+    } },
+    // La arena se volvió vidrio: cristales que brillan al mediodía
+    desierto_cristal: { p: { sky: '#e8f0f8', y: '#fff8c0', s: '#c8e0f0', s2: '#a8c8e4', c: '#7ad0f0', c2: '#c8f4ff', c3: '#4a9ad0', w: '#ffffff' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.dot(16, 7, 3.6, 'y');
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.line([[16 + Math.cos(a) * 4.6, 7 + Math.sin(a) * 4.6], [16 + Math.cos(a) * 6.4, 7 + Math.sin(a) * 6.4]], 0.3, 0.2, 'y'); }
+      P.ell(8, 31, 16, 9, 's'); P.ell(26, 31, 12, 8, 's2');
+      for (const [x, h, w] of [[6, 10, 3.2], [10, 6, 2.4], [22, 12, 3.6], [27, 7, 2.6], [16, 5, 2]]) { P.poly([[x - w / 2, 28], [x - w / 2, 28 - h * 0.7], [x, 28 - h], [x + w / 2, 28 - h * 0.7], [x + w / 2, 28]], 'c'); P.poly([[x, 28 - h], [x + w / 2, 28 - h * 0.7], [x + w / 2, 28], [x, 28]], 'c3'); P.line([[x - w / 4, 27], [x - w / 4, 28 - h * 0.6]], 0.2, 0.2, 'c2'); }
+      P.put(22, 17, 'w'); P.put(6, 19, 'w');
+    } },
+    // Grieta donde la luz se pierde; sombras con ojos
+    abismo_sombras: { p: { s: '#3a3a4a', s2: '#24242e', k: '#050408', sh: '#141018', e: '#b07aff', e2: '#ffffff' }, d: (P) => {
+      P.ell(16, 16, 15.5, 15, 's');
+      P.poly([[10, 0], [22, 0], [20, 8], [24, 16], [19, 24], [21, 32], [11, 32], [13, 24], [8, 16], [12, 8]], 'k');
+      P.poly([[0, 31], [2, 14], [7, 18], [9, 31]], 's2'); P.poly([[32, 31], [30, 12], [25, 18], [23, 31]], 's2');
+      // sombras con ojos subiendo
+      for (const [x, y] of [[14, 12], [18, 18], [14.6, 25]]) { P.ell(x, y, 2.6, 3.6, 'sh'); P.put(x - 1, y - 1, 'e'); P.put(x + 0.6, y - 1, 'e'); }
+      P.put(16, 4, 'e2');
+    } },
+    // La montaña más alta: arriba se ve todo y algo mira desde el cielo
+    cumbre_mundo: { p: { sky: '#3a5a9a', sky2: '#7a9ad0', m: '#8a8ca0', m2: '#6a6c80', sn: '#ffffff', cl: '#e8f0fa', fl: '#e04040', e: '#ffe070' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky'); P.ell(16, 20, 14, 8, 'sky2');
+      P.poly([[2, 31], [16, 2], [30, 31]], 'm'); P.poly([[16, 2], [30, 31], [21, 31]], 'm2');
+      P.poly([[16, 2], [11.4, 11], [14, 9.6], [16, 12], [18.6, 9.4], [20.6, 11]], 'sn');
+      P.ell(6, 22, 6, 2, 'cl'); P.ell(26, 20, 6, 2, 'cl'); P.ell(16, 27, 9, 2, 'cl');
+      P.line([[16, 2], [16, -1]], 0.25, 0.25, 'm2'); P.poly([[16.2, -1], [19.4, 0], [16.2, 1.2]], 'fl');
+      P.ell(6, 6, 2.2, 1.2, 'sky2'); P.dot(6, 6, 0.8, 'e'); P.ell(26, 7, 2, 1, 'sky2'); P.dot(26, 7, 0.7, 'e');
+    } },
+    // Acá el mapa termina: el suelo se corta y abajo no hay nada
+    fin_mundo: { p: { sky: '#1a1a2a', st: '#ffffff', g: '#7a8a5a', r: '#6a5a48', r2: '#4a3e30', k: '#000000', mp: '#e8d8b0', mp2: '#a89060' }, d: (P) => {
+      P.ell(16, 15, 15, 14, 'sky');
+      for (const [x, y] of [[5, 6], [12, 3], [25, 5], [28, 12], [22, 26], [26, 22], [20, 18]]) P.put(x, y, 'st');
+      // borde del mundo
+      P.poly([[0, 14], [16, 14], [17, 17], [15, 20], [17, 23], [14, 27], [15, 31], [0, 31]], 'r'); P.rect(0, 12.4, 16, 2, 'g');
+      P.line([[16, 14], [17, 17], [15, 20], [17, 23], [14, 27]], 0.3, 0.3, 'r2');
+      for (const [x, y] of [[19, 22], [22, 27], [21, 15.6]]) P.rect(x, y, 1.6, 1.4, 'r2');
+      // el borde del mapa, enrollado
+      P.rect(4, 6, 8, 5, 'mp'); P.ell(12, 8.5, 0.9, 2.6, 'mp2'); P.line([[5, 8], [10, 8]], 0.15, 0.15, 'mp2'); P.line([[5, 9.4], [9, 9.4]], 0.15, 0.15, 'mp2');
+    } },
   };
 
   const defs = {};
