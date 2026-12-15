@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.107.1: el dibujo del lugar entra en el círculo
+
+En la cabecera del lugar (arriba, al lado del nombre) el dibujo se salía del círculo dorado por arriba. Ahora es un poco más chico y queda entero adentro del medallón.
+
 ## Versión 3.107.0: el unicornio con cuerpo de caballo
 
 Anibal dijo que la pesadilla parecía más caballo que el unicornio. Ahora el unicornio usa la misma forma de caballo (cuello arqueado, cabeza chica, patas finas con cascos) pero blanco perlado, con crin y cola celestes, cuerno dorado en espiral y ojo azul.
