@@ -2,13 +2,31 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.92.0: cada raza con su propia panza
+## Versión 3.94.0: cada raza con su propia panza
 
 - Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.
 - Ahora **cada raza aguanta distinto** en nivel 1: hada 16, gnomo 18, elfo/ángel/elfo oscuro/dríade 20, humano/alienígena 22, vampiro 24, infernal 26, dracónido/enano/orco 28, mediano/licántropo 30, goliat/minotauro 32, robot 34 (tanque de aceite).
 - **Crece con el nivel**: +1 cada 2 niveles (en nivel 25, +12). Al subir de nivel lo dice ("+1 comida máxima") y te llena ese punto.
 - Lo que come cada raza no cambia (ya era distinto desde v3.1). La creación de personaje y la barra de comida dicen cuánto aguanta.
 - Las partidas guardadas se acomodan solas al cargar. Grupo: versión 72 (actualicen los dos).
+
+## Versión 3.93.0: cada lugar con su propio dibujo
+
+- Pedido de Anibal: que los dibujos de las zonas y los pueblos sean todos distintos y vayan con su nombre. Antes los 103 lugares compartían el dibujo de su tipo (todas las aldeas iguales, todas las cuevas iguales, todos los mares iguales…).
+- Ahora cada lugar tiene **su ícono** (el redondo del mapa, de la cabecera del lugar, del viaje y del diario) y **su silueta** al fondo de la cabecera:
+  - Pueblo Inicial con techos de paja y el pozo; Piedrahonda con la fragua y el pico; Aldea de los Faroles con guirnaldas de faroles azules; Bastión del Alba con la muralla blanca y los estandartes dorados.
+  - Minas Olvidadas con vigas, rieles y la vagoneta; Cuevas Ancestrales con la boca tallada y dibujos antiguos; Lago Espejo con la montaña y la luna reflejadas; Puerto con muelle, grúa y barcos.
+  - Las guaridas muestran lo suyo: la telaraña de la Reina Araña, el trono de chatarra del Rey Goblin, el remolino del Kraken, las tres cabezas de la Hidra, el círculo con velas negras, el ojo rojo del Núcleo Omega…
+- Nada cambia de cómo se juega: solo los dibujos. Si se agrega un lugar nuevo sin dibujo propio, usa el de su tipo como antes.
+- Código: íconos en `js/core/zona-disenos.js` ('zone-<id>'), siluetas en `js/views/escenas-lugares.js` (A.Scenes.addById).
+## Versión 3.92.0: la carta de la taberna y la ficha nueva
+
+- Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).
+- **Comprar y Vender** son una carta: cada cosa en un renglón con puntitos hasta el precio, por secciones. Un puntito de color en el dibujo avisa si es mejor o peor que lo tuyo, si lo tenés puesto, si te encanta o rinde poco, o si lo pide una misión (la explicación va abajo). A la derecha, la ficha del objeto con el precio colgando como etiqueta y el botón siempre a la vista.
+- **Talleres** igual: las recetas en renglones con "Listo" o "Faltan N", y la ficha a la derecha.
+- La frase del habitante pasó a la cabecera. **Nunca scroll**: si algo no entra, se pasa de hoja con las flechitas ("Hoja 1 de 4"); la hoja se acuerda y salta a lo que elegiste. Si la ficha del objeto es larga, la letra se achica un poco.
+- **Ficha del costado**: arriba tu personaje grande con el equipo alrededor (arma y accesorio a la izquierda, armadura y mochila a la derecha) y el nivel debajo; después tu nombre, tus habilidades y las barras; los números en una tira; la mochila con una barrita de lugares y el dinero abajo (ya no se pisa con el título).
+- Código: `css/carta.css`, `css/ficha.css`; `menuRow`/`menuBook`/`setupPages` en `js/views/npc.js`; `renderSidebar` y `equipTile` en `js/views/shell.js`.
 
 ## Versión 3.91.0: el mapa marca dónde tenés misiones
 

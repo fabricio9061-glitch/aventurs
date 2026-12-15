@@ -1174,7 +1174,7 @@
       nodes.push(`
         <g class="${cls}" data-map-region="${A.Utils.escapeHtml(r.id)}" ${isNeighbor ? 'data-clickable="1"' : ''}>
           <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${nodeRadius}" />
-          <image href="${A.ItemSprites && A.ItemSprites.iconUrl ? A.ItemSprites.iconUrl('biome-' + r.biome) : ''}" x="${(p.x - fontSize / 2).toFixed(1)}" y="${(p.y - fontSize / 2).toFixed(1)}" width="${fontSize}" height="${fontSize}" class="map-node-icon"/>
+          <image href="${A.ItemSprites && A.ItemSprites.iconUrl ? (A.ItemSprites.iconUrl('zone-' + r.id) || A.ItemSprites.iconUrl('biome-' + r.biome)) : ''}" x="${(p.x - fontSize / 2).toFixed(1)}" y="${(p.y - fontSize / 2).toFixed(1)}" width="${fontSize}" height="${fontSize}" class="map-node-icon"/>
           <text x="${p.x.toFixed(1)}" y="${labelY.toFixed(1)}" text-anchor="middle" class="map-node-label" font-size="10">${A.Utils.escapeHtml(r.name)}</text>
         </g>
       `);

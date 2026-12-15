@@ -440,6 +440,7 @@
     const why = atCap ? 'Llevás el máximo' : !canPay ? 'No te alcanza' : !hasRoom ? 'Mochila llena' : '';
     return `
       <div class="shop-detail">
+        <span class="mn-pricetag" title="Precio">${U().price(price, 16)}</span>
         ${itemPanel(id)}
         <div class="shop-buy-row">
           <span class="shop-buy-price">${U().price(price, 18)}</span>
@@ -478,34 +479,77 @@
     return 'other';
   }
 
+  // ============================================================
+  // v3.92.0: la carta (boceto D que eligió Anibal) para todos los habitantes
+  // ============================================================
+  const DOT = {
+    better: ['is-better', 'Mejor que lo tuyo'], equipped: ['is-eq', 'Lo tenés puesto'], worse: ['is-worse', 'Peor que lo tuyo'], blocked: ['is-no', 'No lo podés usar'],
+    fav: ['is-fav', 'Te encanta'], half: ['is-half', 'Rinde poco'], no: ['is-no', 'No lo comés'],
+  };
+  function dotHtml(k) { const x = DOT[k]; return x ? `<span class="mn-dot ${x[0]}" title="${x[1]}"></span>` : ''; }
+  function verdictDot(v) { return dotHtml(v); }
+  function dietDot(d) {
+    const p = player();
+    if (!p || !A.Survival || !A.Survival.isFood || !A.Survival.isFood(d)) return '';
+    return dotHtml(A.Survival.foodFor(p, d).kind);
+  }
+  /** La explicación de los puntitos, abajo de la carta (solo de los que aparecen). */
+  function dietKey(ids) {
+    const p = player();
+    const seen = new Set();
+    for (const id of ids) {
+      const d = U().itemData(id);
+      const cmp = compare(id);
+      if (cmp.verdict && cmp.verdict !== 'same' && DOT[cmp.verdict]) seen.add(cmp.verdict);
+      else if (p && A.Survival && A.Survival.isFood && A.Survival.isFood(d)) seen.add(A.Survival.foodFor(p, d).kind);
+    }
+    return ['better', 'equipped', 'worse', 'fav', 'half', 'no', 'blocked'].filter((k) => seen.has(k))
+      .map((k) => `<span><i class="mn-dot ${DOT[k][0]}"></i>${DOT[k][1].toLowerCase()}</span>`).join('');
+  }
+  function menuRow({ d, attr, sel, price, off, qty, quest, mark }) {
+    return `
+      <button class="mn-row ${sel ? 'is-selected' : ''} ${off ? 'is-pricey' : ''} ${quest ? 'is-quest' : ''} rarity-${U().esc(d.rarity || 'common')}" ${attr} title="${U().esc(d.name)}${d.rarity && d.rarity !== 'common' ? ` (${RARITY[d.rarity] || d.rarity})` : ''}">
+        <span class="mn-sprite">${U().itemSprite(d, 24)}${mark || ''}</span>
+        <span class="mn-name">${U().esc(d.name)}${qty > 1 ? ` <span class="mn-qty num">×${qty}</span>` : ''}</span>
+        <span class="mn-dots"></span>
+        <span class="mn-price">${U().price(price, 13)}</span>
+      </button>`;
+  }
+  /** Las hojas: si no entra todo, se pasa de hoja con las flechitas (nunca scroll). */
+  function pagerHtml() {
+    return `<div class="book-pager" hidden><button class="book-turn" data-book-turn="-1" aria-label="Hoja anterior">‹</button><span class="book-pager-n num"></span><button class="book-turn" data-book-turn="1" aria-label="Hoja siguiente">›</button></div>`;
+  }
+  /** Libro abierto: a la izquierda la carta por secciones, a la derecha la ficha del objeto. */
+  function menuBook(groups, card, detail, keys, cls) {
+    return `
+      <div class="book-spread is-menu ${cls || ''}">
+        <div class="book-page is-left">
+          <div class="book-flow" data-book-flow><div class="book-flow-in mn-groups">
+            ${groups.map(([label, list]) => `
+              <div class="mn-group">
+                <div class="mn-label">${U().esc(label)}</div>
+                ${list.map(card).join('')}
+              </div>`).join('')}
+          </div></div>
+          <div class="book-foot">${keys ? `<div class="mn-key">${keys}</div>` : ''}${pagerHtml()}</div>
+        </div>
+        <aside class="book-page is-right shop-side">${detail}</aside>
+      </div>`;
+  }
+
   function renderBuy(npc, payload) {
     const all = (npc.sells || []).filter((id) => U().itemData(id));
     const sel = payload.sel && all.includes(payload.sel) ? payload.sel : null;
     const groups = SHOP_GROUPS.map(([g, label]) => [label, all.filter((id) => shopGroupOf(id) === g).sort((a, b) => priceOf(npc, a) - priceOf(npc, b))]).filter(([, l]) => l.length);
+    // v3.92.0: la carta de la taberna (boceto D): cada cosa en un renglón con puntitos hasta el precio
     const card = (id) => {
-            const d = U().itemData(id);
-            const price = priceOf(npc, id);
-            const cmp = compare(id);
-            return `
-              <button class="shop-card ${sel === id ? 'is-selected' : ''} ${A.Currency.canPay(price) ? '' : 'is-pricey'} rarity-${U().esc(d.rarity || 'common')}" data-shop-sel="${U().esc(id)}" title="${U().esc(d.name)}${d.rarity && d.rarity !== 'common' ? ` (${RARITY[d.rarity] || d.rarity})` : ''}">
-                <span class="shop-card-sprite">${U().itemSprite(d, 44)}</span>
-                <span class="shop-card-name">${U().esc(d.name)}</span>
-                <span class="shop-card-price">${U().price(price, 14)}</span>
-                ${cmp.verdict && cmp.verdict !== 'same' ? `<span class="shop-card-cmp">${verdictBadge(cmp.verdict)}</span>` : dietBadge(d)}
-              </button>`;
+      const d = U().itemData(id);
+      const price = priceOf(npc, id);
+      const cmp = compare(id);
+      return menuRow({ id, d, attr: `data-shop-sel="${U().esc(id)}"`, sel: sel === id, price, off: !A.Currency.canPay(price),
+        mark: cmp.verdict && cmp.verdict !== 'same' ? verdictDot(cmp.verdict) : dietDot(d) });
     };
-    return `
-      <div class="shop2">
-        <div class="shop-groups">
-          ${groups.map(([label, list]) => `
-            <div class="shop-group">
-              <div class="shop-group-label">${U().esc(label)} <span class="dim">${list.length}</span></div>
-              <div class="shop-grid">${list.map(card).join('')}</div>
-            </div>`).join('')}
-        </div>
-        <aside class="shop-side">${buyDetail(npc, sel)}</aside>
-      </div>
-    `;
+    return menuBook(groups, card, buyDetail(npc, sel), dietKey(all));
   }
 
   function questNeeds() {
@@ -522,6 +566,7 @@
     const each = sellPrice(d);
     return `
       <div class="shop-detail">
+        <span class="mn-pricetag is-sell" title="Te paga cada uno">${U().price(each, 16)}</span>
         ${itemPanel(id)}
         ${quest ? `<p class="shop-hint">${U().icon('quest', 12)} Lo pide una misión que tenés activa.</p>` : ''}
         <div class="shop-buy-row">
@@ -552,27 +597,11 @@
       const qty = qtyOf(id);
       const quest = need.has(id);
       const cmp = ['weapon', 'armor', 'accessory', 'bag'].includes(kindOf(id)) ? compare(id) : {};
-      return `
-        <button class="shop-card ${sel === id ? 'is-selected' : ''} ${quest ? 'is-quest' : ''} rarity-${U().esc(d.rarity || 'common')}" data-sell-sel="${U().esc(id)}" title="${U().esc(d.name)}">
-          <span class="shop-card-sprite">${U().itemSprite(d, 44)}</span>
-          <span class="shop-card-name">${U().esc(d.name)}${qty > 1 ? ` <span class="num dim">×${qty}</span>` : ''}</span>
-          <span class="shop-card-price">${U().price(sellPrice(d), 14)}</span>
-          ${quest ? `<span class="shop-card-cmp"><span class="cmp-badge is-quest" title="Lo pide una misión">${U().icon('quest', 12)}</span></span>`
-            : cmp.verdict && cmp.verdict !== 'same' ? `<span class="shop-card-cmp">${verdictBadge(cmp.verdict)}</span>` : ''}
-        </button>`;
+      return menuRow({ id, d, attr: `data-sell-sel="${U().esc(id)}"`, sel: sel === id, price: sellPrice(d), qty, quest,
+        mark: quest ? `<span class="mn-dot is-quest" title="Lo pide una misión"></span>` : cmp.verdict && cmp.verdict !== 'same' ? verdictDot(cmp.verdict) : '' });
     };
-    return `
-      <div class="shop2 sell2">
-        <div class="shop-groups">
-          ${groups.map(([label, list]) => `
-            <div class="shop-group">
-              <div class="shop-group-label">${U().esc(label)} <span class="dim">${list.length}</span></div>
-              <div class="shop-grid">${list.map(card).join('')}</div>
-            </div>`).join('')}
-        </div>
-        <aside class="shop-side">${sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel))}</aside>
-      </div>
-    `;
+    const keys = need.size ? '<span><i class="mn-dot is-quest"></i>lo pide una misión</span>' : '';
+    return menuBook(groups, card, sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel)), keys, 'sell2');
   }
 
   function renderLearn(npc) {
@@ -748,10 +777,13 @@
       : '';
     if (!html) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
     return `
-      ${lead}
-      <div class="shop2 craft3">
-        <div class="shop-groups">${html}</div>
-        <aside class="shop-side">${craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab)}</aside>
+      <div class="book-spread is-menu craft3">
+        <div class="book-page is-left">
+          ${lead}
+          <div class="book-flow" data-book-flow><div class="book-flow-in shop-groups">${html}</div></div>
+          <div class="book-foot">${pagerHtml()}</div>
+        </div>
+        <aside class="book-page is-right shop-side">${craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab)}</aside>
       </div>`;
   }
 
@@ -894,7 +926,7 @@
     }).join('');
 
     return `
-      <div class="modal npc2" role="dialog" aria-modal="true" aria-label="${U().esc(npc.name)}">
+      <div class="modal npc2 is-book" role="dialog" aria-modal="true" aria-label="${U().esc(npc.name)}">
         <header class="npc2-head">
           ${A.Scenes ? A.Scenes.html(A.Data.getById('regions', npc.region)) : ''}
           <span class="npc2-portrait">${A.Sprites && A.Sprites.npcHtml ? A.Sprites.npcHtml(npc, { size: 80 }) : ''}</span>
@@ -902,10 +934,10 @@
             <h2 class="npc2-name">${U().esc(npc.name)}</h2>
             <div class="npc2-role">${U().esc(npc.roleName || ROLE[npc.role] || npc.role || '')}</div>
             <div class="npc2-wallet" title="Tu dinero">${U().icon('bag', 16)}${A.Currency.walletHtml(16)}</div>
+            <div class="npc2-say"><span>${U().esc(line)}</span></div>
           </div>
           <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
         </header>
-        <div class="npc2-say"><span>${U().esc(line)}</span></div>
         ${tabs.length > 1 ? `
           <nav class="npc2-tabs" role="tablist">
             ${tabs.map((t) => `
@@ -915,8 +947,10 @@
               </button>`).join('')}
           </nav>` : ''}
         <div class="npc2-body">
-          ${newsHtml}
-          ${body}
+          <div class="npc2-book is-${tab}">
+            ${newsHtml}
+            ${/class="book-spread/.test(body) ? body : `<div class="book-spread is-flow"><div class="book-flow" data-book-flow><div class="book-flow-in">${body}</div></div><div class="book-foot">${pagerHtml()}</div></div>`}
+          </div>
         </div>
       </div>
     `;
@@ -953,10 +987,48 @@
     requestAnimationFrame(restore);
   }
 
+  // v3.92.0: las hojas del libro. Lo que no entra pasa a la hoja siguiente (columnas que siguen a la
+  // derecha) y se ve con las flechitas. Se acuerda en qué hoja estabas y salta a la de lo elegido.
+  const PAGES = {};
+  function setupPages(overlay, payload) {
+    overlay.querySelectorAll('[data-book-flow]').forEach((box, i) => {
+      const inner = box.firstElementChild;
+      const pager = box.parentElement.querySelector('.book-pager');
+      if (!inner || !pager) return;
+      const key = `${payload.npcId}:${(overlay.querySelector('.npc2-tab.is-active') || {}).dataset ? overlay.querySelector('.npc2-tab.is-active').dataset.npc2Tab : ''}:${i}`;
+      const gap = parseFloat(getComputedStyle(inner).columnGap) || 0;
+      const step = box.clientWidth + gap;
+      if (step <= 0) return;
+      const pages = Math.max(1, Math.round((inner.scrollWidth + gap) / step));
+      let page = PAGES[key] || 0;
+      const sel = inner.querySelector('.is-selected');
+      if (sel) page = Math.floor(sel.offsetLeft / step);
+      const show = () => {
+        page = Math.max(0, Math.min(pages - 1, page));
+        PAGES[key] = page;
+        inner.style.transform = page ? `translateX(${-page * step}px)` : '';
+        pager.querySelector('.book-pager-n').textContent = `Hoja ${page + 1} de ${pages}`;
+        pager.querySelector('[data-book-turn="-1"]').disabled = page === 0;
+        pager.querySelector('[data-book-turn="1"]').disabled = page === pages - 1;
+      };
+      pager.hidden = pages < 2;
+      if (pages < 2) inner.style.columnFill = 'balance'; // si entra en una hoja, se reparte parejo en las dos columnas
+      pager.querySelectorAll('[data-book-turn]').forEach((b) => b.addEventListener('click', () => { page += Number(b.dataset.bookTurn); show(); }));
+      show();
+    });
+    // la ficha del objeto: si no entra, letra un poco más chica (nunca scroll)
+    overlay.querySelectorAll('.book-page.is-right').forEach((pg) => {
+      const over = () => pg.scrollHeight > pg.clientHeight + 1 || [...pg.querySelectorAll('.shop-detail')].some((d) => d.scrollHeight > d.clientHeight + 1);
+      if (over()) pg.classList.add('is-tight');
+      if (over()) pg.classList.add('is-tighter');
+    });
+  }
+
   function bind(overlay, payload) {
     const npc = npcOf(payload.npcId);
     if (!npc) return;
     const cur = { ...payload }; // misma frase mientras el modal sigue abierto
+    setupPages(overlay, payload);
 
     overlay.querySelectorAll('[data-npc2-tab]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.npc2Tab, sel: null })));
     overlay.querySelectorAll('[data-shop-sel]').forEach((b) => b.addEventListener('click', () => {

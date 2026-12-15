@@ -417,7 +417,7 @@
         r.portal ? `is-portal is-portal-${r.portal}` : '', // v3.38: las grietas del tiempo
       ].filter(Boolean).join(' ');
       const lair = r.type === 'lair';
-      const iconUrl = isFog ? '' : (A.ItemSprites && A.ItemSprites.iconUrl ? A.ItemSprites.iconUrl(`biome-${r.biome}`) || A.ItemSprites.iconUrl('map') : '');
+      const iconUrl = isFog ? '' : (A.ItemSprites && A.ItemSprites.iconUrl ? A.ItemSprites.iconUrl(`zone-${r.id}`) || A.ItemSprites.iconUrl(`biome-${r.biome}`) || A.ItemSprites.iconUrl('map') : '');
       const lab = labels[r.id] || labelAttrs(p);
       const lockUrl = locked && A.ItemSprites ? A.ItemSprites.iconUrl('lock') : '';
       return `
