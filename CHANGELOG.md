@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.103.0: cada criatura con algo propio
+## Versión 3.104.0: cada criatura con algo propio
 
 - Pedido de Anibal: cada criatura tiene que tener algo que solo tiene ella, como la Merienda de bambú del panda. Ahora las 257 lo tienen: 215 estrenan una habilidad propia (el lobo **Acorrala**, la tortuga se **Esconde** en el caparazón, el gato tiene **Siete vidas**, el loro te hace un **Remedo**, la esfinge te tira un **Acertijo**...). Las otras 42 ya tenían algo suyo (los trucos de cada jefe, el cuervo carroñero, la lengua del sapo...).
 - La lista entera está en `habilidades-propias/lista.md`.
@@ -10,6 +10,24 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - En la ficha del bestiario, la habilidad propia va primero, con borde dorado y la etiqueta "solo ella".
 - Archivo nuevo: `js/systems/firmas-criaturas.js`.
 - Grupo: VERSION 76 (actualicen los dos).
+## Versión 3.103.2: tarjetas de pelea todas iguales
+
+- En la línea del nombre va solo el nombre y el nivel, en todas las tarjetas. Las chapitas (Alfa y otras élites, Aliado, Nave, gotas de sangre, Bajo el agua...) cuelgan del borde de arriba a la izquierda, y FUERTE/JEFE del borde de arriba a la derecha.
+- Las élites (Alfa...) ahora también muestran su nivel.
+
+## Versión 3.103.1: hechizos y objetos en el lugar de los botones
+
+- Al tocar **Hechizos** u **Objetos**, el cinturón ocupa el lugar de los botones de abajo (ya no se abre encima ni tapa la pelea).
+- Para los hechizos ya no hay tarjeta del enemigo: el blanco se elige **tocando al enemigo** en la pelea; la ficha dice "a Lobo A · tocá otro enemigo para cambiar" y se actualiza al apuntar.
+- Todo en una sola barra: casilleros a la izquierda y la ficha del elegido a la derecha (nombre, efecto, descripción y a quién va).
+
+## Versión 3.103.0: el Bestiario en su propia ventana
+
+- Pedido de Anibal: el Bestiario separado del Diario, con diseño propio. Eligió el boceto B, la **vitrina oscura**.
+- El botón **Bestiario** de arriba abre su ventana: **todas las criaturas de una mirada**, ordenadas por nivel (el número dorado marca dónde empieza cada nivel), sin scroll.
+- **Filtros por familia** arriba (Bestias, No muertos, Dragones...): apagan las que no son de esa familia.
+- Tocás una criatura y su **ficha aparece al costado**: vida, daño, precisión, armadura, velocidad, dónde vive y cuántas venciste. Si la conocés a fondo, también cómo pelea, sus habilidades y qué suelta. "Ver ficha completa" (o doble clic) abre el libro de la criatura, y "Volver al bestiario" te deja en la misma.
+- El Diario queda con Misiones y Crónicas.
 
 ## Versión 3.102.0: ficha de criatura nueva y las mismas habilidades salvaje o mascota
 

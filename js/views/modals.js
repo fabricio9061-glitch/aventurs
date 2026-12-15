@@ -1687,7 +1687,7 @@
     // v3.1: de la ficha de una criatura, volver al bestiario
     if (id === 'creature') {
       const back = overlay.querySelector('[data-back-bestiary]');
-      if (back) back.addEventListener('click', () => A.State.openModal('journal', { tab: 'bestiary' }));
+      if (back) back.addEventListener('click', () => A.State.openModal('bestiary', { enemyId: payload && payload.enemyId }));
       // v3.102.0: sin scroll: si una hoja del libro no alcanza, se aprieta
       overlay.querySelectorAll('.cbk-page').forEach((pg) => {
         const over = () => pg.scrollHeight > pg.clientHeight + 1;

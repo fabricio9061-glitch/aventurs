@@ -1,0 +1,62 @@
+/* v3.103.0: Bestiario en ventana propia (boceto B, "vitrina oscura") */
+.modal.bstv {
+  max-width: min(1440px, 94vw); width: 94vw; height: 86vh; max-height: 86vh;
+  background: radial-gradient(ellipse at top, #2e2418, #15100a); border: 1px solid #6e5634; color: #e8dcc0;
+}
+.bstv-head { display: flex; align-items: center; gap: 16px; padding: 14px 18px 12px 20px; border-bottom: 1px solid #4a3a24; flex: none; }
+.bstv-ring { flex: none; width: 60px; height: 60px; border-radius: 50%; background: conic-gradient(#e0b54a calc(var(--p) * 1%), #3a2e1e 0); display: grid; place-items: center; }
+.bstv-ring b { width: 46px; height: 46px; border-radius: 50%; background: #1a140c; display: grid; place-items: center; font-size: 14px; color: #f3d27a; }
+.bstv-title { flex: none; }
+.bstv-title h2 { margin: 0; font-family: Cinzel, serif; font-size: 26px; color: #f3d27a; }
+.bstv-title small { color: #b8a888; font-size: 13px; }
+.bstv-fil { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; justify-content: flex-end; }
+.bstv-fil button { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 12px; border: 1px solid #5a4a30; background: transparent; color: #c8b898; cursor: pointer; }
+.bstv-fil button:hover { border-color: #e0b54a; color: #f3d27a; }
+.bstv-fil button.is-on { background: #e0b54a; color: #1a140c; border-color: #e0b54a; font-weight: 700; }
+.bstv-x { flex: none; align-self: flex-start; width: 34px; height: 34px; border-radius: 50%; border: 1px solid #6e5634; background: #2a2014; color: #e0b54a; font-size: 20px; line-height: 1; cursor: pointer; }
+.bstv-x:hover { background: #3a2c18; }
+.bstv-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 340px; }
+.bstv-wall { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 4px; align-content: flex-start; overflow: hidden; }
+.bstv-wall { --bstv-s: 40px; }
+.bstv-lv, .bstv-t { width: var(--bstv-s); height: var(--bstv-s); border-radius: 7px; }
+.bstv-t .px-sprite { --px-size: calc(var(--bstv-s) - 6px) !important; }
+.bstv-lv { display: grid; place-items: center; font: 700 13px Cinzel, serif; color: #1a140c; background: #b8902a; }
+.bstv-lv.is-dim { background: #4a3a24; color: #a89878; }
+.bstv-t { padding: 0; display: grid; place-items: center; background: #241c12; border: 1px solid #3a2e1e; cursor: pointer; transition: opacity 120ms, transform 120ms; }
+.bstv-t .px-sprite { display: block; }
+.bstv-t:hover { transform: scale(1.12); border-color: #e0b54a; z-index: 1; }
+.bstv-t.is-unknown { opacity: 0.45; }
+.bstv-t.is-studied { border-color: #b8902a; }
+.bstv-t.is-boss { background: #3a2810; border-color: #e0b54a; }
+.bstv-t.is-sel { outline: 2px solid #f3d27a; box-shadow: 0 0 12px #e0b54a; }
+.bstv-t.is-off { opacity: 0.1; pointer-events: none; }
+.bstv-side { border-left: 1px solid #4a3a24; padding: 14px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; background: rgba(0, 0, 0, 0.25); overflow: hidden; min-height: 0; }
+.bstv-hero { flex: none; width: 160px; height: 160px; display: grid; place-items: center; border-radius: 14px; background: radial-gradient(circle, #4a3a20, #1a140c 70%); }
+.bstv-hero.is-boss { box-shadow: 0 0 0 2px #e0b54a inset; }
+.bstv-name { margin: 8px 0 0; font-family: Cinzel, serif; font-size: 22px; color: #f3d27a; display: flex; gap: 6px; align-items: center; justify-content: center; }
+.bstv-meta { color: #a89878; font-size: 12px; }
+.bstv-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin: 10px 0 6px; width: 100%; }
+.bstv-stats > span { display: flex; flex-direction: column; align-items: center; background: #241c12; border-radius: 8px; padding: 5px 2px; }
+.bstv-stats b { font-size: 15px; color: #fff; }
+.bstv-stats small { font-size: 9.5px; color: #a89878; }
+.bstv-where { margin: 2px 0; font-size: 12px; color: #c8b898; display: flex; gap: 4px; align-items: center; justify-content: center; }
+.bstv-kills { margin: 0 0 4px; font-size: 12px; color: #a89878; }
+.bstv-how { margin: 4px 0; font-size: 12px; line-height: 1.35; color: #d8c8a8; }
+.bstv-sk { list-style: none; padding: 0; margin: 2px 0; text-align: left; width: 100%; }
+.bstv-sk li { display: flex; gap: 6px; font-size: 12px; margin: 3px 0; line-height: 1.3; }
+.bstv-sk small { color: #a89878; }
+.bstv-drops { display: flex; gap: 4px; justify-content: center; color: #d8c8a8; margin-top: 4px; }
+.bstv-drop { display: flex; flex-direction: column; align-items: center; gap: 2px; width: 70px; position: relative; }
+.bstv-drop small { font-size: 10.5px; line-height: 1.1; }
+.bstv-drop i { position: absolute; top: -4px; right: 6px; font-style: normal; font-size: 10px; font-weight: 700; background: #c9a24a; color: #fff; border-radius: 8px; padding: 0 4px; }
+.bstv-hint { font-size: 12px; color: #b8a888; margin: 8px 0; display: flex; gap: 6px; align-items: flex-start; text-align: left; }
+.bstv-more { margin-top: auto; display: inline-flex; gap: 6px; align-items: center; color: #f3d27a; border-color: #6e5634; }
+.bstv-empty { margin: auto; color: #a89878; }
+/* sin scroll: si la ficha no entra, se aprieta en pasos */
+.bstv-side.is-tight .bstv-hero { width: 112px; height: 112px; }
+.bstv-side.is-tight .bstv-hero .px-sprite { --px-size: 96px !important; }
+.bstv-side.is-tight .bstv-name { font-size: 19px; margin-top: 4px; }
+.bstv-side.is-tight .bstv-stats { margin: 6px 0 4px; }
+.bstv-side.is-tighter .bstv-sk small { display: none; }
+.bstv-side.is-tightest .bstv-how { display: none; }
+.bstv-side.is-tightest .bstv-drop small { display: none; }

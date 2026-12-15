@@ -107,3 +107,68 @@
 .cbt-n.is-mana::after { content: " ✦"; font-size: 8px; }
 .cbt-wait { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: rgba(0, 0, 0, 0.55); font: 800 18px/1 var(--font); color: #ffe2a0; }
 .modal.cbelt.is-empty .cbt-h { padding-bottom: 2px; }
+
+/* v3.101.2: el cinturón va en el lugar de los botones de abajo y la pelea se puede tocar (para apuntar) */
+.modal-overlay.is-belt { pointer-events: none; background: none; }
+.modal-overlay.is-belt .modal.cbelt { pointer-events: auto; }
+body.belt-open .cb-actions .cb-action-row { visibility: hidden; }
+.cbt-bar { display: flex; flex-direction: column; justify-content: center; }
+.cbt-aim { align-self: center; font-size: 12.5px; color: #c9b48a; }
+.cbt-aim b { color: #ffd0c0; }
+/* una sola barra: casilleros | ficha */
+.cbt-bar { flex-direction: row; align-items: stretch; gap: 14px; padding: 8px 12px 10px; max-width: min(1320px, calc(100vw - 32px)); }
+.cbt-left { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+.cbt-left .cbt-h { padding-bottom: 6px; }
+.cbt-bar .cbt-tip {
+  width: 380px; flex: none; padding: 6px 10px; gap: 8px; align-items: flex-start;
+  border: 0; border-left: 1px solid rgba(201, 162, 74, 0.3); border-radius: 0; background: none; box-shadow: none;
+}
+.cbt-bar .cbt-tip-ic { width: 48px; height: 48px; }
+.cbt-bar .cbt-tip-h { align-items: baseline; gap: 8px; }
+.cbt-bar .cbt-tip-h > b { font-size: 15px; }
+.cbt-bar .cbt-big { margin: 0; font-size: 15px; }
+.cbt-bar .cbt-note { margin: 1px 0 2px; font-size: 11px; }
+.cbt-bar .cbt-desc { font-size: 12px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.cbt-bar .cbt-tgs { margin-top: 5px; gap: 5px; align-items: center; }
+.cbt-bar .cbt-tg { min-width: 0; padding: 2px 8px 2px 2px; }
+.cbt-bar .cbt-tg-ava { width: 30px; height: 30px; }
+.cbt-bar .cbt-tg-ava > * { transform: scale(0.75); }
+.cbt-bar .cbt-go { padding: 6px 16px; font-size: 13px; }
+.cbt-bar .cbt-aim { font-size: 11.5px; }
+.cbt-help { display: none; }
+/* más chico para que entre en una fila sin tapar las tarjetas */
+.cbt-bar .cbt-tip { width: 330px; }
+.cbt-secs { flex-wrap: nowrap; gap: 10px; justify-content: flex-start; }
+.cbt-sec { padding-left: 10px; }
+.cbt-slots { flex-wrap: nowrap; gap: 4px; }
+.cbt-slot { width: 48px; height: 48px; }
+.cbt-slot > .px-sprite, .cbt-slot > img, .cbt-slot > svg { transform: scale(0.85); }
+.cbt-bar .cbt-tg-b .cbt-hp { width: 78px; }
+.cbt-bar .cbt-tg-b { gap: 1px; font-size: 12px; }
+@media (max-width: 1500px) {
+  .cbt-bar .cbt-tip { width: 280px; }
+  .cbt-slot { width: 42px; height: 42px; }
+  .cbt-slot > .px-sprite, .cbt-slot > img, .cbt-slot > svg { transform: scale(0.72); }
+  .cbt-gt { font-size: 9.5px; }
+}
+.cbt-bar .cbt-tgs { flex-wrap: nowrap; }
+.cbt-bar .cbt-tg { flex: 1 1 0; min-width: 0; }
+.cbt-bar .cbt-tg-b { min-width: 0; }
+.cbt-bar .cbt-tg-b .cbt-hp { width: 100%; min-width: 60px; }
+.cbt-bar .cbt-tg-b em { white-space: nowrap; }
+/* la ficha no crece hacia arriba: descripción en una línea y blancos más bajos */
+.cbt-bar .cbt-desc { -webkit-line-clamp: 1; }
+.cbt-bar .cbt-tip-ic { width: 40px; height: 40px; }
+.cbt-bar .cbt-note { display: none; }
+.cbt-bar .cbt-tgs { margin-top: 3px; }
+.cbt-bar .cbt-tg-ava { width: 26px; height: 26px; }
+.cbt-bar .cbt-tg-ava > * { transform: scale(0.65); }
+.cbt-bar .cbt-tip-b { min-width: 0; }
+.cbt-bar .cbt-tip-h > b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.cbt-bar .cbt-big { white-space: nowrap; }
+.cbt-bar { padding-top: 6px; padding-bottom: 6px; }
+.cbt-bar .cbt-tip-h { display: flex; flex-wrap: nowrap; }
+.cbt-bar .cbt-big { flex: none; }
+.cbt-bar .cbt-tg-b { line-height: 1.15; font-size: 11.5px; }
+.cbt-bar .cbt-tg { padding-top: 1px; padding-bottom: 1px; }
+body.belt-open .cb-actions .cb-turn-line { visibility: hidden; }
