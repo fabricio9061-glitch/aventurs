@@ -1,0 +1,46 @@
+/* ============================================================
+   v3.96: La Plaza — "En el mundo ahora" dentro del panel de Grupo,
+   carteles de invitación y numerito en el botón Grupo.
+   ============================================================ */
+.pz-block { margin: 0 0 14px; padding: 12px 14px; border-radius: 12px; background: rgba(214, 190, 140, .22); border: 1px solid #d8c398; }
+.pz-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: 16px; }
+.pz-count-chip { margin-left: auto; font-size: 12px; font-weight: 700; color: #3d6b1f; background: #dff0cf; border: 1px solid #a9cf86; padding: 2px 10px; border-radius: 99px; }
+.pz-empty { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-size: 14px; color: #6d5a3a; }
+.pz-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 8px; max-height: 236px; overflow: auto; }
+.pz-row { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 10px; background: #fbf4e4; border: 1px solid #e0cfa8; }
+.pz-row.is-picked { border-color: #c9a14e; box-shadow: 0 0 0 2px rgba(201, 161, 78, .35); background: #fff6dc; }
+.pz-row.is-with { opacity: .8; }
+.pz-pick { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; cursor: pointer; }
+.pz-pick input:disabled { visibility: hidden; }
+.pz-pick input { width: 18px; height: 18px; accent-color: #b07d2a; flex: none; }
+.pz-pic { width: 52px; height: 52px; flex: none; display: grid; place-items: center; }
+.pz-who { display: grid; min-width: 0; line-height: 1.2; }
+.pz-who b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pz-who small { font-size: 12px; color: #6d5a3a; }
+.pz-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.pz-tag { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; padding: 1px 7px; border-radius: 99px; background: #efe2c4; color: #6b4f1f; border: 1px solid #d8c398; }
+.pz-tag.is-solo { background: #e6eef6; color: #35506b; border-color: #b9cbdd; }
+.pz-tag.is-mine { background: #dff0cf; color: #3d6b1f; border-color: #a9cf86; }
+.pz-tag.is-busy { background: #f6e0d6; color: #8a3b1c; border-color: #e3b19c; }
+.pz-ask-btn { flex: none; }
+.pz-btns { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+.pz-sp { flex: 1; }
+.pz-link { background: none; border: 0; padding: 2px 4px; font-size: 12px; color: #8a744d; text-decoration: underline; cursor: pointer; }
+.pz-link:hover { color: #5b4626; }
+.pt-world-view .pz-block { margin: 0; }
+.pt-world-view .pz-list { max-height: 380px; }
+.pt-spinner.is-tiny { width: 16px; height: 16px; border-width: 2px; }
+
+/* numerito en el botón Grupo */
+.pt-head-btn .pz-head-n { position: absolute; top: -6px; left: -6px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #3d8a3d; color: #fff; font-size: 11px; line-height: 18px; text-align: center; font-weight: 800; box-shadow: 0 0 0 2px rgba(0, 0, 0, .35); }
+
+/* carteles: "te invita" / "quiere jugar con vos" */
+.pz-asks { position: fixed; right: 18px; bottom: 18px; z-index: 8995; display: grid; gap: 10px; width: min(380px, calc(100vw - 32px)); }
+.pz-ask { padding: 12px 14px 10px; border-radius: 14px; background: linear-gradient(180deg, #2e2419, #1a130c); border: 2px solid #c9a14e; color: #f1e4c6; box-shadow: 0 14px 40px rgba(0, 0, 0, .6), 0 0 0 4px rgba(201, 161, 78, .15); animation: pz-in .25s ease-out; }
+@keyframes pz-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.pz-ask-head { display: flex; align-items: center; gap: 12px; }
+.pz-ask-head > img, .pz-ask-head > span { flex: none; }
+.pz-ask-title { margin: 0; font-size: 15px; font-weight: 700; color: #f6dc9a; line-height: 1.25; }
+.pz-ask-title b { color: #fff3cf; }
+.pz-ask-sub { margin: 3px 0 0; font-size: 13px; color: #cdbb94; }
+.pz-ask-btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
