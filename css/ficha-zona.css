@@ -1,0 +1,59 @@
+/* ============================================================
+   v3.87.0 — Ficha de zona del mapa (boceto B): una fila por
+   criatura con lo que suelta al lado; entra sin bajar.
+   ============================================================ */
+.map2-card.map3-card { gap: 6px; }
+.map3-card .map2-card-icon { width: 46px; height: 46px; }
+.map3-card .map2-card-name { font-size: clamp(18px, 1.35vw, 21px); }
+.map3-card .map2-card-pills .pill { font-size: 10.5px; padding: 2px 8px; }
+.map3-card .map2-card-desc { font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.map3-card .map2-go { padding: 7px 14px; font-size: 14px; }
+.map3-card .map2-route { margin: 0; font-size: 13px; }
+
+.map3-who { gap: 6px; padding-top: 8px; }
+.map3-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.map3-row { display: grid; grid-template-columns: 24px 70px minmax(0, 1fr); column-gap: 4px; align-items: center; min-height: 25px; padding: 2px 4px; border-radius: 7px; background: rgba(120, 90, 40, 0.08); }
+.map3-row-spr { display: grid; place-items: center; width: 24px; height: 24px; }
+.map3-row-spr .px-sprite { --px-size: 24px !important; }
+.map3-row-name { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; font-size: 11px; font-weight: 700; line-height: 1.05; color: #2b2014; min-width: 0; }
+.map3-row-time { display: inline-flex; }
+.map3-row-tag { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 0 5px; border-radius: 6px; background: #f0d999; color: #7a5410; border: 1px solid #c9a24a; }
+.map3-row-items { display: flex; flex-wrap: wrap; gap: 1px 2px; min-width: 0; }
+.map3-row-items small { font-size: 11px; color: #85704d; font-style: italic; }
+.map3-row.is-unknown .map3-row-name { color: #85704d; }
+.map3-row.is-ground { background: rgba(70, 110, 60, 0.11); }
+.map3-row.is-rare { background: rgba(140, 90, 180, 0.08); }
+
+.map3-li { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: #2a1f15; border: 1.5px solid #6a5232; box-sizing: border-box; cursor: help; }
+.map3-li .px-sprite { --px-size: 16px !important; }
+.map3-li.rarity-uncommon { border-color: #4f9a4a; }
+.map3-li.rarity-rare { border-color: #4a7ac8; }
+.map3-li.rarity-epic { border-color: #a46ad8; }
+.map3-li.rarity-legendary { border-color: #e0a030; }
+.map3-li.is-dim { opacity: 0.5; }
+.map3-li.is-wanted { box-shadow: 0 0 0 2px #e0b44a; }
+.map3-li:hover { opacity: 1; transform: translateY(-1px); }
+.map3-tip { margin: 0; font-size: 11px; color: #85704d; }
+
+/* habitantes en dos columnas y maestro más finito, para que la ficha entre sin bajar */
+.map3-card .map3-sec { gap: 5px; padding-top: 7px; }
+.map3-npcs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 6px; }
+.map3-npc { gap: 6px; min-width: 0; }
+.map3-npc .portrait, .map3-npc > :first-child { flex: none; }
+.map3-npc-text { line-height: 1.1; }
+.map3-npc-text b { font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.map3-npc-text small { font-size: 10.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.map3-card .map3-master { padding: 5px 8px; font-size: 12.5px; line-height: 1.25; gap: 8px; }
+.map3-card .map3-master { margin: 0; }
+.map3-card.is-tight .map2-card-desc { -webkit-line-clamp: 1; }
+.map3-card.is-tight .map3-row { min-height: 23px; padding-block: 1px; }
+.map3-card.is-tighter .map2-card-desc { display: none; }
+.map3-card.is-tighter .map3-master { font-size: 11.5px; padding-block: 3px; }
+.map3-npc .ui-portrait { width: calc(var(--pt) + 6px); height: calc(var(--pt) + 6px); border-radius: 8px; }
+.map3-npc .ui-qmark { width: 16px; height: 16px; top: -5px; right: -5px; font-size: 10px; }
+.map3-npc .ui-qmark svg, .map3-npc .ui-qmark .px-sprite { width: 10px; height: 10px; --px-size: 10px !important; }
+.map3-row-spr { position: relative; }
+.map3-row-spr .map3-row-time { position: absolute; right: -5px; top: -4px; }
+.map3-row-name { overflow-wrap: anywhere; hyphens: auto; }
+.map3-row-time { width: 12px; height: 12px; display: grid; place-items: center; }
+.map3-row-time > * { width: 12px !important; height: 12px !important; --px-size: 12px !important; }
