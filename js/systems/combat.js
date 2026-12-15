@@ -353,6 +353,7 @@
 
   function start(opts = {}) {
     let instances = null;
+    if (A.Utils.clearDice) A.Utils.clearDice(); // v3.83.0
 
     if (Array.isArray(opts.enemies) && opts.enemies.length > 0) {
       instances = opts.enemies;

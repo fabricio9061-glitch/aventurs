@@ -251,15 +251,16 @@
     C.addLog(c, 'system', {
       text: winner ? `${won} ${many ? 'ganan' : 'gana'} el duelo.` : 'El duelo termina empatado.',
       fx: { kind: 'note' },
-      say: { text: winner ? `¡${won} ${many ? 'ganan' : 'gana'} el duelo! Todos vuelven a como estaban antes de pelear.` : 'Nadie queda en pie: el duelo termina empatado.', tone: 'crit' },
+      say: { text: winner ? `¡${won} ${many ? 'ganan' : 'gana'} el duelo! La vida y el maná quedan como terminó.` : 'Nadie queda en pie: el duelo termina empatado.', tone: 'crit' },
     });
-    // amistoso: todos vuelven a la vida y el maná de antes, sin efectos
+    // amistoso: nadie muere; los efectos del duelo se borran
     for (const hid of d.all) {
       const h = heroOf(hid);
       if (!h) continue;
-      const b = d.before[hid] || {};
-      h.hp = Math.max(1, Math.min(h.maxHp || 1, b.hp != null ? b.hp : h.hp));
-      if (b.mana != null) h.mana = Math.min(h.maxMana || b.mana, b.mana);
+      // v3.84.0 (pedido de Anibal): la vida y el maná quedan como terminó el duelo
+      // (el que cayó queda con 1 de vida: es amistoso, nadie muere)
+      h.hp = Math.max(1, Math.min(h.maxHp || 1, h.hp || 0));
+      h.mana = Math.max(0, Math.min(h.maxMana || 0, h.mana || 0));
       // v3.52.0: vuelve lo malo que traías de antes del duelo (si no, pelear de amigos curaba)
       const bf = d.beforeFx && d.beforeFx[hid];
       h.effects = bf ? bf.hero.map((e) => Object.assign({}, e)) : [];

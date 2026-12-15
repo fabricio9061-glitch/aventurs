@@ -356,7 +356,7 @@
     for (const p of heroes) {
       if (!p) continue;
       // v3.52.0: lo malo que te quedó (veneno, sangrado, aturdido...) te sigue hasta que lo cures.
-      // En un duelo (amistoso) todos vuelven como estaban antes (combat-duelo lo devuelve).
+      // En un duelo (amistoso) nadie muere: quedan con la vida (mín. 1) y el maná del final (combat-duelo).
       if (!(c && c.duel) && A.Balance.keepAfterFight) A.Balance.keepAfterFight(p);
       else { p.effects = []; if (p.pet) p.pet.effects = []; }
     }
@@ -381,6 +381,12 @@
     const entry = { ts: Date.now(), type };
     if (typeof payload === 'string') entry.text = payload;
     else Object.assign(entry, payload);
+    // v3.83.0: cuánto salió en cada dado del daño o de la curación
+    const diceOf = entry.healDice || entry.damageDice;
+    if (diceOf != null && !entry.rolled && A.Utils.takeDice) {
+      const t = A.Utils.takeDice(diceOf);
+      if (t) { entry.rolled = t.g; if (t.rest) entry.rolledRest = t.rest; }
+    }
     if (C.signCtx && entry.fx && !entry.sign) entry.sign = C.signCtx; // v3.69.0: de qué hechizo es (efecto propio)
     // v1.9.1: el narrador cuenta la acción con palabras (se elige una sola vez)
     // v2.4: si la acción trae su propia frase (objetos, accesorios), se usa esa
