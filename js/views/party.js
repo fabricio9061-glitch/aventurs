@@ -14,6 +14,7 @@
   const U = () => A.UI;
   let typedCode = '';
   let busy = false;
+  let view = 'camp'; // v3.87: 'camp' | 'duel'
 
   function esc(s) { return A.Utils.escapeHtml(String(s == null ? '' : s)); }
   function icon(name, size, cls) { return A.UI ? A.UI.icon(name, size, cls) : ''; }
@@ -61,30 +62,6 @@
     return m.regionId ? `Por su cuenta en ${regionName(m.regionId)}` : 'Por su cuenta';
   }
 
-  function memberCard(m, isMe) {
-    const race = A.Data.getById('races', m.raceId);
-    const pet = m.pet;
-    return `
-      <div class="pt-member ${isMe ? 'is-me' : ''} ${m.together ? 'is-together' : 'is-apart'}">
-        <span class="pt-member-hero ${lk(liveOf(m))}">${heroSprite(m, 64)}</span>
-        <div class="pt-member-main">
-          <div class="pt-member-name">
-            <b>${esc(m.name)}</b>
-            ${m.host ? '<span class="pt-badge is-host">Anfitrión</span>' : ''}
-            ${isMe ? '<span class="pt-badge">Vos</span>' : ''}
-          </div>
-          <div class="pt-member-sub">${esc(race ? race.name : '')} · Nivel ${m.level || 1}</div>
-          <div class="pt-member-bars">
-            <span class="pt-bar is-hp" title="Vida ${m.hp}/${m.maxHp}"><span style="width:${pct(m.hp, m.maxHp)}%"></span></span>
-            ${m.hasMagic ? `<span class="pt-bar is-mana" title="Maná ${m.mana}/${m.maxMana}"><span style="width:${pct(m.mana, m.maxMana)}%"></span></span>` : ''}
-          </div>
-          <div class="pt-member-where">${icon(m.together ? 'party' : 'map', 14)}<span>${esc(isMe && !A.Party.isHost() ? (m.together ? 'Juntos' : 'Por tu cuenta') : whereLine(m))}</span></div>
-        </div>
-        ${pet ? `<span class="pt-member-pet" title="${esc(pet.name)} (nivel ${pet.level || 1})">${A.Sprites ? A.Sprites.petHtml({ species: pet.species, name: pet.name }, { size: 40 }) : ''}<span class="pt-bar is-pet"><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></span></span>` : ''}
-        ${isMe ? '' : tradeBtnHtml(m)}
-      </div>`;
-  }
-
   /** v3.48: el intercambio tiene su propia pantalla; acá solo el atajo. */
   function tradeBtnHtml(m) {
     if (!A.Trade || A.Party.status !== 'connected') return '';
@@ -111,6 +88,8 @@
     const st = P.status;
     const role = P.role;
     let body = '';
+    let camp = false;
+    let headExtra = '';
 
     if (!role || st === 'idle' || st === 'error') {
       const last = P.lastCode('guest');
@@ -185,28 +164,132 @@
       if (!guest && P.hereApart && P.hereApart().length) actions.push(`<button class="btn-primary" data-party="invite">${icon('party', 18)}<span>Juntarnos</span></button>`);
       if (!guest && allies.some((m) => m.together)) actions.push(`<button class="btn-ghost" data-party="split" ${P.hostBusy() ? 'disabled title="Esperá a que termine la pelea, el viaje o la escena"' : ''}>${icon('map', 18)}<span>Separarnos</span></button>`);
       actions.push(`<button class="btn-ghost is-danger" data-party="leave">${icon('logout', 18)}<span>${guest ? 'Salir del grupo' : 'Cerrar el grupo'}</span></button>`);
+      // v3.87: el grupo como campamento (boceto D): cada lugar es una escenita con los que están ahí
+      camp = true;
+      headExtra = `<span class="pt-online">${icon('signal', 16)}<span>Conectados · ${list.length} de ${P.MAX_MEMBERS || 4}</span></span>`;
+      const note = guest
+        ? (together ? `Van juntos. ${esc(P.hostName())} elige a dónde viajar; todos pueden avanzar en el camino, explorar y descansar.` : `Estás por tu cuenta. Cuando estés en el mismo lugar que ${esc(P.hostName())}, tocá "Juntarme".`)
+        : (!apart.length ? 'Van juntos. Vos elegís a dónde viajar; todos pueden explorar y descansar.'
+          : `${esc(apart.map((m) => m.name).join(', '))} ${apart.length > 1 ? 'andan' : 'anda'} por su cuenta. ${apart.length > 1 ? 'Pueden' : 'Puede'} volver con vos cuando quiera${apart.length > 1 ? 'n' : ''}.`);
+      const duelBtn = A.Views.Duelo ? `<button class="btn-ghost" data-party-view="${view === 'duel' ? 'camp' : 'duel'}">${icon(view === 'duel' ? 'party' : 'swords', 18)}<span>${view === 'duel' ? 'Volver al grupo' : 'Duelo'}</span></button>` : '';
+      const main = view === 'duel' && A.Views.Duelo
+        ? `<div class="pt-duel-view">${A.Views.Duelo.panel()}</div>`
+        : `<div class="pt-scene">${campsHtml(ordered, me, room)}</div><p class="pt-note pt-camp-note">${icon(together ? 'party' : 'map', 16)}<span>${note}</span></p>`;
       body = `
-        <div class="pt-head-line">
-          <span class="pt-online">${icon('signal', 16)}<span>Conectados</span></span>
-          <span class="pt-code-small">Código <b>${esc(A.Link.prettyCode(P.code))}</b></span>
-        </div>
-        <div class="pt-members">${ordered.map((m) => memberCard(m, m.hid === me)).join('')}</div>
-        <p class="pt-note">${guest
-          ? (together ? `Van juntos. ${esc(P.hostName())} elige a dónde viajar; todos pueden avanzar en el camino, explorar y descansar.` : `Estás por tu cuenta. Cuando estés en el mismo lugar que ${esc(P.hostName())}, tocá "Juntarme".`)
-          : (!apart.length ? 'Van juntos. Vos elegís a dónde viajar; todos pueden explorar y descansar.'
-            : `${esc(apart.map((m) => m.name).join(', '))} ${apart.length > 1 ? 'andan' : 'anda'} por su cuenta. ${apart.length > 1 ? 'Pueden' : 'Puede'} volver con vos cuando quiera${apart.length > 1 ? 'n' : ''}.`)}</p>
-        ${!guest && room > 0 ? `<p class="pt-note is-room">${icon('key', 14)}<span>Pueden entrar ${room === 1 ? 'uno más' : `${room} más`} con el código <b>${esc(A.Link.prettyCode(P.code))}</b>.</span></p>` : ''}
-        ${A.Views.Duelo ? A.Views.Duelo.panel() : ''}
-        <div class="pt-actions">${actions.join('')}</div>`;
+        ${main}
+        <footer class="pt-foot">
+          <span class="pt-code-chip">${icon('key', 15)}<span>Código</span><b data-party-codeval>${esc(A.Link.prettyCode(P.code))}</b><button class="pt-copy-ic" data-party="copy" title="Copiar el código">${icon('copy', 15)}</button></span>
+          <span class="pt-foot-sp"></span>
+          ${duelBtn}${actions.join('')}
+        </footer>`;
     }
 
     return `
-      <div class="modal pt-modal" role="dialog" aria-modal="true" aria-label="Jugar en grupo">
+      <div class="modal pt-modal ${camp ? 'is-camp' : ''}" role="dialog" aria-modal="true" aria-label="Jugar en grupo">
         <header class="modal-header">
           <h2 class="modal-title">${icon('party', 26)}<span>Jugar en grupo</span></h2>
+          ${headExtra}
           <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
         </header>
         <div class="modal-body">${body}</div>
+      </div>`;
+  }
+
+  // ============================================================
+  // v3.87: el campamento (boceto D que eligió Anibal)
+  //   Un recuadro por lugar: los que van juntos, cada uno que anda por su
+  //   cuenta (o de viaje) y un lugar libre con el código. El fondo cambia
+  //   según el bioma del lugar.
+  // ============================================================
+
+  const CAMP_SKY = {
+    sea: 'sea', coast: 'sea', pirate: 'sea', abyss: 'deep',
+    forest: 'green', darkwood: 'green', grove: 'green', jungle: 'green', meadow: 'green', plains: 'green', hills: 'green', bloodwood: 'green', swamp: 'swamp',
+    desert: 'sand', village: 'sand', ruins: 'sand',
+    mountain: 'stone', cave: 'stone', machine: 'stone', factory: 'stone', lair: 'stone',
+    volcano: 'fire', hell: 'fire',
+    crypt: 'night', graveyard: 'night', gothic: 'night', dream: 'night', space: 'night', arcane: 'night', portal: 'night',
+    sky: 'sky',
+  };
+  function campTone(regionId) {
+    const r = regionId ? A.Data.getById('regions', regionId) : null;
+    return CAMP_SKY[r && r.biome] || 'sand';
+  }
+
+  function campsHtml(ordered, me, room) {
+    const P = A.Party;
+    const camps = [];
+    const byKey = {};
+    const hostM = ordered.find((m) => m.hid === P.hostHid);
+    for (const m of ordered) {
+      const withHost = m.hid === P.hostHid || m.together;
+      const key = withHost ? 'party' : m.online === false ? `off:${m.hid}` : m.traveling ? `road:${m.traveling.toId}` : `r:${m.regionId || ''}`;
+      if (!byKey[key]) {
+        const region = withHost ? (hostM && hostM.regionId) : (m.traveling ? m.traveling.toId : m.regionId);
+        byKey[key] = { key, region, people: [], withHost };
+        camps.push(byKey[key]);
+      }
+      byKey[key].people.push(m);
+    }
+    // el recuadro donde estás vos va primero
+    camps.sort((a, b) => (b.people.some((m) => m.hid === me) ? 1 : 0) - (a.people.some((m) => m.hid === me) ? 1 : 0));
+    const cols = camps.map((c) => `${c.people.length}fr`).concat(room > 0 ? ['minmax(170px, .8fr)'] : []).join(' ');
+    const out = camps.map((c) => {
+      const n = regionName(c.region);
+      const one = c.people[0];
+      const busyHost = c.withHost && hostM && hostM.busy;
+      let title;
+      let sub = '';
+      if (c.withHost) {
+        title = c.people.length > 1 ? `Juntos${n ? ` en ${n}` : ''}` : (n || 'Por su cuenta');
+        if (c.people.length === 1) sub = one.hid === me ? 'Vos guiás' : 'Por su cuenta';
+        if (busyHost) sub = c.people.length > 1 ? 'Peleando o de viaje' : 'Peleando, ya viene';
+      } else if (c.key.startsWith('off:')) {
+        title = 'Sin conexión'; sub = 'Se cortó la conexión';
+      } else if (c.key.startsWith('road:')) {
+        title = n ? `Camino a ${n}` : 'De viaje'; sub = 'Por su cuenta';
+      } else {
+        title = n || 'Por su cuenta'; sub = 'Por su cuenta';
+      }
+      const tone = c.key.startsWith('off:') ? 'off' : campTone(c.region);
+      const ic = c.withHost && c.people.length > 1 ? 'party' : 'map';
+      return `
+        <section class="pt-camp tone-${tone} ${c.people.some((m) => m.hid === me) ? 'is-mine' : ''}">
+          <h3 class="pt-camp-title">${icon(ic, 16)}<span>${esc(title)}</span></h3>
+          <div class="pt-figs">${c.people.map((m) => campFig(m, m.hid === me)).join('')}</div>
+          ${sub ? `<p class="pt-camp-sub">${esc(sub)}</p>` : ''}
+        </section>`;
+    });
+    if (room > 0) {
+      out.push(`
+        <section class="pt-camp is-free">
+          <h3 class="pt-camp-title">${icon('key', 16)}<span>${room === 1 ? 'Lugar libre' : `${room} lugares libres`}</span></h3>
+          <div class="pt-figs"><span class="pt-shadow">?</span></div>
+          <p class="pt-camp-sub">Pasale el código <b>${esc(A.Link.prettyCode(P.code))}</b> a un amigo</p>
+        </section>`);
+    }
+    return `<div class="pt-camps" style="grid-template-columns:${cols}">${out.join('')}</div>`;
+  }
+
+  function campFig(m0, isMe) {
+    const m = liveOf(m0);
+    const pet = m.pet;
+    const race = A.Data.getById('races', m.raceId);
+    const down = (m.hp || 0) <= 0;
+    const bar = (cls, cur, max, label) => `<span class="pt-cbar ${cls}" title="${esc(`${label} ${cur}/${max}`)}"><span class="pt-cfill" style="width:${pct(cur, max)}%"></span><span class="pt-cnum">${cur}/${max}</span></span>`;
+    return `
+      <div class="pt-fig ${isMe ? 'is-me' : ''} ${down ? 'is-down' : ''}">
+        <span class="pt-plate"><b>${esc(m.name)}</b>${m0.host ? `<span class="pt-badge is-host">${icon('crown', 12)}Guía</span>` : ''}${isMe ? '<span class="pt-badge">Vos</span>' : ''}</span>
+        <span class="pt-stand">
+          <span class="pt-fig-hero ${lk(m)}">${heroSprite(m, 104)}</span>
+          ${pet ? `<span class="pt-fig-pet ${pet.health <= 0 ? 'is-down' : ''}" title="${esc(`${pet.name} (nivel ${pet.level || 1}) ${pet.health}/${pet.maxHealth}`)}">${A.Sprites ? A.Sprites.petHtml({ species: pet.species, name: pet.name }, { size: 46 }) : ''}<span class="pt-pet-bar"><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></span></span>` : ''}
+        </span>
+        <span class="pt-fig-bars">
+          ${bar('is-hp', m.hp, m.maxHp, 'Vida')}
+          ${m.hasMagic ? bar('is-mp', m.mana, m.maxMana, 'Maná') : ''}
+        </span>
+        <small class="pt-fig-sub">${esc(race ? race.name : '')} · Nv ${m.level || 1}</small>
+        <span class="pt-fig-act">${isMe ? '' : tradeBtnHtml(m0)}</span>
       </div>`;
   }
 
@@ -272,6 +355,7 @@
         A.State.openModal('trade', {});
       });
     });
+    overlay.querySelectorAll('[data-party-view]').forEach((b) => b.addEventListener('click', () => { view = b.dataset.partyView; rerender(); }));
     if (A.Views.Duelo) A.Views.Duelo.bind(overlay); // v3.51
     const input = overlay.querySelector('[data-party-code]');
     if (input) {
