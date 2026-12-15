@@ -2,6 +2,38 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.97.0: la Plaza, todos en un mismo mundo
+
+Anibal pidió que estemos todos conectados en un solo mundo y que podamos juntarnos con todos o solo con algunos. Eligió hacerlo con PeerJS (gratis, sin servidor ni cuentas).
+
+- **En el mundo ahora.** Apenas abrís el juego con tu personaje entrás a la Plaza. En el panel **Grupo** ves a todos los que están jugando: raza, nivel, dónde están, si andan solos o en el grupo de alguien, y si están peleando o viajando. El botón Grupo muestra un numerito con cuántos más hay.
+- **Invitar a todos o a algunos.** "Invitar a todos" o marcás a quiénes y "Invitar a los elegidos". Si no tenés grupo, se abre solo. A ellos les aparece un cartel abajo a la derecha: **"Fulano te invita a su grupo"** con Unirme / Ahora no. Ya no hace falta pasar el código (sigue andando igual para quien lo quiera usar).
+- **Pedir jugar.** Al lado de cada uno: le aparece "Fulano quiere jugar con vos"; si acepta, entrás a su grupo solo.
+- **Sin servidor.** El primero que abre el juego sostiene la Plaza; si se va, otro la toma solo en unos segundos y todos se vuelven a anotar. Si se corta la Plaza, el grupo sigue igual.
+- **No aparecer.** Abajo de la lista, para que nadie te vea ni te invite (se vuelve con "Aparecer en el mundo").
+- Los grupos siguen siendo de hasta 4.
+- Código: `js/net/plaza.js` (A.Plaza), `js/views/plaza.js` (lista, carteles, numerito) y `css/plaza.css`. En el panel de grupo, el botón "Mundo" muestra la lista estando en grupo.
+
+## Versión 3.96.0: la crónica nueva y el cinturón de objetos y hechizos
+
+Anibal pidió que la crónica muestre el daño de las pasivas y que se entienda el orden de ataque, y que las ventanas de pelea no scrolleen. Eligió el boceto D para la crónica y el C para las ventanas.
+
+- **Crónica por ronda.** Cada ronda es una tarjeta: arriba, cómo quedó cada uno (barra de vida con lo que perdió rayado) y de dónde vino cada daño ("Lobo A 15", "Sangrado 3"). Las pasivas van en violeta: **Apoyo orbital** ahora dice cuánto le hizo la nave a cada uno (antes ese daño no aparecía). Los que no cambiaron van chiquitos en "Sin cambios".
+- **El orden de los turnos, numerado:** 1, 2, 3… en una línea por turno, con quién, qué hizo (el nombre de la habilidad o el hechizo), a quién y cuánto.
+- **"Ver lo que pasó contado"** abre las frases de siempre de esa ronda; con "Ver tiradas" muestran los dados. Igual en "Ver entera".
+- **Usar objeto y Lanzar hechizo como cinturón:** una barra baja arriba de los botones, con los objetos (o hechizos) por tipo (Curar, Maná, Mejoras, Comida, Pergaminos / Daño, Contra ellos, Protegerte, Curar) y teclas 1-9. Arriba, la ficha del elegido con lo que hace en números (+12–40 de vida, 2d8 de daño), cuántos usos sin gastar el turno te quedan o tu maná, y a quién: tocá a vos, a tu mascota, a un compañero o al enemigo. Tocar el mismo casillero otra vez o Enter lo usa; Esc cierra. La pelea se sigue viendo.
+- **Arreglo:** en la pantalla de Victoria, "Leer la crónica completa" se desplegaba abajo y quedaba cortada (la pantalla no tiene scroll). Ahora abre la crónica en grande.
+- Código: crónica en `chronicleHtml`/`roundHtml` de `js/views/combat.js` (la de frases quedó como `storyHtml`) y `css/cronica.css`; cinturón en `js/views/cinturon.js` (registra los modales `combat-item` y `combat-spell`) y `css/cinturon.css`.
+## Versión 3.95.1: el grupo ya no redibuja todo con cada cosa
+
+- Pedido de Anibal: en grupo, cada vez que alguno hacía algo (aunque fuera abrir el menú o guardar) a los demás se les volvía a dibujar la ficha del costado (dos veces), la barra de crónicas, el botón del grupo, la pantalla del viaje y la de la pelea, aunque nada hubiera cambiado.
+- Ahora cada foto que manda el anfitrión se compara con lo que ya hay y **solo se redibuja lo que cambió de verdad** (tu héroe, los compañeros, el lugar, la hora, el viaje, la pelea).
+- El anfitrión **no manda una foto si es igual a la última** que le llegó a ese compañero.
+- La ficha, las crónicas y el botón del grupo no se tocan si quedaron iguales. El mapa solo se rehace si alguien del grupo cambió de lugar, y la ficha del lugar ya no vuelve arriba sola.
+- Medido con 2 jugadores de prueba: 20 guardadas del anfitrión antes redibujaban unos 260 pedazos de pantalla del compañero en el pueblo y 350 en la pelea; ahora 0 en el pueblo, y en la pelea solo lo que pasa de verdad (los turnos de cada uno).
+- Revisión general: crear personaje, ventanas, mapa, NPC y varias peleas seguidas sin errores en la consola; el chequeo de datos da 0 avisos; no quedan oyentes colgados al entrar y salir de pantallas. Grupo probado con 2 y 3 jugadores (pelea juntos, viaje votado, separarse y juntarse).
+- No cambian los mensajes del grupo (sigue la versión 72), pero conviene que actualicen todos.
+
 ## Versión 3.95.0: los objetos también tienen su propio dibujo
 
 - Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).

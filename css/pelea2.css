@@ -604,3 +604,11 @@
 .cb-face-op { font-size: 10.5px; color: var(--text-muted, #6b5f4c); margin: 0 1px; font-variant-numeric: tabular-nums; }
 .dice-pill.is-heal { background: #e3f1dd; border-color: #9cc48d; color: #2f6b22; }
 .cb-face-op.is-crit { color: #a0400f; font-weight: 700; }
+
+/* v3.90.1: "Leer la crónica completa" abre la crónica en grande (antes se desplegaba abajo y quedaba cortada, sin scroll) */
+.cb-res2 .cb-result-logbtn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 5px 12px; border: 1px solid rgba(140, 105, 50, 0.45); border-radius: 999px;
+  background: rgba(255, 250, 235, 0.7); color: #6a4a14; font-size: 13px; cursor: pointer;
+}
+.cb-res2 .cb-result-logbtn:hover { background: #fff3c8; border-color: #b48a22; }

@@ -1419,7 +1419,8 @@
     return `<div class="cb-minor side-${side} kind-${esc(fx.kind || 'note')} tone-${(e.say && e.say.tone) || 'neutral'}"><span class="cb-minor-ic">${ic}</span><span class="cb-minor-text">${textHtml(e)}${rolls && e.roll != null ? rollsHtml(e) : ''}</span></div>`;
   }
 
-  function chronicleHtml(entries, opts = {}) {
+  /** La crónica contada (frases), como era antes de v3.93.0: ahora va dentro de "Ver lo que pasó contado". */
+  function storyHtml(entries, opts = {}) {
     const c = opts.combat || A.State.combat;
     const out = [];
     let group = null; // { actor, target, side, avatar, mains: [], before: [], after: [], ally }
@@ -1505,6 +1506,213 @@
     flushTech();
     return out.length ? out.join('') : '<div class="cb-line is-empty">Todavía no pasó nada.</div>';
   }
+
+  // ============================================================
+  // v3.93.0: la crónica como "resumen de ronda" (Anibal eligió el boceto D)
+  // Cada ronda: arriba, cómo quedó cada uno y de dónde vino cada daño (las
+  // pasivas también, como Apoyo orbital); abajo, el orden de los turnos
+  // numerado (1, 2, 3...) en una línea por turno; y "Ver lo que pasó
+  // contado" abre las frases de siempre, con las tiradas si las pedís.
+  // ============================================================
+  const storyOpen = {}; // `${combatId}:${ronda}` → true/false (si abriste o cerraste "contado")
+
+  /** Cómo se llama la clave en la foto de vida (_hp): solo usa player/pet, en grupo hero:/pet:. */
+  function snapKey(key, snap) {
+    if (!snap) return key;
+    if (snap[key] != null) return key;
+    if (key === `hero:${localHid()}` && snap.player != null) return 'player';
+    if (key === `pet:${localHid()}` && snap.pet != null) return 'pet';
+    return key;
+  }
+  /** La clave de la foto (_hp) en la clave de la crónica (hero:/pet:/enemy:/ally:). */
+  function unitKeyOf(k) {
+    if (k === 'player') return `hero:${localHid()}`;
+    if (k === 'pet') return `pet:${localHid()}`;
+    return k;
+  }
+  function unitOf(key, c) {
+    const k = String(key || '');
+    if (k.startsWith('hero:')) {
+      const hid = k.slice(5);
+      const h = hid === localHid() ? me() : heroOf(hid);
+      return h ? { side: 'us', max: h.maxHp, ava: (n) => (A.Sprites ? A.Sprites.heroFor(h, { size: n }) : '') } : null;
+    }
+    if (k.startsWith('pet:')) {
+      const hid = k.slice(4);
+      const h = hid === localHid() ? me() : heroOf(hid);
+      const pet = h && h.pet;
+      return pet ? { side: 'us', max: pet.maxHealth || pet.health, ava: (n) => (A.Sprites ? A.Sprites.petHtml(pet, { size: n }) : '') } : null;
+    }
+    if (k.startsWith('ally:') && c) {
+      const a = (c.allies || []).find((x) => `ally:${x.aid}` === k);
+      return a ? { side: 'us', max: a.maxHp || a.hp, ava: (n) => (A.Sprites ? A.Sprites.html(a.species || 'lobo', { size: n, flip: true }) : '') } : null;
+    }
+    if (k.startsWith('enemy:') && c) {
+      const e = (c.enemies || []).find((x) => `enemy:${x.instanceId}` === k);
+      return e ? { side: 'them', max: e.maxHp, ava: (n) => (A.Sprites ? A.Sprites.html(e, { size: n }) : '') } : null;
+    }
+    return null;
+  }
+  const short = (t) => String(t || '').replace(/\s+/g, ' ').replace(/[.。]\s*$/, '').trim();
+  /** El nombre de lo que hizo: el hechizo, la habilidad o "Ataque". */
+  function actLabel(e) {
+    const fx = e.fx || {};
+    if (e.spell) return e.spell;
+    const sid = fx.skill || e.skill;
+    const sk = sid && A.Skills && A.Skills.get ? A.Skills.get(sid) : null;
+    if (sk && sk.name) return sk.name;
+    const par = String(e.text || '').match(/\(([^()]+)\)\s*$/);
+    if (par) return par[1];
+    if (fx.kind === 'cast') { const m = String(e.text || '').match(/ usa (.+?)(?: contra | sobre | en |\.|$)/); if (m) return m[1]; }
+    if (fx.kind === 'heal') return 'Cura';
+    if (fx.kind === 'flee') return 'Huir';
+    if (fx.kind === 'summon') return 'Llama ayuda';
+    if (fx.kind === 'attack') return 'Ataque';
+    return short(e.text) || 'Acción';
+  }
+  function passiveName(e) {
+    const fx = e.fx || {};
+    if (fx.orbital) return 'Apoyo orbital';
+    const id = e.passive || fx.passive;
+    const d = id && A.Passives && A.Passives.LIST ? A.Passives.LIST[id] : null;
+    if (d && d.name) return d.name;
+    if (id === 'mente_expansiva') return 'Apoyo orbital';
+    return '';
+  }
+  const EFFECT_WORD = { bleed: 'Sangrado', poison: 'Veneno', fire: 'Fuego', burn: 'Fuego', shock: 'Descarga', cold: 'Frío', frost: 'Frío', regen: 'Regeneración', curse: 'Maldición', thorns: 'Espinas' };
+
+  function chronicleHtml(entries, opts = {}) {
+    const c = opts.combat || A.State.combat;
+    const list = entries || [];
+    if (!list.length) return '<div class="cb-line is-empty">Todavía no pasó nada.</div>';
+    // en rondas
+    const intro = []; const rounds = []; let R = null;
+    for (const e of list) {
+      if (e.type === 'turn-header') { R = { n: e.turnNumber, head: e, items: [], tail: [] }; rounds.push(R); continue; }
+      const k = e.fx && e.fx.kind;
+      if (!R) { intro.push(e); continue; }
+      if (k === 'reward' || k === 'defeat' || (e.type === 'loot')) R.tail.push(e); else R.items.push(e);
+    }
+    const out = [];
+    if (intro.length) out.push(storyHtml(intro, { ...opts, combat: c }));
+    rounds.forEach((r, i) => {
+      const end = (rounds[i + 1] && rounds[i + 1].head._hp) || (r.items.length ? r.items[r.items.length - 1]._hp : null) || r.head._hp;
+      out.push(roundHtml(r, r.head._hp || {}, end || {}, c, opts));
+      if (r.tail.length) out.push(storyHtml(r.tail, { ...opts, combat: c }));
+    });
+    return out.join('');
+  }
+
+  function roundHtml(r, start, end, c, opts) {
+    // ---- quién le hizo cuánto a quién ----
+    const got = {}; // unitKey → [{n, why, pas, heal}]
+    const add = (to, x) => { if (!to) return; (got[to] = got[to] || []).push(x); };
+    for (const e of r.items) {
+      const fx = e.fx || {};
+      if ((fx.kind === 'attack' || fx.kind === 'spell') && e.dmg > 0 && fx.target) {
+        const actor = normKey(fx.actor || (e.type === 'player' ? 'player' : e.type === 'pet' ? 'pet' : null), e);
+        // una pasiva que pega (la nave): no la que solo "se activó" en ese golpe (Determinación, etc.)
+        const pn = fx.orbital || fx.passive ? passiveName(e) : '';
+        add(normKey(fx.target, e), { n: e.dmg, why: pn || (e.spell ? e.spell : keyName(actor, c)), pas: !!pn });
+      } else if (fx.kind === 'tick' && fx.amount > 0) {
+        add(normKey(fx.target, e), { n: fx.amount, why: passiveName(e) || EFFECT_WORD[fx.effect] || 'Efecto', pas: !!passiveName(e) });
+      } else if (fx.kind === 'heal' && fx.amount > 0) {
+        add(normKey(fx.target || fx.actor, e), { n: fx.amount, why: actLabel(e) === 'Cura' ? keyName(normKey(fx.actor, e), c) : actLabel(e), heal: true });
+      }
+    }
+    const units = Object.keys(start).filter((k) => !/^mana/.test(k)).map((k) => ({ snap: k, key: unitKeyOf(k) }));
+    const cards = []; const calm = [];
+    for (const u of units) {
+      const info = unitOf(u.key, c); if (!info) continue;
+      const before = start[u.snap]; const after = end[u.snap] != null ? end[u.snap] : before;
+      if (before != null && before <= 0 && after <= 0) continue; // ya estaba caído
+      const lst = got[u.key] || [];
+      const dmg = lst.filter((x) => !x.heal).reduce((t, x) => t + x.n, 0);
+      const heal = lst.filter((x) => x.heal).reduce((t, x) => t + x.n, 0);
+      if (!lst.length && before === after) { calm.push(`<span class="cr-calm-u" title="${esc(keyName(u.key, c))}: sin cambios">${info.ava(24)}</span>`); continue; }
+      const max = Math.max(1, info.max || before || 1);
+      const pAfter = Math.max(0, Math.min(100, Math.round((Math.max(0, after) / max) * 100)));
+      const pLost = Math.max(0, Math.min(100 - pAfter, Math.round((Math.max(0, before - after) / max) * 100)));
+      const chips = [dmg ? `<span class="cr-n is-dmg is-${info.side}">−${dmg}</span>` : '', heal ? `<span class="cr-n is-heal">+${heal}</span>` : ''].join('');
+      const why = lst.map((x) => `<span class="cr-why ${x.pas ? 'is-pas' : ''} ${x.heal ? 'is-heal' : ''}">${esc(x.why)} ${x.heal ? '+' : ''}${x.n}</span>`).join('');
+      cards.push(`
+        <div class="cr-unit side-${info.side} ${after <= 0 ? 'is-down' : ''}">
+          <span class="cr-ava">${info.ava(32)}</span>
+          <span class="cr-ub">
+            <span class="cr-un"><b>${esc(keyName(u.key, c))}</b>${chips}</span>
+            <span class="cr-hp is-${info.side}"><i style="width:${pAfter}%"></i><s style="left:${pAfter}%;width:${pLost}%"></s><em>${Math.max(0, after)}/${max}</em></span>
+            ${why ? `<span class="cr-whys">${why}</span>` : ''}
+          </span>
+        </div>`);
+    }
+    // ---- el orden: un renglón por turno ----
+    const turns = []; let T = null; let pending = [];
+    const turnFor = (actor) => { T = { actor, parts: [], pre: [] }; turns.push(T); return T; };
+    const minorPart = (e) => {
+      const fx = e.fx || {};
+      const pn = passiveName(e);
+      if (fx.kind === 'buff' && pn) return { pas: pn, text: '' };
+      if (fx.quiet) return null; // el maná de cada turno: ya se ve en la barra
+      const said = short(e.say && e.say.text);
+      const txt = said && said.length <= 70 ? said : (short(e.text) || said);
+      if (!txt) return null;
+      return { minor: true, html: `${icon(fx.kind === 'tick' ? (fx.effect || 'poison') : fx.kind === 'stun' || fx.kind === 'status' ? 'hourglass' : fx.kind === 'death' ? 'skull' : fx.kind === 'heal' ? 'heart' : (fx.icon || 'feather'), 12)}${esc(txt)}${resultTag(e)}`, pas: pn };
+    };
+    for (const e of r.items) {
+      const fx = e.fx || {};
+      if (!fx.kind) continue; // reglas y cuentas sueltas: en "contado" con las tiradas
+      if (fx.orbital) {
+        // la nave: una sola chapita con el daño a cada uno
+        const t = T || turnFor(normKey('player', e));
+        let chip = t.parts.find((x) => x.orbital);
+        if (!chip) { chip = { orbital: true, pas: 'Apoyo orbital', hits: [] }; t.parts.push(chip); }
+        chip.hits.push(`${esc(keyName(normKey(fx.target, e), c))} ${e.dmg > 0 ? `<b>−${e.dmg}</b>` : '<b>0</b>'}`);
+        continue;
+      }
+      if (fx.kind === 'buff' && (e.passive === 'mente_expansiva')) {
+        const t = T && T.actor === normKey('player', e) ? T : turnFor(normKey('player', e));
+        if (!t.parts.find((x) => x.orbital)) t.parts.push({ orbital: true, pas: 'Apoyo orbital', hits: [] });
+        continue;
+      }
+      if (!isMainEntry(e)) { const m = minorPart(e); if (m) pending.push({ e, m }); continue; }
+      const actor = normKey(fx.actor || (e.type === 'player' ? 'player' : e.type === 'pet' ? 'pet' : null), e) || `x:${turns.length}`;
+      // lo suelto: lo del que viene va antes de su turno; lo demás, al turno anterior
+      const mine = pending.filter((x) => normKey(whoKey(x.e.fx), x.e) === actor);
+      const rest = pending.filter((x) => !mine.includes(x));
+      if (rest.length) { if (T) T.parts.push(...rest.map((x) => x.m)); else (turnFor(null)).parts.push(...rest.map((x) => x.m)); }
+      pending = [];
+      if (!T || T.actor !== actor) turnFor(actor);
+      if (mine.length) T.pre.push(...mine.map((x) => x.m));
+      const target = normKey(fx.target, e);
+      T.parts.push({ html: `${esc(actLabel(e))}${target && target !== actor ? ` <span class="cr-to">→ ${esc(keyName(target, c))}</span>` : ''}${resultTag(e)}` });
+    }
+    if (pending.length) { if (T) T.parts.push(...pending.map((x) => x.m)); else turnFor(null).parts.push(...pending.map((x) => x.m)); }
+    const part = (x, i) => {
+      if (x.orbital) return `<span class="cr-pas">${icon('signal', 12)}<b>Apoyo orbital</b>${x.hits.length ? ` ${x.hits.join(' · ')}` : ''}</span>`;
+      if (x.minor) return `<span class="cr-minor ${x.pas ? 'is-pas' : ''}">${x.html}</span>`;
+      if (x.pas && !x.html) return `<span class="cr-pas">${icon('star', 12)}<b>${esc(x.pas)}</b></span>`;
+      return `<span class="cr-act">${i ? '<i class="cr-sep">·</i> ' : ''}${x.html}</span>`;
+    };
+    let n = 0;
+    const seq = turns.map((t) => {
+      const who = t.actor ? unitOf(t.actor, c) : null;
+      if (!t.actor || !who) return `<li class="cr-turn is-loose"><span class="cr-parts">${[...t.pre, ...t.parts].map(part).join('')}</span></li>`;
+      n += 1;
+      return `<li class="cr-turn side-${who.side}"><span class="cr-num">${n}</span><span class="cr-who">${who.ava(24)}<b>${esc(keyName(t.actor, c))}</b></span><span class="cr-parts">${[...t.pre, ...t.parts].map(part).join('')}</span></li>`;
+    }).join('');
+    const sk = `${c ? c.id : ''}:${r.n}`;
+    const open = storyOpen[sk] != null ? storyOpen[sk] : false;
+    const told = r.items.filter((e) => (e.say && e.say.text) || (opts.rolls && e.text)).length;
+    return `
+      <section class="cr-round">
+        <header class="cr-rhead"><span>Ronda ${r.n}</span></header>
+        ${cards.length ? `<div class="cr-units">${cards.join('')}</div>` : ''}
+        ${calm.length ? `<div class="cr-calm"><span>Sin cambios</span>${calm.join('')}</div>` : ''}
+        ${seq ? `<ol class="cr-seq">${seq}</ol>` : ''}
+        ${told ? `<details class="cr-story" data-story="${esc(sk)}" ${open ? 'open' : ''}><summary>Ver lo que pasó contado${opts.rolls ? ', con las tiradas' : ''}</summary><div class="cr-story-body">${storyHtml(r.items, { ...opts, combat: c })}</div></details>` : ''}
+      </section>`;
+  }
+
   let techOpen = false; // v3.19: si dejaste abierto "Reglas y orden de turnos"
 
   // ============================================================
@@ -1672,20 +1880,10 @@
             ${chips.length ? `<div class="cb-res-label">${lost ? 'Lo que pasó' : 'Lo que ganaste'}</div><div class="cb-rewards">${chips.join('')}</div>` : ''}
             ${xpHtml}
             <button type="button" class="btn-primary cb-continue" data-combat-action="finish">Continuar</button>
-            <details class="cb-result-log" data-result-log>
-              <summary>Leer la crónica completa</summary>
-              <div class="combat-result-log">${chronicleHtml(c.log, { rolls: showRolls, combat: c })}</div>
-            </details>
+            <button type="button" class="cb-result-logbtn" data-combat-action="show-full-log" title="Toda la crónica en grande, con las tiradas">${icon('book', 14)}<span>Leer la crónica completa</span></button>
           </div>
         </div>
       </section>`;
-    // v3.9: al abrir la crónica, arranca en la última ronda
-    const det = mainEl.querySelector('[data-result-log]');
-    if (det) det.addEventListener('toggle', () => {
-      if (!det.open) return;
-      const box = det.querySelector('.combat-result-log');
-      requestAnimationFrame(() => { if (box) box.scrollTop = box.scrollHeight; });
-    });
   }
 
   // ============================================================
@@ -1825,6 +2023,7 @@
   function onTechToggle(ev) {
     const d = ev.target;
     if (d && d.classList && d.classList.contains('cb-tech-group')) techOpen = d.open;
+    if (d && d.dataset && d.dataset.story) storyOpen[d.dataset.story] = d.open; // v3.93.0
   }
 
   const CombatView = {

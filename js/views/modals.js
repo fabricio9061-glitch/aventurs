@@ -1914,6 +1914,8 @@
 
   const Modals = {
     render,
+    // v3.93.0: el cinturón (views/cinturon.js) usa lo mismo para saber a quién y qué dice cada hechizo
+    pickTargets, needsAllyPick, spellDescLine, schoolMetaTxt,
     confirm({ title, body, onConfirm, danger }) {
       confirmCallback = onConfirm;
       A.State.openModal('confirm', { title, body, danger });
