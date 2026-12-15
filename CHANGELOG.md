@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.86.0: entrar al grupo aunque tu compañero esté peleando
+
+- Pedido de Anibal: si el que guía el grupo estaba peleando o viajando, el que quería entrar se quedaba esperando con la ruedita hasta que terminara.
+- El motivo: lo que comparten (peleas, viajes, escenas) corre en la compu del que guía, y no se puede sumar a alguien en medio de una pelea que ya empezó.
+- **Ahora:** entrás al grupo al instante, pero afuera (por tu cuenta). En tu barra dice "Peleando, ya viene" y, apenas termina la pelea o el viaje, **se juntan solos** si siguen en el mismo lugar.
+- Lo mismo si ya estabas en el grupo por tu cuenta y tocás "Juntarme" mientras el otro pelea: queda anotado ("Esperando…") y se juntan solos al terminar.
+
 ## Versión 3.85.0: los kaijus de verdad, y Tsunagor vive en el mar
 
 - **Tsunagor, el Rey del Abismo**, tiene dibujo propio: un lagarto gigante parado en dos patas, patas como columnas, cola enorme, la boca rugiendo y dos filas de placas dentadas en el lomo con una luz azul adentro. Sus crías (Cría del abismo) son igual pero chicas y cabezonas.
@@ -17,6 +24,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - Maná: menor en frasquito cónico, normal en botella alta con estrella, mayor en matraz con luna, suprema en bola de cristal sobre un pie dorado, divina en frasco de plata con una gema y estrellas adentro.
   - Antídoto con hoja, purificadora en forma de gota con un sol, fuerza en botellón con aros de hierro, lodo en vasija de barro, piel de piedra en frasco de piedra, velocidad con un ala, regeneración con un brote, invisibilidad casi transparente, contra el fuego con escudo y llama, contra el frío con bufanda, vial de sangre con tapón negro, elixir de vida en forma de corazón con corona y elixir eterno en tres capas (luz, fuego y estrellas).
 - Los dibujos van por el id de cada poción, así que si le cambiás el nombre no se pierden.
+
 ## Versión 3.84.0: los duelos ya no te devuelven la vida y el maná
 
 - Al terminar un duelo, la vida y el maná de cada jugador quedan como terminó la pelea (antes volvían a como estaban antes de empezar).
@@ -31,6 +39,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - El dado que salió **al máximo** se ve dorado; el que salió **1**, rojizo.
 - En un **crítico** aparece **×2** (o lo que multiplique) después de los dados, así se entiende de dónde sale el número.
 - Se ve con la tilde **Ver tiradas** de la crónica, como el resto de las tiradas.
+
 ## Versión 3.82.2: peleas con muchos enemigos más claras
 
 - Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
@@ -449,6 +458,7 @@ Ningún dragón usa ya el dibujo genérico. Cada uno tiene pose y forma propias 
 - El jefe más fuerte de los dragones ahora se llama **Brasanegra** y tiene dibujo nuevo, propio: de frente, con el cuerpo de basalto, las alas abiertas con el borde encendido, cuernos que se tuercen hacia atrás, ojos de brasa y la boca con fuego adentro. Por el pecho le corren ríos de lava que salen del corazón.
 - Su guarida es el **Trono de Brasanegra** y su trofeo la **Escama de Brasanegra**. Las misiones lo nombran así.
 - Sus placas de metal ahora son una **Coraza de basalto**: hace lo mismo (−4 a cada golpe de arma hasta la mitad de la vida, después se le parte).
+
 ## Versión 3.53.15: Alafeliz nueva
 
 - **Alafeliz** tiene dibujo propio: una dragoncita-hada verde, como lagartija-rana, con ojos amarillos saltones y una sonrisa enorme con la lengua rosa. Alas de mariposa celestes, violetas y rosas con borde naranja, bracitos y patitas violetas, cola rayada que se enrosca y polvito de hada alrededor. Vuela y aletea.
@@ -579,6 +589,7 @@ Ningún dragón usa ya el dibujo genérico. Cada uno tiene pose y forma propias 
 - "Huir" en un duelo es **Rendirse**: si sos el último de tu equipo, perdés el duelo; si no, te corrés y tu equipo sigue.
 - Las mascotas miran desde afuera. Cada personaje lleva la cuenta de sus duelos ganados y perdidos.
 - Todos tienen que tener esta versión (cambian los mensajes del grupo).
+
 ## Versión 3.50.1: los efectos aparecen recién cuando el golpe llega
 
 - En la pelea, las chapitas de efecto (quemado, veneno, aturdido, −DEF...) ya no aparecen en las criaturas antes de que el ataque o el hechizo las toque. Antes se veía cuáles iban a quedar afectadas antes del golpe.

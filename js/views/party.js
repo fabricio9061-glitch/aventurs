@@ -356,6 +356,7 @@
       return { cls: 'near', icon: 'party', short: n ? `Con vos en ${n}` : 'Con vos', long: n ? `Va con vos (${t ? `camino a ${n}` : n})` : 'Va con vos' };
     }
     if (m.online === false) return { cls: 'far', icon: 'warning', short: 'Sin conexión', long: 'Se cortó la conexión' };
+    if (m.host && m.busy && !t && (!m.regionId || m.regionId === here)) return { cls: 'here', icon: 'swords', short: 'Peleando, ya viene', long: 'Está en medio de algo. Se juntan solos apenas termine' };
     if (t) { const n = regionName(t.toId); return { cls: 'road', icon: 'map', short: n ? `Yendo a ${n}` : 'De viaje', long: `Por su cuenta, viajando${n ? ` a ${n}` : ''}` }; }
     if (m.regionId && m.regionId === here) return { cls: 'here', icon: 'map', short: 'Acá, por su cuenta', long: 'Está en tu mismo lugar, pero por su cuenta' };
     const n = regionName(m.regionId);
@@ -380,6 +381,10 @@
       const hm = P.member(P.hostHid);
       const here = A.State.world ? A.State.world.regionId : null;
       if (hm && hm.traveling) return { html: btn('map', 'map', 'Ver en el mapa', 'is-ghost', `data-region="${esc(hm.traveling.toId)}"`), hint: `${host} va camino a ${regionName(hm.traveling.toId) || 'otro lugar'}.` };
+      if (hm && hm.busy && (!hm.regionId || hm.regionId === here)) {
+        const waiting = hm.hid && P.member(P.localHid) && P.member(P.localHid).joinAfter;
+        return { html: btn('regroup', 'party', waiting ? 'Esperando…' : `Juntarme con ${host}`, 'is-go', waiting || busyNow ? 'disabled' : ''), hint: `${host} está peleando. ${waiting ? 'Se juntan' : 'Tocá y se juntan'} solos apenas termine.` };
+      }
       if (!hm || !hm.regionId || hm.regionId === here) return { html: btn('regroup', 'party', `Juntarme con ${host}`, 'is-go', busyNow ? 'disabled' : ''), hint: `${host} está acá.` };
       // v3.82: otro compañero está acá, por su cuenta: se pueden juntar (el que toca guía el grupo)
       const mates = P.matesHere ? P.matesHere() : [];

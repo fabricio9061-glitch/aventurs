@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 67;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63 · v3.82.0: 64 · v3.82.1: 65 · v3.84.0: 66 · v3.85.0: 67)
+  const VERSION = 68;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63 · v3.82.0: 64 · v3.82.1: 65 · v3.84.0: 66 · v3.85.0: 67 · v3.86.0: 68)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
@@ -488,7 +488,7 @@
         // mientras hay algo compartido en curso, manda la copia de acá
         if (hostBusy() && P.members[hid] && P.members[hid].together) return;
         addToRegistry(hid, msg.hero);
-        P.members[hid] = memberOf(msg.hero, { together: P.members[hid] ? P.members[hid].together : true, regionId: P.members[hid] && !P.members[hid].together ? P.members[hid].regionId : (A.State.world && A.State.world.regionId) });
+        P.members[hid] = memberOf(msg.hero, { together: P.members[hid] ? P.members[hid].together : true, regionId: P.members[hid] && !P.members[hid].together ? P.members[hid].regionId : (A.State.world && A.State.world.regionId), joinAfter: !!(P.members[hid] && P.members[hid].joinAfter) });
         changed();
         scheduleSnap();
         return;
@@ -570,8 +570,9 @@
       return;
     }
     if (!msg.hero || !msg.hero.name) return;
-    // Si la pelea o el viaje ya empezaron, que espere a que terminen
-    if (hostBusy()) { A.Link.send({ t: 'busy', name: A.State.me().name }, peerId); return; }
+    // v3.83: si la pelea, el viaje o la escena ya empezaron, entra igual al grupo,
+    // pero afuera (por su cuenta). Apenas termine, se juntan solos si siguen en el mismo lugar.
+    const busy = hostBusy();
     let hid = known || String(msg.hid || 'invitado');
     if (!known) { const base = hid; let n = 2; while (P.members[hid]) hid = `${base}#${n++}`; }
     const hero = msg.hero;
@@ -582,14 +583,17 @@
     const hostRegion = A.State.world ? A.State.world.regionId : null;
     const guestRegion = msg.world && msg.world.regionId ? msg.world.regionId : null;
     const sameSpot = !guestRegion || !hostRegion || guestRegion === hostRegion;
-    P.members[hid] = memberOf(hero, { together: sameSpot, regionId: sameSpot ? hostRegion : guestRegion });
+    const together = sameSpot && !busy;
+    P.members[hid] = memberOf(hero, { together, regionId: sameSpot ? hostRegion : guestRegion, joinAfter: sameSpot && busy });
     P.sent[hid] = {};
     P.outChron[hid] = [];
     P.outNotes[hid] = [];
     P.status = 'connected';
-    A.Link.send({ t: 'welcome', hid, hostHid: P.hostHid, code: P.code, members: membersList(), together: sameSpot }, peerId);
+    A.Link.send({ t: 'welcome', hid, hostHid: P.hostHid, code: P.code, members: membersList(), together, wait: sameSpot && busy }, peerId);
     A.State.addChronicle({ type: 'system', text: `${hero.name} se unió a tu grupo.` });
-    toast(sameSpot ? `${hero.name} se unió a tu grupo.` : `${hero.name} se unió a tu grupo desde ${regionName(guestRegion)}: cuando llegue acá, pueden juntarse.`, 'good');
+    toast(together ? `${hero.name} se unió a tu grupo.`
+      : sameSpot ? `${hero.name} se unió a tu grupo. Espera afuera: se juntan apenas termines.`
+        : `${hero.name} se unió a tu grupo desde ${regionName(guestRegion)}: cuando llegue acá, pueden juntarse.`, 'good');
     changed();
     sendSnap(hid);
     scheduleSnap(); // v3.2: los que ya estaban también se enteran
@@ -599,7 +603,8 @@
     if (!hid || !P.members[hid]) return;
     const m = P.members[hid];
     if (msg.on) {
-      if (hostBusy()) { A.Link.send({ t: 'busy', name: A.State.me().name, regroup: true }, peerId); return; }
+      // v3.83: si estás en medio de algo, queda anotado y se juntan solos apenas termines
+      if (hostBusy()) { m.joinAfter = true; A.Link.send({ t: 'busy', name: A.State.me().name, regroup: true, later: true }, peerId); changed(); scheduleSnap(); return; }
       // v3.9: para juntarse tienen que estar en el mismo lugar
       const here = A.State.world ? A.State.world.regionId : null;
       const there = msg.regionId || m.regionId;
@@ -766,8 +771,23 @@
     if (snapTimer) return;
     snapTimer = setTimeout(() => {
       snapTimer = null;
+      joinWaiting();
       for (const hid of guestHids()) sendSnap(hid);
     }, SNAP_MS);
+  }
+
+  /** v3.83: los que entraron mientras peleabas o viajabas se juntan solos apenas terminás. */
+  function joinWaiting() {
+    if (hostBusy()) return;
+    const here = A.State.world ? A.State.world.regionId : null;
+    for (const hid of guestHids()) {
+      const m = P.members[hid];
+      if (!m || !m.joinAfter) continue;
+      m.joinAfter = false;
+      if (m.together || m.online === false || m.traveling || !P.peerOf[hid]) continue;
+      if (here && m.regionId && m.regionId !== here) continue;
+      A.Link.send({ t: 'invite', name: A.State.me().name }, P.peerOf[hid]);
+    }
   }
 
   function pickWorld(w) {
@@ -813,7 +833,7 @@
     if (!m || !peerId) return;
     const snap = { t: 'snap', v: VERSION, hostHid: P.hostHid, together: !!m.together };
     // la ficha del anfitrión al día
-    P.members[P.hostHid] = memberOf(A.State.me(), { together: true, host: true });
+    P.members[P.hostHid] = memberOf(A.State.me(), { together: true, host: true, busy: hostBusy() });
     snap.members = membersList();
     if (m.together) {
       const busy = hostBusy();
@@ -998,6 +1018,7 @@
         setRegistry(P.localHid, A.State.me());
         A.State.addChronicle({ type: 'system', text: `Te uniste al grupo de ${hostName()}.` });
         if (P.together) toast(`Te uniste al grupo de ${hostName()}.`, 'good');
+        else if (msg.wait) toast(`Te uniste al grupo de ${hostName()}. Está peleando o viajando: esperás afuera y se juntan apenas termine.`, 'good');
         else {
           const hm = P.members[P.hostHid];
           toast(`Te uniste al grupo de ${hostName()}. Está en ${regionName(hm && hm.regionId)}: viajá hasta ahí y tocá "Juntarse".`, 'good');
@@ -1009,6 +1030,7 @@
         P.status = msg.regroup || msg.separate ? 'connected' : 'busy';
         const who = msg.name || hostName();
         if (msg.separate) toast(`${who} está en medio de algo. Separate cuando termine.`);
+        else if (msg.regroup && msg.later) toast(`${who} está peleando o viajando. Se juntan solos apenas termine.`);
         else if (msg.regroup) toast(`${who} está en medio de algo. Probá en un rato.`);
         else say(`${who} está peleando o viajando. Entrás apenas termine…`);
         changed();
