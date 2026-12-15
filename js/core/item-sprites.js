@@ -1012,12 +1012,323 @@
     P.put(25, 28, 'g');
   }
 
+  // ============================================================
+  // v3.83.0: cada poción con su propio frasco (Anibal: "que cada poción
+  // tenga un diseño único"). brew(P, { k }) dibuja el frasco; BREWS dice
+  // cuál le toca a cada id y con qué colores.
+  // ============================================================
+
+  function brew(P, o) {
+    const k = o.k;
+    // llena de líquido lo que está debajo de "lvl" y aclara la superficie
+    const fill = (lvl, from = 'gl') => {
+      P.recolor([from], 'b', (x, y) => y > lvl);
+      P.recolor(['b'], 'c', (x, y) => y < lvl + 1.4);
+    };
+    const cork = (x, y, w, h) => P.rect(x, y, w, h, 'wd');
+    const shine = (pts) => P.line(pts, 0.45, 0.45, 'hl');
+    const twinkle = (x, y, r = 1.6) => { P.line([[x, y - r], [x, y + r]], 0.3, 0.3, 'g'); P.line([[x - r, y], [x + r, y]], 0.3, 0.3, 'g'); P.fine(x, y, 'hl'); };
+
+    if (k === 'tube') { // curación menor: un tubo de ensayo
+      P.rect(13.2, 6.5, 5.6, 19.5, 'gl');
+      P.ell(16, 26, 2.8, 2.8, 'gl');
+      P.rect(12.2, 6.2, 7.6, 1.3, 'gl');
+      cork(13.4, 2.6, 5.2, 4);
+      fill(13);
+      shine([[14.4, 9], [14.4, 24]]);
+      P.put(16.5, 20, 'c'); P.put(15.5, 24, 'c');
+      return;
+    }
+    if (k === 'tied') { // curación: frasco redondo con un hilo atado al cuello
+      P.rect(13.5, 8, 5, 5.5, 'gl');
+      P.ell(16, 20.5, 8.2, 8.2, 'gl');
+      cork(12.8, 4.6, 6.4, 3.6);
+      fill(17.5);
+      P.line([[12.8, 10.6], [19.2, 10.6]], 0.6, 0.6, 't');
+      P.line([[18.8, 10.8], [21, 14.5]], 0.4, 0.3, 't');
+      P.line([[18.4, 10.8], [19.6, 15]], 0.4, 0.3, 't');
+      shine([[10.5, 16], [10, 21.5]]);
+      P.put(18, 22, 'c'); P.put(14.5, 25, 'c');
+      return;
+    }
+    if (k === 'cross') { // curación mayor: frasco grande, sello de lacre y etiqueta con cruz
+      P.rect(13.2, 6, 5.6, 5.5, 'gl');
+      P.ell(16, 19.8, 9.6, 9.4, 'gl');
+      fill(14.5);
+      P.rect(12.4, 3, 7.2, 3.6, 'r');
+      P.line([[13.2, 6.4], [13, 8.6]], 0.6, 0.5, 'r');
+      P.line([[18.6, 6.4], [18.9, 9.4]], 0.6, 0.5, 'r');
+      P.rect(10.8, 16.5, 10.4, 7.4, 't');
+      P.rect(15, 17.4, 2, 5.6, 'r');
+      P.rect(13.2, 19.2, 5.6, 2, 'r');
+      shine([[8.6, 14.5], [8.2, 20]]);
+      return;
+    }
+    if (k === 'diamond') { // curación suprema: frasco tallado como un diamante, tapa de oro
+      P.rect(14, 5, 4, 4.5, 'gl');
+      P.poly([[16, 7.5], [25.5, 18], [16, 29.5], [6.5, 18]], 'gl');
+      fill(13.5);
+      P.line([[11.4, 13], [16, 18.2], [20.6, 13]], 0.3, 0.3, 'c');
+      P.line([[16, 18.2], [16, 29]], 0.3, 0.3, 'b~');
+      P.line([[6.8, 18], [25.2, 18]], 0.3, 0.3, 'b~');
+      P.rect(13, 2, 6, 3.4, 'a');
+      P.ell(16, 2, 3, 1.2, 'a');
+      P.rect(13.4, 8.6, 5.2, 1.2, 'a');
+      P.dot(16, 29.3, 1.1, 'a');
+      shine([[10.5, 16], [13.5, 12.5]]);
+      P.put(19, 22, 'hl'); P.put(13, 21, 'g');
+      return;
+    }
+    if (k === 'winged') { // curación divina: alitas blancas y aureola
+      for (const d of [-1, 1]) {
+        const X = (x) => 16 + d * x;
+        P.poly([[X(6), 15], [X(13.5), 9.5], [X(12.8), 13], [X(14.8), 14.2], [X(12.6), 16.6], [X(14.2), 18.2], [X(11.4), 20], [X(6.5), 21]], 't');
+        P.line([[X(8), 16.5], [X(12), 13]], 0.25, 0.25, 't~');
+        P.line([[X(8), 18.5], [X(12), 17.5]], 0.25, 0.25, 't~');
+      }
+      P.rect(14, 8.5, 4, 5, 'gl');
+      P.ell(16, 20.5, 7.4, 7.6, 'gl');
+      fill(16);
+      P.rect(13.4, 6, 5.2, 3, 'a');
+      const halo = [];
+      for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2; halo.push([16 + Math.cos(a) * 4.6, 3 + Math.sin(a) * 1.3]); }
+      P.line(halo, 0.45, 0.45, 'g');
+      shine([[11, 17], [10.6, 22]]);
+      P.put(18.5, 23, 'g'); P.put(15, 25.5, 'g');
+      return;
+    }
+    if (k === 'erlen') { // maná menor: frasquito cónico
+      P.rect(14, 6.5, 4, 5, 'gl');
+      P.poly([[14, 11], [18, 11], [23, 27.5], [9, 27.5]], 'gl');
+      cork(13.2, 3.5, 5.6, 3.4);
+      fill(18.5);
+      shine([[13.2, 14], [10.8, 24]]);
+      P.put(17, 23, 'c');
+      return;
+    }
+    if (k === 'star') { // maná: botella alta con una estrella
+      P.rect(14.5, 5, 3, 5.5, 'gl');
+      P.poly([[13, 10], [19, 10], [21, 13.5], [21, 28.5], [11, 28.5], [11, 13.5]], 'gl');
+      cork(13.8, 2, 4.4, 3.4);
+      fill(14);
+      P.line([[16, 17.5], [16, 25]], 0.35, 0.35, 'hl');
+      P.line([[12.6, 21.2], [19.4, 21.2]], 0.35, 0.35, 'hl');
+      P.line([[14.2, 19.4], [17.8, 23]], 0.25, 0.25, 'hl');
+      P.line([[17.8, 19.4], [14.2, 23]], 0.25, 0.25, 'hl');
+      shine([[12.3, 13.5], [12.3, 18]]);
+      return;
+    }
+    if (k === 'moon') { // maná mayor: matraz grande con una luna
+      P.rect(13.5, 5.5, 5, 5, 'gl');
+      P.poly([[13.5, 10], [18.5, 10], [26.5, 28.5], [5.5, 28.5]], 'gl');
+      cork(12.8, 2.4, 6.4, 3.6);
+      P.line([[13.2, 5.8], [13, 8]], 0.55, 0.45, 'e');
+      P.rect(12.6, 4.8, 6.8, 1.4, 'e');
+      fill(15.5);
+      P.ell(15.5, 22, 3.8, 3.8, 'hl');
+      P.ell(17.2, 21, 3.3, 3.3, 'b');
+      shine([[12.8, 13.5], [8.5, 25]]);
+      P.put(21, 25.5, 'c');
+      return;
+    }
+    if (k === 'orb') { // maná suprema: bola de cristal sobre un pie dorado
+      P.rect(14.2, 4.5, 3.6, 4.5, 'gl');
+      P.ell(16, 15.5, 8, 8, 'gl');
+      fill(13);
+      P.line(bez([11, 18], [14, 14], [19, 21], [21, 15], 10), 0.4, 0.4, 'c');
+      P.rect(13.6, 2, 4.8, 3, 'm');
+      P.ell(16, 1.8, 2.4, 1, 'm');
+      P.line([[9.6, 23], [22.4, 23]], 0.7, 0.7, 'a');
+      P.line([[11.5, 23], [9.5, 28.5]], 0.6, 0.6, 'a');
+      P.line([[20.5, 23], [22.5, 28.5]], 0.6, 0.6, 'a');
+      P.line([[16, 23.5], [16, 28.5]], 0.6, 0.6, 'a');
+      P.rect(8, 28, 16, 1.6, 'a');
+      shine([[10.6, 12.5], [12, 9.8]]);
+      P.put(18.5, 19, 'hl');
+      return;
+    }
+    if (k === 'crystal') { // maná divina: frasco hexagonal de plata con una gema y estrellas adentro
+      P.rect(14.2, 6, 3.6, 3.5, 'gl');
+      P.poly([[16, 8.5], [23.5, 12], [23.5, 24.5], [16, 29], [8.5, 24.5], [8.5, 12]], 'gl');
+      fill(11.5);
+      P.line([[8.7, 12.2], [16, 16], [23.3, 12.2]], 0.3, 0.3, 'm');
+      P.line([[16, 16], [16, 28.6]], 0.3, 0.3, 'm');
+      P.line([[8.6, 12], [8.6, 24.5], [16, 29], [23.4, 24.5], [23.4, 12]], 0.35, 0.35, 'm');
+      P.poly([[16, 0.6], [19.2, 3.6], [16, 7.2], [12.8, 3.6]], 'e');
+      P.poly([[16, 0.6], [16, 7.2], [12.8, 3.6]], 'e~');
+      for (const [x, y] of [[12, 19], [19.5, 21], [14, 25], [20, 15.5], [12.5, 14.5]]) P.put(x, y, 'hl');
+      P.put(17, 19, 'g'); P.put(11, 22, 'g');
+      return;
+    }
+    if (k === 'square') { // antídoto: botella cuadrada con una hoja en la etiqueta
+      P.rect(13.5, 7, 5, 5, 'gl');
+      P.poly([[12, 11.5], [20, 11.5], [22.5, 14], [22.5, 28.5], [9.5, 28.5], [9.5, 14]], 'gl');
+      cork(12.8, 4, 6.4, 3.4);
+      fill(14);
+      P.rect(11.4, 17, 9.2, 8.6, 't');
+      P.poly([[16, 18], [18.6, 21.3], [16, 24.8], [13.4, 21.3]], 'a');
+      P.line([[16, 18.5], [16, 24.6]], 0.25, 0.25, 't~');
+      shine([[10.8, 14.5], [10.8, 26]]);
+      return;
+    }
+    if (k === 'drop') { // purificadora: frasco en forma de gota con un sol
+      P.poly([[16, 7], [22.8, 18.5], [9.2, 18.5]], 'gl');
+      P.ell(16, 21.5, 7.2, 7.2, 'gl');
+      P.rect(14.8, 5.5, 2.4, 3, 'gl');
+      P.dot(16, 4, 2.3, 'm');
+      P.put(15, 3.2, 'hl');
+      fill(15);
+      P.dot(16, 22, 2.1, 'g');
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; P.fine(16 + Math.cos(a) * 3.6, 22 + Math.sin(a) * 3.6, 'g'); }
+      shine([[11, 18.5], [10.2, 23.5]]);
+      return;
+    }
+    if (k === 'keg') { // elixir de fuerza: botellón con aros de hierro y una flecha para arriba
+      P.rect(12.4, 7, 7.2, 5.5, 'gl');
+      P.poly([[9, 12], [23, 12], [24.5, 15], [24.5, 26], [23, 28.8], [9, 28.8], [7.5, 26], [7.5, 15]], 'gl');
+      cork(11.8, 4, 8.4, 3.4);
+      fill(14.5);
+      P.rect(7.3, 15.4, 17.4, 1.5, 'm');
+      P.rect(7.3, 25, 17.4, 1.5, 'm');
+      P.poly([[16, 17.4], [19.8, 21], [17.4, 21], [17.4, 24.4], [14.6, 24.4], [14.6, 21], [12.2, 21]], 't');
+      shine([[9, 17.5], [9, 24]]);
+      return;
+    }
+    if (k === 'pot') { // lodo curativo: vasija de barro desbordando
+      P.ell(16, 21.5, 9.2, 7.6, 'wd');
+      P.rect(10, 11.8, 12, 3, 'wd');
+      P.rect(9.2, 11, 13.6, 1.6, 'wd~');
+      P.line([[7.5, 21], [9.5, 23], [11.5, 21], [13.5, 23], [15.5, 21], [17.5, 23], [19.5, 21], [21.5, 23], [23.5, 21], [24.5, 22]], 0.35, 0.35, 't');
+      P.ell(16, 10.6, 6.4, 2.6, 'b');
+      P.line([[11, 11.5], [10.4, 16]], 0.9, 1.2, 'b');
+      P.line([[20.8, 11.5], [21.4, 14.5]], 0.8, 1, 'b');
+      P.dot(14, 9.4, 1.1, 'c'); P.dot(18.4, 9, 0.8, 'c');
+      P.dot(16.8, 6.4, 0.6, 'c');
+      return;
+    }
+    if (k === 'stone') { // piel de piedra: frasco de piedra con una ventanita
+      P.rect(13.4, 6, 5.2, 5, 'm');
+      P.poly([[11, 10], [21, 10], [24, 15.5], [23.6, 26], [19.5, 29.2], [12, 29.2], [8.4, 25.5], [8, 16]], 'm');
+      P.poly([[13, 2.5], [19, 3], [19.6, 6.5], [12.6, 6.5]], 'm~');
+      P.line([[10.5, 14], [12.8, 16.8], [11.6, 19.6]], 0.3, 0.3, 'm~');
+      P.line([[21.5, 24], [19.4, 26.2]], 0.3, 0.3, 'm~');
+      P.line([[20, 11.5], [21.6, 14]], 0.3, 0.3, 'm~');
+      P.ell(16, 20, 3.8, 5, 'gl');
+      fill(18.5);
+      P.put(14.6, 17, 'hl');
+      return;
+    }
+    if (k === 'wing') { // velocidad: botella fina con un ala y rayas de viento
+      P.poly([[11, 15], [3, 10], [5, 13.6], [2.2, 15.6], [5.8, 17.6], [3.6, 20.4], [10.5, 21.4]], 't');
+      P.line([[5.5, 13.6], [10.5, 16]], 0.25, 0.25, 't~');
+      P.line([[5.8, 17.6], [10.5, 18.8]], 0.25, 0.25, 't~');
+      P.rect(14.5, 5, 3, 5, 'gl');
+      P.poly([[13.6, 9.5], [18.4, 9.5], [21.5, 28], [10.5, 28]], 'gl');
+      cork(13.8, 2, 4.4, 3.4);
+      fill(14);
+      for (const [x, y, w] of [[23, 13, 5], [24, 17.5, 5.5], [23.6, 22, 4.5]]) P.line([[x, y], [x + w, y]], 0.4, 0.4, 'c');
+      shine([[13.8, 12], [12.4, 24]]);
+      return;
+    }
+    if (k === 'sprout') { // regeneración: brote que sale del corcho y una enredadera
+      P.rect(13.5, 8, 5, 5.5, 'gl');
+      P.ell(16, 20.5, 8.2, 8.2, 'gl');
+      cork(12.8, 5, 6.4, 3.4);
+      fill(16);
+      P.line([[16, 5.2], [16, 1.8]], 0.4, 0.4, 'a');
+      P.ell(13.8, 2.6, 2.2, 1.1, 'a');
+      P.ell(18.3, 1.8, 2.2, 1.1, 'a');
+      P.line(bez([8.4, 17], [14, 14.5], [18, 27], [23.6, 22.5], 14), 0.45, 0.45, 'a');
+      for (const [x, y] of [[10.6, 16], [17, 22.4], [22.4, 22.6]]) P.ell(x, y - 1, 1.3, 0.8, 'a');
+      shine([[11, 15], [10.5, 19]]);
+      return;
+    }
+    if (k === 'ghost') { // invisibilidad: el frasco casi no se ve (solo el borde y unos destellos)
+      P.rect(13.5, 8, 5, 5.5, 'gl');
+      P.ell(16, 20.5, 8.2, 8.2, 'gl');
+      P.recolor(['gl'], null, (x, y) => (Math.hypot(x - 16, y - 20.5) < 7.1 && y > 13) || (x > 14.3 && x < 17.7 && y > 8.6 && y < 14));
+      cork(12.8, 5, 6.4, 3.4);
+      for (const [x, y, r] of [[13, 20, 1.6], [19, 24, 1.2], [17.5, 16.5, 1]]) twinkle(x, y, r);
+      return;
+    }
+    if (k === 'shield') { // contra el fuego: botella ancha con un escudo y una llama
+      P.rect(13.5, 7.5, 5, 5, 'gl');
+      P.poly([[10, 12], [22, 12], [24.5, 16], [24.5, 28.5], [7.5, 28.5], [7.5, 16]], 'gl');
+      cork(12.8, 4.4, 6.4, 3.4);
+      fill(15);
+      P.poly([[12.2, 17], [19.8, 17], [19.8, 21.8], [16, 25.6], [12.2, 21.8]], 't');
+      P.poly([[16, 18], [18, 21.2], [16, 23.6], [14, 21.2]], 'r');
+      P.put(16, 22, 'f');
+      shine([[9, 17], [9, 25]]);
+      return;
+    }
+    if (k === 'scarf') { // contra el frío: con bufanda de lana y un copo
+      P.rect(13.5, 8, 5, 5.5, 'gl');
+      P.ell(16, 20.5, 8.2, 8.2, 'gl');
+      cork(12.8, 4.6, 6.4, 3.6);
+      fill(16);
+      for (let i = 0; i < 3; i++) { const a = i * Math.PI / 3; P.line([[15 - Math.cos(a) * 3, 21.5 - Math.sin(a) * 3], [15 + Math.cos(a) * 3, 21.5 + Math.sin(a) * 3]], 0.3, 0.3, 'hl'); }
+      P.rect(11.8, 10.6, 8.4, 3, 'r');
+      P.poly([[17.5, 12], [21, 12.4], [22.6, 19], [19.8, 19.2]], 'r');
+      P.line([[12, 11.8], [20, 11.8]], 0.3, 0.3, 't');
+      P.line([[18.6, 15], [21.6, 15]], 0.3, 0.3, 't');
+      for (const x of [20.2, 21.2, 22.2]) P.line([[x, 19], [x + 0.2, 20.6]], 0.25, 0.25, 'r');
+      shine([[11, 17], [10.5, 22]]);
+      return;
+    }
+    if (k === 'heart') { // elixir de vida: frasco en forma de corazón con corona de oro
+      P.rect(14, 8, 4, 5.5, 'gl');
+      P.ell(12.2, 17.6, 5.2, 5.2, 'gl');
+      P.ell(19.8, 17.6, 5.2, 5.2, 'gl');
+      P.poly([[7.4, 19], [24.6, 19], [16, 29]], 'gl');
+      fill(15.2);
+      P.rect(13, 5.8, 6, 2.6, 'a');
+      P.poly([[13, 6], [13, 2.6], [14.6, 4.4], [16, 1.6], [17.4, 4.4], [19, 2.6], [19, 6]], 'a');
+      P.put(16, 4.6, 'r');
+      shine([[9, 15], [9, 19]]);
+      P.put(20, 21, 'g'); P.put(14, 23, 'g');
+      for (const [x, y] of [[4.5, 8], [27, 9.5], [27, 25]]) twinkle(x, y, 1.4);
+      return;
+    }
+    if (k === 'eternal') { // elixir eterno: tres capas (luz, fuego y estrellas) en un frasco con marco de oro
+      P.rect(14, 6, 4, 4, 'gl');
+      P.poly([[12, 9.5], [20, 9.5], [22.5, 13], [22.5, 27], [20, 29.5], [12, 29.5], [9.5, 27], [9.5, 13]], 'gl');
+      P.recolor(['gl'], 'u', (x, y) => y > 12 && y <= 17.5);
+      P.recolor(['gl'], 'b', (x, y) => y > 17.5 && y <= 23);
+      P.recolor(['gl'], 'v', (x, y) => y > 23);
+      for (const [x, y] of [[12.5, 25], [17, 27.5], [20, 24.6], [14.6, 28]]) P.put(x, y, 'hl');
+      P.put(13, 20, 'f'); P.put(18.6, 21.6, 'f');
+      P.line([[9.4, 13], [9.4, 27]], 0.45, 0.45, 'a');
+      P.line([[22.6, 13], [22.6, 27]], 0.45, 0.45, 'a');
+      P.rect(9.2, 17.2, 13.6, 0.9, 'a');
+      P.rect(9.2, 22.7, 13.6, 0.9, 'a');
+      P.rect(13.4, 9, 5.2, 1.2, 'a');
+      P.poly([[16, 0.4], [17.2, 3], [19.8, 4.2], [17.2, 5.4], [16, 8], [14.8, 5.4], [12.2, 4.2], [14.8, 3]], 'a');
+      P.dot(16, 4.2, 0.9, 'g');
+      return;
+    }
+    if (k === 'blood') { // vial de sangre: frasquito fino con tapón negro y una gota que chorrea por afuera
+      P.rect(14.4, 7, 3.2, 4, 'gl');
+      P.poly([[13, 11], [19, 11], [19.5, 22], [16, 28.5], [12.5, 22]], 'gl');
+      P.rect(13.4, 3, 5.2, 4.4, 'wd');
+      P.rect(12.8, 6.4, 6.4, 1.2, 'wd~');
+      fill(13.5);
+      P.line([[18.8, 7.6], [19.6, 9.4], [19.8, 12.5]], 0.45, 0.6, 'b');
+      P.dot(19.9, 13.4, 0.9, 'b');
+      shine([[14, 13.5], [14, 21]]);
+      P.put(17, 19, 'c');
+      return;
+    }
+    potion(P, { shape: 'round' });
+  }
+
+
   const SHAPES = {
     helm, mask, lamp,
     sword, axe, halberd, club, mace, hammer, staff, wand, scepter, bow, crossbow, spear, armor,
     potion, meat, bread, cheese, berries, cactus, goo, scroll, coins, oldCoin, key, bag, lantern, rope,
     amulet, ingot, rock, gem, crystal, feather, bone, fang, claw, horn, stinger, scale, pearl, pelt,
-    log, plant, sap, essence, bodyPart, fabric, urn, core, saltPile,
+    log, plant, sap, brew, essence, bodyPart, fabric, urn, core, saltPile,
     ring, book, orb, boots, cape, gauntlet, scythe, whip, clover, fruit, bowl, jar, basket,
   };
 
@@ -1026,6 +1337,34 @@
   // ============================================================
 
   const GLASS = '#dfe9ee';
+
+  // v3.83.0: el frasco de cada poción (ver brew). Va por id, así no cambia si se edita el nombre.
+  const RED = { b: '#c8202e', c: '#ff6a6a' }, BLUE = { b: '#2a50d0', c: '#7aa8ff' };
+  const BREWS = {
+    pocion_curacion_menor: { k: 'tube', p: RED },
+    pocion_curacion: { k: 'tied', p: RED },
+    pocion_curacion_mayor: { k: 'cross', p: { ...RED, t: '#f4ecd8' } },
+    pocion_curacion_suprema: { k: 'diamond', p: { b: '#a8102a', c: '#ff4a5a', a: '#e8b830', g: '#ffd0d0' } },
+    pocion_curacion_divina: { k: 'winged', p: { b: '#d8283a', c: '#ffb060', a: '#e8b830', g: '#fff080', t: '#ffffff' } },
+    pocion_mana_menor: { k: 'erlen', p: BLUE },
+    pocion_mana: { k: 'star', p: BLUE },
+    pocion_mana_mayor: { k: 'moon', p: { ...BLUE, e: '#3a4aa0' } },
+    pocion_mana_suprema: { k: 'orb', p: { b: '#3a2ab8', c: '#8a7aff', a: '#e8b830', m: '#c8d0da' } },
+    pocion_mana_divina: { k: 'crystal', p: { b: '#1a2a8a', c: '#4a7aff', m: '#dce4ee', e: '#8af0ff', g: '#fff4a0' } },
+    antidoto: { k: 'square', p: { b: '#3aa03a', c: '#9ae07a', a: '#2a7a2a', t: '#f0e8d0' } },
+    pocion_purificadora: { k: 'drop', p: { b: '#d8d0f0', c: '#fffbe8', m: '#c8d0da', g: '#ffd860' } },
+    elixir_fuerza: { k: 'keg', p: { b: '#e07a18', c: '#ffc060', m: '#6a6e78', t: '#fff0c0' } },
+    pocion_lodo: { k: 'pot', p: { b: '#5a3e22', c: '#8a6a44', wd: '#b8683a', t: '#f0d0a0' } },
+    pocion_piel_piedra: { k: 'stone', p: { b: '#8a8a92', c: '#c0c0c8', m: '#8a847a' } },
+    pocion_velocidad: { k: 'wing', p: { b: '#e0c020', c: '#fff6a0', t: '#ffffff' } },
+    pocion_regeneracion: { k: 'sprout', p: { b: '#2aa04a', c: '#8af0a0', a: '#2a8a2a' } },
+    pocion_invisibilidad: { k: 'ghost', p: { gl: '#c8d8ea', g: '#e8f4ff' } },
+    pocion_contra_fuego: { k: 'shield', p: { b: '#e05a20', c: '#ffb060', t: '#f0e8d8', r: '#e83a1a', f: '#ffd860' } },
+    pocion_contra_frio: { k: 'scarf', p: { b: '#5ab0f0', c: '#d0f0ff', r: '#c83040', t: '#ffffff' } },
+    vial_sangre: { k: 'blood', p: { b: '#8a0a1a', c: '#d03040', wd: '#2a1a1e' } },
+    elixir_vida: { k: 'heart', p: { b: '#e8508a', c: '#ffc8dc', a: '#e8b830', r: '#c81a3a', g: '#fff4c0' } },
+    elixir_eterno: { k: 'eternal', p: { u: '#fff0b0', b: '#ff7020', v: '#22226a', a: '#e8b830', f: '#ffe060', g: '#ffffff' } },
+  };
 
   function weaponShape(it, t) {
     const mat = matOf(t);
@@ -1195,6 +1534,7 @@
     if (/carb[oó]n ardiente/.test(t)) return { shape: 'rock', p: { b: '#2a2226', c: '#4a3a3e', e: '#ff7a2a', g: '#ffb040' }, o: { specks: true, glow: true } };
 
     // pociones y bebidas
+    if (BREWS[it.id]) { const b = BREWS[it.id]; return { shape: 'brew', p: { gl: GLASS, wd: '#8a5a30', hl: '#ffffff', ...b.p }, o: { k: b.k } }; }
     // v2.1: ron (botella ámbar) y vial de sangre
     if (/(^|\s)ron(\s|$)/.test(t)) return { shape: 'potion', p: { b: '#b8701a', c: '#e8a040', gl: GLASS, wd: '#6a3a1a', hl: '#ffffff' }, o: { shape: 'tall' } };
     if (/vial de sangre/.test(t)) return { shape: 'potion', p: { b: '#8a0a1a', c: '#d03040', gl: GLASS, wd: '#3a1a1a', hl: '#ffffff' }, o: { shape: 'small' } };
