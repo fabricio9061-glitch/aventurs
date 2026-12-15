@@ -1314,6 +1314,28 @@
     return '';
   }
 
+  /** v3.83.0: cuánto salió en cada dado: [4d6+5] 3 5 1 6 +5 */
+  function facesHtml(entry) {
+    const g = entry.rolled;
+    if (!Array.isArray(g) || !g.length) return '';
+    const out = [];
+    for (const grp of g) {
+      if (Array.isArray(grp.f)) {
+        const neg = String(grp.e || '').startsWith('-');
+        if (out.length || neg) out.push(`<span class="cb-face-op">${neg ? '−' : '+'}</span>`);
+        out.push(grp.f.map((f) => `<span class="cb-face${f === grp.s && grp.s > 1 ? ' is-max' : f === 1 && grp.s > 1 ? ' is-min' : ''}" title="Dado de ${grp.s}: salió ${f}">${f}</span>`).join(''));
+      } else if (grp.v) out.push(`<span class="cb-face-op">${grp.v > 0 ? '+' : '−'}${Math.abs(grp.v)}</span>`);
+    }
+    const rest = entry.rolledRest ? String(entry.rolledRest).replace(/^\+/, '+').replace(/^-/, '−') : '';
+    if (rest) out.push(`<span class="cb-face-op">${esc(rest)}</span>`);
+    // el crítico multiplica lo que salió
+    if (entry.result === 'crit' && entry.rawDmg != null) {
+      const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+      if (sum > 0 && entry.rawDmg >= sum * 2) out.push(`<span class="cb-face-op is-crit">×${Math.floor(entry.rawDmg / sum)}</span>`);
+    }
+    return `<span class="cb-faces" title="Lo que salió en cada dado">${out.join('')}</span>`;
+  }
+
   /** v3.19: las tiradas en una fila de fichas: [12] +8 = 20 contra 12 ✓ · [2d4+1] 3 de daño · queda 18/21 */
   function rollsHtml(entry) {
     const parts = [];
@@ -1335,7 +1357,11 @@
       const arm = entry.targetArmor && entry.rawDmg != null
         ? `<span class="cb-r is-dim" title="${esc(`${entry.rawDmg} menos ${entry.targetArmor} de armadura${blocked ? (entry.dmg > 0 ? (entry.fx && entry.fx.kind === 'spell' ? ': la magia hace al menos 1' : ': mínimo 1 por crítico') : ': la armadura lo para') : ''}`)}">${entry.rawDmg} − ${entry.targetArmor} arm.</span>` : '';
       const life = entry.hpAfter != null ? `<span class="cb-r is-dim">queda ${entry.hpAfter}/${entry.hpMax}</span>` : '';
-      parts.push(`<span class="cb-rg">${dice}${extras}<span class="cb-r"><b>${entry.dmg}</b> de daño</span>${arm}${life}</span>`);
+      parts.push(`<span class="cb-rg">${dice}${facesHtml(entry)}${extras}<span class="cb-r"><b>${entry.dmg}</b> de daño</span>${arm}${life}</span>`);
+    }
+    // v3.83.0: curación con dados (pociones, hechizos): qué salió en cada uno
+    if (entry.fx && entry.fx.kind === 'heal' && entry.healDice && Array.isArray(entry.rolled)) {
+      parts.push(`<span class="cb-rg"><span class="dice-pill is-heal" title="Dados de curación">${esc(String(entry.healDice).replace(/\s+/g, ''))}</span>${facesHtml(entry)}<span class="cb-r"><b>+${entry.fx.amount || 0}</b> de vida</span></span>`);
     }
     if (!parts.length && entry.text && entry.fx && ['tick', 'heal'].includes(entry.fx.kind)) parts.push(`<span class="cb-rg is-text">${esc(techFor(entry))}</span>`);
     return parts.length ? `<div class="cb-rolls">${parts.join('')}</div>` : '';

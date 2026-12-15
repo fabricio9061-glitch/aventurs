@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.83.0: el Elixir de vida más caro y cada poción con su frasco
+## Versión 3.83.1: el Elixir de vida más caro y cada poción con su frasco
 
 - Pedido de Anibal: el **Elixir de vida** estaba muy barato al lado de las otras pociones de curación. Te cura **toda** la vida (a nivel 17-20 son unos 150 a 240 puntos), y la Poción de curación divina cura unos 74 y valía 2800. Ahora el elixir vale **6000** (antes 567): en tienda sale como 10 veces más que antes. El Elixir eterno sigue siendo el más caro.
 - Pedido de Anibal: **cada poción tiene su propio dibujo**. Antes eran casi todas el mismo frasco redondo con otro color. Ahora:
@@ -11,6 +11,13 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - Antídoto con hoja, purificadora en forma de gota con un sol, fuerza en botellón con aros de hierro, lodo en vasija de barro, piel de piedra en frasco de piedra, velocidad con un ala, regeneración con un brote, invisibilidad casi transparente, contra el fuego con escudo y llama, contra el frío con bufanda, vial de sangre con tapón negro, elixir de vida en forma de corazón con corona y elixir eterno en tres capas (luz, fuego y estrellas).
 - Los dibujos van por el id de cada poción, así que si le cambiás el nombre no se pierden.
 
+## Versión 3.83.0: cada dado que salió, a la vista
+
+- Pedido de Anibal: cuando un golpe tira varios dados (por ejemplo **4d6+5**) o una poción cura con dados (**4d8+8**), ahora el registro te muestra **cuánto salió en cada dado**, en cuadraditos al lado de la fórmula: `4d6+5 [3] [5] [1] [6] +5 → 20 de daño`.
+- Vale para los golpes de las criaturas, tus ataques, los hechizos, las pociones y los hechizos de curación.
+- El dado que salió **al máximo** se ve dorado; el que salió **1**, rojizo.
+- En un **crítico** aparece **×2** (o lo que multiplique) después de los dados, así se entiende de dónde sale el número.
+- Se ve con la tilde **Ver tiradas** de la crónica, como el resto de las tiradas.
 ## Versión 3.82.2: peleas con muchos enemigos más claras
 
 - Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
