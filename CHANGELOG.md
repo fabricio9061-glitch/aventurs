@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.103.0: cada criatura con algo propio
+
+- Pedido de Anibal: cada criatura tiene que tener algo que solo tiene ella, como la Merienda de bambú del panda. Ahora las 257 lo tienen: 215 estrenan una habilidad propia (el lobo **Acorrala**, la tortuga se **Esconde** en el caparazón, el gato tiene **Siete vidas**, el loro te hace un **Remedo**, la esfinge te tira un **Acertijo**...). Las otras 42 ya tenían algo suyo (los trucos de cada jefe, el cuervo carroñero, la lengua del sapo...).
+- La lista entera está en `habilidades-propias/lista.md`.
+- **La conservan de mascota:** si domás una criatura, usa su habilidad propia a tu favor. Tu mascota también conserva el olfato de bestia, el carroñero del cuervo, los ojos de la noche del búho y el rastreo del perro.
+- En la ficha del bestiario, la habilidad propia va primero, con borde dorado y la etiqueta "solo ella".
+- Archivo nuevo: `js/systems/firmas-criaturas.js`.
+- Grupo: VERSION 76 (actualicen los dos).
+
 ## Versión 3.102.0: ficha de criatura nueva y las mismas habilidades salvaje o mascota
 
 - Pedido de Anibal: la ficha de cada criatura (bestiario y encuentros) ahora es un **libro de dos hojas** (boceto A). A la izquierda: nombre, nivel, rareza, el dibujo sobre el paisaje de su lugar, dónde vive, los 5 números y el dado. A la derecha: habilidades en dos columnas, cómo pelea, qué puede soltar y cómo es de mascota. Entra todo sin scroll (si no alcanza, la hoja se aprieta sola).

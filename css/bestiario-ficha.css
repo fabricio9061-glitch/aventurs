@@ -53,3 +53,6 @@
 .cbk-title small { text-transform: none; letter-spacing: 0; font-family: 'Inter', system-ui, sans-serif; }
 .cbk-head .modal-close { font-size: 26px; }
 .cbk-art { max-height: 300px; }
+/* lo propio de la criatura (v3.102.0) */
+.cbk-sk.is-own { border-color: #d6a945; border-left: 3px solid #c8901e; background: linear-gradient(#fff6dc, #fbecc4); }
+.cbk-own { font-style: normal; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #fff; background: #c8901e; padding: 1px 6px; border-radius: 99px; }

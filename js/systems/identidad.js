@@ -243,8 +243,14 @@
   // ============================================================
   // Qué habilidades tiene (lo llama Skills.idsOf)
   // ============================================================
+  // v3.102.0: rasgos de familia que también funcionan en tu mascota (los demás son solo de salvaje)
+  const PET_FAMILY = new Set(['olfato']);
   function ids(x, list) {
-    if (!x || isPet(x)) return list;
+    if (!x) return list;
+    if (isPet(x)) {
+      const tr = FAMILY[famOf(x)];
+      return tr && PET_FAMILY.has(tr) && !list.includes(tr) ? list.concat([tr]) : list;
+    }
     let out = list;
     const id = x.species || x.id;
     if (PHASE[id] && out.includes('enfurecer')) out = out.map((s) => (s === 'enfurecer' ? `fase_${id}` : s));
@@ -303,6 +309,18 @@
     const v = C()._victim;
     if (v && has(x, 'rastreo') && (effOf(v, 'bleed') || effOf(v, 'poison'))) return 1;
     return 0;
+  }
+  /** v3.102.0: lo que tu mascota conserva de salvaje al pegar (olfato, carroñero, ojos de la noche, rastreo). */
+  function petAtk(pet, target) {
+    if (!pet || !target) return 0;
+    let a = 0;
+    if (has(pet, 'olfato') && effOf(target, 'bleed')) a += 1;
+    if (has(pet, 'carronero') && target.maxHp > 0 && target.hp <= target.maxHp / 2) a += 2;
+    if (has(pet, 'ojos_noche')) a += 1;
+    return a;
+  }
+  function petDmg(pet, target) {
+    return pet && target && has(pet, 'rastreo') && (effOf(target, 'bleed') || effOf(target, 'poison')) ? 1 : 0;
   }
   function armorCut(x, armor) {
     const p = mods(x).pierce;
@@ -821,7 +839,7 @@
 
   A.Ident = {
     FAMILY, PHASE, TWEAKS, install, ids,
-    statMods, dmgMult, flatDmg, armorCut, lifesteal, regen, shieldMult,
+    statMods, dmgMult, flatDmg, petAtk, petDmg, armorCut, lifesteal, regen, shieldMult,
     dodge, soften, onIllusion,
     sleeping, wake, turnStart, beforeSkill, plainAttack, afterSkill,
     afterHit, afterHitLate, afterDebuff, stoneGaze, areaDebuff, afterArea, dcBonus,
