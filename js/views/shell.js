@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.92.0</span>
+            <span class="version-pill" title="Versión del juego">v3.93.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -363,40 +363,59 @@
       if (body) body.classList.toggle('has-left', useLeft);
     }
 
+    // v3.92.0: ficha nueva (boceto D que eligió Anibal): arriba el muñeco con el equipo alrededor
+    // y el nivel debajo; después nombre, habilidades y barras; los números en una tira; la mochila.
     sidebarEl.innerHTML = `
-      <div class="sb ${compact ? 'is-party' : ''}">
-        <header class="sb-head sb-type-${type}">
-          <div class="sb-portrait ${look.frame ? `lk-${look.frame.id}` : ''}" ${look.frame ? `title="${escH(look.frame.name)}"` : ''}>${A.Sprites ? A.Sprites.heroFor(p, { size: 52 }) : ''}<span class="sb-level" title="Nivel ${p.level}"><small>Nv</small>${p.level}</span></div>
-          <div class="sb-id">
-            <div class="sb-name">${escH(p.name)}</div>
-            ${look.title ? `<div class="sb-cos-title">${escH(look.title.text)}</div>` : ''}
-            <div class="sb-sub">${escH(race ? race.name : '')}</div>
-            <div class="sb-chips">${passiveLine(p)}${masterChip(p)}</div>
-          </div>
-          <div class="sb-head-btns">
-            ${p.hasMagic ? `<button class="sb-magic" data-action="open-magic" title="Tus hechizos">${ic('spell', 20)}</button>` : (A.Techniques && A.Techniques.of(p) ? `<button class="sb-magic" data-action="open-magic" title="Tus técnicas">${ic('swords', 20)}</button>` : '')}
-            <button class="sb-xbtn" data-action="open-explore" title="Tus números al explorar (Fuerza, Agilidad, Ingenio...)">${ic('d20', 18)}</button>
-          </div>
-          <!-- v3.3: solo o en grupo, las barras van finitas arriba y la experiencia, debajo de todas -->
-          <div class="sb-vitals">
-            ${thinBar('is-hp', 'heart', hpLabel, p.hp, p.maxHp)}
-            ${p.hasMagic ? thinBar('is-mana', 'spell', manaLabel, p.mana, p.maxMana, regen.turn > 0 ? `<em class="sb-vital-regen" title="${escH(manaHint)}">+${A.Balance.regenLabel(regen.turn)}</em>` : '') : ''}
-            ${thinBar(`is-food ${hunger ? 'hunger-' + hunger.id : ''}`, 'food', foodLabel, p.food || 0, p.maxFood || 20, hungryTag ? `<em class="sb-vital-warn">${escH(hunger.label)}</em>` : '')}
-            <div class="sb-vital is-xp" title="Experiencia: ${p.xp} de ${xpNext}">
-              <span class="sb-vital-ic">${ic('xp', 12)}</span>
-              <span class="sb-vital-track"><span style="width:${maxLevel ? 100 : pct(xpIn, xpSpan)}%"></span></span>
-              <span class="sb-vital-text num">${maxLevel ? 'Nivel máximo' : `${xpIn}<i>/${xpSpan} XP</i>`}</span>
-            </div>
-          </div>
-          ${lingerRow(p, false)}
-        </header>
-
+      <div class="sb fc ${compact ? 'is-party' : ''}">
         <div class="sb-body">
           ${useLeft ? '' : leftHtml}
 
+          <section class="sb-sec fc-doll">
+            <h3 class="sb-title"><span>Equipo</span></h3>
+            <div class="fc-doll-in">
+              <div class="fc-col">
+                ${equipTile('Arma', weapon, 'weapon')}
+                ${equipTile('Accesorio', accessory, 'accessory')}
+              </div>
+              <div class="fc-hero ${look.frame ? `lk-${look.frame.id}` : ''}" ${look.frame ? `title="${escH(look.frame.name)}"` : ''}>
+                ${A.Sprites ? A.Sprites.heroFor(p, { size: 84 }) : ''}
+                <span class="fc-level" title="Nivel ${p.level}"><small>Nivel</small>${p.level}</span>
+              </div>
+              <div class="fc-col is-right">
+                ${equipTile('Armadura', armor, 'armor')}
+                ${equipTile('Mochila', bag, 'bag')}
+              </div>
+            </div>
+          </section>
+
+          <header class="sb-head fc-id sb-type-${type}">
+            <div class="fc-id-top">
+              <div class="fc-id-name">
+                <div class="sb-name">${escH(p.name)}</div>
+                <div class="sb-sub">${escH(race ? race.name : '')}${look.title ? ` · <i class="sb-cos-title">${escH(look.title.text)}</i>` : ''}</div>
+              </div>
+              <div class="sb-head-btns">
+                ${p.hasMagic ? `<button class="sb-magic" data-action="open-magic" title="Tus hechizos">${ic('spell', 18)}</button>` : (A.Techniques && A.Techniques.of(p) ? `<button class="sb-magic" data-action="open-magic" title="Tus técnicas">${ic('swords', 18)}</button>` : '')}
+                <button class="sb-xbtn" data-action="open-explore" title="Tus números al explorar (Fuerza, Agilidad, Ingenio...)">${ic('d20', 16)}</button>
+              </div>
+            </div>
+            <div class="sb-chips">${passiveLine(p)}${masterChip(p)}</div>
+            <div class="sb-vitals">
+              ${thinBar('is-hp', 'heart', hpLabel, p.hp, p.maxHp)}
+              ${p.hasMagic ? thinBar('is-mana', 'spell', manaLabel, p.mana, p.maxMana, regen.turn > 0 ? `<em class="sb-vital-regen" title="${escH(manaHint)}">+${A.Balance.regenLabel(regen.turn)}</em>` : '') : ''}
+              ${thinBar(`is-food ${hunger ? 'hunger-' + hunger.id : ''}`, 'food', foodLabel, p.food || 0, p.maxFood || 20, hungryTag ? `<em class="sb-vital-warn">${escH(hunger.label)}</em>` : '')}
+              <div class="sb-vital is-xp" title="Experiencia: ${p.xp} de ${xpNext}">
+                <span class="sb-vital-ic">${ic('xp', 12)}</span>
+                <span class="sb-vital-track"><span style="width:${maxLevel ? 100 : pct(xpIn, xpSpan)}%"></span></span>
+                <span class="sb-vital-text num">${maxLevel ? 'Nivel máximo' : `${xpIn}<i>/${xpSpan} XP</i>`}</span>
+              </div>
+            </div>
+            ${lingerRow(p, false)}
+          </header>
+
           <section class="sb-sec">
             <h3 class="sb-title"><span>Tus números</span><button class="sb-title-link" data-action="rules" title="Qué es cada número">${ic('question', 12)}<span>¿Qué es cada uno?</span></button></h3>
-            <div class="sb-stats">
+            <div class="sb-stats fc-stats">
               ${st ? statChip('target', 'Precisión', `${st.attack >= 0 ? '+' : ''}${st.attack}`, 'Precisión: se suma al dado de 20 cuando atacás', st.mods && st.mods.precision, modWhy(st, 'precision')) : ''}
               ${statChip('swords', 'Daño', formatDamageDisplay(weapon, p.stats.damage), 'Daño: la vida que le sacás al enemigo cuando acertás (tu arma más tus bonus)', st && st.mods && st.mods.damage, st && modWhy(st, 'damage'))}
               ${st ? statChip('d20', 'Defensa', st.defense, 'Defensa: lo que un enemigo tiene que sacar (dado de 20 más su precisión) para pegarte', st.mods && st.mods.defense, modWhy(st, 'defense')) : ''}
@@ -406,16 +425,6 @@
             </div>
           </section>
           ${classNote(p, weapon)}
-
-          <section class="sb-sec">
-            <h3 class="sb-title"><span>Equipo</span></h3>
-            <div class="sb-equip">
-              ${equipTile('Arma', weapon, 'weapon')}
-              ${equipTile('Armadura', armor, 'armor')}
-              ${equipTile('Accesorio', accessory, 'accessory')}
-              ${equipTile('Mochila', bag, 'bag')}
-            </div>
-          </section>
 
           ${renderBag(bag)}
         </div>
@@ -532,7 +541,7 @@
 
   function equipTile(label, equipped, slotName) {
     if (!equipped) {
-      return `<div class="sb-eq is-empty" title="${label}: nada puesto"><span class="sb-eq-label">${label}</span><span class="sb-eq-none">Nada</span></div>`;
+      return `<div class="fc-eq is-empty" title="${label}: nada puesto"><span class="fc-eq-sprite"></span><span class="fc-eq-slot">${label}</span><span class="fc-eq-name">Nada</span></div>`;
     }
     let stat = '';
     if (slotName === 'weapon') stat = `${equipped.damage}`;
@@ -555,10 +564,11 @@
     const forged = A.Oficios && (slotName === 'weapon' || slotName === 'armor') ? A.Oficios.levelOf(A.State.player, equipped.id) : 0;
     if (forged) tip = `${tip ? tip + '. ' : ''}Mejorada a +${forged}: ${A.Oficios.bonusText(slotName, forged)}`;
     return `
-      <button class="sb-eq ${RARITY_CLS[equipped.rarity] || ''} ${forged ? 'is-forged' : ''}" ${dataAttr} title="${escH(label)}: ${escH(equipped.name)}${forged ? ` +${forged}` : ''}${tip ? ` (${escH(tip)})` : ''}">
-        <span class="sb-eq-sprite">${A.ItemSprites ? A.ItemSprites.html(equipped, { size: 28 }) : ''}${forged ? `<b class="sb-eq-plus">+${forged}</b>` : ''}</span>
-        <span class="sb-eq-name">${escH(equipped.name)}</span>
-        ${stat ? `<span class="sb-eq-stat num">${escH(stat)}</span>` : ''}
+      <button class="fc-eq ${RARITY_CLS[equipped.rarity] || ''} ${forged ? 'is-forged' : ''}" ${dataAttr} title="${escH(label)}: ${escH(equipped.name)}${forged ? ` +${forged}` : ''}${tip ? ` (${escH(tip)})` : ''}">
+        <span class="fc-eq-sprite">${A.ItemSprites ? A.ItemSprites.html(equipped, { size: 32 }) : ''}${forged ? `<b class="sb-eq-plus">+${forged}</b>` : ''}</span>
+        <span class="fc-eq-slot">${escH(label)}</span>
+        <span class="fc-eq-name">${escH(equipped.name)}</span>
+        ${stat ? `<span class="fc-eq-stat num">${escH(stat)}</span>` : ''}
       </button>
     `;
   }
@@ -590,10 +600,10 @@
       <section class="sb-sec">
         <h3 class="sb-title">
           <span>${bag ? escH(bag.name) : 'Mochila'}</span>
-          <span class="sb-title-meta num ${used >= cap ? 'is-full' : ''}">${used}/${cap}</span>
-          <span class="sb-wallet" title="Tu dinero">${A.Currency.walletHtml ? A.Currency.walletHtml(16) : A.Currency.formatWallet()}</span>
+          <span class="fc-bagcount num ${used >= cap ? 'is-full' : ''}" title="Lugares ocupados"><i style="width:${pct(used, cap)}%"></i><b>${used}/${cap}</b></span>
         </h3>
         <div class="sb-bag">${cells.join('')}</div>
+        <div class="fc-wallet" title="Tu dinero">${A.Currency.walletHtml ? A.Currency.walletHtml(16) : A.Currency.formatWallet()}</div>
       </section>
     `;
   }

@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.92.0: los objetos también tienen su propio dibujo
+## Versión 3.93.0: los objetos también tienen su propio dibujo
 
 - Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
 - Ahora cada familia tiene formas de verdad distintas: una gema puede ser corazón, gota, esmeralda, ovalada, estrella o un grupo de cristales; un cuerno puede ser en espiral, de carnero, astas de ciervo, de caza; los ojos tienen pupila de gato, varias pupilas, ojo compuesto, con tentáculos; las alas son de murciélago, de plumas, de insecto, de polilla, de piedra, de hada…
@@ -10,6 +10,14 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Encima va un detalle propio (grietas, brillos, un cordón para colgar, manchas, una gota de sangre, una esquina rota, una etiqueta…), así no hay dos iguales.
 - Los grupos chicos que se parecían (llaves, hongos, telas, colas, cráneos, cuerdas…) mantienen su dibujo con un detalle distinto cada uno.
 - Resultado: los 520 objetos tienen forma distinta entre sí. Nada cambia de cómo funcionan: solo el dibujo. Código nuevo en `js/core/item-materiales.js`.
+## Versión 3.92.0: la carta de la taberna y la ficha nueva
+
+- Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).
+- **Comprar y Vender** son una carta: cada cosa en un renglón con puntitos hasta el precio, por secciones. Un puntito de color en el dibujo avisa si es mejor o peor que lo tuyo, si lo tenés puesto, si te encanta o rinde poco, o si lo pide una misión (la explicación va abajo). A la derecha, la ficha del objeto con el precio colgando como etiqueta y el botón siempre a la vista.
+- **Talleres** igual: las recetas en renglones con "Listo" o "Faltan N", y la ficha a la derecha.
+- La frase del habitante pasó a la cabecera. **Nunca scroll**: si algo no entra, se pasa de hoja con las flechitas ("Hoja 1 de 4"); la hoja se acuerda y salta a lo que elegiste. Si la ficha del objeto es larga, la letra se achica un poco.
+- **Ficha del costado**: arriba tu personaje grande con el equipo alrededor (arma y accesorio a la izquierda, armadura y mochila a la derecha) y el nivel debajo; después tu nombre, tus habilidades y las barras; los números en una tira; la mochila con una barrita de lugares y el dinero abajo (ya no se pisa con el título).
+- Código: `css/carta.css`, `css/ficha.css`; `menuRow`/`menuBook`/`setupPages` en `js/views/npc.js`; `renderSidebar` y `equipTile` en `js/views/shell.js`.
 
 ## Versión 3.91.0: el mapa marca dónde tenés misiones
 
