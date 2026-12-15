@@ -4090,6 +4090,8 @@
     html, svg, dataUrl, petHtml, heroHtml, heroUrl, heroFor, npcHtml, weaponKindOf, clearCache,
     colorsFor, shapeOptions, shapeLabel, specFor,
     SPECIES, HEROES: Object.keys(HEROES), PLANS: Object.keys(PLANS), PLAN_LABELS,
-    _kit: { N, bez, inE, shade, mix, hashStr, hsl, renderCustom, imgTag },
+    _kit: { N, bez, inE, inPoly, shade, mix, hashStr, hsl, renderCustom, imgTag },
+    /** v3.83: otros archivos suman dibujos propios (planes) y especies. */
+    addPlans(plans, floaters) { Object.assign(PLANS, plans); for (const f of floaters || []) FLOATERS.add(f); cache.clear(); },
   };
 })(window.Aventurs);

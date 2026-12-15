@@ -32,7 +32,7 @@
   // Lugares (abajo a la izquierda del mapa, en el mar del sur)
   // ============================================================
   const regions = [
-    { id: 'mar_niebla', name: 'Mar de la Niebla', type: 'combat', biome: 'sea', tier: [20, 20], connections: ['mar_calaveras', 'aldea_muralla'], distance: 2, pos: { x: 1560, y: 2400 }, labelAt: 'b', icon: '',
+    { id: 'mar_niebla', name: 'Mar de la Niebla', type: 'combat', biome: 'sea', tier: [20, 20], connections: ['mar_calaveras', 'aldea_muralla', 'bahia_abismo'], distance: 2, pos: { x: 1560, y: 2400 }, labelAt: 'b', icon: '',
       description: 'Pasando el Mar de las Calaveras, una niebla espesa que no se levanta nunca. Los marineros dicen que adentro hay una isla con forma de calavera... y que lo que vive ahí es más grande que los barcos.',
       unlockConditions: LOCK(20, 'La niebla es demasiado peligrosa. Ningún capitán te lleva antes del nivel 20.'), encounter: FIGHT },
     { id: 'aldea_muralla', name: 'Aldea de la Muralla', type: 'safe', biome: 'jungle', paisaje: 'isla', tier: [20, 20], connections: ['mar_niebla', 'selva_colosal', 'costa_titanes'], distance: 1, pos: { x: 1290, y: 2400 }, labelAt: 'b', icon: '',
@@ -47,14 +47,14 @@
     { id: 'crater_luminoso', name: 'Cráter Luminoso', type: 'combat', biome: 'volcano', tier: [22, 23], connections: ['selva_colosal', 'cienaga_huesos'], distance: 2, pos: { x: 890, y: 2180 }, labelAt: 't', icon: '',
       description: 'Un volcán dormido con el fondo lleno de capullos que brillan como faroles. De noche se abren, y el cielo de la isla se llena de alas.',
       unlockConditions: LOCK(22), encounter: FIGHT },
-    { id: 'costa_titanes', name: 'Costa de los Titanes', type: 'combat', biome: 'coast', tier: [23, 24], connections: ['aldea_muralla', 'cienaga_huesos', 'bahia_abismo'], distance: 2, pos: { x: 1130, y: 2540 }, labelAt: 'b', icon: '',
+    { id: 'costa_titanes', name: 'Costa de los Titanes', type: 'combat', biome: 'coast', tier: [23, 24], connections: ['aldea_muralla', 'cienaga_huesos'], distance: 2, pos: { x: 1130, y: 2540 }, labelAt: 'b', icon: '',
       description: 'Una playa de arena negra con islotes que se mueven: son caparazones. Cuando el mar se retira de golpe, hay que correr.',
       unlockConditions: LOCK(23), encounter: FIGHT },
     { id: 'cumbre_simio', name: 'Cumbre del Simio', type: 'lair', boss: 'gorrak', biome: 'mountain', tier: [22, 22], connections: ['cienaga_huesos'], distance: 1, pos: { x: 770, y: 2330 }, labelAt: 'l', icon: '',
       description: 'La cima pelada de la montaña con forma de calavera. Desde acá, el rey de la isla mira su selva y se golpea el pecho para que todos sepan quién manda.',
       unlockConditions: LOCK(22), encounter: NO_FIGHT, altar: null },
-    { id: 'bahia_abismo', name: 'Bahía del Abismo', type: 'lair', boss: 'tsunagor', biome: 'abyss', tier: [24, 24], connections: ['costa_titanes'], distance: 1, pos: { x: 900, y: 2560 }, labelAt: 'l', icon: '',
-      description: 'Una bahía redonda y tan honda que el agua es negra. A veces se prende una luz azul allá abajo, y los peces salen volando del agua para escapar.',
+    { id: 'bahia_abismo', name: 'Bahía del Abismo', type: 'lair', boss: 'tsunagor', biome: 'abyss', tier: [24, 24], connections: ['mar_niebla'], distance: 2, pos: { x: 1660, y: 2600 }, labelAt: 'r', icon: '',
+      description: 'Mar adentro, lejos de la isla, el fondo se abre en un pozo tan hondo que el agua es negra. Ahí duerme el rey de los kaijus. A veces se prende una luz azul allá abajo, y los peces salen volando del agua para escapar.',
       unlockConditions: LOCK(24), encounter: NO_FIGHT, altar: null },
   ];
   for (const r of regions) r._source = SRC;
@@ -74,66 +74,53 @@
     // ---------------- el Mar de la Niebla ----------------
     D({ id: 'calamar_niebla', name: 'Calamar de la niebla', tier: 20, category: 'normal', family: ['marine', 'aquatic'], tags: ['aquatic'], biome: ['sea'], speed: 12, regions: ['mar_niebla'], spawn: SPAWN(1, 2), ...stats(20, 'normal', { hp: 0.95 }), skills: ['nube_tinta', 'agarre', 'sumergirse'],
       description: 'Blanco como la niebla de la que sale. Te agarra del bote con un brazo y con los otros nueve busca de qué agarrarte a vos.',
-      sprite: { t: 'squid', b: '#c8c4d0', c: '#f2eef6', a: '#8a7a9a', e: '#202020' },
       drops: [{ itemId: 'mat_tinta_niebla', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_kaiju', chance: 0.2, kind: 'related' }] }),
     D({ id: 'serpiente_niebla', name: 'Serpiente de la niebla', tier: 20, category: 'strong', family: ['marine', 'reptile', 'aquatic'], tags: ['aquatic', 'big'], biome: ['sea'], speed: 12, regions: ['mar_niebla'], spawn: SPAWN(1, 1), ...stats(20, 'strong', { hp: 1.05, dmg: 0.95 }), skills: ['sumergirse', 'tragar', 'piel_gruesa'],
       description: 'Una serpiente de mar tan larga que nunca se le ve la cola. Da vueltas alrededor de los barcos que se meten en la niebla, cada vez más cerca.',
-      sprite: { t: 'serpent', b: '#3a5a6a', c: '#a0c0c0', a: '#1a3a4a', e: '#ffdd00', r: '#e03030', s: 1.1 },
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.4, kind: 'related' }, { itemId: 'mat_tinta_niebla', chance: 0.25, kind: 'related' }] }),
 
     // ---------------- la Selva Colosal ----------------
     D({ id: 'arana_colosal', name: 'Araña colosal', tier: 20, category: 'normal', family: ['insect', 'giant'], tags: ['poison', 'big'], biome: ['jungle'], speed: 13, regions: ['selva_colosal', 'aldea_muralla'], spawn: SPAWN(1, 2), ...stats(20, 'normal'), skills: ['telarana', 'colmillos_veneno', 'emboscada'],
-      description: 'Las patas son como troncos de bambú y la tela, como sogas de barco. Espera colgada entre los árboles gigantes a que pase algo... o alguien.',
-      sprite: { t: 'spider', b: '#3a2a1a', c: '#8a6a30', e: '#ff4020', a: '#e0d0a0', s: 1.1 },
+      description: 'Camina sobre ocho patas altas como torres, tan finas que de lejos parecen árboles secos. Tiene una calavera dibujada en el lomo y la tela, como sogas de barco.',
       drops: [{ itemId: 'mat_seda_colosal', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_kaiju', chance: 0.2, kind: 'related' }] }),
     D({ id: 'cienpies_titan', name: 'Ciempiés titán', tier: 20, category: 'weak', family: ['insect', 'giant'], tags: ['poison'], biome: ['jungle', 'swamp'], speed: 13, regions: ['selva_colosal', 'cienaga_huesos'], spawn: SPAWN(2, 3), ...stats(20, 'weak'), skills: ['colmillos_veneno', 'escurridizo'],
-      description: 'Largo como un carro y con cien patas que suenan como lluvia sobre las hojas. Sale del barro cuando menos lo esperás.',
-      sprite: { t: 'worm', b: '#6a2a1a', c: '#c06030', a: '#f0c060', e: '#ffee60', r: '#c03020' },
+      description: 'Se levanta del barro como una torre de placas, más alto que los árboles, con cien patas que suenan como lluvia y unas pinzas que cortan troncos.',
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.25, kind: 'related' }, { itemId: 'fruta_colosal', chance: 0.25, kind: 'related' }] }),
     D({ id: 'simio_cresta', name: 'Simio de cresta plateada', tier: 21, category: 'normal', family: ['beast', 'humanoid'], tags: ['pack'], biome: ['jungle', 'mountain'], speed: 13, regions: ['selva_colosal', 'cienaga_huesos'], spawn: SPAWN(1, 3), ...stats(21, 'normal'), skills: ['manada', 'rugido', 'aturdir'],
       description: 'Los guardianes de Gorrak: simios del doble de alto que un hombre, con una cresta de pelo plateado. Andan en grupo y tiran piedras antes de acercarse.',
       drops: [{ itemId: 'mat_pelo_simio', chance: 0.45, kind: 'own' }, { itemId: 'fruta_colosal', chance: 0.3, kind: 'related' }] }),
     D({ id: 'varano_hueso', name: 'Varano de hueso', tier: 21, category: 'strong', family: ['beast', 'reptile'], tags: ['big', 'armored'], biome: ['jungle', 'swamp'], speed: 12, regions: ['selva_colosal', 'cienaga_huesos'], spawn: SPAWN(1, 1), ...stats(21, 'strong', { hp: 0.95, dmg: 0.95 }), skills: ['mordida', 'placas_adamantita', 'emboscada'],
-      description: 'Un lagarto enorme que se cubre la cabeza y el lomo con huesos de otros animales, como una armadura. Es lo único en la isla que caza simios.',
-      sprite: { t: 'dino', b: '#5a5a40', c: '#c8c0a0', h: '#3a3a28', a: '#efe6d0', e: '#ff4020', s: 1.05, o: { kind: 'raptor', stripes: true } },
+      description: 'Un reptil largo como una serpiente, sin patas de atrás: se arrastra con dos brazos. La cabeza parece una calavera pelada y el lomo, una fila de huesos. Es lo único en la isla que caza simios.',
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.55, kind: 'related' }, { itemId: 'carne_gigante', chance: 0.3, kind: 'related' }] }),
 
     // ---------------- la Ciénaga de los Huesos ----------------
     D({ id: 'cocodrilo_titan', name: 'Cocodrilo titán', tier: 22, category: 'strong', family: ['beast', 'reptile', 'giant'], tags: ['big', 'aquatic'], biome: ['swamp'], speed: 10, regions: ['cienaga_huesos'], spawn: SPAWN(1, 1), ...stats(22, 'strong', { hp: 1.05, dmg: 0.95 }), skills: ['sumergirse', 'agarre', 'piel_gruesa', 'gigante'],
-      description: 'Un cocodrilo del largo de un barco. Lo que parece un tronco flotando en el agua negra tiene ojos, y los ojos te miran.',
-      sprite: { t: 'dino', b: '#4a5a3a', c: '#a0a070', a: '#3a4a2a', e: '#ffcc00', s: 1.1, o: { kind: 'spino' } },
+      description: 'Un cocodrilo del largo de un barco, con el lomo cubierto de cuernos de roca como una fortaleza. Lo que parece un islote de piedras en el agua negra tiene ojos, y los ojos te miran.',
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.4, kind: 'related' }, { itemId: 'carne_gigante', chance: 0.35, kind: 'related' }, { itemId: 'mat_cristal_atomico', chance: 0.08, kind: 'related' }] }),
     D({ id: 'murcielago_colosal', name: 'Murciélago colosal', tier: 21, category: 'normal', family: ['beast', 'flying'], tags: ['flying'], biome: ['swamp', 'volcano'], speed: 15, regions: ['cienaga_huesos', 'crater_luminoso'], spawn: SPAWN(1, 2), ...stats(21, 'normal', { hp: 0.9, dmg: 1.05 }), skills: ['vuelo', 'chillido', 'sed_sangre'],
-      description: 'Alas como velas de barco. Cuando pasa por encima, tapa la luna entera, y lo primero que se oye es el chillido.',
-      sprite: { t: 'bat', b: '#3a2a3a', c: '#6a4a5a', wg: '#4a2a3a', a: '#e0e0e0', e: '#ff3030', s: 1.1 },
+      description: 'Alas como velas de barco, con una garra en cada dedo, y una cara pelada que parece una calavera. Cuando pasa por encima tapa la luna entera, y lo primero que se oye es el chillido.',
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.3, kind: 'related' }, { itemId: 'mat_seda_colosal', chance: 0.15, kind: 'related' }] }),
 
     // ---------------- el Cráter Luminoso ----------------
     D({ id: 'larva_luminosa', name: 'Larva luminosa', tier: 22, category: 'weak', family: ['insect'], tags: ['swarm'], biome: ['volcano'], speed: 9, regions: ['crater_luminoso'], spawn: SPAWN(2, 3), ...stats(22, 'weak', { hp: 1.1, dmg: 0.9 }), skills: ['telarana', 'caparazon'],
-      description: 'Una oruga gorda del tamaño de un buey, que brilla por dentro. Escupe hilo para hacerse el capullo... o para atarte a vos.',
-      sprite: { t: 'larva', b: '#d0a040', c: '#ffe090', a: '#ff8020', e: '#40d0ff' },
+      description: 'Una oruga del tamaño de una casa, con placas en el lomo y un cuerno, que brilla por dentro. Escupe hilo para hacerse el capullo... o para atarte a vos.',
       drops: [{ itemId: 'mat_seda_colosal', chance: 0.35, kind: 'related' }, { itemId: 'mat_escama_polilla', chance: 0.15, kind: 'related' }] }),
     D({ id: 'pteranodonte_fuego', name: 'Pteranodonte de fuego', tier: 22, category: 'normal', family: ['beast', 'reptile', 'flying'], tags: ['flying', 'fire'], biome: ['volcano'], speed: 15, regions: ['crater_luminoso', 'costa_titanes'], spawn: SPAWN(1, 2), ...stats(22, 'normal', { hp: 0.85, dmg: 1.05 }), skills: ['vuelo', 'picada', 'ignifugo', 'aliento_fuego'],
-      description: 'Anida en la lava y tiene las alas rojas como brasas. Cuando bate las alas cerca del suelo, levanta un viento que quema.',
-      sprite: { t: 'ptero', b: '#7a3a2a', c: '#e08040', wg: '#a03a20', a: '#ffb040', r: '#ff4020', e: '#ffee60', s: 1.1 },
+      description: 'Anida en la lava y tiene la piel de piedra volcánica, con grietas de fuego en las alas. Cuando bate las alas cerca del suelo, levanta un viento que quema.',
       drops: [{ itemId: 'mat_hueso_kaiju', chance: 0.3, kind: 'related' }, { itemId: 'mat_cristal_atomico', chance: 0.06, kind: 'related' }] }),
     D({ id: 'polilla_sol', name: 'Polilla del Sol', tier: 23, category: 'strong', family: ['insect', 'flying', 'giant'], tags: ['flying', 'big'], biome: ['volcano'], speed: 13, regions: ['crater_luminoso'], spawn: SPAWN(1, 1), ...stats(23, 'strong', { hp: 0.9, dmg: 0.95 }), skills: ['vuelo', 'destello', 'polvo_sueno', 'rafaga', 'curarse'],
       description: 'Una polilla gigante con alas de oro y ojos como faroles. Los de la aldea dicen que cuida la isla, pero no le gusta nada que la crucen sin permiso.',
-      sprite: { t: 'moth', b: '#c08a30', c: '#ffe090', wg: '#f0a030', a: '#ff6020', e: '#40d0ff', s: 1.15 },
       drops: [{ itemId: 'mat_escama_polilla', chance: 0.55, kind: 'own' }, { itemId: 'mat_cristal_atomico', chance: 0.12, kind: 'related' }] }),
 
     // ---------------- la Costa de los Titanes ----------------
     D({ id: 'cangrejo_titan', name: 'Cangrejo titán', tier: 23, category: 'strong', family: ['marine', 'giant'], tags: ['armored', 'big'], biome: ['coast'], speed: 9, regions: ['costa_titanes'], spawn: SPAWN(1, 1), ...stats(23, 'strong', { hp: 1.0, dmg: 0.95, armor: 1 }), skills: ['caparazon', 'agarre', 'barrido', 'gigante'],
       description: 'Un cangrejo del tamaño de una casa, con pinzas que parten un barco en dos. Se entierra en la arena negra y solo se le ven los ojos.',
-      sprite: { t: 'crab', b: '#a04a2a', c: '#e08a50', a: '#f0e0c0', e: '#101010', s: 1.15 },
       drops: [{ itemId: 'mat_pinza_titan', chance: 0.55, kind: 'own' }, { itemId: 'mat_hueso_kaiju', chance: 0.25, kind: 'related' }] }),
     D({ id: 'tortuga_isla', name: 'Tortuga isla', tier: 24, category: 'strong', family: ['marine', 'reptile', 'giant'], tags: ['armored', 'big', 'ancient'], biome: ['coast'], speed: 6, regions: ['costa_titanes'], spawn: SPAWN(1, 1), ...stats(24, 'strong', { hp: 1.2, dmg: 0.85 }), skills: ['caparazon', 'gigante', 'pisoton', 'aguante'],
       description: 'Tan vieja que le crecen palmeras en el caparazón. Los pescadores la confunden con un islote... hasta que el islote se levanta.',
-      sprite: { t: 'turtle', b: '#5a6a3a', c: '#8a9a5a', a: '#3a7a3a', e: '#ffdd00', s: 1.15 },
       drops: [{ itemId: 'mat_caparazon_isla', chance: 0.55, kind: 'own' }, { itemId: 'mat_cristal_atomico', chance: 0.12, kind: 'related' }] }),
     D({ id: 'cria_abismo', name: 'Cría del abismo', tier: 23, category: 'normal', family: ['beast', 'reptile', 'aquatic'], tags: ['aquatic'], biome: ['coast', 'abyss'], speed: 13, regions: ['costa_titanes'], spawn: SPAWN(1, 2), ...stats(23, 'normal'), skills: ['mordida', 'sumergirse', 'regeneracion'],
       description: 'Una de las crías de Tsunagor. Ya es más grande que un caballo y en el lomo le brilla una luz azul que todavía no aprendió a escupir.',
-      sprite: { t: 'dino', b: '#2e3a3a', c: '#5a6a66', a: '#60f0ff', e: '#ffe060', s: 0.85, o: { kind: 'spino' } },
       drops: [{ itemId: 'mat_cristal_atomico', chance: 0.15, kind: 'related' }, { itemId: 'mat_hueso_kaiju', chance: 0.3, kind: 'related' }] }),
 
     // ---------------- los dos reyes de la isla ----------------
@@ -144,9 +131,8 @@
       drops: [{ itemId: 'mat_colmillo_gorrak', chance: 1, kind: 'own' }, { itemId: 'mat_cristal_atomico', chance: 0.4, kind: 'related' }, { itemId: 'puno_gorrak', chance: 0.2, kind: 'unique' }, { itemId: 'piel_gorrak', chance: 0.2, kind: 'unique' }] }),
     D({ id: 'tsunagor', name: 'Tsunagor, el Rey del Abismo', tier: 24, category: 'boss', family: ['beast', 'reptile', 'giant', 'legendary'], tags: ['big', 'ancient', 'aquatic', 'kaiju'], biome: ['abyss'], speed: 11, regions: ['bahia_abismo'], spawn: BOSS_SPAWN, autoLoot: false,
       ...stats(24, 'boss', { hp: 0.9, dmg: 0.85 }), skills: ['aliento_atomico', 'ola', 'pisoton', 'piel_gruesa', 'gigante', 'llamar_manada', 'enfurecer'], summons: { id: 'cria_abismo', count: 1, hp: 0.45 },
-      defeatText: 'La luz azul del lomo de {E} se apaga de a una espina. Se hunde despacio en la bahía y el agua, por primera vez en mil años, se queda quieta.',
-      description: 'Un lagarto del tamaño de una montaña que duerme en el fondo de la bahía. Las espinas del lomo le brillan de azul y, cuando se enoja, escupe un rayo de luz que hierve el mar.',
-      sprite: { t: 'dino', b: '#262e30', c: '#4a5856', a: '#6af4ff', e: '#ffffff', s: 1.1, o: { kind: 'spino' } },
+      defeatText: 'La luz azul del lomo de {E} se apaga de a una espina. Se hunde despacio en el mar y el agua, por primera vez en mil años, se queda quieta.',
+      description: 'El rey de los kaijus: un lagarto del tamaño de una montaña que camina en dos patas por el fondo del mar. No vive en la isla, pero cuando sale a la superficie la isla entera tiembla. Las placas del lomo le brillan de azul y, cuando se enoja, escupe un rayo de luz que hierve el mar.',
       drops: [{ itemId: 'mat_escama_tsunagor', chance: 1, kind: 'own' }, { itemId: 'mat_cristal_atomico', chance: 0.6, kind: 'related' }, { itemId: 'colmillo_abismo', chance: 0.2, kind: 'unique' }, { itemId: 'escamas_tsunagor', chance: 0.2, kind: 'unique' }] }),
   ];
   for (const e of enemies) for (const d of e.drops || []) d.source = SRC;
@@ -242,8 +228,8 @@
       objectives: [{ type: 'kill', enemy: 'gorrak', count: 1, text: 'Derrotá a Gorrak, el Simio Colosal' }],
       done: '"Lo venciste y no te mató. Eso quiere decir que te respetó." La Abuela Tamu señala el mar: allá lejos, en la bahía, se prende una luz azul. "Ahora que el rey está herido, el otro va a subir. Preparate."', reward: { xp: 10000, coins: 8000, items: [['elixir_vida', 1]] } },
     { id: 'ic5_tsunagor', giver: 'npc_jefa_muralla', requires: 'ic4_gorrak', minLevel: 24, turnIn: true, hunt: true, title: 'La luz azul de la bahía',
-      offer: 'Tsunagor se despertó. Si sale del agua, no hay muralla que lo pare. Bajá por la Costa de los Titanes hasta la Bahía del Abismo y hacelo volver al fondo. Es para nivel 24.',
-      text: 'Derrotá a Tsunagor, el Rey del Abismo, en la Bahía del Abismo y volvé a la Aldea de la Muralla.',
+      offer: 'Tsunagor se despertó. Si sale del agua, no hay muralla que lo pare. No vive en la isla: vive en el mar. Navegá por el Mar de la Niebla hasta la Bahía del Abismo, mar adentro, y hacelo volver al fondo. Es para nivel 24.',
+      text: 'Derrotá a Tsunagor, el Rey del Abismo, en la Bahía del Abismo (mar adentro, saliendo del Mar de la Niebla) y volvé a la Aldea de la Muralla.',
       objectives: [{ type: 'kill', enemy: 'tsunagor', count: 1, text: 'Derrotá a Tsunagor, el Rey del Abismo' }],
       done: 'Esa noche, en la aldea, hacen la fiesta más grande que vio la isla. Arriba en la montaña, Gorrak se golpea el pecho, pero esta vez suena distinto: suena a gracias.', reward: { xp: 14000, coins: 11000, items: [['elixir_vida', 2]] } },
   ];

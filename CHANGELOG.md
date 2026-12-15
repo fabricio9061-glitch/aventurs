@@ -2,12 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.85.0: entrar al grupo aunque tu compañero esté peleando
+## Versión 3.86.0: entrar al grupo aunque tu compañero esté peleando
 
 - Pedido de Anibal: si el que guía el grupo estaba peleando o viajando, el que quería entrar se quedaba esperando con la ruedita hasta que terminara.
 - El motivo: lo que comparten (peleas, viajes, escenas) corre en la compu del que guía, y no se puede sumar a alguien en medio de una pelea que ya empezó.
 - **Ahora:** entrás al grupo al instante, pero afuera (por tu cuenta). En tu barra dice "Peleando, ya viene" y, apenas termina la pelea o el viaje, **se juntan solos** si siguen en el mismo lugar.
 - Lo mismo si ya estabas en el grupo por tu cuenta y tocás "Juntarme" mientras el otro pelea: queda anotado ("Esperando…") y se juntan solos al terminar.
+
+## Versión 3.85.0: los kaijus de verdad, y Tsunagor vive en el mar
+
+- **Tsunagor, el Rey del Abismo**, tiene dibujo propio: un lagarto gigante parado en dos patas, patas como columnas, cola enorme, la boca rugiendo y dos filas de placas dentadas en el lomo con una luz azul adentro. Sus crías (Cría del abismo) son igual pero chicas y cabezonas.
+- **Tsunagor ya no vive en la Isla Calavera: vive en el mar.** La Bahía del Abismo ahora está mar adentro y se llega desde el Mar de la Niebla (ya no desde la Costa de los Titanes). La misión "La luz azul de la bahía" lo dice. La pelea es desde la cubierta de un barco, de noche, con la luz azul subiendo del fondo.
+- **Todas las criaturas de la isla son kaijus**, cada una con su dibujo: Gorrak y los simios (jorobados, brazos largos con los nudillos en el piso), Varano de hueso (cabeza de calavera, se arrastra con dos brazos), Cocodrilo titán (lomo de cuernos de roca), Araña colosal (patas como torres), Ciempiés titán (se levanta como una torre de placas), Murciélago colosal (cara de calavera, garras en las alas), Pteranodonte de fuego (piedra con grietas de lava), Polilla del Sol (alas como velas con ojos), Larva luminosa, Cangrejo titán (pinza gigante), Tortuga isla (con palmeras en el caparazón), Calamar y Serpiente de la niebla (salen del agua).
+- Los nombres no cambiaron.
 
 ## Versión 3.84.1: el Elixir de vida más caro y cada poción con su frasco
 
