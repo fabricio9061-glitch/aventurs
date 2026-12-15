@@ -2,10 +2,51 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.91.1: se puede leer la crónica después de la pelea
+## Versión 3.96.0: la crónica nueva y el cinturón de objetos y hechizos
 
-- Bug que encontró Anibal: en la pantalla de Victoria, "Leer la crónica completa" se desplegaba abajo de Continuar y quedaba cortada (la pantalla no tiene scroll), así que no se podía leer.
-- Ahora es un botón que abre la crónica en grande, en una ventana propia con las tiradas, que arranca en la última ronda (la misma que "Ver entera" en plena pelea).
+Anibal pidió que la crónica muestre el daño de las pasivas y que se entienda el orden de ataque, y que las ventanas de pelea no scrolleen. Eligió el boceto D para la crónica y el C para las ventanas.
+
+- **Crónica por ronda.** Cada ronda es una tarjeta: arriba, cómo quedó cada uno (barra de vida con lo que perdió rayado) y de dónde vino cada daño ("Lobo A 15", "Sangrado 3"). Las pasivas van en violeta: **Apoyo orbital** ahora dice cuánto le hizo la nave a cada uno (antes ese daño no aparecía). Los que no cambiaron van chiquitos en "Sin cambios".
+- **El orden de los turnos, numerado:** 1, 2, 3… en una línea por turno, con quién, qué hizo (el nombre de la habilidad o el hechizo), a quién y cuánto.
+- **"Ver lo que pasó contado"** abre las frases de siempre de esa ronda; con "Ver tiradas" muestran los dados. Igual en "Ver entera".
+- **Usar objeto y Lanzar hechizo como cinturón:** una barra baja arriba de los botones, con los objetos (o hechizos) por tipo (Curar, Maná, Mejoras, Comida, Pergaminos / Daño, Contra ellos, Protegerte, Curar) y teclas 1-9. Arriba, la ficha del elegido con lo que hace en números (+12–40 de vida, 2d8 de daño), cuántos usos sin gastar el turno te quedan o tu maná, y a quién: tocá a vos, a tu mascota, a un compañero o al enemigo. Tocar el mismo casillero otra vez o Enter lo usa; Esc cierra. La pelea se sigue viendo.
+- **Arreglo:** en la pantalla de Victoria, "Leer la crónica completa" se desplegaba abajo y quedaba cortada (la pantalla no tiene scroll). Ahora abre la crónica en grande.
+- Código: crónica en `chronicleHtml`/`roundHtml` de `js/views/combat.js` (la de frases quedó como `storyHtml`) y `css/cronica.css`; cinturón en `js/views/cinturon.js` (registra los modales `combat-item` y `combat-spell`) y `css/cinturon.css`.
+
+## Versión 3.95.0: los objetos también tienen su propio dibujo
+
+- Pedido de Anibal ("faltan los objetos"): después de las armas y armaduras (3.90.0), quedaban 348 objetos que eran el mismo dibujo con otro color (todas las escamas iguales, todas las plumas, los colmillos, los ojos, las gemas, los cuernos, los corazones, las alas, las pieles, los frascos, las coronas, las monedas…).
+- Ahora cada familia tiene formas de verdad distintas: una gema puede ser corazón, gota, esmeralda, ovalada, estrella o un grupo de cristales; un cuerno puede ser en espiral, de carnero, astas de ciervo, de caza; los ojos tienen pupila de gato, varias pupilas, ojo compuesto, con tentáculos; las alas son de murciélago, de plumas, de insecto, de polilla, de piedra, de hada…
+- Las formas siguen al nombre cuando se puede (astas para el ciervo, pinza para el cangrejo, tintero para la tinta, ámbar con su mosquito, chip y circuito para los del futuro, la tortuga isla con pasto encima).
+- Encima va un detalle propio (grietas, brillos, un cordón para colgar, manchas, una gota de sangre, una esquina rota, una etiqueta…), así no hay dos iguales.
+- Los grupos chicos que se parecían (llaves, hongos, telas, colas, cráneos, cuerdas…) mantienen su dibujo con un detalle distinto cada uno.
+- Resultado: los 520 objetos tienen forma distinta entre sí. Nada cambia de cómo funcionan: solo el dibujo. Código nuevo en `js/core/item-materiales.js`.
+## Versión 3.94.0: cada raza con su propia panza
+
+- Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.
+- Ahora **cada raza aguanta distinto** en nivel 1: hada 16, gnomo 18, elfo/ángel/elfo oscuro/dríade 20, humano/alienígena 22, vampiro 24, infernal 26, dracónido/enano/orco 28, mediano/licántropo 30, goliat/minotauro 32, robot 34 (tanque de aceite).
+- **Crece con el nivel**: +1 cada 2 niveles (en nivel 25, +12). Al subir de nivel lo dice ("+1 comida máxima") y te llena ese punto.
+- Lo que come cada raza no cambia (ya era distinto desde v3.1). La creación de personaje y la barra de comida dicen cuánto aguanta.
+- Las partidas guardadas se acomodan solas al cargar. Grupo: versión 72 (actualicen los dos).
+
+## Versión 3.93.0: cada lugar con su propio dibujo
+
+- Pedido de Anibal: que los dibujos de las zonas y los pueblos sean todos distintos y vayan con su nombre. Antes los 103 lugares compartían el dibujo de su tipo (todas las aldeas iguales, todas las cuevas iguales, todos los mares iguales…).
+- Ahora cada lugar tiene **su ícono** (el redondo del mapa, de la cabecera del lugar, del viaje y del diario) y **su silueta** al fondo de la cabecera:
+  - Pueblo Inicial con techos de paja y el pozo; Piedrahonda con la fragua y el pico; Aldea de los Faroles con guirnaldas de faroles azules; Bastión del Alba con la muralla blanca y los estandartes dorados.
+  - Minas Olvidadas con vigas, rieles y la vagoneta; Cuevas Ancestrales con la boca tallada y dibujos antiguos; Lago Espejo con la montaña y la luna reflejadas; Puerto con muelle, grúa y barcos.
+  - Las guaridas muestran lo suyo: la telaraña de la Reina Araña, el trono de chatarra del Rey Goblin, el remolino del Kraken, las tres cabezas de la Hidra, el círculo con velas negras, el ojo rojo del Núcleo Omega…
+- Nada cambia de cómo se juega: solo los dibujos. Si se agrega un lugar nuevo sin dibujo propio, usa el de su tipo como antes.
+- Código: íconos en `js/core/zona-disenos.js` ('zone-<id>'), siluetas en `js/views/escenas-lugares.js` (A.Scenes.addById).
+## Versión 3.92.0: la carta de la taberna y la ficha nueva
+
+- Pedido de Anibal: eligió el boceto D. **La ventana de cualquier habitante es un libro abierto**, en todas sus pestañas (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Posada, Escuela, Aprender, Mejorar, Lucirse).
+- **Comprar y Vender** son una carta: cada cosa en un renglón con puntitos hasta el precio, por secciones. Un puntito de color en el dibujo avisa si es mejor o peor que lo tuyo, si lo tenés puesto, si te encanta o rinde poco, o si lo pide una misión (la explicación va abajo). A la derecha, la ficha del objeto con el precio colgando como etiqueta y el botón siempre a la vista.
+- **Talleres** igual: las recetas en renglones con "Listo" o "Faltan N", y la ficha a la derecha.
+- La frase del habitante pasó a la cabecera. **Nunca scroll**: si algo no entra, se pasa de hoja con las flechitas ("Hoja 1 de 4"); la hoja se acuerda y salta a lo que elegiste. Si la ficha del objeto es larga, la letra se achica un poco.
+- **Ficha del costado**: arriba tu personaje grande con el equipo alrededor (arma y accesorio a la izquierda, armadura y mochila a la derecha) y el nivel debajo; después tu nombre, tus habilidades y las barras; los números en una tira; la mochila con una barrita de lugares y el dinero abajo (ya no se pisa con el título).
+- Código: `css/carta.css`, `css/ficha.css`; `menuRow`/`menuBook`/`setupPages` en `js/views/npc.js`; `renderSidebar` y `equipTile` en `js/views/shell.js`.
+
 ## Versión 3.91.0: el mapa marca dónde tenés misiones
 
 - Pedido de Anibal: que el mapa muestre en qué ciudades tenés misiones pendientes.

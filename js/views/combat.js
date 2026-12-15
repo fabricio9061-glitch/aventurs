@@ -1611,7 +1611,8 @@
       const fx = e.fx || {};
       if ((fx.kind === 'attack' || fx.kind === 'spell') && e.dmg > 0 && fx.target) {
         const actor = normKey(fx.actor || (e.type === 'player' ? 'player' : e.type === 'pet' ? 'pet' : null), e);
-        const pn = passiveName(e);
+        // una pasiva que pega (la nave): no la que solo "se activó" en ese golpe (Determinación, etc.)
+        const pn = fx.orbital || fx.passive ? passiveName(e) : '';
         add(normKey(fx.target, e), { n: e.dmg, why: pn || (e.spell ? e.spell : keyName(actor, c)), pas: !!pn });
       } else if (fx.kind === 'tick' && fx.amount > 0) {
         add(normKey(fx.target, e), { n: fx.amount, why: passiveName(e) || EFFECT_WORD[fx.effect] || 'Efecto', pas: !!passiveName(e) });
