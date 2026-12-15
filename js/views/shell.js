@@ -136,7 +136,7 @@
     if (mainEl) {
       const first = mainEl.firstElementChild;
       if (first && first.classList.contains('world2')) {
-        // v3.87.0: primero la ficha del jefe (al achicarse deja lugar) y después el panel de abajo
+        // v3.86.1: primero la ficha del jefe (al achicarse deja lugar) y después el panel de abajo
         const lair = mainEl.querySelector('.lair-card');
         if (lair) fitOne(lair, lair.querySelector('.lair-info'));
         mainEl.querySelectorAll('.ztabs-body').forEach((b) => fitOne(b, b.firstElementChild));
