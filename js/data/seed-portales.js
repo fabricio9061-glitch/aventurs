@@ -132,7 +132,7 @@
       description: 'El jefe de la manada, con cicatrices de mil cacerías. Chilla una vez y aparece otro raptor de la nada.',
       sprite: { t: 'dino', b: '#6a3a2a', c: '#d0a070', h: '#2a1a10', a: '#efe6d0', e: '#ff4020', s: 1.1, o: { kind: 'raptor', stripes: true } },
       drops: [{ itemId: 'mat_garra_raptor', chance: 0.6, kind: 'own' }, { itemId: 'mat_ambar', chance: 0.15, kind: 'related' }] }),
-    D({ id: 'braquiosaurio', name: 'Braquiosaurio', tier: 16, category: 'strong', family: ['beast', 'reptile', 'giant'], tags: ['big'], biome: ['volcano'], speed: 6, regions: ['valle_volcanes'], spawn: SPAWN(1, 1), ...stats(16, 'strong', { hp: 1.15, dmg: 0.85 }), skills: ['gigante', 'pisoton', 'aguante'],
+    D({ id: 'braquiosaurio', name: 'Braquiosaurio', tier: 16, category: 'strong', family: ['beast', 'reptile', 'giant'], tags: ['big'], biome: ['volcano'], speed: 6, regions: ['valle_volcanes'], spawn: SPAWN(1, 1), ...stats(16, 'strong', { hp: 1.15, dmg: 0.85 }), skills: ['gigante', 'pisoton', 'aguante', 'barrido'],
       description: 'Tan alto que te tapa el sol. No quiere pelear con vos, pero si te pisa sin querer, es lo mismo.',
       sprite: { t: 'beast', b: '#6a7a8a', c: '#b0c0c8', o: { len: 18, h: 10, leg: 6, legW: 2.4, head: 2.8, snout: 2, ears: 'none', tail: 'dino', neck: 12, headX: -2 } },
       drops: [{ itemId: 'mat_hueso_dino', chance: 0.6, kind: 'related' }, { itemId: 'carne_gigante', chance: 0.4, kind: 'related' }, { itemId: 'mat_ambar', chance: 0.2, kind: 'related' }] }),

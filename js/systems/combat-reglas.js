@@ -55,6 +55,7 @@
   function rollEnemyDamage(enemy, opts = {}) {
     const fx = B().statusMods(enemy);
     let raw = rollDamage(enemy.damage) + (opts.flat || 0) - (fx.damagePenalty || 0);
+    if (A.Ident) raw = raw * A.Ident.dmgMult(enemy) + A.Ident.flatDmg(enemy); // v3.95.0: trucos de jefes, enjambre, mole, rastreo, dormido
     if (enemy.dmgMult) raw *= enemy.dmgMult;
     const fury = A.Skills ? A.Skills.damageMult(enemy) : 1;
     if (fury > 1) {

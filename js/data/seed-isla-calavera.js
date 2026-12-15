@@ -72,7 +72,7 @@
   const BOSS_SPAWN = { min: 1, max: 1, weight: 1, groupable: false };
   const enemies = [
     // ---------------- el Mar de la Niebla ----------------
-    D({ id: 'calamar_niebla', name: 'Calamar de la niebla', tier: 20, category: 'normal', family: ['marine', 'aquatic'], tags: ['aquatic'], biome: ['sea'], speed: 12, regions: ['mar_niebla'], spawn: SPAWN(1, 2), ...stats(20, 'normal', { hp: 0.95 }), skills: ['nube_tinta', 'agarre', 'sumergirse'],
+    D({ id: 'calamar_niebla', name: 'Calamar de la niebla', tier: 20, category: 'normal', family: ['marine', 'aquatic'], tags: ['aquatic'], biome: ['sea'], speed: 12, regions: ['mar_niebla'], spawn: SPAWN(1, 2), ...stats(20, 'normal', { hp: 0.95 }), skills: ['nube_tinta', 'agarre', 'sumergirse', 'escurridizo'],
       description: 'Blanco como la niebla de la que sale. Te agarra del bote con un brazo y con los otros nueve busca de qué agarrarte a vos.',
       drops: [{ itemId: 'mat_tinta_niebla', chance: 0.45, kind: 'own' }, { itemId: 'mat_hueso_kaiju', chance: 0.2, kind: 'related' }] }),
     D({ id: 'serpiente_niebla', name: 'Serpiente de la niebla', tier: 20, category: 'strong', family: ['marine', 'reptile', 'aquatic'], tags: ['aquatic', 'big'], biome: ['sea'], speed: 12, regions: ['mar_niebla'], spawn: SPAWN(1, 1), ...stats(20, 'strong', { hp: 1.05, dmg: 0.95 }), skills: ['sumergirse', 'tragar', 'piel_gruesa'],

@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.98.0: cada criatura con su identidad
+
+- Pedido de Anibal: las habilidades de las criaturas eran muy repetitivas y todas se sentían genéricas. Antes: de 257 criaturas solo 12 tenían algo propio, los 31 jefes tenían la misma Furia de jefe y había 10 habilidades distintas que hacían lo mismo (perdés tu turno).
+- **Jefes:** ya no se enfurecen todos igual. Con la mitad de la vida cada uno saca **su truco propio** (se ve en su ficha como "truco de jefe"). Algunos: la Hidra echa una cuarta cabeza (y una quinta con un cuarto de vida, si no la quemaste); el Lich esconde el alma en la filacteria y se levanta una vez; el Rey Goblin se esconde detrás de los suyos (recibe la mitad); el Titán levanta una roca que se ve venir y la tira al turno siguiente; el Devorador se come a los suyos; Omega carga un rayo final en dos turnos; el Leviatán arma un remolino con olas cada 3 turnos.
+- **Habilidades parecidas, ahora distintas** (mismos nombres): Polvo de sueño y Bostezo te duermen (el primer golpe te despierta y pega 50% más); Encantar también deja quieta a tu mascota; Mirada de piedra te endurece y, si te vuelve a mirar, quedás de piedra; Chillido, Rugido, Oscuridad y Bostezo les llegan a todos; Cabezazo y Embestida dejan abierta a la criatura; Picadura bombea el doble si ya tenías veneno; cada escudo se rompe distinto (con el de fe la criatura se arrodilla a rezar, el campo de fuerza devuelve una descarga, el de monedas te encandila, el de rayos les pega a todos); un crítico da vuelta a los de caparazón; Vuela ya no se deja tirar al suelo; y más (ver cada ficha).
+- **Rasgo de familia** (se ve como "rasgo de su familia"): bestias huelen la sangre, no muertos a veces se vuelven a armar (no con fuego ni crítico), constructos se recalientan después de una habilidad, dragones **toman aire** antes del aliento (se ve venir: ese turno pegan normal y el siguiente sueltan el aliento más fuerte), demonios pagan con su sangre para pegar más, el enjambre se altera cuando cae un insecto, la marea sube cada 3 rondas, los celestiales al caer encienden a los suyos, y así las 16 familias.
+- **Especies que eran copia de otra** tienen algo suyo: Cíclope (un solo ojo), Ogro (glotón), Cuervo (carroñero), Búho (ojos de la noche), Perro salvaje (rastreo), Espectro (lamento a todos), Lobo de la bruma, y 15 más. Ninguna criatura tiene ya exactamente las mismas habilidades que otra.
+- **Criaturas que curan, curan cuando sirve** (pedido de Anibal): si una criatura tiene una curación lista y un compañero (o ella misma) está por caer, o le queda menos que tu mejor golpe, lo cura antes de atacar. Prefiere salvar al jefe y después al más herido. Esto vale para todas, no solo para las más listas, y también le gana al truco fijo de un jefe.
+- Sin topes de acumulación y nada que pegue más por ronda que pasa. No cambió ningún nombre.
+- Medido con jefes, equilibrio y hordas antes y después; se ajustaron los jefes que quedaban mucho más difíciles. Quedó un poco más difícil en general (de 1 a 4 puntos menos de victorias según el nivel); casi todos los jefes a ±10.
+- Grupo: versión 73 (actualicen los dos).
+- Código: `js/systems/identidad.js` (A.Ident: tablas PHASE, TWEAKS, FAMILY; lo llaman skills.js y combat-*.js).
+
 ## Versión 3.97.1: la ficha del costado ya no se pisa
 
 - Bug que mandó Anibal: con la ficha más angosta (otra pantalla o tipografía), en el equipo el dibujo tapaba el nombre ("Ropajes oscuros", "Mochila avanzada", "Amuleto vampírico") y la etiqueta ARMADURA se pisaba con el +1; en "Tus números" se pisaban ARMADURA y VELOCIDAD.

@@ -700,13 +700,15 @@
   /** Ids de habilidades de una instancia, de un dato de criatura o de una mascota. */
   function idsOf(x) {
     if (!x) return [];
-    if (Array.isArray(x.skills)) return x.skills.filter((id) => LIB[id]);
+    if (Array.isArray(x.skills)) return identIds(x, x.skills.filter((id) => LIB[id]));
     const d = speciesOf(x);
     if (!d || !Array.isArray(d.skills)) return [];
     // v3.80.0: de mascota suma las habilidades que aprende con vos (petSkills de la especie)
     const own = isPet(x) && Array.isArray(d.petSkills) ? d.petSkills.filter((id) => !d.skills.includes(id)) : [];
-    return d.skills.concat(own).filter((id) => LIB[id]);
+    return identIds(x, d.skills.concat(own).filter((id) => LIB[id]));
   }
+  // v3.95.0: truco propio de cada jefe y rasgo de familia (js/systems/identidad.js)
+  function identIds(x, list) { return A.Ident ? A.Ident.ids(x, list).filter((id) => LIB[id]) : list; }
 
   function has(x, id) { return idsOf(x).includes(id); }
 
@@ -784,6 +786,7 @@
       if (ids.includes('manada')) out.attack += Math.min(2, others.filter((e) => e.id === inst.id).length);
       if (others.some((e) => idsOf(e).includes('lider'))) out.attack += 1;
     }
+    if (A.Ident) A.Ident.statMods(inst, c, out); // v3.95.0
     return out;
   }
 
@@ -833,6 +836,7 @@
       if (left <= 0) return 0;
       return Math.min(left, Math.max(1, Math.round(max * (boss ? 0.03 : 0.06))));
     }
+    if (A.Ident) { const ir = A.Ident.regen(x); if (ir) return 0; } // v3.95.0: las raíces del Ent las cuenta identidad.js
     if (!has(x, 'regeneracion')) return 0;
     if ((x.effects || []).some((e) => e.type === 'fire')) return -1; // frenada
     const max = (isPet(x) ? x.maxHealth : x.maxHp) || 0;
@@ -841,7 +845,10 @@
     return Math.min(left, Math.max(1, Math.round(max * (x.category === 'boss' ? 0.015 : 0.03))));
   }
 
-  function lifesteal(x) { return has(x, 'pacto_sangre') ? 0.33 : has(x, 'sed_sangre') ? 0.25 : 0; }
+  function lifesteal(x) {
+    const base = has(x, 'pacto_sangre') ? 0.33 : has(x, 'sed_sangre') ? 0.25 : 0;
+    return A.Ident ? A.Ident.lifesteal(x, base) : base; // v3.95.0: Festín, Contrato, Sed de sangre contra el que sangra
+  }
 
   function poisonBoost(x) { return has(x, 'venenoso'); }
 
@@ -855,8 +862,11 @@
     const n = noun(target);
     // v3.2: si el golpe es de tu mascota, no es "tu golpe"
     const blow = spell ? `tu ${String(spell.name || 'hechizo').toLowerCase()}` : byPet ? `el golpe de ${noun(byPet)}` : 'tu golpe';
+    // v3.95.0: el truco de algunos jefes (Torre de espejos, Eclipse)
+    { const pd = A.Ident ? A.Ident.dodge(target, r, blow) : null; if (pd) return pd; }
     // v3.8: Ilusiones: los dos primeros golpes que pegaban le dan a una ilusión
     if (has(target, 'ilusion') && !r.crit && Math.random() < PASSIVE_CHANCE.ilusion) { // v3.46.5: siempre puede pasar
+      if (A.Ident) A.Ident.onIllusion(target); // v3.95.0: su próximo golpe, +2
       return { skill: 'ilusion', say: pick([`${cap(blow)} atraviesa a ${n}… y ${n} se deshace en humo: era una ilusión.`, `${cap(blow)} le da a una copia de ${n} que se desvanece en el aire.`]) };
     }
     if (has(target, 'escurridizo') && !r.crit && Math.random() < PASSIVE_CHANCE.escurridizo) {
@@ -901,7 +911,7 @@
   /** v3.12: cuánto aguanta el escudo de fe / campo de fuerza / escudo de monedas (por nivel y categoría). */
   function shieldOf(x) {
     const k = ({ weak: 0.5, normal: 0.75, strong: 1, boss: 1.5 })[x.category] || 0.75;
-    return Math.round((x.tier || 1) * k);
+    return Math.round((x.tier || 1) * k * (A.Ident ? A.Ident.shieldMult(x) : 1)); // v3.95.0: Gloria (Dios) lo duplica
   }
 
   /**
@@ -917,6 +927,7 @@
     const absorbed = Math.min(target._shield, Math.max(0, dmg - 1));
     if (absorbed <= 0) return { dmg, skill: null };
     target._shield -= absorbed;
+    if (target._shield <= 0) target._shieldBroke = id; // v3.95.0: cada escudo se rompe distinto (identidad.js onHurt)
     return { dmg: dmg - absorbed, skill: target._shield > 0 ? id : `${id}_roto` };
   }
 
@@ -948,6 +959,7 @@
       if (nd < dmg && !skill && !target._platesSaid) { target._platesSaid = true; skill = 'placas_adamantita'; }
       dmg = nd;
     }
+    if (A.Ident) dmg = A.Ident.soften(target, dmg); // v3.95.0: ¡Escudos vivos! (Rey Goblin)
     return { dmg, skill };
   }
 
@@ -958,6 +970,12 @@
     if (has(target, 'abismal')) out.dread = 0.15; // v3.8
     const t = target.tier || 1;
     if (has(target, 'cuerpo_fuego')) out.burn = 0.2;
+    // v3.95.0: Despierta (Cthulhu) y Núcleo al rojo (Gólem Primordial)
+    if (target._phased && A.Ident && A.Ident.PHASE[target.id] && A.Ident.PHASE[target.id].mods) {
+      const pm = A.Ident.PHASE[target.id].mods;
+      if (pm.dread) out.dread = Math.max(out.dread, pm.dread);
+      if (pm.burnTouch) out.burn = Math.max(out.burn, pm.burnTouch);
+    }
     if (has(target, 'cuerpo_hielo')) out.chill = 0.2;
     if (has(target, 'espinas')) out.thorns = Math.max(1, Math.floor(t / 4));
     return out;
@@ -970,6 +988,7 @@
    */
   function tryRevive(inst) {
     if (!inst || inst.hp > 0) return false;
+    { const ir = A.Ident ? A.Ident.revive(inst) : false; if (ir) return ir; } // v3.95.0: Filacteria, No descansa, Golpes en el pecho
     if (has(inst, 'aguante') && Math.random() < PASSIVE_CHANCE.aguante) {
       inst.hp = 1;
       return 'aguante';
@@ -1173,8 +1192,10 @@
   /** v3.11: las tres cabezas de la Hidra (su ataque de cada turno). En grupo, cada cabeza elige a un héroe. */
   function headsAttack(x, k) {
     const sk = LIB.tres_cabezas;
-    k.log('enemy', { text: `${x.displayName} ataca con sus tres cabezas.`, fx: { kind: 'note', actor: k.fxKey(x), skill: 'tres_cabezas' }, say: { text: fill(sk.use, x), tone: 'bad' } });
-    for (let i = 0; i < sk.hits; i++) {
+    const nh = sk.hits + (x._extraHeads || 0); // v3.95.0: Más cabezas
+    const NUMH = ['', '', 'dos', 'tres', 'cuatro', 'cinco', 'seis'];
+    k.log('enemy', { text: `${x.displayName} ataca con sus ${NUMH[nh] || nh} cabezas.`, fx: { kind: 'note', actor: k.fxKey(x), skill: 'tres_cabezas' }, say: { text: nh > sk.hits ? fill(`Las ${NUMH[nh] || nh} cabezas de {e} atacan una tras otra.`, x) : fill(sk.use, x), tone: 'bad' } });
+    for (let i = 0; i < sk.hits + (x._extraHeads || 0); i++) { // v3.95.0: Más cabezas
       if (x.hp <= 0) break;
       const up = (k.heroes() || []).filter((h) => h.hp > 0);
       if (!up.length) break;
@@ -1191,6 +1212,8 @@
     tickCds(x);
     rechargePassives(x, k); // v3.46.4
     x._prevAct = x._lastAct; x._lastAct = 'attack'; // v3.46.4: para no encadenar hechizos sin daño
+    // v3.95.0: lo que tenía cargado (Toma aire, Roca del cielo) o lo que le toca por su truco de jefe
+    if (A.Ident && A.Ident.turnStart(c, x, k)) return true;
     const heads = has(x, 'tres_cabezas');
     let actives = activesOf(x);
     // v3.46.1: si tu defensa es muy alta y no tiene con qué bajarla, intenta romperte la guardia
@@ -1201,7 +1224,13 @@
     if (!opts.length) return heads ? headsAttack(x, k) : false;
     // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
     const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
-    if (planned && ACTS[planned.act]) { markUsed(x, planned); withSign(planned.id, () => ACTS[planned.act](planned, x, k)); return true; }
+    if (planned && ACTS[planned.act]) {
+      markUsed(x, planned);
+      if (A.Ident && A.Ident.beforeSkill(planned, x, k) === 'windup') return heads ? headsAttack(x, k) : false;
+      withSign(planned.id, () => ACTS[planned.act](planned, x, k));
+      if (A.Ident) A.Ident.afterSkill(planned, x, k);
+      return true;
+    }
     // v3.46.4: sin dado: si tiene algo listo que sirva ahora, usa lo que más conviene (el peso más alto).
     // El ataque normal queda para cuando todo está enfriándose.
     const urgent = opts.filter((o) => o.urgent);
@@ -1216,7 +1245,9 @@
     x._lastAct = sk.act;
     const fn = ACTS[sk.act];
     if (!fn) return false;
+    if (A.Ident && A.Ident.beforeSkill(sk, x, k) === 'windup') return heads ? headsAttack(x, k) : false; // v3.95.0: toma aire
     withSign(sk.id, () => fn(sk, x, k));
+    if (A.Ident) A.Ident.afterSkill(sk, x, k);
     return true;
   }
 
@@ -1242,6 +1273,12 @@
 
   /** Lo que deja un golpe que pegó (estado con o sin tirada, robo, drenar). */
   function afterHit(sk, x, k, victim, info) {
+    const p = A.State.player;
+    if (A.Ident && A.Ident.afterHit(sk, x, k, victim, info)) { if (sk.drain && x.hp > 0 && info.dmg > 0) k.healEnemy(x, Math.round(info.dmg * sk.drain), { say: '{E} recupera {n} de vida.', skill: sk.id }); A.Ident.afterHitLate(sk, x, k, victim); return; }
+    afterHitBase(sk, x, k, victim, info);
+    if (A.Ident) A.Ident.afterHitLate(sk, x, k, victim);
+  }
+  function afterHitBase(sk, x, k, victim, info) {
     const p = A.State.player;
     if (sk.drain && x.hp > 0 && info.dmg > 0) k.healEnemy(x, Math.round(info.dmg * sk.drain), { say: '{E} recupera {n} de vida.', skill: sk.id });
     if (sk.steal && !info.toPet) stealCoins(x, k);
@@ -1314,9 +1351,9 @@
       if (petUp && x.hp > 0 && p.hp > 0 && p.pet.health > 0) k.strike(x, { forcePet: true, skill: sk.id });
     },
 
-    breath(sk, x, k) { areaHit(sk, x, k, { element: sk.element, status: sk.status, turns: sk.turns, half: true }); },
+    breath(sk, x, k) { areaHit(sk, x, k, { element: sk.element, status: sk.status, turns: sk.turns, half: true }); if (A.Ident) A.Ident.afterArea(sk, x, k); },
 
-    quake(sk, x, k) { areaHit(sk, x, k, { element: null, status: sk.status, turns: sk.turns, half: false }); },
+    quake(sk, x, k) { areaHit(sk, x, k, { element: null, status: sk.status, turns: sk.turns, half: false }); if (A.Ident) A.Ident.afterArea(sk, x, k); },
 
     bolt(sk, x, k) {
       const b = sk.bolt || boltKind(x);
@@ -1337,12 +1374,16 @@
 
     debuff(sk, x, k) {
       const p = A.State.player;
+      // v3.95.0: a todos (Chillido, Rugido, Oscuridad, Bostezo, Lamento) y la Mirada de piedra que termina el trabajo
+      if (sk.area && A.Ident) { A.Ident.areaDebuff(sk, x, k); return; }
+      if (sk.extra === 'stone' && A.Ident && A.Ident.stoneGaze(sk, x, k)) return;
       // v3.52: target = a quién va (la habilidad viaja hasta ahí y se ve)
       k.log('enemy', { text: `${x.displayName} usa ${sk.name}.`, fx: { kind: 'cast', actor: k.fxKey(x), target: 'player', skill: sk.id, look: sk.id }, say: { text: fill(sk.use, x), tone: 'bad' } });
       const value = valueFor(sk.status, x.tier);
       if (k.immune(p, sk.status)) { k.status(p, sk.status, { turns: sk.turns, value, source: x.id, look: sk.id }); return; }
-      const ok = k.save(x, sk.save, { label: sk.name, dcMod: sk.dcMod, resist: sk.resist, fail: sk.fail, look: sk.id });
+      const ok = k.save(x, sk.save, { label: sk.name, dcMod: (sk.dcMod || 0) + (A.Ident ? A.Ident.dcBonus(x) : 0), resist: sk.resist, fail: sk.fail, look: sk.id });
       if (!ok) k.status(p, sk.status, { turns: sk.turns, value, source: x.id, quiet: !!sk.fail, look: sk.id });
+      if (A.Ident) A.Ident.afterDebuff(sk, x, k, ok); // v3.95.0
     },
 
     heal(sk, x, k) {
@@ -1395,7 +1436,10 @@
     // v3.12: cura al más herido de los suyos (puede ser ella misma)
     healAlly(sk, x, k) {
       const hurtOnes = k.alive().filter((e) => e.hp > 0 && e.hp < e.maxHp).sort((a, b) => (a.hp / a.maxHp) - (b.hp / b.maxHp));
-      const who = hurtOnes[0] || x;
+      // v3.96.0: si eligió a quién salvar (Tactics.rescue), cura a esa
+      const pref = x._healWho && x._healWho.hp > 0 && x._healWho.hp < x._healWho.maxHp ? x._healWho : null;
+      x._healWho = null;
+      const who = pref || hurtOnes[0] || x;
       const n = Math.max(1, Math.round(who.maxHp * (sk.amount || 0.25)));
       const say = who === x ? healLine(x) : fill(`{E} pone las manos sobre ${noun(who)} y le cierra las heridas.`, x);
       k.healEnemy(who, n, { say, cast: true, skill: sk.id });
@@ -1558,8 +1602,12 @@
     debuff(sk, pet, t, k) {
       const tier = (speciesOf(pet) || {}).tier || 1;
       k.log('pet', { text: `${pet.name} usa ${sk.name} contra ${t.displayName}.`, fx: { kind: 'cast', actor: 'pet', target: k.fxKey(t), skill: sk.id, look: sk.id }, say: { text: `${cap(noun(pet))} usa ${sk.name.toLowerCase()} contra ${noun(t)}.`, tone: 'good' } });
-      if (Math.random() < 0.5) petStatusOn(t, sk.status, sk.turns, tier, k, sk.id);
-      else k.log('pet', { text: `${t.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(t), resisted: true, src: sk.id }, say: { text: `${cap(noun(t))} lo resiste.`, tone: 'neutral' } });
+      // v3.95.0: las de a todos (Chillido, Rugido, Oscuridad...) le llegan a cada criatura (cada una tira por su lado)
+      const list = sk.area ? k.alive().filter((e) => e.hp > 0) : [t];
+      for (const e of list) {
+        if (Math.random() < 0.5) petStatusOn(e, sk.status, sk.turns, tier, k, sk.id);
+        else k.log('pet', { text: `${e.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(e), resisted: true, src: sk.id }, say: { text: `${cap(noun(e))} lo resiste.`, tone: 'neutral' } });
+      }
     },
     heal(sk, pet, t, k) {
       const line = sk.id === 'merienda' ? 'se sienta a comer un brote de bambú y recupera {n} de vida.' : 'se lame las heridas y recupera {n} de vida.';
@@ -1616,6 +1664,9 @@
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
     enemyTurn, petTurn,
+    // v3.95.0: para identidad.js (usar una habilidad ya, sin dado, y cuánto aguanta un escudo)
+    act: (sk, x) => { const k = kit(); if (sk && k && ACTS[sk.act] && x && x.hp > 0) withSign(sk.id, () => ACTS[sk.act](sk, x, k)); },
+    shieldOf,
     // v3.52: para las pruebas (forzar una habilidad y ver su efecto)
     _actForTest: (id, x) => { const sk = get(id); const k = kit(); if (sk && k && ACTS[sk.act]) ACTS[sk.act](sk, x, k); },
     _petActForTest: (id, pet, t) => { const sk = get(id); const k = kit(); if (sk && k && PET[sk.act]) PET[sk.act](sk, pet, t, k); },

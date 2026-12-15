@@ -464,6 +464,8 @@
         addLog(c, 'system', { text: `El veneno de tu hoja entra en ${target.displayName}.`, fx: { kind: 'status', target: fxKey(target), effect: 'poison', passive: 'cazador_sombras' } });
       }
     }
+    // v3.95.0: lo que le pasa al que golpeás (escudos que se rompen, caparazón, inestable...)
+    if (A.Ident) A.Ident.onHurt(c, target, { who: 'player', crit: r.crit });
     // v2.5: tocar a ciertas criaturas duele (Cuerpo de fuego, de hielo, Espinas)
     hitReactions(c, target, 'player');
     if (target.hp <= 0) enemyDown(c, target, 'player');
@@ -764,6 +766,7 @@
         else if (t.hp > 0 && spell.stunChance && !(spell.noBoss && t.category === 'boss') && Math.random() < spell.stunChance) stunTarget(c, t, 1, spell); // v3.3: Enredadera · v3.13: noBoss
         drained += finalDmg;
         // v3.60.0: espinas, llamas, frío y horror responden igual al hechizo (una vez por hechizo, en tu blanco)
+        if (A.Ident) A.Ident.onHurt(c, t, { who: 'player', crit: tcrit, spell: true }); // v3.95.0
         if (i === 0 && finalDmg > 0 && p.hp > 0) hitReactions(c, t, 'player', { spell: true });
         if (t.hp <= 0) enemyDown(c, t, 'spell');
       });

@@ -951,7 +951,7 @@
       : cat === 'strong' ? { cls: 'is-strong', text: 'Fuerte', title: 'Criatura fuerte: más vida y pega más' } : null;
     const skillList = A.Skills ? A.Skills.listFor(e) : [];
     const shownName = e.elite && e.baseName ? `${e.baseName}${e.label ? ` ${e.label}` : ''}` : e.displayName;
-    const skills = skillList.map((sk) => { const w = sk.desc || sk.text || sk.description || ''; return `${sk.name}${sk.kind === 'passive' ? ' (pasiva)' : ''}${w ? `: ${w}` : ''}`; }).join('\n');
+    const skills = skillList.map((sk) => { const w = sk.desc || sk.text || sk.description || ''; return `${sk.name}${sk.family ? ' (rasgo de su familia)' : sk.phase ? ' (truco de jefe)' : sk.kind === 'passive' ? ' (pasiva)' : ''}${w ? `: ${w}` : ''}`; }).join('\n');
     const tails = A.Skills && A.Skills.tailsOf ? A.Skills.tailsOf(e) : 0;
     const fx = mods(e);
     // v2.5: envalentonado (+daño) o con miedo (-daño): se suma al dado ("2d4+1" -> "2d4+2")

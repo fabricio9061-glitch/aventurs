@@ -590,18 +590,44 @@
    * Lo que una criatura que piensa (o un jefe) no deja pasar: lo usa sin tirar el dado.
    * Devuelve la habilidad o null (y ahí sigue el sorteo de siempre).
    */
+  /**
+   * v3.96.0 (pedido de Anibal): toda criatura que puede curar, cura cuando eso salva a alguien,
+   * piense mucho o poco. "En peligro" = con poca vida o con menos vida que un golpe fuerte tuyo.
+   * Devuelve { sk, who } o null. who = a quién cura Sanar (el que más se está por caer; primero el jefe).
+   */
+  function danger(e) {
+    if (!e || e.hp <= 0) return false;
+    const r = ratio(e.hp, e.maxHp);
+    const p = A.State.player;
+    let hit = 0;
+    try { const C = A._pelea; const d = p && C && C.composePlayerDamage ? C.composePlayerDamage(p) : null; hit = d && d.range ? d.range.max : 0; } catch (_) { hit = 0; }
+    return r < 0.4 || (hit > 0 && e.hp <= hit && r < 0.75);
+  }
+  function rescue(c, x, opts, k) {
+    if (!c || !x || !opts || !opts.length || !k) return null;
+    const ha = opts.find((o) => o.sk.act === 'healAlly');
+    if (ha) {
+      const mates = k.alive().filter((e) => e.hp > 0 && e.hp < e.maxHp && danger(e));
+      if (mates.length) {
+        mates.sort((a, b) => ((b.category === 'boss') - (a.category === 'boss')) || (ratio(a.hp, a.maxHp) - ratio(b.hp, b.maxHp)));
+        return { sk: ha.sk, who: mates[0] };
+      }
+    }
+    const heal = opts.find((o) => o.sk.act === 'heal');
+    if (heal && x.hp < x.maxHp && (ratio(x.hp, x.maxHp) < 0.35 || danger(x))) return { sk: heal.sk, who: x };
+    return null;
+  }
+
   function plan(c, x, opts, k) {
     if (!c || !x || !opts || !opts.length) return null;
+    // 1. curarse a tiempo o salvar a la compañera que se cae (todas, piensen mucho o poco)
+    const r = rescue(c, x, opts, k);
+    if (r) { x._healWho = r.who; return r.sk; }
     const n = iq(x);
     const boss = x.category === 'boss' || !!x.miniBoss;
     if (n < 1 && !boss) return null;
     const mine = ratio(x.hp, x.maxHp);
     const pick = (fn) => { const l = opts.filter((o) => fn(o.sk)); return l.length ? l[Math.floor(Math.random() * l.length)].sk : null; };
-    // 1. curarse a tiempo (y curar a la compañera que se cae)
-    const heal = pick((s) => s.act === 'heal');
-    if (heal && mine < 0.35) return heal;
-    const ha = pick((s) => s.act === 'healAlly');
-    if (ha && k.alive().some((e) => e !== x && e.hp > 0 && ratio(e.hp, e.maxHp) < 0.4)) return ha;
     // 2. los jefes llaman a los suyos temprano (desde la 2.ª ronda o apenas los lastimás), no cuando ya es tarde
     if (boss && !x.summoned) {
       const sum = pick((s) => s.act === 'summon');
@@ -615,5 +641,5 @@
     return null;
   }
 
-  A.Tactics = { iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP, styleOf, styleInfo, describe, STYLES, coordPick, setMark, leaderOf, careTurn, isDown, plan, wantsBreaker, breakStatus };
+  A.Tactics = { rescue, danger, iq, pickHero, petChance, notePetTarget, adjust, beforeTurn, isHealer, FLEE, PET, HEALER_RACES, strikeMods, afterStrike, tough, petEase, useBonus, bypasses, hitChance, STUDY, GAP, styleOf, styleInfo, describe, STYLES, coordPick, setMark, leaderOf, careTurn, isDown, plan, wantsBreaker, breakStatus };
 })(window.Aventurs);

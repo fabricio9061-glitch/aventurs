@@ -90,6 +90,7 @@
       defense = st.defense; armor = st.armor; targetName = p.name;
     }
     if (opts.pierce) armor = 0;
+    else if (A.Ident) armor = A.Ident.armorCut(enemy, armor); // v3.95.0: Ruptura
     const fullArmor = armor;
     if (learn.gap > 0 && armor > 0) armor = Math.max(0, armor - Math.ceil(armor * learn.gap));
     const r = attackRoll(atk, defense);
@@ -151,6 +152,7 @@
       }
       return { hit: false, toPet: targetPet };
     }
+    C._victim = targetPet ? pet : p; // v3.95.0: para lo que pega distinto según a quién (identidad.js)
     let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1 });
     if (r.crit) rawDmg *= 2;
     let finalDmg = mitigate(rawDmg, armor, r.crit);
@@ -247,6 +249,9 @@
       if (ls > 0) healEnemy(c, enemy, Math.max(1, Math.round(finalDmg * ls)), { say: '{E} se relame con tu sangre: recupera {n} de vida.', skill: 'sed_sangre' });
     }
     const victimUp = targetPet ? pet.health > 0 : p.hp > 0;
+    // v3.95.0: te despierta, frío de tumba, látigo de llamas, rayos que saltan
+    if (A.Ident && finalDmg > 0) A.Ident.onStrikeHit(c, enemy, victim, { dmg: finalDmg, crit: r.crit }, kit);
+    C._victim = null;
     // v2.5: lo que deja la habilidad (estado, robo, drenar)
     if (opts.onHit && victimUp && finalDmg > 0) opts.onHit(victim, { dmg: finalDmg, toPet: targetPet, crit: r.crit });
     // Efectos por tags del enemigo (veneno, fuego, hielo, ácido). v2.5: Venenoso, el doble de seguido
@@ -305,7 +310,7 @@
     }
     // v2.5: a veces usa una habilidad (si no, el ataque de siempre)
     const usedSkill = A.Skills ? A.Skills.enemyTurn(c, enemy) : false;
-    if (!usedSkill) enemyStrike(c, enemy);
+    if (!usedSkill && !(A.Ident && A.Ident.plainAttack(c, enemy, kit))) enemyStrike(c, enemy); // v3.95.0: Precio de sangre (demonios)
     maybeDive(c, enemy); // v3.12
     State().persist();
     A.Bus.emit('combat:action', { actor: 'enemy' });
@@ -359,6 +364,7 @@
     const p = State().player;
     const ab = shieldPlayer(c, p, sturdyCut(p, Math.max(0, dmg), false)); // v3.13: Fortaleza ancestral
     A.State.damagePlayer(ab.dmg);
+    if (ab.dmg > 0 && A.Ident) A.Ident.wake(c, p); // v3.95.0: el golpe te despierta
     let say = opts.say ? A.Skills.fill(opts.say, enemy, { d: ab.dmg }) : '';
     if (say && A.Narrator && A.Narrator.guardSuffix) say += A.Narrator.guardSuffix(ab);
     else if (say && ab.passive && A.Narrator && A.Narrator.passiveSuffix) say += A.Narrator.passiveSuffix(ab.passive, ab);

@@ -263,6 +263,7 @@
     if (s && finalDmg > 0) entry.say = s; // v3.9: si la armadura lo paró, lo cuenta el narrador
     addLog(c, 'pet', entry);
     if (opts.onHit && target.hp > 0) opts.onHit({ dmg: finalDmg, crit: r.crit });
+    if (A.Ident) A.Ident.onHurt(c, target, { who: 'pet', crit: r.crit }); // v3.95.0
     hitReactions(c, target, 'pet');
     if (target.hp <= 0) enemyDown(c, target, 'pet');
     return { hit: true, crit: r.crit, dmg: finalDmg };
