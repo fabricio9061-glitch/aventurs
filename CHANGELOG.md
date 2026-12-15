@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.86.1: en la guarida de un jefe ya no se cortan las Misiones
+
+- Arreglo pedido por Anibal (captura en la Cripta del Lich): con la ficha del jefe y su altar, el panel de abajo (Misiones) quedaba cortado y no se veían las misiones.
+- Ahora la ficha del jefe es más compacta (lo que pide el altar va en una sola línea) y, si igual no entra, se achica ella y deja lugar al panel de abajo.
+
 ## Versión 3.86.0: entrar al grupo aunque tu compañero esté peleando
 
 - Pedido de Anibal: si el que guía el grupo estaba peleando o viajando, el que quería entrar se quedaba esperando con la ruedita hasta que terminara.

@@ -46,7 +46,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.86.0</span>
+            <span class="version-pill" title="Versión del juego">v3.86.1</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -136,9 +136,10 @@
     if (mainEl) {
       const first = mainEl.firstElementChild;
       if (first && first.classList.contains('world2')) {
-        mainEl.querySelectorAll('.ztabs-body').forEach((b) => fitOne(b, b.firstElementChild));
+        // v3.86.1: primero la ficha del jefe (al achicarse deja lugar) y después el panel de abajo
         const lair = mainEl.querySelector('.lair-card');
         if (lair) fitOne(lair, lair.querySelector('.lair-info'));
+        mainEl.querySelectorAll('.ztabs-body').forEach((b) => fitOne(b, b.firstElementChild));
       } else if (first && !rootEl.querySelector('.shell-body.is-map')) {
         fitOne(mainEl, first);
       }
