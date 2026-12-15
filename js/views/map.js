@@ -430,6 +430,7 @@
           ${lair && !isFog && A.ItemSprites ? `<g class="node-crown" transform="translate(${lockUrl ? -13 : 13} -14)"><circle r="8"/><image href="${A.ItemSprites.iconUrl('crown')}" x="-6" y="-6" width="12" height="12"/></g>` : ''}
           ${lockUrl ? `<g class="node-lock" transform="translate(${lair ? 13 : 17} ${lair ? -13 : -17})"><circle r="${lair ? 8 : 10}"/><image href="${lockUrl}" x="${lair ? -6 : -8}" y="${lair ? -6 : -8}" width="${lair ? 12 : 16}" height="${lair ? 12 : 16}"/></g>` : ''}
           ${r.id === masterReg && A.ItemSprites ? `<g class="node-master" transform="translate(-19 19)"><title>${U().esc(`Acá vive ${mw.fem ? 'tu maestra' : 'tu maestro'}`)}</title><circle r="13"/><image href="${A.ItemSprites.iconUrl(mw.school.kind === 'discipline' ? 'swords' : 'book')}" x="-9" y="-9" width="18" height="18"/></g>` : ''}
+          ${isFog ? '' : questBadge(r.id, lair)}
           ${isFog ? '' : `<text class="node-label" x="${(lab.x - p.x).toFixed(1)}" y="${(lab.y - p.y).toFixed(1)}" text-anchor="${lab.anchor}">${U().esc(r.name)}</text>`}
           ${!isFog && (locked || !visited.has(r.id)) && minLevel(r) > 1 ? `<text class="node-lvl" x="${(lab.x - p.x).toFixed(1)}" y="${((lab.lvlY != null ? lab.lvlY : lab.y + (p.label === 't' ? -15 : 14)) - p.y).toFixed(1)}" text-anchor="${lab.anchor}">Nivel ${minLevel(r)}</text>` : ''}
         </g>`;
@@ -541,6 +542,19 @@
   // ============================================================
   // v3.1: quién vive y qué criaturas hay
   // ============================================================
+
+  /** v3.91: globito de misiones sobre el lugar: ? dorado = para entregar o hablar, ! = misión nueva. */
+  function questBadge(regionId, lair) {
+    const m = A.Quests && A.Quests.regionMarker ? A.Quests.regionMarker(regionId) : null;
+    if (!m) return '';
+    const parts = [];
+    if (m.ready) parts.push(`${m.ready} para entregar`);
+    if (m.talk) parts.push(`${m.talk} ${m.talk === 1 ? 'te pide' : 'te piden'} hablar`);
+    if (m.offer) parts.push(`${m.offer} ${m.offer === 1 ? 'misión nueva' : 'misiones nuevas'}`);
+    const sym = m.kind === 'offer' ? '!' : '?';
+    const d = lair ? 19 : 25;
+    return `<g class="node-quest is-${m.kind}" transform="translate(${-d} ${-d})"><title>${U().esc('Misiones: ' + parts.join(', '))}</title><g class="node-quest-bob"><circle r="15"/><text y="7" text-anchor="middle">${sym}</text></g></g>`;
+  }
 
   function npcsBlock(r, visited) {
     const npcs = A.Data.npcsInRegion ? A.Data.npcsInRegion(r.id) : [];

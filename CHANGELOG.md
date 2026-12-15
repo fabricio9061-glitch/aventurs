@@ -2,13 +2,23 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.91.0: cada raza con su propia panza
+## Versión 3.92.0: cada raza con su propia panza
 
 - Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.
 - Ahora **cada raza aguanta distinto** en nivel 1: hada 16, gnomo 18, elfo/ángel/elfo oscuro/dríade 20, humano/alienígena 22, vampiro 24, infernal 26, dracónido/enano/orco 28, mediano/licántropo 30, goliat/minotauro 32, robot 34 (tanque de aceite).
 - **Crece con el nivel**: +1 cada 2 niveles (en nivel 25, +12). Al subir de nivel lo dice ("+1 comida máxima") y te llena ese punto.
 - Lo que come cada raza no cambia (ya era distinto desde v3.1). La creación de personaje y la barra de comida dicen cuánto aguanta.
 - Las partidas guardadas se acomodan solas al cargar. Grupo: versión 72 (actualicen los dos).
+
+## Versión 3.91.0: el mapa marca dónde tenés misiones
+
+- Pedido de Anibal: que el mapa muestre en qué ciudades tenés misiones pendientes.
+- Cada lugar del mapa que ya conocés lleva un globito arriba a la izquierda cuando alguien de ahí tiene algo para vos:
+  - **?** dorado: una misión lista para entregar, o alguien con quien tenés que hablar.
+  - **!** oscuro: una misión nueva para tomar.
+- Si hay de las dos, gana el **?** (lo de entregar va primero). Al pasar el mouse dice cuántas hay de cada una.
+- Son las mismas marcas que ya tenían los retratos de los habitantes en la ficha del lugar.
+
 ## Versión 3.90.1: la tarjeta del Kraken bajo el agua
 
 - Bug que mandó Anibal: en la tarjeta del Kraken, las etiquetas JEFE y BAJO EL AGUA se salían de la tarjeta y tapaban el nombre. Ahora BAJO EL AGUA va colgada del borde de arriba de la tarjeta y el nombre entra entero.
