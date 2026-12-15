@@ -973,12 +973,12 @@
     },
     tsunagor(b) {
       const r = b.r;
-      ART.costa(b);
-      b.ctx.globalAlpha = 0.6; b.rect(0, 0, W, H, '#0a1426'); b.ctx.globalAlpha = 1; // de noche
-      // la luz azul que sube del fondo de la bahía
+      // v3.83: vive en el mar, no en la isla: se pelea desde la cubierta de un barco, mar adentro
+      BOSS.leviatan(b);
+      b.ctx.globalAlpha = 0.55; b.rect(0, 0, W, H, '#0a1426'); b.ctx.globalAlpha = 1; // de noche
+      // la luz azul que sube del fondo del mar
       b.glow(W / 2, HZ - 4, 90, 'rgba(106,244,255,1)', 0.35);
-      for (let i = 0; i < 40; i++) { const x = W / 2 - 80 + r() * 160; const y = HZ - 14 + r() * 18; b.rect(x, y, 2 + r() * 4, 1, r() < 0.5 ? '#6af4ff' : '#c8fcff'); }
-      bones(b, 10, HZ + 12);
+      for (let i = 0; i < 40; i++) { const x = W / 2 - 80 + r() * 160; const y = HZ - 14 + r() * 14; b.rect(x, y, 2 + r() * 4, 1, r() < 0.5 ? '#6af4ff' : '#c8fcff'); }
     },
     omega(b) {
       const r = b.r;

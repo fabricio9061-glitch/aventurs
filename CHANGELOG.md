@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.85.0: los kaijus de verdad, y Tsunagor vive en el mar
+
+- **Tsunagor, el Rey del Abismo**, tiene dibujo propio: un lagarto gigante parado en dos patas, patas como columnas, cola enorme, la boca rugiendo y dos filas de placas dentadas en el lomo con una luz azul adentro. Sus crías (Cría del abismo) son igual pero chicas y cabezonas.
+- **Tsunagor ya no vive en la Isla Calavera: vive en el mar.** La Bahía del Abismo ahora está mar adentro y se llega desde el Mar de la Niebla (ya no desde la Costa de los Titanes). La misión "La luz azul de la bahía" lo dice. La pelea es desde la cubierta de un barco, de noche, con la luz azul subiendo del fondo.
+- **Todas las criaturas de la isla son kaijus**, cada una con su dibujo: Gorrak y los simios (jorobados, brazos largos con los nudillos en el piso), Varano de hueso (cabeza de calavera, se arrastra con dos brazos), Cocodrilo titán (lomo de cuernos de roca), Araña colosal (patas como torres), Ciempiés titán (se levanta como una torre de placas), Murciélago colosal (cara de calavera, garras en las alas), Pteranodonte de fuego (piedra con grietas de lava), Polilla del Sol (alas como velas con ojos), Larva luminosa, Cangrejo titán (pinza gigante), Tortuga isla (con palmeras en el caparazón), Calamar y Serpiente de la niebla (salen del agua).
+- Los nombres no cambiaron.
+
 ## Versión 3.84.1: el Elixir de vida más caro y cada poción con su frasco
 
 - Pedido de Anibal: el **Elixir de vida** estaba muy barato al lado de las otras pociones de curación. Te cura **toda** la vida (a nivel 17-20 son unos 150 a 240 puntos), y la Poción de curación divina cura unos 74 y valía 2800. Ahora el elixir vale **6000** (antes 567): en tienda sale como 10 veces más que antes. El Elixir eterno sigue siendo el más caro.

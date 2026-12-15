@@ -12,7 +12,7 @@
 
   /** A qué tierra pertenece cada lugar (lo que no está acá es de las Tierras Bajas, o de su vecino). */
   const TERR = {
-    sea: ['mar_calaveras', 'mar_niebla', 'alta_mar', 'abismo_marino', 'fosa_leviatan', 'remolino_kraken', 'altar_cthulhu'],
+    sea: ['mar_calaveras', 'mar_niebla', 'alta_mar', 'abismo_marino', 'fosa_leviatan', 'remolino_kraken', 'altar_cthulhu', 'bahia_abismo'],
     high: ['lago_hidra', 'trono_alamuerte', 'monte_titan', 'paso_bruma', 'bastion_alba', 'bosque_petreo', 'tundra_eterna',
       'cienaga_primordial', 'ruinas_celestes', 'desierto_cristal', 'abismo_sombras', 'cumbre_mundo', 'fin_mundo', 'nido_fenix',
       'trono_escarcha', 'forja_primordial', 'palacio_sombras', 'trono_vacio', 'sueno_esmeralda', 'cumbre_tormenta', 'linde_sueno',
@@ -22,7 +22,7 @@
     hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas'],
     past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
-    isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio', 'bahia_abismo'], // v3.81
+    isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio'], // v3.81 (v3.83: la Bahía del Abismo es mar)
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
