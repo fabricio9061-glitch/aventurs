@@ -2,10 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.82.2: en la guarida de un jefe ya no se cortan las Misiones
+## Versión 3.82.3: en la guarida de un jefe ya no se cortan las Misiones
 
 - Arreglo pedido por Anibal (captura en la Cripta del Lich): con la ficha del jefe y su altar, el panel de abajo (Misiones) quedaba cortado y no se veían las misiones.
 - Ahora la ficha del jefe es más compacta (lo que pide el altar va en una sola línea) y, si igual no entra, se achica ella y deja lugar al panel de abajo.
+
+## Versión 3.82.2: peleas con muchos enemigos más claras
+
+- Pedido de Anibal: con muchos enemigos no se veía el nivel (la etiqueta **FUERTE** lo tapaba). Ahora el nivel se ve siempre: en las tarjetas angostas FUERTE/JEFE sube al borde de arriba de la tarjeta y el nombre se corta antes que el nivel.
+- Pedido de Anibal: en la fila de turnos ya no aparecen los que murieron.
 
 ## Versión 3.82.1: la comida de mascota se apila mucho más
 

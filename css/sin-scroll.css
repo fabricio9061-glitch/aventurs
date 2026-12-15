@@ -55,7 +55,7 @@
   .world2 .act2-label { font-size: 18px; }
 
   .world2 .lair-card { max-height: 34vh; overflow: hidden; }
-  /* v3.82.2: en la guarida, la ficha del jefe cede lugar (fitScreen la achica)
+  /* v3.82.3: en la guarida, la ficha del jefe cede lugar (fitScreen la achica)
      para que el panel de abajo (Misiones…) no quede cortado */
   .world2 > .lair-card { flex: 0 1 auto; min-height: 0; }
   .world2:has(> .lair-card) > .ztabs { min-height: 128px; }
