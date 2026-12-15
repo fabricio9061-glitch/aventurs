@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.82.1: la armadura de las criaturas cuenta en todos tus ataques
+
+- Pedido de Anibal: los ataques de los jugadores no contemplaban la armadura del enemigo. Los golpes y los hechizos ya la restaban entera (desde 3.77.0, el caso del Ettin con "16 − 1 arm."), pero quedaban tres ataques que la ignoraban:
+  - las **técnicas que pegan a todos** (la descarga de área),
+  - el **rayo que salta** de un arma a otra criatura,
+  - el **Apoyo orbital** de la nave nodriza.
+- Ahora los tres restan la armadura real de cada criatura (con corrosión, caparazón y demás), y como la magia hacen al menos 1. La crónica muestra "daño − armadura", igual que en los golpes.
+- Lo que sigue sin mirar la armadura, a propósito: las quemaduras, venenos y sangrados por turno, y el daño que devuelven las espinas o los campos al que te pega.
+- Si juegan en grupo, actualicen todos (Ctrl+F5).
+
 ## Versión 3.82.0: juntarse con cualquier compañero que esté en tu mismo lugar
 
 - Pedido de Anibal: en el Pueblo Inicial no podía juntarse con La Joya, aunque estaban los dos ahí. El problema: solo podías juntarte con el que creó el grupo (Aragok, que estaba en Velmora). Lo que comparten (peleas, viajes, escenas) corre en la compu del que guía el grupo, así que dos compañeros lejos de él no tenían cómo juntarse.
