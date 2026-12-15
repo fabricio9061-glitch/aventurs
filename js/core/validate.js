@@ -66,7 +66,7 @@
       // v1.8.0: coherencia de domesticación
       if (e.tameable) {
         const smart = (e.family || []).some((f) => ['humanoid', 'demon', 'undead', 'arcane', 'dragon'].includes(f));
-        if (smart) { // v3.8: los jefes marcados sí se pueden domar (la kitsune)
+        if (smart && !e.instinct) { // v3.8: los jefes marcados sí se pueden domar (la kitsune)
           out.push({ level: 'warn', collection: 'enemies', entityId: e.id, msg: `"${e.name}" está marcado como domable pero es inteligente: nunca se va a poder domar.` });
         }
         if (e.tameItem && !itemIds.has(e.tameItem)) {

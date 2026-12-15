@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.105.0: más criaturas para domar
+
+- Pedido de Anibal: había animales que no se podían domar sin motivo (como el Lobo de la bruma). Casi ninguna bestia de nivel 9 para arriba estaba marcada. Ahora se pueden domar 88 criaturas (antes 38), y hay mascotas hasta nivel 23.
+- Nuevas: Lobo de la bruma, Lobo de escarcha, Grifo de la tormenta, Mamut, Roc, Cocatriz, Basilisco, los dinosaurios que faltaban (dilofosaurio, estegosaurio, anquilosaurio, espinosaurio, raptor alfa, braquiosaurio, pteranodonte de fuego), animales de mar (serpiente marina, calamares, medusas, pez abisal, cangrejos, serpiente de la niebla, cría del abismo), bichos (escarabajo minero, escorpiones, araña colosal, ciempiés titán, larva luminosa, Polilla del Sol, sanguijuela), gaviota ladrona, murciélagos, yetis, los cuatro gusanos gigantes, Bestia de sangre, Sabueso infernal, Cancerbero, Simio de cresta plateada, Varano de hueso, Cocodrilo titán, Cangrejo titán, Medusa estelar y Perro robot.
+- Los animales de mar se doman con pescado, los que comen plantas con semillas (el simio con manzana) y el Perro robot con una lata de aceite (come aceite o baterías rúnicas).
+- Siguen sin poder domarse los jefes, la gente, los demonios, los no muertos, los dragones, las máquinas (salvo el perro robot) y los espíritus.
+- Las salvajes pelean igual que antes: no cambió ninguna habilidad.
+- Lista con el porqué de cada una: `domar/lista-domables.md` en los archivos del proyecto.
+- Grupo: VERSION 77 (actualicen los dos).
+
 ## Versión 3.104.0: cada criatura con algo propio
 
 - Pedido de Anibal: cada criatura tiene que tener algo que solo tiene ella, como la Merienda de bambú del panda. Ahora las 257 lo tienen: 215 estrenan una habilidad propia (el lobo **Acorrala**, la tortuga se **Esconde** en el caparazón, el gato tiene **Siete vidas**, el loro te hace un **Remedo**, la esfinge te tira un **Acertijo**...). Las otras 42 ya tenían algo suyo (los trucos de cada jefe, el cuervo carroñero, la lengua del sapo...).
