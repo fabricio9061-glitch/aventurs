@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.99.2: objetos sin dibujos rotos
+
+- Pedido de Anibal: algunos objetos tenían el dibujo roto (Polvo arcano, Amuleto de fuego, Gel de algas…). Revisé los 524.
+- Un detalle que se sumaba al azar era un **chorro rojo que goteaba**: quedaba como sangre en polvos, amuletos, frutas y geles (37 objetos). Ahora es un **brillo de luz** sobre el objeto.
+- Otro detalle era una **raya negra en la esquina** que parecía un palito suelto (42 objetos, como la Moneda de cobre o el Hongo rojo). Ahora es una **tira que envuelve** el objeto.
+- Las grietas, el brillo y la tira ahora se pintan solo encima del objeto, nunca en el aire.
+
 ## Versión 3.99.1: criaturas más listas para salvarse
 
 - Pedido de Anibal: que las criaturas sepan salvarse, salvar al jefe y a sus compañeros, elijan bien qué activa usar y respeten su enfriamiento.
