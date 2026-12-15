@@ -235,6 +235,9 @@
       if (g.dodge) parts.push(`+${g.dodge} esquiva`);
       if (g.damage) parts.push(`+${g.damage} daño`);
       if (g.maxMana) parts.push(`+${g.maxMana} maná`);
+      // v3.91.0: la panza crece con el nivel (+1 cada 2 niveles)
+      const moreFood = A.Survival && A.Survival.syncMaxFood ? A.Survival.syncMaxFood(p) : 0;
+      if (moreFood > 0) parts.push(`+${moreFood} comida máxima`);
       return parts.join(', ');
     },
 

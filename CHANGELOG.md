@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.91.0: cada raza con su propia panza
+
+- Pedido de Anibal: la comida máxima se quedaba en 20 para todas las razas y no crecía nunca.
+- Ahora **cada raza aguanta distinto** en nivel 1: hada 16, gnomo 18, elfo/ángel/elfo oscuro/dríade 20, humano/alienígena 22, vampiro 24, infernal 26, dracónido/enano/orco 28, mediano/licántropo 30, goliat/minotauro 32, robot 34 (tanque de aceite).
+- **Crece con el nivel**: +1 cada 2 niveles (en nivel 25, +12). Al subir de nivel lo dice ("+1 comida máxima") y te llena ese punto.
+- Lo que come cada raza no cambia (ya era distinto desde v3.1). La creación de personaje y la barra de comida dicen cuánto aguanta.
+- Las partidas guardadas se acomodan solas al cargar. Grupo: versión 72 (actualicen los dos).
+
 ## Versión 3.90.0: cada objeto con su propio dibujo
 
 - Pedido de Anibal: que cada arma, armadura, comida y objeto tenga un dibujo distinto. Antes 257 objetos compartían dibujo con otro (todas las espadas, hachas, martillos, bastones, lanzas y arcos eran el mismo dibujo con otro color, igual que muchas armaduras y pergaminos).
