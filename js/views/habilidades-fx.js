@@ -217,6 +217,10 @@
       }
     }
     if ((look.land === 'web' || look.land === 'hearts') && A.PixelFx?.hit(look.land, r)) return true;
+    if (look.land === 'mind' && A.PixelFx?.hit('dark', r)) return true;
+    if (look.land === 'mute' && A.SealFx?.status(r, 'silence')) return true;
+    if (look.land === 'smoke' && A.SealFx?.status(r, 'blind')) return true;
+    if (look.land === 'ring' && A.SealFx?.status(r, effect)) return true;
     switch (look.land) {
       case 'sleep': zzz(k, r, c); k.playCardFx(key, 'sk-card-sleep', 1400); return effect === 'stun';
       case 'dustsleep': dustFall(k, r, c); k.later(300, () => zzz(k, r, c)); k.playCardFx(key, 'sk-card-sleep', 1400); return effect === 'stun';
@@ -269,11 +273,7 @@
         return false;
       }
       case 'flash': {
-        const ar = k.arenaRect && k.arenaRect();
-        if (ar) {
-          const f = k.spawn('sk-flash', ar.left, ar.top, null, 500);
-          if (f) { f.style.width = `${ar.width}px`; f.style.height = `${ar.height}px`; }
-        }
+        if (A.PixelFx?.hit('holy', r)) return true;
         const rays = k.spawn('sk-rays', x, r.top + r.height * 0.35, null, 900);
         if (rays) rays.style.setProperty('--w', `${Math.max(80, r.width * 1.2)}px`);
         return false;

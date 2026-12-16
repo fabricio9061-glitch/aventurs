@@ -404,10 +404,10 @@
     dardo_arcano: (e) => A.PixelFx?.hit('arcane', K()?.spriteRect(e.target)) || R.rune(e.target, COL.arcane),
     flecha_lunar: (e) => { R.rise(e.target, SVG.star, COL.moon, 5); },
     dardo_venenoso: (e) => A.PixelFx?.hit('poison', K()?.spriteRect(e.target)) || R.drip(e.target, COL.poison),
-    aliento_de_brasas: (e) => R.rise(e.target, SVG.flame, COL.fire, 5),
-    descarga: (e) => R.zapRing(e.target, COL.zap),
+    aliento_de_brasas: (e) => A.PixelFx?.hit('fire', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flame, COL.fire, 5),
+    descarga: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, COL.zap),
     rayo_de_plasma: (e) => R.beam(e.me, e.target, '#7dff8a', 12),
-    ascua_infernal: (e) => R.rise(e.target, SVG.flame, '#ff4a1a', 6),
+    ascua_infernal: (e) => A.PixelFx?.hit('fire', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flame, '#ff4a1a', 6),
     luz_sagrada: (e) => A.PixelFx?.hit('holy', K()?.spriteRect(e.target)) || R.pillar(e.target, COL.holy),
     toque_vampirico: (e) => R.drain(e.target, e.me, COL.blood),
     chispas_de_hada: (e) => { R.rise(e.target, SVG.star, '#ff9ae8', 5); R.rise(e.target, SVG.star, '#9ae8ff', 5); },
@@ -422,20 +422,20 @@
     lluvia_estrellas: (e) => R.meteor(e.target, SVG.star, '#fff2a8'),
     rayo_estelar: (e) => R.beam(e.me, e.target, '#fff2a8', 10),
     singularidad: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, '#5a2aa0', 8),
-    colapso_gravitatorio: (e) => R.orbit(e.target, SVG.star, '#5a2aa0', 8),
-    campo_gravitatorio: (e) => R.orbit(e.target, SVG.star, '#7a5ad0', 5),
+    colapso_gravitatorio: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, '#5a2aa0', 8),
+    campo_gravitatorio: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, '#7a5ad0', 5),
     senal_orbital: (e) => R.reticle(e.target, '#7dff8a'),
     bombardeo_orbital: (e) => { R.reticle(e.target, '#7dff8a'); R.beam(e.target, e.target, '#7dff8a', 18); },
     lanza_plasma: (e) => R.beam(e.me, e.target, '#7dff8a', 14),
     dominio_mental: (e) => R.roar(e.target, '#d080ff'),
     sello_cenizas: (e) => R.rune(e.target, COL.fire),
     lluvia_azufre: (e) => R.meteor(e.target, SVG.flame, '#ffb000'),
-    llamarada_abismo: (e) => R.rise(e.target, SVG.flame, '#ff3a1a', 10),
+    llamarada_abismo: (e) => A.PixelFx?.hit('fire', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flame, '#ff3a1a', 10),
     infierno_desatado: (e) => R.boom(e.target, '#ff3a1a'),
     lanza_azufre: (e) => R.beam(e.me, e.target, '#ffb000', 12),
     apocalipsis: (e) => R.meteor(e.target, SVG.flame, '#ff3a1a', true),
-    rayo_justicia: (e) => R.pillar(e.target, COL.holy),
-    juicio_divino: (e) => R.pillar(e.target, '#fff4c0'),
+    rayo_justicia: (e) => A.PixelFx?.hit('holy', K()?.spriteRect(e.target)) || R.pillar(e.target, COL.holy),
+    juicio_divino: (e) => A.PixelFx?.hit('holy', K()?.spriteRect(e.target)) || R.pillar(e.target, '#fff4c0'),
     lanza_luz: (e) => R.beam(e.me, e.target, COL.holy, 12),
     coro_celestial: (e) => { R.pillar(e.target, COL.holy); R.rise(e.target, SVG.note, COL.holy, 4); },
     polvo_estrellas: (e) => R.rise(e.target, SVG.star, '#fff2a8', 8),
@@ -444,15 +444,15 @@
     bruma_encantada: (e) => R.puff(e.target, '#f4d8ff'),
     reino_suenos: (e) => R.rise(e.target, SVG.star, '#f4d8ff', 6),
     espinas_bosque: (e) => R.sprout(e.target, PSVG('thorn'), '#7a5a2a', 6),
-    furia_bosque: (e) => R.sprout(e.target, SVG.vine, '#2a7a1a', 6),
-    bosque_despierto: (e) => R.sprout(e.target, SVG.vine, '#2a7a1a', 4),
+    furia_bosque: (e) => A.PixelFx?.hit('vines', K()?.spriteRect(e.target)) || R.sprout(e.target, SVG.vine, '#2a7a1a', 6),
+    bosque_despierto: (e) => A.PixelFx?.hit('vines', K()?.spriteRect(e.target)) || R.sprout(e.target, SVG.vine, '#2a7a1a', 4),
     veneno_cienaga: (e) => { R.drip(e.target, COL.poison, 9); R.puff(e.target, '#4a6a2a'); },
     moneda_aire: (e) => R.rise(e.target, PSVG('coin'), COL.gold, 4),
     garra_ignea: (e) => R.slash(e.target, COL.fire, 3),
     aliento_abrasador: (e) => R.rise(e.target, SVG.flame, COL.fire, 8),
     furia_dragon: (e) => R.boom(e.target, COL.fire),
     daga_sombra: (e) => R.slash(e.target, COL.shadow, 1),
-    noche_cerrada: (e) => R.puff(e.target, '#120a1c'),
+    noche_cerrada: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.puff(e.target, '#120a1c'),
     toque_penumbra: (e) => R.rune(e.target, COL.shadow),
     eclipse_arcano: (e) => R.rune(e.target, COL.shadow),
     eclipse_total: (e) => { R.puff(e.target, '#120a1c'); R.rune(e.target, COL.shadow); },
@@ -463,24 +463,24 @@
     sello_duelo: (e) => R.rune(e.target, '#ffe08a'),
     sello_multiple: (e) => R.rune(e.target, '#ffe08a'),
     estocada_sellada: (e) => { R.rune(e.target, '#ffe08a'); R.slash(e.target, '#ffe08a', 1); },
-    circuito_arcano: (e) => R.zapRing(e.target, '#7af0ff'),
-    tormenta_conductora: (e) => R.zapRing(e.target, COL.zap),
-    bobina_tesla: (e) => R.zapRing(e.target, '#7af0ff'),
-    red_electrica: (e) => R.zapRing(e.target, COL.zap),
+    circuito_arcano: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, '#7af0ff'),
+    tormenta_conductora: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, COL.zap),
+    bobina_tesla: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, '#7af0ff'),
+    red_electrica: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, COL.zap),
     rayo_concentrado: (e) => R.beam(e.me, e.target, COL.zap, 14),
     gran_tormenta: (e) => R.meteor(e.target, SVG.star, COL.zap),
-    nube_venenosa: (e) => R.puff(e.target, '#6a9a2a'),
-    misil_arcano: (e) => R.orbit(e.target, SVG.star, COL.arcane, 3),
-    relampago: (e) => R.zapRing(e.target, COL.zap),
-    trueno: (e) => R.zapRing(e.target, COL.zap),
-    estatica: (e) => R.zapRing(e.target, '#c8f0ff'),
-    congelar: (e) => R.shield(e.target, COL.ice, 'ice'),
-    tormenta_vacio: (e) => R.orbit(e.target, SVG.star, '#5a2aa0', 6),
-    llamas_infierno: (e) => R.rise(e.target, SVG.flame, '#ff3a1a', 10),
-    ventisca_eterna: (e) => R.rise(e.target, SVG.flake, COL.ice, 10),
-    ventisca: (e) => R.rise(e.target, SVG.flake, COL.ice, 8),
+    nube_venenosa: (e) => A.PixelFx?.hit('poison', K()?.spriteRect(e.target)) || R.puff(e.target, '#6a9a2a'),
+    misil_arcano: (e) => A.PixelFx?.hit('arcane', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, COL.arcane, 3),
+    relampago: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, COL.zap),
+    trueno: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, COL.zap),
+    estatica: (e) => A.PixelFx?.hit('shock', K()?.spriteRect(e.target)) || R.zapRing(e.target, '#c8f0ff'),
+    congelar: (e) => A.PixelFx?.hit('ice', K()?.spriteRect(e.target)) || R.shield(e.target, COL.ice, 'ice'),
+    tormenta_vacio: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, '#5a2aa0', 6),
+    llamas_infierno: (e) => A.PixelFx?.hit('fire', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flame, '#ff3a1a', 10),
+    ventisca_eterna: (e) => A.PixelFx?.hit('ice', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flake, COL.ice, 10),
+    ventisca: (e) => A.PixelFx?.hit('ice', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flake, COL.ice, 8),
     ola_de_fuego: (e) => R.wave([e.target], COL.fire),
-    quemar: (e) => R.rise(e.target, SVG.flame, COL.fire, 6),
+    quemar: (e) => A.PixelFx?.hit('fire', K()?.spriteRect(e.target)) || R.rise(e.target, SVG.flame, COL.fire, 6),
   };
 
   // ============================================================
@@ -651,21 +651,29 @@
     // 1) técnicas y disciplinas de los guerreros
     if (fx.tech && TECH[fx.tech]) {
       const who = fx.actor || fx.target || me;
-      if (once(`t:${fx.tech}|${who}`, 900, t)) run(TECH[fx.tech], { me: who, target: null }, delay);
+      if (once(`t:${fx.tech}|${who}`, 900, t)) {
+        A.SealFx?.technique(K().spriteRect(who), fx.tech);
+        run(TECH[fx.tech], { me: who, target: null }, delay);
+      }
       return;
     }
     // 2) hechizos: al lanzarlo (una vez) y en cada blanco al pegar
     const sid = entry.spellId || (entry.sign && entry.sign.spell) || fx.spell || null;
     if (sid) {
-      const who = (fx.kind === 'spell' ? fx.actor : null) || me;
-      if (CAST[sid] && once(`c:${sid}|${who}`, 1200, t)) {
+      const who = fx.actor || me;
+      // Ignorar avisos de maná, golpes encadenados y curas secundarias de un mismo lanzamiento.
+      const launch = !fx.chain && !fx.orbital && (fx.kind === 'spell' || (!fx.passive && !entry.passive)) &&
+        (fx.kind === 'spell' || fx.kind === 'cast' || fx.kind === 'buff' ||
+         (fx.kind === 'heal' && CAST[sid]) || (fx.kind === 'status' && entry.type === 'player'));
+      const sealed = launch && once(`seal:${sid}|${who}`, 720, t) && A.SealFx?.spell(K().spriteRect(who), sid);
+      if ((launch || (fx.kind === 'heal' && entry.type === 'player')) && CAST[sid] && once(`c:${sid}|${who}`, 1200, t)) {
         const tgt = fx.target && fx.target !== who ? fx.target : null;
         run(CAST[sid], { me: who, target: tgt }, delay);
       }
       if (HIT[sid] && fx.kind === 'spell' && !fx.orbital && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.target}`, 500, t)) {
         run(HIT[sid], { me: fx.actor || me, target: fx.target }, delay);
       }
-      return;
+      return sealed;
     }
     // 3) habilidades de criaturas y mascotas
     const sk = creatureSkill(entry);

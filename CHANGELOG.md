@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.124.0 — Magia, técnicas y pasivas en pixel art
+
+- Las 18 razas tienen un emblema animado. Las activas se muestran a la derecha del personaje y las pasivas a la izquierda. Los siete rangos de escuela cambian el dibujo que rodea al emblema.
+- Los hechizos comunes usan símbolos por familia. Las habilidades anunciadas de criaturas y mascotas usan el símbolo de su categoría. Los rasgos permanentes sin evento siguen sin interrumpir la pelea.
+- Nuevos impactos y estados en pixel art. Se conservan los recorridos, las cifras y los tiempos de combate.
+
 ## Versión 3.123.0 — Diez efectos nuevos en pixel art
 
 - Veneno, oscuridad, luz sagrada, tierra, sangrado, guardia, enredaderas, telaraña, encanto y sueño tienen animaciones de diez cuadros sobre el personaje.

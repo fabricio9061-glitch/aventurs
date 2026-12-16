@@ -441,7 +441,18 @@
     if (!k) return;
     // la nave sale antes, así llega encima de la criatura justo cuando cae el daño
     const lead = id === 'mente_expansiva' && fx.kind === 'spell' ? SHIP_MOVE + 120 : 0;
+    // El emblema acompaña al dueño, incluso cuando la nave se adelanta al impacto.
+    if (id !== 'mente_expansiva' || !fx.orbital || !fx.chain) {
+      if (onceSeal(hk, id, t)) k.later(Math.max(0, delay), () => A.SealFx?.passive(k.spriteRect(hk), id));
+    }
     k.later(Math.max(0, delay - lead), () => { try { FX[id](ev); } catch (e) { console.error(e); } });
+  }
+
+  function onceSeal(hero, id, t) {
+    const key = 'seal|' + hero + '|' + id;
+    if (last.has(key) && t - last.get(key) < 720) return false;
+    last.set(key, t);
+    return true;
   }
 
   function reset() { last.clear(); lastEnemy = null; if (ship) { clearTimeout(ship.leave); if (ship.el) ship.el.remove(); ship = null; } }
