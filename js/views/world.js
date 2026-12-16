@@ -144,11 +144,10 @@
     // v3.10: huiste de una pelea en grupo y volviste: tus compañeros siguen peleando
     const bgFight = A.State.combat && !A.State.combat.result && A.State.ui.combatHidden === A.State.combat.id;
     mainEl.innerHTML = `
-      <section class="world2">
+      <section class="world2 expedition${lairSt ? ' at-lair' : ''}">
         ${bgFight ? `<div class="world-bgfight">${icon('swords', 18)}<span>Tus compañeros siguen peleando sin vos. Cuando terminen, cada uno sigue por su cuenta.</span><button class="btn-ghost btn-sm" data-watch-fight>Ver la pelea</button></div>` : ''}
         <header class="region2 ${isSafeRegion ? 'is-safe' : 'is-danger'} biome-${esc(region.biome)} ${night ? 'is-night' : 'is-day'}">
-          ${A.Scenes ? A.Scenes.html(region) : ''}
-          <div class="region2-art">${A.UI ? A.UI.biomeIcon(region, 72) : ''}</div>
+          ${A.Expedition.panorama(region, w)}
           <div class="region2-info">
             <div class="region2-kicker">
               <span class="region2-tag ${isSafeRegion ? 'is-safe' : 'is-danger'}">${icon(isSafeRegion ? 'shield' : 'swords', 14)}<span>${region.type === 'road' ? 'Sin peleas adentro' : isSafeRegion ? 'Zona segura' : 'Zona de peligro'}</span></span>
@@ -171,20 +170,20 @@
 
         ${lairSt ? lairBlock(lairSt) : ''}
 
-        <section class="acts2 ${isCombatRegion || lairSt ? 'has-3' : 'has-2'}">
+        <section class="acts2 ${isCombatRegion || lairSt ? 'has-3' : 'has-2'}" aria-label="Acciones de la región">
           ${lairSt ? lairButton(lairSt) : ''}
           ${isCombatRegion ? `
             <button class="act2 is-main" data-action="explore">
-              <span class="act2-icon">${icon('search', 40)}</span>
-              <span class="act2-text"><span class="act2-label">Explorar</span><span class="act2-desc">Siempre pasa algo: criaturas, tesoros, peligros.</span></span>
+              <span class="act2-icon">${A.Expedition.symbol('explore')}</span>
+              <span class="act2-text"><span class="act2-label">Explorar</span><span class="act2-desc">Buscá tesoros y enfrentá criaturas.</span></span>
             </button>` : ''}
           <button class="act2 ${restLocked ? 'is-tired' : ''}" data-action="rest" ${restLocked ? 'aria-disabled="true"' : ''}>
-            <span class="act2-icon">${icon(night ? 'moon' : 'tent', 40)}</span>
+            <span class="act2-icon">${A.Expedition.symbol(night ? 'sleep' : 'rest')}</span>
             <span class="act2-text"><span class="act2-label">${restLabel}</span><span class="act2-desc">${restDesc}</span></span>
           </button>
           ${neighbors.length > 0 ? `
             <button class="act2" data-action="open-travel">
-              <span class="act2-icon">${icon('map', 40)}</span>
+              <span class="act2-icon">${A.Expedition.symbol('travel')}</span>
               <span class="act2-text"><span class="act2-label">Viajar</span><span class="act2-desc">${guestFollows() ? 'En grupo: elegí a dónde y salen cuando todos estén listos.' : `${neighbors.length} ${neighbors.length === 1 ? 'camino' : 'caminos'} desde acá.`}</span></span>
             </button>` : ''}
         </section>
@@ -210,7 +209,7 @@
     if (isCombatRegion && enemies.length) {
       const known = enemies.filter((e) => !A.Bestiary || A.Bestiary.isKnown(e.id)).length;
       tabs.push({ id: 'creatures', icon: 'skulls', label: 'Criaturas', count: `${known}/${enemies.length}`,
-        hint: 'El número es la dificultad del dado para pegarles',
+        hint: 'El dado indica la dificultad para acertar.',
         html: `<div class="creature-strip">
               ${enemies.slice(0, 12).map((e) => creatureChip(e, region)).join('')}
               ${enemies.length > 12 ? `<button class="creature-chip is-overflow" data-show-all="${esc(region.id)}"><span>+${enemies.length - 12}</span></button>` : ''}
@@ -294,7 +293,7 @@
     const desc = chk.ok ? (st.altar ? 'Ofrecés lo del altar y aparece. Se gasta.' : 'Pelea contra el jefe. Si ganás, vuelve mañana.') : chk.reason;
     return `
       <button class="act2 is-main is-lair ${chk.ok ? '' : 'is-tired'}" data-action="challenge" ${chk.ok ? '' : 'aria-disabled="true"'}>
-        <span class="act2-icon">${icon('crown', 40)}</span>
+        <span class="act2-icon">${A.Expedition.symbol('boss')}</span>
         <span class="act2-text"><span class="act2-label">${verb} a ${esc(st.boss.name)}</span><span class="act2-desc">${esc(desc)}</span></span>
       </button>`;
   }
@@ -305,7 +304,7 @@
     if (!known) {
       return `
         <button class="creature-chip is-unknown" data-creature="${esc(e.id)}" title="Todavía no la viste">
-          <span class="creature-icon">${A.Sprites ? A.Sprites.html(e, { size: 32, silhouette: true }) : ''}</span>
+          <span class="creature-icon">${A.Sprites ? A.Sprites.html(e, { size: 44, silhouette: true }) : ''}</span>
           <span>???</span>
         </button>`;
     }
@@ -313,7 +312,7 @@
     const off = tl && A.Encounter.activeNow && !A.Encounter.activeNow(e, region);
     return `
       <button class="creature-chip ${off ? 'is-off' : ''}" data-creature="${esc(e.id)}" title="${esc(e.name)}: dificultad del dado ${e.difficulty != null ? e.difficulty : 10}${tl ? ` · ${tl}${off ? ' (ahora no)' : ''}` : ''}">
-        <span class="creature-icon">${enemySprite(e, 32)}</span>
+        <span class="creature-icon">${enemySprite(e, 44)}</span>
         <span>${esc(e.name)}</span>
         ${tl ? `<span class="creature-time">${icon(e.time === 'night' ? 'moon' : 'sun', 16)}</span>` : ''}
         ${A.ItemSprites && A.ItemSprites.dcBadge ? A.ItemSprites.dcBadge(e.difficulty != null ? e.difficulty : 10, { size: 24, cls: 'creature-dc' }) : ''}

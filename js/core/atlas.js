@@ -82,11 +82,26 @@
     neon:'13143e d94390 0d1028 354178 1d265b 44cde1 67ffff 214789'
   };
   const cache=new Map(), W=288,H=96;
-  function scene(id){
+  function scene(id,phase){
     if(!Object.hasOwn(art,id))return null;
-    if(cache.has(id))return cache.get(id);
     const [tone,land,site,detail]=art[id].split(' ');
-    const [sky,haze,ink,earth,green,lime,light,blue]=palettes[tone].split(' ').map(h=>parseInt(h,16));
+    // El mapa usa la paleta original. En exteriores cambia la luz de los materiales.
+    const outdoors=!['abyss','lava','space','stone','cyber'].includes(land)
+      && !['blood','fire','void','ghost','cosmos','alien','neon','deep'].includes(tone);
+    const hour=outdoors && ['morning','afternoon','night','dawn'].includes(phase) ? phase : '';
+    const key=hour ? id+'@'+hour : id;
+    if(cache.has(key))return cache.get(key);
+    const colors=name=>palettes[name].split(' ').map(h=>parseInt(h,16));
+    const base=colors(tone);
+    const evening=hour==='night'||hour==='dawn';
+    const daylight={morning:'day',afternoon:'sunrise',night:'moon',dawn:'dusk'}[hour];
+    const swatch=daylight ? colors(daylight) : base;
+    const [sky,haze,ink,earth,green,lime,light,blue]=base.map((c,i)=>{
+      if(!hour)return c;
+      if(i===6)return evening?0xffcf6a:c;
+      const weight=i<2?(evening ? .94 : .68):(evening ? .68 : .2);
+      return mix(c,swatch[i],weight);
+    });
     let seed=17;
     for(const ch of id)seed=(Math.imul(seed,31)+ch.charCodeAt(0))>>>0;
     function rand(n){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);}
@@ -113,21 +128,27 @@
     }
     function spark(x,y,c,r=2){box(x-r,y,2*r+1,1,c);box(x,y-r,1,2*r+1,c);dot(x,y,0xfffee4);}
     const near=mix(ink,earth,.51), bark=mix(ink,0x80412b,.38), gold=0xffbf53, cream=0xffefcc;
-    const sea=['sea','lake','swamp','lava'].includes(land), night=['moon','void','cosmos','blood','alien','neon','dusk','ghost','deep'].includes(tone);
+    const sea=['sea','lake','swamp','lava'].includes(land), night=hour?evening:['moon','void','cosmos','blood','alien','neon','dusk','ghost','deep'].includes(tone);
     const snow=land==='snow', space=land==='space', clouds=land==='clouds', forest=land==='forest';
     const masonry=['sky','ice','dawn'].includes(tone)?mix(cream,haze,.42):mix(earth,0xb9a0a9,.54);
     const roof=['day','dawn','amber'].includes(tone)?0xb3472c:mix(sky,ink,.45);
-    const sunX=rand(2)?112+rand(14):164+rand(15),sunY=16+rand(16);
+    const sunX=rand(2)?112+rand(14):164+rand(15),sunY=16+rand(16)+(hour==='afternoon'?7:0);
+    const skySeed=seed;
     for(let y=0;y<H;y++)box(0,y,W,1,mix(sky,haze,Math.min(1,Math.floor(y/3)/21)));
     if(night||space)for(let i=0;i<180;i++){
       const x=rand(W),y=rand(54);
       if(i%22===0)spark(x,y,light,1+rand(2));else dot(x,y,mix(sky,light,.3+rand(6)/10));
     }
+    // Mantener el mismo relieve y la misma posición de las casas al cambiar la hora.
+    if(hour){
+      seed=skySeed;
+      if(['moon','dusk'].includes(tone))for(let i=0;i<180;i++){rand(W);rand(54);rand(10);}
+    }
     if(!space&&land!=='abyss'&&!['stone','cyber'].includes(land)){
       const sun=tone==='blood'?0xff5d49:night?0xe5e4ff:0xfff7ce;
       for(let r=20;r>=10;r-=3)oval(sunX,sunY,r,r,mix(mix(sky,haze,sunY/64),sun,(21-r)*.037));
       oval(sunX,sunY,9,9,sun);
-      if(tone==='moon'||tone==='dusk')oval(sunX+4,sunY-3,8,8,mix(sky,haze,.3));
+      if(hour?evening:tone==='moon'||tone==='dusk')oval(sunX+4,sunY-3,8,8,mix(sky,haze,.3));
     }
     function cloud(x,y,s,c){
       for(let j=0;j<9;j++){const r=2+rand(s);oval(x+rand(4*s)-2*s,y-Math.floor(r*.6),r*2,r,c);}
@@ -554,7 +575,7 @@
       ctx.putImageData(data,0,0);return cv.toDataURL();
     }
     const result={icon:A.ZoneMedals?.[id] || encode(true),wide:encode(false)};
-    cache.set(id,result);return result;
+    cache.set(key,result);return result;
   }
   A.Atlas={scene,ids:Object.keys(art)};
 })(window.Aventurs);
