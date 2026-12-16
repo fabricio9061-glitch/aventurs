@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.136.1 — Cartel del día arreglado
+
+- En la escena de la zona, el cartel "Día · hora" quedaba tapado por su propio dibujito estirado. Ahora el dibujito queda chico al lado del texto.
+
 ## Versión 3.136.0 — Sprites pulidas
 
 - Revisamos una por una las 257 criaturas, las 18 razas y los 47 NPC nuevos.
