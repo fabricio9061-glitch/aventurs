@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.133.0 — Atlas del reino
+
+- Las 103 regiones tienen una panorámica y una miniatura ilustrada. En las guaridas se mantiene el retrato del jefe sobre el mapa.
+- La ficha adapta la ilustración al espacio disponible y prioriza los controles de viaje. Las zonas desconocidas siguen ocultas.
+
 ## Versión 3.132.0 — Nuevos dibujos de los ítems
 
 - Rediseñamos las siluetas y los adornos del catálogo de objetos, armas, armaduras y mochilas.

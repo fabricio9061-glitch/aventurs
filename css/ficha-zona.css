@@ -57,3 +57,14 @@
 .map3-row-name { overflow-wrap: anywhere; hyphens: auto; }
 .map3-row-time { width: 12px; height: 12px; display: grid; place-items: center; }
 .map3-row-time > * { width: 12px !important; height: 12px !important; --px-size: 12px !important; }
+
+/* El nombre, los requisitos y el viaje siempre tienen prioridad. */
+.map3-card .map-panorama {
+  display:block; flex:none; box-sizing:border-box; width:100%; height:auto;
+  aspect-ratio:3; max-height:142px; object-fit:cover; object-position:center;
+  border:1px solid #695035; border-radius:8px; image-rendering:pixelated;
+}
+.map3-card.atlas-short .map-panorama { height:70px; }
+.map3-card.atlas-compact .map-panorama { display:none; }
+.map3-card .map2-card-icon .px-region { --px-size:42px !important; }
+.map3-card .px-region img, .map2-svg .node-landscape { image-rendering:auto; }

@@ -2364,7 +2364,12 @@
   };
 
   /** Ícono de interfaz pixelado: A.ItemSprites.icon('fire', { size: 16 }) */
+  function regionMedal(name) {
+    return typeof name === 'string' && name.startsWith('zone-') && A.ZoneMedals?.[name.slice(5)];
+  }
   function icon(name, opts = {}) {
+    const medal = regionMedal(name);
+    if (medal) return imgTag(medal, opts.size || 20, ['px-icon', 'px-region', opts.cls || ''].filter(Boolean).join(' '));
     const def = ICONS[name];
     if (!def) return '';
     const url = renderCustom(`icon:${name}`, def.d, def.p);
@@ -2425,6 +2430,8 @@
 
   /** URL (data:) de un ícono, para usarlo dentro de un SVG (el mapa). */
   function iconUrl(name) {
+    const medal = regionMedal(name);
+    if (medal) return medal;
     const def = ICONS[name];
     return def ? renderCustom(`icon:${name}`, def.d, def.p) : '';
   }

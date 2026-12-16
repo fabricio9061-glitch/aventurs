@@ -426,7 +426,7 @@
           <circle class="node-halo" r="${lair ? 24 : 34}"/>
           <circle class="node-ring" r="${lair ? 18 : 26}"/>
           <circle class="node-disc" r="${lair ? 15 : 22}"/>
-          ${isFog ? `<text class="node-q" y="${lair ? 6 : 8}" text-anchor="middle">?</text>` : lair && A.Sprites ? `<image href="${A.Sprites.dataUrl(r.boss)}" x="-13" y="-13" width="26" height="26" class="node-img"/>` : `<image href="${iconUrl}" x="-16" y="-16" width="32" height="32" class="node-img"/>`}
+          ${isFog ? `<text class="node-q" y="${lair ? 6 : 8}" text-anchor="middle">?</text>` : lair && A.Sprites ? `<image href="${A.Sprites.dataUrl(r.boss)}" x="-13" y="-13" width="26" height="26" class="node-img"/>` : `<image href="${iconUrl}" x="-22" y="-22" width="44" height="44" class="node-img node-landscape"/>`}
           ${lair && !isFog && A.ItemSprites ? `<g class="node-crown" transform="translate(${lockUrl ? -13 : 13} -14)"><circle r="8"/><image href="${A.ItemSprites.iconUrl('crown')}" x="-6" y="-6" width="12" height="12"/></g>` : ''}
           ${lockUrl ? `<g class="node-lock" transform="translate(${lair ? 13 : 17} ${lair ? -13 : -17})"><circle r="${lair ? 8 : 10}"/><image href="${lockUrl}" x="${lair ? -6 : -8}" y="${lair ? -6 : -8}" width="${lair ? 12 : 16}" height="${lair ? 12 : 16}"/></g>` : ''}
           ${r.id === masterReg && A.ItemSprites ? `<g class="node-master" transform="translate(-19 19)"><title>${U().esc(`Acá vive ${mw.fem ? 'tu maestra' : 'tu maestro'}`)}</title><circle r="13"/><image href="${A.ItemSprites.iconUrl(mw.school.kind === 'discipline' ? 'swords' : 'book')}" x="-9" y="-9" width="18" height="18"/></g>` : ''}
@@ -692,6 +692,11 @@
   // Ficha de la zona elegida
   // ============================================================
 
+  function panorama(id) {
+    const scene = A.Atlas?.scene(id);
+    return scene ? `<img class="map-panorama" width="288" height="96" alt="" src="${scene.wide}">` : '';
+  }
+
   function cardHtml() {
     const here = A.State.world.regionId;
     const id = selectedId || here;
@@ -761,6 +766,7 @@
             </div>
           </div>
         </div>
+        ${panorama(id)}
         <p class="map2-card-desc">${U().esc(r.description || '')}</p>
         ${allyLine(id)}
         ${masterLine(id)}
@@ -812,8 +818,11 @@
     const box = mainEl && mainEl.querySelector('.map2-info');
     const card = box && box.querySelector('.map3-card');
     if (!card) return;
-    card.classList.remove('is-tight', 'is-tighter');
-    for (const cls of ['is-tight', 'is-tighter']) {
+    card.classList.remove('is-tight', 'is-tighter', 'atlas-short', 'atlas-compact');
+    const steps = card.querySelector('.map-panorama')
+      ? ['atlas-short', 'atlas-compact', 'is-tight', 'is-tighter']
+      : ['is-tight', 'is-tighter'];
+    for (const cls of steps) {
       if (box.scrollHeight <= box.clientHeight + 1) return;
       card.classList.add(cls);
     }
