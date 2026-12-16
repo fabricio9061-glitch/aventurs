@@ -3779,7 +3779,14 @@
     if (e.shiny) for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = shinyHex(p[k]);
     // v3.12: la élite (y los jefes en su forma suprema) se ve dorada, con los ojos rojos
     if (e.elite) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = goldHex(p[k]); p.e = '#ff2a2a'; }
-    return { plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
+    // El editor conserva las formas, escalas y colores personalizados.
+    const id = e.id || e.species;
+    const portrait = A.CreatureArt && Object.prototype.hasOwnProperty.call(A.CreatureArt, id) && A.CreatureArt[id];
+    const defaults = portrait && A.Seed && A.Seed.enemies.find(item => item.id === id);
+    const edited = Object.keys(ov).some(k => JSON.stringify(ov[k]) !== JSON.stringify(defaults?.sprite?.[k]));
+    const dynamicTails = o.tails && e.tails > 0 && e.tails !== base.o.tails;
+    const artId = portrait && !edited && !dynamicTails ? id : null;
+    return { artId, elite: !!e.elite, shiny: !!e.shiny, plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
   }
 
   // ============================================================
@@ -3834,11 +3841,114 @@
     }
   }
 
+  // Centinela: píxeles a resolución nativa. El punto es transparente.
+  const wolfRows = [
+    '.....................000',
+    '..........000.......0020',
+    '..........0200......0220',
+    '..........02200....00520',
+    '..........022200..005320',
+    '..........05222000023320',
+    '..........05522200256320',
+    '.........0055522225362200',
+    '.........02255522556322200',
+    '.........0225552253632264000',
+    '.........022222255663226644000',
+    '.........022555573555224426220',
+    '.........025777751552266644200',
+    '........00277771155222666644200',
+    '.......00219ee9155552666444644000',
+    '.....0002771e911557526666442224200',
+    '.0000025777511157755526664442222200000000000000',
+    '.01555177787777775522546664442222233333333333300',
+    '.011111888888777155522244464442266666666666665300000',
+    '.00111888777111152222224444444422666666666555553303000',
+    '..011188118811122227776244442444266666655555555353553000',
+    '..00211811811a17227777447444222242555555555553333533553000',
+    '...00118aaaaa7722777747744444222222555553336666553335553300',
+    '...0211aaaa772228877777722244225555255353556655553335555530',
+    '...007777777227888777774222224225555335355665555533355555300',
+    '....02222200027887777742222552223543335355655553553355555530',
+    '....0000000.0277877774422225554424333443565555533535555555300',
+    '............0027877774222222444444344433555555543335555555530',
+    '.............0227747422533424444444444335555544433335555535300',
+    '.............002774422233344444444444433554444433333355555353000',
+    '..............02274222533377777744477733354444433333335355333330',
+    '..............02227222533377777777773333335444433333337335533000',
+    '..............002272255333777777773333343334444433333377335330',
+    '...............020772533333337000334444333344444433033377337300',
+    '...............000777533333000300034444330333444433303377777330',
+    '.................07755333430.000.034443300033344443333377777030',
+    '................007755333430.....03444330.000333444333337773000',
+    '................077755334430.....03443300...00333444333337700',
+    '................0777553334300....0344300.....000366633003370',
+    '................0777533333330....034430........0366633000330',
+    '................0775533333330....034430........03666300.0030',
+    '................0775533333330...0034430........0366330...000',
+    '..............000775533033330.000344430......000366330',
+    '............00033773333333330.033444430....00037666330',
+    '............03377273333333330.0343333300...033772773300',
+    '............03772277333333330.0333333330...037722773330',
+    '............03333333333300000.0000000000...033333333330',
+    '............0000000000000..................000000000000',
+  ];
+
+  function wolfCols(p, frame) {
+    const base = SPECIES.lobo.p;
+    const tint = (k, color) => p[k] === base[k] ? color : mix(color, p[k], 0.72);
+    const palette = {
+      0: '#0c0c17', 1: '#10121f', 2: tint('h', '#212337'), 3: tint('h', '#343952'),
+      4: tint('b', '#525e7a'), 5: tint('b', '#798eaa'), 6: tint('b', '#a6bfd0'),
+      7: tint('c', '#d4e3e7'), 8: tint('c', '#fff7df'), a: '#982e37',
+      9: frame === 2 ? '#10121f' : tint('e', '#f9ac25'),
+      e: frame === 2 ? '#10121f' : tint('e', '#fff887'),
+    };
+    const cols = new Array(W * W).fill(null);
+    wolfRows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) cols[(y + 11) * W + x] = palette[row[x]] || null;
+    });
+    if (frame === 1) animateGrid(cols, 'beast', frame);
+    return { cols, w: W };
+  }
+
+  // Cada entrada contiene un dibujo propio en píxeles, con su propia
+  // paleta. Las filas no incluyen el margen transparente exterior.
+  function portraitFrame(spec, art, frame) {
+    const [x0, y0, colors, rows, eyes] = art;
+    const palette = colors.match(/.{6}/g).map(h => {
+      const c = '#' + h;
+      return spec.elite ? goldHex(c) : spec.shiny ? shinyHex(c) : c;
+    });
+    const cols = new Array(W * W).fill(null);
+    const float = FLOATERS.has(spec.plan);
+    const cut = Math.floor(rows.length * 0.58);
+    const shift = y => {
+      if (frame === 2 && !eyes.length) return float ? 1 : -1;
+      return frame !== 1 ? 0 : float ? -1 : y < cut ? 1 : 0;
+    };
+    rows.forEach((row,y) => {
+      const offset = (y0 + y + shift(y)) * W + x0;
+      for (let x=0; x<row.length; x++) {
+        if (row[x] !== '.') cols[offset+x] = palette[row.charCodeAt(x)-65];
+      }
+    });
+    for (const [x,y] of eyes) {
+      const pos=(y+shift(y-y0))*W+x;
+      if (!cols[pos]) continue;
+      if (frame === 2) cols[pos] = '#181527';
+      else if (spec.elite) cols[pos] = '#ff3224';
+    }
+    return {cols,w:W};
+  }
+
   function renderCols(spec, frame) {
     const keepR = R, keepW = W, keepPid = PID;
     R = HI; W = N * HI;
     PID = new Int32Array(W * W); pidNow = 0;
     try {
+      if (spec.artId && W === 64) return portraitFrame(spec, A.CreatureArt[spec.artId], frame);
+      // Las formas y escalas personalizadas del editor conservan el generador.
+      if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
       let o = spec.o || {};
