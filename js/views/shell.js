@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.120.0</span>
+            <span class="version-pill" title="Versión del juego">v3.121.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -386,14 +386,14 @@
             </div>
           </header>
 
-          <section class="fm-doll" aria-label="Equipo">
+          <section class="fm-doll" data-race="${escH(p.raceId)}" aria-label="Equipo">
             <div class="fc-col">
               ${equipTile('Arma', weapon, 'weapon')}
               ${equipTile('Accesorio', accessory, 'accessory')}
             </div>
             <div class="fm-pedestal ${look.frame ? `lk-${look.frame.id}` : ''}" ${look.frame ? `title="${escH(look.frame.name)}"` : ''}>
               <span class="fm-glow"></span>
-              ${A.Sprites ? A.Sprites.heroFor(p, { size: 88 }) : ''}
+              ${A.Sprites ? A.Sprites.heroFor(p, { size: 154 }) : ''}
               <span class="fc-level" title="Nivel ${p.level}"><small>Nivel</small>${p.level}</span>
             </div>
             <div class="fc-col is-right">

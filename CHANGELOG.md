@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.121.0 — Un escenario por raza
+
+Cada una de las 18 razas tiene su propio escenario en la ficha. El fondo cambia con el personaje y las partículas se desactivan si se prefiere reducir el movimiento. El equipo conserva sus acciones y colores de rareza. Las barras se dividen en segmentos para facilitar la lectura.
+
 ## Versión 3.120.0: chapitas de efectos en estilo pixel
 
 - Pedido de Anibal: las chapitas de efectos de la pelea ya no pegaban con los sprites nuevos. Eligió el boceto C.
