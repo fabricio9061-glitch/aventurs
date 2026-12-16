@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.110.1 — Colores originales en combate
+
+Quitamos los tintes de la tarde, la noche y el clima que tapaban los detalles del Cementerio y los demás paisajes. La hora cambia la intensidad de las sombras. Se conservan la lluvia, la niebla, las partículas de cada región y las cuatro ilustraciones del Bosque Sombrío.
+
 ## Versión 3.110.0 — Contornos y primeras animaciones de magia en pixel art
 
 El lobo comparte el dibujo gris oscuro en la lista del bestiario, la ficha y el combate. Se atenúan los píxeles blancos del borde de los personajes y criaturas, incluidas las nueve formas de Kitsune.

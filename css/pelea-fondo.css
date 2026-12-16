@@ -1,6 +1,6 @@
 /* ============================================================
    v3.26.0: fondos de pelea en pixel art (js/views/pelea-fondo.js)
-   La imagen es chica (320x128) y se agranda sin suavizar.
+   Los paisajes regionales se muestran sin filtros de color.
    Una sombra suave arriba y abajo deja leer las tarjetas.
    ============================================================ */
 .cb-arena.bg-pueblo:not(.has-scene) { background: linear-gradient(180deg, #7aa6c8 0%, #b8d2d8 48%, #6e8c46 60%, #4f6a30 100%); }
@@ -13,9 +13,12 @@
 .cb-arena > .cb-bgart.cb-bgart::after {
   content: ''; position: absolute; inset: 0;
   background:
-    linear-gradient(180deg, rgba(8, 6, 4, 0.18) 0%, transparent 18%, transparent 62%, rgba(8, 6, 4, 0.42) 100%),
-    radial-gradient(ellipse 75% 70% at 50% 55%, transparent 60%, rgba(0, 0, 0, 0.32) 100%);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.18) 0%, transparent 18%, transparent 62%, rgba(0, 0, 0, 0.28) 100%),
+    radial-gradient(ellipse 75% 70% at 50% 55%, transparent 60%, rgba(0, 0, 0, 0.18) 100%);
 }
+/* Las antorchas genéricas solo corresponden a la arena sin paisaje. */
+.cb-arena:has(> .cb-land)::after { display: none; }
+
 /* el degradé viejo de abajo queda debajo del dibujo */
 .cb-arena[class*="bg-"]:has(> .cb-bgart)::before { display: none; }
 
@@ -75,12 +78,12 @@
 }
 .cb-land.weather-mist > span {
   left: -25%; right: -25%;
-  background: radial-gradient(ellipse 50% 14% at 33% 55%, #d9f6ff66, transparent),
-              radial-gradient(ellipse 44% 11% at 75% 65%, #c1ddfa50, transparent);
+  background: radial-gradient(ellipse 50% 14% at 33% 55%, rgba(255,255,255,.16), transparent),
+              radial-gradient(ellipse 44% 11% at 75% 65%, rgba(255,255,255,.12), transparent);
   animation: cb-bruma 18s ease-in-out infinite alternate;
 }
 .cb-land.weather-rain > span {
-  background: #0c224b40; overflow: hidden;
+  overflow: hidden;
 }
 .cb-land.weather-rain > i { display: none; }
 .cb-land.weather-rain > span::before,
@@ -100,22 +103,21 @@
   .cb-land > span, .cb-land > span::before, .cb-land > span::after { animation: none !important; }
 }
 
-/* La hora afecta solamente al fondo. Las fichas y sus indicadores quedan encima. */
-.cb-land.phase-afternoon {
-  background-color: #ffb968; background-blend-mode: soft-light;
-  filter: sepia(.3) saturate(1.22) brightness(.92);
-}
-.cb-land.phase-night {
-  background-color: #5277bc; background-blend-mode: multiply;
-  filter: brightness(.86) saturate(.95);
-}
-/* Madrugada: luz suave en el horizonte, sin recolorear el paisaje. */
-.cb-land.phase-dawn::before {
+/* Sombras neutras por hora. El Bosque Sombrío tiene sus propias ilustraciones. */
+.cb-land:is(.phase-dawn,.phase-afternoon,.phase-night)::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8,20,35,.28), rgba(8,20,35,.04) 46%, rgba(8,20,35,.14));
   pointer-events: none;
+}
+.cb-land.phase-dawn::before {
+  background: linear-gradient(180deg, rgba(0,0,0,.14), transparent 58%);
+}
+.cb-land.phase-afternoon::before {
+  background: linear-gradient(110deg, transparent 35%, rgba(0,0,0,.08));
+}
+.cb-land.phase-night::before {
+  background: linear-gradient(180deg, rgba(0,0,0,.32), rgba(0,0,0,.18) 65%, rgba(0,0,0,.26));
 }
 .cb-land.phase-dawn.weather-mist > span { opacity: .38; }
 .cb-land:not(.climate-leaves) > i:nth-child(n+3) { display: none; }
@@ -139,8 +141,6 @@
 .cb-land.climate-dust { --mote: #fbd89999; }
 .cb-land.weather-rain:is(.climate-stars,.climate-ash) > span::before,
 .cb-land.weather-rain:is(.climate-stars,.climate-ash) > span::after { animation-direction: reverse; }
-.cb-land.weather-rain.climate-ash > span { background: #b936161f; }
-.cb-land.weather-rain.climate-dust > span { background: #96633333; }
 
 /* Evitar el muestreo suave en retratos ampliados durante la pelea. */
 .cb-arena .cb-sprite > .px-sprite > img {
