@@ -58,7 +58,7 @@
   /** v3.39: lo más lejos que se puede ver (todo el papel que entra), centrado en p. */
   function farView(p) {
     ASP = containerAsp();
-    const w = Math.min(W, H / ASP);
+    const w = Math.max(W, H / ASP);
     const h = w * ASP;
     return { x: (p ? p.x : W / 2) - w / 2, y: (p ? p.y : H / 2) - h / 2, w, h };
   }
@@ -174,6 +174,20 @@
       }
     }
     return null;
+  }
+
+  let itinerary = null;
+  function centerRoute() {
+    const pos = layout();
+    const pts = (itinerary?.ids || [selectedId]).map(id => pos[id]).filter(Boolean);
+    if (!pts.length) return;
+    const xs = pts.map(p => p.x), ys = pts.map(p => p.y);
+    const left = Math.min(...xs), right = Math.max(...xs);
+    const top = Math.min(...ys), bottom = Math.max(...ys);
+    ASP = containerAsp();
+    const width = Math.min(Math.max(W, H / ASP), Math.max(1050, right-left+420, (bottom-top+300)/ASP));
+    userMoved = true;
+    setView({x:(left+right-width)/2,y:(top+bottom-width*ASP)/2,w:width});
   }
 
   // ============================================================
@@ -394,7 +408,7 @@
         // v3.38: el salto de una grieta a la otra punta del mapa va en línea de puntos que brilla
         const portal = (r.portal || (ob && ob.portal)) && Math.hypot(a.x - b.x, a.y - b.y) > 500;
         if (portal && !bothKnown && !isRoute) continue; // v3.39: el salto largo de la grieta, solo si ya conocés las dos puntas
-        roads.push(`<path class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${roadPath(a, b, key)}"/>`);
+        roads.push(`<path data-road="${U().esc(key)}" class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${roadPath(a, b, key)}"/>`);
       }
     }
 
@@ -455,7 +469,7 @@
             <feComposite in2="SourceGraphic" operator="in"/>
           </filter>
         </defs>
-        <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#2a1f14"/>
+        <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#191625"/>
         ${A.MapLands ? A.MapLands.html(pos, A.Data.regions, W, H) : `<rect width="${W}" height="${H}" fill="url(#mp-paper)"/>`}
         <rect width="${W}" height="${H}" filter="url(#mp-grain)" opacity="0.9"/>
         <rect class="map-frame" x="8" y="8" width="${W - 16}" height="${H - 16}" rx="6"/>
@@ -698,6 +712,7 @@
   }
 
   function cardHtml() {
+    itinerary = null;
     const here = A.State.world.regionId;
     const id = selectedId || here;
     const r = A.Data.getById('regions', id);
@@ -732,26 +747,8 @@
     const reqs = requirements(r);
     const locked = reqs.some((q) => !q.met);
     const isHere = id === here;
-    const isNear = (cur.connections || []).includes(id);
-    const steps = isNear && A.Travel.calculateTravelSteps ? A.Travel.calculateTravelSteps(r, cur) : null;
-    const path = !isHere && !isNear ? route(here, id) : null;
-
-    let action = '';
-    if (isHere) {
-      const ns = (cur.connections || []).map((c) => A.Data.getById('regions', c)).filter(Boolean);
-      action = `
-        <div class="map2-near">
-          <span class="map2-near-label">Desde acá podés ir a:</span>
-          ${ns.map((n) => `<button class="map2-chip ${isLocked(n) ? 'is-locked' : ''}" data-map-select="${U().esc(n.id)}">${U().biomeIcon(n, 18)}<span>${U().esc(n.name)}</span>${isLocked(n) ? U().icon('lock', 14) : ''}</button>`).join('')}
-        </div>`;
-    } else if (isNear && !locked) {
-      action = `<button class="btn-primary map2-go" data-map-travel="${U().esc(id)}">${U().icon('boot', 22)}<span>Viajar · ${steps} paso${steps === 1 ? '' : 's'}</span></button>`;
-    } else if (isNear && locked) {
-      action = `<button class="btn-primary map2-go" disabled>${U().icon('lock', 20)}<span>Todavía no podés ir</span></button>`;
-    } else if (path) {
-      const names = path.map((pid) => { const x = A.Data.getById('regions', pid); return x ? x.name : pid; });
-      action = `<p class="map2-route">${U().icon('compass', 18)}<span>No hay camino directo. Ruta: ${names.map((n) => U().esc(n)).join(' › ')} (${path.length - 1} tramos).</span></p>`;
-    }
+    itinerary = isHere ? null : A.Routes.plan(here, id, known);
+    const action = isHere ? A.Routes.exits(cur) : A.Routes.itinerary(itinerary);
 
     return `
       <div class="map2-card map3-card ${locked ? 'is-locked' : ''} ${isHere ? 'is-here' : ''}">
@@ -789,15 +786,17 @@
     const cur = A.Data.getById('regions', w.regionId);
     if (!selectedId) selectedId = w.regionId;
     mainEl.innerHTML = `
-      <section class="map2 map3">
+      <section class="map2 map3 world-atlas">
         <header class="map2-head">
           <button class="btn-ghost map2-back" data-map-back title="Volver (Esc)">Volver</button>
           <h2 class="map2-title">${U().icon('map', 26)}<span>Mapa del reino</span></h2>
-          <span class="map2-where">${U().icon('pin', 18)}<span>Estás en <b>${U().esc(cur ? cur.name : '')}</b></span></span>
+          ${A.Routes.picker(knowledge().known, w.regionId)}
+          <button type="button" data-rt-home class="map2-where" title="Centrar en tu ubicación">${U().icon('pin', 18)}<span>Estás en <b>${U().esc(cur ? cur.name : '')}</b></span></button>
         </header>
         <div class="map3-body">
           <div class="map2-stage">
             ${svgHtml()}
+            <button type="button" class="rt-caption" data-rt-center title="Centrar la ruta"><i></i><span data-rt-caption>Salidas directas</span></button>
             <div class="map2-zoom">
               <button data-map-zoom="in" aria-label="Acercar">+</button>
               <button data-map-zoom="out" aria-label="Alejar">−</button>
@@ -864,13 +863,13 @@
   }
 
   function setView(v) {
-    // v3.19.4: nunca se ve afuera del papel (sin franjas oscuras): alejar llega hasta llenar el alto
-    const minW = W / 3;
-    const maxW = Math.min(W, H / ASP);
+    // Para rutas largas, centrar el papel en el eje que ya entra completo.
+    const minW = 820;
+    const maxW = Math.max(W, H / ASP);
     const nw = Math.max(Math.min(minW, maxW), Math.min(maxW, v.w));
     const nh = nw * ASP;
-    const nx = Math.max(0, Math.min(W - nw, v.x));
-    const ny = Math.max(0, Math.min(H - nh, v.y));
+    const nx = nw > W ? (W-nw)/2 : Math.max(0, Math.min(W - nw, v.x));
+    const ny = nh > H ? (H-nh)/2 : Math.max(0, Math.min(H - nh, v.y));
     view = { x: nx, y: ny, w: nw, h: nh };
     const svg = mainEl && mainEl.querySelector('.map2-svg');
     if (svg) svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
@@ -880,8 +879,8 @@
     userMoved = true;
     // v3.58.1: primero el tope de acercar/alejar y con ESE factor se corre la vista
     // (antes, en el tope, el ancho no cambiaba pero la vista sí se corría a la derecha)
-    const minW = W / 3;
-    const maxW = Math.min(W, H / ASP);
+    const minW = 820;
+    const maxW = Math.max(W, H / ASP);
     const nw = Math.max(Math.min(minW, maxW), Math.min(maxW, view.w * factor));
     const f = nw / view.w;
     if (Math.abs(f - 1) < 1e-6) return;
@@ -930,17 +929,21 @@
   }
 
   function bindCard() {
+    A.Routes.paint(mainEl, itinerary, A.State.world.regionId, selectedId);
     mainEl.querySelectorAll('[data-map-travel]').forEach((b) => b.addEventListener('click', () => travel(b.dataset.mapTravel)));
-    mainEl.querySelectorAll('[data-map-select]').forEach((b) => b.addEventListener('click', () => select(b.dataset.mapSelect)));
+    mainEl.querySelectorAll('[data-map-select]').forEach((b) => b.addEventListener('click', () => { select(b.dataset.mapSelect); centerRoute(); }));
   }
 
   function bind(svgOnly) {
     const svg = mainEl.querySelector('.map2-svg');
     if (!svgOnly) {
+      mainEl.querySelector('[data-rt-pick]').addEventListener('change', e => { select(e.target.value); centerRoute(); });
+      mainEl.querySelector('[data-rt-home]').addEventListener('click', () => { select(A.State.world.regionId); centerRoute(); });
+      mainEl.querySelector('[data-rt-center]').addEventListener('click', centerRoute);
       mainEl.querySelector('[data-map-back]').addEventListener('click', closeMap);
       mainEl.querySelectorAll('[data-map-zoom]').forEach((b) => b.addEventListener('click', () => {
         const z = b.dataset.mapZoom;
-        if (z === 'fit') { userMoved = true; const here = selectedId ? layout()[selectedId] : null; setView(farView(here)); return; }
+        if (z === 'fit') { userMoved = true; setView(farView(null)); return; }
         zoomAt(z === 'in' ? 0.8 : 1.25, view.x + view.w / 2, view.y + view.h / 2);
       }));
     }
@@ -980,6 +983,7 @@
       svg.addEventListener('pointercancel', end);
     }
     if (!svgOnly) bindCard();
+    else A.Routes.paint(mainEl, itinerary, A.State.world.regionId, selectedId);
     mainEl.querySelectorAll('.node').forEach((n) => n.classList.toggle('is-selected', n.dataset.region === selectedId));
   }
 
