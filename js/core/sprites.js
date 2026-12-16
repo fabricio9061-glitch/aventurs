@@ -4195,7 +4195,7 @@
 
   // Compartir la ubicación entre las dos resoluciones. El párpado toma
   // su color del contorno local y sigue una curva de un píxel de grosor.
-  function drawEyes(spec, frame, size, shift, read, write) {
+  function drawEyes(spec, frame, size, shift, read, write, pure) {
     const regions = eyeRegions[figureId(spec)];
     if (!regions || (frame !== 2 && !spec.elite)) return;
     const scale = 192 / size;
@@ -4203,12 +4203,34 @@
       const cx = Math.floor(x/scale), cy = Math.floor(y/scale);
       const rx = Math.max(.5, w/(2*scale)), ry = Math.max(.5, h/(2*scale));
       if (frame !== 2) {
-        // Ojos rojos de la élite: todo el ojo encendido, centro más claro.
-        for (let dy=-Math.floor(ry);dy<=ry;dy++) for (let dx=-Math.floor(rx);dx<=rx;dx++) {
-          const d = (dx/rx)**2 + (dy/ry)**2;
-          if (d > 1.05) continue;
-          const pos = (cy + dy + shift(cy + dy))*size + cx + dx;
-          if (read(pos)) write(pos, d < 0.3 ? [255,170,120] : [235,36,28]);
+        // Ojos rojos de la élite: solo se pintan los píxeles del ojo de verdad,
+        // buscados en los colores originales (antes del oro): los que se
+        // distinguen de la piel de alrededor por color o brillo. Si la zona
+        // no cae justo sobre el ojo, no se pinta nada encima de la cara.
+        const look = i => (pure ? pure(i) : read(i));
+        const lum = c => c[0]*3+c[1]*6+c[2];
+        const ring = [];
+        for (let i=0;i<16;i++) {
+          const a = i*Math.PI/8;
+          const sx = cx+Math.round((rx+2)*Math.cos(a)), sy = cy+Math.round((ry+2)*Math.sin(a));
+          if (sx<0 || sy<0 || sx>=size || sy>=size) continue;
+          const c = look(sy*size+sx);
+          if (c) ring.push([c[0],c[1],c[2]]);
+        }
+        if (!ring.length) continue;
+        const med = [0,1,2].map(j => ring.map(c=>c[j]).sort((p,q)=>p-q)[Math.floor(ring.length/2)]);
+        const skin = lum(med);
+        const ex = rx+1, ey = ry+1;
+        for (let dy=-Math.ceil(ey);dy<=ey;dy++) for (let dx=-Math.ceil(ex);dx<=ex;dx++) {
+          if ((dx/ex)**2 + (dy/ey)**2 > 1) continue;
+          const y = cy + dy, x = cx + dx;
+          if (x<0 || y<0 || x>=size || y>=size) continue;
+          const c = look(y*size+x);
+          if (!c) continue;
+          const l = lum(c), far = Math.hypot(c[0]-med[0], c[1]-med[1], c[2]-med[2]);
+          if (!(l > skin*1.2 + 120 || (far > 90 && l > skin*0.8))) continue;
+          const pos = (y + shift(y))*size + x;
+          if (read(pos)) write(pos, l > 1900 ? [255,120,90] : [232,34,26]);
         }
         continue;
       }
@@ -4334,11 +4356,15 @@
       return frame !== 1 ? 0 : float ? -1 : y < cut ? 1 : 0;
     };
     const bg = W === 64 && spec.artId ? cleanMask(spec.artId, false) : null;
+    const pureCols = spec.elite ? new Array(W * W).fill(null) : null;
     rows.forEach((row,y) => {
       const offset = (y0 + y + shift(y)) * W + x0;
       const plain = (y0 + y) * W + x0;
       for (let x=0; x<row.length; x++) {
-        if (row[x] !== '.' && !(bg && bg[plain+x])) cols[offset+x] = palette[row.charCodeAt(x)-65];
+        if (row[x] !== '.' && !(bg && bg[plain+x])) {
+          cols[offset+x] = palette[row.charCodeAt(x)-65];
+          if (pureCols) pureCols[plain+x] = raw[row.charCodeAt(x)-65];
+        }
       }
     });
     const moved = i => i+shift(Math.floor(i/W)-y0)*W;
@@ -4347,7 +4373,8 @@
       (i,c) => { cols[i] = c ? hex(...c) : null; });
     definePixels(cols);
     drawEyes(spec, frame, W, y => shift(y-y0),
-      i => cols[i] && rgb(cols[i]), (i,c) => { cols[i] = hex(...c); });
+      i => cols[i] && rgb(cols[i]), (i,c) => { cols[i] = hex(...c); },
+      pureCols && (i => pureCols[i] && rgb(pureCols[i])));
     return {cols,w:W};
   }
 
@@ -4845,6 +4872,7 @@
     const art = spec.raceArt ? A.RaceArt[spec.raceArt] : A.CreatureArt[spec.artId];
     const [left,top,,rows,,hand] = art;
     const floating = FLOATERS.has(spec.plan);
+    const pureBase = spec.elite ? base.slice() : null;
     if (spec.elite || spec.shiny) {
       // El tono sale de la paleta del dibujo chico, así el brillante es igual en todos los tamaños.
       const tint = artTint(spec, artColors(art));
@@ -4880,7 +4908,8 @@
       if (hand && spec.o.weapon !== 'none') hdGear(pixels, spec, hand, offset(hand[1]*3));
       drawEyes(spec, frame, 192, offset,
         i => pixels[4*i+3] && pixels.subarray(4*i,4*i+3),
-        (i,c) => pixels.set(c,4*i));
+        (i,c) => pixels.set(c,4*i),
+        pureBase && (i => pureBase[4*i+3] && pureBase.subarray(4*i,4*i+3)));
       ctx.putImageData(img,0,0);
       return cv.toDataURL('image/png');
     });
