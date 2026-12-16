@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.110.0 — Contornos y primeras animaciones de magia en pixel art
+
+El lobo comparte el dibujo gris oscuro en la lista del bestiario, la ficha y el combate. Se atenúan los píxeles blancos del borde de los personajes y criaturas, incluidas las nueve formas de Kitsune.
+
+Los impactos de fuego, hielo, electricidad y magia arcana, la curación y la recuperación de maná estrenan animaciones de diez cuadros. También aparecen en Calambre, Dardo arcano y Curación. Se conservan los tiempos y las reglas de combate.
+
 ## Versión 3.109.0 — Escenarios de combate en alta resolución
 
 Renovamos 100 paisajes, entre ellos Colinas Rotas. Ahora tienen 1020 × 408 píxeles y conservan los cambios de luz, clima y ambiente de cada zona. Camino Real, Bosque Sombrío y Aldea de los Faroles conservan sus ilustraciones.

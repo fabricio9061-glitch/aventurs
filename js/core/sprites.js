@@ -4234,6 +4234,67 @@
     }
   }
 
+  // Trabajar en el contorno exterior antes de aplicar colores de élite o brillo.
+  // Respetar zonas claras interiores (pelaje, dientes, nieve y destellos).
+  function cleanOutline(size, read, write) {
+    const edits = [];
+    for (let i=0; i<size*size; i++) {
+      if (!read(i, true)) continue;
+      const x=i%size, y=Math.floor(i/size);
+      if (x && y && x<size-1 && y<size-1 && read(i-1,true) && read(i+1,true) &&
+          read(i-size,true) && read(i+size,true)) continue;
+      const color = read(i);
+      if (Math.min(...color)<158 || Math.max(...color)-Math.min(...color)>65) continue;
+      let anchor=null, count=0;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
+        if ((!dx&&!dy)||x+dx<0||x+dx>=size||y+dy<0||y+dy>=size) continue;
+        const j=i+dy*size+dx;
+        if (!read(j,true)) continue;
+        count++;
+        const c=read(j);
+        if (!anchor || c[1]<anchor[1]) anchor=c;
+      }
+      if (!anchor) edits.push([i,null]);
+      else edits.push([i,anchor.map(v=>Math.round(v*(anchor[1]<145 ? .64 : .46)+10))]);
+    }
+    for (const [i,c] of edits) write(i,c);
+  }
+
+  // La lámina grande del lobo tiene el pelo plateado. Usar la gama gris
+  // oscura de su miniatura manteniendo el ámbar del ojo y el rojo de la boca.
+  function wolfCoat(data) {
+    const ramp=[[16,13,29],[28,24,44],[41,36,57],[57,52,73],[89,88,112],[136,138,157],[183,183,196]];
+    for (let i=0;i<data.length;i+=4) {
+      if (!data[i+3]) continue;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      if (r>g+34 || g>b+36) continue;
+      const t=(r*3+g*6+b)*6/2550, k=Math.min(5,Math.floor(t));
+      for(let j=0;j<3;j++) data[i+j]=Math.round(ramp[k][j]+(ramp[k+1][j]-ramp[k][j])*(t-k));
+    }
+  }
+
+  // Huecos entre patas, lomo y cola con restos del fondo original.
+  // Las zonas se expresan en coordenadas de 192 px, antes de animar.
+  function clearMatte(id,size,read,clear) {
+    if (id!=='lobo' && id!=='kitsune') return;
+    const boxes=id==='lobo'
+      ? [[109,44,122,56],[110,58,135,80],[149,102,161,122],[123,119,135,136],
+         [66,140,89,157],[101,141,110,151],[109,149,115,167]]
+      : [[121,132,126,146],[100,148,106,155],[45,155,57,174]];
+    const scale=192/size;
+    for(const [x0,y0,x1,y1] of boxes) {
+      for(let y=Math.floor(y0/scale);y<=Math.floor(y1/scale);y++) {
+        for(let x=Math.floor(x0/scale);x<=Math.floor(x1/scale);x++) {
+          const i=y*size+x,c=read(i);
+          if(!c) continue;
+          const [r,g,b]=c;
+          if(id==='lobo' ? g>=(size===64?105:127) && b-r<47 :
+            size===192 && (x0!==45 || x<139-y*.52) && g>=88 && Math.max(r,g,b)-Math.min(r,g,b)<26) clear(i);
+        }
+      }
+    }
+  }
+
   function portraitFrame(spec, art, frame) {
     const [x0, y0, colors, rows] = art;
     const palette = colors.match(/.{6}/g).map(h => {
@@ -4252,6 +4313,10 @@
         if (row[x] !== '.') cols[offset+x] = palette[row.charCodeAt(x)-65];
       }
     });
+    const moved = i => i+shift(Math.floor(i/W)-y0)*W;
+    clearMatte(spec.artId,W,i=>cols[moved(i)] && rgb(cols[moved(i)]),i=>{cols[moved(i)]=null;});
+    cleanOutline(W, (i,test) => test ? cols[i] : rgb(cols[i]),
+      (i,c) => { cols[i] = c ? hex(...c) : null; });
     definePixels(cols);
     drawEyes(spec, frame, W, y => shift(y-y0),
       i => cols[i] && rgb(cols[i]), (i,c) => { cols[i] = hex(...c); });
@@ -4695,7 +4760,7 @@
 };
   const hdSheets = new Map(), hdFrames = new Map(), hdSpecs = new Map();
   function hdTag(markup, spec, size) {
-    if (size < 64 || (!spec.artId && !spec.raceArt)) return markup;
+    if ((size < 64 && spec.artId !== 'lobo') || (!spec.artId && !spec.raceArt)) return markup;
     const slot = hdIndex[figureId(spec)];
     if (!Number.isInteger(slot)) return markup;
     const key = [slot, spec.elite ? 2 : spec.shiny ? 1 : 0, spec.raceArt ? spec.o.weapon : ''].join(':');
@@ -4743,6 +4808,10 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sheet, slot % 4 * 192, (slot >> 2) % 4 * 192, 192,192, 0,0,192,192);
     const base = ctx.getImageData(0,0,192,192).data;
+    clearMatte(spec.artId,192,i=>base[i*4+3] && base.subarray(i*4,i*4+3),i=>{base[i*4+3]=0;});
+    cleanOutline(192, (i,test) => test ? base[i*4+3] : base.subarray(i*4,i*4+3),
+      (i,c) => { if (c) base.set(c,4*i); else base[i*4+3]=0; });
+    if (spec.artId === 'lobo') wolfCoat(base);
     const art = spec.raceArt ? A.RaceArt[spec.raceArt] : A.CreatureArt[spec.artId];
     const [left,top,,rows,,hand] = art;
     const floating = FLOATERS.has(spec.plan);

@@ -231,6 +231,7 @@
         return false;
       }
       case 'zap': {
+        if (A.PixelFx?.hit('shock',r)) { k.playCardFx(key, 'fx-stun', 600); return false; }
         for (let i = 0; i < 4; i++) {
           const z = k.spawn('sk-zap-land', r.left + r.width * rnd(0.2, 0.8), r.top + r.height * rnd(0.2, 0.8), SVG.zap, 600);
           if (z) { z.style.transform = `rotate(${rnd(0, 360)}deg)`; z.style.animationDelay = `${i * 90}ms`; }

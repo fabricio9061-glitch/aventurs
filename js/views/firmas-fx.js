@@ -392,7 +392,7 @@
     sueno_compartido: (e) => e.foes.forEach((k) => R.rise(k, SVG.star, '#f4d8ff', 6)),
     manos_luz: (e) => R.pillar(e.target || e.me, COL.holy),
     balsamo_savia: (e) => R.rise(e.target || e.me, SVG.leaf, COL.nature, 10),
-    curacion: (e) => R.rise(e.target || e.me, SVG.cross, '#7dff8a', 8),
+    curacion: (e) => A.PixelFx?.hit('heal', K()?.spriteRect(e.target || e.me)) || R.rise(e.target || e.me, SVG.cross, '#7dff8a', 8),
     curacion_mayor: (e) => { R.pillar(e.target || e.me, '#b8ffb8'); R.rise(e.target || e.me, SVG.cross, '#7dff8a', 8); },
     curacion_suprema: (e) => { R.pillar(e.target || e.me, COL.holy); R.rise(e.target || e.me, SVG.cross, '#7dff8a', 10); },
     curacion_divina: (e) => { R.pillar(e.target || e.me, '#fff4c0'); R.rise(e.target || e.me, PSVG('feather'), '#fff8e0', 8); },
@@ -400,7 +400,7 @@
     corazon_bosque: (e) => e.friends.forEach((k) => R.rise(k, SVG.leaf, COL.nature, 6)),
   };
   const HIT = {
-    dardo_arcano: (e) => R.rune(e.target, COL.arcane),
+    dardo_arcano: (e) => A.PixelFx?.hit('arcane', K()?.spriteRect(e.target)) || R.rune(e.target, COL.arcane),
     flecha_lunar: (e) => { R.rise(e.target, SVG.star, COL.moon, 5); },
     dardo_venenoso: (e) => R.drip(e.target, COL.poison),
     aliento_de_brasas: (e) => R.rise(e.target, SVG.flame, COL.fire, 5),
