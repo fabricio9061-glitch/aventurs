@@ -1198,6 +1198,7 @@
   /** La dirección de la imagen de un fondo ('' si no hay o no se pudo pintar). */
   function url(kind, seed) {
     const id = landscape(kind, seed);
+    if (id === 'camino_real') return 'assets/escenarios/camino_real.webp?v=2';
     if (id) return `assets/escenarios/${id}.webp`;
     const draw = ART[kind];
     if (!draw) return '';

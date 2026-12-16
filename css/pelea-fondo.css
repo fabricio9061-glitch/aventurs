@@ -108,10 +108,15 @@
   background-color: #5277bc; background-blend-mode: multiply;
   filter: brightness(.86) saturate(.95);
 }
-.cb-land.phase-dawn {
-  background-color: #bf88dc; background-blend-mode: soft-light;
-  filter: brightness(.76) saturate(.85);
+/* Madrugada: luz suave en el horizonte, sin recolorear el paisaje. */
+.cb-land.phase-dawn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8,20,35,.28), rgba(8,20,35,.04) 46%, rgba(8,20,35,.14));
+  pointer-events: none;
 }
+.cb-land.phase-dawn.weather-mist > span { opacity: .38; }
 .cb-land:not(.climate-leaves) > i:nth-child(n+3) { display: none; }
 .cb-land.climate-ash > i { background: #ffa352; box-shadow: 13vw -6vh #ff611c, 5vw 3vh #ffdf88; }
 .cb-land.climate-stars > i { background: #d5f7ff; box-shadow: 6vw -2vh white, -6vw 8vh #bee5ff; }
