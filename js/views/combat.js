@@ -1195,7 +1195,7 @@
     const btn = (action, iconHtml, label, opts = {}) => { keyN += 1; return `
       <button type="button" class="combat-action-btn cb-btn ${opts.cls || ''}" data-combat-action="${action}" data-key="${keyN}" ${opts.disabled ? 'disabled' : ''} title="${esc(opts.title || label)} (tecla ${keyN})" ${opts.attrs || ''}>
         <span class="cb-key" aria-hidden="true">${keyN}</span>
-        <span class="cb-btn-icon">${iconHtml}</span>
+        <span class="cb-btn-icon">${A.CombatIcons?.action(action, A.Balance.classOf(p), !!c.duel) || iconHtml}</span>
         <span class="cb-btn-text">
           <span class="combat-action-label">${label}</span>
           <span class="cb-btn-hint">${opts.hint || '&nbsp;'}</span>

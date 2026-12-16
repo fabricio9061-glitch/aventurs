@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.129.0 — Ilustraciones de combate
+
+- Colas de zorro y Encantar tienen dibujos propios. Los avisos simultáneos se acomodan en filas según el espacio disponible.
+- Nuevos iconos estáticos en los botones y el selector de hechizos. Se conserva la nave de las magias orbitales.
+
 ## Versión 3.128.0 — Controles de combate
 
 - Se retiraron los emblemas automáticos que aparecían al lanzar hechizos, activar técnicas y pasivas o anunciar habilidades de criaturas. Se conservan las animaciones propias de cada habilidad y los estados del objetivo.

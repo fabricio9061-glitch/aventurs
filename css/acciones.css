@@ -222,3 +222,22 @@
 .modal.cbm .mchip s { opacity: 0.6; }
 /* Objetos: lo que hace, como texto; lo demás en chapitas */
 .modal.cbm .combat-item-meta .mchip:first-child { background: none; border: none; padding: 0; color: #d9c49a; font-size: 12.5px; line-height: 1.35; flex-basis: 100%; }
+
+.battle-icon { display:block; flex:none; image-rendering:pixelated; pointer-events:none; object-fit:contain; }
+.combat-view.cb .cb-btn-icon .battle-icon { width:100%; height:100%; max-height:inherit; transform:none; }
+.combat-view.cb .cb-btn-icon { grid-template-rows:100%; grid-template-columns:100%; }
+.fx-layer > .fx-skill-pill {
+  --rim:#c2afff; --ink:#efeaff;
+  display:flex; align-items:center; gap:7px; box-sizing:border-box;
+  width:max-content; max-width:calc(100vw - 16px); height:36px; padding:4px 11px 4px 6px;
+  border:1px solid var(--rim); border-radius:8px; color:var(--ink);
+  background:linear-gradient(#332943,#161526 85%);
+  box-shadow:inset 0 0 0 2px #110e1b, inset 0 3px #ffffff25, 0 3px 6px #08041099;
+  font-size:14px; letter-spacing:.02em; text-shadow:0 1px 2px #080512;
+  transform:translate(-50%,-100%); animation:skill-caption 1250ms ease both;
+}
+.fx-layer > .fx-skill-pill.is-active { --rim:#efbc62; --ink:#ffe3a3; animation-duration:1550ms; }
+.fx-skill-pill::after { content:""; width:5px; height:5px; flex:none; background:var(--rim); transform:rotate(45deg); margin-left:3px; }
+.fx-skill-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+@keyframes skill-caption { 0%,100% {opacity:0} 9%,80% {opacity:1} }
+@media (prefers-reduced-motion:reduce) { .fx-layer > .fx-skill-pill { animation:none; } }

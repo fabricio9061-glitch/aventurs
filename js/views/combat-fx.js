@@ -504,6 +504,30 @@
     return A.Skills && A.Skills.get ? A.Skills.get(sk.id) : null;
   }
 
+  // Las coordenadas de los avisos indican el centro del borde inferior.
+  function placeCallout(el, r) {
+    if (!el) return;
+    const w = el.offsetWidth, h = el.offsetHeight, gap = 5;
+    const x = Math.round(Math.max(8 + w / 2, Math.min(window.innerWidth - 8 - w / 2, r.left + r.width / 2)));
+    const occupied = Array.from(layer.querySelectorAll('.fx-skill-pill'))
+      .filter(n => n !== el).map(n => n.getBoundingClientRect())
+      .filter(b => b.right + gap > x - w / 2 && b.left - gap < x + w / 2);
+    const limit = window.innerHeight - 6;
+    let y = Math.min(limit, Math.round(r.top) - gap);
+    for (const b of occupied.sort((a,b) => b.bottom - a.bottom)) {
+      if (y + gap > b.top && y - h - gap < b.bottom) y = Math.floor(b.top) - gap;
+    }
+    if (y < h + 6) {
+      y = h + 6;
+      for (const b of occupied.reverse()) {
+        if (y + gap > b.top && y - h - gap < b.bottom) y = Math.ceil(b.bottom) + h + gap;
+      }
+    }
+    if (y > limit) { el.remove(); return; }
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+  }
+
   function skillCallout(entry, delay) {
     const sk = skillOf(entry);
     if (!sk || !sk.on) return;
@@ -517,8 +541,10 @@
     later(delay, () => {
       const r = spriteRect(sk.on);
       if (!r) return;
-      spawn(`fx-skill-pill ${passive ? 'is-passive' : 'is-active'}`, r.left + r.width / 2, r.top - (passive ? 4 : 10),
-        `${pxIcon(data.icon || 'star', passive ? 14 : 18)}<span>${esc(data.name)}</span>`, passive ? 1300 : 1600);
+      const art = A.CombatIcons?.skill(sk.id, data.icon) || pxIcon(data.icon || 'star', 24);
+      const pill = spawn(`fx-skill-pill ${passive ? 'is-passive' : 'is-active'}`, 0, 0,
+        `${art}<span class="fx-skill-title">${esc(data.name)}</span>`, passive ? 1300 : 1600);
+      placeCallout(pill, r);
       playCardFx(sk.on, passive ? 'fx-skill-pas' : 'fx-skill-act', passive ? 700 : 900);
     });
   }

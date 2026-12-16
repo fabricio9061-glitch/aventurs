@@ -77,7 +77,7 @@
       }
       if (shipIcon) return `<img class="cbt-ship" alt="" src="${shipIcon}" width="${size}">`;
     }
-    return A.ItemSprites?.spellIcon?.(s, {size}) || '';
+    return A.CombatIcons?.spell(s, size) || A.ItemSprites?.spellIcon?.(s, {size}) || '';
   }
   function spells() {
     const P = p();
