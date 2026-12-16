@@ -211,23 +211,26 @@
   function bind(kind) {
     return (overlay, payload) => {
       overlay.classList.add('is-belt');
-      // v3.101.2: el cinturón ocupa el lugar de los botones de la pelea (que se esconden mientras está abierto)
-      const row = document.querySelector('.cb-actions .cb-action-row') || document.querySelector('.cb-actions');
-      if (row) {
-        const r = row.getBoundingClientRect();
-        if (r.bottom > 200) {
-          overlay.style.paddingBottom = `${Math.max(8, Math.round(window.innerHeight - r.bottom))}px`;
-          const barEl = overlay.querySelector('.cbt-bar');
-          if (barEl) barEl.style.minHeight = `${Math.round(r.height)}px`;
-        }
-      }
-      const rail = overlay.querySelector('.cbt-secs');
-      const selected = rail?.querySelector('.is-sel');
-      if (selected) {
-        const box = selected.getBoundingClientRect(), bounds = rail.getBoundingClientRect();
-        if (box.right > bounds.right || box.left < bounds.left) rail.scrollLeft += box.left - bounds.left - 10;
-      }
       document.body.classList.add('belt-open');
+      const bar = overlay.querySelector('.cbt-bar');
+      function fitBelt() {
+        if (!overlay.isConnected || !bar) return;
+        const actions = document.querySelector('.combat-view.cb > .cb-actions');
+        if (!actions) return;
+        document.body.style.setProperty('--belt-height', Math.ceil(bar.getBoundingClientRect().height) + 'px');
+        const gap = window.innerHeight - actions.getBoundingClientRect().bottom;
+        overlay.style.paddingBottom = Math.max(0, Math.floor(gap)) + 'px';
+      }
+      fitBelt();
+      // En inventarios largos, mantener visible la fila elegida sin mover la página.
+      const selected = bar?.querySelector('.cbt-slot.is-sel');
+      if (selected && bar.scrollHeight > bar.clientHeight) {
+        const bottom = selected.getBoundingClientRect().bottom - bar.getBoundingClientRect().bottom;
+        if (bottom > -6) bar.scrollTop += bottom + 6;
+      }
+      const observer = window.ResizeObserver && bar ? new ResizeObserver(fitBelt) : null;
+      if (observer) observer.observe(bar);
+      window.addEventListener('resize', fitBelt);
       // al apuntar a otro enemigo en la pelea, la ficha dice el nuevo blanco
       const offTarget = A.Bus && A.Bus.on ? A.Bus.on('combat:target-changed', () => {
         const aim = overlay.querySelector('.cbt-aim b');
@@ -236,8 +239,13 @@
       }) : null;
       const watch = () => {
         if (overlay.isConnected) { requestAnimationFrame(watch); return; }
+        observer?.disconnect();
+        window.removeEventListener('resize', fitBelt);
         if (offTarget) offTarget();
-        if (!document.querySelector('.modal-overlay.is-belt')) document.body.classList.remove('belt-open');
+        if (!document.querySelector('.modal-overlay.is-belt')) {
+          document.body.classList.remove('belt-open');
+          document.body.style.removeProperty('--belt-height');
+        }
       };
       requestAnimationFrame(watch);
       const modalId = kind === 'item' ? 'combat-item' : 'combat-spell';

@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.130.0 — Panel de objetos y hechizos
+
+- El panel reserva su altura en combate para dejar visibles las fichas de ambos equipos.
+- Los objetos y hechizos se distribuyen por filas según el ancho disponible, sin desplazamiento horizontal.
+
 ## Versión 3.129.0 — Ilustraciones de combate
 
 - Colas de zorro y Encantar tienen dibujos propios. Los avisos simultáneos se acomodan en filas según el espacio disponible.
