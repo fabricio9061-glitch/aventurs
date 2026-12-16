@@ -3941,11 +3941,43 @@
     return {cols,w:W};
   }
 
+  // Los héroes usan el mismo formato indexado que el bestiario.
+  // La mano está en coordenadas del lienzo final de 64 × 64.
+  function raceFrame(spec) {
+    const art = A.RaceArt[spec.raceArt];
+    const [left, top, , rows, , hand] = art;
+    const frame = spec.raceFrame;
+    const result = portraitFrame(spec, art, frame);
+    const { cols } = result;
+    if (frame === 1 && spec.o.wingFlap) {
+      // Las puntas de las alas se alzan mientras el torso baja.
+      const edge = left + Math.floor((hand[0] - left) * 0.42);
+      for (let x = left; x < edge; x++) {
+        const rise = Math.round(spec.o.wingFlap * (edge - x) / (edge - left));
+        for (let y = 0; y < W; y++) cols[y*W+x] = cols[(y+rise)*W+x] || null;
+      }
+    }
+    if (spec.o.weapon === 'none') return result;
+    const x = hand[0];
+    const y = hand[1] + (frame === 1 && hand[1] - top < Math.floor(rows.length * 0.58) ? 1 : 0);
+    const g = new Array(W * W).fill(null);
+    weapon(makePen(g), [x / 2, y / 2], 1, spec.o.weapon);
+    const layer = finalize(g, resolvePalette(spec.p));
+    for (let i = 0; i < layer.length; i++) {
+      if (!layer[i]) continue;
+      if (cols[i] && i % W < x - 4 && Math.floor(i / W) < y - 6) continue;
+      const grip = Math.abs(i % W - x) <= 2 && Math.abs(Math.floor(i / W) - y) <= 1;
+      if (!grip || !cols[i]) cols[i] = layer[i];
+    }
+    return result;
+  }
+
   function renderCols(spec, frame) {
     const keepR = R, keepW = W, keepPid = PID;
     R = HI; W = N * HI;
     PID = new Int32Array(W * W); pidNow = 0;
     try {
+      if (spec.raceArt && W === 64) return raceFrame(spec);
       if (spec.artId && W === 64) return portraitFrame(spec, A.CreatureArt[spec.artId], frame);
       // Las formas y escalas personalizadas del editor conservan el generador.
       if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
@@ -4122,7 +4154,8 @@
     if (frame === 1) o.breath = true;
     if (frame === 2) o.blink = true;
     o.weapon = weaponKind || h.o.defaultWeapon || 'sword';
-    return { plan: 'humanoid', s: 1, o, p: h.p };
+    const raceArt = A.RaceArt && Object.prototype.hasOwnProperty.call(A.RaceArt, raceId) ? raceId : null;
+    return { plan: 'humanoid', s: 1, o, p: h.p, raceArt, raceFrame: frame || 0 };
   }
 
   /** v3.1: la imagen del héroe sola (para dibujarla en el mapa). */
