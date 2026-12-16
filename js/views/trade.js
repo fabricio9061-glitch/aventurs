@@ -42,6 +42,7 @@
           <h3>${esc(title)}</h3>
           <span class="tr-st">${ok ? `${icon('check', 16)}<span>Acepta</span>` : `${icon('hourglass', 16)}<span>Pensando</span>`}</span>
         </header>
+        <div class="tr-total">${offer.items.reduce((total,row)=>total+Number(row[1]),0)} unidades · ${offer.coins?esc(price(offer.coins)):'Sin monedas'}</div>
         <div class="tr-table">${items}${coins}${nothing}</div>
       </section>`;
   }
@@ -87,6 +88,7 @@
     const coins = A.Trade.myCoins();
     const gift = !T.theirs.items.length && !T.theirs.coins && (T.mine.items.length || T.mine.coins);
     return `
+      ${gift?`<p class="tr-gift" role="status">${icon('warning',18)} Vas a entregar una oferta sin recibir nada a cambio.</p>`:''}
       <div class="tr-sides">
         ${side('Lo que das', T.mine, T.myOk, !busy, 'Vos')}
         <div class="tr-swap" aria-hidden="true">${icon('trade', 34)}</div>

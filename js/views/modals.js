@@ -13,6 +13,21 @@
 (function (A) {
   'use strict';
 
+  // Preferencias locales del navegador, independientes de la partida.
+  A.DisplayPrefs=(()=>{
+    const key='aventurs:display:v1';
+    let prefs={};
+    try { prefs=JSON.parse(localStorage.getItem(key))||{}; } catch {}
+    const duration=()=>[4200,8000,12000].includes(prefs.ms)?prefs.ms:4200;
+    const quiet=()=>prefs.quiet===true;
+    function apply(){document.documentElement?.classList.toggle('av-quiet',quiet());}
+    function save(next){
+      prefs={ms:duration(),quiet:quiet(),...next};apply();
+      try {localStorage.setItem(key,JSON.stringify(prefs));} catch {}
+    }
+    if(typeof document!=='undefined')apply();
+    return {duration,quiet,setTime:ms=>save({ms}),setQuiet:value=>save({quiet:value})};
+  })();
   let host = null;
   let confirmCallback = null;
 
@@ -691,6 +706,13 @@
         </div>` : ''}
 
         ${heroesSection()}
+        <section class="mn-sec">
+          <h3 class="mn-sec-title">${pxi('hourglass',16)}<span>Pantalla y avisos</span></h3>
+          <div class="av-prefs">
+            <label>Duración de avisos<select data-av-time>${[4200,8000,12000].map(n=>`<option value="${n}" ${A.DisplayPrefs.duration()===n?'selected':''}>${n===4200?'Normal':n/1000+' segundos'}</option>`).join('')}</select></label>
+            <label><input type="checkbox" data-av-motion ${A.DisplayPrefs.quiet()?'checked':''}> Reducir movimiento en los menús</label>
+          </div>
+        </section>
 
         <section class="mn-sec">
           <h3 class="mn-sec-title">${pxi('voice', 16)}<span>Sonido</span></h3>
@@ -1632,6 +1654,8 @@
       });
     }
     if (id === 'menu') {
+      overlay.querySelector('[data-av-time]')?.addEventListener('change',e=>A.DisplayPrefs.setTime(Number(e.target.value)));
+      overlay.querySelector('[data-av-motion]')?.addEventListener('change',e=>A.DisplayPrefs.setQuiet(e.target.checked));
       overlay.querySelectorAll('[data-menu-action]').forEach((b) => {
         b.addEventListener('click', () => onMenuAction(b.dataset.menuAction, b.dataset.slot));
       });

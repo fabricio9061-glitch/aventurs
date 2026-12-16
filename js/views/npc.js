@@ -820,10 +820,10 @@
     const e = A.Bestiary && A.Bestiary.entry ? A.Bestiary.entry(r.boss) : null;
     return !!(e && (e.killed || 0) > 0);
   }
-  function craftGroups(npc, only) {
+  function craftGroups(npc, only, inspect) {
     const ws = workshopsOf(npc);
     // primero lo que ya podés hacer; después, por nivel
-    const sorted = (list) => list.slice().sort((a, b) => (A.Crafting.canCraft(b.id).ok - A.Crafting.canCraft(a.id).ok) || ((a.tier || 1) - (b.tier || 1)));
+    const sorted = (list) => list.slice().sort((a, b) => (inspect(b.id).ok - inspect(a.id).ok) || ((a.tier || 1) - (b.tier || 1)));
     const groups = [
       ['forge', 'Forja', 'anvil', 'Forjar'], ['alchemy', 'Alquimia', 'potion', 'Preparar'], ['enchant', 'Encantamiento', 'arcane', 'Encantar'],
     ].filter(([w]) => ws.includes(w) && (only === 'alchemy' ? w === 'alchemy' : w !== 'alchemy'))
@@ -841,19 +841,19 @@
     const slot = (player().inventory || []).find((s) => s.itemId === itemId);
     return slot ? slot.qty : 0;
   }
-  function craftDetail(r, verb, tab) {
+  function craftDetail(r, verb, tab, inspect) {
     if (!r) return `<div class="shop-detail is-empty">${U().icon('anvil', 40)}<p>Tocá una receta para ver qué sale, qué te da y qué materiales faltan.</p></div>`;
-    const check = A.Crafting.canCraft(r.id);
+    const check = inspect(r.id);
     const ings = (r.ingredients || []).map((ing) => {
       const d = U().itemData(ing.itemId);
       const have = haveOf(ing.itemId);
-      return `<li class="${have >= ing.qty ? 'is-ok' : 'is-missing'}">${U().itemSprite(d, 22)}<span>${ing.qty > 1 ? `${ing.qty} × ` : ''}${U().esc(d ? d.name : ing.itemId)}</span><b class="num">tenés ${have}</b></li>`;
+      return `<li class="${have >= ing.qty ? 'is-ok' : 'is-missing'}">${U().itemSprite(d, 22)}<span>${ing.qty > 1 ? `${ing.qty} × ` : ''}${U().esc(d ? d.name : ing.itemId)}</span><b class="num">${have}/${ing.qty} · ${have>=ing.qty?'Listo':'Falta '+(ing.qty-have)}</b></li>`;
     }).join('');
     return `
       <div class="shop-detail craft-detail">
         ${itemPanel(r.result)}
         ${r.qty > 1 ? `<p class="shop-hint">Salen ${r.qty}.</p>` : ''}
-        <div class="gains-title">Materiales</div>
+        <div class="gains-title">Materiales · ${(r.ingredients||[]).filter(i=>haveOf(i.itemId)>=i.qty).length} de ${(r.ingredients||[]).length} reunidos</div>
         <ul class="craft-ings">${ings}</ul>
         <div class="shop-buy-row">
           <span class="shop-hint ${check.ok ? 'is-good' : ''}">${check.ok ? 'Tenés todo' : U().esc(check.error || 'Te faltan materiales')}</span>
@@ -863,8 +863,8 @@
   }
 
   /** Un renglón del taller, como en un libro de recetas: materiales → lo que sale. */
-  function recipeRow(r, g, picked, tab) {
-    const ok = A.Crafting.canCraft(r.id).ok;
+  function recipeRow(r, g, picked, tab, inspect) {
+    const ok = inspect(r.id).ok;
     const res = U().itemData(r.result) || { name: r.result };
     const ings = r.ingredients || [];
     const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
@@ -887,17 +887,23 @@
   }
 
   function renderCraft(npc, only, payload = {}) {
-    const groups = craftGroups(npc, only);
+    // Cada consulta se reutiliza solo durante este render. Fabricar vuelve a validar.
+    const checks = new Map();
+    function inspect(id) {
+      if (!checks.has(id)) checks.set(id,A.Crafting.canCraft(id));
+      return checks.get(id);
+    }
+    const groups = craftGroups(npc, only, inspect);
     const tab = only === 'alchemy' ? 'alchemy' : 'craft';
     const all = groups.flatMap((g) => g.recipes.map((r) => ({ r, g })));
-    const picked = all.find((x) => x.r.id === payload.sel) || all.find((x) => A.Crafting.canCraft(x.r.id).ok) || all[0] || null;
+    const picked = all.find((x) => x.r.id === payload.sel) || all.find((x) => inspect(x.r.id).ok) || all[0] || null;
     const lead = only === 'alchemy'
       ? `<p class="npc2-note">${U().esc(npc.name.split(' ')[0])} te prepara pociones con lo que juntes al explorar y viajar (hierbas, flores, hongos).</p>`
       : '';
     if (!all.length) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
-    const ready = all.filter((x) => A.Crafting.canCraft(x.r.id).ok);
-    const near = all.filter((x) => !A.Crafting.canCraft(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
-    const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab)).join('');
+    const ready = all.filter((x) => inspect(x.r.id).ok);
+    const near = all.filter((x) => !inspect(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
+    const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab, inspect)).join('');
     const cats = [
       { id: 'ready', label: 'Listos', icon: 'check', n: ready.length, cls: ready.length ? 'is-ready' : '' },
       { id: 'near', label: 'Casi', icon: 'hourglass', n: near.length },
@@ -907,7 +913,7 @@
     const key = `<span><i class="ix-slot is-ok"></i>lo tenés</span><span><i class="ix-slot is-miss"></i>te falta</span>${ixKey(all.map((x) => x.r.result))}`;
     return indexBook({
       cats, rows, key,
-      detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab),
+      detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab, inspect),
       def: ready.length ? 'ready' : (groups[0] || {}).w,
       cls: 'is-craft craft3 is-fit',
     });

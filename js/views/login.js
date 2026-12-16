@@ -89,7 +89,7 @@
       <label class="lg-label" for="lg-new">Contraseña nueva</label>
       <input id="lg-new" class="lg-input" data-lg="newPass" type="password" autocomplete="new-password" value="${esc(form.newPass)}">
       <button class="cc-start lg-go" data-lg-do="forgot" ${busy ? 'disabled' : ''}>${icon('key', 22)}<span>Cambiar la contraseña</span></button>
-      <button type="button" class="lg-link" data-lg-tab="login">Volver</button>`;
+      <button type="button" class="lg-link" data-lg-tab="login" aria-selected="${tab==='login'}">Volver</button>`;
   }
 
   function render() {
@@ -98,22 +98,19 @@
     if (first && tab === 'login') tab = 'create';
     rootEl.innerHTML = `
       <div class="lg-page">
-        <div class="lg-art" aria-hidden="true">
-          ${['humano', 'minotauro', 'elfo', 'hada', 'orco', 'vampiro'].map((r, i) => `<span class="lg-art-hero" style="--i:${i}">${heroImg(r, 96)}</span>`).join('')}
-        </div>
         <main class="lg-card" role="main">
-          <div class="lg-brand">${icon('swords', 34)}<span>Aventurs</span></div>
+          <div class="lg-sigil" aria-hidden="true">◆</div><div class="lg-brand">${icon('swords', 34)}<span>Aventurs</span></div>
           <p class="lg-sub">${first ? 'Creá tu cuenta para empezar. Cada jugador tiene la suya y su propia partida.' : 'Entrá con tu cuenta para seguir tu aventura.'}</p>
           ${tab !== 'forgot' ? `
             <div class="lg-tabs" role="tablist">
               <button class="lg-tab ${tab === 'login' ? 'is-on' : ''}" data-lg-tab="login" role="tab" ${first ? 'disabled' : ''}>Entrar</button>
-              <button class="lg-tab ${tab === 'create' ? 'is-on' : ''}" data-lg-tab="create" role="tab">Crear cuenta</button>
+              <button class="lg-tab ${tab === 'create' ? 'is-on' : ''}" data-lg-tab="create" aria-selected="${tab==='create'}" role="tab">Crear cuenta</button>
             </div>` : '<h2 class="lg-title">Contraseña olvidada</h2>'}
           ${msg ? `<div class="lg-msg is-${msg.kind}">${icon(msg.kind === 'bad' ? 'warning' : 'check', 18)}<span>${esc(msg.text)}</span></div>` : ''}
           <form class="lg-form" autocomplete="on" onsubmit="return false">
             ${tab === 'create' ? createHtml() : tab === 'forgot' ? forgotHtml() : loginHtml()}
           </form>
-          <p class="lg-foot">Las cuentas se guardan en este navegador, no en internet. En otra compu, creá la cuenta ahí.</p>
+          <p class="lg-foot">Tu cuenta y tus partidas se guardan en este navegador. Usá el mismo dispositivo y perfil para continuar.</p>
         </main>
       </div>`;
     bind();

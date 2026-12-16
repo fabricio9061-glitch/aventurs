@@ -24,40 +24,44 @@
   // Misiones
   // ============================================================
 
-  function objList(q) {
-    return `<ul class="qc-objs">${q.objectives.map((o, i) => {
-      const pr = A.Quests.objectiveProgress(q, i);
-      const hint = !pr.done && A.Quests.objectiveHint ? A.Quests.objectiveHint(o) : '';
-      return `
-        <li class="qc-obj ${pr.done ? 'is-done' : ''}">
-          <span class="qc-box">${pr.done ? U().icon('check', 14) : ''}</span>
-          <span>${U().esc(A.Quests.objectiveText(o))}${hint ? ` <small class="qc-hint">(${U().esc(hint)})</small>` : ''}</span>
-          ${(o.count || 1) > 1 ? `<span class="qc-count num">${pr.have}/${pr.need}</span>` : ''}
-        </li>`;
-    }).join('')}</ul>`;
-  }
-
   function chapterTag(q) {
-    const total = A.Quests.mainCount ? A.Quests.mainCount() : 0;
-    return `Historia · ${q.chapter}${total ? `/${total}` : ''}`;
+    return q.main ? 'Historia · '+q.chapter+'/'+A.Quests.mainCount() : q.hunt?'Contrato de jefe':q.race?'Prueba de escuela':'Encargo';
   }
-
-  function questBlock(q) {
-    const st = A.Quests.status(q.id);
-    const giver = A.Data.getById('npcs', q.giver);
-    const region = giver ? A.Data.getById('regions', giver.region) : null;
-    return `
-      <article class="quest-card is-${st} ${q.main ? 'is-main' : ''}">
-        <header class="qc-head">
-          ${U().icon(q.main ? 'crown' : 'scroll', 22)}
-          <span class="qc-title">${U().esc(q.title)}</span>
-          <span class="qc-tag">${q.main ? chapterTag(q) : (q.hunt ? 'Contrato de jefe' : 'Encargo')}</span>
-        </header>
-        <p class="qc-text">${U().esc(q.text)}</p>
-        ${objList(q)}
-        ${st === 'ready' && giver ? `<p class="qc-where">${U().icon('question', 16)}<span>Volvé con ${U().esc(giver.name)}${region ? ` (${U().esc(region.name)})` : ''} para cobrar.</span></p>` : ''}
-      </article>
-    `;
+  function rewards(q) {
+    const r=q.reward||{}, ui=U(), parts=[];
+    if(r.xp)parts.push(ui.icon('xp',20)+ui.esc(r.xp)+' XP');
+    if(r.coins)parts.push(ui.price(r.coins,19));
+    for(const [id,n] of r.items||[]){
+      const item=ui.itemData(id);
+      parts.push(ui.itemSprite(id,32)+ui.esc(item?.name||id)+(n>1?' × '+ui.esc(n):''));
+    }
+    if(r.learn){
+      const power=A.Schools?.powerOf(r.learn,A.State.player?.raceId);
+      parts.push(ui.icon('book',22)+ui.esc(power?.data.name||r.learn));
+    }
+    return parts.length?`<h4>Recompensas</h4><div class="dv-loot">${parts.map(x=>'<span>'+x+'</span>').join('')}</div>`:'';
+  }
+  function questBlock(q){
+    const ui=U(),Q=A.Quests,st=Q.status(q.id),done=st==='done';
+    const giver=A.Data.getById('npcs',q.giver);
+    const region=giver&&A.Data.getById('regions',giver.region);
+    const targets=(q.objectives||[]).map((o,i)=>{
+      const need=o.count||1;
+      const pr=done?{have:need,need,done:true}:Q.objectiveProgress(q,i);
+      const hint=!pr.done&&Q.objectiveHint(o);
+      return `<li><div><span>${ui.esc(Q.objectiveText(o))}</span><b>${pr.have}/${pr.need}</b></div>
+        <progress aria-label="${ui.esc(Q.objectiveText(o))}" value="${pr.have}" max="${pr.need}"></progress>
+        ${hint?'<small>'+ui.esc(hint)+'</small>':''}</li>`;
+    });
+    const label={available:'Para aceptar',ready:'Lista para cobrar',active:'En curso',done:'Completada'}[st];
+    const epic=q.legendary||q.rarity==='legendary'||(q.reward?.items||[]).some(([id])=>ui.itemData(id)?.rarity==='legendary');
+    const where=st==='ready'?'Volvé con':st==='available'?'Hablá con':'Encargo de';
+    return `<article class="dv-sheet ${epic?'dv-epic':q.main||q.hunt||q.race?'dv-special':''}">
+      <small>${ui.esc(chapterTag(q))} · ${label}${epic?' · Legendaria':''}</small><h3>${ui.esc(q.title)}</h3>
+      <p>${ui.esc(q.text||'')}</p>
+      ${giver?`<div class="dv-person">${A.Sprites.npcHtml(giver,{size:48})}<div><small>${where}</small><b>${ui.esc(giver.name)}</b><span>${ui.esc(region?.name||'')}</span></div>
+      ${region?`<button type="button" data-dv-map="${ui.esc(region.id)}" ${A.State.combat||A.State.traveling?'disabled':''}>${ui.icon('pin',16)} Ver en el mapa</button>`:''}</div>`:''}
+      <h4>Objetivos</h4><ul>${targets.join('')}</ul>${rewards(q)}</article>`;
   }
 
   /** v3.21.6: tu maestro y dónde vive cada maestro de raza. */
@@ -84,60 +88,28 @@
       </section>`;
   }
 
-  function renderQuests() {
-    if (!A.Quests) return '';
-    const active = A.Quests.activeList();
-    const main = active.filter((q) => q.main);
-    const side = active.filter((q) => !q.main);
-    const done = A.Quests.doneList().slice().reverse();
-    // v3.0: si no hay capítulo en curso, a quién ir a ver para seguir la historia
-    let start = '';
-    const nx = A.Quests.nextMain ? A.Quests.nextMain() : null;
-    if (nx) {
-      const g = A.Data.getById('npcs', nx.quest.giver);
-      const r = g ? A.Data.getById('regions', g.region) : null;
-      const who = `<b>${U().esc(g ? g.name : 'alguien')}</b>${r ? ` en <b>${U().esc(r.name)}</b>` : ''}`;
-      const lead = nx.quest.chapter === 1 ? 'La historia empieza acá' : `Sigue la historia: capítulo ${nx.quest.chapter}, ${U().esc(nx.quest.title)}`;
-      start = `
-        <div class="journal-hint">${U().icon('crown', 24)}
-          <span>${lead}. ${nx.status === 'locked' ? `${who} te lo va a pedir cuando llegues al nivel ${nx.quest.minLevel}.` : `Hablá con ${who}.`}</span>
-        </div>`;
-    } else if (!main.length && A.Quests.storyCaughtUp && A.Quests.storyCaughtUp()) {
-      // v3.37: la historia no termina: sigue en las próximas actualizaciones
-      start = `
-        <div class="journal-hint">${U().icon('crown', 24)}
-          <span>Hiciste toda la historia que hay por ahora. <b>La historia sigue en una próxima actualización.</b> Mientras tanto, la gente de los pueblos tiene contratos de jefes para vos, y las grietas del pasado y del futuro siguen abiertas.</span>
-        </div>`;
-    } else if (!main.length && A.Quests.status('mq1_humo') !== 'done') {
-      const g = A.Data.getById('npcs', 'npc_guardia_pueblo');
-      start = `
-        <div class="journal-hint">${U().icon('crown', 24)}
-          <span>La historia empieza en el <b>Pueblo Inicial</b>: hablá con <b>${U().esc(g ? g.name : 'el guardia')}</b>.</span>
-        </div>`;
-    }
-    return `
-      <section class="journal-sec">
-        <h3 class="journal-h">Historia principal</h3>
-        ${main.map(questBlock).join('') || start || '<p class="journal-empty">Por ahora, nada. Hablá con la gente de los pueblos.</p>'}
-      </section>
-      ${mastersSec()}
-      <section class="journal-sec">
-        <h3 class="journal-h">Encargos</h3>
-        ${side.map(questBlock).join('') || '<p class="journal-empty">No tenés encargos. Los que tienen algo para vos llevan un signo de exclamación dorado.</p>'}
-      </section>
-      ${done.length ? `
-        <details class="journal-sec journal-done">
-          <summary class="journal-h">Terminadas <span class="num">${done.length}</span></summary>
-          <ul class="journal-done-list">
-            ${done.map((q) => `<li>${U().icon('check', 14)}<span>${U().esc(q.title)}</span></li>`).join('')}
-          </ul>
-        </details>` : ''}
-    `;
+  function renderQuests(payload={}) {
+    if(!A.Quests)return '';
+    const Q=A.Quests, ui=U();
+    const groups=[
+      ['active','Activas',Q.activeList().slice().sort((a,b)=>Number(Q.status(b.id)==='ready')-Number(Q.status(a.id)==='ready'))],
+      ['available','Disponibles',A.Data.quests.filter(q=>Q.status(q.id)==='available').sort((a,b)=>Number(!!b.main)-Number(!!a.main))],
+      ['done','Completadas',Q.doneList().slice().reverse()]
+    ];
+    const [group,,list]=groups.find(g=>g[0]===payload.group)||groups[0];
+    const picked=list.find(q=>q.id===payload.pick)||list[0];
+    const nx=Q.nextMain(), giver=nx&&A.Data.getById('npcs',nx.quest.giver);
+    const location=giver&&A.Data.getById('regions',giver.region);
+    const lead=nx?`Capítulo ${nx.quest.chapter} · ${nx.quest.title} · ${nx.status==='locked'?'Nivel '+nx.quest.minLevel+' · ':''}${giver?.name||''} ${location?'en '+location.name:''}`:Q.storyCaughtUp()?'Completaste todos los capítulos publicados.':'';
+    return `<div class="dv-wrap">
+      <div class="dv-filters">${groups.map(([id,name,rows])=>`<button type="button" data-dv-group="${id}" aria-pressed="${group===id}">${name} <b>${rows.length}</b></button>`).join('')}</div>
+      ${group!=='done'&&lead?`<div class="dv-lead">${ui.icon('crown',18)}${ui.esc(lead)}</div>`:''}
+      ${picked?`<div class="dv-spread"><div class="dv-index">
+      ${list.map(q=>`<button type="button" data-dv-pick="${ui.esc(q.id)}" aria-pressed="${q===picked}">${ui.icon(q.main?'crown':q.hunt?'skull':q.race?'book':'scroll',23)}<span>${ui.esc(q.title)}<small>${Q.status(q.id)==='ready'?'✓ Lista para cobrar':ui.esc(chapterTag(q))}</small></span></button>`).join('')}
+      </div><div class="dv-focus" aria-live="polite">${questBlock(picked)}</div></div>`:
+      `<p class="dv-empty">${group==='active'?'No hay misiones en curso. Consultá las disponibles.':group==='done'?'Todavía no completaste misiones.':'No hay nuevos encargos para tu nivel.'}</p>`}
+      <details class="dv-mentors"><summary>Maestros de las razas</summary>${mastersSec()}</details></div>`;
   }
-
-  // ============================================================
-  // Crónicas
-  // ============================================================
 
   /** Agrupa por día y por lugar; las líneas repetidas seguidas se juntan. */
   function groupChronicles(list) {
@@ -195,13 +167,33 @@
           <button class="npc2-tab ${tab === 'chronicles' ? 'is-active' : ''}" data-journal-tab="chronicles">${U().icon('feather', 18)}<span class="tab-label">Crónicas</span></button>
         </nav>
         <div class="modal-body journal-body">
-          ${tab === 'quests' ? renderQuests() : renderChronicles()}
+          ${tab === 'quests' ? renderQuests(payload || {}) : renderChronicles()}
         </div>
       </div>
     `;
   }
 
   function bind(overlay) {
+    overlay.querySelectorAll('[data-dv-group]').forEach(b=>b.addEventListener('click',()=>{
+      A.State.openModal('journal',{tab:'quests',group:b.dataset.dvGroup});
+    }));
+    overlay.addEventListener('click',e=>{
+      const map=e.target.closest('[data-dv-map]');
+      if(map&&!A.State.combat&&!A.State.traveling){
+        const id=map.dataset.dvMap;
+        if(!A.Data.getById('regions',id))return;
+        A.State.closeModal();A.State.ui.mapFocus=id;A.State.ui.showMap=true;A.Bus.emit('view:changed');
+        return;
+      }
+      const btn=e.target.closest('[data-dv-pick]');
+      if(!btn)return;
+      const q=A.Data.getById('quests',btn.dataset.dvPick);
+      if(!q)return;
+      overlay.querySelectorAll('[data-dv-pick]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+      const detail=overlay.querySelector('.dv-focus');
+      detail.innerHTML=questBlock(q);detail.scrollTop=0;
+    });
+
     overlay.querySelectorAll('[data-journal-tab]').forEach((b) => {
       b.addEventListener('click', () => A.State.openModal('journal', { tab: b.dataset.journalTab }));
     });

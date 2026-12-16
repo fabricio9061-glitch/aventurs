@@ -201,10 +201,10 @@
           const cost = o.needs && o.needs.coins
             ? `<span class="ui-check is-cost">${U().icon('coins', 16)}<span>Cuesta</span>${U().price(Math.max(1, Math.round(A.Explore && A.Rewards ? A.Rewards.coinUnit(sc.tier) * o.needs.coins : 1)), 14)}</span>`
             : o.needs && o.needs.food ? `<span class="ui-check is-cost">${U().icon('food', 16)}<span>${o.needs.food} de comida</span></span>`
-            : needItem ? `<span class="ui-check is-cost">${A.ItemSprites ? A.ItemSprites.html(needItem.id, { size: 18 }) : ''}<span>Gastás 1</span></span>` : '';
+            : needItem ? `<span class="ui-check is-cost">${A.ItemSprites ? A.ItemSprites.html(needItem.id, { size: 18 }) : ''}<span>Gastás 1 × ${U().esc(needItem.name)}</span></span>` : '';
           return `
             <button class="scene-opt ${blocked ? 'is-blocked' : ''} ${sc.votes && sc.votes[myHid()] === i ? 'is-voted' : ''} ${chainLeads(o) ? 'is-chain' : ''} ${o.check ? `is-stat-${U().esc(o.check.stat)}` : 'is-free'}" data-scene-opt="${U().esc(o.key || String(i))}" ${blocked ? 'disabled' : ''}>
-              <span class="scene-opt-label">${U().esc(o.label)}${chainLeads(o) ? `<span class="scene-opt-more" title="Esta opción sigue la historia">${U().icon('compass', 12)}Sigue</span>` : ''}${sc.party ? voteTags(sc, i) : ''}</span>
+              <span class="scene-opt-label"><span class="ev-number" aria-hidden="true">${i+1}</span>${U().esc(o.label)}${chainLeads(o) ? `<span class="scene-opt-more" title="Esta opción sigue la historia">${U().icon('compass', 12)}Sigue</span>` : ''}${sc.party ? voteTags(sc, i) : ''}</span>
               ${o.hint ? `<span class="scene-opt-hint">${U().esc(o.hint)}</span>` : ''}
               ${sc.kind === 'event' || sc.kind === 'custom' ? previewRow(o) : ''}
               <span class="scene-opt-meta">

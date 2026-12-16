@@ -1802,7 +1802,7 @@
       if (c.party && e.hid && e.hid !== localHid()) continue; // v3.0: lo que ganó el compañero, en su compu
       if (fx.xp) chips.push(`<span class="cb-chip">${icon('xp', 32)}<span><b>+${fx.xp}</b> experiencia</span></span>`);
       if (fx.coins) coins += fx.coins;
-      if (fx.levelUp) chips.push(`<span class="cb-chip is-gold">${icon('up', 32)}<span>¡Nivel <b>${fx.levelUp}</b>!</span></span>`);
+      if (fx.levelUp) chips.push(`<span class="cb-chip is-gold cb-promotion">${icon('up', 32)}<span>¡Subiste al nivel <b>${fx.levelUp}</b>!</span></span>`);
       if (fx.mana) chips.push(`<span class="cb-chip">${icon('spell', 32)}<span><b>+${fx.mana}</b> de maná</span></span>`);
       if (fx.hp) chips.push(`<span class="cb-chip">${icon('heart', 32)}<span><b>+${fx.hp}</b> de vida</span></span>`);
       if (fx.petXp && me() && me().pet) chips.push(`<span class="cb-chip">${A.Sprites ? A.Sprites.petHtml(me().pet, { size: 32 }) : ''}<span><b>+${fx.petXp}</b> para ${esc(me().pet.name)}</span></span>`);
@@ -1928,7 +1928,7 @@
     if (A.Voice && A.Voice.isOn()) A.Voice.say(`${meta.title.replace(/…$/, '.')} ${meta.sub}`);
 
     mainEl.innerHTML = `
-      <section class="combat-result cb-result cb-res2 is-${r} ${dr && dr.won ? 'is-victory' : ''} ${meHero && meHero.dead ? 'is-dead' : ''}">
+      <section class="combat-result cb-result cb-res2 ${lost?'cb-lost':''} is-${r} ${dr && dr.won ? 'is-victory' : ''} ${meHero && meHero.dead ? 'is-dead' : ''}">
         <div class="cb-result-card">
           <header class="cb-res-head ${night ? 'is-night' : 'is-day'} ${region ? `biome-${esc(region.biome)}` : ''}">
             ${A.Scenes && region ? `<div class="cb-res-scene">${A.Scenes.html(region)}</div>` : ''}
@@ -1941,6 +1941,7 @@
             </div>
           </header>
           <div class="cb-res-body">
+            <div class="cb-recap"><span>${icon('pin',16)}${esc(region?.name||'Combate')}</span>${c.round?`<span>${c.round} ${c.round===1?'ronda':'rondas'}</span>`:''}<span>${icon('paw',16)}${c.enemies.length} ${c.enemies.length===1?'rival':'rivales'}</span></div>
             ${rescueHtml}
             ${chips.length ? `<div class="cb-res-label">${lost ? 'Lo que pasó' : 'Lo que ganaste'}</div><div class="cb-rewards">${chips.join('')}</div>` : ''}
             ${xpHtml}

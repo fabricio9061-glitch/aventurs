@@ -122,7 +122,7 @@
               <div class="cc-heading">
                 <div class="cc-heading-text">
                   <h1 class="cc-title">Nueva aventura</h1>
-                  <p class="cc-sub">Elegí tu raza. Cada una pelea a su manera: su vida, su barra, sus armas y su pasiva.</p>
+                  <p class="cc-sub">Elegí una raza para comparar su equipo, sus poderes y su estilo de combate.</p>
                 </div>
                 <button type="button" class="cc-random" data-action="random" title="Que los dados elijan tu raza">
                   ${icon('dice', 26)}<span>Al azar</span>
@@ -175,6 +175,7 @@
     return `
       <button type="button" class="cc-race ${isSel ? 'is-selected' : ''}" data-race="${esc(race.id)}"
               style="--race-color:${colorOf(race.id)}" aria-pressed="${isSel ? 'true' : 'false'}" title="${esc(race.name)}${pas ? ` · ${esc(pas.name)}` : ''}">
+        <span class="cc-resource" title="${race.combatType==='warrior'?'Energía':'Maná'}">${icon(race.combatType==='warrior'?'swords':'spell',13)}</span>
         <span class="cc-race-portrait">${portrait(race, 56)}</span>
         <span class="cc-race-name">${esc(race.name)}</span>
         ${pas ? `<span class="cc-race-passive">${icon(pas.icon, 16, 'px-soft')}<span>${esc(pas.name)}</span></span>` : '<span class="cc-race-passive is-empty"></span>'}
@@ -217,7 +218,9 @@
     const w = A.Data.getById('weapons', race.startWeapon) || A.Data.getById('weapons', race.combatType === 'mage' ? 'varita' : 'daga');
     const wName = w ? w.name.toLowerCase() : 'daga';
     const pots = race.combatType === 'warrior' ? 'tres pociones de curación' : 'dos pociones de curación, una de maná';
-    return `${eats}Empieza con ${esc(wName)}, túnica de cuero, ${pots}, ${esc(food)} y 60 de cobre.`;
+    const items=[w?.id,'tunica_cuero','pocion_curacion',race.combatType==='warrior'?null:'pocion_mana'].filter(Boolean);
+    const kit=items.map(id=>A.ItemSprites?.html(id,{size:28})||'').join('');
+    return `<span class="cc-loadout">${kit}<b>Equipo inicial</b></span>Empezás con ${esc(wName)}, túnica de cuero, ${pots}, ${esc(food)} y 60 de cobre. ${eats}`;
   }
 
   /** v3.1: lo que suma al explorar un personaje nuevo de esta raza (Fuerza, Agilidad...). */

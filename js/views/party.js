@@ -33,6 +33,7 @@
       el = document.createElement('div');
       el.className = 'pt-toast';
       el.setAttribute('role', 'status');
+      el.setAttribute('aria-atomic','true');
       el.setAttribute('aria-live', 'polite');
       document.body.appendChild(el);
     }
@@ -42,7 +43,7 @@
     void el.offsetWidth;
     el.classList.add('is-on');
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.classList.remove('is-on'), 4200);
+    toastTimer = setTimeout(() => el.classList.remove('is-on'), A.DisplayPrefs?.duration() || 4200);
   }
 
   // ============================================================
@@ -97,7 +98,7 @@
     if (!role || st === 'idle' || st === 'error') {
       const last = P.lastCode('guest');
       body = `
-        <p class="pt-lead">Jugá con alguien en su compu: cada uno con su personaje, su mochila y su mascota.</p>
+        <p class="pt-lead">Exploren en equipo. Cada integrante conserva su héroe, su mochila y su mascota.</p>
         ${st === 'error' && P.error ? `<div class="pt-error">${icon('warning', 20)}<span>${esc(P.error)}</span></div>` : ''}
         ${plazaBlock()}
         <div class="pt-choices">
@@ -184,7 +185,7 @@
         ? `<div class="pt-world-view">${A.Views.Plaza.block()}</div>`
         : view === 'duel' && A.Views.Duelo
         ? `<div class="pt-duel-view">${A.Views.Duelo.panel()}</div>`
-        : `<div class="pt-scene">${campsHtml(ordered, me, room)}</div><p class="pt-note pt-camp-note">${icon(together ? 'party' : 'map', 16)}<span>${note}</span></p>`;
+        : `<div class="pt-roster"><b>${guest?'Invitado':'Anfitrión'}</b><span class="pt-seats" aria-hidden="true">${Array.from({length:P.MAX_MEMBERS||4},(_,i)=>`<i class="${i<list.length?'filled':''}"></i>`).join('')}</span><span>${room>0?room+(room===1?' lugar libre':' lugares libres'):'Grupo completo'}</span></div><div class="pt-scene">${campsHtml(ordered, me, room)}</div><p class="pt-note pt-camp-note">${icon(together ? 'party' : 'map', 16)}<span>${note}</span></p>`;
       body = `
         ${main}
         <footer class="pt-foot">
