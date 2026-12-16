@@ -4946,7 +4946,7 @@
 
   function animTag(spec, size, cls, seed) {
     const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
-    // v3.121.0: el desfase sale solo del dibujo (antes sumaba un contador que cambiaba en cada
+    // v3.122.0: el desfase sale solo del dibujo (antes sumaba un contador que cambiaba en cada
     // redibujo: el html nunca era igual y la pelea/ficha se rehacían enteras a cada rato)
     const delay = -((hashStr(String(seed)) % 37) * 0.13).toFixed(2);
     const c = ['px-sprite', cls, 'px-anim', FLOATERS.has(spec.plan) ? 'px-float' : '', size < 60 ? 'px-soft' : ''].filter(Boolean).join(' ');

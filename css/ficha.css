@@ -252,3 +252,87 @@
 .sb.fm .fm-vitals .sb-vital.is-xp { margin-top: 0; padding-top: 0; border-top: 0; }
 .sb.fm .fc-col:not(.is-right) .fc-eq-stat { justify-self: start; }
 .sb.fm .fc-col.is-right .fc-eq-stat { justify-self: end; }
+
+.fm-doll[data-race="humano"] { --scene: url("../assets/fichas/humano.webp"); --mote: #ffe898; --floor: 76%; }
+.fm-doll[data-race="elfo"] { --scene: url("../assets/fichas/elfo.webp"); --mote: #84ffdf; --floor: 76%; }
+.fm-doll[data-race="enano"] { --scene: url("../assets/fichas/enano.webp"); --mote: #ffaa44; --floor: 76%; }
+.fm-doll[data-race="orco"] { --scene: url("../assets/fichas/orco.webp"); --mote: #ff9361; --floor: 70%; }
+.fm-doll[data-race="mediano"] { --scene: url("../assets/fichas/mediano.webp"); --mote: #fffba0; --floor: 70%; }
+.fm-doll[data-race="gnomo"] { --scene: url("../assets/fichas/gnomo.webp"); --mote: #75ffff; --floor: 70%; }
+.fm-doll[data-race="alienigena"] { --scene: url("../assets/fichas/alienigena.webp"); --mote: #cfaaff; --floor: 72%; }
+.fm-doll[data-race="robot"] { --scene: url("../assets/fichas/robot.webp"); --mote: #63faff; --floor: 72%; }
+.fm-doll[data-race="draconido"] { --scene: url("../assets/fichas/draconido.webp"); --mote: #ff8540; --floor: 72%; }
+.fm-doll[data-race="goliat"] { --scene: url("../assets/fichas/goliat.webp"); --mote: #b1f4ff; --floor: 76%; }
+.fm-doll[data-race="infernal"] { --scene: url("../assets/fichas/infernal.webp"); --mote: #ff7147; --floor: 76%; }
+.fm-doll[data-race="angel"] { --scene: url("../assets/fichas/angel.webp"); --mote: #fff1a0; --floor: 76%; }
+.fm-doll[data-race="vampiro"] { --scene: url("../assets/fichas/vampiro.webp"); --mote: #ff6488; --floor: 70%; }
+.fm-doll[data-race="minotauro"] { --scene: url("../assets/fichas/minotauro.webp"); --mote: #ffbc63; --floor: 70%; }
+.fm-doll[data-race="hada"] { --scene: url("../assets/fichas/hada.webp"); --mote: #ffa4fa; --floor: 70%; }
+.fm-doll[data-race="licantropo"] { --scene: url("../assets/fichas/licantropo.webp"); --mote: #c0dcff; --floor: 72%; }
+.fm-doll[data-race="elfo_oscuro"] { --scene: url("../assets/fichas/elfo_oscuro.webp"); --mote: #c490ff; --floor: 72%; }
+.fm-doll[data-race="driade"] { --scene: url("../assets/fichas/driade.webp"); --mote: #97ff84; --floor: 72%; }
+
+/* Escenario personal de la ficha. La imagen se solicita solo al elegir la raza. */
+.sb.fm { background: linear-gradient(#171827,#0f101c); border: 2px solid #9f7b42; box-shadow: inset 0 0 0 2px #292337; }
+.sb.fm .fm-doll {
+  position:relative; isolation:isolate; margin:0 -10px; padding:9px 5px;
+  grid-template-columns: 26% minmax(0,1fr) 26%; gap:0;
+  min-height:204px;
+  border-block:1px solid #b79150;
+  background: linear-gradient(90deg,#070812aa,transparent 32% 68%,#070812aa),
+              var(--scene,linear-gradient(#28213c,#171523)) center/100% 100% no-repeat;
+}
+.sb.fm .fm-doll::before,.sb.fm .fm-doll::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+  width:2px; height:2px; top:50%; left:32%; color:var(--mote,#ffdf92);
+  background:currentColor; box-shadow:8px -38px,25px 18px,75px -17px,96px 14px,55px -52px,110px -44px;
+  animation: fm-motes 4.8s ease-in-out infinite;
+}
+.sb.fm .fm-doll::after { left:26%; top:63%; animation-delay:-2.6s; animation-duration:6s; }
+@keyframes fm-motes {
+  0%,100% {opacity:0;transform:translate(0,8px)}
+  40% {opacity:.96}
+  80% {opacity:.38;transform:translate(6px,-26px)}
+}
+@media (prefers-reduced-motion: reduce) {
+  .sb.fm .fm-doll::before,.sb.fm .fm-doll::after {display:none}
+}
+.sb.fm .fm-doll .fm-pedestal {position:static;padding:0;min-height:0}
+.sb.fm .fm-pedestal:not([class*="lk-"])::before,.sb.fm .fm-glow {display:none}
+.sb.fm .fm-doll .fm-pedestal[class*="lk-"]::before {inset:5% 26% 12%;pointer-events:none}
+.sb.fm .fm-doll[data-race] .fm-pedestal > .px-hero {
+  position:absolute; left:50%; top:var(--floor,74%); transform:translate(-50%,-94%);
+  width:min(48%,154px); height:auto; aspect-ratio:1; pointer-events:none;
+}
+.sb.fm .fm-doll .fm-pedestal .fc-level { bottom:6px; border-radius:5px; padding:2px 9px; }
+.sb.fm .fm-doll .fc-col { gap:6px; justify-content:space-between; }
+.sb.fm .fm-doll .fc-col .fc-eq {
+  display:grid; grid-template-columns:100%; grid-template-areas:"sp" "name";
+  justify-items:center; align-items:center; text-align:center; gap:3px;
+  background:none; overflow:visible; min-width:0;
+}
+.sb.fm .fm-doll .fc-col .fc-eq-sprite {
+  justify-self:center; width:52px;height:52px;border-radius:7px;
+  background:linear-gradient(#29263c,#0f1020);
+}
+.sb.fm .fm-doll .fc-col .fc-eq-sprite img {width:34px;height:34px}
+.sb.fm .fm-doll .fc-col .fc-eq-stat {
+  grid-area:sp;align-self:end;justify-self:center;transform:translate(14px,0);
+  z-index:1; background:#110f19f5;padding:1px 3px;border-radius:3px;
+  font-size:11px;line-height:1.15;color:#ffdc88;
+}
+.sb.fm .fm-doll .fc-col .fc-eq-name {
+  grid-area:name;justify-self:center;text-align:center;max-width:100%;padding:2px 3px;
+  font-size:11px;line-height:1.15;color:#fff1cb;text-shadow:0 1px 2px black;
+  background:#090a16ed;border-radius:4px;display:block;overflow-wrap:anywhere;
+}
+.sb.fm .fm-doll .fc-eq.is-empty {opacity:.88}
+.sb.fm .fm-doll .fc-eq:focus-visible {outline:2px solid #ffe09d;outline-offset:2px}
+.sb.fm .fm-vitals .sb-vital-track {position:relative;border-radius:2px;height:9px}
+.sb.fm .fm-vitals .sb-vital-track::after {
+  content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#0e0e1c80 calc(5% - 1px) 5%);
+}
+.sb.fm .sb-slot {border-radius:4px}
+.sb.fm .sb-slot.is-filled {border-color:#987640;background:linear-gradient(#222339,#17182b)}
+.sb.fm .fc-stats .sb-stat-label {color:#debf83}
+.sb.fm .fm-vitals .char-passive {background:#100f1e;border-radius:5px}

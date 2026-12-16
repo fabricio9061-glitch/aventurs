@@ -298,7 +298,7 @@
   const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12 };
 
   let cache = { key: '', html: '' };
-  // v3.121.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
+  // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
   // se guarda en el navegador y la próxima vez sale enseguida (con otra versión del juego se rehace)
   const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\d.]+)/)) || [])[1] || '';
   const STORE = 'aventurs:map-lands';

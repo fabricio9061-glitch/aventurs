@@ -221,7 +221,7 @@
 
     // v3.1: con muchos en la pelea, la crónica vuelve abajo (si no, la arena no entra).
     // Si igual los botones quedan fuera de la pantalla, abajo hasta que termine esta pelea.
-    // v3.121.0: si no cambió nada de lo dibujado (ni la ventana), no se vuelve a medir la arena:
+    // v3.122.0: si no cambió nada de lo dibujado (ni la ventana), no se vuelve a medir la arena:
     // cada medida obliga al navegador a recalcular todo y eso hacía ir la pelea a tirones
     const fitKey = `${c.id}|${window.innerWidth}x${window.innerHeight}|${logOpen}|${unitCount(c)}|${crowdedFor}`;
     const refit = changedAny || fitKey !== lastFitKey;
@@ -384,7 +384,7 @@
     return false;
   }
 
-  let lastFitKey = ''; // v3.121.0
+  let lastFitKey = ''; // v3.122.0
   let crowdedFor = null; // v3.1: id de la pelea que ya no entraba con la crónica al costado
 
   /** v3.1: cuántos hay en la arena (héroes, mascotas y criaturas). */
