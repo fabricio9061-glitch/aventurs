@@ -32,6 +32,7 @@
   overflow: hidden;
   background-position: 50% 53%;
   image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 .cb-land > i {
   position: absolute;
@@ -140,3 +141,9 @@
 .cb-land.weather-rain:is(.climate-stars,.climate-ash) > span::after { animation-direction: reverse; }
 .cb-land.weather-rain.climate-ash > span { background: #b936161f; }
 .cb-land.weather-rain.climate-dust > span { background: #96633333; }
+
+/* Evitar el muestreo suave en retratos ampliados durante la pelea. */
+.cb-arena .cb-sprite > .px-sprite > img {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}

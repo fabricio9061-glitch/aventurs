@@ -257,10 +257,10 @@
               view.style.setProperty('--card-fit', `${cardW}px`);
             }
             if (sideWraps(arenaEl)) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
-            // el dibujo, lo más grande que entre (a lo ancho de la tarjeta y a lo alto de la arena), en múltiplos de 32 para que el pixel art quede nítido
+            // el dibujo, lo más grande que entre (a lo ancho de la tarjeta y a lo alto de la arena), en múltiplos del lienzo de 64 px cuando hay espacio
             const plate = arenaEl.querySelector('.cb-plate');
             const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 64;
-            const sp = Math.max(96, Math.floor(Math.min(cardW + 10, room, drawer ? 256 : 224) / 32) * 32);
+            const sp = Math.max(96, Math.floor(Math.min(cardW + 10, room, drawer ? 256 : 224) / 64) * 64);
             view.style.setProperty('--sprite-fit', `${sp}px`);
           }
         }
@@ -280,7 +280,7 @@
           A.BossStage.keepTime(c, arenaEl);
           const plate = arenaEl.querySelector('.cb-plate');
           const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 70;
-          const big = Math.max(128, Math.floor(Math.min(room, window.innerWidth < 761 ? 192 : 352) / 32) * 32);
+          const big = Math.max(128, Math.floor(Math.min(room, window.innerWidth < 761 ? 192 : 352) / 64) * 64);
           arenaEl.style.setProperty('--boss-fit', `${big}px`);
           if (A.BossStage.ground) A.BossStage.ground(c, arenaEl); // v3.54.2: el jefe parado en el piso
           A.BossStage.intro(c, view.querySelector('.cb-stage') || view);

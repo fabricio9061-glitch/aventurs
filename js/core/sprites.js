@@ -3956,6 +3956,33 @@
     return stage;
   }
 
+  // Refuerzo local de luminosidad a resolución nativa. Conserva la silueta
+  // transparente y limita el cambio para que no se formen halos.
+  function definePixels(cols) {
+    const light = new Float32Array(cols.length);
+    const colors = new Map();
+    for (let i = 0; i < cols.length; i++) {
+      const c = cols[i];
+      if (!c) continue;
+      if (!colors.has(c)) {
+        const [r,g,b] = rgb(c);
+        colors.set(c, { r, g, b, l: (r * 3 + g * 6 + b) / 10, variants: [] });
+      }
+      light[i] = colors.get(c).l;
+    }
+    for (let i = 0; i < cols.length; i++) {
+      if (!cols[i]) continue;
+      const { r,g,b,variants } = colors.get(cols[i]);
+      const l = light[i], x = i % W;
+      const mean = ((x && cols[i-1] ? light[i-1] : l) +
+                    (x < W-1 && cols[i+1] ? light[i+1] : l) +
+                    (cols[i-W] ? light[i-W] : l) +
+                    (cols[i+W] ? light[i+W] : l)) / 4;
+      const d = Math.max(-14, Math.min(14, Math.round((l - mean) * 0.32)));
+      if (d) cols[i] = variants[d+14] ||= hex(r+d,g+d,b+d);
+    }
+  }
+
   function portraitFrame(spec, art, frame) {
     const [x0, y0, colors, rows, eyes] = art;
     const palette = colors.match(/.{6}/g).map(h => {
@@ -3975,6 +4002,7 @@
         if (row[x] !== '.') cols[offset+x] = palette[row.charCodeAt(x)-65];
       }
     });
+    definePixels(cols);
     for (const [x,y] of eyes) {
       const pos=(y+shift(y-y0))*W+x;
       if (!cols[pos]) continue;

@@ -949,8 +949,8 @@ button.cb-unit:disabled { cursor: default; }
   background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.6), transparent 70%);
   border-radius: 50%;
 }
-.cb-unit.is-active .cb-sprite > .px-sprite { animation: unit-idle-active 1.1s ease-in-out infinite; }
-.cb-unit:not(.is-active):not(.is-dead) .cb-sprite > .px-sprite { animation: unit-idle 2.6s ease-in-out infinite; }
+.cb-unit.is-active .cb-sprite > .px-sprite { animation: unit-idle-active 1.1s steps(5, end) infinite; }
+.cb-unit:not(.is-active):not(.is-dead) .cb-sprite > .px-sprite { animation: unit-idle 2.6s steps(2, end) infinite; }
 .cb-unit:nth-child(2n) .cb-sprite > .px-sprite { animation-delay: -1.1s; }
 @keyframes unit-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
 @keyframes unit-idle-active { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
