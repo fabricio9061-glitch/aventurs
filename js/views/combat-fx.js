@@ -596,11 +596,11 @@
         // v3.16: el hechizo viaja de quien lo lanza a quien lo recibe
         // v3.73: si la habilidad tiene su propio dibujo (firmas-fx.js), el genérico no se dibuja encima
         const own = A.SignFx ? A.SignFx.owns(entry) : null;
-        if (fx.target && (fx.actor || me) !== fx.target && !fx.orbital && !(own && own.bolt)) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane'));
+        if (fx.target && (fx.actor || me) !== fx.target && !fx.orbital && !(own && own.bolt)) later(at - t - BOLT_MS, () => bolt(fx.actor || me, fx.target, fx.element || 'arcane', entry.spellId || entry.sign?.spell || fx.spell));
         later(at - t, () => {
           // v3.3: el hechizo puede fallar
           if (fx.miss) { floatText(fx.target, entry.result === 'fumble' ? '¡Pifia!' : 'Esquiva', 'is-miss'); return; }
-          if (!(own && own.impact)) {
+          if (!fx.orbital && !(own && own.impact)) {
             burst(fx.target, fx.element || 'arcane');
             shockwave(fx.target, fx.element || 'arcane', !!fx.crit);
             elementFx(fx.target, fx.element || 'arcane', !!fx.crit);
@@ -813,7 +813,7 @@
   }
 
   /** El hechizo vuela de una tarjeta a la otra, dejando chispas. */
-  function bolt(fromKey, toKey, element) {
+  function bolt(fromKey, toKey, element, id) {
     const a = spriteRect(fromKey);
     const b = spriteRect(toKey);
     if (!a || !b) return;
@@ -821,6 +821,7 @@
     const y0 = a.top + a.height * 0.45;
     const dx = b.left + b.width / 2 - x0;
     const dy = b.top + b.height * 0.45 - y0;
+    if (A.BattleArt?.bolt({x:x0,y:y0,r:a}, {x:x0+dx,y:y0+dy,r:b}, element, id, BOLT_MS)) return;
     if (element === 'shock') return; // el rayo cae del cielo (elementFx)
     const o = spawn(`fx-orb is-${element}`, x0, y0, null, BOLT_MS + 40);
     if (o) {

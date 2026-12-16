@@ -141,6 +141,8 @@
     const a = at(fromKey);
     const b = at(toKey);
     if (!a || !b) return;
+    const tint = {'is-blood':'blood', 'is-fire':'fire', 'is-dust':'fairy'}[cls];
+    if (tint && A.BattleArt?.animate(cls === 'is-blood' ? 'drain' : 'bolt', a, b, tint, ttl)) return;
     for (let i = 0; i < n; i++) {
       const el = put(`pv-stream ${cls}`, a.x, a.y - a.r.height * 0.05, null, ttl + 200, { c: color, dx: `${b.x - a.x + rnd(-12, 12)}px`, dy: `${b.y - a.y + rnd(-12, 12)}px`, s: `${Math.round(rnd(size[0], size[1]))}px` });
       if (el) el.style.animationDelay = `${i * 45}ms`;
@@ -177,8 +179,9 @@
     const k = K();
     if (!k) return null;
     if (ship && ship.el && ship.el.isConnected) { clearTimeout(ship.leave); ship.el.classList.remove('is-leaving'); return ship; }
-    const el = k.spawn('pv pv-ship2', x, shipY(ar), SVG.ship, 12000);
+    const el = k.spawn('pv pv-ship2', x, shipY(ar), null, 12000);
     if (!el) return null;
+    if (!A.BattleArt?.mountShip(el)) el.innerHTML = SVG.ship;
     el.style.setProperty('--w', `${shipW(ar)}px`);
     el.style.setProperty('--move', `${SHIP_MOVE}ms`);
     ship = { el, leave: null };
@@ -201,14 +204,19 @@
     const c = at(key);
     if (!c) return;
     const sh = shipH(ar);
-    const y = Math.max(ar.top + sh * 0.55, c.r.top - sh * 0.45);
-    if (!ship || !ship.el || !ship.el.isConnected) shipArrive(c.x, ar);
-    placeShip(c.x, y);
+    const y = Math.max(ar.top + sh * 0.55, c.r.top - sh * 0.65);
+    const half = shipW(ar) / 2;
+    const x = Math.max(ar.left + half, Math.min(ar.left + ar.width - half, c.x));
+    if (!ship || !ship.el || !ship.el.isConnected) shipArrive(x, ar);
+    placeShip(x, y);
     clearTimeout(ship && ship.leave);
     K().later(SHIP_MOVE, () => {
-      const top = y + sh * 0.3;
-      put('pv-beam', c.x, top, null, 650, { h: `${Math.max(30, c.y - top)}px`, w: `${Math.max(24, c.r.width * 0.42)}px` });
-      put('pv-beam-hit', c.x, c.y, null, 650, { s: `${Math.max(50, c.r.width * 0.9)}px` });
+      const target = at(key) || c;
+      const top = y + sh * 0.375;
+      if (!A.BattleArt?.animate('orbital', {x, y:top}, target, 'plasma', 430)) {
+        put('pv-beam', target.x, top, null, 650, { h: `${Math.max(30, target.y - top)}px`, w: `${Math.max(24, target.r.width * 0.42)}px` });
+        put('pv-beam-hit', target.x, target.y, null, 650, { s: `${Math.max(50, target.r.width * 0.9)}px` });
+      }
       shipLeaveLater(750);
     });
   }
@@ -276,7 +284,7 @@
       const h = ev.heroKey;
       const c = at(h);
       if (c) put('pv-core', c.x, c.y, null, 800, { s: `${Math.max(60, c.r.width * 0.7)}px` });
-      if (ev.target) { arc(h, ev.target, '#7cd8ff'); arc(h, ev.target, '#e6fbff'); }
+      if (ev.target && !A.BattleArt?.animate('beam', at(h), at(ev.target), 'shock', 520)) { arc(h, ev.target, '#7cd8ff'); arc(h, ev.target, '#e6fbff'); }
     },
     // Goliat: Golpe de gigante (crítico)
     golpe_gigante(ev) {

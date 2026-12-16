@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.126.0 — Magia en la arena
+
+- Apoyo orbital estrena nave, emisor de plasma y disparo dirigido a cada criatura. El impacto ya no lleva encima el círculo arcano.
+- Los proyectiles cambian de forma y color según la escuela. También se renovaron rayos, meteoros, drenaje, barreras, rugidos y zarpazos múltiples.
+- Se mantienen los tiempos de los turnos, las reglas de daño y la actualización individual de las tarjetas.
+
 ## Versión 3.125.0: la pelea cambia solo la tarjeta que cambió
 
 - Sigue el pedido de Anibal de que el juego no vaya a tirones.

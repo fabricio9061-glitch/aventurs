@@ -84,6 +84,7 @@
     /** Una cúpula sobre la tarjeta: de luz, de piedra, de metal... */
     shield(key, c, look) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.animate('ward', p, p, look === 'stone' ? 'stone' : c, 940)) return;
       const s = Math.max(p.r.width, p.r.height) * 1.05;
       put(`sg-dome is-${look || 'light'}`, p.x, p.y, look === 'hex' ? SVG.hex : null, 1250, { c, s: px(s) });
       if (look === 'stone') for (let i = 0; i < 8; i++) {
@@ -94,6 +95,7 @@
     /** Una columna de luz que baja. */
     pillar(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.animate('orbital', {x:p.x, y:K().arenaRect()?.top ?? p.r.top-80}, p, c, 790, 1.2)) return;
       put('sg-pillar', p.x, p.r.bottom, null, 1100, { c, w: px(p.r.width * 0.55), h: px(p.r.bottom - 10) });
     },
     /** Dibujitos que suben desde los pies. */
@@ -106,6 +108,10 @@
     /** Anillos que se abren (un grito, un rugido, un pulso). */
     roar(key, c, shake) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.animate('roar', p, p, c, 780)) {
+        if (shake) K().playCardFx('arena', 'fx-arena-shake', 420);
+        return;
+      }
       for (let i = 0; i < 3; i++) put('sg-ring', p.x, p.y, null, 900, { c, s: px(p.r.height * 0.6), d: `${i * 150}ms` });
       if (shake) K().playCardFx('arena', 'fx-arena-shake', 420);
     },
@@ -132,6 +138,7 @@
     /** Zarpazos o tajos grandes que cruzan la tarjeta. */
     slash(key, c, n, wide) {
       const p = C(key); if (!p) return;
+      if (n >= 2 && A.BattleArt?.animate('slash', p, p, c, 510)) return;
       for (let i = 0; i < (n || 1); i++) {
         put(`sg-slash${wide ? ' is-wide' : ''}`, p.x + (i - (n - 1) / 2) * 16, p.y, SVG.arc, 600, { c, s: px(p.r.height * (wide ? 1.2 : 0.85)), rot: `${(i % 2 ? -1 : 1) * 12 + (wide ? 70 : 0)}deg`, d: `${i * 90}ms` });
       }
@@ -144,6 +151,8 @@
     /** Un rayo recto de quien lo lanza al blanco. */
     beam(from, key, c, w) {
       const a = C(from); const b = C(key); if (!a || !b) return;
+      const origin = from === key ? {x:b.x, y:K().arenaRect()?.top ?? b.r.top-100} : a;
+      if (c !== '#ff8fb0' && A.BattleArt?.animate(from === key ? 'orbital' : 'beam', origin, b, c, 540, (w || 10)/12)) return;
       const dx = b.x - a.x; const dy = b.y - a.y;
       put('sg-beam', a.x, a.y, null, 700, { c, len: px(Math.hypot(dx, dy)), rot: `${Math.atan2(dy, dx)}rad`, w: px(w || 10) });
       put('sg-flash', b.x, b.y, null, 600, { c, s: px(b.r.height * 0.7) });
@@ -151,6 +160,7 @@
     /** Lo que se le saca al blanco vuelve a quien lo lanzó (vida, sangre). */
     drain(fromTarget, toActor, c, svg) {
       const a = C(fromTarget); const b = C(toActor); if (!a || !b) return;
+      if (!svg && A.BattleArt?.animate('drain', a, b, c, 650)) return;
       for (let i = 0; i < 10; i++) put('sg-fly is-arc', a.x + rnd(-20, 20), a.y + rnd(-20, 20), svg || SVG.drop, 1000, { c, dx: px(b.x - a.x), dy: px(b.y - a.y), s: px(rnd(13, 20)), d: `${i * 50}ms`, arc: px(rnd(-60, -20)) });
     },
     /** Dibujitos que giran alrededor de la tarjeta. */
@@ -172,6 +182,7 @@
       const b = key ? C(key) : null;
       const dir = b ? Math.sign(b.x - a.x) || 1 : 1;
       for (let i = 0; i < 7; i++) put('sg-dust', a.x - dir * rnd(10, 50), a.r.bottom - rnd(4, 20), null, 800, { dx: px(-dir * rnd(30, 70)), dy: px(-rnd(5, 25)), s: px(rnd(14, 28)), d: `${i * 30}ms` });
+      if (b) A.BattleArt?.animate('bolt', a, b, 'stone', 340);
       if (b) put('sg-stamp', b.x, b.y, svg || PSVG('horns'), 800, { c: c || '#e8dcc0', s: px(b.r.width * 0.75) });
     },
     /** Una ola que cruza de un lado al otro. */
@@ -208,6 +219,10 @@
     meteor(key, svg, c, big) {
       const p = C(key); if (!p) return;
       const fromX = p.x - 160; const fromY = p.r.top - 240;
+      if (A.BattleArt?.animate('meteor', {x:fromX, y:Math.max(fromY, K().arenaRect()?.top ?? 0)}, p, c, 600)) {
+        if (big) K().later(480, () => K().playCardFx('arena', 'fx-arena-shake', 420));
+        return;
+      }
       put('sg-fall', fromX, fromY, svg, 700, { c, dx: px(p.x - fromX), dy: px(p.y - fromY), s: px(big ? 56 : 34) });
       K().later(480, () => { put('sg-flash', p.x, p.y, null, 600, { c, s: px(p.r.height * (big ? 1.1 : 0.8)) }); if (big) K().playCardFx('arena', 'fx-arena-shake', 420); });
     },
