@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.124.0: la pelea cambia solo la tarjeta que cambió
+
+- Sigue el pedido de Anibal de que el juego no vaya a tirones.
+- Antes, cuando le pegabas a una criatura, se volvían a armar **las 6 tarjetas** de la arena (dibujos, animaciones, todo). Ahora se cambia solo la tarjeta de quien cambió; las demás siguen como estaban, con su animación sin cortarse. Medido en una pelea de 6: de 72 tarjetas rehechas a 16.
+- Si cambia la forma de la arena (alguien cae y desaparece, entra un invocado), se rehace entera como antes.
+- El CSS se midió: el navegador tarda 17 ms en leerlo al abrir el juego y casi no influye en la pelea, así que no se tocó.
+
 ## Versión 3.123.0 — Diez efectos nuevos en pixel art
 
 - Veneno, oscuridad, luz sagrada, tierra, sangrado, guardia, enredaderas, telaraña, encanto y sueño tienen animaciones de diez cuadros sobre el personaje.

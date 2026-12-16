@@ -195,6 +195,8 @@
           <button type="button" class="cb-log-tab" data-combat-action="toggle-log" aria-label="Crónica del combate"><span class="cb-log-tab-arrow"></span><span class="cb-log-tab-text">Crónica</span><b class="cb-log-tab-new" hidden></b></button>
         </section>`;
       lastHtml = { ...secs };
+      const arenaSec = mainEl.querySelector('[data-sec="arena"]');
+      if (arenaSec) markHtml(arenaSec);
       fitToScreen();
       const list = mainEl.querySelector('[data-sec="loglist"]');
       if (list) list.scrollTop = list.scrollHeight;
@@ -207,12 +209,15 @@
         tpl.innerHTML = secs[k].trim();
         const fresh = tpl.content.firstElementChild;
         if (!old || !fresh) continue;
-        if (k === 'loglist') {
+        if (k === 'arena' && patchArena(old, fresh)) {
+          // v3.124.0: solo se rehacen las tarjetas que cambiaron (las demás siguen con su dibujo y su animación)
+        } else if (k === 'loglist') {
           const stick = old.scrollTop + old.clientHeight >= old.scrollHeight - 40;
           const prevTop = old.scrollTop;
           old.replaceWith(fresh);
           fresh.scrollTop = stick ? fresh.scrollHeight : prevTop;
         } else {
+          if (k === 'arena') markHtml(fresh);
           old.replaceWith(fresh);
         }
         lastHtml[k] = secs[k];
@@ -372,6 +377,45 @@
     }
     arenaEl.classList.add('is-tight');
     if (over()) arenaEl.classList.add('is-scroll');
+  }
+
+  /**
+   * v3.124.0: la arena se actualiza por partes. Si quedó la misma forma (mismos lados y mismas
+   * tarjetas en el mismo orden), solo se cambia cada tarjeta cuyo html cambió; las otras no se
+   * tocan (antes se rehacían todas: dibujos nuevos, animaciones que arrancaban de cero, tirones).
+   * Devuelve false si hay que cambiar la arena entera.
+   */
+  function shapeOf(el) { return [...el.children].map((ch) => `${ch.tagName}:${ch.dataset.fxKey || ''}`).join('|'); }
+  function attrsOf(el) { return [...el.attributes].map((a) => `${a.name}=${a.value}`).join(' '); }
+  function markHtml(el) {
+    el.__html = el.outerHTML;
+    el.__attrs = attrsOf(el);
+    if (!el.dataset.fxKey) for (const ch of el.children) markHtml(ch);
+  }
+  function patchNode(old, fresh, depth) {
+    if (old.tagName !== fresh.tagName || shapeOf(old) !== shapeOf(fresh) || depth > 3) return false;
+    const fa = attrsOf(fresh);
+    if (old.__attrs !== fa) {
+      for (const a of [...old.attributes]) if (!fresh.hasAttribute(a.name)) old.removeAttribute(a.name);
+      for (const a of [...fresh.attributes]) if (old.getAttribute(a.name) !== a.value) old.setAttribute(a.name, a.value);
+      old.__attrs = fa;
+    }
+    const olds = [...old.children];
+    const frs = [...fresh.children];
+    if (!olds.length && old.innerHTML !== fresh.innerHTML) old.innerHTML = fresh.innerHTML;
+    frs.forEach((f, i) => {
+      const o = olds[i];
+      const fh = f.outerHTML;
+      if (o.__html === fh) return;
+      if (f.dataset.fxKey || !patchNode(o, f, depth + 1)) { markHtml(f); o.replaceWith(f); return; }
+      o.__html = fh;
+    });
+    old.__html = fresh.outerHTML;
+    return true;
+  }
+  function patchArena(old, fresh) {
+    if (!old.__html) return false; // primera vez: se pone entera (y se anota para la próxima)
+    try { return patchNode(old, fresh, 0); } catch (e) { return false; }
   }
 
   /** v3.44.3: ¿algún lado de la arena (sin contar 4 equipos, que van de a dos a propósito) quedó en más de una fila? */
