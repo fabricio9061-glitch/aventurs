@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.108.1 — Parpadeo de héroes y criaturas
+
+Cada figura con parpadeo tiene zonas de ojos propias, compartidas entre los dibujos de 64 y 192 píxeles. El cierre es más breve y respeta el color del rostro. Las figuras sin párpados conservan el reposo sin saltar al final del ciclo.
+
 ## Versión 3.108.0 — Héroes y criaturas más nítidos en combate
 
 Las 18 razas jugables y las 257 criaturas ahora usan dibujos de 192 × 192 píxeles en combate. Kitsune conserva el detalle en sus nueve etapas. Los iconos pequeños mantienen su tamaño original y, mientras se descarga cada lámina, el juego muestra el dibujo anterior.

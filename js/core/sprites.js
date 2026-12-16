@@ -3983,8 +3983,259 @@
     }
   }
 
+  // Centro, ancho y alto de cada ojo visible en la lámina de 192 px.
+  // Sin entrada: mantener el reposo, sin pintar ojos ni desplazar el cuerpo.
+  const eyeRegions = {"cuervo":[[56,102,7,7]],
+    "murcielago":[[73,106,7,7]],
+    "rata":[[55,127,6,7]],
+    "buho":[[36,132,8,11],[56,130,14,15]],
+    "gato":[[36,136,7,9],[58,135,15,12]],
+    "zorro":[[52,128,10,8]],
+    "perro_salvaje":[[52,105,7,6]],
+    "serpiente":[[66,70,13,11]],
+    "halcon":[[50,103,6,6]],
+    "kobold":[[82,78,7,8]],
+    "rata_gigante":[[50,105,8,7]],
+    "goblin":[[66,64,11,9]],
+    "tsunagor":[[43,42,8,6]],
+    "jabali":[[63,111,8,7]],
+    "tortuga":[[42,109,8,7]],
+    "aguila":[[40,115,7,6]],
+    "bandido":[[69,68,5,4],[84,65,9,5]],
+    "diablillo":[[43,100,9,8]],
+    "arpia":[[40,65,3,4],[51,66,7,7]],
+    "hobgoblin":[[58,72,7,8],[78,69,12,10]],
+    "cangrejo":[[72,107,6,10],[98,107,12,12]],
+    "orco":[[52,54,8,9]],
+    "oso":[[50,69,8,7]],
+    "drow":[[38,60,5,4],[50,57,6,6]],
+    "sirena":[[28,59,3,4],[40,58,6,6]],
+    "driade":[[57,65,3,3],[66,63,6,5]],
+    "salamandra":[[47,120,10,9]],
+    "osgo":[[66,70,6,5]],
+    "ogro":[[61,44,6,4]],
+    "tiburon":[[57,65,8,8]],
+    "licantropo":[[40,62,7,6]],
+    "minotauro":[[66,68,5,4]],
+    "troll":[[44,56,6,5]],
+    "ettin":[[43,49,5,6],[86,40,5,5]],
+    "brightwing":[[31,94,5,5]],
+    "tentaculo":[[96,102,14,14]],
+    "medusa":[[55,74,5,6],[67,73,10,9]],
+    "sucubo":[[47,61,6,5]],
+    "vampiro":[[51,52,6,7]],
+    "naga":[[52,54,3,3],[65,52,6,5]],
+    "manticora":[[32,102,6,4]],
+    "serp_marina":[[43,54,6,5]],
+    "fenix":[[29,84,5,4]],
+    "contemplador":[[58,104,38,40]],
+    "quimera":[[30,92,4,3],[71,59,4,3],[140,39,4,3]],
+    "ciclope":[[61,62,12,12]],
+    "dragon_joven":[[37,88,6,6]],
+    "archimago":[[73,64,4,4],[83,64,6,4]],
+    "senor_vampiro":[[82,48,6,5]],
+    "demonio_mayor":[[60,64,3,3],[70,64,5,4]],
+    "hidra":[[30,64,6,4],[76,33,5,4],[139,60,5,4],[72,86,6,4],[34,124,5,5]],
+    "balrog":[[56,64,8,5]],
+    "dragon_anciano":[[38,57,7,4]],
+    "kraken":[[104,109,18,15]],
+    "alamuerte":[[39,52,9,6]],
+    "titan":[[77,39,5,4]],
+    "tarrasca":[[32,88,6,6]],
+    "sapo_gigante":[[68,74,19,15]],
+    "hombre_lagarto":[[65,56,8,7]],
+    "grumete_pirata":[[55,65,5,4]],
+    "contrabandista":[[28,61,3,4],[42,57,7,5]],
+    "loro_pirata":[[44,115,5,5]],
+    "pirata":[[75,60,6,4]],
+    "hada_traviesa":[[46,92,3,4],[56,91,6,6]],
+    "polilla_onirica":[[50,101,11,11]],
+    "ciervo_astral":[[36,81,8,4]],
+    "yeti":[[46,52,7,5]],
+    "leviatan":[[49,61,10,7]],
+    "leon":[[37,72,5,5]],
+    "panda":[[57,63,8,7]],
+    "profundo":[[80,65,6,5]],
+    "grifo":[[39,84,9,5]],
+    "kitsune1":[[36,106,9,6]],
+    "kitsune2":[[36,106,9,6]],
+    "kitsune3":[[36,106,9,6]],
+    "kitsune4":[[36,106,9,6]],
+    "kitsune5":[[36,106,9,6]],
+    "kitsune6":[[36,106,9,6]],
+    "kitsune7":[[36,106,9,6]],
+    "kitsune8":[[36,106,9,6]],
+    "kitsune9":[[36,106,9,6]],
+    "kyubi":[[24,85,4,6],[39,84,8,6]],
+    "cthulhu":[[64,61,5,7],[81,65,8,5]],
+    "unicornio":[[60,55,8,6]],
+    "pesadilla":[[36,64,10,9]],
+    "contramaestre":[[58,41,4,4],[74,39,6,5]],
+    "capitan_pirata":[[91,52,4,4],[105,51,6,4]],
+    "huargo":[[43,106,9,6]],
+    "bruja":[[85,64,3,4],[95,63,5,5]],
+    "centauro":[[83,60,3,4],[90,58,5,4]],
+    "murcielago_vampiro":[[77,90,7,6]],
+    "siervo_sangre":[[43,67,4,4],[56,64,7,6]],
+    "noble_vampira":[[85,43,4,5],[97,41,8,5]],
+    "bestia_sangre":[[35,93,8,6]],
+    "draconido_salvaje":[[88,46,4,3]],
+    "guiverno":[[36,103,7,6]],
+    "aprendiz_renegado":[[88,75,4,4],[97,73,6,4]],
+    "rey_goblin":[[64,62,8,7],[86,59,14,12]],
+    "ent_anciano":[[74,71,8,9],[96,70,12,11]],
+    "lobo_bruma":[[36,103,9,6]],
+    "grifo_tormenta":[[29,100,8,4]],
+    "gigante_niebla":[[55,44,4,4],[68,41,7,5]],
+    "cocatriz":[[51,55,11,9]],
+    "basilisco":[[39,84,11,7]],
+    "gargola_antigua":[[23,93,4,4],[42,91,8,6]],
+    "lobo_escarcha":[[40,106,11,9]],
+    "mamut":[[76,75,8,6]],
+    "yeti_anciano":[[53,55,4,5],[71,51,9,6]],
+    "hidra_joven":[[34,74,6,4],[77,35,6,4],[137,62,6,4]],
+    "naga_ancestral":[[63,52,3,4],[75,49,7,5]],
+    "guardian_celeste":[[62,57,4,4],[74,55,9,5]],
+    "angel_caido":[[49,73,6,6],[58,70,9,7]],
+    "esfinge":[[25,74,4,4],[38,71,8,6]],
+    "escorpion_cristal":[[74,143,4,3],[87,142,5,4]],
+    "demonio_sombras":[[38,69,4,4],[51,66,7,5]],
+    "roc":[[39,101,8,4]],
+    "titan_celeste":[[76,40,4,4],[88,38,7,4]],
+    "dragon_tormenta":[[33,89,8,6]],
+    "sierpe_vacio":[[61,74,6,5]],
+    "fenix_ancestral":[[64,51,5,4]],
+    "rey_escarcha":[[78,39,3,3],[88,38,5,3]],
+    "reina_sombras":[[68,41,3,4],[78,40,8,6]],
+    "pez_abisal":[[74,102,18,18]],
+    "calamar_gigante":[[99,99,14,15]],
+    "cangrejo_abisal":[[86,98,8,8]],
+    "sacerdote_profundo":[[83,79,12,12]],
+    "sabueso_infernal":[[46,93,10,8]],
+    "demonio_menor":[[33,90,4,4],[49,88,9,7]],
+    "cultista_dragon":[[65,58,6,5]],
+    "dragon_rojo":[[39,70,6,6]],
+    "gaviota_ladrona":[[54,94,11,9]],
+    "angel_coro":[[74,61,4,4],[83,62,6,4]],
+    "arcangel":[[62,53,4,3]],
+    "principado":[[65,61,4,4],[75,60,6,4]],
+    "virtud":[[78,69,3,4],[86,68,5,4]],
+    "dominacion":[[80,57,6,4]],
+    "trono":[[91,97,25,21]],
+    "querubin":[[56,86,4,6],[69,86,8,7]],
+    "serafin":[[60,57,10,10],[131,57,10,10],[52,94,10,7],[135,94,10,7],[62,129,8,7],[126,131,8,7]],
+    "soldado_colmena":[[89,83,13,14]],
+    "cancerbero":[[32,82,6,4],[71,49,6,4],[100,73,6,4]],
+    "pecado_pereza":[[55,92,5,4],[82,85,11,4]],
+    "pecado_gula":[[78,45,4,4],[100,45,6,5]],
+    "pecado_avaricia":[[51,71,4,5],[66,69,8,7]],
+    "pecado_envidia":[[62,53,6,6]],
+    "pecado_lujuria":[[61,65,3,4],[73,63,6,6]],
+    "pecado_ira":[[63,70,3,3],[79,65,5,4]],
+    "pecado_soberbia":[[91,59,8,4]],
+    "dios":[[88,47,3,3],[100,46,6,4]],
+    "satanas":[[71,68,6,5]],
+    "mente_colmena":[[92,84,27,27]],
+    "ysera":[[35,68,8,6]],
+    "aurelion_sol":[[32,68,7,6]],
+    "volibear":[[39,52,8,6]],
+    "pesadilla_esmeralda":[[38,66,6,6]],
+    "hada_pesadilla":[[43,81,4,5],[55,79,10,8]],
+    "dragon_esmeralda":[[37,54,7,5]],
+    "guiverno_ancestral":[[38,95,5,6]],
+    "draconido_elite":[[82,45,5,3]],
+    "sacerdote_dragon":[[83,53,5,4]],
+    "compsognato":[[47,91,6,6]],
+    "velocirraptor":[[53,53,8,8]],
+    "cazador_tribu":[[64,81,5,4]],
+    "pterodactilo":[[59,100,7,6]],
+    "dilofosaurio":[[53,69,10,8]],
+    "triceratops":[[59,115,5,4]],
+    "estegosaurio":[[33,129,4,5]],
+    "anquilosaurio":[[45,140,6,7]],
+    "espinosaurio":[[51,86,6,5]],
+    "raptor_alfa":[[41,68,6,7]],
+    "braquiosaurio":[[36,23,4,5]],
+    "tirano_rey":[[58,54,7,6]],
+    "calamar_niebla":[[103,96,10,11]],
+    "serpiente_niebla":[[46,64,6,6]],
+    "simio_cresta":[[47,82,4,4],[65,79,7,5]],
+    "varano_hueso":[[48,71,6,6]],
+    "cocodrilo_titan":[[77,96,5,7]],
+    "murcielago_colosal":[[72,123,6,6]],
+    "pteranodonte_fuego":[[51,96,5,3]],
+    "polilla_sol":[[42,102,13,12]],
+    "cangrejo_titan":[[66,102,5,6],[90,100,8,8]],
+    "tortuga_isla":[[37,112,6,5]],
+    "cria_abismo":[[48,124,11,12]],
+    "gorrak":[[38,46,4,4],[60,45,7,5]],
+    "lobo":[[46,116,11,8]],
+    "hero:humano":[[109,48,6,4]],
+    "hero:elfo":[[114,44,6,5]],
+    "hero:enano":[[100,76,6,4]],
+    "hero:orco":[[105,37,5,4]],
+    "hero:mediano":[[109,80,5,5]],
+    "hero:gnomo":[[99,91,5,4],[110,90,3,4]],
+    "hero:alienigena":[[98,48,19,13],[115,50,6,9]],
+    "hero:draconido":[[118,40,6,5]],
+    "hero:goliat":[[113,20,5,4]],
+    "hero:infernal":[[112,47,6,4]],
+    "hero:angel":[[114,45,6,5]],
+    "hero:vampiro":[[111,40,6,4]],
+    "hero:minotauro":[[111,39,6,4]],
+    "hero:hada":[[112,49,5,5]],
+    "hero:licantropo":[[126,36,6,4]],
+    "hero:elfo_oscuro":[[116,43,6,4]],
+    "hero:driade":[[115,51,6,4]]};
+  function figureId(spec) {
+    if (spec.raceArt) return 'hero:' + spec.raceArt;
+    if (spec.artId !== 'kitsune') return spec.artId;
+    return 'kitsune' + Math.max(1, Math.min(9, Math.floor(spec.o.tails || 1)));
+  }
+
+  // Compartir la ubicación entre las dos resoluciones. El párpado toma
+  // su color del contorno local y sigue una curva de un píxel de grosor.
+  function drawEyes(spec, frame, size, shift, read, write) {
+    const regions = eyeRegions[figureId(spec)];
+    if (!regions || (frame !== 2 && !spec.elite)) return;
+    const scale = 192 / size;
+    for (const [x,y,w,h] of regions) {
+      const cx = Math.floor(x/scale), cy = Math.floor(y/scale);
+      const rx = Math.max(.5, w/(2*scale)), ry = Math.max(.5, h/(2*scale));
+      if (frame !== 2) {
+        const pos = (cy + shift(cy))*size + cx;
+        if (read(pos)) write(pos,[255,50,36]);
+        continue;
+      }
+      const rim = [];
+      for (let i=0;i<16;i++) {
+        const angle = i*Math.PI/8;
+        const sx = cx+Math.round((rx+1)*Math.cos(angle));
+        const sy = cy+Math.round((ry+1)*Math.sin(angle));
+        if (sx<0 || sy<0 || sx>=size || sy>=size) continue;
+        const c = read(sy*size+sx);
+        if (c) rim.push(c);
+      }
+      const luma = c => c[0]*3+c[1]*6+c[2];
+      rim.sort((a,b)=>luma(a)-luma(b));
+      const skin = rim[Math.floor(rim.length*.68)] || [64,53,60];
+      const line = skin.map(c=>Math.round(6+c*.18));
+      for (let dx=-Math.floor(rx);dx<=rx;dx++) {
+        const arc = Math.sqrt(Math.max(0,1-(dx/rx)**2));
+        const reach = Math.floor(ry*arc);
+        const lid = Math.round(ry*.26*arc);
+        for (let dy=-reach;dy<=reach;dy++) {
+          const pos = (cy+dy)*size+cx+dx;
+          if (!read(pos)) continue;
+          const shade = .97-.34*Math.abs(dy)/ry-.14*Math.abs(dx)/rx;
+          write(pos, Math.abs(dy-lid)<Math.max(1,ry*.12) ? line : skin.map(c=>Math.round(c*shade)));
+        }
+      }
+    }
+  }
+
   function portraitFrame(spec, art, frame) {
-    const [x0, y0, colors, rows, eyes] = art;
+    const [x0, y0, colors, rows] = art;
     const palette = colors.match(/.{6}/g).map(h => {
       const c = '#' + h;
       return spec.elite ? goldHex(c) : spec.shiny ? shinyHex(c) : c;
@@ -3993,7 +4244,6 @@
     const float = FLOATERS.has(spec.plan);
     const cut = Math.floor(rows.length * 0.58);
     const shift = y => {
-      if (frame === 2 && !eyes.length) return float ? 1 : -1;
       return frame !== 1 ? 0 : float ? -1 : y < cut ? 1 : 0;
     };
     rows.forEach((row,y) => {
@@ -4003,12 +4253,8 @@
       }
     });
     definePixels(cols);
-    for (const [x,y] of eyes) {
-      const pos=(y+shift(y-y0))*W+x;
-      if (!cols[pos]) continue;
-      if (frame === 2) cols[pos] = '#181527';
-      else if (spec.elite) cols[pos] = '#ff3224';
-    }
+    drawEyes(spec, frame, W, y => shift(y-y0),
+      i => cols[i] && rgb(cols[i]), (i,c) => { cols[i] = hex(...c); });
     return {cols,w:W};
   }
 
@@ -4450,9 +4696,7 @@
   const hdSheets = new Map(), hdFrames = new Map(), hdSpecs = new Map();
   function hdTag(markup, spec, size) {
     if (size < 64 || (!spec.artId && !spec.raceArt)) return markup;
-    let id = spec.raceArt ? 'hero:' + spec.raceArt : spec.artId;
-    if (id === 'kitsune') id += Math.max(1, Math.min(9, Math.floor(spec.o.tails || 1)));
-    const slot = hdIndex[id];
+    const slot = hdIndex[figureId(spec)];
     if (!Number.isInteger(slot)) return markup;
     const key = [slot, spec.elite ? 2 : spec.shiny ? 1 : 0, spec.raceArt ? spec.o.weapon : ''].join(':');
     if (!/^[a-z0-9:_-]+$/i.test(key)) return markup;
@@ -4500,8 +4744,7 @@
     ctx.drawImage(sheet, slot % 4 * 192, (slot >> 2) % 4 * 192, 192,192, 0,0,192,192);
     const base = ctx.getImageData(0,0,192,192).data;
     const art = spec.raceArt ? A.RaceArt[spec.raceArt] : A.CreatureArt[spec.artId];
-    const [left,top,,rows,marks,hand] = art;
-    const eyes = spec.artId === 'kitsune' ? [[12,35],[13,34],[14,34]] : marks;
+    const [left,top,,rows,,hand] = art;
     const floating = FLOATERS.has(spec.plan);
     if (spec.elite || spec.shiny) {
       const transform = spec.elite ? goldHex : shinyHex;
@@ -4517,7 +4760,6 @@
       const img = ctx.createImageData(192,192), pixels = img.data;
       // Mantener fijas las patas al respirar y mover las alas de forma gradual.
       const offset = y => {
-        if (frame === 2 && !eyes.length) return floating ? 2 : -2;
         if (frame !== 1) return 0;
         return floating ? -3 : Math.round(Math.min(1, Math.max(0, (top + rows.length - y/3) / (rows.length * .44))) * 3);
       };
@@ -4536,13 +4778,10 @@
         }
       }
       if (hand && spec.o.weapon !== 'none') hdGear(pixels, spec, hand, offset(hand[1]*3));
+      drawEyes(spec, frame, 192, offset,
+        i => pixels[4*i+3] && pixels.subarray(4*i,4*i+3),
+        (i,c) => pixels.set(c,4*i));
       ctx.putImageData(img,0,0);
-      if (frame === 2 || spec.elite) {
-        ctx.globalCompositeOperation = 'source-atop';
-        ctx.fillStyle = frame === 2 ? '#201929' : '#ff3224';
-        for (const [x,y] of eyes) ctx.fillRect(x*3,y*3+offset(y*3),3,3);
-        ctx.globalCompositeOperation = 'source-over';
-      }
       return cv.toDataURL('image/png');
     });
   }

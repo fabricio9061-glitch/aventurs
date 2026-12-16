@@ -15,10 +15,10 @@
 .px-anim > img.px-f1 { animation-name: px-hero-f1; }
 .px-anim > img.px-f2 { animation-name: px-hero-f2; }
 
-/* 0–32% normal · 32–62% respira · 62–91% normal · 91–100% parpadea */
-@keyframes px-hero-f0 { 0% { opacity: 1; } 32% { opacity: 0; } 62% { opacity: 1; } 91% { opacity: 0; } 100% { opacity: 0; } }
+/* 0–32% normal · 32–62% respira · 62–96% normal · 96–100% parpadea */
+@keyframes px-hero-f0 { 0% { opacity: 1; } 32% { opacity: 0; } 62% { opacity: 1; } 96% { opacity: 0; } 100% { opacity: 0; } }
 @keyframes px-hero-f1 { 0% { opacity: 0; } 32% { opacity: 1; } 62% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes px-hero-f2 { 0% { opacity: 0; } 91% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes px-hero-f2 { 0% { opacity: 0; } 96% { opacity: 1; } 100% { opacity: 1; } }
 
 /* caído: se queda quieto */
 .cb-unit.is-dead .px-anim > img,
