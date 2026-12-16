@@ -99,6 +99,12 @@
     const pct = Math.max(0, Math.min(100, Math.round((Math.max(0, cur) / Math.max(1, max)) * 100)));
     return `<span class="cbt-hp ${cls || ''}"><i style="width:${pct}%"></i><b>${Math.max(0, cur)}/${max}</b></span>`;
   }
+  // v3.118.1: con 3 o más blancos se encimaban: van sin dibujito y en columnas parejas (de a 4 por fila)
+  function tgsCls(x) {
+    if (x.kind === 'spell' && x.enemyPick) return '';
+    const n = M().needsAllyPick(x.kind, x.d) ? M().pickTargets(x.kind, x.d).length : 0;
+    return n >= 3 ? `is-many n-${Math.min(4, n)}` : '';
+  }
   function targetsHtml(x) {
     const c = A.State.combat;
     if (x.kind === 'spell' && x.enemyPick) {
@@ -117,8 +123,8 @@
       const max = (isPet ? t.ref.maxHealth : t.ref.maxHp) || 1;
       const down = cur <= 0;
       const dis = x.off || (revive ? !down : down);
-      const after = x.heal && x.rng && x.rng.length === 2 && !down ? `<em>queda ${Math.min(max, cur + x.rng[0])}–${Math.min(max, cur + x.rng[1])}</em>` : '';
-      const mana = x.mana && !isPet ? `<em class="is-mana">maná ${t.ref.mana || 0}/${t.ref.maxMana || 0}</em>` : '';
+      const after = x.heal && x.rng && x.rng.length === 2 && !down ? `<em><i>queda </i>${Math.min(max, cur + x.rng[0])}–${Math.min(max, cur + x.rng[1])}</em>` : '';
+      const mana = x.mana && !isPet ? `<em class="is-mana"><i>maná </i>${t.ref.mana || 0}/${t.ref.maxMana || 0}</em>` : '';
       const ava = isPet ? (A.Sprites ? A.Sprites.petHtml(t.ref, { size: 40 }) : '') : (A.Sprites && A.Sprites.heroFor ? A.Sprites.heroFor(t.ref, { size: 40 }) : '');
       return `
         <button type="button" class="cbt-tg ${i === 0 && !dis ? 'is-on' : ''} ${down ? 'is-down' : ''}" data-belt-ally="${esc(t.on)}" ${dis ? 'disabled' : ''} title="${down ? (isPet ? 'Inconsciente' : 'Caído') : ''}">
@@ -168,7 +174,7 @@
               <div class="cbt-note">${esc(sel.note)}</div>
               <div class="cbt-desc">${desc}</div>
               ${sel.off && sel.offWhy ? `<div class="cbt-offwhy">${esc(sel.offWhy)}</div>` : ''}
-              <div class="cbt-tgs">${targetsHtml(sel)}</div>
+              <div class="cbt-tgs ${tgsCls(sel)}">${targetsHtml(sel)}</div>
             </div>
           </div>
         </div>
