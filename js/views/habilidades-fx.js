@@ -40,6 +40,10 @@
   // Cómo se ve cada habilidad. fly = lo que viaja · land = lo que queda al entrar ·
   // stun = cómo se llama el "pierde el turno" de esa habilidad.
   const LOOK = {
+    ceniza_ardiente: {fly:'blobs',c:'#ff7628',land:'smoke'},
+    bramido_triple: {fly:'wave',c:'#ff974f',land:'ring'},
+    remedo: {fly:'orb',c:'#ae8eff',land:'mute'},
+    escamas_brillo: {fly:'dust',c:'#ffd878',land:'flash'},
     polvo_sueno: { fly: 'dust', c: '#f4d8ff', land: 'dustsleep', stun: 'Dormido' },
     bostezo: { fly: 'wave', c: '#b9a8ff', land: 'sleep', stun: 'Dormido' },
     aliento_sueno: { land: 'sleep', stun: 'Dormido' },
@@ -101,6 +105,16 @@
     const len = Math.hypot(dx, dy);
     const ang = Math.atan2(dy, dx);
     const c = look.c || '#fff';
+    const art=A.BattleArt;
+    const from={...p0,r:a}, to={...p1,r:b};
+    if (look.fly==='beam'||look.fly==='zap') {
+      if (art?.animate('beam',from,to,look.fly==='zap'?'shock':c,FLY_MS)) return;
+    } else if (look.fly==='orb') {
+      if (art?.animate('bolt',from,to,c,FLY_MS)) return;
+    } else {
+      const shape={dust:'star',wave:'wave',web:'web',hearts:'heart',blobs:'drop'}[look.fly];
+      if (shape && art?.trail(shape,from,to,c,FLY_MS)) return;
+    }
     const go = (el, delay, dur, ox, oy) => {
       if (!el) return;
       el.style.setProperty('--dx', `${dx + (ox || 0)}px`);
@@ -211,7 +225,7 @@
     const { x, y } = pt(r, 0.5);
     if (look.land === 'sleep' || look.land === 'dustsleep') {
       if (A.PixelFx?.hit('sleep', r)) {
-        if (look.land === 'dustsleep') dustFall(k, r, c);
+        if (look.land === 'dustsleep' && !A.BattleArt?.effect('rise',{x,y,r},c,760,'star',6)) dustFall(k, r, c);
         k.playCardFx(key, 'sk-card-sleep', 1400);
         return true;
       }
@@ -220,6 +234,7 @@
     if (look.land === 'mind' && A.PixelFx?.hit('dark', r)) return true;
     if (look.land === 'mute' && A.SealFx?.status(r, 'silence')) return true;
     if (look.land === 'smoke' && A.SealFx?.status(r, 'blind')) return true;
+    if (look.land === 'ring' && effect === 'curse' && A.BattleArt?.effect('rune',{x,y,r},c,880)) return true;
     if (look.land === 'ring' && A.SealFx?.status(r, effect)) return true;
     switch (look.land) {
       case 'sleep': zzz(k, r, c); k.playCardFx(key, 'sk-card-sleep', 1400); return effect === 'stun';
@@ -233,6 +248,7 @@
       }
       case 'stone': {
         k.playCardFx(key, 'sk-card-stone', 1500);
+        if (A.BattleArt?.effect('shards',{x,y,r},'stone',760)) return true;
         const cr = k.spawn('sk-stone-crack', x, y, null, 1400);
         if (cr) { cr.style.width = `${r.width * 0.8}px`; cr.style.height = `${r.height * 0.8}px`; }
         return effect === 'stun';
@@ -281,6 +297,10 @@
       case 'tractor': {
         const ar = k.arenaRect && k.arenaRect();
         const top = ar ? ar.top : r.top - 120;
+        if (A.BattleArt?.animate('orbital',{x,y:top},{x,y,r},'plasma',920)) {
+          k.playCardFx(key,'sk-card-lift',1400);
+          return true;
+        }
         const b = k.spawn('sk-tractor', x, top, null, 1500);
         if (b) { b.style.width = `${Math.max(50, r.width * 0.8)}px`; b.style.height = `${r.bottom - top}px`; }
         k.playCardFx(key, 'sk-card-lift', 1400);
@@ -296,6 +316,7 @@
     if (!k || !look) return;
     const r = k.spriteRect(key);
     if (!r) return;
+    if (A.BattleArt?.effect('shards',k.centerOf(key),look.c||'steel',530)) return;
     for (let i = 0; i < 10; i++) {
       const m = k.spawn('sk-puff', r.left + r.width / 2 + rnd(-12, 12), r.top + r.height * 0.4 + rnd(-12, 12), null, 900);
       if (!m) continue;

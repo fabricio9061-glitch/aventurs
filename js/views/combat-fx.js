@@ -601,8 +601,6 @@
           // v3.3: el hechizo puede fallar
           if (fx.miss) { floatText(fx.target, entry.result === 'fumble' ? '¡Pifia!' : 'Esquiva', 'is-miss'); return; }
           if (!fx.orbital && !(own && own.impact)) {
-            burst(fx.target, fx.element || 'arcane');
-            shockwave(fx.target, fx.element || 'arcane', !!fx.crit);
             elementFx(fx.target, fx.element || 'arcane', !!fx.crit);
           }
           if (entry.dmg != null) hitShake(fx.target, entry.dmg, !!fx.crit);
@@ -616,7 +614,7 @@
         later(at - t, () => {
           if (fx.amount > 0) floatNumber(fx.target || me, `+${fx.amount}`, 'is-heal');
           if (fx.mana > 0) later(fx.amount > 0 ? 220 : 0, () => floatNumber(fx.target || me, `+${fx.mana}`, 'is-mana'));
-          sparkles(fx.target || me, 'heal');
+          if (!A.BattleArt) sparkles(fx.target || me, 'heal');
           const own = A.SignFx ? A.SignFx.owns(entry) : null; // v3.73: con dibujo propio, sin la luz genérica
           if (!(own && own.beam)) { if (fx.amount > 0) healBeam(fx.target || me, false); else if (fx.mana > 0) healBeam(fx.target || me, true); }
           playCardFx(fx.target || me, 'fx-heal', 600);
@@ -732,11 +730,12 @@
       const crit = res === 'crit';
       floatNumber(target, `-${entry.dmg || 0}`, crit ? 'is-dmg is-crit' : 'is-dmg');
       const style = entry._style || (entry._style = attackStyle(entry));
-      styleHit(style, fx.actor, target, crit);
+      const skill = fx.skill || entry.skill || entry.sign?.skill || entry.sign?.tech || entry.passive;
+      styleHit(style, fx.actor, target, crit, skill);
       if (crit) critBurst(target);
-      sparks(target, crit ? 14 : 8, crit ? 'crit' : 'hit');
+      if (!skill) sparks(target, crit ? 14 : 8, crit ? 'crit' : 'hit');
       playCardFx(target, crit ? 'fx-hit-crit' : 'fx-hit', crit ? 560 : 420);
-      impactRing(target, crit);
+      if (!skill) impactRing(target, crit);
       if (!crit) hitShake(target, entry.dmg || 0, false);
       if (isHeroKey(target)) hurtVignette(crit || hpFraction(target, entry.dmg || 0) >= 0.3);
       if (isHeroKey(target) && (entry.passive === 'piel_roca' || entry.passive === 'determinacion' || entry.passive === 'bendicion') && A.Passives) {
@@ -844,6 +843,8 @@
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     if (A.PixelFx?.hit(element,r,crit)) return;
+    burst(key, element);
+    shockwave(key, element, crit);
     const n = crit ? 14 : 9;
     if (element === 'shock') {
       const z = spawn('fx-lightning', cx, r.top + r.height * 0.55, '<svg viewBox="0 0 40 160" preserveAspectRatio="none"><polyline points="22,0 12,52 26,60 10,112 24,118 16,160" /></svg>', 420);
@@ -1042,11 +1043,17 @@
     return String(actorKey || '').startsWith('enemy') ? -1 : 1;
   }
 
-  function styleHit(style, actorKey, key, crit) {
+  function styleHit(style, actorKey, key, crit, skill) {
     const c = centerOf(key);
     if (!c) return;
     const { r, x, y } = c;
     const dir = sideOf(actorKey, key);
+    const mode = {bite:'fangs', claw:'slash', peck:'cut', punch:'shards', chop:'cut', smash:'shards', thrust:'sweep', stab:'cut', arrow:'sweep', staff:'rune'}[style.kind] || 'cut';
+    if (skill && A.BattleArt?.effect(mode,c,crit?'holy':style.kind==='staff'?'arcane':'steel',420)) {
+      if (style.kind==='smash') playCardFx('arena',crit?'fx-arena-bump-strong':'fx-arena-bump',280);
+      if (style.element) weaponElement(r,style.element,crit);
+      return;
+    }
     const size = Math.max(60, Math.min(150, r.width * 1.1));
     const put = (cls, px, py, ttl, vars, html) => {
       const el = spawn(cls, px, py, html || null, ttl);
@@ -1137,6 +1144,7 @@
 
   /** El arma tiene fuego, hielo, rayo, veneno o hace sangrar: se ve un poco al pegar. */
   function weaponElement(r, element, crit) {
+    if (A.PixelFx?.hit(element,r,crit,true)) return;
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
     if (element === 'shock') {
@@ -1244,6 +1252,7 @@
     if (!c) return;
     const { r, x, y } = c;
     const kind = {fire:'fire', cold:'ice', shock:'shock', poison:'poison', corrode:'poison', bleed:'bleed', guard:'guard', curse:'dark'}[effect];
+    if (effect === 'steal' && A.BattleArt?.effect('rise',c,'holy',800,'coin',6)) return;
     if (kind && A.PixelFx?.hit(kind, r, false, !big)) return;
     if (A.SealFx?.status(r, effect)) return;
     const rnd = (a, b) => a + Math.random() * (b - a);
@@ -1408,12 +1417,15 @@
   function castGlow(key, element) {
     const r = spriteRect(key);
     if (!r) return;
+    if (A.BattleArt?.effect('rune',centerOf(key),element||'arcane',590)) return;
     spawn(`fx-cast-ring is-${element || 'arcane'}`, r.left + r.width / 2, r.top + r.height / 2, null, 650);
   }
 
   function sparkles(key, kind) {
     const r = spriteRect(key);
     if (!r) return;
+    if (A.BattleArt?.effect('rise',centerOf(key),kind==='love'?'fairy':kind==='summon'?'arcane':'leaf',700,
+      kind==='love'?'heart':kind==='summon'?'star':'cross',5)) return;
     const glyph = pxIcon(kind === 'love' ? 'heart' : kind === 'summon' ? 'spark' : 'heal', 16);
     for (let i = 0; i < 6; i++) {
       const s = spawn(`fx-sparkle is-${kind}`, r.left + r.width * (0.2 + Math.random() * 0.6), r.top + r.height * (0.45 + Math.random() * 0.4), glyph, 1100);

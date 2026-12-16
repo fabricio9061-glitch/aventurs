@@ -80,6 +80,11 @@
   const px = (n) => `${Math.round(n)}px`;
 
   // ---------- Recetas (cada una es un dibujo armado) ----------
+  function motif(svg){
+    for(const [id,value] of Object.entries(SVG))if(value===svg)return id;
+    for(const [id,value] of Object.entries(A.PassiveFx?._svg||{}))if(value===svg)return id;
+    return 'star';
+  }
   const R = {
     /** Una cúpula sobre la tarjeta: de luz, de piedra, de metal... */
     shield(key, c, look) {
@@ -101,6 +106,7 @@
     /** Dibujitos que suben desde los pies. */
     rise(key, svg, c, n) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('rise',p,c,910,motif(svg),n)) return;
       for (let i = 0; i < (n || 8); i++) {
         put('sg-rise', p.x + rnd(-0.42, 0.42) * p.r.width, p.r.bottom - rnd(0, p.r.height * 0.3), svg, 1300, { c, dy: px(-rnd(0.5, 0.95) * p.r.height), s: px(rnd(12, 20)), d: `${Math.round(rnd(0, 380))}ms`, rot: `${Math.round(rnd(-40, 40))}deg` });
       }
@@ -120,8 +126,8 @@
       K().playCardFx('arena', 'fx-arena-shake', 420);
       for (const key of keys) {
         const p = C(key); if (!p) continue;
-        put('sg-crack', p.x, p.r.bottom - 6, PSVG('crack'), 1100, { c: c || '#3a2a1a', w: px(p.r.width * 1.1) });
         if (A.PixelFx?.hit('earth', p.r)) continue;
+        put('sg-crack', p.x, p.r.bottom - 6, PSVG('crack'), 1100, { c: c || '#3a2a1a', w: px(p.r.width * 1.1) });
         for (let i = 0; i < 6; i++) put('sg-bit', p.x + rnd(-0.4, 0.4) * p.r.width, p.r.bottom - 8, PSVG('rock'), 900, { c: '#8a7a62', dx: px(rnd(-40, 40)), dy: px(-rnd(30, 80)), s: px(rnd(8, 16)), d: `${Math.round(rnd(0, 120))}ms` });
       }
     },
@@ -130,6 +136,7 @@
       const a = C(from); if (!a) return;
       for (const key of keys) {
         const b = C(key); if (!b) continue;
+        if (A.BattleArt?.trail(motif(svg),a,b,c,680)) continue;
         for (let i = 0; i < (n || 12); i++) {
           put('sg-fly', a.x - Math.sign(a.x - b.x) * a.r.width * 0.3, a.y - a.r.height * 0.1, svg, 900, { c, dx: px(b.x - a.x + rnd(-35, 35)), dy: px(b.y - a.y + rnd(-40, 30)), s: px(rnd(20, 36)), d: `${Math.round(i * 22 + rnd(0, 30))}ms`, rot: `${Math.round(rnd(0, 360))}deg` });
         }
@@ -138,6 +145,7 @@
     /** Zarpazos o tajos grandes que cruzan la tarjeta. */
     slash(key, c, n, wide) {
       const p = C(key); if (!p) return;
+      if (n === 1 && A.BattleArt?.effect(wide?'sweep':'cut',p,c,430)) return;
       if (n >= 2 && A.BattleArt?.animate('slash', p, p, c, 510)) return;
       for (let i = 0; i < (n || 1); i++) {
         put(`sg-slash${wide ? ' is-wide' : ''}`, p.x + (i - (n - 1) / 2) * 16, p.y, SVG.arc, 600, { c, s: px(p.r.height * (wide ? 1.2 : 0.85)), rot: `${(i % 2 ? -1 : 1) * 12 + (wide ? 70 : 0)}deg`, d: `${i * 90}ms` });
@@ -146,11 +154,13 @@
     /** Gotas que caen (veneno, sangre, ácido). */
     drip(key, c, n) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('drip',p,c,650,'drop',n)) return;
       for (let i = 0; i < (n || 7); i++) put('sg-drip', p.x + rnd(-0.35, 0.35) * p.r.width, p.r.top + p.r.height * rnd(0.15, 0.45), SVG.drop, 1000, { c, dy: px(rnd(30, 60)), s: px(rnd(8, 13)), d: `${Math.round(rnd(0, 300))}ms` });
     },
     /** Un rayo recto de quien lo lanza al blanco. */
     beam(from, key, c, w) {
       const a = C(from); const b = C(key); if (!a || !b) return;
+      if (c === '#ff8fb0' && A.BattleArt?.trail('tongue',a,b,c,500)) return;
       const origin = from === key ? {x:b.x, y:K().arenaRect()?.top ?? b.r.top-100} : a;
       if (c !== '#ff8fb0' && A.BattleArt?.animate(from === key ? 'orbital' : 'beam', origin, b, c, 540, (w || 10)/12)) return;
       const dx = b.x - a.x; const dy = b.y - a.y;
@@ -160,12 +170,14 @@
     /** Lo que se le saca al blanco vuelve a quien lo lanzó (vida, sangre). */
     drain(fromTarget, toActor, c, svg) {
       const a = C(fromTarget); const b = C(toActor); if (!a || !b) return;
+      if (svg && A.BattleArt?.effect('rise',a,c,800,motif(svg))) return;
       if (!svg && A.BattleArt?.animate('drain', a, b, c, 650)) return;
       for (let i = 0; i < 10; i++) put('sg-fly is-arc', a.x + rnd(-20, 20), a.y + rnd(-20, 20), svg || SVG.drop, 1000, { c, dx: px(b.x - a.x), dy: px(b.y - a.y), s: px(rnd(13, 20)), d: `${i * 50}ms`, arc: px(rnd(-60, -20)) });
     },
     /** Dibujitos que giran alrededor de la tarjeta. */
     orbit(key, svg, c, n) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('orbit',p,c,1020,motif(svg),n)) return;
       const box = put('sg-orbit', p.x, p.y, null, 1300, { rx: px(p.r.width * 0.55) });
       if (!box) return;
       for (let i = 0; i < (n || 4); i++) {
@@ -180,15 +192,19 @@
     charge(from, key, svg, c) {
       const a = C(from); if (!a) return;
       const b = key ? C(key) : null;
+      if (A.BattleArt?.effect('gust',a,'stone',460)) {
+        if (b) A.BattleArt.effect('horns',b,c||'holy',590);
+        return;
+      }
       const dir = b ? Math.sign(b.x - a.x) || 1 : 1;
       for (let i = 0; i < 7; i++) put('sg-dust', a.x - dir * rnd(10, 50), a.r.bottom - rnd(4, 20), null, 800, { dx: px(-dir * rnd(30, 70)), dy: px(-rnd(5, 25)), s: px(rnd(14, 28)), d: `${i * 30}ms` });
-      if (b) A.BattleArt?.animate('bolt', a, b, 'stone', 340);
       if (b) put('sg-stamp', b.x, b.y, svg || PSVG('horns'), 800, { c: c || '#e8dcc0', s: px(b.r.width * 0.75) });
     },
     /** Una ola que cruza de un lado al otro. */
     wave(keys, c) {
       for (const key of keys) {
         const p = C(key); if (!p) continue;
+        if (A.BattleArt?.effect('wave',p,c,740)) continue;
         put('sg-wave', p.x, p.r.bottom, SVG.wave, 1100, { c, w: px(p.r.width * 1.5), h: px(p.r.height * 0.75) });
         for (let i = 0; i < 8; i++) put('sg-bit is-round', p.x + rnd(-0.5, 0.5) * p.r.width, p.r.bottom - p.r.height * 0.5, null, 900, { c: '#d8f4ff', dx: px(rnd(-40, 40)), dy: px(-rnd(20, 60)), s: px(rnd(5, 9)), d: `${Math.round(200 + rnd(0, 200))}ms` });
       }
@@ -198,6 +214,7 @@
       const a = C(from);
       for (const key of keys) {
         const p = C(key); if (!p) continue;
+        if (A.BattleArt?.effect('gust',p,c,740)) continue;
         const dir = a ? Math.sign(p.x - a.x) || 1 : 1;
         for (let i = 0; i < 5; i++) put('sg-gust', p.x - dir * p.r.width * 0.7, p.r.top + p.r.height * rnd(0.15, 0.85), SVG.gust, 800, { c, dx: px(dir * p.r.width * 1.4), s: px(rnd(70, 110)), flip: dir < 0 ? '-1' : '1', d: `${i * 60}ms` });
       }
@@ -205,6 +222,7 @@
     /** Algo que crece del suelo (raíces, tentáculos, bambú). */
     sprout(key, svg, c, n) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('sprout',p,c,960,motif(svg),n)) return;
       for (let i = 0; i < (n || 4); i++) {
         const f = (i + 0.5) / (n || 4) - 0.5;
         put('sg-sprout', p.x + f * p.r.width * 0.9, p.r.bottom, svg, 1300, { c, h: px(p.r.height * rnd(0.55, 0.85)), w: px(rnd(18, 26)), rot: `${Math.round(f * 30)}deg`, d: `${i * 70}ms` });
@@ -213,6 +231,7 @@
     /** La luna llena detrás. */
     moon(key) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('moon',p,'lunar',1100)) return;
       put('sg-moon', p.x, p.r.top + p.r.height * 0.3, PSVG('moon'), 1500, { s: px(p.r.height * 0.9) });
     },
     /** Algo que cae del cielo sobre el blanco (roca, estrella, meteoro). */
@@ -229,6 +248,7 @@
     /** Pedazos que vuelan (un escudo que se rompe). */
     shards(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('shards',p,c,650)) return;
       put('sg-flash', p.x, p.y, null, 500, { c, s: px(p.r.height * 0.9) });
       for (let i = 0; i < 14; i++) {
         const ang = rnd(0, Math.PI * 2);
@@ -237,6 +257,7 @@
     },
     /** Copias de la criatura que se desvanecen (esquiva, ilusión, etéreo). */
     ghost(key, n, spread, c) {
+      if (A.BattleArt?.effect('ghost',C(key),c||'lunar',760)) return;
       const k = K();
       const root = k.root && k.root();
       const card = root && root.querySelector(`[data-fx-key="${String(key).replace(/"/g, '')}"]`);
@@ -256,6 +277,7 @@
     /** Un anillo eléctrico (pulso, campo). */
     zapRing(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('zapRing',p,c,650)) return;
       put('sg-zapring', p.x, p.y, null, 900, { c, s: px(Math.max(p.r.width, p.r.height) * 1.1) });
       for (let i = 0; i < 6; i++) {
         const ang = (i / 6) * Math.PI * 2 + rnd(0, 0.5);
@@ -265,17 +287,23 @@
     /** Una corona arriba y brillo dorado. */
     crown(key) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('crown',p,'holy',1150)) return;
       put('sg-crown', p.x, p.r.top - 6, SVG.crown, 1500, { c: '#ffd04a', s: px(Math.min(70, p.r.width * 0.6)) });
       R.rise(key, SVG.star, '#ffe27a', 10);
     },
     /** Una mira que se cierra sobre el blanco. */
     reticle(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt) return A.BattleArt.effect('reticle',p,c,730);
       put('sg-reticle', p.x, p.y, PSVG('reticle'), 900, { c, s: px(p.r.height * 0.8) });
     },
     /** Una explosión grande. */
     boom(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('boom',p,c,610)) {
+        K().playCardFx('arena','fx-arena-shake',420);
+        return;
+      }
       put('sg-flash is-boom', p.x, p.y, null, 700, { c, s: px(p.r.height * 1.5) });
       for (let i = 0; i < 12; i++) {
         const ang = rnd(0, Math.PI * 2);
@@ -286,22 +314,26 @@
     /** Agua que salpica (se hunde, sale del agua). */
     splash(key) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('wave',p,'ice',720)) return;
       put('sg-wave is-low', p.x, p.r.bottom, SVG.wave, 900, { c: '#3aa0d8', w: px(p.r.width * 1.2), h: px(p.r.height * 0.4) });
       for (let i = 0; i < 12; i++) put('sg-bit is-round', p.x + rnd(-0.4, 0.4) * p.r.width, p.r.bottom - 10, null, 900, { c: '#bfeaff', dx: px(rnd(-50, 50)), dy: px(-rnd(40, 100)), s: px(rnd(5, 10)), d: `${Math.round(rnd(0, 150))}ms` });
     },
     /** Un sello mágico en el suelo o detrás. */
     rune(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('rune',p,c,940)) return;
       put('sg-rune', p.x, p.r.bottom - 8, SVG.rune, 1200, { c, s: px(p.r.width * 1.1) });
     },
     /** Marcas de colmillos sobre el blanco. */
     fangs(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('fangs',p,c,530)) return;
       put('sg-stamp is-fang', p.x, p.y - p.r.height * 0.1, SVG.fang, 650, { c, s: px(p.r.width * 0.55) });
     },
     /** Notas que salen (para curarse comiendo, cantar, etc.). */
     puff(key, c) {
       const p = C(key); if (!p) return;
+      if (A.BattleArt?.effect('puff',p,c,610)) return;
       for (let i = 0; i < 8; i++) put('sg-dust', p.x + rnd(-0.3, 0.3) * p.r.width, p.y + rnd(-0.2, 0.3) * p.r.height, null, 900, { dx: px(rnd(-50, 50)), dy: px(-rnd(10, 50)), s: px(rnd(18, 34)), c, d: `${i * 40}ms` });
     },
   };
@@ -503,6 +535,37 @@
   // e = { me (quien la usa), target, foes, friends, res }
   // ============================================================
   const SKILL = {
+    // Habilidades adicionales de especies y mascotas.
+    chupasangre:e=>R.drain(e.target,e.me,COL.blood),
+    roer:e=>R.fangs(e.target,COL.acid),
+    capullo:e=>A.PixelFx?.hit('web',K()?.spriteRect(e.target)) || R.sprout(e.target,SVG.vine,COL.wind,4),
+    siete_vidas:e=>R.rise(e.me,SVG.cross,COL.nature,9),
+    finta:e=>R.ghost(e.me,2,28),
+    constriccion:e=>R.sprout(e.target,SVG.tentacle,COL.nature,4),
+    vista_aguda:e=>R.reticle(e.target,COL.gold),
+    peste:e=>R.puff(e.target,COL.poison),
+    acorralar:e=>R.reticle(e.target,COL.rage),
+    revolcon:e=>R.gust(null,[e.me],COL.stone),
+    absorber:e=>R.drain(e.target,e.me,COL.nature),
+    esconderse:e=>R.ghost(e.me,2,22),
+    alzar_vuelo:e=>R.gust(e.me,[e.target],COL.wind),
+    aguijon_hondo:e=>R.drip(e.target,COL.poison,9),
+    tenaza:e=>R.fangs(e.target,COL.blood),
+    abrazo_oso:e=>R.slash(e.target,COL.stone,2),
+    cola_suelta:e=>R.shards(e.me,COL.nature),
+    frenesi:e=>R.slash(e.target,COL.rage,3),
+    puas:e=>R.sprout(e.target,PSVG('thorn'),COL.stone,5),
+    astas_estelares:e=>R.rise(e.target,SVG.star,COL.moon,8),
+    rey_selva:e=>{R.crown(e.me);R.roar(e.me,COL.gold);},
+    garra_real:e=>R.slash(e.target,COL.gold,3),
+    zorro_humo:e=>R.puff(e.me,'#7ad0ff'),
+    cuerno_luz:e=>R.pillar(e.target,COL.holy),
+    acecho_bruma:e=>R.puff(e.target,COL.shadow),
+    mordisquitos:e=>R.fangs(e.target,COL.blood),
+    garra_hoz:e=>R.slash(e.target,COL.metal,1,true),
+    vuelo_rasante:e=>R.gust(e.me,[e.target],COL.wind),
+    tres_cuernos:e=>R.charge(e.me,e.target,PSVG('horns')),
+    robar:e=>R.orbit(e.me,PSVG('coin'),COL.gold,4),
     // golpes
     mordida: (e) => R.drip(e.target, COL.blood, 7),
     zarpazo: (e) => R.drip(e.target, COL.blood, 8),
@@ -612,10 +675,13 @@
     vuelo: (e) => R.gust(null, [e.me], COL.wind),
   };
   // estas ya tienen dibujo propio en habilidades-fx.js (A.SkillFx): no se repiten
-  const HAS_OWN = ['polvo_sueno', 'bostezo', 'calambre', 'chillido', 'telarana', 'encantar', 'mirada', 'miedo', 'rugido', 'telepatia', 'maldicion', 'maldicion_sangre', 'vision_abismo', 'antimagia', 'oscuridad', 'nube_tinta', 'tierra_ojos', 'destello', 'abduccion', 'robar'];
+  const HAS_OWN = ['ceniza_ardiente','bramido_triple','remedo','escamas_brillo','polvo_sueno', 'bostezo', 'calambre', 'chillido', 'telarana', 'encantar', 'mirada', 'miedo', 'rugido', 'telepatia', 'maldicion', 'maldicion_sangre', 'vision_abismo', 'antimagia', 'oscuridad', 'nube_tinta', 'tierra_ojos', 'destello', 'abduccion'];
   // golpes: se dibujan cuando el golpe entra (en la tarjeta que lo recibe)
   const ON_HIT = new Set(['mordida', 'zarpazo', 'infectar', 'colmillos_veneno', 'picadura', 'hoja_envenenada', 'picotazo', 'picada', 'embestida', 'derribo', 'aturdir', 'cabezazo', 'agarre', 'acido', 'drenar', 'beber_sangre', 'disparo', 'paralizar', 'herida_maldita', 'romper_guardia', 'lengua', 'tres_cabezas', 'tragar']);
 
+  for(const [id,skill] of Object.entries(A.Skills?.LIB||{})){
+    if(skill.act==='strike'||skill.act==='multi') ON_HIT.add(id);
+  }
   const isHero = (k) => k === 'player' || String(k || '').startsWith('hero:');
 
   /** Qué habilidad de criatura actúa en esta frase: { id, me, target } o null. */
@@ -628,6 +694,10 @@
       const on = fx.skillOn || fx.actor || fx.target;
       if (isHero(on) && !fx.skillOn) return null;
       return { id: fx.skill, me: on, target: fx.target && fx.target !== on ? fx.target : null };
+    }
+    if (entry.sign?.skill && !entry.skill && fx.actor && !isHero(fx.actor) &&
+        ['attack','heal','buff','cast'].includes(fx.kind)) {
+      return {id:entry.sign.skill, me:fx.actor, target:fx.target};
     }
     if (entry.skill && fx.actor && !isHero(fx.actor)) return { id: entry.skill, me: fx.actor, target: fx.target };
     return null;

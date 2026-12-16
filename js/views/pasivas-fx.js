@@ -112,18 +112,25 @@
   function aura(key, color, ttl = 900) {
     const c = at(key);
     if (!c) return;
+    if (A.BattleArt?.effect('rune',c,color,ttl)) return;
     put('pv-aura', c.x, c.y, null, ttl, { c: color, w: `${Math.max(70, c.r.width * 1.25)}px`, h: `${Math.max(80, c.r.height * 1.15)}px` });
   }
   /** Un dibujo grande que aparece sobre la tarjeta y se va. */
   function glyph(key, svg, color, size, ttl = 900, cls = '') {
     const c = at(key);
     if (!c) return null;
+    const type = {'is-lock':'reticle','is-rockshell':'ward','is-wings':'wings','is-charge':'horns','is-pop':'ward','is-claw':'slash'}[cls];
+    if (type === 'reticle' && A.BattleArt) return A.BattleArt.effect(type,c,color,ttl);
+    if (type && A.BattleArt?.effect(type,c,color,ttl)) return;
     return put(`pv-glyph ${cls}`, c.x, c.y, svg, ttl, { c: color, s: `${size || Math.max(60, c.r.width)}px` });
   }
   /** Partículas que salen (dir 1) o suben (dir 0) desde la tarjeta. */
   function particles(key, svg, color, n, opts = {}) {
     const c = at(key);
     if (!c) return;
+    const shape = Object.keys(SVG).find(id=>SVG[id]===svg) ||
+      ({'is-drop':'drop','is-ember':'flame'}[opts.cls] || 'star');
+    if (A.BattleArt?.effect(shape==='bat'?'orbit':shape==='rock'?'shards':'rise',c,color,opts.ttl||800,shape,n)) return;
     const { r } = c;
     for (let i = 0; i < n; i++) {
       const ang = (i / n) * Math.PI * 2 + rnd(-0.3, 0.3);
@@ -243,7 +250,7 @@
       particles(h, SVG.clover, '#5fcf5a', 8, { min: 60, max: 100, size: 24, spread: 120 });
       label(h, '¡Suerte!', '#8ff07a');
       const c = at(h);
-      if (c) put('pv-coin', c.x, c.r.top + c.r.height * 0.15, SVG.coin, 900);
+      if (c && !A.BattleArt?.effect('orbit',c,'holy',850,'coin',3)) put('pv-coin', c.x, c.r.top + c.r.height * 0.15, SVG.coin, 900);
     },
     // Dracónido: Sangre de dragón (prende fuego)
     sangre_dragon(ev) {
@@ -257,7 +264,7 @@
       if (ev.kind === 'attack') { aura(h, '#d0242c', 600); return; } // golpe en Frenesí
       if (ev.kind === 'passive') { // empieza el Frenesí
         aura(h, '#d0242c', 1200);
-        particles(h, SVG.bat, '#3a0a1a', 7, { min: 70, max: 120, size: 38, ttl: 1200, cls: 'is-bat', spread: 150 });
+        particles(h, SVG.bat, 'blood', 7, { min: 70, max: 120, size: 38, ttl: 1200, cls: 'is-bat', spread: 150 });
         label(h, '¡Frenesí!', '#ff4a5a');
         return;
       }
@@ -283,7 +290,7 @@
       if (ev.kind !== 'attack') return; // (el cartel de la descarga ya sale con el golpe)
       const h = ev.heroKey;
       const c = at(h);
-      if (c) put('pv-core', c.x, c.y, null, 800, { s: `${Math.max(60, c.r.width * 0.7)}px` });
+      if (c && !A.BattleArt?.effect('zapRing',c,'plasma',600)) put('pv-core', c.x, c.y, null, 800, { s: `${Math.max(60, c.r.width * 0.7)}px` });
       if (ev.target && !A.BattleArt?.animate('beam', at(h), at(ev.target), 'shock', 520)) { arc(h, ev.target, '#7cd8ff'); arc(h, ev.target, '#e6fbff'); }
     },
     // Goliat: Golpe de gigante (crítico)
@@ -291,6 +298,7 @@
       if (!ev.target) return;
       const c = at(ev.target);
       if (!c) return;
+      if (A.PixelFx?.hit('earth',c.r,true)) return;
       put('pv-crack', c.x, c.r.bottom - 4, SVG.crack, 1100, { c: '#3a2a1a', w: `${Math.max(120, c.r.width * 1.6)}px` });
       put('pv-quake', c.x, c.r.bottom - 6, null, 700, { w: `${Math.max(120, c.r.width * 1.8)}px` });
       particles(ev.target, SVG.rock, '#8a7a66', 6, { min: 30, max: 70, size: 12, fall: true });
@@ -302,6 +310,7 @@
       const c = at(h);
       if (!c) return;
       glyph(h, SVG.horns, '#e8dcc0', Math.max(70, c.r.width * 0.9), 700, 'is-charge');
+      if (A.BattleArt?.effect("gust",c,"stone",540)) return;
       for (let i = 0; i < 5; i++) {
         const d = put('pv-dust', c.r.left + c.r.width * rnd(0.1, 0.6), c.r.bottom - rnd(2, 12), null, 800, { dx: `${-rnd(20, 50)}px`, s: `${Math.round(rnd(14, 24))}px` });
         if (d) d.style.animationDelay = `${i * 50}ms`;
@@ -312,6 +321,7 @@
       const h = ev.heroKey;
       const c = at(h);
       if (!c) return;
+      if (A.BattleArt?.effect('gear',c,'holy',950)) return;
       put('pv-gear', c.x - c.r.width * 0.28, c.r.top + c.r.height * 0.25, SVG.gear, 1100, { c: '#e0b44a', s: '44px' });
       put('pv-gear is-rev', c.x + c.r.width * 0.26, c.r.top + c.r.height * 0.4, SVG.gear, 1100, { c: '#7cc6ff', s: '32px' });
       particles(h, null, '#7cc6ff', 6, { cls: 'is-dot', rise: true, from: 'bottom', min: 30, max: 60 });
@@ -326,7 +336,7 @@
       // el anuncio: la nave baja sobre vos (después va a cada criatura)
       const h = ev.heroKey;
       const c = at(h);
-      if (c) put('pv-signal', c.x, c.r.top + c.r.height * 0.15, null, 900, { c: '#7fe0ff' });
+      if (c && !A.BattleArt?.effect('rune',c,'plasma',700)) put('pv-signal', c.x, c.r.top + c.r.height * 0.15, null, 900, { c: '#7fe0ff' });
       shipArrive(c ? c.x : ar.left + ar.width / 2, ar);
     },
     // Infernal: Llama interior (+daño a tus hechizos)
@@ -334,6 +344,7 @@
       if (!ev.target) return;
       const c = at(ev.target);
       if (!c) return;
+      if (A.PixelFx?.hit('fire',c.r)) return;
       for (let i = 0; i < 9; i++) {
         const f = put('pv-hellfire', c.r.left + c.r.width * rnd(0.15, 0.85), c.r.bottom - rnd(4, 20), null, 900, { h: `${Math.round(rnd(34, 60))}px` });
         if (f) f.style.animationDelay = `${Math.round(rnd(0, 200))}ms`;
@@ -348,6 +359,10 @@
         const k = K();
         const ar = k && k.arenaRect();
         const top = ar ? ar.top : 0;
+        if (A.BattleArt?.effect('wings',c,'holy',930)) {
+          particles(h,SVG.feather,'#fff6d8',6);
+          return;
+        }
         put('pv-holy', c.x, top, null, 1100, { h: `${Math.max(60, c.r.bottom - top)}px`, w: `${Math.max(50, c.r.width * 0.9)}px` });
         particles(h, SVG.feather, '#fff6d8', 6, { min: 20, max: 40, size: 12, fall: true, ttl: 1300, spread: 400, cls: 'is-feather' });
       } else {
@@ -362,6 +377,7 @@
       if (!c) return;
       particles(ev.target, null, '#ffd0f4', 12, { cls: 'is-dot', min: 24, max: 54, spread: 500 });
       if (ev.effect === 'stun' || ev.effect === 'sleep') {
+        if (A.PixelFx?.hit('sleep',c.r)) return;
         for (let i = 0; i < 3; i++) {
           const z = put('pv-zzz', c.x + c.r.width * 0.18, c.r.top + c.r.height * 0.25, `<span>z</span>`, 1400, { s: `${18 + i * 7}px` });
           if (z) z.style.animationDelay = `${300 + i * 260}ms`;
@@ -376,6 +392,11 @@
       if (ev.kind === 'heal') { aura(h, '#c8d0ff', 700); return; }
       if (ev.kind !== 'passive') return; // los golpes en forma bestial ya muestran su número
       const ms = Math.max(56, c.r.width * 0.6);
+      if (A.BattleArt?.effect('moon',c,'lunar',1250)) {
+        A.BattleArt.animate('roar',c,c,'lunar',850);
+        label(h, 'Forma bestial', '#dfe4ff');
+        return;
+      }
       put('pv-moon', c.x + c.r.width * 0.35, c.r.top - ms * 0.15, SVG.moon, 1500, { s: `${ms}px` });
       aura(h, '#c8d0ff', 1000);
       label(h, 'Forma bestial', '#dfe4ff');
@@ -389,6 +410,7 @@
       if (!ev.target) return;
       const c = at(ev.target);
       if (!c) return;
+      if (A.BattleArt?.effect('ghost',c,'dark',820)) return;
       for (let i = 0; i < 7; i++) {
         const s = put('pv-shadow', c.r.left + c.r.width * rnd(0.15, 0.85), c.r.top + c.r.height * rnd(0.35, 0.9), null, 1100, { s: `${Math.round(rnd(30, 52))}px`, dx: `${rnd(-20, 20)}px` });
         if (s) s.style.animationDelay = `${Math.round(rnd(0, 250))}ms`;
@@ -399,6 +421,10 @@
       const h = ev.heroKey;
       const c = at(h);
       if (c) {
+        if (A.BattleArt?.effect('thorns',c,'leaf',730,'thorn',5)) {
+          if (ev.target) A.BattleArt.trail('thorn',c,at(ev.target),'leaf',480);
+          return;
+        }
         for (let i = 0; i < 9; i++) {
           const ang = -Math.PI / 2 + (i - 4) * 0.36;
           put('pv-thorn', c.x + Math.cos(ang) * c.r.width * 0.32, c.y + c.r.height * 0.1 + Math.sin(ang) * c.r.height * 0.3, SVG.thorn, 800, { c: '#8a6a2a', rot: `${ang + Math.PI / 2}rad`, s: `${Math.round(rnd(26, 40))}px` });

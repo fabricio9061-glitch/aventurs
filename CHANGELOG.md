@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.127.0 — Efectos en la arena y marcas de puntería
+
+- Cuatro esquinas animadas dejan libre el centro de la criatura al fijar un blanco. La señal orbital y Ojo certero usan la misma forma con su propio color.
+- Nuevos efectos de órbita, curación, invocación, transformación, alientos, estados y golpes. Se conserva la nave de apoyo orbital.
+- Se incorporan 33 habilidades de criaturas y mascotas a las animaciones de combate. No cambian el daño, los turnos ni las partidas guardadas.
+
 ## Versión 3.126.0 — Magia en la arena
 
 - Apoyo orbital estrena nave, emisor de plasma y disparo dirigido a cada criatura. El impacto ya no lleva encima el círculo arcano.

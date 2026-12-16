@@ -108,12 +108,17 @@
     '#ff9ae8':'fairy','#e8f0ff':'lunar','#e8e4c0':'lunar','#ffe58a':'holy','#fff2a8':'holy',
     '#ffb000':'fire','#ff7a2a':'fire','#ff3a1a':'fire','#ff3a2a':'fire','#9fdcff':'ice',
     '#a050ff':'dark','#7a3aff':'dark','#b8a890':'stone','#9fc4dc':'steel','#c080ff':'arcane'};
-  function animate(type,a,b,tint,ms=580,power=1){
+  function palette(tint){
+    if(!/^#[a-f0-9]{6}$/i.test(tint))return themes.holy;
+    const rgb=[1,3,5].map(i=>parseInt(tint.slice(i,i+2),16));
+    return [.23,.64,1,1.7].map(v=>'rgb('+rgb.map(c=>min(255,round(c*v+(v>1?65:0)))).join(',')+')');
+  }
+  function animate(type,a,b,tint,ms=580,power=1,detail={}){
     const k=kit();
     if(!k||!a||!b||reduced()||typeof requestAnimationFrame!=='function')return false;
-    const color=inks[tint]||tint, pal=themes[color]||themes.holy;
+    const color=inks[tint]||tint, pal=themes[color]||palette(tint);
     const unit=max(1.5,min(3,(b.r?.width||160)/65));
-    const pad=type==='ward'||type==='roar'||type==='slash'?48:32;
+    const pad=48;
     if(a.r && (type==='bolt'||type==='beam'||type==='drain')){
       const side=Math.sign(b.x-a.x);
       a={x:a.x+side*min(abs(b.x-a.x)*.25,a.r.width*.29), y:a.y-a.r.height*.06};
@@ -252,6 +257,220 @@
         for(let j=0;j<12;j++)star(cos(j*2.4)*39*t,sin(j*2.4)*32*t,2);
       }
     }
+    // Motas animadas en la misma cuadrícula que el resto del efecto.
+    function mote(shape,x,y,t){
+      const phase=sin(13*t);
+      switch(shape){
+        case 'flame':
+          for(let i=0;i<10;i++){
+            const u=x+phase*i*.22;
+            dot(u,y+3-i,1,7-(i>>1),1);
+            if(i<7)dot(u,y+3-i,2,5-(i>>1),1);
+            if(i<4)dot(u,y+3-i,3,2,1);
+          }break;
+        case 'cross':dot(x,y,1,5,11);dot(x,y,1,11,5);dot(x,y,2,3,9);dot(x,y,2,9,3);star(x,y,3);break;
+        case 'bat':
+          for(const d of [-1,1]){
+            ray(x,y,x+5*d,y+phase*4-2,2,3);
+            ray(x+5*d,y+phase*4-2,x+7*d,y+phase*4+1,2);
+            dot(x+3*d,y+phase*2,0,3);
+          }
+          dot(x,y,0,3,5);dot(x,y-1,3,2,1);break;
+        case 'coin':{
+          const w=1+round(3*abs(phase));
+          dot(x,y,0,2*w+1,9);dot(x,y,2,2*w-1,7);dot(x-w+1,y-1,3,1,4);break;
+        }
+        case 'clover':
+          for(const d of [-2,2])for(const e of [-2,2])dot(x+d,y+e,2,3);
+          ray(x,y,x-2,y+6,1);dot(x,y,3);break;
+        case 'leaf': case 'feather': case 'thorn':
+          for(let i=-5;i<=5;i++){
+            const w=max(1,round((6-abs(i))*.8));
+            dot(x+i*.65,y-i,shape==='feather'?2:1,w+1,1);dot(x+i*.65,y-i,3);
+          }break;
+        case 'drop':case 'rock':
+          dot(x,y,0,6,6);dot(x,y,1,5);dot(x-1,y-1,2,3);dot(x-1,y-2,3);
+          if(shape==='drop')ray(x,y-3,x+1,y-6,2);break;
+        case 'heart':
+          for(let i=0;i<5;i++)dot(x,y+i,2,9-2*i,1);
+          dot(x-2,y-1,2,4);dot(x+2,y-1,2,4);dot(x-2,y-2,3,2);break;
+        case 'note':dot(x-2,y+3,2,5,3);ray(x,y+3,x,y-5,3,2);ray(x,y-5,x+4,y-3,2,2);break;
+        case 'flake':
+          for(let i=0;i<6;i++){
+            const a=i*PI/3+t*3;
+            ray(x,y,x+5*cos(a),y+5*sin(a),2);
+          }dot(x,y,3,3);break;
+        case 'claw':for(let i=-1;i<=1;i++)ray(x+i*3-2,y+3,x+i*3+2,y-3,2,2);break;
+        case 'horns': for(const d of [-1,1])ray(x,y+2,x+4*d,y-4,3,2);break;
+        case 'reticle':ring(x,y,4,4,2);dot(x,y,3);break;
+        default: star(x,y,3);
+      }
+    }
+    function field(t){
+      const wave=sin(PI*t),open=1-(1-t)**4;
+      const {shape='star',count=7}=detail;
+      switch(type){
+        case 'rise':case 'orbit':case 'drip':case 'shards':case 'puff':case 'boom':{
+          if(type==='boom')burst(t);
+          const n=min(14,count);
+          for(let i=0;i<n;i++){
+            const a=i*2*PI/n,tau=a+5*t;
+            const u=(t+i*.382)%1,r=10+open*(18+i%4);
+            const x=cos(a)*r,y=sin(a)*r;
+            if(type==='orbit')mote(shape,30*cos(tau),14*sin(tau)+5*cos(tau),t+i);
+            if(type==='rise')mote(shape,25*sin(i*4)+4*cos(tau),30-62*u,t+i);
+            if(type==='drip')mote('drop',22*cos(i*4),-19+51*u*u,t+i);
+            if(type==='shards')mote('rock',x,y*.7+15*t*t,t);
+            if(type==='boom')mote('flame',x,y-6*t,t+i);
+            if(type==='puff'){
+              const s=round(8*wave)+1;
+              dot(x*.8,y*.7-10*t,0,s+2);dot(x*.8,y*.7-10*t,1,s);dot(x*.8-2,y*.7-10*t-2,2,2);
+            }
+          }break;
+        }
+        case 'moon':{
+          const y=-18-10*open;
+          g.save();g.translate(23,-6);
+          for(let i=-10;i<=10;i++)for(let j=-10;j<=10;j++){
+            const d=i*i+j*j;
+            if(d<=100)dot(i,j+y,d>80?1:(i+3)**2+(j+2)**2<53?3:2);
+          }
+          for(const [x,h,s] of [[6,4,4],[-6,8,3],[8,-5,2]])dot(x,y+h,1,s);
+          for(let i=0;i<7;i++)star(17*cos(i*4+t),y+11*sin(i*4+t),i%2+1);
+          g.restore();
+          break;
+        }
+        case 'reticle':{
+          const r=round(34-13*open+2*sin(PI*t*3));
+          for(const d of [-1,1])for(const e of [-1,1]){
+            const x=d*r,y=e*r;
+            for(const [c,w] of [[0,4],[2,2],[3,1]]){
+              ray(x,y,x-8*d,y,c,w);ray(x,y,x,y-8*e,c,w);
+            }
+            dot(x-3*d,y-3*e,2,2);
+            if(t>.35 && t<.75)star(x,y,2);
+          }
+          break;
+        }
+        case 'rune':case 'zapRing':case 'gear':{
+          const rune=type==='rune',gear=type==='gear';
+          const radius=gear?9:rune?34*open:26;
+          const x=gear?-26:0,y=gear?2:rune?25:0,h=rune ? .29 : 1;
+          ring(x,y,radius,radius*h,2);ring(x,y,radius-3,(radius-3)*h,1);
+          for(let i=0;i<12;i++){
+            const a=i*PI/6+t*(gear?4:1.5),b=a+PI*2/3;
+            const u=x+cos(a)*radius,v=y+sin(a)*radius*h;
+            if(rune && i%2===0)ray(u,v,x+cos(b)*radius,y+sin(b)*radius*h,3);
+            if(gear)dot(u,v,2,4);
+            if(type==='zapRing'){
+              const mid=a+PI/12,q=radius+sin(i*19+round(t*16))*8;
+              ray(u,v,q*cos(mid),q*sin(mid),3,2);
+              ray(q*cos(mid),q*sin(mid),radius*cos(a+PI/6),radius*sin(a+PI/6),2,2);
+            }
+          }
+          if(gear){
+            ring(23,8,10,10,2);ring(23,8,8,8,1);
+            for(let i=0;i<10;i++)dot(23+cos(i*.628-t*3)*10,8+sin(i*.628-t*3)*10,3,4);
+            star(23,8,4);
+          }
+          break;
+        }
+        case 'wave':case 'gust':case 'ghost':{
+          for(let i=0;i<5;i++){
+            const u=(t+i*.19)%1;
+            if(type==='wave'){
+              const x=76*u-38;
+              for(let j=0;j<22;j++){
+                const w=round(9*(1-j/23));
+                dot(x-6*sin(j*.24),28-j*wave*1.8,1,w*2+1,2);
+                dot(x-6*sin(j*.24)+w,28-j*wave*1.8,j>16?3:2,2);
+              }
+              star(x,23-43*wave,2);
+            }else{
+              for(let j=0;j<19;j++){
+                const x=(u-.5)*60+j-9,y=(i-2)*12+sin(j*.25+t*7)*3;
+                if(type==='ghost'){
+                  for(const d of [-1,1])dot(d*(18+15*u+cos(j*.2)*5),y,1+j%3,2,1);
+                }else dot(x,y,j>14?3:2,1+j%2);
+              }
+            }
+          }break;
+        }
+        case 'sprout':case 'thorns':{
+          for(let i=0;i<min(count,6);i++){
+            const x=(i-(min(count,6)-1)*.5)*11;
+            const h=(shape==='bamboo'?26+9*sin(i*8):45+10*sin(i*8))*open;
+            for(let j=0;j<h;j++){
+              const u=x+(shape==='bamboo'?0:5*sin(j*.16+t*5+i)),w=round(4*(1-j/h))+1;
+              dot(u,29-j,0,2*w+1,1);dot(u,29-j,1,2*w-1,1);dot(u-w+1,29-j,2);
+              if(j%10===5){
+                if(shape==='tentacle')dot(u+2,29-j,3,3);
+                else if(shape==='bamboo')dot(u,29-j,3,8,1);
+                else ray(u,29-j,u+(j%20===5?6:-6),22-j,2,2);
+              }
+            }
+          }break;
+        }
+        case 'crown':{
+          const y=-17-10*open;
+          for(let x=-13;x<=13;x++){
+            const h=5+round(8*abs(cos(x*PI/13)));
+            dot(x,y-h/2,1,1,h);dot(x,y-h,3,1,2);dot(x,y,2,1,3);
+          }
+          for(const d of [-1,0,1])star(d*13,y-13,2);
+          break;
+        }
+        case 'fangs':case 'horns':case 'wings':{
+          for(const d of [-1,1]){
+            if(type==='wings'){
+              for(let i=0;i<6;i++){
+                const x=d*(35-i*3),y=-25+i*8-wave*7;
+                ray(d*9,i*3,x,y,1,5);ray(d*10,i*3-1,x,y,3,3);
+                star(x,y,1);
+              }
+            }else if(type==='horns'){
+              for(let j=0;j<25;j++){
+                const w=round(8*(1-j/25))+1;
+                dot(d*(3+open*j),6-j*j*.043,1,w);dot(d*(3+open*j),4-j*j*.043,3,w>>1);
+              }
+            }else{
+              for(let j=0;j<18;j++){
+                const w=round(7*(1-j/18))+1;
+                dot(d*13,d*(27-18*wave-j),1,w,1);
+                dot(d*13,d*(27-18*wave-j),3,w-1,1);
+                dot(-d*13,d*(27-18*wave-j),2,w,1);
+              }
+            }
+          }break;
+        }
+        case 'sweep':case 'cut':{
+          for(let i=0;i<58;i++){
+            if(i/58>t*2.8 || i/58<t*1.9-.8)continue;
+            const s=sin(i*PI/58),x=i-29,y=12*s-5;
+            if(type==='sweep')dot(x,y,2,1,round(6*s)+1);
+            else dot(-x,y+x*.8,2,round(8*s)+1,1);
+            dot(type==='sweep'?x:-x,type==='sweep'?y-1:y+x*.8,3,2);
+          }break;
+        }
+      }
+    }
+    function travel(t){
+      const {shape='star'}=detail;
+      if(shape==='tongue'){
+        const u=min(1,sin(t*PI)*1.6);
+        ray(0,0,u*dx,u*dy,1,5);ray(0,0,u*dx,u*dy,2,3);dot(u*dx,u*dy,2,7);return;
+      }
+      for(let i=0;i<(shape==='web'?1:12);i++){
+        const u=max(0,min(1,t*1.3-i*.027)),x=u*dx,y=u*dy;
+        const s=sin(i*4+t*11)*min(15,3+i)*sin(u*PI);
+        if(shape==='web'){
+          for(let j=0;j<8;j++)ray(x,y,x+14*cos(j*PI/4),y+14*sin(j*PI/4),3);
+          for(let j=4;j<=12;j+=4)ring(x,y,j,j,2);
+        }else if(shape==='wave'){
+          if(i%3===0)ring(x,y,3+i,8+i,2);
+        }else mote(shape,x+nx*s,y+ny*s,t+i);
+      }
+    }
     let last=-1;
     const start=performance.now();
     function frame(now){
@@ -264,7 +483,9 @@
         g.globalAlpha=min(1,(1-t)*(type==='bolt'?14:4));
         if(type==='beam'||type==='orbital')beam(t);
         else if(type==='bolt'||type==='drain'||type==='meteor')flight(t);
-        else local(t);
+        else if(type==='ward'||type==='roar'||type==='slash')local(t);
+        else if(type==='travel')travel(t);
+        else field(t);
         g.restore();
       }
       requestAnimationFrame(frame);
@@ -279,5 +500,11 @@
     const color=schools[races.get(id)]||element;
     return animate(color==='shock'?'beam':'bolt',a,b,color,ms);
   }
-  A.BattleArt={mountShip,animate,bolt};
+  function effect(type,p,tint,ms=780,shape,count){
+    return animate(type,p,p,tint,ms,1,{shape,count});
+  }
+  function trail(shape,a,b,tint,ms){
+    return animate('travel',a,b,tint,ms,1,{shape});
+  }
+  A.BattleArt={mountShip,animate,bolt,effect,trail};
 })(window.Aventurs);
