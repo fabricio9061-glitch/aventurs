@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.152.0 — Cthulhu más difícil
+
+- Cthulhu era muy fácil, sobre todo en grupo: solo pegaba a uno por vez. Ahora tiene **Tentáculos de R'lyeh**: azota a todos a la vez y el que no lo resiste queda atrapado.
+- Más fuerte: vida 140 → 170, daño 3d10+3 → 3d10+4, precisión 7 → 8, defensa 18 → 19, armadura 4 → 5, velocidad 9 → 10. Llama a 2 profundos (antes 1).
+- Con la mitad de la vida (Despierta), además de mostrarles el abismo a todos, pega 20% más y cada 3 turnos usa los tentáculos.
+- Medido (tools/jefes.js y tools/grupo.js): ahora cuesta más o menos como el Kraken. Solo con 2 niveles más: guerrero 65%, híbrido 15%, mago 5% (antes 100/70/48). De a dos con 2 niveles más: 25% (antes 83%).
+
 ## Versión 3.151.0 — Menos morado y íconos nuevos
 
 - Las ventanas (inicio, crear héroe, diario, grupo, menú, tiendas, mochila, grimorio y la ficha) dejan el fondo morado y pasan a cuero y madera. El morado queda solo para la magia, la maldición y los objetos épicos.

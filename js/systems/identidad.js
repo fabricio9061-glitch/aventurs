@@ -75,6 +75,14 @@
   // 4. Habilidades propias de especies que eran copia de otra
   // ============================================================
   const SPECIES_LIB = {
+    // v3.152.0: Cthulhu (Anibal: "fue extremadamente fácil", en grupo): un golpe a todos
+    tentaculos_rlyeh: {
+      kind: 'active', name: "Tentáculos de R'lyeh", icon: 'grab', act: 'quake', cd: 4, mult: 0.8, save: 'fuerza', status: 'grab', turns: 2,
+      text: 'Azota a todos con sus tentáculos: el que no lo resiste recibe el golpe entero y queda atrapado (no puede huir y le cuesta pegar); el que lo resiste se zafa sin daño.',
+      use: ['{E} hunde los tentáculos en el agua y salen de golpe alrededor de todos.'],
+      fail: 'Un tentáculo te enrolla y te aprieta: {d} de daño.', resist: 'Cortás el agua de un tajo y el tentáculo pasa de largo.',
+      pet: 'Un tentáculo enrolla a {p}: {d} de daño.',
+    },
     carronero: { kind: 'passive', name: 'Carroñero', icon: 'skull', text: '+2 de precisión contra el que tiene la mitad de la vida o menos.' },
     ojos_noche: { kind: 'passive', name: 'Ojos de la noche', icon: 'eye', text: 'Ve en la oscuridad: no se encandila y tiene +1 de precisión.', immune: ['blind'] },
     rastreo: { kind: 'passive', name: 'Rastreo', icon: 'paw', text: 'No suelta a la presa: +1 de daño contra el que está sangrando o envenenado.' },
@@ -174,7 +182,7 @@
       say: '{E} empieza a nadar en círculos y el agua se vuelve un remolino.' },
     kyubi: { name: 'Despertar', text: 'Con la mitad de la vida despierta de golpe: le brotan las nueve colas.', start: 'nineTails',
       say: '{E} cierra los ojos, y cuando los abre le arden todas las colas.' },
-    cthulhu: { name: 'Despierta', text: 'Con la mitad de la vida abre todos los ojos: a todos les muestra el abismo y desde ahí tocarlo da miedo el doble de seguido.', mods: { dread: 0.3 }, start: 'abyssAll',
+    cthulhu: { name: 'Despierta', text: 'Con la mitad de la vida abre todos los ojos: a todos les muestra el abismo, desde ahí pega 20% más, tocarlo da miedo el doble de seguido y cada 3 turnos azota a todos con sus tentáculos.', mods: { dread: 0.3, dmg: 1.2, every: { n: 3, skill: 'tentaculos_rlyeh' } }, start: 'abyssAll',
       say: '{E} abre todos los ojos al mismo tiempo. El mar se queda quieto.' },
     rey_goblin: { name: '¡Escudos vivos!', text: 'Con la mitad de la vida llama a un goblin más y se esconde detrás: mientras quede alguno de los suyos en pie, recibe la mitad del daño.', mods: { halfWhileAllies: true }, start: 'goblins',
       say: '{E} chifla: "¡Al frente, inútiles!", y se esconde detrás de los suyos.' },
