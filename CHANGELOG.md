@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.109.0 — Escenarios de combate en alta resolución
+
+Renovamos 100 paisajes, entre ellos Colinas Rotas. Ahora tienen 1020 × 408 píxeles y conservan los cambios de luz, clima y ambiente de cada zona. Camino Real, Bosque Sombrío y Aldea de los Faroles conservan sus ilustraciones.
+
 ## Versión 3.108.1 — Parpadeo de héroes y criaturas
 
 Cada figura con parpadeo tiene zonas de ojos propias, compartidas entre los dibujos de 64 y 192 píxeles. El cierre es más breve y respeta el color del rostro. Las figuras sin párpados conservan el reposo sin saltar al final del ciclo.
