@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.118.0: dientes del lobo y Cthulhu sin rectángulo
+
+- La limpieza de la 3.117.0 se pasaba: borraba también **dientes, garras y brillos** blancos pegados al borde (Anibal lo vio en el lobo). Ahora no toca lo blanco chico que está pegado a la boca ni lo encerrado dentro del cuerpo; solo borra las manchas de fondo grandes y el borde claro. Revisadas las 33.
+- **Cthulhu** (y la hidra jefe): la escena del jefe ponía agua adelante para que pareciera que salía del mar. Con el dibujo nuevo y el fondo del altar quedaba como un rectángulo oscuro tapándole medio cuerpo. Ahora están parados en el piso como los otros jefes grandes.
+
 ## Versión 3.117.0: sprites sin restos de fondo
 
 - Pedido de Anibal: algunos dibujos nuevos tenían píxeles blancos o grises del fondo sin borrar.
