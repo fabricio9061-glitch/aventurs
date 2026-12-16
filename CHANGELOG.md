@@ -2,6 +2,40 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.112.0: el Bestiario como libro
+
+- Pedido de Anibal: cambió de opinión y prefirió el boceto A. El Bestiario ahora es un **libro abierto**.
+- **Hoja izquierda:** las criaturas del nivel elegido, en tarjetas. **Hoja derecha:** la ficha de la que tocás (vida, daño, precisión, armadura, velocidad, dónde vive, cuántas venciste y, si la conocés a fondo, cómo pelea, sus habilidades y qué suelta).
+- **Separadores** al costado del libro, uno por nivel: dorado si ya descubriste todas, apagado si no viste ninguna.
+- "Ver ficha completa" (o doble clic) abre el libro de la criatura, y "Volver al bestiario" te deja en el mismo nivel.
+- Sin scroll: probado con todos los niveles y todas las fichas a 1280×720, 1600×900 y 1920×1080.
+
+## Versión 3.111.0 — Vender con mostrador
+
+Vender ya no usa hojas: toda la mochila entra en una sola vista y, si tenés mucho, la lista se aprieta sola. Cada clic pone uno en el mostrador de la derecha; Mayús + clic (o clic derecho) pone todos los que tenés de eso, y "Poner todo esto" pone toda la sección que estás viendo. En el mostrador ajustás con − y +, sacás con ×, ves cuánto te pagan en total y vendés todo junto con un solo botón. Si algo lo pide una misión, te avisa antes.
+
+## Versión 3.110.1 — Colores originales en combate
+
+Quitamos los tintes de la tarde, la noche y el clima que tapaban los detalles del Cementerio y los demás paisajes. La hora cambia la intensidad de las sombras. Se conservan la lluvia, la niebla, las partículas de cada región y las cuatro ilustraciones del Bosque Sombrío.
+
+## Versión 3.110.0 — Contornos y primeras animaciones de magia en pixel art
+
+El lobo comparte el dibujo gris oscuro en la lista del bestiario, la ficha y el combate. Se atenúan los píxeles blancos del borde de los personajes y criaturas, incluidas las nueve formas de Kitsune.
+
+Los impactos de fuego, hielo, electricidad y magia arcana, la curación y la recuperación de maná estrenan animaciones de diez cuadros. También aparecen en Calambre, Dardo arcano y Curación. Se conservan los tiempos y las reglas de combate.
+
+## Versión 3.109.0 — Escenarios de combate en alta resolución
+
+Renovamos 100 paisajes, entre ellos Colinas Rotas. Ahora tienen 1020 × 408 píxeles y conservan los cambios de luz, clima y ambiente de cada zona. Camino Real, Bosque Sombrío y Aldea de los Faroles conservan sus ilustraciones.
+
+## Versión 3.108.1 — Parpadeo de héroes y criaturas
+
+Cada figura con parpadeo tiene zonas de ojos propias, compartidas entre los dibujos de 64 y 192 píxeles. El cierre es más breve y respeta el color del rostro. Las figuras sin párpados conservan el reposo sin saltar al final del ciclo.
+
+## Versión 3.108.0 — Héroes y criaturas más nítidos en combate
+
+Las 18 razas jugables y las 257 criaturas ahora usan dibujos de 192 × 192 píxeles en combate. Kitsune conserva el detalle en sus nueve etapas. Los iconos pequeños mantienen su tamaño original y, mientras se descarga cada lámina, el juego muestra el dibujo anterior.
+
 ## Versión 3.107.1: el dibujo del lugar entra en el círculo
 
 En la cabecera del lugar (arriba, al lado del nombre) el dibujo se salía del círculo dorado por arriba. Ahora es un poco más chico y queda entero adentro del medallón.

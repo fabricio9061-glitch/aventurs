@@ -1014,10 +1014,172 @@
   };
   for (const k of Object.keys(BOSS)) ART[`jefe-${k}`] = BOSS[k];
 
+  function dayPhase() {
+    const id = A.Time?.currentPhase?.().id;
+    return ['morning', 'afternoon', 'night', 'dawn'].includes(id) ? id : 'morning';
+  }
+  function dailyWeather() {
+    // Ciclo ambiental local, estable entre turnos y al recargar la partida.
+    const day = Math.max(1, Math.floor(A.State?.world?.day || 1));
+    return ['clear','mist','rain','clear','clear','rain','mist'][(day - 1) % 7];
+  }
+  const isShadowForest = (kind, seed) => kind === 'bosque' && seed === 'bosque_sombrio';
+  // Cada zona carga únicamente su ilustración. Las guaridas conservan las
+  // capas del jefe y comparten su paisaje con el combate de la región.
+  const landscapes = new Set([
+    "pueblo_inicial",
+    "cementerio",
+    "llanos_alba",
+    "camino_real",
+    "aldea_piedrahonda",
+    "minas_olvidadas",
+    "pantano",
+    "colinas_rotas",
+    "costa_naufragios",
+    "puerto",
+    "montanas",
+    "torre_del_mago",
+    "puerto_calavera",
+    "mar_calaveras",
+    "bosque_suenos",
+    "santuario_roble",
+    "desierto",
+    "ruinas_antorcha",
+    "cuevas_ancestrales",
+    "alta_mar",
+    "bosque_susurros",
+    "ruinas_perdidas",
+    "catacumbas",
+    "pradera_ciclopes",
+    "velmora",
+    "jardin_carmesi",
+    "volcan",
+    "infierno",
+    "nido_de_dragones",
+    "abismo_marino",
+    "aldea_faroles",
+    "lago_espejo",
+    "picos_helados",
+    "fortaleza_caida",
+    "trono_goblin",
+    "nido_reina_arana",
+    "corazon_bosque",
+    "santuario_nueve_colas",
+    "fosa_leviatan",
+    "torre_archimago",
+    "cripta_lich",
+    "castillo_velmora",
+    "circulo_infernal",
+    "lago_hidra",
+    "grieta_balrog",
+    "cima_dragon",
+    "trono_alamuerte",
+    "remolino_kraken",
+    "altar_cthulhu",
+    "monte_titan",
+    "cubil_tarrasca",
+    "paso_bruma",
+    "bastion_alba",
+    "bosque_petreo",
+    "tundra_eterna",
+    "cienaga_primordial",
+    "ruinas_celestes",
+    "desierto_cristal",
+    "abismo_sombras",
+    "cumbre_mundo",
+    "fin_mundo",
+    "nido_fenix",
+    "trono_escarcha",
+    "forja_primordial",
+    "palacio_sombras",
+    "trono_vacio",
+    "puertas_cielo",
+    "salones_luz",
+    "empireo",
+    "camino_estrellas",
+    "luna_rota",
+    "nave_nodriza",
+    "rio_estigia",
+    "circulo_pecados",
+    "ciudad_dite",
+    "cuna_sol",
+    "nucleo_colmena",
+    "trono_satanas",
+    "sueno_esmeralda",
+    "cumbre_tormenta",
+    "linde_sueno",
+    "picos_dragon",
+    "grieta_pasado",
+    "grieta_futuro",
+    "campamento_ambar",
+    "selva_helechos",
+    "pantano_brea",
+    "valle_volcanes",
+    "nido_tirano",
+    "refugio_resistencia",
+    "ciudad_ruinas",
+    "fabrica_infinita",
+    "torre_datos",
+    "nucleo_omega",
+    "mar_niebla",
+    "aldea_muralla",
+    "selva_colosal",
+    "cienaga_huesos",
+    "crater_luminoso",
+    "costa_titanes",
+    "cumbre_simio",
+    "bahia_abismo"
+]);
+  const lairs = {
+    "jefe-rey_goblin": "trono_goblin",
+    "jefe-reina_arana": "nido_reina_arana",
+    "jefe-ent_anciano": "corazon_bosque",
+    "jefe-kyubi": "santuario_nueve_colas",
+    "jefe-leviatan": "fosa_leviatan",
+    "jefe-archimago": "torre_archimago",
+    "jefe-lich": "cripta_lich",
+    "jefe-senor_vampiro": "castillo_velmora",
+    "jefe-demonio_mayor": "circulo_infernal",
+    "jefe-hidra": "lago_hidra",
+    "jefe-balrog": "grieta_balrog",
+    "jefe-aurelion_sol": "cima_dragon",
+    "jefe-alamuerte": "trono_alamuerte",
+    "jefe-kraken": "remolino_kraken",
+    "jefe-cthulhu": "altar_cthulhu",
+    "jefe-titan": "monte_titan",
+    "jefe-tarrasca": "cubil_tarrasca",
+    "jefe-fenix_ancestral": "nido_fenix",
+    "jefe-rey_escarcha": "trono_escarcha",
+    "jefe-golem_primordial": "forja_primordial",
+    "jefe-reina_sombras": "palacio_sombras",
+    "jefe-devorador": "trono_vacio",
+    "jefe-dios": "cuna_sol",
+    "jefe-mente_colmena": "nucleo_colmena",
+    "jefe-satanas": "trono_satanas",
+    "jefe-ysera": "sueno_esmeralda",
+    "jefe-volibear": "cumbre_tormenta",
+    "jefe-tirano_rey": "nido_tirano",
+    "jefe-omega": "nucleo_omega",
+    "jefe-gorrak": "cumbre_simio",
+    "jefe-tsunagor": "bahia_abismo"
+};
+  function landscape(kind, seed) {
+    if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
+    return landscapes.has(seed) ? seed : null;
+  }
+  function climate(id) {
+    const biome = A.Data?.getById?.('regions',id)?.biome;
+    if (['picos_helados','tundra_eterna','trono_escarcha','cumbre_mundo'].includes(id)) return 'snow';
+    if (['volcano','hell'].includes(biome)) return 'ash';
+    if (['space','portal','sky','dream','arcane'].includes(biome)) return 'stars';
+    if (['cave','crypt','factory','machine','lair','abyss','desert'].includes(biome)) return 'dust';
+    if (['forest','darkwood','grove','bloodwood','jungle','swamp'].includes(biome)) return 'leaves';
+    return 'wind';
+  }
   const cache = {};
   function toUrl(canvas) {
     try {
-      const d = canvas.toDataURL('image/png');
+      const d = typeof canvas === 'string' ? canvas : canvas.toDataURL('image/png');
       if (!window.URL || !URL.createObjectURL || !window.atob) return d;
       const bin = atob(d.split(',')[1]); const u8 = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -1026,6 +1188,9 @@
   }
   /** La dirección de la imagen de un fondo ('' si no hay o no se pudo pintar). */
   function url(kind, seed) {
+    const id = landscape(kind, seed);
+    if (id) return `assets/escenarios/${id}.webp?v=4`;
+    if (isShadowForest(kind, seed)) return `assets/escenarios/bosque_sombrio-${dayPhase()}.webp?v=3`;
     const draw = ART[kind];
     if (!draw) return '';
     const key = `${kind}|${seed || ''}`;
@@ -1042,6 +1207,14 @@
   /** La capa de fondo para meter dentro de .cb-arena. */
   function html(kind, seed) {
     const u = url(kind, seed);
+    const id = landscape(kind, seed);
+    if (id) {
+      const cls = `cb-bgart cb-land phase-${dayPhase()} weather-${dailyWeather()} climate-${climate(id)}`;
+      return `<div class="${cls}" aria-hidden="true" style="background-image:url('${u}')"><i></i><i></i><i></i><i></i><span></span></div>`;
+    }
+    if (u && isShadowForest(kind, seed)) {
+      return `<div class="cb-bgart cb-land climate-leaves forest-${dayPhase()} weather-${dailyWeather()}" aria-hidden="true" style="background-image:url('${u}')"><i></i><i></i><i></i><i></i><span></span></div>`;
+    }
     return u ? `<div class="cb-bgart" aria-hidden="true" style="background-image:url('${u}')"></div>` : '';
   }
 

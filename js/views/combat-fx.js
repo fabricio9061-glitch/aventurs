@@ -835,6 +835,7 @@
     if (!r) return;
     const cx = r.left + r.width / 2;
     const cy = r.top + r.height / 2;
+    if (A.PixelFx?.hit(element,r,crit)) return;
     const n = crit ? 14 : 9;
     if (element === 'shock') {
       const z = spawn('fx-lightning', cx, r.top + r.height * 0.55, '<svg viewBox="0 0 40 160" preserveAspectRatio="none"><polyline points="22,0 12,52 26,60 10,112 24,118 16,160" /></svg>', 420);
@@ -1114,7 +1115,7 @@
         // varitazo: un golpecito con chispas mágicas
         slash(key, crit);
         sparks(key, 6, 'spell-arcane');
-        spawn('fx-rune is-small', x, y, null, 600);
+        if (!A.PixelFx?.hit('arcane',r,crit)) spawn('fx-rune is-small', x, y, null, 600);
         break;
       }
       default: {
@@ -1306,6 +1307,7 @@
     const c = centerOf(key);
     if (!c) return;
     const { r, x } = c;
+    if (A.PixelFx?.hit(mana ? 'mana' : 'heal',r)) return;
     const b = spawn(`fx-heal-beam${mana ? ' is-mana' : ''}`, x, r.bottom, null, 900);
     if (b) { b.style.width = `${Math.max(40, r.width * 0.7)}px`; b.style.height = `${r.height * 1.15}px`; }
     const g = spawn(`fx-heal-ring${mana ? ' is-mana' : ''}`, x, r.bottom - 4, null, 900);

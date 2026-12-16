@@ -267,3 +267,19 @@
   letter-spacing: -0.3px;
 }
 .cb-arena.is-packed .cb-unit .cb-fx .cb-fx-n { font-size: 8.5px; }
+
+/* Una sola capa por impacto. La tira avanza de a un cuadro entero. */
+.fx-layer > .fx-pixel-hit {
+  width: var(--px-fx-size); height: var(--px-fx-size);
+  transform: translate(-50%, -50%);
+  background-size: 1000% 100%; background-repeat: no-repeat;
+  image-rendering: pixelated; pointer-events: none;
+  animation: pixel-impact var(--px-fx-time) steps(10, end) both;
+}
+@keyframes pixel-impact {
+  from { background-position: 0 0; }
+  to { background-position: calc(-10 * var(--px-fx-size)) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-layer > .fx-pixel-hit { display: none; }
+}

@@ -1,10 +1,10 @@
 /* ============================================================
-   Aventurs — Bestiario en ventana propia (v3.103.0, boceto B "vitrina")
-   ------------------------------------------------------------
-   Todas las criaturas de una mirada, ordenadas por nivel, con
-   filtros por familia y la ficha de la elegida al costado.
-   - Cambiar de criatura o de filtro no vuelve a dibujar la ventana.
-   - Los dibujos de la vitrina se ponen de a poco (quietos), así no se traba.
+   Aventurs — Bestiario en ventana propia
+   v3.103.0 vitrina oscura; v3.112.0 libro abierto (boceto A, Anibal):
+   a la izquierda las criaturas del nivel, a la derecha la ficha de la
+   elegida, y los niveles como separadores al costado del libro.
+   - Cambiar de criatura no vuelve a dibujar la ventana.
+   - Los dibujos se ponen de a poco (quietos), así no se traba.
    ============================================================ */
 (function (A) {
   'use strict';
@@ -20,7 +20,7 @@
     insect: 'Insectos', elemental: 'Elementales', dragon: 'Dragones', alien: 'Aliens',
   };
 
-  const view = { sel: null, fam: 'all' };
+  const view = { sel: null, tier: 0 };
 
   function all() {
     return (A.Data.enemies || []).slice().sort((a, b) => ((a.tier || 1) - (b.tier || 1))
@@ -28,7 +28,6 @@
   }
   const known = (e) => A.Bestiary.isKnown(e.id);
   const fams = (e) => (e.family || []).filter((f) => FAM[f]);
-  const matches = (e, fam) => fam === 'all' || (e.family || []).includes(fam);
 
   function regionsText(e) {
     const w = A.State.world || {};
@@ -47,7 +46,7 @@
     const k = known(e);
     if (!k) {
       return `
-        <div class="bstv-hero is-unknown">${A.Sprites.html(e, { size: 128, silhouette: true })}</div>
+        <div class="bstv-hero is-unknown">${A.Sprites.html(e, { size: 150, silhouette: true })}</div>
         <h3 class="bstv-name">???</h3>
         <small class="bstv-meta">Nivel ${e.tier || 1} · ${CAT_NAME[e.category] || ''}</small>
         <p class="bstv-hint">Todavía no la viste. Cuando te la cruces, aparece acá.</p>`;
@@ -69,7 +68,7 @@
       deep = `<p class="bstv-hint">${ic('star', 14)} Vencela ${A.Bestiary.KNOW_KILLS} veces para saber cómo pelea, sus habilidades y qué suelta.</p>`;
     }
     return `
-      <div class="bstv-hero ${e.category === 'boss' ? 'is-boss' : ''}">${A.Sprites.html(e, { size: 128 })}</div>
+      <div class="bstv-hero ${e.category === 'boss' ? 'is-boss' : ''}">${A.Sprites.html(e, { size: 150 })}</div>
       <h3 class="bstv-name">${esc(e.name)}${studied ? ` <span class="bstv-star" title="La conocés a fondo">${ic('star', 16)}</span>` : ''}</h3>
       <small class="bstv-meta">Nivel ${e.tier || 1} · ${CAT_NAME[e.category] || ''}${famTx ? ` · ${esc(famTx)}` : ''}</small>
       <div class="bstv-stats">
@@ -85,45 +84,48 @@
       <button class="btn-ghost bstv-more" data-bstv-open="${esc(e.id)}">${ic('book', 16)}<span>Ver ficha completa</span></button>`;
   }
 
-  // ---------- la ventana ----------
+  // ---------- la ventana: libro abierto con separadores por nivel ----------
   function render(payload) {
     const list = all();
     if (payload && payload.enemyId) view.sel = payload.enemyId;
     if (!view.sel || !list.some((e) => e.id === view.sel)) view.sel = (list.find(known) || list[0] || {}).id;
+    const sel = A.Data.getById('enemies', view.sel);
+    if (payload && payload.enemyId && sel) view.tier = sel.tier || 1;
+    const tiers = [...new Set(list.map((e) => e.tier || 1))];
+    if (!view.tier || !tiers.includes(view.tier)) view.tier = (sel && sel.tier) || tiers[0];
     const c = A.Bestiary.counts();
     const pct = c.total ? Math.round((c.known / c.total) * 100) : 0;
-    const famIds = Object.keys(FAM).filter((f) => list.some((e) => (e.family || []).includes(f)));
-    if (view.fam !== 'all' && !famIds.includes(view.fam)) view.fam = 'all';
-    let lastTier = 0;
-    const wall = list.map((e) => {
-      let lv = '';
-      const t = e.tier || 1;
-      if (t !== lastTier) {
-        lastTier = t;
-        const tl = list.filter((x) => (x.tier || 1) === t);
-        lv = `<span class="bstv-lv ${tl.some(known) ? '' : 'is-dim'}" title="Nivel ${t}: ${tl.filter(known).length} de ${tl.length}">${t}</span>`;
-      }
-      const k = known(e);
-      const cls = ['bstv-t', k ? '' : 'is-unknown', k && A.Bestiary.isStudied(e.id) ? 'is-studied' : '',
-        e.category === 'boss' ? 'is-boss' : '', e.id === view.sel ? 'is-sel' : '', matches(e, view.fam) ? '' : 'is-off'].filter(Boolean).join(' ');
-      return `${lv}<button class="${cls}" data-bstv="${esc(e.id)}" title="${esc(k ? e.name : '???')}"></button>`;
+    const page = list.filter((e) => (e.tier || 1) === view.tier);
+    const tabs = tiers.map((t) => {
+      const tl = list.filter((x) => (x.tier || 1) === t);
+      const k = tl.filter(known).length;
+      const cls = [t === view.tier ? 'is-on' : '', k === tl.length ? 'is-full' : '', k ? '' : 'is-dim'].filter(Boolean).join(' ');
+      return `<button class="bkb-tab ${cls}" data-bstv-tier="${t}" title="Nivel ${t}: ${k} de ${tl.length}">${t}</button>`;
     }).join('');
-    const sel = A.Data.getById('enemies', view.sel);
+    const cards = page.map((e) => {
+      const k = known(e);
+      const cls = ['bkb-c', k ? '' : 'is-unknown', e.category === 'boss' ? 'is-boss' : '', e.id === view.sel ? 'is-sel' : ''].filter(Boolean).join(' ');
+      return `<button class="${cls}" data-bstv="${esc(e.id)}" title="${esc(k ? e.name : 'Todavía no la viste')}">
+          <span class="bkb-sp" data-bstv-sp="${esc(e.id)}"></span>
+          <b>${k ? esc(e.name) : '???'}</b>
+          ${k && A.Bestiary.isStudied(e.id) ? `<em title="La conocés a fondo">${ic('star', 14)}</em>` : ''}
+        </button>`;
+    }).join('');
     return `
-      <div class="modal bstv" role="dialog" aria-modal="true" aria-label="Bestiario">
-        <header class="bstv-head">
-          <span class="bstv-ring" style="--p:${pct}"><b>${pct}%</b></span>
-          <div class="bstv-title"><h2>Bestiario</h2><small>${c.known} de ${c.total} descubiertas · ${c.studied} a fondo</small></div>
-          <nav class="bstv-fil">
-            <button class="${view.fam === 'all' ? 'is-on' : ''}" data-bstv-fam="all">Todas</button>
-            ${famIds.map((f) => `<button class="${view.fam === f ? 'is-on' : ''}" data-bstv-fam="${f}">${FAM[f]}</button>`).join('')}
-          </nav>
+      <div class="modal bstv bkb" role="dialog" aria-modal="true" aria-label="Bestiario">
+        <section class="bkb-page bkb-left">
+          <header class="bkb-head">
+            <h2>${ic('skulls', 26)}<span>Bestiario</span></h2>
+            <span class="bkb-prog" title="${c.studied} conocidas a fondo"><b>${c.known}</b>/${c.total}<i style="--p:${pct}%"></i></span>
+          </header>
+          <h3 class="bkb-lvl">Nivel ${view.tier} <small>${page.filter(known).length} de ${page.length} descubiertas</small></h3>
+          <div class="bkb-grid">${cards}</div>
+        </section>
+        <section class="bkb-page bkb-right">
           <button class="bstv-x" data-modal-close aria-label="Cerrar">×</button>
-        </header>
-        <div class="bstv-body">
-          <div class="bstv-wall">${wall}</div>
-          <aside class="bstv-side">${side(sel)}</aside>
-        </div>
+          <div class="bstv-side">${side(sel)}</div>
+        </section>
+        <nav class="bkb-tabs">${tabs}</nav>
       </div>`;
   }
 
@@ -131,36 +133,31 @@
   let fillJob = 0;
   function fillSprites(overlay) {
     const job = ++fillJob;
-    const todo = Array.from(overlay.querySelectorAll('.bstv-t[data-bstv]'));
+    const todo = Array.from(overlay.querySelectorAll('[data-bstv-sp]'));
     let i = 0;
     const step = () => {
       if (job !== fillJob || !overlay.isConnected) return;
       const t0 = performance.now();
       while (i < todo.length && performance.now() - t0 < 10) {
         const el = todo[i++];
-        const e = A.Data.getById('enemies', el.dataset.bstv);
-        if (e) el.innerHTML = A.Sprites.html(e, { size: 34, still: true, silhouette: !known(e) });
+        const e = A.Data.getById('enemies', el.dataset.bstvSp);
+        if (e) el.innerHTML = A.Sprites.html(e, { size: 56, still: true, silhouette: !known(e) });
       }
       if (i < todo.length) requestAnimationFrame(step);
     };
     step();
   }
 
-  // el tamaño de cada casilla, para que entren todas sin scroll en cualquier pantalla
-  function fitTiles(overlay) {
-    const wall = overlay.querySelector('.bstv-wall');
-    if (!wall) return;
-    const cs = getComputedStyle(wall);
-    const w = wall.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
-    const h = wall.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
-    const n = wall.children.length;
-    let s = 52;
-    while (s > 22) {
-      const per = Math.max(1, Math.floor((w + 4) / (s + 4)));
-      if (Math.ceil(n / per) * (s + 4) - 4 <= h) break;
-      s -= 1;
+  // las tarjetas se achican si el nivel tiene muchas, para que no haya scroll
+  function fitGrid(overlay) {
+    const g = overlay.querySelector('.bkb-grid');
+    if (!g) return;
+    let s = 132;
+    g.style.setProperty('--bk-s', `${s}px`);
+    while (s > 72 && g.scrollHeight > g.clientHeight + 1) {
+      s -= 6;
+      g.style.setProperty('--bk-s', `${s}px`);
     }
-    wall.style.setProperty('--bstv-s', `${s}px`);
   }
 
   function fitSide(overlay) {
@@ -185,25 +182,23 @@
     overlay.querySelectorAll('[data-bstv]').forEach((t) => {
       t.addEventListener('click', () => {
         view.sel = t.dataset.bstv;
-        overlay.querySelectorAll('.bstv-t.is-sel').forEach((x) => x.classList.remove('is-sel'));
+        overlay.querySelectorAll('.bkb-c.is-sel').forEach((x) => x.classList.remove('is-sel'));
         t.classList.add('is-sel');
         sideEl.innerHTML = side(A.Data.getById('enemies', view.sel));
         bindSide(overlay);
       });
       t.addEventListener('dblclick', () => A.State.openModal('creature', { enemyId: t.dataset.bstv, back: 'bestiary' }));
     });
-    overlay.querySelectorAll('[data-bstv-fam]').forEach((f) => {
-      f.addEventListener('click', () => {
-        view.fam = f.dataset.bstvFam;
-        overlay.querySelectorAll('[data-bstv-fam]').forEach((x) => x.classList.toggle('is-on', x === f));
-        overlay.querySelectorAll('.bstv-t[data-bstv]').forEach((t) => {
-          const e = A.Data.getById('enemies', t.dataset.bstv);
-          t.classList.toggle('is-off', !(e && matches(e, view.fam)));
-        });
+    overlay.querySelectorAll('[data-bstv-tier]').forEach((b) => {
+      b.addEventListener('click', () => {
+        view.tier = Number(b.dataset.bstvTier);
+        const first = all().filter((e) => (e.tier || 1) === view.tier);
+        view.sel = ((first.find(known) || first[0]) || {}).id;
+        A.State.openModal('bestiary');
       });
     });
     bindSide(overlay);
-    fitTiles(overlay);
+    fitGrid(overlay);
     fillSprites(overlay);
   }
 

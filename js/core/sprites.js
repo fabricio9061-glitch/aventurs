@@ -3779,7 +3779,14 @@
     if (e.shiny) for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = shinyHex(p[k]);
     // v3.12: la élite (y los jefes en su forma suprema) se ve dorada, con los ojos rojos
     if (e.elite) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = goldHex(p[k]); p.e = '#ff2a2a'; }
-    return { plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
+    // El editor conserva las formas, escalas y colores personalizados.
+    const id = e.id || e.species;
+    const portrait = A.CreatureArt && Object.prototype.hasOwnProperty.call(A.CreatureArt, id) && A.CreatureArt[id];
+    const defaults = portrait && A.Seed && A.Seed.enemies.find(item => item.id === id);
+    const edited = Object.keys(ov).some(k => JSON.stringify(ov[k]) !== JSON.stringify(defaults?.sprite?.[k]));
+    const dynamicTails = id !== 'kitsune' && o.tails && e.tails > 0 && e.tails !== base.o.tails;
+    const artId = portrait && !edited && !dynamicTails ? id : null;
+    return { artId, elite: !!e.elite, shiny: !!e.shiny, plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
   }
 
   // ============================================================
@@ -3834,11 +3841,532 @@
     }
   }
 
+  // Centinela: píxeles a resolución nativa. El punto es transparente.
+  const wolfRows = [
+    '.....................000',
+    '..........000.......0020',
+    '..........0200......0220',
+    '..........02200....00520',
+    '..........022200..005320',
+    '..........05222000023320',
+    '..........05522200256320',
+    '.........0055522225362200',
+    '.........02255522556322200',
+    '.........0225552253632264000',
+    '.........022222255663226644000',
+    '.........022555573555224426220',
+    '.........025777751552266644200',
+    '........00277771155222666644200',
+    '.......00219ee9155552666444644000',
+    '.....0002771e911557526666442224200',
+    '.0000025777511157755526664442222200000000000000',
+    '.01555177787777775522546664442222233333333333300',
+    '.011111888888777155522244464442266666666666665300000',
+    '.00111888777111152222224444444422666666666555553303000',
+    '..011188118811122227776244442444266666655555555353553000',
+    '..00211811811a17227777447444222242555555555553333533553000',
+    '...00118aaaaa7722777747744444222222555553336666553335553300',
+    '...0211aaaa772228877777722244225555255353556655553335555530',
+    '...007777777227888777774222224225555335355665555533355555300',
+    '....02222200027887777742222552223543335355655553553355555530',
+    '....0000000.0277877774422225554424333443565555533535555555300',
+    '............0027877774222222444444344433555555543335555555530',
+    '.............0227747422533424444444444335555544433335555535300',
+    '.............002774422233344444444444433554444433333355555353000',
+    '..............02274222533377777744477733354444433333335355333330',
+    '..............02227222533377777777773333335444433333337335533000',
+    '..............002272255333777777773333343334444433333377335330',
+    '...............020772533333337000334444333344444433033377337300',
+    '...............000777533333000300034444330333444433303377777330',
+    '.................07755333430.000.034443300033344443333377777030',
+    '................007755333430.....03444330.000333444333337773000',
+    '................077755334430.....03443300...00333444333337700',
+    '................0777553334300....0344300.....000366633003370',
+    '................0777533333330....034430........0366633000330',
+    '................0775533333330....034430........03666300.0030',
+    '................0775533333330...0034430........0366330...000',
+    '..............000775533033330.000344430......000366330',
+    '............00033773333333330.033444430....00037666330',
+    '............03377273333333330.0343333300...033772773300',
+    '............03772277333333330.0333333330...037722773330',
+    '............03333333333300000.0000000000...033333333330',
+    '............0000000000000..................000000000000',
+  ];
+
+  function wolfCols(p, frame) {
+    const base = SPECIES.lobo.p;
+    const tint = (k, color) => p[k] === base[k] ? color : mix(color, p[k], 0.72);
+    const palette = {
+      0: '#0c0c17', 1: '#10121f', 2: tint('h', '#212337'), 3: tint('h', '#343952'),
+      4: tint('b', '#525e7a'), 5: tint('b', '#798eaa'), 6: tint('b', '#a6bfd0'),
+      7: tint('c', '#d4e3e7'), 8: tint('c', '#fff7df'), a: '#982e37',
+      9: frame === 2 ? '#10121f' : tint('e', '#f9ac25'),
+      e: frame === 2 ? '#10121f' : tint('e', '#fff887'),
+    };
+    const cols = new Array(W * W).fill(null);
+    wolfRows.forEach((row, y) => {
+      for (let x = 0; x < row.length; x++) cols[(y + 11) * W + x] = palette[row[x]] || null;
+    });
+    if (frame === 1) animateGrid(cols, 'beast', frame);
+    return { cols, w: W };
+  }
+
+  // Cada entrada contiene un dibujo propio en píxeles, con su propia
+  // paleta. Las filas no incluyen el margen transparente exterior.
+  // Kitsune conserva el cuerpo del bestiario. Las colas crecen detrás de él.
+  const foxStages = new Map();
+  function kitsuneArt(art, count) {
+    const n = Math.min(9, Math.max(1, Math.floor(count || 1)));
+    if (foxStages.has(n)) return foxStages.get(n);
+    const [x0, y0, colors, rows, eyes] = art;
+    const grid = Array.from({length:64}, () => Array(64).fill('.'));
+    const tips = [[10,15],[18,7],[28,3],[39,2],[49,5],[57,12],[62,22],[62,33],[61,45]];
+    const fans = [[5],[3,6],[2,5,7],[1,3,5,7],[1,3,5,6,8],[0,2,4,5,7,8],[0,2,3,4,5,7,8],[0,1,2,3,4,5,6,8],[0,1,2,3,4,5,6,7,8]];
+    for (const k of fans[n-1]) {
+      const [tx,ty] = tips[k];
+      const dx = tx-38, dy = ty-42, length = Math.hypot(dx,dy);
+      const width = Math.min(8.4, 4.9 + (9-n)*0.52, length*0.235);
+      for (let y=0; y<51; y++) for (let x=0; x<64; x++) {
+        const t = ((x-38)*dx+(y-42)*dy)/(length*length);
+        if (t<0 || t>1) continue;
+        const u = ((x-38)*dy-(y-42)*dx)/length + Math.sin(t*6.28)*width*0.33;
+        const r = 0.8 + width*Math.pow(Math.sin(Math.PI*t),0.83)*(1.28-t*0.56);
+        const edge = r-Math.abs(u);
+        if (edge<0) continue;
+        const tip = t > 0.72 + 0.075*Math.sin(2*u+k);
+        const light = u/r + 0.23*Math.sin(1.9*u+8*t) + 0.1*Math.sin(3*u-14*t) + 0.55*(t-0.4);
+        const ramp = tip ? 'YZ[\\]' : 'PNQOTM';
+        grid[y][x] = edge<0.85 ? 'K' : edge<1.5 ? (tip?'Y':'N') :
+          ramp[Math.max(0,Math.min(ramp.length-1,Math.floor((light+1)*ramp.length/2)))];
+      }
+    }
+    // Borde del lomo en el dibujo original, sin las colas fijas.
+    const limit = [20,21,22,23,24,31,33,34,35,36,36,37,37,37,37];
+    rows.forEach((row,y) => {
+      const end = y<11 ? 0 : y<20 ? 18 : limit[y-20] || row.length;
+      for(let x=0; x<end; x++) if(row[x] && row[x]!=='.') grid[y+y0][x+x0] = row[x];
+      if(y>=25 && y<35) grid[y+y0][x0+end-1]='K';
+    });
+    grid[35][12] = '^';
+    grid[34][13] = '^';
+    if (n===9) { grid[34][14]='Z'; grid[33][13]='Y'; grid[33][14]='Z'; grid[35][11]='Y'; }
+    const accents = n===9 ? '1638872261d53a93ff65dbffbafaff7ad8ff' : '790f2bb8183dec345bef698bffb1c4ff794e';
+    const stage = [0,0,colors+accents,grid.map(row=>row.join('').replace(/\.+$/,'')),[[12,35],[13,34],[14,34]]];
+    foxStages.set(n,stage);
+    return stage;
+  }
+
+  // Refuerzo local de luminosidad a resolución nativa. Conserva la silueta
+  // transparente y limita el cambio para que no se formen halos.
+  function definePixels(cols) {
+    const light = new Float32Array(cols.length);
+    const colors = new Map();
+    for (let i = 0; i < cols.length; i++) {
+      const c = cols[i];
+      if (!c) continue;
+      if (!colors.has(c)) {
+        const [r,g,b] = rgb(c);
+        colors.set(c, { r, g, b, l: (r * 3 + g * 6 + b) / 10, variants: [] });
+      }
+      light[i] = colors.get(c).l;
+    }
+    for (let i = 0; i < cols.length; i++) {
+      if (!cols[i]) continue;
+      const { r,g,b,variants } = colors.get(cols[i]);
+      const l = light[i], x = i % W;
+      const mean = ((x && cols[i-1] ? light[i-1] : l) +
+                    (x < W-1 && cols[i+1] ? light[i+1] : l) +
+                    (cols[i-W] ? light[i-W] : l) +
+                    (cols[i+W] ? light[i+W] : l)) / 4;
+      const d = Math.max(-14, Math.min(14, Math.round((l - mean) * 0.32)));
+      if (d) cols[i] = variants[d+14] ||= hex(r+d,g+d,b+d);
+    }
+  }
+
+  // Centro, ancho y alto de cada ojo visible en la lámina de 192 px.
+  // Sin entrada: mantener el reposo, sin pintar ojos ni desplazar el cuerpo.
+  const eyeRegions = {"cuervo":[[56,102,7,7]],
+    "murcielago":[[73,106,7,7]],
+    "rata":[[55,127,6,7]],
+    "buho":[[36,132,8,11],[56,130,14,15]],
+    "gato":[[36,136,7,9],[58,135,15,12]],
+    "zorro":[[52,128,10,8]],
+    "perro_salvaje":[[52,105,7,6]],
+    "serpiente":[[66,70,13,11]],
+    "halcon":[[50,103,6,6]],
+    "kobold":[[82,78,7,8]],
+    "rata_gigante":[[50,105,8,7]],
+    "goblin":[[66,64,11,9]],
+    "tsunagor":[[43,42,8,6]],
+    "jabali":[[63,111,8,7]],
+    "tortuga":[[42,109,8,7]],
+    "aguila":[[40,115,7,6]],
+    "bandido":[[69,68,5,4],[84,65,9,5]],
+    "diablillo":[[43,100,9,8]],
+    "arpia":[[40,65,3,4],[51,66,7,7]],
+    "hobgoblin":[[58,72,7,8],[78,69,12,10]],
+    "cangrejo":[[72,107,6,10],[98,107,12,12]],
+    "orco":[[52,54,8,9]],
+    "oso":[[50,69,8,7]],
+    "drow":[[38,60,5,4],[50,57,6,6]],
+    "sirena":[[28,59,3,4],[40,58,6,6]],
+    "driade":[[57,65,3,3],[66,63,6,5]],
+    "salamandra":[[47,120,10,9]],
+    "osgo":[[66,70,6,5]],
+    "ogro":[[61,44,6,4]],
+    "tiburon":[[57,65,8,8]],
+    "licantropo":[[40,62,7,6]],
+    "minotauro":[[66,68,5,4]],
+    "troll":[[44,56,6,5]],
+    "ettin":[[43,49,5,6],[86,40,5,5]],
+    "brightwing":[[31,94,5,5]],
+    "tentaculo":[[96,102,14,14]],
+    "medusa":[[55,74,5,6],[67,73,10,9]],
+    "sucubo":[[47,61,6,5]],
+    "vampiro":[[51,52,6,7]],
+    "naga":[[52,54,3,3],[65,52,6,5]],
+    "manticora":[[32,102,6,4]],
+    "serp_marina":[[43,54,6,5]],
+    "fenix":[[29,84,5,4]],
+    "contemplador":[[58,104,38,40]],
+    "quimera":[[30,92,4,3],[71,59,4,3],[140,39,4,3]],
+    "ciclope":[[61,62,12,12]],
+    "dragon_joven":[[37,88,6,6]],
+    "archimago":[[73,64,4,4],[83,64,6,4]],
+    "senor_vampiro":[[82,48,6,5]],
+    "demonio_mayor":[[60,64,3,3],[70,64,5,4]],
+    "hidra":[[30,64,6,4],[76,33,5,4],[139,60,5,4],[72,86,6,4],[34,124,5,5]],
+    "balrog":[[56,64,8,5]],
+    "dragon_anciano":[[38,57,7,4]],
+    "kraken":[[104,109,18,15]],
+    "alamuerte":[[39,52,9,6]],
+    "titan":[[77,39,5,4]],
+    "tarrasca":[[32,88,6,6]],
+    "sapo_gigante":[[68,74,19,15]],
+    "hombre_lagarto":[[65,56,8,7]],
+    "grumete_pirata":[[55,65,5,4]],
+    "contrabandista":[[28,61,3,4],[42,57,7,5]],
+    "loro_pirata":[[44,115,5,5]],
+    "pirata":[[75,60,6,4]],
+    "hada_traviesa":[[46,92,3,4],[56,91,6,6]],
+    "polilla_onirica":[[50,101,11,11]],
+    "ciervo_astral":[[36,81,8,4]],
+    "yeti":[[46,52,7,5]],
+    "leviatan":[[49,61,10,7]],
+    "leon":[[37,72,5,5]],
+    "panda":[[57,63,8,7]],
+    "profundo":[[80,65,6,5]],
+    "grifo":[[39,84,9,5]],
+    "kitsune1":[[36,106,9,6]],
+    "kitsune2":[[36,106,9,6]],
+    "kitsune3":[[36,106,9,6]],
+    "kitsune4":[[36,106,9,6]],
+    "kitsune5":[[36,106,9,6]],
+    "kitsune6":[[36,106,9,6]],
+    "kitsune7":[[36,106,9,6]],
+    "kitsune8":[[36,106,9,6]],
+    "kitsune9":[[36,106,9,6]],
+    "kyubi":[[24,85,4,6],[39,84,8,6]],
+    "cthulhu":[[64,61,5,7],[81,65,8,5]],
+    "unicornio":[[60,55,8,6]],
+    "pesadilla":[[36,64,10,9]],
+    "contramaestre":[[58,41,4,4],[74,39,6,5]],
+    "capitan_pirata":[[91,52,4,4],[105,51,6,4]],
+    "huargo":[[43,106,9,6]],
+    "bruja":[[85,64,3,4],[95,63,5,5]],
+    "centauro":[[83,60,3,4],[90,58,5,4]],
+    "murcielago_vampiro":[[77,90,7,6]],
+    "siervo_sangre":[[43,67,4,4],[56,64,7,6]],
+    "noble_vampira":[[85,43,4,5],[97,41,8,5]],
+    "bestia_sangre":[[35,93,8,6]],
+    "draconido_salvaje":[[88,46,4,3]],
+    "guiverno":[[36,103,7,6]],
+    "aprendiz_renegado":[[88,75,4,4],[97,73,6,4]],
+    "rey_goblin":[[64,62,8,7],[86,59,14,12]],
+    "ent_anciano":[[74,71,8,9],[96,70,12,11]],
+    "lobo_bruma":[[36,103,9,6]],
+    "grifo_tormenta":[[29,100,8,4]],
+    "gigante_niebla":[[55,44,4,4],[68,41,7,5]],
+    "cocatriz":[[51,55,11,9]],
+    "basilisco":[[39,84,11,7]],
+    "gargola_antigua":[[23,93,4,4],[42,91,8,6]],
+    "lobo_escarcha":[[40,106,11,9]],
+    "mamut":[[76,75,8,6]],
+    "yeti_anciano":[[53,55,4,5],[71,51,9,6]],
+    "hidra_joven":[[34,74,6,4],[77,35,6,4],[137,62,6,4]],
+    "naga_ancestral":[[63,52,3,4],[75,49,7,5]],
+    "guardian_celeste":[[62,57,4,4],[74,55,9,5]],
+    "angel_caido":[[49,73,6,6],[58,70,9,7]],
+    "esfinge":[[25,74,4,4],[38,71,8,6]],
+    "escorpion_cristal":[[74,143,4,3],[87,142,5,4]],
+    "demonio_sombras":[[38,69,4,4],[51,66,7,5]],
+    "roc":[[39,101,8,4]],
+    "titan_celeste":[[76,40,4,4],[88,38,7,4]],
+    "dragon_tormenta":[[33,89,8,6]],
+    "sierpe_vacio":[[61,74,6,5]],
+    "fenix_ancestral":[[64,51,5,4]],
+    "rey_escarcha":[[78,39,3,3],[88,38,5,3]],
+    "reina_sombras":[[68,41,3,4],[78,40,8,6]],
+    "pez_abisal":[[74,102,18,18]],
+    "calamar_gigante":[[99,99,14,15]],
+    "cangrejo_abisal":[[86,98,8,8]],
+    "sacerdote_profundo":[[83,79,12,12]],
+    "sabueso_infernal":[[46,93,10,8]],
+    "demonio_menor":[[33,90,4,4],[49,88,9,7]],
+    "cultista_dragon":[[65,58,6,5]],
+    "dragon_rojo":[[39,70,6,6]],
+    "gaviota_ladrona":[[54,94,11,9]],
+    "angel_coro":[[74,61,4,4],[83,62,6,4]],
+    "arcangel":[[62,53,4,3]],
+    "principado":[[65,61,4,4],[75,60,6,4]],
+    "virtud":[[78,69,3,4],[86,68,5,4]],
+    "dominacion":[[80,57,6,4]],
+    "trono":[[91,97,25,21]],
+    "querubin":[[56,86,4,6],[69,86,8,7]],
+    "serafin":[[60,57,10,10],[131,57,10,10],[52,94,10,7],[135,94,10,7],[62,129,8,7],[126,131,8,7]],
+    "soldado_colmena":[[89,83,13,14]],
+    "cancerbero":[[32,82,6,4],[71,49,6,4],[100,73,6,4]],
+    "pecado_pereza":[[55,92,5,4],[82,85,11,4]],
+    "pecado_gula":[[78,45,4,4],[100,45,6,5]],
+    "pecado_avaricia":[[51,71,4,5],[66,69,8,7]],
+    "pecado_envidia":[[62,53,6,6]],
+    "pecado_lujuria":[[61,65,3,4],[73,63,6,6]],
+    "pecado_ira":[[63,70,3,3],[79,65,5,4]],
+    "pecado_soberbia":[[91,59,8,4]],
+    "dios":[[88,47,3,3],[100,46,6,4]],
+    "satanas":[[71,68,6,5]],
+    "mente_colmena":[[92,84,27,27]],
+    "ysera":[[35,68,8,6]],
+    "aurelion_sol":[[32,68,7,6]],
+    "volibear":[[39,52,8,6]],
+    "pesadilla_esmeralda":[[38,66,6,6]],
+    "hada_pesadilla":[[43,81,4,5],[55,79,10,8]],
+    "dragon_esmeralda":[[37,54,7,5]],
+    "guiverno_ancestral":[[38,95,5,6]],
+    "draconido_elite":[[82,45,5,3]],
+    "sacerdote_dragon":[[83,53,5,4]],
+    "compsognato":[[47,91,6,6]],
+    "velocirraptor":[[53,53,8,8]],
+    "cazador_tribu":[[64,81,5,4]],
+    "pterodactilo":[[59,100,7,6]],
+    "dilofosaurio":[[53,69,10,8]],
+    "triceratops":[[59,115,5,4]],
+    "estegosaurio":[[33,129,4,5]],
+    "anquilosaurio":[[45,140,6,7]],
+    "espinosaurio":[[51,86,6,5]],
+    "raptor_alfa":[[41,68,6,7]],
+    "braquiosaurio":[[36,23,4,5]],
+    "tirano_rey":[[58,54,7,6]],
+    "calamar_niebla":[[103,96,10,11]],
+    "serpiente_niebla":[[46,64,6,6]],
+    "simio_cresta":[[47,82,4,4],[65,79,7,5]],
+    "varano_hueso":[[48,71,6,6]],
+    "cocodrilo_titan":[[77,96,5,7]],
+    "murcielago_colosal":[[72,123,6,6]],
+    "pteranodonte_fuego":[[51,96,5,3]],
+    "polilla_sol":[[42,102,13,12]],
+    "cangrejo_titan":[[66,102,5,6],[90,100,8,8]],
+    "tortuga_isla":[[37,112,6,5]],
+    "cria_abismo":[[48,124,11,12]],
+    "gorrak":[[38,46,4,4],[60,45,7,5]],
+    "lobo":[[46,116,11,8]],
+    "hero:humano":[[109,48,6,4]],
+    "hero:elfo":[[114,44,6,5]],
+    "hero:enano":[[100,76,6,4]],
+    "hero:orco":[[105,37,5,4]],
+    "hero:mediano":[[109,80,5,5]],
+    "hero:gnomo":[[99,91,5,4],[110,90,3,4]],
+    "hero:alienigena":[[98,48,19,13],[115,50,6,9]],
+    "hero:draconido":[[118,40,6,5]],
+    "hero:goliat":[[113,20,5,4]],
+    "hero:infernal":[[112,47,6,4]],
+    "hero:angel":[[114,45,6,5]],
+    "hero:vampiro":[[111,40,6,4]],
+    "hero:minotauro":[[111,39,6,4]],
+    "hero:hada":[[112,49,5,5]],
+    "hero:licantropo":[[126,36,6,4]],
+    "hero:elfo_oscuro":[[116,43,6,4]],
+    "hero:driade":[[115,51,6,4]]};
+  function figureId(spec) {
+    if (spec.raceArt) return 'hero:' + spec.raceArt;
+    if (spec.artId !== 'kitsune') return spec.artId;
+    return 'kitsune' + Math.max(1, Math.min(9, Math.floor(spec.o.tails || 1)));
+  }
+
+  // Compartir la ubicación entre las dos resoluciones. El párpado toma
+  // su color del contorno local y sigue una curva de un píxel de grosor.
+  function drawEyes(spec, frame, size, shift, read, write) {
+    const regions = eyeRegions[figureId(spec)];
+    if (!regions || (frame !== 2 && !spec.elite)) return;
+    const scale = 192 / size;
+    for (const [x,y,w,h] of regions) {
+      const cx = Math.floor(x/scale), cy = Math.floor(y/scale);
+      const rx = Math.max(.5, w/(2*scale)), ry = Math.max(.5, h/(2*scale));
+      if (frame !== 2) {
+        const pos = (cy + shift(cy))*size + cx;
+        if (read(pos)) write(pos,[255,50,36]);
+        continue;
+      }
+      const rim = [];
+      for (let i=0;i<16;i++) {
+        const angle = i*Math.PI/8;
+        const sx = cx+Math.round((rx+1)*Math.cos(angle));
+        const sy = cy+Math.round((ry+1)*Math.sin(angle));
+        if (sx<0 || sy<0 || sx>=size || sy>=size) continue;
+        const c = read(sy*size+sx);
+        if (c) rim.push(c);
+      }
+      const luma = c => c[0]*3+c[1]*6+c[2];
+      rim.sort((a,b)=>luma(a)-luma(b));
+      const skin = rim[Math.floor(rim.length*.68)] || [64,53,60];
+      const line = skin.map(c=>Math.round(6+c*.18));
+      for (let dx=-Math.floor(rx);dx<=rx;dx++) {
+        const arc = Math.sqrt(Math.max(0,1-(dx/rx)**2));
+        const reach = Math.floor(ry*arc);
+        const lid = Math.round(ry*.26*arc);
+        for (let dy=-reach;dy<=reach;dy++) {
+          const pos = (cy+dy)*size+cx+dx;
+          if (!read(pos)) continue;
+          const shade = .97-.34*Math.abs(dy)/ry-.14*Math.abs(dx)/rx;
+          write(pos, Math.abs(dy-lid)<Math.max(1,ry*.12) ? line : skin.map(c=>Math.round(c*shade)));
+        }
+      }
+    }
+  }
+
+  // Trabajar en el contorno exterior antes de aplicar colores de élite o brillo.
+  // Respetar zonas claras interiores (pelaje, dientes, nieve y destellos).
+  function cleanOutline(size, read, write) {
+    const edits = [];
+    for (let i=0; i<size*size; i++) {
+      if (!read(i, true)) continue;
+      const x=i%size, y=Math.floor(i/size);
+      if (x && y && x<size-1 && y<size-1 && read(i-1,true) && read(i+1,true) &&
+          read(i-size,true) && read(i+size,true)) continue;
+      const color = read(i);
+      if (Math.min(...color)<158 || Math.max(...color)-Math.min(...color)>65) continue;
+      let anchor=null, count=0;
+      for (let dy=-1;dy<=1;dy++) for (let dx=-1;dx<=1;dx++) {
+        if ((!dx&&!dy)||x+dx<0||x+dx>=size||y+dy<0||y+dy>=size) continue;
+        const j=i+dy*size+dx;
+        if (!read(j,true)) continue;
+        count++;
+        const c=read(j);
+        if (!anchor || c[1]<anchor[1]) anchor=c;
+      }
+      if (!anchor) edits.push([i,null]);
+      else edits.push([i,anchor.map(v=>Math.round(v*(anchor[1]<145 ? .64 : .46)+10))]);
+    }
+    for (const [i,c] of edits) write(i,c);
+  }
+
+  // La lámina grande del lobo tiene el pelo plateado. Usar la gama gris
+  // oscura de su miniatura manteniendo el ámbar del ojo y el rojo de la boca.
+  function wolfCoat(data) {
+    const ramp=[[16,13,29],[28,24,44],[41,36,57],[57,52,73],[89,88,112],[136,138,157],[183,183,196]];
+    for (let i=0;i<data.length;i+=4) {
+      if (!data[i+3]) continue;
+      const r=data[i],g=data[i+1],b=data[i+2];
+      if (r>g+34 || g>b+36) continue;
+      const t=(r*3+g*6+b)*6/2550, k=Math.min(5,Math.floor(t));
+      for(let j=0;j<3;j++) data[i+j]=Math.round(ramp[k][j]+(ramp[k+1][j]-ramp[k][j])*(t-k));
+    }
+  }
+
+  // Huecos entre patas, lomo y cola con restos del fondo original.
+  // Las zonas se expresan en coordenadas de 192 px, antes de animar.
+  function clearMatte(id,size,read,clear) {
+    if (id!=='lobo' && id!=='kitsune') return;
+    const boxes=id==='lobo'
+      ? [[109,44,122,56],[110,58,135,80],[149,102,161,122],[123,119,135,136],
+         [66,140,89,157],[101,141,110,151],[109,149,115,167]]
+      : [[121,132,126,146],[100,148,106,155],[45,155,57,174]];
+    const scale=192/size;
+    for(const [x0,y0,x1,y1] of boxes) {
+      for(let y=Math.floor(y0/scale);y<=Math.floor(y1/scale);y++) {
+        for(let x=Math.floor(x0/scale);x<=Math.floor(x1/scale);x++) {
+          const i=y*size+x,c=read(i);
+          if(!c) continue;
+          const [r,g,b]=c;
+          if(id==='lobo' ? g>=(size===64?105:127) && b-r<47 :
+            size===192 && (x0!==45 || x<139-y*.52) && g>=88 && Math.max(r,g,b)-Math.min(r,g,b)<26) clear(i);
+        }
+      }
+    }
+  }
+
+  function portraitFrame(spec, art, frame) {
+    const [x0, y0, colors, rows] = art;
+    const palette = colors.match(/.{6}/g).map(h => {
+      const c = '#' + h;
+      return spec.elite ? goldHex(c) : spec.shiny ? shinyHex(c) : c;
+    });
+    const cols = new Array(W * W).fill(null);
+    const float = FLOATERS.has(spec.plan);
+    const cut = Math.floor(rows.length * 0.58);
+    const shift = y => {
+      return frame !== 1 ? 0 : float ? -1 : y < cut ? 1 : 0;
+    };
+    rows.forEach((row,y) => {
+      const offset = (y0 + y + shift(y)) * W + x0;
+      for (let x=0; x<row.length; x++) {
+        if (row[x] !== '.') cols[offset+x] = palette[row.charCodeAt(x)-65];
+      }
+    });
+    const moved = i => i+shift(Math.floor(i/W)-y0)*W;
+    clearMatte(spec.artId,W,i=>cols[moved(i)] && rgb(cols[moved(i)]),i=>{cols[moved(i)]=null;});
+    cleanOutline(W, (i,test) => test ? cols[i] : rgb(cols[i]),
+      (i,c) => { cols[i] = c ? hex(...c) : null; });
+    definePixels(cols);
+    drawEyes(spec, frame, W, y => shift(y-y0),
+      i => cols[i] && rgb(cols[i]), (i,c) => { cols[i] = hex(...c); });
+    return {cols,w:W};
+  }
+
+  // Los héroes usan el mismo formato indexado que el bestiario.
+  // La mano está en coordenadas del lienzo final de 64 × 64.
+  function raceFrame(spec) {
+    const art = A.RaceArt[spec.raceArt];
+    const [left, top, , rows, , hand] = art;
+    const frame = spec.raceFrame;
+    const result = portraitFrame(spec, art, frame);
+    const { cols } = result;
+    if (frame === 1 && spec.o.wingFlap) {
+      // Las puntas de las alas se alzan mientras el torso baja.
+      const edge = left + Math.floor((hand[0] - left) * 0.42);
+      for (let x = left; x < edge; x++) {
+        const rise = Math.round(spec.o.wingFlap * (edge - x) / (edge - left));
+        for (let y = 0; y < W; y++) cols[y*W+x] = cols[(y+rise)*W+x] || null;
+      }
+    }
+    if (spec.o.weapon === 'none') return result;
+    const x = hand[0];
+    const y = hand[1] + (frame === 1 && hand[1] - top < Math.floor(rows.length * 0.58) ? 1 : 0);
+    const g = new Array(W * W).fill(null);
+    weapon(makePen(g), [x / 2, y / 2], 1, spec.o.weapon);
+    const layer = finalize(g, resolvePalette(spec.p));
+    for (let i = 0; i < layer.length; i++) {
+      if (!layer[i]) continue;
+      if (cols[i] && i % W < x - 4 && Math.floor(i / W) < y - 6) continue;
+      const grip = Math.abs(i % W - x) <= 2 && Math.abs(Math.floor(i / W) - y) <= 1;
+      if (!grip || !cols[i]) cols[i] = layer[i];
+    }
+    return result;
+  }
+
   function renderCols(spec, frame) {
     const keepR = R, keepW = W, keepPid = PID;
     R = HI; W = N * HI;
     PID = new Int32Array(W * W); pidNow = 0;
     try {
+      if (spec.npcArt && W === 64) return portraitFrame(spec, A.NpcArt[spec.npcArt], frame);
+      if (spec.raceArt && W === 64) return raceFrame(spec);
+      if (spec.artId && W === 64) {
+        const art = A.CreatureArt[spec.artId];
+        return portraitFrame(spec, spec.artId === 'kitsune' ? kitsuneArt(art, spec.o.tails) : art, frame);
+      }
+      // Las formas y escalas personalizadas del editor conservan el generador.
+      if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
       let o = spec.o || {};
@@ -3935,11 +4463,427 @@
     if (!e) return '';
     const cls = [opts.flip ? 'is-flipped' : '', opts.cls || ''].filter(Boolean).join(' ');
     const spec = specFor(e);
-    if (opts.silhouette || opts.still) return spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
-    return animTag(spec, opts.size || 48, cls, e.id || e.name || '');
+    if (opts.silhouette || opts.still) {
+      const tag = spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
+      return opts.silhouette ? tag : hdTag(tag, spec, opts.size || 48);
+    }
+    return hdTag(animTag(spec, opts.size || 48, cls, e.id || e.name || ''), spec, opts.size || 48);
   }
 
   // v3.31: la criatura en loop, igual que los héroes (3 dibujos apilados, css/personajes.css)
+  // Cada lámina contiene 16 originales en una cuadrícula 4 × 4.
+  // Las miniaturas y los sprites personalizados siguen usando el lienzo de 64.
+  const hdIndex = {
+  "cuervo": 0,
+  "murcielago": 1,
+  "rata": 2,
+  "buho": 3,
+  "arana": 4,
+  "gato": 5,
+  "zorro": 6,
+  "perro_salvaje": 7,
+  "serpiente": 8,
+  "halcon": 9,
+  "kobold": 10,
+  "rata_gigante": 11,
+  "esqueleto": 12,
+  "goblin": 13,
+  "tsunagor": 14,
+  "jabali": 15,
+  "zombi": 16,
+  "slime": 17,
+  "tortuga": 18,
+  "aguila": 19,
+  "escorpion": 20,
+  "bandido": 21,
+  "fantasma": 22,
+  "diablillo": 23,
+  "arpia": 24,
+  "hobgoblin": 25,
+  "necrofago": 26,
+  "cangrejo": 27,
+  "orco": 28,
+  "oso": 29,
+  "drow": 30,
+  "sirena": 31,
+  "driade": 32,
+  "banshee": 33,
+  "salamandra": 34,
+  "osgo": 35,
+  "gargola": 36,
+  "ogro": 37,
+  "mago_oscuro": 38,
+  "nigromante": 39,
+  "tiburon": 40,
+  "licantropo": 41,
+  "minotauro": 42,
+  "troll": 43,
+  "ettin": 44,
+  "ent": 45,
+  "brightwing": 46,
+  "tentaculo": 47,
+  "medusa": 48,
+  "espectro": 49,
+  "sucubo": 50,
+  "elem_arcano": 51,
+  "vampiro": 52,
+  "elem_fuego": 53,
+  "naga": 54,
+  "elem_hielo": 55,
+  "manticora": 56,
+  "serp_marina": 57,
+  "golem": 58,
+  "aparicion": 59,
+  "fenix": 60,
+  "contemplador": 61,
+  "quimera": 62,
+  "golem_lava": 63,
+  "ciclope": 64,
+  "cab_muerte": 65,
+  "dragon_joven": 66,
+  "archimago": 67,
+  "lich": 68,
+  "senor_vampiro": 69,
+  "demonio_mayor": 70,
+  "hidra": 71,
+  "balrog": 72,
+  "dragon_anciano": 73,
+  "kraken": 74,
+  "alamuerte": 75,
+  "titan": 76,
+  "tarrasca": 77,
+  "escarabajo_minero": 78,
+  "sapo_gigante": 79,
+  "hombre_lagarto": 80,
+  "grumete_pirata": 81,
+  "contrabandista": 82,
+  "loro_pirata": 83,
+  "pirata": 84,
+  "ahogado": 85,
+  "momia": 86,
+  "gusano_arena": 87,
+  "hada_traviesa": 88,
+  "polilla_onirica": 89,
+  "ciervo_astral": 90,
+  "yeti": 91,
+  "leviatan": 92,
+  "leon": 93,
+  "panda": 94,
+  "profundo": 95,
+  "grifo": 96,
+  "kitsune1": 97,
+  "kitsune2": 98,
+  "kitsune3": 99,
+  "kitsune4": 100,
+  "kitsune5": 101,
+  "kitsune6": 102,
+  "kitsune7": 103,
+  "kitsune8": 104,
+  "kitsune9": 105,
+  "kyubi": 106,
+  "cthulhu": 107,
+  "unicornio": 108,
+  "pesadilla": 109,
+  "esqueleto_pirata": 110,
+  "contramaestre": 111,
+  "capitan_pirata": 112,
+  "huargo": 113,
+  "bruja": 114,
+  "centauro": 115,
+  "murcielago_vampiro": 116,
+  "siervo_sangre": 117,
+  "noble_vampira": 118,
+  "bestia_sangre": 119,
+  "draconido_salvaje": 120,
+  "guiverno": 121,
+  "aprendiz_renegado": 122,
+  "chispa_arcana": 123,
+  "golem_tinta": 124,
+  "rey_goblin": 125,
+  "reina_arana": 126,
+  "ent_anciano": 127,
+  "tentaculo_kraken": 128,
+  "escorpion_gigante": 129,
+  "lobo_bruma": 130,
+  "espectro_bruma": 131,
+  "grifo_tormenta": 132,
+  "gigante_niebla": 133,
+  "treant_piedra": 134,
+  "cocatriz": 135,
+  "basilisco": 136,
+  "gargola_antigua": 137,
+  "lobo_escarcha": 138,
+  "mamut": 139,
+  "yeti_anciano": 140,
+  "elem_ventisca": 141,
+  "gusano_cienaga": 142,
+  "hidra_joven": 143,
+  "naga_ancestral": 144,
+  "lodo_primordial": 145,
+  "guardian_celeste": 146,
+  "elem_arcano_mayor": 147,
+  "angel_caido": 148,
+  "esfinge": 149,
+  "escorpion_cristal": 150,
+  "golem_cristal": 151,
+  "djinn": 152,
+  "gusano_cristal": 153,
+  "sombra_viviente": 154,
+  "caballero_abismo": 155,
+  "devorador_almas": 156,
+  "demonio_sombras": 157,
+  "roc": 158,
+  "titan_celeste": 159,
+  "dragon_tormenta": 160,
+  "horror_vacio": 161,
+  "sierpe_vacio": 162,
+  "heraldo_vacio": 163,
+  "fenix_ancestral": 164,
+  "rey_escarcha": 165,
+  "golem_primordial": 166,
+  "reina_sombras": 167,
+  "devorador": 168,
+  "pez_abisal": 169,
+  "medusa_abisal": 170,
+  "calamar_gigante": 171,
+  "cangrejo_abisal": 172,
+  "sacerdote_profundo": 173,
+  "sabueso_infernal": 174,
+  "alma_condenada": 175,
+  "demonio_menor": 176,
+  "torturador": 177,
+  "cultista_dragon": 178,
+  "dragon_rojo": 179,
+  "fuego_fatuo": 180,
+  "sanguijuela_gigante": 181,
+  "gaviota_ladrona": 182,
+  "momia_real": 183,
+  "elem_rayo": 184,
+  "eco_vacio": 185,
+  "angel_coro": 186,
+  "arcangel": 187,
+  "principado": 188,
+  "potestad": 189,
+  "virtud": 190,
+  "dominacion": 191,
+  "trono": 192,
+  "querubin": 193,
+  "serafin": 194,
+  "gris": 195,
+  "dron": 196,
+  "medusa_estelar": 197,
+  "larva_colmena": 198,
+  "cazador_estelar": 199,
+  "soldado_colmena": 200,
+  "gusano_lunar": 201,
+  "robot_centinela": 202,
+  "comandante_gris": 203,
+  "cancerbero": 204,
+  "barquero": 205,
+  "pecado_pereza": 206,
+  "pecado_gula": 207,
+  "pecado_avaricia": 208,
+  "pecado_envidia": 209,
+  "pecado_lujuria": 210,
+  "pecado_ira": 211,
+  "pecado_soberbia": 212,
+  "dios": 213,
+  "satanas": 214,
+  "mente_colmena": 215,
+  "ysera": 216,
+  "aurelion_sol": 217,
+  "volibear": 218,
+  "pesadilla_esmeralda": 219,
+  "durmiente": 220,
+  "hada_pesadilla": 221,
+  "arbol_sonador": 222,
+  "dragon_esmeralda": 223,
+  "guiverno_ancestral": 224,
+  "draconido_elite": 225,
+  "sacerdote_dragon": 226,
+  "compsognato": 227,
+  "velocirraptor": 228,
+  "cazador_tribu": 229,
+  "pterodactilo": 230,
+  "dilofosaurio": 231,
+  "triceratops": 232,
+  "estegosaurio": 233,
+  "anquilosaurio": 234,
+  "espinosaurio": 235,
+  "raptor_alfa": 236,
+  "braquiosaurio": 237,
+  "tirano_rey": 238,
+  "dron_cazador": 239,
+  "perro_robot": 240,
+  "nanoenjambre": 241,
+  "androide_soldado": 242,
+  "arana_mecanica": 243,
+  "tanque_oruga": 244,
+  "mech_guerra": 245,
+  "virus_ia": 246,
+  "exterminador": 247,
+  "omega": 248,
+  "calamar_niebla": 249,
+  "serpiente_niebla": 250,
+  "arana_colosal": 251,
+  "cienpies_titan": 252,
+  "simio_cresta": 253,
+  "varano_hueso": 254,
+  "cocodrilo_titan": 255,
+  "murcielago_colosal": 256,
+  "larva_luminosa": 257,
+  "pteranodonte_fuego": 258,
+  "polilla_sol": 259,
+  "cangrejo_titan": 260,
+  "tortuga_isla": 261,
+  "cria_abismo": 262,
+  "gorrak": 263,
+  "lobo": 264,
+  "hero:humano": 265,
+  "hero:elfo": 266,
+  "hero:enano": 267,
+  "hero:orco": 268,
+  "hero:mediano": 269,
+  "hero:gnomo": 270,
+  "hero:alienigena": 271,
+  "hero:robot": 272,
+  "hero:draconido": 273,
+  "hero:goliat": 274,
+  "hero:infernal": 275,
+  "hero:angel": 276,
+  "hero:vampiro": 277,
+  "hero:minotauro": 278,
+  "hero:hada": 279,
+  "hero:licantropo": 280,
+  "hero:elfo_oscuro": 281,
+  "hero:driade": 282
+};
+  const hdSheets = new Map(), hdFrames = new Map(), hdSpecs = new Map();
+  function hdTag(markup, spec, size) {
+    if ((size < 64 && spec.artId !== 'lobo') || (!spec.artId && !spec.raceArt)) return markup;
+    const slot = hdIndex[figureId(spec)];
+    if (!Number.isInteger(slot)) return markup;
+    const key = [slot, spec.elite ? 2 : spec.shiny ? 1 : 0, spec.raceArt ? spec.o.weapon : ''].join(':');
+    if (!/^[a-z0-9:_-]+$/i.test(key)) return markup;
+    hdSpecs.set(key, { spec, slot });
+    return markup.replace('<span ', '<span data-figure="' + key + '" ');
+  }
+
+  function hdSheet(page) {
+    if (!hdSheets.has(page)) {
+      const pending = new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = 'assets/figuras/' + page + '.webp';
+      });
+      if (hdSheets.size >= 6) hdSheets.delete(hdSheets.keys().next().value);
+      hdSheets.set(page, pending);
+    }
+    return hdSheets.get(page);
+  }
+
+  function hdGear(pixels, spec, hand, shift) {
+    const saved = [R, W, PID, pidNow];
+    try {
+      R = 6; W = 192; PID = new Int32Array(W * W); pidNow = 0;
+      const grid = new Array(W * W).fill(null);
+      const x = hand[0] * 3, y = hand[1] * 3 + shift;
+      weapon(makePen(grid), [x/R, y/R], 1, spec.o.weapon);
+      const layer = finalize(grid, resolvePalette(spec.p));
+      for (let i = 0; i < layer.length; i++) {
+        if (!layer[i]) continue;
+        const dx = i % W - x, dy = Math.floor(i/W) - y;
+        if (pixels[i*4+3] && ((dx < -12 && dy < -18) || (Math.abs(dx) <= 6 && Math.abs(dy) <= 4))) continue;
+        pixels.set(rgb(layer[i]), i*4);
+        pixels[i*4+3] = 255;
+      }
+    } finally { [R, W, PID, pidNow] = saved; }
+  }
+
+  function hdRender(sheet, slot, spec) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 192;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, slot % 4 * 192, (slot >> 2) % 4 * 192, 192,192, 0,0,192,192);
+    const base = ctx.getImageData(0,0,192,192).data;
+    clearMatte(spec.artId,192,i=>base[i*4+3] && base.subarray(i*4,i*4+3),i=>{base[i*4+3]=0;});
+    cleanOutline(192, (i,test) => test ? base[i*4+3] : base.subarray(i*4,i*4+3),
+      (i,c) => { if (c) base.set(c,4*i); else base[i*4+3]=0; });
+    if (spec.artId === 'lobo') wolfCoat(base);
+    const art = spec.raceArt ? A.RaceArt[spec.raceArt] : A.CreatureArt[spec.artId];
+    const [left,top,,rows,,hand] = art;
+    const floating = FLOATERS.has(spec.plan);
+    if (spec.elite || spec.shiny) {
+      const transform = spec.elite ? goldHex : shinyHex;
+      const palette = new Map();
+      for (let k=0; k<base.length; k+=4) {
+        if (!base[k+3]) continue;
+        const v = (base[k]<<16) | (base[k+1]<<8) | base[k+2];
+        if (!palette.has(v)) palette.set(v, rgb(transform(hex(base[k],base[k+1],base[k+2]))));
+        base.set(palette.get(v),k);
+      }
+    }
+    return [0,1,2].map(frame => {
+      const img = ctx.createImageData(192,192), pixels = img.data;
+      // Mantener fijas las patas al respirar y mover las alas de forma gradual.
+      const offset = y => {
+        if (frame !== 1) return 0;
+        return floating ? -3 : Math.round(Math.min(1, Math.max(0, (top + rows.length - y/3) / (rows.length * .44))) * 3);
+      };
+      for (let y=0;y<192;y++) {
+        const source = y - offset(y);
+        if (source>=0 && source<192) pixels.set(base.subarray(source*768,source*768+768),y*768);
+      }
+      if (frame === 1 && hand && spec.o.wingFlap) {
+        const width = Math.round((hand[0]-left)*1.26);
+        for (let j=0;j<width;j++) {
+          const up = Math.round(3*spec.o.wingFlap*(1-j/width));
+          for (let i=(left*3+j)*4;i<pixels.length;i+=768) {
+            if (i+up*768 < pixels.length) pixels.copyWithin(i,i+up*768,i+up*768+4);
+            else pixels.fill(0,i,i+4);
+          }
+        }
+      }
+      if (hand && spec.o.weapon !== 'none') hdGear(pixels, spec, hand, offset(hand[1]*3));
+      drawEyes(spec, frame, 192, offset,
+        i => pixels[4*i+3] && pixels.subarray(4*i,4*i+3),
+        (i,c) => pixels.set(c,4*i));
+      ctx.putImageData(img,0,0);
+      return cv.toDataURL('image/png');
+    });
+  }
+
+  // El primer fotograma visible dispara la mejora del grupo. Si falla la
+  // descarga o el navegador bloquea el lienzo, queda el dibujo original.
+  async function upgradeFigure(event) {
+    const node = event.target?.parentElement;
+    const key = node?.dataset?.figure;
+    if (!key || !hdSpecs.has(key)) return;
+    delete node.dataset.figure;
+    const {spec,slot} = hdSpecs.get(key);
+    try {
+      if (!hdFrames.has(key)) {
+        const frames = hdSheet(slot >> 4).then(sheet => hdRender(sheet,slot,spec));
+        if (hdFrames.size >= 48) hdFrames.delete(hdFrames.keys().next().value);
+        hdFrames.set(key,frames);
+      }
+      const urls = await hdFrames.get(key);
+      if (!node.isConnected) return;
+      Array.from(node.children).forEach((im,i) => {
+        if (im.tagName === 'IMG' && urls[i]) im.src = urls[i];
+      });
+      node.classList.add('px-detail');
+    } catch (_) {
+      hdFrames.delete(key);
+      hdSheets.delete(slot >> 4);
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('load', upgradeFigure, true);
+  }
+
   function animTag(spec, size, cls, seed) {
     const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
     animSeed = (animSeed + 1) % 7;
@@ -3995,7 +4939,14 @@
   };
 
   function npcSpec(npc) {
-    // v3.13: los maestros de escuela se dibujan como un héroe de su raza
+    // Los retratos se identifican por personaje, sin depender de su nombre o tienda.
+    if (npc && A.NpcArt && Object.prototype.hasOwnProperty.call(A.NpcArt, npc.id)) {
+      const base = A.Seed?.npcs?.find(n => n.id === npc.id);
+      if (!base || ['look', 'heroRace', 'heroWeapon'].every(k => npc[k] === undefined || npc[k] === base[k])) {
+        return { npcArt: npc.id, plan: 'humanoid' };
+      }
+    }
+    // Personajes personalizados y maestros sin retrato individual.
     if (npc && npc.heroRace && HEROES[npc.heroRace]) return heroSpec(npc.heroRace, npc.heroWeapon);
     const look = (npc && npc.look && NPC_LOOKS[npc.look]) || NPC_LOOKS[NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager'];
     return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p };
@@ -4012,7 +4963,8 @@
     if (frame === 1) o.breath = true;
     if (frame === 2) o.blink = true;
     o.weapon = weaponKind || h.o.defaultWeapon || 'sword';
-    return { plan: 'humanoid', s: 1, o, p: h.p };
+    const raceArt = A.RaceArt && Object.prototype.hasOwnProperty.call(A.RaceArt, raceId) ? raceId : null;
+    return { plan: 'humanoid', s: 1, o, p: h.p, raceArt, raceFrame: frame || 0 };
   }
 
   /** v3.1: la imagen del héroe sola (para dibujarla en el mapa). */
@@ -4023,11 +4975,12 @@
   function heroHtml(raceId, opts = {}) {
     const size = opts.size || 48;
     const cls = ['px-hero', opts.cls || ''].filter(Boolean).join(' ');
-    if (opts.still) return spriteTag(urlForSpec(heroSpec(raceId, opts.weapon)), size, cls);
+    const base = heroSpec(raceId, opts.weapon);
+    if (opts.still) return hdTag(spriteTag(urlForSpec(base), size, cls), base, size);
     const f = [0, 1, 2].map((i) => urlForSpec(heroSpec(raceId, opts.weapon, i)));
     animSeed = (animSeed + 1) % 7;
     const delay = -((hashStr(raceId) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
-    return `<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
+    return hdTag(`<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`, base, size);
   }
 
   /** Tipo de arma a dibujar según el arma equipada (por nombre/id). */
@@ -4055,7 +5008,7 @@
     return heroHtml(player.raceId, { ...opts, weapon: weaponKindOf(w) });
   }
 
-  function clearCache() { cache.clear(); }
+  function clearCache() { cache.clear(); hdFrames.clear(); hdSheets.clear(); }
 
   // ---------- Para el editor ----------
   const PLAN_LABELS = {
