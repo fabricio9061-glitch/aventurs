@@ -4300,6 +4300,28 @@
     }
   }
 
+  // v3.117: restos del fondo de los dibujos nuevos (js/core/sprites-limpieza.js).
+  const cleanMasks = new Map();
+  function cleanMask(id, big) {
+    const lists = A.SpriteClean && id && A.SpriteClean[id];
+    if (!lists) return null;
+    const key = id + (big ? ':hd' : ':sm');
+    if (!cleanMasks.has(key)) {
+      const size = big ? 192 : 64, mask = new Uint8Array(size * size);
+      let pos = 0;
+      for (const tok of (lists[big ? 0 : 1] || '').split(' ')) {
+        if (!tok) continue;
+        const [gap, len] = tok.split('.');
+        pos += parseInt(gap, 36);
+        const n = len ? parseInt(len, 36) : 1;
+        mask.fill(1, pos, Math.min(mask.length, pos + n));
+        pos += n;
+      }
+      cleanMasks.set(key, mask);
+    }
+    return cleanMasks.get(key);
+  }
+
   function portraitFrame(spec, art, frame) {
     const [x0, y0, colors, rows] = art;
     const raw = colors.match(/.{6}/g).map(h => '#' + h);
@@ -4311,10 +4333,12 @@
     const shift = y => {
       return frame !== 1 ? 0 : float ? -1 : y < cut ? 1 : 0;
     };
+    const bg = W === 64 && spec.artId ? cleanMask(spec.artId, false) : null;
     rows.forEach((row,y) => {
       const offset = (y0 + y + shift(y)) * W + x0;
+      const plain = (y0 + y) * W + x0;
       for (let x=0; x<row.length; x++) {
-        if (row[x] !== '.') cols[offset+x] = palette[row.charCodeAt(x)-65];
+        if (row[x] !== '.' && !(bg && bg[plain+x])) cols[offset+x] = palette[row.charCodeAt(x)-65];
       }
     });
     const moved = i => i+shift(Math.floor(i/W)-y0)*W;
@@ -4812,6 +4836,8 @@
     ctx.imageSmoothingEnabled = false;
     ctx.drawImage(sheet, slot % 4 * 192, (slot >> 2) % 4 * 192, 192,192, 0,0,192,192);
     const base = ctx.getImageData(0,0,192,192).data;
+    const bg = spec.artId ? cleanMask(spec.artId, true) : null;
+    if (bg) for (let i=0;i<bg.length;i++) if (bg[i]) base[i*4+3] = 0;
     clearMatte(spec.artId,192,i=>base[i*4+3] && base.subarray(i*4,i*4+3),i=>{base[i*4+3]=0;});
     cleanOutline(192, (i,test) => test ? base[i*4+3] : base.subarray(i*4,i*4+3),
       (i,c) => { if (c) base.set(c,4*i); else base[i*4+3]=0; });
