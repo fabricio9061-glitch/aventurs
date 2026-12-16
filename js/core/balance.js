@@ -543,6 +543,9 @@
       if (ef.type === 'fear') { out.attackPenalty += k(2); out.damagePenalty += k(1); }
       if (ef.type === 'grab') out.attackPenalty += k(2);
       if (ef.type === 'corrode') out.armorPenalty += k(2);
+      // v3.108.0: más variedad (Anibal): debilitado pega menos; armadura rota (garras, mordidas, golpes)
+      if (ef.type === 'weak') out.damagePenalty += k(2);
+      if (ef.type === 'shred') out.armorPenalty += k(2);
       if (ef.type === 'rally') { out.attackPenalty -= v; out.damagePenalty -= v; }
       if (ef.type === 'guard') out.defensePenalty -= v;
       // v3.11: desequilibrado (Embestida, Polvo de hada): -N de precisión hasta su próximo ataque; expuesto: -N de defensa
@@ -596,7 +599,7 @@
   // ceguera, silencio, miedo, aturdido...) con los turnos que le quedaban, hasta la próxima pelea.
   // Se va con una poción o pergamino que cure (o si caés y te llevan al pueblo).
   // Lo que es de ese momento (fuego, derribado, atrapado, en guardia, mejoras) se termina con la pelea.
-  const LINGER = ['poison', 'bleed', 'cold', 'curse', 'corrode', 'blind', 'silence', 'stun', 'fear', 'shock'];
+  const LINGER = ['poison', 'bleed', 'cold', 'curse', 'corrode', 'weak', 'shred', 'blind', 'silence', 'stun', 'fear', 'shock'];
   function lingering(unit) {
     const list = (unit && Array.isArray(unit.effects)) ? unit.effects : [];
     return list

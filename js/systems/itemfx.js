@@ -24,9 +24,9 @@
   'use strict';
 
   // v2.5: también lo que te dejan las criaturas (derribado, miedo, atrapado, ácido, maldición, aturdido)
-  const BAD = ['bleed', 'poison', 'fire', 'cold', 'shock', 'blind', 'silence', 'prone', 'fear', 'grab', 'corrode', 'curse', 'stun'];
+  const BAD = ['bleed', 'poison', 'fire', 'cold', 'shock', 'blind', 'silence', 'prone', 'fear', 'grab', 'corrode', 'weak', 'shred', 'curse', 'stun'];
   const COMBAT_ONLY = ['buff', 'escape', 'damage', 'stun', 'curse', 'survivor'];
-  const WORD = { poison: 'el veneno', fire: 'el fuego', cold: 'el frío', shock: 'los rayos', bleed: 'el sangrado', blind: 'la ceguera', silence: 'el silencio', prone: 'caer al suelo', fear: 'el miedo', grab: 'quedar atrapado', corrode: 'el ácido', curse: 'las maldiciones', stun: 'quedar aturdido' };
+  const WORD = { poison: 'el veneno', fire: 'el fuego', cold: 'el frío', shock: 'los rayos', bleed: 'el sangrado', blind: 'la ceguera', silence: 'el silencio', prone: 'caer al suelo', fear: 'el miedo', grab: 'quedar atrapado', corrode: 'el ácido', weak: 'la debilidad', shred: 'la armadura rota', curse: 'las maldiciones', stun: 'quedar aturdido' };
   const ELEMENT_WORD = { fire: 'de fuego', cold: 'de hielo', shock: 'eléctrico', poison: 'venenoso' };
   const FX_ELEMENT = { fire: 'fire', cold: 'ice', ice: 'ice', shock: 'shock', poison: 'poison', holy: 'holy' };
   const BUFF_ICON = { dodge: 'boot', damage: 'swords', armor: 'shield', precision: 'target', defense: 'boot', speed: 'boot', regen: 'heal', reflect: 'spark', invisible: 'eye', immune: 'star', invincible: 'crown', thornproof: 'shield', resist: 'star' };
@@ -158,6 +158,8 @@
       fear: { icon: 'warning', label: `Miedo (−${k(2)} de precisión, −${k(1)} de daño)` },
       grab: { icon: 'lock', label: `Atrapado (no puede huir, −${k(2)} de precisión)` },
       corrode: { icon: 'poison', label: `Ácido (−${k(2)} de armadura)` },
+      weak: { icon: 'fist', label: `Debilitado (−${k(2)} de daño)` }, // v3.108.0
+      shred: { icon: 'shield', label: `Armadura rota (−${k(2)} de armadura)` },
       rally: { icon: 'arrow-up', label: `Envalentonado (+${ef.value || 1} de precisión y daño)` },
       guard: { icon: 'shield', label: `En guardia (+${ef.value || 3} de defensa)` },
       vigor: { icon: 'heart', label: `Vigor (+${ef.value || 0} de vida máxima)` }, // v3.21.7

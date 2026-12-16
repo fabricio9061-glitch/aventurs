@@ -1336,7 +1336,7 @@
     for (const id of Object.keys(x._cds)) if (x._cds[id] > 0) x._cds[id] -= 1;
   }
 
-  const LASTING = ['stun', 'grab', 'fear', 'blind', 'prone', 'curse', 'corrode', 'silence', 'noheal'];
+  const LASTING = ['stun', 'grab', 'fear', 'blind', 'prone', 'curse', 'corrode', 'weak', 'shred', 'silence', 'noheal'];
   function playerHas(type) {
     const p = A.State.player;
     // v3.44.5: los efectos se acumulan (sin tope desde v3.45.2)
@@ -1349,12 +1349,17 @@
     const statusOf = sk.act === 'debuff' ? sk.status : sk.onHit && sk.onHit.save ? sk.onHit.type : null;
     if (sk.act === 'debuff') {
       if (sk.magicOnly && !(p && p.hasMagic)) return 0;
+      if (sk.status === 'manaburn') return p && p.hasMagic && (p.mana || 0) > 0 ? 1.3 : 0.7;
+      if (sk.status === 'dispel') return p && (p.effects || []).some((e) => DISPELLABLE.includes(e.type)) ? 1.8 : 0.7;
       if (playerHas(sk.status) || k.immune(p, sk.status)) return 0;
       // v3.46.4: si ya lo tenés, mejor pegarte que gastar el turno en sumarte otra carga
       if (p && (p.effects || []).some((e) => e.type === sk.status)) return 0.5;
     }
     // v3.46.4: después de un hechizo sin daño, le toca pegar (si no, se pasaría la pelea maldiciendo)
     if (sk.act === 'debuff' && x._prevAct === 'debuff') return 0.5;
+    // v3.108.0: si tenés mejoras, la que te las saca va primero; la que te chupa maná, si te queda
+    if (sk.dispel && p && (p.effects || []).some((e) => DISPELLABLE.includes(e.type))) return 1.8;
+    if (sk.manaBurn && p && p.hasMagic && (p.mana || 0) > 0) return 1.3;
     if (sk.when === 'hurt' && !hurt(x)) return 0;
     switch (sk.act) {
       case 'heal': return 2;
@@ -1507,6 +1512,9 @@
     const p = A.State.player;
     if (sk.drain && x.hp > 0 && info.dmg > 0) k.healEnemy(x, Math.round(info.dmg * sk.drain), { say: '{E} recupera {n} de vida.', skill: sk.id });
     if (sk.steal && !info.toPet) stealCoins(x, k);
+    // v3.108.0: otros golpes que no son bajar defensa: te chupa el maná o te saca las mejoras
+    if (sk.manaBurn && victim === p && !info.toPet) burnMana(sk, x, k, p);
+    if (sk.dispel) dispelOn(victim, k, sk, x);
     const oh = sk.onHit;
     if (!oh) return;
     const alive = victim === p ? p.hp > 0 : victim.health > 0;
@@ -1524,6 +1532,36 @@
     if (k.immune(p, oh.type)) { k.status(p, oh.type, { turns: oh.turns, value, source: x.id, look: sk.id }); return; } // avisa que no le afecta
     const ok = k.save(x, oh.save, { label: sk.name, dcMod: sk.dcMod, resist: sk.resist, fail: sk.fail });
     if (!ok) k.status(p, oh.type, { turns: oh.turns, value, source: x.id, quiet: !!sk.fail, look: sk.id });
+  }
+
+  /** v3.108.0: te saca maná (un pedazo del máximo, nunca menos que el nivel de la criatura). */
+  function burnMana(sk, x, k, p) {
+    if (!p || !(p.maxMana > 0) || !(p.mana > 0) || p.hp <= 0) return;
+    const n = Math.min(p.mana, Math.max(x.tier || 1, Math.round(p.maxMana * sk.manaBurn)));
+    p.mana -= n;
+    k.log('enemy', {
+      text: `${x.displayName} te saca ${n} de maná.`,
+      fx: { kind: 'status', target: 'player', effect: 'manaburn', src: sk.id },
+      say: { text: fill(sk.burnSay || '{E} te chupa la magia: perdés {n} de maná.', x, { n }), tone: 'bad' },
+    });
+  }
+  // Lo bueno que se puede sacar de encima (pociones, ánimo, guardia, furia)
+  const DISPELLABLE = ['buff', 'rally', 'guard', 'fury'];
+  /** v3.108.0: le borra las mejoras al que recibe el golpe. */
+  function dispelOn(victim, k, sk, by) {
+    if (!victim || !victim.effects) return false;
+    const gone = victim.effects.filter((e) => DISPELLABLE.includes(e.type));
+    if (!gone.length) return false;
+    victim.effects = victim.effects.filter((e) => !DISPELLABLE.includes(e.type));
+    const p = A.State.player;
+    const who = victim === p ? 'player' : k.fxKey(victim);
+    const txt = victim === p ? 'Se te van todas las mejoras.' : `${cap(noun(victim))} pierde sus mejoras.`;
+    k.log(isPet(by) ? 'pet' : 'enemy', {
+      text: txt,
+      fx: { kind: 'status', target: who, effect: 'dispel', src: sk.id },
+      say: { text: sk.dispelSay ? fill(sk.dispelSay, by) + ' ' + txt : txt, tone: victim === p ? 'bad' : 'good' },
+    });
+    return true;
   }
 
   function stealCoins(x, k) {
@@ -1604,6 +1642,18 @@
       if (sk.extra === 'stone' && A.Ident && A.Ident.stoneGaze(sk, x, k)) return;
       // v3.52: target = a quién va (la habilidad viaja hasta ahí y se ve)
       k.log('enemy', { text: `${x.displayName} usa ${sk.name}.`, fx: { kind: 'cast', actor: k.fxKey(x), target: 'player', skill: sk.id, look: sk.id }, say: { text: fill(sk.use, x), tone: 'bad' } });
+      // v3.108.0: chupar maná o sacarte las mejoras, si no lo resistís
+      if (SPECIAL_DEBUFF[sk.status]) {
+        const ok2 = k.save(x, sk.save, { label: sk.name, dcMod: (sk.dcMod || 0) + (A.Ident ? A.Ident.dcBonus(x) : 0), resist: sk.resist, fail: sk.fail, look: sk.id });
+        if (!ok2) {
+          // si no tenés maná (o mejoras) que sacarte, te saca fuerza: quedás débil
+          const had = sk.status === 'manaburn' ? p.hasMagic && (p.mana || 0) > 0 : (p.effects || []).some((e) => DISPELLABLE.includes(e.type));
+          if (sk.status === 'manaburn' && had) burnMana({ manaBurn: sk.value || 0.3, burnSay: sk.burnSay, id: sk.id }, x, k, p);
+          if (sk.status === 'dispel' && had) dispelOn(p, k, sk, x);
+          if (!had || sk.status === 'dispel') k.status(p, 'weak', { turns: 2, value: 1, source: x.id, look: sk.id });
+        }
+        return;
+      }
       const value = valueFor(sk.status, x.tier);
       if (k.immune(p, sk.status)) { k.status(p, sk.status, { turns: sk.turns, value, source: x.id, look: sk.id }); return; }
       const ok = k.save(x, sk.save, { label: sk.name, dcMod: (sk.dcMod || 0) + (A.Ident ? A.Ident.dcBonus(x) : 0), resist: sk.resist, fail: sk.fail, look: sk.id });
@@ -1784,8 +1834,12 @@
     return true;
   }
 
+  const SPECIAL_DEBUFF = { manaburn: true, dispel: true };
   function petStatusOn(t, type, turns, tier, k, source) {
     if (!type || !t || t.hp <= 0) return;
+    // v3.108.0: de mascota, "chupar maná" le corta la magia un turno y "sacar mejoras" se las borra
+    if (type === 'dispel') { dispelOn(t, k, { id: source }, A.State.player && A.State.player.pet); return; }
+    if (type === 'manaburn') { type = 'silence'; turns = 1; }
     k.status(t, type, { turns: type === 'stun' && t.category === 'boss' ? 1 : turns, value: valueFor(type, tier), source });
   }
 
@@ -1804,6 +1858,9 @@
         },
         onHit: (info) => {
           if (sk.drain && info.dmg > 0) k.healPet(Math.round(info.dmg * sk.drain));
+          if (sk.dispel && t.hp > 0) dispelOn(t, k, sk, pet);
+          // v3.108.0: las criaturas no gastan maná: a ellas les corta la magia un turno
+          if (sk.manaBurn && t.hp > 0 && Math.random() < 0.5) petStatusOn(t, 'silence', 1, tier, k, sk.id);
           const oh = sk.onHit;
           if (oh && t.hp > 0 && Math.random() < (oh.save ? 0.5 : oh.chance || 1)) petStatusOn(t, oh.type, oh.turns, tier, k, sk.id);
         },

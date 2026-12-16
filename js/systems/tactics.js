@@ -570,7 +570,7 @@
   // ============================================================
 
   // Lo que te baja la defensa o la armadura
-  const BREAKS = ['prone', 'exposed', 'corrode', 'cold', 'curse'];
+  const BREAKS = ['prone', 'exposed', 'corrode', 'shred', 'cold', 'curse'];
   function breakStatus(sk) {
     if (!sk) return null;
     const t = sk.act === 'debuff' || sk.act === 'breath' || sk.act === 'quake' ? sk.status : sk.onHit ? sk.onHit.type : null;

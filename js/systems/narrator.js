@@ -175,7 +175,7 @@
     cold: 'El frío te entumece los músculos.', shock: 'Una corriente te recorre el cuerpo.', blind: 'No ves nada.', silence: 'Te quedás sin voz.',
     // v2.5
     stun: 'Quedás aturdido: perdés el próximo turno.', curse: 'Una maldición cae sobre vos.', prone: 'Caés al suelo: te cuesta defenderte.',
-    fear: 'El miedo te paraliza las manos.', grab: 'Quedás atrapado: no podés huir.', corrode: 'El ácido te carcome la armadura.',
+    fear: 'El miedo te paraliza las manos.', grab: 'Quedás atrapado: no podés huir.', corrode: 'El ácido te carcome la armadura.', weak: 'Te tiemblan los brazos: pegás más flojo.', shred: 'Te rompe la armadura: te protege menos.',
     stagger: 'Quedás desequilibrado: tu próximo ataque sale torcido.', exposed: 'Quedás expuesto: te cuesta defenderte.',
     noheal: 'Te curás la mitad mientras dure la herida maldita.', // v3.15
   };
@@ -184,7 +184,7 @@
     cold: 'El frío entumece a {e}.', shock: 'Una corriente recorre a {e}.', blind: '{E} no ve nada.', silence: '{E} se queda sin voz.',
     // v2.5
     stun: '{E} queda aturdido: pierde su próximo turno.', curse: 'Una maldición cae sobre {e}.', prone: '{E} cae al suelo.',
-    fear: '{E} tiembla de miedo.', grab: '{E} queda atrapado.', corrode: 'El ácido carcome la coraza de {e}.',
+    fear: '{E} tiembla de miedo.', grab: '{E} queda atrapado.', corrode: 'El ácido carcome la coraza de {e}.', weak: '{E} queda débil: pega más flojo.', shred: 'La coraza de {e} queda rota.',
     stagger: '{E} queda desequilibrado: su próximo ataque sale torcido.', exposed: '{E} queda expuesto: se defiende peor.',
     noheal: '{E} se cura la mitad.',
   };

@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.116.0: habilidades de criaturas más variadas
+
+Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos nuevos y 41 habilidades propias cambiaron:
+
+- **Debilitado**: −2 de daño (Muñeco de trapo de la bruja, Perfume, Mano de niebla, Ala rota…).
+- **Armadura rota**: −2 de armadura (Colmillos de mamut, Pasar por encima, Hachazo salvaje, Pinza titánica, Mazo de la cola…).
+- **Te saca maná** (Beso robado, Eco, Cobrar el pasaje, Nombre olvidado…). Si no tenés maná, quedás débil.
+- **Te borra las mejoras** (Quiero lo tuyo, Deshacer, Error del sistema, Abanico de seda…).
+
+Antes había 57 habilidades que bajaban defensa y 3 que bajaban armadura; ahora 35 bajan defensa, 17 armadura, 15 el daño, 5 sacan maná y 4 borran mejoras. Las mascotas que las tienen: "sacar maná" le corta la magia un turno a la criatura y "borrar mejoras" le saca su guardia o su ánimo. Debilitado y armadura rota se curan con lo mismo que el resto y siguen después de la pelea como el ácido.
+
 ## Versión 3.115.0: alfas, campeones y brillantes con los dibujos nuevos
 
 - Pedido de Anibal: revisar si los alfas/campeones y los brillantes quedan bien con los sprites nuevos. No se tocó ningún dibujo, solo cómo se pintan encima.
