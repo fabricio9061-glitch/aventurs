@@ -2370,6 +2370,8 @@
   function icon(name, opts = {}) {
     const medal = regionMedal(name);
     if (medal) return imgTag(medal, opts.size || 20, ['px-icon', 'px-region', opts.cls || ''].filter(Boolean).join(' '));
+    // v3.151.0: js/core/iconos-reliquia.js pone acá los íconos con dibujo nuevo
+    if (A.IconOverride) { const o = A.IconOverride(name, opts); if (o) return o; }
     const def = ICONS[name];
     if (!def) return '';
     const url = renderCustom(`icon:${name}`, def.d, def.p);
