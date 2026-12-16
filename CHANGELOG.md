@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.111.0: el Bestiario como libro
+## Versión 3.112.0: el Bestiario como libro
 
 - Pedido de Anibal: cambió de opinión y prefirió el boceto A. El Bestiario ahora es un **libro abierto**.
 - **Hoja izquierda:** las criaturas del nivel elegido, en tarjetas. **Hoja derecha:** la ficha de la que tocás (vida, daño, precisión, armadura, velocidad, dónde vive, cuántas venciste y, si la conocés a fondo, cómo pelea, sus habilidades y qué suelta).

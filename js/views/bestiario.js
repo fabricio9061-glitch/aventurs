@@ -1,6 +1,6 @@
 /* ============================================================
    Aventurs — Bestiario en ventana propia
-   v3.103.0 vitrina oscura; v3.111.0 libro abierto (boceto A, Anibal):
+   v3.103.0 vitrina oscura; v3.112.0 libro abierto (boceto A, Anibal):
    a la izquierda las criaturas del nivel, a la derecha la ficha de la
    elegida, y los niveles como separadores al costado del libro.
    - Cambiar de criatura no vuelve a dibujar la ventana.

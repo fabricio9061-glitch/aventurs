@@ -1,4 +1,4 @@
-/* v3.111.0: Bestiario como libro abierto (boceto A): criaturas del nivel a
+/* v3.112.0: Bestiario como libro abierto (boceto A): criaturas del nivel a
    la izquierda, ficha a la derecha, niveles como separadores al costado */
 .modal.bkb {
   position: relative; flex-direction: row; overflow: visible;
