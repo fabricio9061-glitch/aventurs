@@ -3794,7 +3794,6 @@
   // ============================================================
 
   const cache = new Map();
-  let animSeed = 0;
 
   // v3.31: las criaturas también se mueven en loop. Cuadro 1 = respira
   // (o aletea / flota), cuadro 2 = parpadea. Los que vuelan o flotan suben
@@ -4522,7 +4521,8 @@
       const tag = spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
       return opts.silhouette ? tag : hdTag(tag, spec, opts.size || 48);
     }
-    return hdTag(animTag(spec, opts.size || 48, cls, e.id || e.name || ''), spec, opts.size || 48);
+    const seed = `${(enemyOrId && typeof enemyOrId === 'object' && enemyOrId.instanceId) || e.id || e.name || ''}|${opts.seed || ''}`;
+    return hdTag(animTag(spec, opts.size || 48, cls, seed), spec, opts.size || 48);
   }
 
   // v3.31: la criatura en loop, igual que los héroes (3 dibujos apilados, css/personajes.css)
@@ -4946,8 +4946,9 @@
 
   function animTag(spec, size, cls, seed) {
     const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
-    animSeed = (animSeed + 1) % 7;
-    const delay = -((hashStr(String(seed)) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
+    // v3.121.0: el desfase sale solo del dibujo (antes sumaba un contador que cambiaba en cada
+    // redibujo: el html nunca era igual y la pelea/ficha se rehacían enteras a cada rato)
+    const delay = -((hashStr(String(seed)) % 37) * 0.13).toFixed(2);
     const c = ['px-sprite', cls, 'px-anim', FLOATERS.has(spec.plan) ? 'px-float' : '', size < 60 ? 'px-soft' : ''].filter(Boolean).join(' ');
     return `<span class="${c}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
   }
@@ -5038,8 +5039,7 @@
     const base = heroSpec(raceId, opts.weapon);
     if (opts.still) return hdTag(spriteTag(urlForSpec(base), size, cls), base, size);
     const f = [0, 1, 2].map((i) => urlForSpec(heroSpec(raceId, opts.weapon, i)));
-    animSeed = (animSeed + 1) % 7;
-    const delay = -((hashStr(raceId) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
+    const delay = -((hashStr(`${raceId}|${opts.seed || ''}`) % 37) * 0.13).toFixed(2);
     return hdTag(`<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`, base, size);
   }
 
@@ -5065,7 +5065,7 @@
   function heroFor(player, opts = {}) {
     if (!player) return '';
     const w = player.equipment && player.equipment.weapon && A.Data ? A.Data.getById('weapons', player.equipment.weapon) : null;
-    return heroHtml(player.raceId, { ...opts, weapon: weaponKindOf(w) });
+    return heroHtml(player.raceId, { seed: player.hid || player.id || player.name || '', ...opts, weapon: weaponKindOf(w) });
   }
 
   function clearCache() { cache.clear(); hdFrames.clear(); hdSheets.clear(); }

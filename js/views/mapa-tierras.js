@@ -298,10 +298,22 @@
   const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12 };
 
   let cache = { key: '', html: '' };
+  // v3.121.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
+  // se guarda en el navegador y la próxima vez sale enseguida (con otra versión del juego se rehace)
+  const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\d.]+)/)) || [])[1] || '';
+  const STORE = 'aventurs:map-lands';
+  function stored(key) {
+    try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.key === key ? s.html : null; } catch (e) { return null; }
+  }
+  function store(key, out) {
+    try { localStorage.setItem(STORE, JSON.stringify({ key, html: out })); } catch (e) { /* sin lugar: se calcula cada vez */ }
+  }
   /** Todo el dibujo de las tierras (va debajo de los caminos y los lugares). */
   function html(pos, regions, W, H) {
     const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
     if (cache.key === key) return cache.html;
+    const kept = stored(`${VER}|${key}`);
+    if (kept) { cache = { key, html: kept }; return kept; }
     const M = compute(pos, regions, W, H);
     const { used, nx, ny, F, nodeD, roadD } = M;
     const rnd = seeded(7331);
@@ -360,6 +372,7 @@
         ${titles.join('')}
       </g>`;
     cache = { key, html: out };
+    store(`${VER}|${key}`, out);
     return out;
   }
 

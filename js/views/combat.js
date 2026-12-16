@@ -182,6 +182,7 @@
     }));
 
     const root = layout === 'arena' ? mainEl.querySelector('.combat-view.cb') : null;
+    let changedAny = !root;
     if (!root) {
       layout = 'arena';
       resultFor = null;
@@ -200,6 +201,7 @@
     } else {
       for (const k of SECTIONS) {
         if (lastHtml[k] === secs[k]) continue;
+        changedAny = true;
         const old = root.querySelector(`[data-sec="${k}"]`);
         const tpl = document.createElement('template');
         tpl.innerHTML = secs[k].trim();
@@ -219,7 +221,12 @@
 
     // v3.1: con muchos en la pelea, la crónica vuelve abajo (si no, la arena no entra).
     // Si igual los botones quedan fuera de la pantalla, abajo hasta que termine esta pelea.
-    const view = mainEl.querySelector('.combat-view.cb.is-arena');
+    // v3.121.0: si no cambió nada de lo dibujado (ni la ventana), no se vuelve a medir la arena:
+    // cada medida obliga al navegador a recalcular todo y eso hacía ir la pelea a tirones
+    const fitKey = `${c.id}|${window.innerWidth}x${window.innerHeight}|${logOpen}|${unitCount(c)}|${crowdedFor}`;
+    const refit = changedAny || fitKey !== lastFitKey;
+    lastFitKey = fitKey;
+    const view = refit ? mainEl.querySelector('.combat-view.cb.is-arena') : null;
     if (view) {
       // v3.19.2: crónica escondida a la derecha (se abre con la flecha)
       const drawer = drawerMode();
@@ -377,6 +384,7 @@
     return false;
   }
 
+  let lastFitKey = ''; // v3.121.0
   let crowdedFor = null; // v3.1: id de la pelea que ya no entraba con la crónica al costado
 
   /** v3.1: cuántos hay en la arena (héroes, mascotas y criaturas). */
