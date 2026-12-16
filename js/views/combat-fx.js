@@ -520,6 +520,7 @@
       spawn(`fx-skill-pill ${passive ? 'is-passive' : 'is-active'}`, r.left + r.width / 2, r.top - (passive ? 4 : 10),
         `${pxIcon(data.icon || 'star', passive ? 14 : 18)}<span>${esc(data.name)}</span>`, passive ? 1300 : 1600);
       playCardFx(sk.on, passive ? 'fx-skill-pas' : 'fx-skill-act', passive ? 700 : 900);
+      if (!sk.hero && A.SealFx?.creature(r, data)) return;
       if (!passive) {
         const ring = spawn('fx-skill-ring', r.left + r.width / 2, r.top + r.height / 2, null, 800);
         if (ring) ring.style.setProperty('--c', /poison|acid/.test(data.icon || '') ? '#6fbf3a' : /bleed/.test(data.icon || '') ? '#d0342c' : /fire/.test(data.icon || '') ? '#ff8a2a' : /cold|ice/.test(data.icon || '') ? '#7cc6ff' : '#f2c14e');
@@ -538,7 +539,7 @@
     // v3.25: cada pasiva de raza tiene su dibujo (js/views/pasivas-fx.js)
     if (A.PassiveFx) A.PassiveFx.play(entry, at - t, me);
     // v3.69: cada técnica, hechizo y habilidad de criatura con su dibujo (js/views/firmas-fx.js)
-    if (A.SignFx) A.SignFx.play(entry, at - t, me);
+    const sealed = A.SignFx?.play(entry, at - t, me);
     // v3.32: cada cosa suena (js/core/sonido.js)
     if (A.Sound) A.Sound.fight(entry, { at: at - t, dice: entry._diceAt != null ? entry._diceAt - t : null, style: fx.kind === 'attack' ? (entry._style || (entry._style = attackStyle(entry))) : null });
 
@@ -590,7 +591,7 @@
         if (entry._diceAt != null) showDice(entry, entry._diceAt);
         if (!fx.chain && !fx.orbital) {
           playCardFx(fx.actor || me, 'fx-cast', CAST_MS + 120);
-          castGlow(fx.actor || me, fx.element);
+          if (!sealed) castGlow(fx.actor || me, fx.element);
         }
         // v3.16: el hechizo viaja de quien lo lanza a quien lo recibe
         // v3.73: si la habilidad tiene su propio dibujo (firmas-fx.js), el genérico no se dibuja encima
@@ -624,7 +625,7 @@
       }
       case 'cast': {
         playCardFx(fx.actor || me, 'fx-cast', 480);
-        castGlow(fx.actor || me, fx.element || 'arcane');
+        if (!sealed && !fx.skill) castGlow(fx.actor || me, fx.element || 'arcane');
         // v3.52: la habilidad viaja hasta su blanco (polvo, red, ondas, corazones, rayo de los ojos...)
         if (A.SkillFx) A.SkillFx.cast(entry, at - t);
         break;
@@ -642,7 +643,10 @@
             // v3.28.3: el Apoyo orbital ya tiene su cartel de pasiva arriba (no lo repetimos)
             if (entry.passive !== 'mente_expansiva') floatText(k, fx.label || 'Mejora', 'is-status is-buff', -20, fx.icon || 'star');
             const own = A.SignFx ? A.SignFx.owns(entry) : null; // v3.73: con dibujo propio, sin el brillo genérico
-            if (!(own && own.aura)) { buffAura(k); playCardFx(k, 'fx-heal', 500); }
+            if (!(own && own.aura)) {
+              if (!entry.passive && !A.SealFx?.status(spriteRect(k), 'buff')) buffAura(k);
+              playCardFx(k, 'fx-heal', 500);
+            }
           }
         });
         break;
@@ -661,7 +665,10 @@
           for (const k of [fx.target].concat(Array.isArray(fx.also) ? fx.also : [])) {
             const name = (A.SkillFx && A.SkillFx.label(fx.src, fx.effect)) || effectName(fx.effect);
             floatText(k, name, `is-status is-status-${fx.effect}`, 0, statusIcon(fx.effect));
-            const own = fx.src && A.SkillFx ? A.SkillFx.land(k, fx.src, fx.effect) : false;
+            // Los pergaminos de control anuncian el estado sin fx.src.
+            const control = fx.effect === 'stun' && {enredar:'vines', terror:'dark'}[entry.sign?.spell];
+            const own = (control && A.PixelFx?.hit(control, spriteRect(k))) ||
+              (fx.src && A.SkillFx && A.SkillFx.land(k, fx.src, fx.effect));
             if (!own) effectFx(k, fx.effect, 9, true);
           }
         });
@@ -1235,8 +1242,9 @@
     const c = centerOf(key);
     if (!c) return;
     const { r, x, y } = c;
-    const kind = {poison:'poison', corrode:'poison', bleed:'bleed', guard:'guard', curse:'dark'}[effect];
+    const kind = {fire:'fire', cold:'ice', shock:'shock', poison:'poison', corrode:'poison', bleed:'bleed', guard:'guard', curse:'dark'}[effect];
     if (kind && A.PixelFx?.hit(kind, r, false, !big)) return;
+    if (A.SealFx?.status(r, effect)) return;
     const rnd = (a, b) => a + Math.random() * (b - a);
     switch (effect) {
       case 'poison': case 'corrode': {

@@ -2,12 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.124.0: la pelea cambia solo la tarjeta que cambió
+## Versión 3.125.0: la pelea cambia solo la tarjeta que cambió
 
 - Sigue el pedido de Anibal de que el juego no vaya a tirones.
 - Antes, cuando le pegabas a una criatura, se volvían a armar **las 6 tarjetas** de la arena (dibujos, animaciones, todo). Ahora se cambia solo la tarjeta de quien cambió; las demás siguen como estaban, con su animación sin cortarse. Medido en una pelea de 6: de 72 tarjetas rehechas a 16.
 - Si cambia la forma de la arena (alguien cae y desaparece, entra un invocado), se rehace entera como antes.
 - El CSS se midió: el navegador tarda 17 ms en leerlo al abrir el juego y casi no influye en la pelea, así que no se tocó.
+## Versión 3.124.0 — Magia, técnicas y pasivas en pixel art
+
+- Las 18 razas tienen un emblema animado. Las activas se muestran a la derecha del personaje y las pasivas a la izquierda. Los siete rangos de escuela cambian el dibujo que rodea al emblema.
+- Los hechizos comunes usan símbolos por familia. Las habilidades anunciadas de criaturas y mascotas usan el símbolo de su categoría. Los rasgos permanentes sin evento siguen sin interrumpir la pelea.
+- Nuevos impactos y estados en pixel art. Se conservan los recorridos, las cifras y los tiempos de combate.
 
 ## Versión 3.123.0 — Diez efectos nuevos en pixel art
 

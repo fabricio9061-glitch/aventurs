@@ -210,7 +210,7 @@
         const fresh = tpl.content.firstElementChild;
         if (!old || !fresh) continue;
         if (k === 'arena' && patchArena(old, fresh)) {
-          // v3.124.0: solo se rehacen las tarjetas que cambiaron (las demás siguen con su dibujo y su animación)
+          // v3.125.0: solo se rehacen las tarjetas que cambiaron (las demás siguen con su dibujo y su animación)
         } else if (k === 'loglist') {
           const stick = old.scrollTop + old.clientHeight >= old.scrollHeight - 40;
           const prevTop = old.scrollTop;
@@ -380,7 +380,7 @@
   }
 
   /**
-   * v3.124.0: la arena se actualiza por partes. Si quedó la misma forma (mismos lados y mismas
+   * v3.125.0: la arena se actualiza por partes. Si quedó la misma forma (mismos lados y mismas
    * tarjetas en el mismo orden), solo se cambia cada tarjeta cuyo html cambió; las otras no se
    * tocan (antes se rehacían todas: dibujos nuevos, animaciones que arrancaban de cero, tirones).
    * Devuelve false si hay que cambiar la arena entera.
