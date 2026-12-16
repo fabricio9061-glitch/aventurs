@@ -514,6 +514,7 @@
         P.put(hx - hr + 0.6, hy + hr * 0.3, 'k');
         P.put(hx - hr + 1.6, hy + hr * 0.55, 'o');
       }
+      if (o.creature) pelage(P, o, hx, hy, hr);
       // ojo
       const ex = hx - hr * 0.42, ey = hy - hr * 0.28;
       if (o.eyePatch) P.ell(ex + 0.5, ey + 0.4, 1.5, 1.3, o.eyePatch); // v3.7: panda
@@ -1465,6 +1466,7 @@
     }
 
     if (o.hero) heroBody(P, o, S, skinKey);
+    else if (o.creature) regalia(P, o, S);
 
     // cabeza(s)
     const heads = o.heads === 2 ? [16 - hr * 1.3, 16 + hr * 1.3] : [16]; // v3.31: el ettin con las dos cabezas separadas
@@ -1476,6 +1478,7 @@
     if (o.shield) shield(P, handOf(-wSide), o.shield);
 
     if (o.hero) heroTop(P, o, S, skinKey);
+    else if (o.creature) crest(P, o, S);
     if (o.breath) P.shiftDown(o.breathY != null ? o.breathY : tt + 2.5);
 
     if (o.fire) for (const [x, y] of [[16 - sh - 1, tt - 1], [16 + sh + 1, tt - 1.5], [16 - sh, tt - 3], [16 + sh - 0.5, tt - 3.5]]) {
@@ -3779,7 +3782,7 @@
     if (e.shiny) for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = shinyHex(p[k]);
     // v3.12: la élite (y los jefes en su forma suprema) se ve dorada, con los ojos rojos
     if (e.elite) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = goldHex(p[k]); p.e = '#ff2a2a'; }
-    return { plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
+    return { creature: e.id || e.species || ov.t || 'custom', plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
   }
 
   // ============================================================
@@ -3904,18 +3907,325 @@
     return { cols, w: W };
   }
 
+  // Centinela. Las piezas se pintan antes de animar para que sigan al cuerpo.
+  function regalia(P, o, S) {
+    const { sh, tt:y, tb, wa } = S;
+    const id = o.creature, n = hashStr(id) >>> 0;
+    const royal = /rey_|reina_|senor_|archimago|satanas|momia_real|dominacion|principado|soberbia/.test(id);
+    const steel = /robot|soldado|exterminador|cab_|caballero|draconido|potestad|centinela|comandante|titan/.test(id) || o.outfit === 'armor';
+    const magic = /mago|sacerdote|nigromante|lich|bruja|djinn|cultista|heraldo|aprendiz|angel|virtud|dios|hada|coro/.test(id) || o.outfit === 'robe';
+    const wild = /yeti|gigante|ogro|troll|orco|minotauro|ettin|ciclope|licantropo|osgo|gargola|necrofago|demonio|balrog|gula|ira/.test(id);
+    const pirate = /pirata|grumete|contramaestre|contrabandista|bandido|cazador|barquero|goblin/.test(id);
+    const trim = royal ? 'a' : steel ? 'm' : magic ? 'cl' : wild ? 'h' : pirate ? 'wd' : 'cl';
+    const jewel = steel ? 'g' : magic ? 'e' : 'a';
+    const left = n % 2 ? 1 : -1;
+    if (o.body === 'skeleton' && !royal) {
+      P.line([[12,y],[16,y+2],[20,y]],0.7,0.45,'cl');
+      P.line([[19,y],[22,y+3],[24,y+2]],1,0.2,'cl');
+      return;
+    }
+    for (const d of [-1,1]) {
+      const x = 16 + sh*d;
+      if (steel || royal || wild || d === left) {
+        const rise = (steel || wild ? 2 : 1) + ((n >> 4) & 3)*0.45;
+        const reach = 1.5 + (n % 4)*0.45;
+        const pt = (u,v) => [x+d*u,y+v];
+        P.poly([pt(-2,1),pt(-1,-1),pt(reach,-rise),pt(reach+0.5,1),pt(reach+1,3.5),pt(-1,2.6)],trim);
+        P.poly([pt(-1,0),pt(reach,-rise),pt(reach,0.2),pt(0,1)],wild?'c':steel?'m':'a');
+        if (wild || steel) {
+          for(let j=0;j<3;j++) P.poly([pt(j-1,1),pt(j+1,1),pt(j+1.2,4.8-j*0.6)],j===1 ? trim : trim+'~');
+          if (/demon|ira|troll|draconido|abismo/.test(id)) P.poly([pt(0,0),pt(3.5,-4.6),pt(2,0)],'t');
+        }
+      }
+      if (magic || royal) {
+        P.poly([[16,y+3],[x,y-3-n%3],[x-d,y+2],[16,y+5]],'cl2');
+        P.line([[x,y-2-n%3],[x-d,y+1],[16,y+4]],0.45,0.35,'a');
+        P.line([[16+d,y+4],[16+d*(wa-1),tb],[16+d*(wa+1),27]],0.55,0.35,'cl2');
+      } else if (steel) {
+        for(let j=0;j<2;j++) P.poly([[16,y+3+j*2],[x,y+1+j*2],[x-d,y+3+j*2],[16,y+5+j*2]],j?'m~':'m');
+      }
+    }
+    if (!magic && !steel) {
+      P.line([[16-sh*left,y],[16,y+3],[16+(wa-1)*left,tb-1]],0.85,0.65,pirate?'wd':'cl2');
+      if (wild) for(let j=-1;j<=1;j++) P.poly([[15+j*2,y+2],[17+j*2,y+2],[16+j*2,y+5-Math.abs(j)]],'t');
+      if (pirate) {
+        P.rect(16+left*wa-1.5,tb-2,3,3.5,'wd');
+        P.put(16+left*wa,tb-1,'a');
+        P.poly([[16-wa,tb-2],[16+wa,tb-1],[16+wa+3,tb+2],[16+wa,tb],[16-wa,tb]],'r');
+      }
+    }
+    if (!wild) {
+      const h=y+3;
+      P.poly([[14,h],[16,h-2],[18,h],[16,h+2.5]],royal?'a':'cl2');
+      P.dot(16,h,1,jewel); P.fine(15.5,h-0.5,'hl');
+    }
+  }
+
+  function crest(P, o, S) {
+    const id=o.creature, y=S.hy-S.hr;
+    if (o.hat !== 'crown' && /^rey_|^reina_|momia_real|senor_vampiro|soberbia/.test(id)) {
+      const base = Math.max(3,y+1);
+      for (const i of [-1,0,1]) P.poly([[14+i*2,base+1],[16+i*3,base-(i?2:3)],[18+i*2,base+1]],'a');
+      P.rect(12,base,8,1,'a'); P.dot(16,base,0.85,'e');
+    }
+    if (/robot|exterminador|androide|comandante_gris/.test(id)) {
+      const x=id==='exterminador'?12:20;
+      P.rect(x-1,S.hy-1,2,3,'m'); P.line([[x,S.hy],[x+2,y],[x+2,1]],0.5,0.3,'m');
+      P.put(x+2,1,'r');
+    }
+  }
+
+  function pelage(P,o,x,y,r) {
+    if (o.frill || o.sphinx || /sapo|salamandra|braquiosaurio/.test(o.creature)) return;
+    const reptile=/salamandra|sapo|saurio|perro_robot/.test(o.creature);
+    const scale = r/4;
+    const pt=(a,b)=>[x+a*scale,y+b*scale];
+    for (let j=0;j<3;j++) {
+      const u=2.4+j*0.55, v=-2.6+j*2;
+      P.poly([pt(u-1,v),pt(u+1,v-0.5),pt(u+3.8-j*0.55,v+(reptile?-1.5:2.3)),pt(u,v+2.2)],j===1?'b':'h');
+    }
+    if(!reptile) P.poly([pt(-1,1),pt(2,0),pt(4,2),pt(2.5,2),pt(3.8,4),pt(1.6,3.5),pt(1,5),pt(-0.8,3)],'c');
+    P.poly([pt(-2.6,-1),pt(1.8,-3.1),pt(0,-1),pt(-1,0)],'h');
+  }
+
+  function plumage(P,o) {
+    const fire=o.tail==='flame', spread=o.wing==='spread';
+    const u=o.breath?3:0, id=o.creature;
+    const count=({roc:7,fenix_ancestral:6,gaviota_ladrona:3,halcon:4})[id]||5;
+    for(let j=count-1;j>=0;j--) {
+      const x=16+j*1.5;
+      const tip=spread?[Math.min(30,x+6),Math.max(1,6-j*1.6)+u]:[Math.min(30,x+7),26-j];
+      P.poly([[x-2,18-j*0.55],tip,[x+2,18-j*0.5],[x,21]],j%2?'wg~':'wg');
+      if(j%2===0) P.line([[x,18-j*0.5],tip],0.33,0.12,fire?'f':j%2?'wg':'c');
+    }
+    P.poly([[9,11],[12,9],[16,8],[13,11]],'b~');
+    P.poly([[10,14],[15,12],[13,15],[15,16],[11,18]],'c');
+    if(id==='roc'||id==='fenix_ancestral') P.poly([[10,9],[16,3],[14,8],[18,6],[14,11]],fire?'f':'a');
+  }
+
+  function creatureDetails(P,plan,o) {
+    const id=o.creature, n=hashStr(id), lift=o.breath?1:0;
+    const shard=(x,y,u,v,k)=>{
+      P.poly([[x-1.5,y],[u,v],[x+1.5,y],[x,y+1]],k);
+      P.line([[x-0.6,y],[u,v]],0.4,0.15,'hl');
+    };
+    switch(plan) {
+      case 'beast':
+        if(id==='sapo_gigante') {
+          P.ell(9,17,2.5,2.3,'b');
+          P.ell(9,17,1.7,1.4,'e'); P.rect(8,16.8,2,0.55,'k');
+          P.ell(23,23,4.8,4.2,'b'); P.line([[20,24],[25,25],[21,29],[27,29]],1.25,0.6,'h');
+        }
+        if(id==='lobo_escarcha'||id==='sabueso_infernal'||id==='huargo'||id==='lobo_bruma') {
+          for(let j=0;j<4;j++) {
+            const k=id==='lobo_escarcha'?'g':id==='sabueso_infernal'?'f':id==='huargo'?'h':'c';
+            P.poly([[12+j*2,14],[16+j*2,9+j*0.9],[15+j*2,15]],k);
+          }
+        }
+        break;
+      case 'owl':
+        for(const d of [-1,1]) {
+          P.poly([[16+d,12],[16+d*9,6],[16+d*6,11]],'h');
+          for(let j=0;j<3;j++) P.poly([[16+d*6,17+j*2],[16+d*9,16+j*2],[16+d*(13-j),24+j*2]],j%2?'b':'h');
+        } break;
+      case 'eye':
+        for(const d of [-1,1]) {
+          for(let j=0;j<3;j++) P.poly([[16+d*9,14+j*4],[16+d*15,10+j*5],[16+d*10,18+j*4]],'c');
+          P.poly([[16+d*5,23],[16+d*3,26],[16+d*3,23]],'t');
+        }
+        P.dot(14.5,14,0.9,'hl'); break;
+      case 'tank':
+        P.poly([[20,18],[23,12],[28,14],[27,19]],'m~');
+        for(let j=0;j<3;j++) P.rect(23+j*1.5,14.5,0.65,2.5,'k');
+        P.rect(22,17,4,0.6,'g'); break;
+      case 'drone':
+        for(const d of [-1,1]) {
+          const x=16+d*8;
+          P.poly([[x,13],[x+d*5,10],[x+d*4,16],[x,18]],'m');
+          P.rect(x+d*2,13,1,2,o.blink?'k':'g');
+        } break;
+      case 'dino':
+        for(let j=0;j<3;j++) P.poly([[14+j*3,15],[17+j*3,14],[15+j*3,18+j%2]],'h');
+        break;
+      case 'tentacleArm':
+        for(let j=0;j<4;j++) P.dot(13+j,26-j*2,0.75,'c');
+        break;
+      case 'bat': case 'camazotz':
+        for(const d of [-1,1]) P.poly([[16+d*2,14],[16+d*5,6],[16+d*5,13]],'h');
+        break;
+      case 'bird': plumage(P,o); break;
+      case 'fish':
+        if(id==='pez_abisal') {
+          P.line([[13,13],[10,6],[5,5],[3,9]],0.7,0.4,'b');
+          P.dot(3,9,1.7,'g'); P.dot(2.5,8.5,0.7,'hl');
+        }
+        P.poly([[13,17],[22,16],[24,24],[18,21]],'b~');
+        P.line([[13,17],[19,18],[24,24]],0.55,0.2,'c'); break;
+      case 'spider':
+        for(const x of [9,12]) P.poly([[x-1,23],[x,27],[x+1,23]],'t');
+        if(id==='reina_arana') for(const x of [17,21,25]) shard(x,12,x+(x-21)*0.4,4+Math.abs(21-x),'a');
+        break;
+      case 'scorpion':
+        for(let j=0;j<4;j++) shard(13+j*3,22,14+j*3,19-(id==='escorpion_cristal'?4:j%2),id==='escorpion_cristal'?'g':'a');
+        if(id==='escorpion_gigante') P.poly([[3,14],[5,9],[5,13],[8,12],[5,16]],'c');
+        break;
+      case 'serpent':
+        P.poly([[11,8],[14,3],[14,6],[18,4],[15,10]],'a');
+        if(id==='sierpe_vacio') P.line([[11,10],[8,14],[4,15],[2,13]],0.7,0.15,'g');
+        break;
+      case 'tree':
+        for(const d of [-1,1]) {
+          const x=16+8*d;
+          P.line([[16+4*d,22],[x,19],[x+4*d,21],[x+6*d,18]],1.6,0.35,'b');
+          P.line([[x,19],[x+2*d,17]],0.9,0.3,'b');
+          for(let j=0;j<3;j++) P.poly([[16+d*(j+1),24],[16+d*(j+3),23],[16+d*(j+2),29-j]],'b~');
+          P.line([[16+d,18],[16+5*d,16]],0.65,0.8,'h');
+          if(id==='treant_piedra') shard(x,10,x+d*2,2,'m');
+          if(id==='arbol_sonador') P.dot(x+4*d,18,1.6,'g');
+          if(id==='ent_anciano') P.line([[x,9],[x+d,4],[x+4*d,1]],1.1,0.4,'b');
+        } break;
+      case 'golem':
+        for(const d of [-1,1]) {
+          const x=16+10*d;
+          P.poly([[x-4,12],[x-2,8],[x+2,8],[x+4,12],[x+3,15],[x,13],[x-3,15]],'b');
+          const h=({golem:7,golem_lava:4,golem_cristal:1,guardian_celeste:3,mech_guerra:6,golem_primordial:2,golem_tinta:5})[id]||6;
+          shard(x,10,x+2*d,h,o.lava?'f':id==='mech_guerra'?'m':'c');
+          P.line([[16+d*2,16],[x-d*4,14],[x-d*3,17],[x-d*2,17]],0.55,0.25,o.lava?'f':'g');
+          P.line([[16+d,8],[16+d*4,6]],0.7,0.4,'h');
+        } break;
+      case 'slime':
+        for(const [x,y,r] of [[7,14,2],[21,9,2.6],[26,6,1.1],[11,26,1.8],[23,21,1.3]]) {
+          if(id==='nanoenjambre') P.rect(x,y-lift,r*1.4,r*1.4,'g');
+          else {P.dot(x,y-lift+(id==='lodo_primordial'?4:0),r,'c');P.fine(x-0.5,y-lift+(id==='lodo_primordial'?4:0)-0.5,'hl');}
+        } break;
+      case 'worm':
+        if(o.kind!=='leech') for(let j=0;j<4;j++) {
+          const h=({gusano_arena:3,gusano_cristal:6,gusano_lunar:5,gusano_cienaga:2})[id]||3;
+          shard(15+2.4*j,7+j*j*0.85-lift,16+3.6*j,7+j*j*0.85-h-lift,id==='gusano_cristal'?'g':'c');
+        } break;
+      case 'ghost':
+        for(const d of [-1,1]) P.poly([[16+6*d,15],[16+13*d,10],[16+10*d,16],[16+14*d,19],[16+8*d,19],[16+9*d,25],[16+5*d,21]],o.hood?'cl':'c');
+        if(id==='espectro_bruma') P.line([[21,23],[26,25],[29,24]],1.3,0.3,'c');
+        break;
+      case 'elemental': case 'jelly':
+        for(const d of [-1,1]) {
+          const y=7+(n%7)+d*lift;
+          P.poly([[16+12*d,y],[16+13*d,y-3],[16+14*d,y],[16+13*d,y+3]],'c');
+          P.put(16+13*d,y,'hl');
+        } break;
+      case 'crab': case 'squid':
+        if(id==='cangrejo_abisal'||id==='calamar_gigante') for (const d of [-1,1]) shard(16+d*5,14,16+d*9,6,'a');
+        break;
+    }
+  }
+
+  // Talla el contorno por material. Trabajar en coordenadas de la figura
+  // evita mover las patas durante la respiración y conserva el anclaje.
+  function carve(g, spec) {
+    const id=spec.creature, plan=spec.plan, seed=hashStr(id);
+    const fur=/beast|Ape|nightmare|unicorn|bat|camazotz/.test(plan);
+    const scales=/dragon|hydra|dino|kaiju|leviathan|wyvern|serpent|abyssKing|spikeBack|crawler|ptero/i.test(plan);
+    const shell=/spider|crab|beetle|scorpion|ant$|centipede|turtle|moth|larva/i.test(plan);
+    const spirit=/elemental|ghost|shadow|echo|apparition|jelly|slime|soul|void|damned/i.test(plan);
+    const human=plan==='humanoid';
+    const source=g.slice(), parts=PID.slice();
+    const lean=((seed%7)-3)*0.65;
+    for(let y=0;y<W;y++) {
+      const bend=spirit?Math.sin(Math.max(0,y-30)/8+seed)*1.6:lean*Math.max(0,1-y/54);
+      for(let x=0;x<W;x++) {
+        const i=y*W+x;
+        const stance=human&&y>43 ? Math.sign(x-32)*Math.min(3,(y-43)*0.19) : 0;
+        const u=x-Math.round((bend+stance)*Math.min(1,x/6,(63-x)/6));
+        const j=y*W+u;
+        g[i]=source[j]; PID[i]=parts[j];
+      }
+    }
+    if(!(fur||scales||shell)) return;
+    const copy=g.slice();
+    for(let y=5;y<49;y++) for(let x=7;x<58;x++) {
+      const i=y*W+x, k=copy[i];
+      if(!k || !['b','h','wg','c','sk','pl','sh'].includes(baseKey(k))) continue;
+      if(copy[i-W] || !copy[i+2*W] || (x+seed)%(shell?6:4)!==0) continue;
+      if (fur && (x<22 || y>38 || (x+seed)%8)) continue;
+      if (scales && (x<17 || y>40)) continue;
+      const height=fur?2:Math.min(y-1, (scales?3:2)+(x+seed)%3);
+      for(let t=1;t<=height;t++) {
+        const mid=x+Math.round(t*(fur?0.75:0.52));
+        for(let q=0;q<=Math.floor((height-t)*0.47);q++) {
+          const dest=(y-t)*W+mid-q;
+          if(y-t<1 || mid>62 || copy[dest]) continue;
+          g[dest]=scales && t>2?'a':k; PID[dest]=PID[i];
+        }
+      }
+    }
+  }
+
+  // Cinco planos de luz por color, con rebote frío y tinta índigo.
+  function inkCreature(g, pal, spec) {
+    const out = Array(W*W).fill(null), ramps = Object.create(null);
+    const ink='#0e1020', light='#fff2d4';
+    function ramp(k) {
+      if (ramps[k]) return ramps[k];
+      const color=pal[k] || pal.b;
+      const [red,green,blue]=rgb(color);
+      const mid=hex(red*0.95+6,green*0.95+7,blue*0.98+12);
+      return ramps[k]=[mix(mid,ink,0.79),mix(mid,'#171433',0.56),mix(mid,'#2a2345',0.29),
+        mid,mix(mid,'#d9eaff',0.27),mix(mid,light,0.53)];
+    }
+    const metal=/robot|mech|androide|tanque|dron|exterminador/.test(spec.creature);
+    const scales=/dragon|serpent|fish|dino|wyvern|hydra|leviathan/i.test(spec.plan);
+    for(let y=0;y<W;y++) for(let x=0;x<W;x++) {
+      const i=y*W+x, k=g[i];
+      const l=x?g[i-1]:null,r=x<W-1?g[i+1]:null,u=g[i-W],d=g[i+W];
+      if(!k) {
+        const near=d||r||u||l;
+        if(near&&!NO_OUTLINE.has(baseKey(near))) out[i]=ink;
+        continue;
+      }
+      const key=baseKey(k), colors=ramp(k);
+      if(FLAT.has(key)) {
+        out[i]=pal[k]||ink;
+        if(key==='e' && u!==k && l!==k && (d===k || r===k)) out[i]=mix(pal[k],light,0.45);
+
+        if(key==='k' && spec.plan!=='owl' && u!==k && l!==k && d===k && r===k) out[i]='#79758a';
+        continue;
+      }
+      const same=(a)=>g[a]===k && PID[a]===PID[i];
+      let v=3;
+      if(!same(i+W)) v=!d?1:PID[i+W]<PID[i]?1:2;
+      else if(!same(i-W)) v=!u||l!==k?5:4;
+      else if(!same(i+1)) v=1;
+      else if(!same(i-1)) v=4;
+      else if(!same(i+2*W)||!same(i+2)) v=2;
+      else if(!same(i-2*W)||!same(i-2)) v=4;
+      else if(!same(i+4*W)||!same(i+4)) v=2;
+      else if(!same(i-4*W-2)) v=4;
+      if(v===3 && (metal||key==='m') && (x+y)%13<2) v=5;
+      if(v===3 && scales && y%4===0 && (x+(y%8))%8<3) v=2;
+      out[i]=colors[v];
+    }
+    return out;
+  }
+
   function renderCols(spec, frame) {
     const keepR = R, keepW = W, keepPid = PID;
     R = HI; W = N * HI;
     PID = new Int32Array(W * W); pidNow = 0;
     try {
       // Las formas y escalas personalizadas del editor conservan el generador.
-      if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
+      if (spec.creature === 'lobo' && spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
       let o = spec.o || {};
       if (frame) o = { ...o, breath: frame === 1, blink: frame === 2 || !!o.sleep }; // v3.58.0: el durmiente tiene siempre los ojos cerrados
+      if (spec.creature) o = { ...o, creature: spec.creature };
       (PLANS[spec.plan] || planBeast)(P, o);
+      if (spec.creature && W === 64) {
+        creatureDetails(P, spec.plan, o);
+        carve(g, spec);
+        if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
+        return { cols: inkCreature(g, resolvePalette(spec.p || {}), spec), w: W };
+      }
       if (frame && spec.plan !== 'humanoid') animateGrid(g, spec.plan, frame);
       return { cols: finalize(g, resolvePalette(spec.p || {})), w: W };
     } finally { R = keepR; W = keepW; PID = keepPid; }
