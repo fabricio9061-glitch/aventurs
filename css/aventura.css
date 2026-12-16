@@ -233,3 +233,73 @@ html.av-quiet :is(.modal,.modal *, .cc-page *, .lg-page *, .pt-toast){transition
  .cb-res2.combat-result .cb-res-body{padding:12px;gap:8px}
  .pt-modal .pt-choices{display:grid}
 }
+
+/* Campamento: cada ubicación ajusta sus integrantes al ancho disponible. */
+.modal.pt-modal.is-camp .modal-body{
+  min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:12px;scrollbar-width:thin
+}
+.pt-modal.is-camp .modal-body>*{flex-shrink:0;min-width:0}
+.pt-modal.is-camp .pt-foot{margin:0;gap:7px}
+.pt-modal.is-camp .pt-camp{
+  container-type:inline-size;min-height:0;padding:10px;gap:6px
+}
+.pt-modal.is-camp .pt-figs{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));
+  width:100%;justify-content:center;gap:12px;align-items:end
+}
+.pt-modal.is-camp .pt-fig{width:100%;max-width:180px;min-width:0;justify-self:center}
+.pt-modal.is-camp .pt-fig-bars{width:min(150px,100%);margin-top:3px}
+.pt-modal.is-camp .pt-plate{justify-content:center;flex-wrap:wrap;white-space:normal;gap:3px;padding:4px 6px}
+.pt-modal.is-camp :is(.pt-plate b,.pt-camp-title,.pt-camp-title span:last-child,.pt-fig-sub){
+  max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere;text-overflow:clip
+}
+.pt-modal.is-camp .pt-stand{width:100%;max-width:166px}
+.pt-modal.is-camp .pt-stand:has(.pt-fig-pet){padding-right:36px}
+.pt-modal.is-camp .pt-fig-pet{right:0}
+.pt-modal.is-camp .pt-fig-act{max-width:100%;min-width:0}
+.pt-modal.is-camp .pt-fig-act button{white-space:normal;max-width:100%;min-width:0;padding-inline:6px;font-size:12px}
+.pt-modal.is-camp .pt-camp.is-free .pt-figs{place-items:center}
+.pt-modal.is-camp .pt-shadow{margin:0}
+.pt-modal.is-camp .pt-camp.is-free{justify-content:center}
+.pt-modal.is-camp .pt-camp-sub{margin:0}
+@container (max-width:635px){
+ .pt-modal.is-camp .pt-figs:has(>.pt-fig:nth-child(2)){
+   grid-template-columns:repeat(2,minmax(0,1fr));gap:8px
+ }
+ .pt-modal.is-camp .pt-figs:has(>.pt-fig:nth-child(3):last-child)>.pt-fig:last-child{grid-column:1/-1}
+}
+@container (max-width:340px){
+ .pt-modal.is-camp .pt-stand{height:76px;max-width:115px}
+ .pt-modal.is-camp .pt-stand:has(.pt-fig-pet){padding-right:27px}
+ .pt-modal.is-camp .pt-fig-hero .px-sprite{--px-size:min(72px,31cqw)!important}
+ .pt-modal.is-camp .pt-fig-pet .px-sprite{--px-size:30px!important}
+ .pt-modal.is-camp .pt-pet-bar{width:28px}
+ .pt-modal.is-camp .pt-fig-act button{font-size:11px;padding-inline:4px}
+ .pt-modal.is-camp .pt-fig-act button .px-icon{display:none}
+ .pt-modal.is-camp .pt-plate{font-size:12px}
+ .pt-modal.is-camp .pt-fig-sub{font-size:11px}
+}
+@container (max-width:218px){
+ .pt-modal.is-camp .pt-figs:has(>.pt-fig:nth-child(2)){grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:900px){
+ .modal.pt-modal.is-camp{max-width:calc(100vw - 14px)}
+ .pt-modal.is-camp .pt-camps{grid-template-columns:minmax(0,1fr)!important}
+ .pt-modal.is-camp .pt-camp.is-free{display:flex;flex-direction:row;flex-wrap:wrap;padding:6px}
+ .pt-modal.is-camp .pt-camp.is-free .pt-figs{display:none}
+ .pt-modal.is-camp .pt-camp.is-free .pt-camp-sub{font-size:12px}
+ .pt-modal.is-camp .pt-foot button{min-height:36px}
+ .pt-modal.is-camp .pt-foot-sp{display:none}
+ .pt-modal.is-camp .pt-foot{justify-content:center;padding:7px}
+ .pt-modal.is-camp .pt-roster{gap:5px}
+ .pt-modal.is-camp .modal-header{gap:6px}
+ .pt-modal.is-camp .pt-online{font-size:12px}
+}
+@media(max-width:430px){
+ .modal.pt-modal.is-camp .modal-body{padding:8px}
+ .pt-modal.is-camp .pt-camp{padding:7px}
+ .pt-modal.is-camp .pt-online{order:3;flex-basis:100%;justify-content:center}
+ .pt-modal.is-camp .pt-camp-note{font-size:12px}
+ .pt-modal.is-camp .pt-code-chip{flex-basis:100%;justify-content:center}
+}
