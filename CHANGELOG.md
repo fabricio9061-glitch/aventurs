@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.122.0: el juego ya no va a tirones
+
+- Pedido de Anibal: el juego iba a tirones.
+- **La pelea se rehacía entera todo el tiempo.** Cada dibujo animado (héroe, criaturas) llevaba un número que cambiaba en cada redibujo, así que el juego creía que todo era nuevo y volvía a armar la arena, la fila de turnos y la crónica cada vez (también la ficha del costado). Ahora el dibujo sale igual si nada cambió y solo se rehace lo que de verdad cambió. Medido en una pelea de 6: las partes rehechas bajaron de 48 a 12-20 por cada 50 redibujos y los cuadros trabados (más de 50 ms) de 10 a 4.
+- **La arena no se vuelve a medir si no cambió nada** (ni la ventana): cada medida obligaba al navegador a recalcular toda la pantalla.
+- **Mapa:** la primera vez que se abría tardaba unos 0,3 s en dibujar las tierras. Ahora ese dibujo se guarda en el navegador y las siguientes veces abre al toque (con cada versión nueva se rehace una vez).
 ## Versión 3.121.0 — Un escenario por raza
 
 Cada una de las 18 razas tiene su propio escenario en la ficha. El fondo cambia con el personaje y las partículas se desactivan si se prefiere reducir el movimiento. El equipo conserva sus acciones y colores de rareza. Las barras se dividen en segmentos para facilitar la lectura.
