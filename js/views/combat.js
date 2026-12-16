@@ -687,11 +687,14 @@
     if (ef.type === 'exposed') t = `−${Number(ef.value) || 1} DEF`;
     // v3.56.1: la maldición dice cuánto baja (antes solo se veía la calavera y los turnos)
     if (ef.type === 'curse') { const v = Number(ef.value) || 1; t = `−${v} PREC −${v} DEF`; }
-    if (ef.type === 'noheal') t = '½ CURA';
+    if (ef.type === 'noheal') t = 'MEDIA CURA';
     if (ef.type === 'silence') t = 'SIN MAGIA';
     if (ef.type === 'stun') t = 'PIERDE TURNO';
-    return t ? `<i class="cb-fx-tag">${t}</i>` : '';
+    // v3.119.0: el número va pegado a su palabra (si no entra, corta entre "−2 PREC" y "−2 DEF")
+    return t ? `<i class="cb-fx-tag">${t.replace(/([−+]\d+) /g, '$1\u00a0')}</i>` : '';
   }
+  // v3.119.0: cada chapita es un cuadrito con dibujo; los efectos sin ícono propio usan este
+  const FX_ICON_SPARE = { noheal: 'heart', silence: 'skull', blind: 'eye', bleed: 'blood' };
   function effectsHtml(effects) {
     const list = effects || [];
     if (!list.length) return '';
@@ -709,7 +712,7 @@
       const st = ef.stacks > 1 ? ef.stacks : 0;
       const stTxt = st ? ` (x${st}, acumulado)` : '';
       const stB = st ? `<u class="cb-fx-n">x${st}</u>` : '';
-      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${icon(ch.icon, 16, 'px-soft')}${tagOf(ef)}${stB}<b>${ef.turns}</b></span>`;
+      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${icon(ch.icon, 16, 'px-soft') || icon(FX_ICON_SPARE[ef.type] || 'star', 16, 'px-soft')}${tagOf(ef)}${stB}<b>${ef.turns}</b></span>`;
     }).join('');
     const more = list.length > max ? `<span class="cb-fx cb-fx-more" title="${list.length - max} efectos más">+${list.length - max}</span>` : '';
     return `<div class="cb-fx-row">${chips}${more}</div>`;
