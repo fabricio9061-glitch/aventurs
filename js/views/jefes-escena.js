@@ -95,9 +95,9 @@
       back: () => el('bs-quake'),
     },
     cthulhu: {
-      l: 'Mirarlo te vuelve loco', mode: 'flank', pose: 'sea',
+      l: 'Mirarlo te vuelve loco', mode: 'flank', pose: 'giant',
       scene: () => el('sc-ruins-sunk') + many('sc-twinkle sc-eye', 12, { y: (k) => 8 + Math.round(rnd(k, 8) * 48) }) + many('sc-rise sc-bubble', 14, { y: () => 100 }) + el('sc-madness'),
-      front: () => el('bs-waves is-deep'),
+      // v3.117: sin agua adelante; con el dibujo nuevo y el fondo del altar quedaba un rectángulo oscuro tapándolo.
     },
     demonio_mayor: {
       l: 'Las cadenas del infierno', mode: 'flank', pose: 'giant',
@@ -110,9 +110,9 @@
       back: () => el('bs-sun'),
     },
     hidra: {
-      l: 'Cortás una y salen dos', mode: 'flank', pose: 'sea',
+      l: 'Cortás una y salen dos', mode: 'flank', pose: 'giant',
       scene: () => el('sc-swamp') + el('sc-reeds') + many('sc-rise sc-bubble is-green', 12, { y: () => 100 }) + el('sc-mist is-green'),
-      front: () => el('bs-waves is-swamp'),
+      // v3.117: la hidra está parada en el piso; el charco de adelante la tapaba como un rectángulo.
     },
     rey_escarcha: {
       l: 'Congelado en su trono', mode: 'feet', pose: 'throne',
