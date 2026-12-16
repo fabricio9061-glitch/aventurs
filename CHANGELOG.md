@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.132.0 — Nuevos dibujos de los ítems
+
+- Rediseñamos las siluetas y los adornos del catálogo de objetos, armas, armaduras y mochilas.
+- Las pociones muestran su función y potencia con símbolos y frascos distintos. Los materiales, comidas y equipos tienen variantes según su familia.
+- Los cambios son visuales. Se conservan las estadísticas, las recetas y los identificadores de las partidas.
+
 ## Versión 3.131.0 — Arte de inventario
 
 - Renovamos los sprites de objetos, armas, armaduras y mochilas. Comparten iluminación, contornos y texturas según el material.
