@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.113.0 — Cada pestaña del NPC, cómoda y sin hojas
+## Versión 3.114.0 — Cada pestaña del NPC, cómoda y sin hojas
 
 - **Comprar, Forjar y Alquimia:** todo entra en una sola vista. Si hay mucho, la lista se aprieta y al final pasa a una cuadrícula de dibujos, como un libro de recetas (verde si lo podés hacer ya). El nombre sale al pasar el mouse y la ficha de la derecha dice todo.
 - **Escuela y Aprender:** a la izquierda todos los poderes con su estado (lo tenés, precio, prueba, nivel) y a la derecha el elegido con todo su texto y un botón grande.

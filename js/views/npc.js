@@ -692,7 +692,7 @@
     return indexBook({ cats, rows: html, detail: cartHtml(cart, qtyOf, need), key: ixKey(ids, extra), tools, def: 'all', cls: 'is-sell sell3 is-fit' });
   }
 
-  // v3.113.0: Aprender y Escuela como lista + ficha: a la izquierda todos los poderes (entran
+  // v3.114.0: Aprender y Escuela como lista + ficha: a la izquierda todos los poderes (entran
   // siempre, sin hojas) y a la derecha el elegido con todo su texto y un botón grande.
   const PICK_ST = {
     known: ['check', 'is-known'], learn: ['coins', 'is-learn'], ready: ['quest', 'is-learn'], trial: ['quest', 'is-trial'],
@@ -908,7 +908,7 @@
     });
   }
 
-  // v3.113.0: la posada en una sola vista: a la izquierda cómo estás (vida, maná, comida) y a la
+  // v3.114.0: la posada en una sola vista: a la izquierda cómo estás (vida, maná, comida) y a la
   // derecha las dos opciones grandes, cada una con lo que te cambia en números (antes → después).
   function renderInn(npc) {
     const p = player();
@@ -991,7 +991,7 @@
       </div>`;
   }
 
-  // v3.113.0: Lucirse como probador: tocás un marco o un título y lo ves puesto en tu retrato
+  // v3.114.0: Lucirse como probador: tocás un marco o un título y lo ves puesto en tu retrato
   // antes de comprarlo; abajo del retrato, el botón para comprarlo o ponértelo.
   const TRY = { npc: '', frame: null, title: null };
   function renderStyle(npc) {
@@ -1182,7 +1182,7 @@
       const gap = parseFloat(getComputedStyle(inner).columnGap) || 0;
       const step = box.clientWidth + gap;
       if (step <= 0) return;
-      // v3.113.0: antes de pasar a otra hoja, se aprieta (letra y márgenes más chicos)
+      // v3.114.0: antes de pasar a otra hoja, se aprieta (letra y márgenes más chicos)
       const count = () => Math.max(1, Math.round((inner.scrollWidth + gap) / step));
       if (count() > 1) box.classList.add('is-tight');
       if (count() > 1) box.classList.add('is-tighter');
@@ -1256,7 +1256,7 @@
       pager.querySelector('[data-book-turn="1"]').disabled = st.page === pages.length - 1;
     };
     // v3.111.0: Vender no usa hojas: todo entra junto y, si no, se aprieta (sin renglón de abajo,
-    // más columnas, más chico) hasta que entra. v3.113.0: también Comprar y los talleres (al final,
+    // más columnas, más chico) hasta que entra. v3.114.0: también Comprar y los talleres (al final,
     // cuadrícula de dibujos como un libro de recetas).
     const fit = () => {
       const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
