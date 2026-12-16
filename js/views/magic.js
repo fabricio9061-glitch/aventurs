@@ -1,19 +1,10 @@
-/* ============================================================
-   Aventurs — View: Tus hechizos (ventana "magic")
-
-   La abre el botón de la estrella en la cabecera de la barra del
-   costado. v3.3: estaba roto (la ventana no tenía contenido);
-   ahora muestra cada hechizo con lo que hace, lo que cuesta, si
-   tiene espera, si puede fallar y de dónde se aprenden más.
-   ============================================================ */
-
+/* Grimorio de Aventurs · ficha de escuela, técnicas y pasiva racial. */
 (function (A) {
   'use strict';
 
   const esc = (s) => A.Utils.escapeHtml(String(s == null ? '' : s));
   const icon = (name, size) => (A.ItemSprites ? A.ItemSprites.icon(name, { size: size || 16 }) : '');
 
-  function classOf(p) { return A.Balance && A.Balance.classOf ? A.Balance.classOf(p) : 'hybrid'; }
 
   /** Qué hace, en pocas palabras. */
   function whatItDoes(s) {
@@ -32,137 +23,116 @@
 
   function tags(p, s) {
     const out = [];
-    const cost = A.Passives ? A.Passives.spellCost(p, s) : s.manaCost;
+    const cost = A.Passives ? A.Passives.spellCost(p, s, A.State.combat) : s.manaCost;
     out.push(`<span class="book-tag is-mana">${icon('spell', 12)}${cost} de maná${cost < s.manaCost ? ` <s>${s.manaCost}</s>` : ''}</span>`);
     if (s.cooldown) out.push(`<span class="book-tag is-cd" title="Después de usarlo, lo podés volver a usar ${s.cooldown} turnos después">${icon('hourglass', 12)}Cada ${s.cooldown} turnos</span>`);
     if (s.damage) out.push(s.sure ? '<span class="book-tag is-sure" title="No tira el dado: siempre pega">No falla</span>' : `<span class="book-tag" title="Tira el dado como un arma, con +${(A.Balance && A.Balance.SPELL_HIT) || 2} a tu precisión: puede fallar y, con 20, es crítico (doble daño)">Puede fallar</span>`);
     if (s.area) out.push(`<span class="book-tag">${s.maxTargets ? `A ${s.maxTargets}` : 'A todos'}</span>`);
-    if (s.schoolRank) out.push(`<span class="book-tag is-race">Escuela · nivel ${s.schoolRank}</span>`); // v3.13
     if (s.quick) out.push('<span class="book-tag is-sure" title="No gasta tu turno: después atacás o lanzás otro hechizo (uno rápido por turno)">Rápido</span>');
-    else if (s.racial) out.push('<span class="book-tag is-race">De tu raza</span>');
     if (s.hybridOnly) out.push('<span class="book-tag">Solo armas comunes y maná</span>');
     if (s.selfOnly) out.push('<span class="book-tag" title="No se le puede tirar a otro">Solo a vos</span>');
     return out.join('');
   }
 
-  function spellRow(p, s) {
-    const cost = A.Passives ? A.Passives.spellCost(p, s) : s.manaCost;
-    const fx = s.statusEffect && A.ItemFx && A.ItemFx.weaponEffectLine ? A.ItemFx.weaponEffectLine(s) : null;
-    const self = s.selfHeal ? `Además te cura ${s.selfHeal} de vida.` : '';
-    return `
-      <div class="book-row ${(p.mana || 0) >= cost ? '' : 'is-low'}">
-        <span class="book-ic">${A.ItemSprites && A.ItemSprites.spellIcon ? A.ItemSprites.spellIcon(s, { size: 36 }) : ''}</span>
-        <div class="book-main">
-          <div class="book-top"><b>${esc(s.name)}</b><span class="book-what num">${esc(whatItDoes(s))}</span></div>
-          <div class="book-tags">${tags(p, s)}</div>
-          <p class="book-desc">${esc(s.description || '')}${self ? ` ${esc(self)}` : ''}</p>
-          ${fx ? `<p class="book-fx">${esc(fx.replace(' al pegar', ' al acertar'))}.</p>` : ''}
-        </div>
-      </div>`;
-  }
-
-  // ---------- v3.13: tu escuela o tu disciplina ----------
-  const stateTxt = (st, fem) => {
-    const who = fem ? 'tu maestra' : 'tu maestro';
-    return ({ known: 'Lo tenés', learn: `Aprendelo con ${who}`, trial: `Pedile la prueba a ${who}`, doing: 'Prueba en curso', ready: `Volvé con ${who}: cumpliste la prueba` })[st] || '';
+  // Primera miniatura: pasiva. Las demás siguen el orden de la escuela.
+  const plates = {
+    humano:[25,0,26,22,30,5,29,21], elfo:[30,30,24,22,2,13,18,1],
+    mediano:[29,2,14,24,33,22,31,25], draconido:[3,12,5,23,27,4,18,3],
+    vampiro:[34,4,25,19,0,27,12,34], enano:[32,5,32,24,8,26,23,33],
+    orco:[6,6,27,26,8,4,12,5], robot:[7,10,24,21,7,5,18,23],
+    goliat:[8,26,22,32,8,5,23,12], minotauro:[9,9,8,22,27,12,32,33],
+    gnomo:[21,10,7,22,18,24,0,23], alienigena:[11,18,19,20,0,22,21,11],
+    infernal:[12,12,16,23,3,19,0,33], angel:[13,33,28,5,24,18,29,13,22],
+    hada:[14,29,22,1,0,14,18,19], licantropo:[1,15,2,1,27,26,4,16],
+    elfo_oscuro:[16,34,31,16,2,19,0,22], driade:[17,17,28,5,35,2,4,27,29]
   };
-  function regionName(id) { const r = id ? A.Data.getById('regions', id) : null; return r ? r.name : ''; }
-  function schoolHtml(p) {
-    const sc = A.Schools ? A.Schools.forPlayer(p) : null;
-    if (!sc) return '';
-    const rows = A.Schools.powers(p);
-    const master = A.Schools.masterOf(p.raceId);
-    const fem = !!(master && /^Maestra/.test(master.roleName || ''));
-    return `
-      <div class="book-school">
-        <div class="book-school-head">${icon(sc.kind === 'discipline' ? 'swords' : 'book', 18)}<b>${sc.kind === 'discipline' ? 'Tu disciplina' : 'Tu escuela'}: ${esc(sc.name)}</b></div>
-        <p class="book-school-about dim">${esc(sc.about)}</p>
-        <div class="book-school-steps">
-          ${rows.map((r) => `
-            <div class="book-step is-${r.state}">
-              <span class="book-step-rank">${r.rank === 1 ? 'Nacimiento' : `Nivel ${r.rank}`}</span>
-              <b class="book-step-name">${esc(r.name)}</b>
-              <span class="book-step-st">${r.state === 'known' ? icon('check', 12) : r.state === 'level' ? icon('lock', 12) : ''}${esc(r.state === 'level' ? `Se abre en el nivel ${r.rank}` : stateTxt(r.state, fem))}</span>
-            </div>`).join('')}
-        </div>
-        ${master ? `<div class="book-master">
-          <span class="book-master-face">${A.Sprites && A.Sprites.npcHtml ? A.Sprites.npcHtml(master, { size: 44 }) : ''}</span>
-          <span class="book-master-text"><small>${fem ? 'Tu maestra' : 'Tu maestro'}</small><b>${esc(master.name)}</b><span>Vive en ${esc(regionName(master.region))}</span></span>
-          <button class="btn-secondary btn-sm" data-find-master>${icon('pin', 14)}<span>Ver en el mapa</span></button>
-        </div>` : ''}
-      </div>`;
+  const elements={arcane:'arcana',light:'de luz',nature:'natural',fire:'de fuego',shadow:'de sombra',holy:'sagrada',ice:'de hielo',water:'de agua',earth:'de tierra',air:'de aire',lightning:'eléctrica'};
+  function glyph(n) {
+    return `<i class="gr-glyph" aria-hidden="true" style="background-position:${n%6*20}% ${Math.floor(n/6)*20}%"></i>`;
   }
-  /** Las técnicas del guerrero (la de nacimiento y las de su disciplina que ya sabe). */
-  function techRows(p) {
-    const T = A.Techniques;
-    if (!T) return '';
-    const b = T.band(p);
-    const list = [];
-    const birth = T.of(p);
-    if (birth) list.push({ t: birth, text: birth.text(b), tags: ['De nacimiento', 'Una vez por pelea'].concat(birth.free ? ['Pegás igual'] : []) });
-    for (const t of T.known(p)) list.push({ t, text: t.text(b), tags: [`Escuela · nivel ${t.rank}`, `Espera ${t.cd} turnos`] });
-    return list.map(({ t, text, tags }) => `
-      <div class="book-row">
-        <span class="book-ic">${icon(t.icon || 'swords', 36)}</span>
-        <div class="book-main">
-          <div class="book-top"><b>${esc(t.name)}</b><span class="book-what num">Sin maná</span></div>
-          <div class="book-tags">${tags.map((x) => `<span class="book-tag ${/Escuela|nacimiento/.test(x) ? 'is-race' : ''}">${esc(x)}</span>`).join('')}</div>
-          <p class="book-desc">${esc(text)}</p>
-        </div>
-      </div>`).join('');
+  function status(r,fem) {
+    const tutor=fem?'tu maestra':'tu maestro';
+    const fee=r.price ? ' · '+(A.Currency?.formatPrice(r.price)||r.price+' de cobre') : '';
+    return {known:r.kind==='passive'?'Se activa automáticamente':r.kind==='spell'?'Aprendido':'Aprendida',
+      learn:(r.kind==='spell'?'Aprendelo con ':'Aprendela con ')+tutor+fee,trial:'Pedile la prueba a '+tutor,doing:'Prueba en curso',
+      ready:'Prueba superada · Volvé con '+tutor,
+      level:'Nivel '+r.rank+(r.paid?fee:' · Requiere una prueba')}[r.state]||'';
   }
-
+  function detail(p,r,fem,active,resource) {
+    const s=r.data,spell=r.kind==='spell',passive=r.kind==='passive',birth=r.kind==='birth';
+    const family=passive?'Pasiva racial':spell?'Magia '+(elements[s.school]||s.school||'racial'):'Técnica';
+    const cost=spell?A.Passives.spellCost(p,s,A.State.combat):A.Techniques.costOf(s);
+    const fx=spell&&s.statusEffect&&A.ItemFx?.weaponEffectLine?.(s);
+    const extra=spell&&s.selfHeal?' Además te cura '+s.selfHeal+' de vida.':'';
+    const chips=spell?tags(p,s):passive?'':(birth?'<span class="book-tag">Una vez por pelea</span>':'<span class="book-tag">'+cost+' de energía</span><span class="book-tag">Cada '+s.cd+' turnos</span>')+(s.free?'<span class="book-tag">Podés atacar también</span>':'');
+    const summary=spell?whatItDoes(s):'';
+    return `<article class="gr-detail" ${active?'':'hidden'}>
+      <div class="gr-sky">${glyph(r.tile)}</div>
+      <small>${esc(family)}${r.rank===1?' · De nacimiento':r.rank?' · Nv. '+r.rank:''}</small>
+      <h3>${esc(r.name)}</h3>
+      ${summary&&summary!=='Efecto'?'<strong>'+esc(summary)+'</strong>':''}
+      ${chips?'<div class="gr-chips">'+chips+'</div>':''}
+      <p>${esc(r.text+extra)}${fx?' '+esc(fx.replace(' al pegar',' al acertar'))+'.':''}</p>
+      <b class="gr-state ${r.state==='known'?'gr-known':''}">${esc(status(r,fem))}</b>
+      ${!passive&&!birth&&r.state==='known'&&cost>resource?'<p class="gr-warn">Te faltan '+(cost-resource)+(spell?' de maná':' de energía')+'.</p>':''}
+    </article>`;
+  }
   function renderHtml() {
-    const p = A.State.player;
-    if (!p) return '';
-    if (!p.hasMagic) {
-      // v3.13: los guerreros ven sus técnicas y su disciplina
-      if (A.Techniques && A.Techniques.of(p)) {
-        return `
-          <div class="book">
-            ${schoolHtml(p)}
-            <div class="book-list">${techRows(p)}</div>
-            <p class="book-more dim">Las técnicas no gastan maná. Tu maestro te enseña una nueva en los niveles 5, 13 y 21, y te pone una prueba en el 9, el 17 y el 25. En la pelea, el botón Técnicas las muestra con su espera.</p>
-          </div>`;
-      }
-      return `
-        <div class="empty-card">
-          <div class="empty-icon">${icon('lock', 40)}</div>
-          <div class="empty-title">Sin magia</div>
-          <div class="empty-text muted">Tu raza no canaliza maná. Lo tuyo son las armas.</div>
-        </div>`;
+    const p=A.State.player;
+    if(!p)return '';
+    const T=A.Techniques, S=A.Schools, sc=S.forPlayer(p);
+    const rows=S.powers(p), master=S.masterOf(p.raceId);
+    const fem=/^Maestra/.test(master?.roleName||'');
+    const art=plates[p.raceId]||[];
+    rows.forEach((r,i)=>r.tile=art[i+1]??25);
+    for(const id of p.spells||[]){
+      if(rows.some(r=>r.id===id))continue;
+      const data=A.Data.getById('spells',id);
+      if(data)rows.push({id,data,kind:'spell',text:data.description||'',state:'known',name:data.name,tile:{fire:12,light:33,shadow:16,holy:13,nature:17}[data.school]??25});
     }
-    const known = (p.spells || []).map((id) => A.Data.getById('spells', id)).filter(Boolean);
-    const regen = A.Balance && A.Balance.manaRegenOf ? A.Balance.manaRegenOf(p) : { turn: 0, win: 0 };
-    const regenTxt = regen.turn > 0
-      ? `En las peleas recuperás ${A.Balance.regenLabel(regen.turn)} de maná por turno${regen.turn % 1 ? ' (en promedio)' : ''} y ${Math.round(regen.win * 100)}% al ganar.`
-      : 'Tu maná no vuelve solo en las peleas: pociones de maná o dormir.';
-    const type = classOf(p);
-    // v3.14: la magia es solo la de tu raza (nadie enseña hechizos comunes y los pergaminos no se aprenden)
-    const more = `Tu magia es la de tu raza: ${type === 'mage' ? 'tu maestra o tu maestro' : 'tu maestro'} te enseña un hechizo nuevo en los niveles 5, 13 y 21, y te pone una prueba en el 9, el 17 y el 25. Los pergaminos se usan en la pelea, pero ya no se aprenden.`;
-    const cast = A.Balance && A.Balance.canCast ? A.Balance.canCast(p) : { ok: true };
-    return `
-      <div class="book">
-        <div class="book-mana">
-          <span class="book-mana-num num">${icon('spell', 16)}${p.mana} / ${p.maxMana} de maná</span>
-          <span class="book-mana-hint dim">${esc(regenTxt)}</span>
-        </div>
-        ${cast.ok ? '' : `<div class="class-note is-bad">${icon('lock', 14)}<span>${esc(cast.why)} Ponete uno desde la mochila.</span></div>`}
-        ${schoolHtml(p)}
-        ${known.length ? `<div class="book-list">${known.map((s) => spellRow(p, s)).join('')}</div>` : `
-          <div class="empty-card">
-            <div class="empty-icon">${icon('book', 40)}</div>
-            <div class="empty-title">Todavía no conocés hechizos</div>
-          </div>`}
-        <p class="book-more dim">${esc(more)}</p>
-      </div>`;
+    const passive=A.Passives.info(p);
+    const powers=rows.slice();
+    if(passive)powers.push({kind:'passive',state:'known',data:passive,name:passive.name,text:passive.text,tile:art[0]??29});
+    if(!powers.length)return '<p>No hay habilidades para mostrar.</p>';
+    const active=Math.max(0,powers.findIndex(r=>r.state==='known'));
+    const magic=p.hasMagic, max=magic?p.maxMana:T.energyMax(p);
+    const combat=A.State.combat;
+    const current=magic?p.mana:combat&&!combat.result?T.energyOf(combat,p):max;
+    const regen=magic?A.Balance.manaRegenOf(p):null;
+    const hint=magic?(regen.turn>0?'+'+A.Balance.regenLabel(regen.turn)+' por turno · +'+Math.round(regen.win*100)+'% al ganar':'Recuperás maná con los golpes que acertás'):'+'+T.energyRegen(p)+' por turno · Empezás con toda la energía';
+    const cast=magic&&A.Balance.canCast(p);
+    const known=rows.filter(r=>r.state==='known').length;
+    const race=A.Data.getById('races',p.raceId);
+    return `<div class="gr-book">
+      <div class="gr-head">
+        ${glyph(25)}<div><small>${esc(race?.name)} · Nivel ${p.level||1}</small><h2>${esc(sc?.name||'Grimorio')}</h2></div>
+        <div class="gr-meter ${magic?'':'gr-energy'}"><b>${magic?'Maná':'Energía'}　${current} / ${max}</b>
+        <div><i style="width:${Math.min(100,100*current/(max||1))}%"></i></div><span>${esc(hint)}</span></div>
+      </div>
+      ${cast&&!cast.ok?'<p class="gr-warn">'+esc(cast.why)+'</p>':''}
+      <div class="gr-spread">
+       <section class="gr-index">
+        <div class="gr-title"><b>${magic?'Hechizos':'Técnicas'}</b><span>${known} de ${rows.length} aprendid${magic?'os':'as'}</span></div>
+        <div class="gr-grid">${powers.map((r,i)=>`<button type="button" class="gr-choice ${r.kind==='passive'?'gr-passive':rows.length===7&&i===6?'gr-last':''} ${r.state==='known'?'':'gr-locked'}" aria-pressed="${i===active}" data-gr="${i}" title="${esc(status(r,fem))}">
+          ${glyph(r.tile)}<span>${esc(r.name)}</span><small>${r.kind==='passive'?'Pasiva racial':r.state==='known'?'✓ '+(r.rank>1?'Nv. '+r.rank:r.rank?'Inicial':'Aprendido'):r.state==='level'?'Nv. '+r.rank:r.state==='learn'?'Aprender':r.state==='ready'?'Volver':'Prueba'}</small></button>`).join('')}</div>
+        ${sc?.about?'<p class="gr-about">'+esc(sc.about)+'</p>':''}
+       </section>
+       <section class="gr-page" aria-live="polite">${powers.map((r,i)=>detail(p,r,fem,i===active,current)).join('')}</section>
+      </div>
+      ${master?`<footer class="gr-foot">${A.Sprites?.npcHtml?.(master,{size:48})||''}<div><small>${fem?'Maestra':'Maestro'} · ${esc(A.Data.getById('regions',master.region)?.name)}</small><b>${esc(master.name)}</b></div>
+       <button type="button" data-find-master>${icon('pin',15)} Ver en el mapa</button></footer>`:''}
+    </div>`;
   }
-
-  A.Views = A.Views || {};
-  A.Views.Magic = {
-    renderHtml,
-    // mount() ya no se usa porque Magia no es una pestaña. Se deja por compatibilidad.
-    mount(container) { container.innerHTML = renderHtml(); },
-    unmount() {},
-  };
+  function bind(root){
+    const buttons=root.querySelectorAll('[data-gr]'),details=root.querySelectorAll('.gr-detail');
+    buttons.forEach((button,i)=>button.addEventListener('click',()=>{
+      buttons.forEach((b,j)=>{b.setAttribute('aria-pressed',String(i===j));details[j].hidden=i!==j;});
+    }));
+  }
+  A.Views=A.Views||{};
+  A.Views.Magic={renderHtml,mount(el){el.innerHTML=renderHtml();bind(el);},unmount(){}};
+  A.ModalViews=A.ModalViews||{};
+  A.ModalViews.magic={render(payload,{modalShell}){
+    return modalShell('Libro de magia y habilidades',renderHtml(),{cls:'gr-modal'});
+  },bind};
 })(window.Aventurs);
