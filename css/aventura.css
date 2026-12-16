@@ -303,3 +303,36 @@ html.av-quiet :is(.modal,.modal *, .cc-page *, .lg-page *, .pt-toast){transition
  .pt-modal.is-camp .pt-camp-note{font-size:12px}
  .pt-modal.is-camp .pt-code-chip{flex-basis:100%;justify-content:center}
 }
+
+/* Exploración: los servicios van sobre las tarjetas oscuras del pueblo. */
+.expedition .npc2-card .npc-off {
+  color: #ffe5a6;
+  background: #201c2e;
+  border-color: #8e7349;
+}
+.expedition .npc2-card .npc-off.is-more {
+  background: #463452;
+  color: #fff3d5;
+}
+
+/* El código y las instrucciones deben caber incluso con la columna angosta. */
+.sb-party-wait small {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  line-height: 1.35;
+  font-size: 12px;
+}
+@media (min-width: 1024px) {
+  .chronicles-bar-list .chronicle-bar-entry:only-child {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .chronicle-bar-entry:only-child .chronicle-bar-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+  }
+}
