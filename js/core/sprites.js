@@ -5111,7 +5111,7 @@
   }
 
   /** Herramientas del motor para otros dibujos (ítems). */
-  function renderCustom(key, draw, palette, s, hi) {
+  function renderCustom(key, draw, palette, s, hi, finish) {
     const k = `custom:${hi ? 'hi:' : ''}${key}`;
     if (cache.has(k)) return cache.get(k);
     if (hi) {
@@ -5121,7 +5121,7 @@
       try {
         const g = new Array(W * W).fill(null);
         draw(makePen(g, s || 1));
-        const url = colsToUrl({ cols: finalize(g, resolvePalette(palette || {})), w: W });
+        const url = colsToUrl({ cols: (finish || finalize)(g, resolvePalette(palette || {}), W), w: W });
         cache.set(k, url);
         return url;
       } finally { R = keepR; W = keepW; PID = keepPid; texOn = keepTex; }

@@ -1820,15 +1820,14 @@
     const it = resolveItem(itemOrId);
     if (!it) return '';
     const sh = shapeOf(it);
-    const key = JSON.stringify(sh);
-    // v3.15: algunos objetos usan un dibujo de la interfaz (corona, mapa, trofeo)
-    if (/^ui:/.test(sh.shape) && ICONS[sh.shape.slice(3)]) {
-      const def = ICONS[sh.shape.slice(3)];
-      return renderCustom(key, def.d, { ...def.p, ...sh.p }, 1, HI_ITEMS);
-    }
-    const draw = SHAPES[sh.shape] || EXT.shapes[sh.shape] || SHAPES.rock;
+    const ui = /^ui:/.test(sh.shape) && ICONS[sh.shape.slice(3)];
+    const draw = ui ? ui.d : SHAPES[sh.shape] || EXT.shapes[sh.shape] || SHAPES.rock;
     const bold = HI_ITEMS && BOLD_SHAPES.has(sh.shape) ? BOLD : 0;
-    return renderCustom(key + (bold ? '|b' + bold : ''), (P) => draw(bold ? boldPen(P, bold, boldFit(draw, sh.o, bold)) : P, sh.o), { b: '#8a7a68', ...sh.p }, 1, HI_ITEMS);
+    const base = P => draw(bold ? boldPen(P, bold, boldFit(draw, sh.o, bold)) : P, sh.o);
+    const palette = { b: '#8a7a68', ...(ui ? ui.p : {}), ...sh.p };
+    const art = HI_ITEMS && A.ItemArt && A.ItemArt.design(it, sh, palette, base);
+    const key = JSON.stringify([art ? art.id : '',sh,bold]);
+    return renderCustom(key, art ? art.draw : base, palette, 1, HI_ITEMS, art && art.finish);
   }
 
   function html(itemOrId, opts = {}) {

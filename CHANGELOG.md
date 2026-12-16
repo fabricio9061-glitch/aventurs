@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.131.0 — Arte de inventario
+
+- Renovamos los sprites de objetos, armas, armaduras y mochilas. Comparten iluminación, contornos y texturas según el material.
+- Nuevos dibujos para pociones, monedas, panes, mochilas y colas de zorro, entre otros. Los pergaminos conservan el símbolo del hechizo.
+- Se mantienen los identificadores, estadísticas, recetas y partidas guardadas.
+
 ## Versión 3.130.0 — Panel de objetos y hechizos
 
 - El panel reserva su altura en combate para dejar visibles las fichas de ambos equipos.
