@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.120.0: chapitas de efectos en estilo pixel
+
+- Pedido de Anibal: las chapitas de efectos de la pelea ya no pegaban con los sprites nuevos. Eligió el boceto C.
+- Cada efecto ahora es un **cuadrito con su dibujo** y el borde del color de lo que hace: verde ayuda, rojo daño, violeta control, rosa debilidad (veneno, frío y rayos con su color propio). Los turnos que quedan van en la esquina de abajo, las cargas (x2, x3) arriba, y lo que hace (−2 DEF, PIERDE TURNO…) escrito debajo con letra pixel.
+- Los carteles que aparecen al recibir un estado (Encantado, Aturdido, ¡Envalentonado!…) también usan la letra pixel con borde negro, sin la cajita redonda.
+- "½ CURA" ahora dice "MEDIA CURA" y tiene dibujo (antes no tenía ícono).
+
 ## Versión 3.119.0: ojos rojos en su lugar y menos blanco en los bordes
 
 - **Ojos rojos de alfas y campeones:** antes se pintaba un óvalo rojo donde el juego creía que estaba el ojo, y en muchas criaturas caía corrido (en la frente, la mejilla o el hocico). Ahora solo se pintan de rojo los píxeles que de verdad son ojo (los que se distinguen de la piel de alrededor en el dibujo original). Si no encuentra el ojo, no pinta nada encima de la cara. Revisadas las 176 criaturas con ojos marcados.
