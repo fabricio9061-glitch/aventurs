@@ -179,6 +179,70 @@
   // Abrir o unirse
   // ============================================================
 
+  // Entre pestañas del mismo origen, evitar depender de WebRTC para unirse.
+  // La sala solo recibe solicitudes. Cada invitado tiene su propio canal.
+  let lobby = null;
+  let cancelProbe = null;
+  function localChannel(name) {
+    try { return new window.BroadcastChannel(PREFIX + 'tabs-' + name); }
+    catch (_) { return null; }
+  }
+
+  function tabConnection(channel, id) {
+    const listeners = Object.create(null);
+    const dc = {
+      peer: id, open: true,
+      on(event, fn) { listeners[event] = fn; },
+      send(data) { channel.postMessage(data); },
+      close() {
+        if (!dc.open) return;
+        dc.open = false;
+        channel.postMessage(null);
+        channel.close();
+      },
+    };
+    channel.onmessage = ({ data }) => {
+      if (data === null) listeners.close();
+      else if (typeof data === 'string') listeners.data(data);
+    };
+    return dc;
+  }
+
+  function listenLocal(target) {
+    lobby = localChannel(target);
+    if (!lobby) return;
+    lobby.onmessage = ({ data }) => {
+      if (role !== 'host' || typeof data !== 'string' || !/^tab-[0-9a-f-]{36}$/.test(data) || conns.has(data)) return;
+      const channel = localChannel(data);
+      if (!channel) return;
+      adopt(tabConnection(channel, data));
+      channel.postMessage(true);
+    };
+  }
+
+  function probeLocal(target, connected, fallback) {
+    if (!window.crypto || !window.crypto.randomUUID) return fallback();
+    const room = localChannel(target);
+    if (!room) return fallback();
+    const id = 'tab-' + window.crypto.randomUUID();
+    const channel = localChannel(id);
+    if (!channel) { room.close(); return fallback(); }
+    function finish(keep) {
+      clearTimeout(timer);
+      room.close();
+      if (!keep) channel.close();
+      cancelProbe = null;
+    }
+    const timer = setTimeout(() => { finish(false); fallback(); }, 400);
+    cancelProbe = () => finish(false);
+    channel.onmessage = ({ data }) => {
+      if (data !== true) return;
+      finish(true);
+      connected(tabConnection(channel, target));
+    };
+    room.postMessage(id);
+  }
+
   /** Abre un grupo. Devuelve una promesa con el código. */
   function host(code) {
     close();
@@ -190,7 +254,7 @@
       const p = new window.Peer(PREFIX + wanted, peerOptions());
       peer = p;
       const timer = setTimeout(() => { if (!done) { done = true; reject({ type: 'network' }); } }, OPEN_TIMEOUT);
-      p.on('open', () => { if (done) return; done = true; clearTimeout(timer); resolve(wanted); });
+      p.on('open', () => { if (done) return; done = true; clearTimeout(timer); if (peer === p) listenLocal(PREFIX + wanted); resolve(wanted); });
       p.on('connection', (dc) => {
         dc.on('open', () => adopt(dc));
       });
@@ -216,14 +280,19 @@
       const p = new window.Peer(peerOptions());
       peer = p;
       const timer = setTimeout(() => { if (!done) { done = true; reject({ type: 'timeout' }); } }, OPEN_TIMEOUT + 5000);
+      function connected(dc) {
+        if (done || peer !== p) { dc.close(); return; }
+        done = true;
+        clearTimeout(timer);
+        adopt(dc);
+        resolve(true);
+      }
       p.on('open', () => {
-        const dc = p.connect(target, { reliable: true, serialization: 'raw' });
-        dc.on('open', () => {
-          if (done) return;
-          done = true;
-          clearTimeout(timer);
-          adopt(dc);
-          resolve(true);
+        if (done || peer !== p) return;
+        probeLocal(target, connected, () => {
+          if (done || peer !== p) return;
+          const dc = p.connect(target, { reliable: true, serialization: 'raw' });
+          dc.on('open', () => connected(dc));
         });
       });
       p.on('error', (err) => {
@@ -250,6 +319,8 @@
   }
 
   function close() {
+    if (cancelProbe) cancelProbe();
+    if (lobby) { lobby.close(); lobby = null; }
     stopBeat();
     for (const c of [...conns.values()]) c.close('closed');
     conns.clear();
