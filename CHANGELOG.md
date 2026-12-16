@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.136.0 — Sprites pulidas
+
+- Revisamos una por una las 257 criaturas, las 18 razas y los 47 NPC nuevos.
+- Bordes blancos: el borde que quedó aclarado por el fondo blanco del dibujo original vuelve al color de adentro. El blanco de verdad (pelo, alas, fantasmas, nubes) no cambia.
+- Huecos grises del fondo que habían quedado adentro del dibujo: Reina de las sombras (entre el pelo y el manto), basilisco (dentro de la boca) y sirena (debajo del brazo y de la mano).
+
 ## Versión 3.133.0 — Atlas del reino
 
 - Las 103 regiones tienen una panorámica y una miniatura ilustrada. En las guaridas se mantiene el retrato del jefe sobre el mapa.

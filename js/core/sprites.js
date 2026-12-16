@@ -4262,6 +4262,53 @@
 
   // Trabajar en el contorno exterior antes de aplicar colores de élite o brillo.
   // Respetar zonas claras interiores (pelaje, dientes, nieve y destellos).
+  // v3.136.0: el borde que quedó mezclado con el fondo blanco del dibujo original
+  // (mismo color que el de adentro pero aclarado hacia el blanco) vuelve al color
+  // de adentro. Primero el anillo de adentro y después el borde. El blanco de verdad
+  // (pelo, alas, fantasmas) no cambia porque no es más claro que lo de adentro.
+  function unmatte(size, rings, alpha, read, write) {
+    const n = size * size, dist = new Uint8Array(n), cap = rings + 1;
+    for (let i = 0; i < n; i++) dist[i] = alpha(i) ? cap : 0;
+    for (let d = 1; d <= rings; d++) {
+      for (let i = 0; i < n; i++) {
+        if (dist[i] !== cap) continue;
+        const x = i % size, y = (i / size) | 0;
+        const near = x === 0 || y === 0 || x === size - 1 || y === size - 1 ||
+          dist[i-1] === d-1 || dist[i+1] === d-1 || dist[i-size] === d-1 || dist[i+size] === d-1;
+        if (near) dist[i] = d;
+      }
+    }
+    const lum = c => c[0] * .299 + c[1] * .587 + c[2] * .114;
+    for (let ring = rings; ring >= 1; ring--) {
+      const edits = [];
+      for (let i = 0; i < n; i++) {
+        if (dist[i] !== ring) continue;
+        const x = i % size, y = (i / size) | 0, p = read(i), lp = lum(p);
+        let best = null, bestL = 1e9;
+        for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const xx = x + dx, yy = y + dy;
+          if (xx < 0 || yy < 0 || xx >= size || yy >= size) continue;
+          const j = yy * size + xx;
+          if (dist[j] <= ring) continue;
+          const q = read(j), lq = lum(q);
+          if (lp - lq < 25 || lq >= bestL) continue;
+          let lo = 9, hi = -9, sum = 0, k = 0;
+          for (let c = 0; c < 3; c++) {
+            const room = 255 - q[c];
+            if (room <= 20) continue;
+            const t = (p[c] - q[c]) / room;
+            lo = Math.min(lo, t); hi = Math.max(hi, t); sum += t; k++;
+          }
+          if (k < 2 || lo < .12 || hi - lo > .35 || sum / k < .2) continue;
+          best = [q[0], q[1], q[2]]; bestL = lq;
+        }
+        if (best) edits.push([i, best]);
+      }
+      for (const [i, c] of edits) write(i, c);
+    }
+  }
+
   function cleanOutline(size, read, write) {
     const edits = [];
     for (let i=0; i<size*size; i++) {
@@ -4368,6 +4415,7 @@
     });
     const moved = i => i+shift(Math.floor(i/W)-y0)*W;
     clearMatte(spec.artId,W,i=>cols[moved(i)] && rgb(cols[moved(i)]),i=>{cols[moved(i)]=null;});
+    unmatte(W, 1, i => cols[i], i => rgb(cols[i]), (i,c) => { cols[i] = hex(...c); });
     cleanOutline(W, (i,test) => test ? cols[i] : rgb(cols[i]),
       (i,c) => { cols[i] = c ? hex(...c) : null; });
     definePixels(cols);
@@ -4866,6 +4914,7 @@
     const bg = spec.artId ? cleanMask(spec.artId, true) : null;
     if (bg) for (let i=0;i<bg.length;i++) if (bg[i]) base[i*4+3] = 0;
     clearMatte(spec.artId,192,i=>base[i*4+3] && base.subarray(i*4,i*4+3),i=>{base[i*4+3]=0;});
+    unmatte(192, 2, i => base[i*4+3], i => base.subarray(i*4,i*4+3), (i,c) => base.set(c,4*i));
     cleanOutline(192, (i,test) => test ? base[i*4+3] : base.subarray(i*4,i*4+3),
       (i,c) => { if (c) base.set(c,4*i); else base[i*4+3]=0; });
     if (spec.artId === 'lobo') wolfCoat(base);
