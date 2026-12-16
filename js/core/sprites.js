@@ -4203,8 +4203,13 @@
       const cx = Math.floor(x/scale), cy = Math.floor(y/scale);
       const rx = Math.max(.5, w/(2*scale)), ry = Math.max(.5, h/(2*scale));
       if (frame !== 2) {
-        const pos = (cy + shift(cy))*size + cx;
-        if (read(pos)) write(pos,[255,50,36]);
+        // Ojos rojos de la élite: todo el ojo encendido, centro más claro.
+        for (let dy=-Math.floor(ry);dy<=ry;dy++) for (let dx=-Math.floor(rx);dx<=rx;dx++) {
+          const d = (dx/rx)**2 + (dy/ry)**2;
+          if (d > 1.05) continue;
+          const pos = (cy + dy + shift(cy + dy))*size + cx + dx;
+          if (read(pos)) write(pos, d < 0.3 ? [255,170,120] : [235,36,28]);
+        }
         continue;
       }
       const rim = [];
@@ -4297,10 +4302,9 @@
 
   function portraitFrame(spec, art, frame) {
     const [x0, y0, colors, rows] = art;
-    const palette = colors.match(/.{6}/g).map(h => {
-      const c = '#' + h;
-      return spec.elite ? goldHex(c) : spec.shiny ? shinyHex(c) : c;
-    });
+    const raw = colors.match(/.{6}/g).map(h => '#' + h);
+    const tint = artTint(spec, artColors(art));
+    const palette = tint ? raw.map(c => hex(...tint(rgb(c)))) : raw;
     const cols = new Array(W * W).fill(null);
     const float = FLOATERS.has(spec.plan);
     const cut = Math.floor(rows.length * 0.58);
@@ -4816,12 +4820,13 @@
     const [left,top,,rows,,hand] = art;
     const floating = FLOATERS.has(spec.plan);
     if (spec.elite || spec.shiny) {
-      const transform = spec.elite ? goldHex : shinyHex;
+      // El tono sale de la paleta del dibujo chico, así el brillante es igual en todos los tamaños.
+      const tint = artTint(spec, artColors(art));
       const palette = new Map();
       for (let k=0; k<base.length; k+=4) {
         if (!base[k+3]) continue;
         const v = (base[k]<<16) | (base[k+1]<<8) | base[k+2];
-        if (!palette.has(v)) palette.set(v, rgb(transform(hex(base[k],base[k+1],base[k+2]))));
+        if (!palette.has(v)) palette.set(v, tint([base[k],base[k+1],base[k+2]]));
         base.set(palette.get(v),k);
       }
     }
@@ -5102,6 +5107,92 @@
     const f = (t) => { t = (t + 1) % 1; return t < 1 / 6 ? pp + (q - pp) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? pp + (q - pp) * (2 / 3 - t) * 6 : pp; };
     const to = (x) => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0');
     return `#${to(f(h + 1 / 3))}${to(f(h))}${to(f(h - 1 / 3))}`;
+  }
+
+  // v3.113: alfas/campeones y brillantes sobre el arte nuevo (bestiario y razas).
+  // goldHex/shinyHex aplastaban los tonos: la élite quedaba una estatua lisa y
+  // los brillantes negros o grises apenas cambiaban. Acá se respeta la luz de
+  // cada píxel (contornos oscuros, brillos claros) y se elige un solo tono para
+  // toda la figura, así no queda manchada.
+  function hslOf([r, g, b]) {
+    r /= 255; g /= 255; b /= 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2;
+    if (mx === mn) return [0, 0, l];
+    const d = mx - mn, s = l > 0.5 ? d / (2 - mx - mn) : d / (mx + mn);
+    let h = mx === r ? (g - b) / d + (g < b ? 6 : 0) : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return [h / 6, s, l];
+  }
+  function rgbOf(h, s, l) {
+    if (!s) return [l, l, l].map(v => Math.round(v * 255));
+    const q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    const f = t => { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 1 / 2 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; };
+    return [f(h + 1 / 3), f(h), f(h - 1 / 3)].map(v => Math.round(Math.max(0, Math.min(1, v)) * 255));
+  }
+  // Un color por píxel del dibujo chico (los tonos que más se ven pesan más).
+  const artColorsCache = new WeakMap();
+  function artColors(art) {
+    if (!artColorsCache.has(art)) {
+      const pal = art[2].match(/.{6}/g).map(h => rgb('#' + h)), out = [];
+      for (const row of art[3]) for (let x = 0; x < row.length; x++) if (row[x] !== '.') out.push(pal[row.charCodeAt(x) - 65]);
+      artColorsCache.set(art, out);
+    }
+    return artColorsCache.get(art);
+  }
+  function artTint(spec, colors) {
+    if (!spec.elite && !spec.shiny) return null;
+    if (spec.elite) {
+      // Oro con todo el rango de luz: sombra casi negra, brillo crema, y un
+      // poco del color propio para que se lean ojos, ropa y escamas.
+      let stops = [[0, [26, 14, 4]], [0.28, [112, 66, 12]], [0.55, [205, 146, 38]], [0.8, [250, 214, 96]], [1, [255, 248, 210]]];
+      // Si la criatura ya es dorada (fénix, escorpión, dragón anciano), su
+      // élite va en oro rojo para que se note la diferencia.
+      let gx = 0, gy = 0, sat = 0;
+      for (const c of colors) {
+        const [h, s2, l] = hslOf(c), w = s2 * (1 - Math.abs(l - 0.5) * 2);
+        gx += Math.cos(h * 2 * Math.PI) * w; gy += Math.sin(h * 2 * Math.PI) * w; sat += w;
+      }
+      const hue = ((Math.atan2(gy, gx) / (2 * Math.PI)) + 1) % 1;
+      if (sat / Math.max(1, colors.length) > 0.33 && hue > 0.07 && hue < 0.13) {
+        stops = [[0, [30, 6, 6]], [0.28, [118, 30, 22]], [0.55, [206, 78, 48]], [0.8, [250, 160, 110]], [1, [255, 232, 214]]];
+      }
+      // Las figuras oscuras (cuervo, araña) se estiran para que el oro brille
+      // igual: su píxel más claro (sin contar destellos) llega a oro claro.
+      const lums = colors.map(([r, g, b]) => (0.299 * r + 0.587 * g + 0.114 * b) / 255).sort((a, b) => a - b);
+      const top = Math.max(0.35, lums[Math.floor(lums.length * 0.92)] || 1);
+      const lift = Math.max(1.08, Math.min(2.2, 0.85 / top));
+      return ([r, g, b]) => {
+        const l = Math.min(1, (0.299 * r + 0.587 * g + 0.114 * b) / 255 * lift + 0.02);
+        let i = 1; while (i < stops.length - 1 && stops[i][0] < l) i++;
+        const [t0, c0] = stops[i - 1], [t1, c1] = stops[i], k = (l - t0) / (t1 - t0);
+        const gold = c0.map((v, j) => v + (c1[j] - v) * k);
+        const keep = Math.min(0.3, hslOf([r, g, b])[1] * 0.35);
+        return gold.map((v, j) => Math.round(v * (1 - keep) + [r, g, b][j] * keep));
+      };
+    }
+    // Brillante: gira el tono de la figura; lo gris o negro toma el tono
+    // principal ya girado (un lobo negro sale azul acero, no verde barro).
+    let sx = 0, sy = 0;
+    for (const c of colors) {
+      const [h, s, l] = hslOf(c);
+      const w = s * (1 - Math.abs(l - 0.5) * 2);
+      sx += Math.cos(h * 2 * Math.PI) * w; sy += Math.sin(h * 2 * Math.PI) * w;
+    }
+    const strong = Math.hypot(sx, sy) > colors.length * 0.05;
+    const main = strong ? ((Math.atan2(sy, sx) / (2 * Math.PI)) + 1) % 1 : 0.13;
+    let dull = (main + 0.45) % 1;
+    // Girar un azul oscuro da marrón barro: lo apagado va a azul acero.
+    if (dull > 0.03 && dull < 0.24) dull = 0.6;
+    const lums = colors.map(c => hslOf(c)[2]).sort((a, b) => a - b);
+    const darkFig = (lums[Math.floor(lums.length * 0.5)] || 0) < 0.3;
+    return c => {
+      const [h, s, l] = hslOf(c);
+      if (s < 0.22 || (l < 0.12 && s < 0.5)) {
+        // Una figura negra sale plateada: se aclara, pero el contorno sigue oscuro.
+        const l2 = darkFig && l > 0.07 ? 0.22 + l * 1.35 : l * 1.06 + 0.02;
+        return rgbOf(dull, darkFig ? 0.38 : Math.max(s, 0.32), Math.min(0.92, l2));
+      }
+      return rgbOf((h + 0.45) % 1, Math.min(1, s * 1.15 + 0.05), Math.min(0.94, l * 1.05 + 0.02));
+    };
   }
 
   A.Sprites = {
