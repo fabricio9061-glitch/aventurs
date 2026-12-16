@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.111.0: el Bestiario como libro
+
+- Pedido de Anibal: cambió de opinión y prefirió el boceto A. El Bestiario ahora es un **libro abierto**.
+- **Hoja izquierda:** las criaturas del nivel elegido, en tarjetas. **Hoja derecha:** la ficha de la que tocás (vida, daño, precisión, armadura, velocidad, dónde vive, cuántas venciste y, si la conocés a fondo, cómo pelea, sus habilidades y qué suelta).
+- **Separadores** al costado del libro, uno por nivel: dorado si ya descubriste todas, apagado si no viste ninguna.
+- "Ver ficha completa" (o doble clic) abre el libro de la criatura, y "Volver al bestiario" te deja en el mismo nivel.
+- Sin scroll: probado con todos los niveles y todas las fichas a 1280×720, 1600×900 y 1920×1080.
+
 ## Versión 3.111.0 — Vender con mostrador
 
 Vender ya no usa hojas: toda la mochila entra en una sola vista y, si tenés mucho, la lista se aprieta sola. Cada clic pone uno en el mostrador de la derecha; Mayús + clic (o clic derecho) pone todos los que tenés de eso, y "Poner todo esto" pone toda la sección que estás viendo. En el mostrador ajustás con − y +, sacás con ×, ves cuánto te pagan en total y vendés todo junto con un solo botón. Si algo lo pide una misión, te avisa antes.
