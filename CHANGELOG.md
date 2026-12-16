@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.117.0: sprites sin restos de fondo
+
+- Pedido de Anibal: algunos dibujos nuevos tenían píxeles blancos o grises del fondo sin borrar.
+- Revisé las 257 criaturas. En **33** quedaban restos: manchas grises entre patas, alas, cuellos y cola, y un borde claro alrededor. Las más notorias: sombra viviente, horror del vacío, heraldo del vacío, demonio de las sombras, ángel caído, naga ancestral, sierpe del vacío, hidra joven, basilisco, gárgola antigua, caballero del abismo, roc, fénix ancestral (tenía fondo color durazno), lobo, yeti anciano, rey de escarcha y las de cristal y hielo.
+- Se limpian en la pelea grande y en la miniatura. **No se tocó ningún dibujo**: la lista de píxeles de fondo está aparte, en `js/core/sprites-limpieza.js`, y se borran al cargar.
+- Los héroes y las otras 224 criaturas ya estaban limpios.
+
 ## Versión 3.116.0: habilidades de criaturas más variadas
 
 Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos nuevos y 41 habilidades propias cambiaron:
