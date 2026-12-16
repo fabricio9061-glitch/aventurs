@@ -1,44 +1,44 @@
 /* Aventurs · Comercio y talleres. El detalle conserva el pergamino del diario. */
 .modal.npc2.market {
-  --mk-gold:#ffe1a0; --mk-text:#eee7f8; --mk-muted:#cbbfdc; --mk-line:#554964;
+  --mk-gold:#ffe1a0; --mk-text:#f7f0e8; --mk-muted:#dacec1; --mk-line:#62574b;
   width:min(1230px,100%);max-width:1230px;height:min(790px,calc(100dvh - 32px));
-  background:linear-gradient(125deg,#29253e,#161421 70%,#211b2f);
-  border:1px solid #ae8b50;box-shadow:0 14px 60px #0009,inset 0 0 0 4px #120f1a;
+  background:linear-gradient(125deg,#3c3227,#201b15 70%,#2e251d);
+  border:1px solid #ae8b50;box-shadow:0 14px 60px #0009,inset 0 0 0 4px #191410;
 }
 .market.npc2 .npc2-head {
   flex:none;display:flex;align-items:center;gap:14px;padding:13px 18px;
-  background:radial-gradient(ellipse at 5% 0,#463551,transparent 62%),#191726;
+  background:radial-gradient(ellipse at 5% 0,#4f4337,transparent 62%),#251e18;
   border-bottom:1px solid #7c6445;box-shadow:none
 }
 .market .npc2-head::before,.market .npc2-head::after,.market .npc2-name::after {content:none}
 .market.npc2 .npc2-portrait {
   flex:none;width:84px;height:84px;border:1px solid #d0a458;border-radius:14px;
-  background:radial-gradient(#5b486a,#211b31);box-shadow:inset 0 1px #fff3,0 0 0 3px #151324
+  background:radial-gradient(#67594b,#2f261d);box-shadow:inset 0 1px #fff3,0 0 0 3px #231c14
 }
 .market .npc2-portrait .px-sprite,.market .npc2-portrait img {border-radius:8px;image-rendering:pixelated;max-width:100%;max-height:100%}
 .market.npc2 .npc2-name{display:inline;margin-right:9px;color:var(--mk-gold);font-size:clamp(18px,2.1vw,25px)}
-.market .npc2-role{vertical-align:middle;color:#efdcff;background:#392e45;border-color:#726081}
-.market.npc2 .npc2-id .npc2-say{color:#e6ddeb;font-size:16px;margin-top:6px;line-height:1.25}
-.market .mk-funds{display:grid;gap:4px;min-width:150px;padding:7px 12px;border-left:1px solid #61516c;color:var(--mk-text);font-size:13px}
+.market .npc2-role{vertical-align:middle;color:#efdcff;background:#433930;border-color:#7f7162}
+.market.npc2 .npc2-id .npc2-say{color:#eae4de;font-size:16px;margin-top:6px;line-height:1.25}
+.market .mk-funds{display:grid;gap:4px;min-width:150px;padding:7px 12px;border-left:1px solid #6a5f53;color:var(--mk-text);font-size:13px}
 .market .mk-funds small,.market .mk-slot{font:700 12px var(--font-display);letter-spacing:.08em;color:var(--mk-gold);text-transform:uppercase}
 .mk-funds>span,.market .mk-guide span,.market .mk-guide strong{display:flex;align-items:center;gap:6px}
 .market .mk-funds .coin-amt b,.market .mk-funds .coin-price,.market .ix-list .coin-amt b,.market .mk-forge .coin-amt b{color:#ffe8ad}
 .market.npc2 .npc2-tabs{flex:none;flex-wrap:wrap;overflow:visible;gap:5px;margin:10px 15px 0;padding:0;background:transparent;border:0;box-shadow:none}
 .market.npc2 .npc2-tab,.market .ix-nav .ix-cat,.market .sl-putall{
-  color:var(--mk-text);background:#2a263e;border:1px solid var(--mk-line);border-radius:7px;
+  color:var(--mk-text);background:#3c3228;border:1px solid var(--mk-line);border-radius:7px;
   margin:0;box-shadow:none;text-shadow:none;line-height:1.25
 }
 .market.npc2 .npc2-tab{padding:7px 13px}
 .market.npc2 .npc2-tab.is-active,.market .ix-nav .ix-cat.is-on,.market .ix-list :is(.ix-row.is-selected,.sl-row.is-in){
-  border-color:#e4b65d;color:var(--mk-gold);background:linear-gradient(120deg,#513c2a,#302639);box-shadow:inset 0 0 0 1px #edc36d55
+  border-color:#e4b65d;color:var(--mk-gold);background:linear-gradient(120deg,#513c2a,#383027);box-shadow:inset 0 0 0 1px #edc36d55
 }
-.market.npc2 :is(.npc2-tab,.ix-cat,.ix-row,.sl-row,.sl-putall):hover{border-color:#efd28a;background-color:#443854;color:#fff3cc}
+.market.npc2 :is(.npc2-tab,.ix-cat,.ix-row,.sl-row,.sl-putall):hover{border-color:#efd28a;background-color:#52463a;color:#fff3cc}
 .market :is(button,input):focus-visible{outline:2px solid #dea334;outline-offset:-2px}
 .market.npc2 .npc2-body{padding:11px 15px 15px}
 .market .npc2-book{box-shadow:none;border:1px solid #967744;border-radius:10px}
-.market .npc2-book:has(>.is-index),.market .npc2-book.is-upgrade{background:#161421;border-color:#5f526a}
+.market .npc2-book:has(>.is-index),.market .npc2-book.is-upgrade{background:#201b15;border-color:#685e54}
 .market .book-spread.is-index{grid-template-columns:176px minmax(0,1fr) minmax(330px,35%);min-width:0}
-.market .ix-nav{background:#211e30;padding:10px 8px;border-right:1px solid var(--mk-line);overflow:auto;scrollbar-width:thin}
+.market .ix-nav{background:#2f271f;padding:10px 8px;border-right:1px solid var(--mk-line);overflow:auto;scrollbar-width:thin}
 .market .ix-cat{flex:none}
 .market .ix-cat small,.market .ix-key,.market .ix-sec,.market .ix-empty{color:var(--mk-muted)}
 .market .ix-cat.is-ready small{color:white}
@@ -46,18 +46,18 @@
 .market .ix-list .ix-rows,.market .sl-lines,.market .book-page.is-right>.shop-detail{overflow:auto;scrollbar-width:thin}
 .market .ix-list .ix-rows:has(+.ix-empty:not([hidden])){flex:none;height:0;min-height:0}
 .market .ix-list .book-foot{display:none}
-.market .ix-list .ix-sep{color:#dfc492;border-color:#544864}
-.market .ix-list :is(.ix-row,.sl-row){background:#252136;border:1px solid #413952;border-radius:7px;color:var(--mk-text)}
-.market .ix-list :is(.ix-tx,.sl-tx) b{color:#f5edf8;white-space:normal;overflow-wrap:anywhere}
+.market .ix-list .ix-sep{color:#dfc492;border-color:#62564a}
+.market .ix-list :is(.ix-row,.sl-row){background:#342c23;border:1px solid #50463b;border-radius:7px;color:var(--mk-text)}
+.market .ix-list :is(.ix-tx,.sl-tx) b{color:#f7f3ee;white-space:normal;overflow-wrap:anywhere}
 .market .ix-list :is(.ix-tx,.sl-tx) small,.market .ix-list .sl-have,.market .ix-list .ix-arrow{color:var(--mk-muted)}
-.market .ix-list :is(.ix-sprite,.sl-sprite,.ix-out){background:radial-gradient(#483953,#191523)}
+.market .ix-list :is(.ix-sprite,.sl-sprite,.ix-out){background:radial-gradient(#51463b,#221c16)}
 .market .ix-list .ix-row.is-pricey .ix-price .coin-amt b{color:#ffb1a3}
 .market .ix-list .ix-rows:not(.fit-2){gap:3px}
 .market .ix-list .ix-rows.fit-2 .ix-row{min-width:0}
 .market .ix-list .ix-rows.fit-3 .ix-row{padding:3px}
 .market .mk-find{flex:none;display:flex;align-items:center;gap:9px;color:var(--mk-muted);margin-bottom:8px;font-size:13px}
-.mk-find input[type=search]{flex:1;min-width:0;width:0;padding:8px 10px;border-radius:7px;background:#100f1a;border:1px solid #635672;color:#fff;font:inherit}
-.mk-find input::placeholder{color:#c5bcd0}
+.mk-find input[type=search]{flex:1;min-width:0;width:0;padding:8px 10px;border-radius:7px;background:#191410;border:1px solid #706458;color:#fff;font:inherit}
+.mk-find input::placeholder{color:#cfc6be}
 .mk-find label{display:flex;align-items:center;gap:5px;cursor:pointer}
 .mk-find input[type=checkbox]{accent-color:#d8af57}
 .mk-find output{font-weight:700;color:var(--mk-gold);min-width:20px;text-align:center}
@@ -81,21 +81,21 @@
 .mk-guide{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px}
 .mk-guide strong{font:700 21px var(--font-display);color:var(--mk-gold)}
 .mk-levels{justify-content:center}
-.mk-levels span{border:1px solid #514661;color:#beb3cf;padding:4px 12px;border-radius:6px;font-size:13px}
+.mk-levels span{border:1px solid #5f5448;color:#cdc1b5;padding:4px 12px;border-radius:6px;font-size:13px}
 .mk-levels .unlocked{background:#3d3029;color:#ffdf93;border-color:#957547}
 .market .mk-forge .of-forge{
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin:0;
-  padding:15px;min-width:0;text-align:center;background:radial-gradient(ellipse at 50% 15%,#44344e,#221e32 70%);
-  border:1px solid #7b6384;border-radius:12px;box-shadow:inset 0 1px #ffffff18
+  padding:15px;min-width:0;text-align:center;background:radial-gradient(ellipse at 50% 15%,#4c4136,#312820 70%);
+  border:1px solid #827465;border-radius:12px;box-shadow:inset 0 1px #ffffff18
 }
-.market .mk-forge .of-forge-art{width:93px;height:93px;background:radial-gradient(#5a4658,#171420);border:1px solid #c7a059;border-radius:50%;box-shadow:0 0 0 3px #181622}
+.market .mk-forge .of-forge-art{width:93px;height:93px;background:radial-gradient(#595048,#1f1a15);border:1px solid #c7a059;border-radius:50%;box-shadow:0 0 0 3px #211c17}
 .market .mk-forge .of-forge-art .px-item{width:76px;height:76px}
 .market .of-forge-info{align-items:center;gap:7px}
 .market .of-forge-name,.market .of-forge-name b{font-size:19px;color:var(--mk-gold)}
 .market .of-forge-now,.market .of-forge.is-empty p,.market .of-cost,.market .of-gems{font-size:14px;color:var(--mk-text)}
 .market .of-forge-next{font-size:15px;color:#b1eca4}
 .market .of-forge-wait,.market .of-gems.is-short{color:#ffbaa1;font-size:14px}
-.market .of-pips i{width:26px;height:8px;background-color:#110f1b}
+.market .of-pips i{width:26px;height:8px;background-color:#1a1510}
 .market .of-forge-btn{padding:9px 20px;border:1px solid #ffe4a0;border-radius:7px;background:linear-gradient(#ffe49e,#d79e40);color:#251806;font-size:15px;font-weight:700}
 .market .of-forge-btn:disabled{opacity:.6}
 @media(max-width:1000px){

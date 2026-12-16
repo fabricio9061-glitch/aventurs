@@ -22,7 +22,7 @@
 .map3-row-items small { font-size: 11px; color: #85704d; font-style: italic; }
 .map3-row.is-unknown .map3-row-name { color: #85704d; }
 .map3-row.is-ground { background: rgba(70, 110, 60, 0.11); }
-.map3-row.is-rare { background: rgba(140, 90, 180, 0.08); }
+.map3-row.is-rare { background: rgba(173, 135, 97, 0.08); }
 
 .map3-li { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 5px; background: #2a1f15; border: 1.5px solid #6a5232; box-sizing: border-box; cursor: help; }
 .map3-li .px-sprite { --px-size: 16px !important; }
