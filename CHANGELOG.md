@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.111.0 — Vender con mostrador
+
+Vender ya no usa hojas: toda la mochila entra en una sola vista y, si tenés mucho, la lista se aprieta sola. Cada clic pone uno en el mostrador de la derecha; Mayús + clic (o clic derecho) pone todos los que tenés de eso, y "Poner todo esto" pone toda la sección que estás viendo. En el mostrador ajustás con − y +, sacás con ×, ves cuánto te pagan en total y vendés todo junto con un solo botón. Si algo lo pide una misión, te avisa antes.
+
 ## Versión 3.110.1 — Colores originales en combate
 
 Quitamos los tintes de la tarde, la noche y el clima que tapaban los detalles del Cementerio y los demás paisajes. La hora cambia la intensidad de las sombras. Se conservan la lluvia, la niebla, las partículas de cada región y las cuatro ilustraciones del Bosque Sombrío.

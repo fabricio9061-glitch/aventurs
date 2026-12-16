@@ -594,50 +594,102 @@
     return need;
   }
 
-  // v3.47.0: vender se ve como comprar: tarjetas por sección y la ficha del objeto al costado
-  function sellDetail(id, qty, quest) {
-    const d = id ? U().itemData(id) : null;
-    if (!d) return `<div class="shop-detail is-empty">${U().icon('coins', 40)}<p>Tocá un objeto para ver cuánto te pagan y qué hace.</p></div>`;
-    const each = sellPrice(d);
+  // v3.111.0: vender con mostrador. Toda la mochila entra en una sola vista (sin hojas): cada clic pone
+  // uno en el mostrador (Mayús + clic, todos), ahí se ajusta con − / + y se vende todo junto de una.
+  const CART = { npc: '', items: {} };
+  function cartOf(npcId, qtyOf) {
+    if (CART.npc !== npcId) { CART.npc = npcId; CART.items = {}; }
+    for (const id of Object.keys(CART.items)) {
+      const n = Math.min(CART.items[id], qtyOf(id));
+      if (n > 0) CART.items[id] = n; else delete CART.items[id];
+    }
+    return CART.items;
+  }
+  function sellRows() {
+    const p = player();
+    return (p.inventory || []).filter((s) => U().itemData(s.itemId) && !(A.Currency.isCoinId && A.Currency.isCoinId(s.itemId)) && !String(s.itemId).startsWith('coin_'));
+  }
+  function cartHtml(cart, qtyOf, need) {
+    const ids = Object.keys(cart);
+    if (!ids.length) {
+      return `
+        <div class="sl-cart is-empty">
+          <div class="sl-cart-head">${U().icon('coins', 20)}<b>El mostrador</b></div>
+          <div class="sl-cart-hint">
+            ${U().icon('coins', 40)}
+            <p>Tocá lo que querés vender y va al mostrador.</p>
+            <p><kbd>Mayús</kbd> + clic pone todos los que tenés de eso.</p>
+            <p>Después vendés todo junto con un solo botón.</p>
+          </div>
+        </div>`;
+    }
+    let total = 0;
+    let count = 0;
+    const lines = ids.map((id) => {
+      const d = U().itemData(id);
+      const n = cart[id];
+      const have = qtyOf(id);
+      const each = sellPrice(d);
+      total += each * n;
+      count += n;
+      return `
+        <div class="sl-line rarity-${U().esc(d.rarity || 'common')}">
+          <span class="sl-line-sprite">${U().itemSprite(d, 28)}</span>
+          <span class="sl-line-tx" title="${U().esc(`${d.name}: te paga ${A.Currency.formatPrice(each)} cada uno`)}"><b>${U().esc(d.name)}</b><small class="sl-line-n num">×${n}</small></span>
+          <span class="sl-step">
+            <button data-sl-minus="${U().esc(id)}" aria-label="Uno menos">−</button>
+            <b class="num">${n}</b>
+            <button data-sl-plus="${U().esc(id)}" aria-label="Uno más" ${n >= have ? 'disabled' : ''}>+</button>
+          </span>
+          <button class="sl-of ${n >= have ? 'is-all' : ''}" data-sl-all="${U().esc(id)}" title="Poner todos" ${n >= have ? 'disabled' : ''}>de ${have}</button>
+          <span class="sl-line-sub">${U().price(each * n, 12)}</span>
+          <button class="sl-x" data-sl-del="${U().esc(id)}" aria-label="Sacar del mostrador">×</button>
+        </div>`;
+    }).join('');
+    const warn = ids.filter((id) => need.has(id)).map((id) => U().itemData(id).name);
     return `
-      <div class="shop-detail">
-        <span class="mn-pricetag is-sell" title="Te paga cada uno">${U().price(each, 16)}</span>
-        ${itemPanel(id)}
-        ${quest ? `<p class="shop-hint">${U().icon('quest', 12)} Lo pide una misión que tenés activa.</p>` : ''}
-        <div class="shop-buy-row">
-          <span class="shop-buy-price">${U().price(each, 18)}</span>
-          <button class="btn-primary" data-sell="${U().esc(id)}" data-qty="1">Vender</button>
+      <div class="sl-cart">
+        <div class="sl-cart-head">${U().icon('coins', 20)}<b>El mostrador</b><small class="num">${count} ${count === 1 ? 'cosa' : 'cosas'}</small></div>
+        <div class="sl-lines" data-sl-lines>${lines}<p class="sl-more" hidden></p></div>
+        ${warn.length ? `<p class="sl-warn">${U().icon('quest', 12)} Ojo: ${U().esc(warn.join(', '))} ${warn.length > 1 ? 'los pide' : 'lo pide'} una misión.</p>` : ''}
+        <div class="sl-total"><span>Te paga</span>${U().price(total, 20)}</div>
+        <div class="sl-actions">
+          <button class="btn-secondary" data-sl-clear>Vaciar</button>
+          <button class="btn-primary" data-sl-sell>${count === 1 ? "Vender" : `Vender todo (${count})`}</button>
         </div>
-        ${qty > 1 ? `
-        <div class="shop-buy-row">
-          <span class="shop-buy-price">${U().price(each * qty, 18)}</span>
-          <button class="btn-secondary" data-sell="${U().esc(id)}" data-qty="${qty}">Vender los ${qty}</button>
-        </div>` : ''}
-        <p class="shop-hint">Te paga la mitad de lo que vale.${qty > 1 ? ` Tenés ${qty}.` : ''}</p>
       </div>`;
   }
 
   function renderSell(npc, payload) {
-    const p = player();
     const need = questNeeds();
-    const rows = (p.inventory || []).filter((s) => U().itemData(s.itemId) && !(A.Currency.isCoinId && A.Currency.isCoinId(s.itemId)) && !String(s.itemId).startsWith('coin_'));
+    const rows = sellRows();
     if (!rows.length) return `<p class="npc2-note">${U().icon('bag', 16)}<span>No tenés nada para vender.</span></p>`;
     const qtyOf = (id) => rows.filter((s) => s.itemId === id).reduce((n, s) => n + (s.qty || 1), 0);
     const ids = [...new Set(rows.map((s) => s.itemId))];
-    const sel = payload && payload.sel && ids.includes(payload.sel) ? payload.sel : null;
+    const cart = cartOf(npc.id, qtyOf);
     const groups = SHOP_GROUPS.map(([g, label]) => [g, label, ids.filter((id) => shopGroupOf(id) === g)
       .sort((a, b) => sellPrice(U().itemData(b)) - sellPrice(U().itemData(a)))]).filter(([, , l]) => l.length);
     const row = (id, g) => {
       const d = U().itemData(id);
-      const quest = need.has(id);
+      const have = qtyOf(id);
+      const inCart = cart[id] || 0;
       const v = gearVerdict(id);
-      return ixRow({ d, attr: `data-sell-sel="${U().esc(id)}"`, sel: sel === id, price: sellPrice(d), qty: qtyOf(id), cats: `all ${g}`,
-        mark: quest ? `<span class="mn-dot is-quest" title="Lo pide una misión"></span>` : v ? verdictIc(v) : '' });
+      const mark = need.has(id) ? `<span class="mn-dot is-quest" title="Lo pide una misión"></span>` : v ? verdictIc(v) : '';
+      const tip = [d.name, subLine(id), `Te paga ${A.Currency.formatPrice(sellPrice(d))} cada uno.`].filter(Boolean).join('\n');
+      return `
+        <button class="sl-row rarity-${U().esc(d.rarity || 'common')} ${inCart ? 'is-in' : ''} ${inCart >= have ? 'is-all' : ''}" data-sl-add="${U().esc(id)}" data-cats="all ${g}" title="${U().esc(tip)}">
+          <span class="sl-sprite">${U().itemSprite(d, 32)}${inCart ? `<b class="sl-badge num">${inCart}</b>` : ''}</span>
+          <span class="sl-tx"><b>${U().esc(d.name)}</b><small>${U().esc(subLine(id))}</small></span>
+          <span class="sl-have num">${have - inCart > 1 ? `×${have - inCart}` : ''}</span>
+          <span class="ix-mark">${mark}</span>
+          <span class="ix-price">${U().price(sellPrice(d), 12)}</span>
+        </button>`;
     };
-    const html = groups.map(([g, label, list]) => sepRow(label, 'all') + list.map((id) => row(id, g)).join('')).join('');
+    const html = groups.map(([g, , list]) => list.map((id) => row(id, g)).join('')).join('');
     const cats = [{ id: 'all', label: 'Todo', icon: 'bag', n: ids.length }, ...groups.map(([g, label, l]) => ({ id: g, label, n: l.length }))];
     const extra = need.size ? '<span><i class="mn-dot is-quest"></i>lo pide una misión</span>' : '';
-    return indexBook({ cats, rows: html, detail: sellDetail(sel, sel ? qtyOf(sel) : 0, sel && need.has(sel)), key: ixKey(ids, extra), def: 'all', cls: 'is-sell sell2' });
+    const tools = `<button class="sl-putall" data-sl-putall title="Pone en el mostrador todo lo que se ve en la lista">${U().icon('coins', 14)} Poner todo esto</button>`;
+    return indexBook({ cats, rows: html, detail: cartHtml(cart, qtyOf, need), key: ixKey(ids, extra), tools, def: 'all', cls: 'is-sell sell3 is-fit' });
   }
 
   function renderLearn(npc) {
@@ -1108,8 +1160,23 @@
       pager.querySelector('[data-book-turn="-1"]').disabled = st.page === 0;
       pager.querySelector('[data-book-turn="1"]').disabled = st.page === pages.length - 1;
     };
+    // v3.111.0: Vender no usa hojas: todo entra junto y, si no, se aprieta (sin renglón de abajo,
+    // más columnas, más chico) hasta que entra.
+    const fit = () => {
+      const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
+      rows.forEach((r) => { r.hidden = !vis.includes(r); r.style.display = ''; });
+      pager.hidden = true;
+      empty.hidden = vis.length > 0;
+      const steps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4'];
+      steps.forEach((c) => c && box.classList.remove(c));
+      for (const c of steps) {
+        if (c) box.classList.add(c);
+        if (box.scrollHeight <= box.clientHeight + 1) break;
+      }
+    };
     const draw = (jump) => {
       sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.classList.toggle('is-on', b.dataset.ixCat === st.cat));
+      if (sp.classList.contains('is-fit')) { fit(); return; }
       rows.forEach((r) => { r.style.display = ''; });
       pager.hidden = false; // se mide con las flechitas puestas, así la última fila no queda tapada
       paginate();
@@ -1146,13 +1213,46 @@
       const r = A.NPC.buy(npc.id, b.dataset.buy);
       if (r.ok) reopen(cur, { tab: 'buy', sel: b.dataset.buy });
     }));
-    overlay.querySelectorAll('[data-sell]').forEach((b) => b.addEventListener('click', () => {
-      const r = A.NPC.sell(b.dataset.sell, parseInt(b.dataset.qty, 10) || 1);
-      if (r.ok) reopen(cur, { tab: 'sell', sel: b.dataset.sell });
+    // v3.111.0: el mostrador de Vender
+    const haveOf = (id) => sellRows().filter((s) => s.itemId === id).reduce((n, s) => n + (s.qty || 1), 0);
+    const cart = (fn) => (e) => { const items = cartOf(npc.id, haveOf); fn(items, e); reopen(cur, { tab: 'sell' }); };
+    const put = (items, id, n) => { items[id] = Math.max(0, Math.min(haveOf(id), n)); if (!items[id]) delete items[id]; };
+    overlay.querySelectorAll('[data-sl-add]').forEach((b) => b.addEventListener('click', cart((items, e) => {
+      const id = b.dataset.slAdd;
+      put(items, id, e.shiftKey ? haveOf(id) : (items[id] || 0) + 1);
+    })));
+    overlay.querySelectorAll('[data-sl-add]').forEach((b) => b.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      cart((items) => put(items, b.dataset.slAdd, haveOf(b.dataset.slAdd)))(e);
     }));
-    overlay.querySelectorAll('[data-sell-sel]').forEach((b) => b.addEventListener('click', () => {
-      reopen(cur, { tab: 'sell', sel: b.dataset.sellSel });
+    overlay.querySelectorAll('[data-sl-plus]').forEach((b) => b.addEventListener('click', cart((items) => put(items, b.dataset.slPlus, (items[b.dataset.slPlus] || 0) + 1))));
+    overlay.querySelectorAll('[data-sl-minus]').forEach((b) => b.addEventListener('click', cart((items) => put(items, b.dataset.slMinus, (items[b.dataset.slMinus] || 0) - 1))));
+    overlay.querySelectorAll('[data-sl-all]').forEach((b) => b.addEventListener('click', cart((items) => put(items, b.dataset.slAll, haveOf(b.dataset.slAll)))));
+    overlay.querySelectorAll('[data-sl-del]').forEach((b) => b.addEventListener('click', cart((items) => put(items, b.dataset.slDel, 0))));
+    overlay.querySelectorAll('[data-sl-clear]').forEach((b) => b.addEventListener('click', cart((items) => Object.keys(items).forEach((id) => delete items[id]))));
+    overlay.querySelectorAll('[data-sl-putall]').forEach((b) => b.addEventListener('click', cart((items) => {
+      overlay.querySelectorAll('[data-sl-add]').forEach((r) => { if (!r.hidden) put(items, r.dataset.slAdd, haveOf(r.dataset.slAdd)); });
+    })));
+    overlay.querySelectorAll('[data-sl-sell]').forEach((b) => b.addEventListener('click', () => {
+      const items = cartOf(npc.id, haveOf);
+      let got = 0;
+      let n = 0;
+      for (const id of Object.keys(items)) {
+        const r = A.NPC.sell(id, items[id]);
+        if (r.ok) { got += r.copperReceived; n += r.qty; }
+        delete items[id];
+      }
+      if (n && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(`Le vendiste ${n === 1 ? '1 cosa' : `${n} cosas`} a ${npc.name} por ${A.Currency.formatPrice(got)}.`, 'good', 'coins');
+      reopen(cur, { tab: 'sell' });
     }));
+    // la lista del mostrador: si no entra, se aprieta y lo que sobra queda en "y N más"
+    overlay.querySelectorAll('[data-sl-lines]').forEach((box) => {
+      if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
+      const lines = [...box.querySelectorAll('.sl-line')];
+      const more = box.querySelector('.sl-more');
+      let hid = 0;
+      while (box.scrollHeight > box.clientHeight + 1 && lines.length > 1) { lines.pop().hidden = true; hid += 1; more.hidden = false; more.textContent = `y ${hid} más (ya van en el total)`; }
+    });
     overlay.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
       const r = A.NPC.learnSpell(npc.id, b.dataset.learn);
       if (r.ok) reopen(cur, { tab: 'learn' });
