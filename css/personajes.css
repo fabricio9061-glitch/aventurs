@@ -34,3 +34,12 @@
 /* v3.31: las criaturas usan lo mismo (A.Sprites.html). Las que vuelan
    o flotan aletean más rápido. */
 .px-anim.px-float { --px-t: 1.8s; }
+
+/* Evitar perder trazos finos al reducir las figuras de 192 px. */
+.px-sprite.px-detail > img { image-rendering: auto; }
+@media (min-width: 1200px) {
+  .cb-arena .cb-sprite > .px-sprite.px-detail > img {
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+}

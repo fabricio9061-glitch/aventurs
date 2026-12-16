@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.108.0 — Héroes y criaturas más nítidos en combate
+
+Las 18 razas jugables y las 257 criaturas ahora usan dibujos de 192 × 192 píxeles en combate. Kitsune conserva el detalle en sus nueve etapas. Los iconos pequeños mantienen su tamaño original y, mientras se descarga cada lámina, el juego muestra el dibujo anterior.
+
 ## Versión 3.107.1: el dibujo del lugar entra en el círculo
 
 En la cabecera del lugar (arriba, al lado del nombre) el dibujo se salía del círculo dorado por arriba. Ahora es un poco más chico y queda entero adentro del medallón.

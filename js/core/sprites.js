@@ -4152,11 +4152,430 @@
     if (!e) return '';
     const cls = [opts.flip ? 'is-flipped' : '', opts.cls || ''].filter(Boolean).join(' ');
     const spec = specFor(e);
-    if (opts.silhouette || opts.still) return spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
-    return animTag(spec, opts.size || 48, cls, e.id || e.name || '');
+    if (opts.silhouette || opts.still) {
+      const tag = spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
+      return opts.silhouette ? tag : hdTag(tag, spec, opts.size || 48);
+    }
+    return hdTag(animTag(spec, opts.size || 48, cls, e.id || e.name || ''), spec, opts.size || 48);
   }
 
   // v3.31: la criatura en loop, igual que los héroes (3 dibujos apilados, css/personajes.css)
+  // Cada lámina contiene 16 originales en una cuadrícula 4 × 4.
+  // Las miniaturas y los sprites personalizados siguen usando el lienzo de 64.
+  const hdIndex = {
+  "cuervo": 0,
+  "murcielago": 1,
+  "rata": 2,
+  "buho": 3,
+  "arana": 4,
+  "gato": 5,
+  "zorro": 6,
+  "perro_salvaje": 7,
+  "serpiente": 8,
+  "halcon": 9,
+  "kobold": 10,
+  "rata_gigante": 11,
+  "esqueleto": 12,
+  "goblin": 13,
+  "tsunagor": 14,
+  "jabali": 15,
+  "zombi": 16,
+  "slime": 17,
+  "tortuga": 18,
+  "aguila": 19,
+  "escorpion": 20,
+  "bandido": 21,
+  "fantasma": 22,
+  "diablillo": 23,
+  "arpia": 24,
+  "hobgoblin": 25,
+  "necrofago": 26,
+  "cangrejo": 27,
+  "orco": 28,
+  "oso": 29,
+  "drow": 30,
+  "sirena": 31,
+  "driade": 32,
+  "banshee": 33,
+  "salamandra": 34,
+  "osgo": 35,
+  "gargola": 36,
+  "ogro": 37,
+  "mago_oscuro": 38,
+  "nigromante": 39,
+  "tiburon": 40,
+  "licantropo": 41,
+  "minotauro": 42,
+  "troll": 43,
+  "ettin": 44,
+  "ent": 45,
+  "brightwing": 46,
+  "tentaculo": 47,
+  "medusa": 48,
+  "espectro": 49,
+  "sucubo": 50,
+  "elem_arcano": 51,
+  "vampiro": 52,
+  "elem_fuego": 53,
+  "naga": 54,
+  "elem_hielo": 55,
+  "manticora": 56,
+  "serp_marina": 57,
+  "golem": 58,
+  "aparicion": 59,
+  "fenix": 60,
+  "contemplador": 61,
+  "quimera": 62,
+  "golem_lava": 63,
+  "ciclope": 64,
+  "cab_muerte": 65,
+  "dragon_joven": 66,
+  "archimago": 67,
+  "lich": 68,
+  "senor_vampiro": 69,
+  "demonio_mayor": 70,
+  "hidra": 71,
+  "balrog": 72,
+  "dragon_anciano": 73,
+  "kraken": 74,
+  "alamuerte": 75,
+  "titan": 76,
+  "tarrasca": 77,
+  "escarabajo_minero": 78,
+  "sapo_gigante": 79,
+  "hombre_lagarto": 80,
+  "grumete_pirata": 81,
+  "contrabandista": 82,
+  "loro_pirata": 83,
+  "pirata": 84,
+  "ahogado": 85,
+  "momia": 86,
+  "gusano_arena": 87,
+  "hada_traviesa": 88,
+  "polilla_onirica": 89,
+  "ciervo_astral": 90,
+  "yeti": 91,
+  "leviatan": 92,
+  "leon": 93,
+  "panda": 94,
+  "profundo": 95,
+  "grifo": 96,
+  "kitsune1": 97,
+  "kitsune2": 98,
+  "kitsune3": 99,
+  "kitsune4": 100,
+  "kitsune5": 101,
+  "kitsune6": 102,
+  "kitsune7": 103,
+  "kitsune8": 104,
+  "kitsune9": 105,
+  "kyubi": 106,
+  "cthulhu": 107,
+  "unicornio": 108,
+  "pesadilla": 109,
+  "esqueleto_pirata": 110,
+  "contramaestre": 111,
+  "capitan_pirata": 112,
+  "huargo": 113,
+  "bruja": 114,
+  "centauro": 115,
+  "murcielago_vampiro": 116,
+  "siervo_sangre": 117,
+  "noble_vampira": 118,
+  "bestia_sangre": 119,
+  "draconido_salvaje": 120,
+  "guiverno": 121,
+  "aprendiz_renegado": 122,
+  "chispa_arcana": 123,
+  "golem_tinta": 124,
+  "rey_goblin": 125,
+  "reina_arana": 126,
+  "ent_anciano": 127,
+  "tentaculo_kraken": 128,
+  "escorpion_gigante": 129,
+  "lobo_bruma": 130,
+  "espectro_bruma": 131,
+  "grifo_tormenta": 132,
+  "gigante_niebla": 133,
+  "treant_piedra": 134,
+  "cocatriz": 135,
+  "basilisco": 136,
+  "gargola_antigua": 137,
+  "lobo_escarcha": 138,
+  "mamut": 139,
+  "yeti_anciano": 140,
+  "elem_ventisca": 141,
+  "gusano_cienaga": 142,
+  "hidra_joven": 143,
+  "naga_ancestral": 144,
+  "lodo_primordial": 145,
+  "guardian_celeste": 146,
+  "elem_arcano_mayor": 147,
+  "angel_caido": 148,
+  "esfinge": 149,
+  "escorpion_cristal": 150,
+  "golem_cristal": 151,
+  "djinn": 152,
+  "gusano_cristal": 153,
+  "sombra_viviente": 154,
+  "caballero_abismo": 155,
+  "devorador_almas": 156,
+  "demonio_sombras": 157,
+  "roc": 158,
+  "titan_celeste": 159,
+  "dragon_tormenta": 160,
+  "horror_vacio": 161,
+  "sierpe_vacio": 162,
+  "heraldo_vacio": 163,
+  "fenix_ancestral": 164,
+  "rey_escarcha": 165,
+  "golem_primordial": 166,
+  "reina_sombras": 167,
+  "devorador": 168,
+  "pez_abisal": 169,
+  "medusa_abisal": 170,
+  "calamar_gigante": 171,
+  "cangrejo_abisal": 172,
+  "sacerdote_profundo": 173,
+  "sabueso_infernal": 174,
+  "alma_condenada": 175,
+  "demonio_menor": 176,
+  "torturador": 177,
+  "cultista_dragon": 178,
+  "dragon_rojo": 179,
+  "fuego_fatuo": 180,
+  "sanguijuela_gigante": 181,
+  "gaviota_ladrona": 182,
+  "momia_real": 183,
+  "elem_rayo": 184,
+  "eco_vacio": 185,
+  "angel_coro": 186,
+  "arcangel": 187,
+  "principado": 188,
+  "potestad": 189,
+  "virtud": 190,
+  "dominacion": 191,
+  "trono": 192,
+  "querubin": 193,
+  "serafin": 194,
+  "gris": 195,
+  "dron": 196,
+  "medusa_estelar": 197,
+  "larva_colmena": 198,
+  "cazador_estelar": 199,
+  "soldado_colmena": 200,
+  "gusano_lunar": 201,
+  "robot_centinela": 202,
+  "comandante_gris": 203,
+  "cancerbero": 204,
+  "barquero": 205,
+  "pecado_pereza": 206,
+  "pecado_gula": 207,
+  "pecado_avaricia": 208,
+  "pecado_envidia": 209,
+  "pecado_lujuria": 210,
+  "pecado_ira": 211,
+  "pecado_soberbia": 212,
+  "dios": 213,
+  "satanas": 214,
+  "mente_colmena": 215,
+  "ysera": 216,
+  "aurelion_sol": 217,
+  "volibear": 218,
+  "pesadilla_esmeralda": 219,
+  "durmiente": 220,
+  "hada_pesadilla": 221,
+  "arbol_sonador": 222,
+  "dragon_esmeralda": 223,
+  "guiverno_ancestral": 224,
+  "draconido_elite": 225,
+  "sacerdote_dragon": 226,
+  "compsognato": 227,
+  "velocirraptor": 228,
+  "cazador_tribu": 229,
+  "pterodactilo": 230,
+  "dilofosaurio": 231,
+  "triceratops": 232,
+  "estegosaurio": 233,
+  "anquilosaurio": 234,
+  "espinosaurio": 235,
+  "raptor_alfa": 236,
+  "braquiosaurio": 237,
+  "tirano_rey": 238,
+  "dron_cazador": 239,
+  "perro_robot": 240,
+  "nanoenjambre": 241,
+  "androide_soldado": 242,
+  "arana_mecanica": 243,
+  "tanque_oruga": 244,
+  "mech_guerra": 245,
+  "virus_ia": 246,
+  "exterminador": 247,
+  "omega": 248,
+  "calamar_niebla": 249,
+  "serpiente_niebla": 250,
+  "arana_colosal": 251,
+  "cienpies_titan": 252,
+  "simio_cresta": 253,
+  "varano_hueso": 254,
+  "cocodrilo_titan": 255,
+  "murcielago_colosal": 256,
+  "larva_luminosa": 257,
+  "pteranodonte_fuego": 258,
+  "polilla_sol": 259,
+  "cangrejo_titan": 260,
+  "tortuga_isla": 261,
+  "cria_abismo": 262,
+  "gorrak": 263,
+  "lobo": 264,
+  "hero:humano": 265,
+  "hero:elfo": 266,
+  "hero:enano": 267,
+  "hero:orco": 268,
+  "hero:mediano": 269,
+  "hero:gnomo": 270,
+  "hero:alienigena": 271,
+  "hero:robot": 272,
+  "hero:draconido": 273,
+  "hero:goliat": 274,
+  "hero:infernal": 275,
+  "hero:angel": 276,
+  "hero:vampiro": 277,
+  "hero:minotauro": 278,
+  "hero:hada": 279,
+  "hero:licantropo": 280,
+  "hero:elfo_oscuro": 281,
+  "hero:driade": 282
+};
+  const hdSheets = new Map(), hdFrames = new Map(), hdSpecs = new Map();
+  function hdTag(markup, spec, size) {
+    if (size < 64 || (!spec.artId && !spec.raceArt)) return markup;
+    let id = spec.raceArt ? 'hero:' + spec.raceArt : spec.artId;
+    if (id === 'kitsune') id += Math.max(1, Math.min(9, Math.floor(spec.o.tails || 1)));
+    const slot = hdIndex[id];
+    if (!Number.isInteger(slot)) return markup;
+    const key = [slot, spec.elite ? 2 : spec.shiny ? 1 : 0, spec.raceArt ? spec.o.weapon : ''].join(':');
+    if (!/^[a-z0-9:_-]+$/i.test(key)) return markup;
+    hdSpecs.set(key, { spec, slot });
+    return markup.replace('<span ', '<span data-figure="' + key + '" ');
+  }
+
+  function hdSheet(page) {
+    if (!hdSheets.has(page)) {
+      const pending = new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => resolve(im);
+        im.onerror = reject;
+        im.src = 'assets/figuras/' + page + '.webp';
+      });
+      if (hdSheets.size >= 6) hdSheets.delete(hdSheets.keys().next().value);
+      hdSheets.set(page, pending);
+    }
+    return hdSheets.get(page);
+  }
+
+  function hdGear(pixels, spec, hand, shift) {
+    const saved = [R, W, PID, pidNow];
+    try {
+      R = 6; W = 192; PID = new Int32Array(W * W); pidNow = 0;
+      const grid = new Array(W * W).fill(null);
+      const x = hand[0] * 3, y = hand[1] * 3 + shift;
+      weapon(makePen(grid), [x/R, y/R], 1, spec.o.weapon);
+      const layer = finalize(grid, resolvePalette(spec.p));
+      for (let i = 0; i < layer.length; i++) {
+        if (!layer[i]) continue;
+        const dx = i % W - x, dy = Math.floor(i/W) - y;
+        if (pixels[i*4+3] && ((dx < -12 && dy < -18) || (Math.abs(dx) <= 6 && Math.abs(dy) <= 4))) continue;
+        pixels.set(rgb(layer[i]), i*4);
+        pixels[i*4+3] = 255;
+      }
+    } finally { [R, W, PID, pidNow] = saved; }
+  }
+
+  function hdRender(sheet, slot, spec) {
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 192;
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(sheet, slot % 4 * 192, (slot >> 2) % 4 * 192, 192,192, 0,0,192,192);
+    const base = ctx.getImageData(0,0,192,192).data;
+    const art = spec.raceArt ? A.RaceArt[spec.raceArt] : A.CreatureArt[spec.artId];
+    const [left,top,,rows,marks,hand] = art;
+    const eyes = spec.artId === 'kitsune' ? [[12,35],[13,34],[14,34]] : marks;
+    const floating = FLOATERS.has(spec.plan);
+    if (spec.elite || spec.shiny) {
+      const transform = spec.elite ? goldHex : shinyHex;
+      const palette = new Map();
+      for (let k=0; k<base.length; k+=4) {
+        if (!base[k+3]) continue;
+        const v = (base[k]<<16) | (base[k+1]<<8) | base[k+2];
+        if (!palette.has(v)) palette.set(v, rgb(transform(hex(base[k],base[k+1],base[k+2]))));
+        base.set(palette.get(v),k);
+      }
+    }
+    return [0,1,2].map(frame => {
+      const img = ctx.createImageData(192,192), pixels = img.data;
+      // Mantener fijas las patas al respirar y mover las alas de forma gradual.
+      const offset = y => {
+        if (frame === 2 && !eyes.length) return floating ? 2 : -2;
+        if (frame !== 1) return 0;
+        return floating ? -3 : Math.round(Math.min(1, Math.max(0, (top + rows.length - y/3) / (rows.length * .44))) * 3);
+      };
+      for (let y=0;y<192;y++) {
+        const source = y - offset(y);
+        if (source>=0 && source<192) pixels.set(base.subarray(source*768,source*768+768),y*768);
+      }
+      if (frame === 1 && hand && spec.o.wingFlap) {
+        const width = Math.round((hand[0]-left)*1.26);
+        for (let j=0;j<width;j++) {
+          const up = Math.round(3*spec.o.wingFlap*(1-j/width));
+          for (let i=(left*3+j)*4;i<pixels.length;i+=768) {
+            if (i+up*768 < pixels.length) pixels.copyWithin(i,i+up*768,i+up*768+4);
+            else pixels.fill(0,i,i+4);
+          }
+        }
+      }
+      if (hand && spec.o.weapon !== 'none') hdGear(pixels, spec, hand, offset(hand[1]*3));
+      ctx.putImageData(img,0,0);
+      if (frame === 2 || spec.elite) {
+        ctx.globalCompositeOperation = 'source-atop';
+        ctx.fillStyle = frame === 2 ? '#201929' : '#ff3224';
+        for (const [x,y] of eyes) ctx.fillRect(x*3,y*3+offset(y*3),3,3);
+        ctx.globalCompositeOperation = 'source-over';
+      }
+      return cv.toDataURL('image/png');
+    });
+  }
+
+  // El primer fotograma visible dispara la mejora del grupo. Si falla la
+  // descarga o el navegador bloquea el lienzo, queda el dibujo original.
+  async function upgradeFigure(event) {
+    const node = event.target?.parentElement;
+    const key = node?.dataset?.figure;
+    if (!key || !hdSpecs.has(key)) return;
+    delete node.dataset.figure;
+    const {spec,slot} = hdSpecs.get(key);
+    try {
+      if (!hdFrames.has(key)) {
+        const frames = hdSheet(slot >> 4).then(sheet => hdRender(sheet,slot,spec));
+        if (hdFrames.size >= 48) hdFrames.delete(hdFrames.keys().next().value);
+        hdFrames.set(key,frames);
+      }
+      const urls = await hdFrames.get(key);
+      if (!node.isConnected) return;
+      Array.from(node.children).forEach((im,i) => {
+        if (im.tagName === 'IMG' && urls[i]) im.src = urls[i];
+      });
+      node.classList.add('px-detail');
+    } catch (_) {
+      hdFrames.delete(key);
+      hdSheets.delete(slot >> 4);
+    }
+  }
+  if (typeof document !== 'undefined' && document.addEventListener) {
+    document.addEventListener('load', upgradeFigure, true);
+  }
+
   function animTag(spec, size, cls, seed) {
     const f = [0, 1, 2].map((i) => urlForSpec(spec, false, i));
     animSeed = (animSeed + 1) % 7;
@@ -4248,11 +4667,12 @@
   function heroHtml(raceId, opts = {}) {
     const size = opts.size || 48;
     const cls = ['px-hero', opts.cls || ''].filter(Boolean).join(' ');
-    if (opts.still) return spriteTag(urlForSpec(heroSpec(raceId, opts.weapon)), size, cls);
+    const base = heroSpec(raceId, opts.weapon);
+    if (opts.still) return hdTag(spriteTag(urlForSpec(base), size, cls), base, size);
     const f = [0, 1, 2].map((i) => urlForSpec(heroSpec(raceId, opts.weapon, i)));
     animSeed = (animSeed + 1) % 7;
     const delay = -((hashStr(raceId) % 13) * 0.29 + animSeed * 0.53).toFixed(2);
-    return `<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`;
+    return hdTag(`<span class="px-sprite ${cls} px-anim${size < 60 ? ' px-soft' : ''}" style="--px-size:${size}px;--px-d:${delay}s"><img src="${f[0]}" alt="" draggable="false"><img class="px-f1" src="${f[1]}" alt="" draggable="false"><img class="px-f2" src="${f[2]}" alt="" draggable="false"></span>`, base, size);
   }
 
   /** Tipo de arma a dibujar según el arma equipada (por nombre/id). */
@@ -4280,7 +4700,7 @@
     return heroHtml(player.raceId, { ...opts, weapon: weaponKindOf(w) });
   }
 
-  function clearCache() { cache.clear(); }
+  function clearCache() { cache.clear(); hdFrames.clear(); hdSheets.clear(); }
 
   // ---------- Para el editor ----------
   const PLAN_LABELS = {
