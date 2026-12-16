@@ -2,13 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.113.0: alfas, campeones y brillantes con los dibujos nuevos
+## Versión 3.115.0: alfas, campeones y brillantes con los dibujos nuevos
 
 - Pedido de Anibal: revisar si los alfas/campeones y los brillantes quedan bien con los sprites nuevos. No se tocó ningún dibujo, solo cómo se pintan encima.
 - **Alfa / campeón / mayor:** antes quedaba una estatua de oro lisa (se perdían cara, ojos y contornos). Ahora el oro respeta la luz del dibujo: sombras oscuras, brillos claros y un poco del color propio. Las criaturas oscuras (cuervo, araña) se aclaran para que el oro brille igual. Los ojos rojos se ven enteros, no un solo píxel.
 - Las criaturas que **ya son doradas** (fénix, escorpión gigante, dragón anciano, el trono) tienen élite en **oro rojo**, así se nota la diferencia.
 - **Brillante:** toda la figura gira a un mismo tono (antes quedaba manchada). Lo negro o gris ya no sale verde barro: un lobo o cuervo negro sale plateado azulado, con el contorno oscuro.
 - Mismo color en la miniatura y en la pelea grande.
+
+## Versión 3.114.0 — Cada pestaña del NPC, cómoda y sin hojas
+
+- **Comprar, Forjar y Alquimia:** todo entra en una sola vista. Si hay mucho, la lista se aprieta y al final pasa a una cuadrícula de dibujos, como un libro de recetas (verde si lo podés hacer ya). El nombre sale al pasar el mouse y la ficha de la derecha dice todo.
+- **Escuela y Aprender:** a la izquierda todos los poderes con su estado (lo tenés, precio, prueba, nivel) y a la derecha el elegido con todo su texto y un botón grande.
+- **Lucirse:** es un probador. Tocás un marco o un título, lo ves puesto en tu retrato y abajo lo comprás o te lo ponés.
+- **Posada:** a la izquierda cómo estás (vida, maná, comida) y a la derecha la cama y el plato, cada uno con lo que te cambia (10 → 26).
+- **Hablar:** si hay muchas misiones, primero se achican las tarjetas antes de pasar de hoja.
 
 ## Versión 3.112.0: el Bestiario como libro
 
