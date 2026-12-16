@@ -4020,6 +4020,7 @@
     R = HI; W = N * HI;
     PID = new Int32Array(W * W); pidNow = 0;
     try {
+      if (spec.npcArt && W === 64) return portraitFrame(spec, A.NpcArt[spec.npcArt], frame);
       if (spec.raceArt && W === 64) return raceFrame(spec);
       if (spec.artId && W === 64) {
         const art = A.CreatureArt[spec.artId];
@@ -4183,7 +4184,14 @@
   };
 
   function npcSpec(npc) {
-    // v3.13: los maestros de escuela se dibujan como un héroe de su raza
+    // Los retratos se identifican por personaje, sin depender de su nombre o tienda.
+    if (npc && A.NpcArt && Object.prototype.hasOwnProperty.call(A.NpcArt, npc.id)) {
+      const base = A.Seed?.npcs?.find(n => n.id === npc.id);
+      if (!base || ['look', 'heroRace', 'heroWeapon'].every(k => npc[k] === undefined || npc[k] === base[k])) {
+        return { npcArt: npc.id, plan: 'humanoid' };
+      }
+    }
+    // Personajes personalizados y maestros sin retrato individual.
     if (npc && npc.heroRace && HEROES[npc.heroRace]) return heroSpec(npc.heroRace, npc.heroWeapon);
     const look = (npc && npc.look && NPC_LOOKS[npc.look]) || NPC_LOOKS[NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager'];
     return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p };
