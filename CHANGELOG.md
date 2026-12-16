@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.119.0: ojos rojos en su lugar y menos blanco en los bordes
+
+- **Ojos rojos de alfas y campeones:** antes se pintaba un óvalo rojo donde el juego creía que estaba el ojo, y en muchas criaturas caía corrido (en la frente, la mejilla o el hocico). Ahora solo se pintan de rojo los píxeles que de verdad son ojo (los que se distinguen de la piel de alrededor en el dibujo original). Si no encuentra el ojo, no pinta nada encima de la cara. Revisadas las 176 criaturas con ojos marcados.
+- **Blanco en los bordes:** se limpiaron restos que quedaban en la sierpe del vacío, el dragón de tormenta, el heraldo del vacío y el gólem primordial.
+
 ## Versión 3.118.1: blancos de la poción sin encimarse
 
 - Arreglo pedido por Anibal: en Usar objeto, con 3 o 4 a quién curar (vos, compañeros y mascotas), los nombres, las barras y el "queda…" se pisaban.
