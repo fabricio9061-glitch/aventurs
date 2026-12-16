@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.113.0: habilidades de criaturas más variadas
+## Versión 3.115.0: habilidades de criaturas más variadas
 
 Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos nuevos y 41 habilidades propias cambiaron:
 
@@ -12,6 +12,14 @@ Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos 
 - **Te borra las mejoras** (Quiero lo tuyo, Deshacer, Error del sistema, Abanico de seda…).
 
 Antes había 57 habilidades que bajaban defensa y 3 que bajaban armadura; ahora 35 bajan defensa, 17 armadura, 15 el daño, 5 sacan maná y 4 borran mejoras. Las mascotas que las tienen: "sacar maná" le corta la magia un turno a la criatura y "borrar mejoras" le saca su guardia o su ánimo. Debilitado y armadura rota se curan con lo mismo que el resto y siguen después de la pelea como el ácido.
+
+## Versión 3.114.0 — Cada pestaña del NPC, cómoda y sin hojas
+
+- **Comprar, Forjar y Alquimia:** todo entra en una sola vista. Si hay mucho, la lista se aprieta y al final pasa a una cuadrícula de dibujos, como un libro de recetas (verde si lo podés hacer ya). El nombre sale al pasar el mouse y la ficha de la derecha dice todo.
+- **Escuela y Aprender:** a la izquierda todos los poderes con su estado (lo tenés, precio, prueba, nivel) y a la derecha el elegido con todo su texto y un botón grande.
+- **Lucirse:** es un probador. Tocás un marco o un título, lo ves puesto en tu retrato y abajo lo comprás o te lo ponés.
+- **Posada:** a la izquierda cómo estás (vida, maná, comida) y a la derecha la cama y el plato, cada uno con lo que te cambia (10 → 26).
+- **Hablar:** si hay muchas misiones, primero se achican las tarjetas antes de pasar de hoja.
 
 ## Versión 3.112.0: el Bestiario como libro
 
