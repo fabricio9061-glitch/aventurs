@@ -657,7 +657,7 @@
 
   // v3.16: qué clase de efecto es (para el color de la burbuja) y qué hace
   const FX_KIND = {
-    bleed: 'is-dot', poison: 'is-dot', fire: 'is-dot', corrode: 'is-bad', noheal: 'is-bad', curse: 'is-bad', cold: 'is-bad', blind: 'is-bad',
+    bleed: 'is-dot', poison: 'is-dot', fire: 'is-dot', corrode: 'is-bad', weak: 'is-bad', shred: 'is-bad', noheal: 'is-bad', curse: 'is-bad', cold: 'is-bad', blind: 'is-bad',
     stun: 'is-ctrl', sleep: 'is-ctrl', fear: 'is-ctrl', grab: 'is-ctrl', prone: 'is-ctrl', silence: 'is-ctrl', shock: 'is-ctrl', stagger: 'is-ctrl', exposed: 'is-bad',
     buff: 'is-good', rally: 'is-good', guard: 'is-good', fury: 'is-good', vigor: 'is-good',
   };
@@ -667,10 +667,10 @@
     stun: 'pierde el turno', silence: 'no puede usar magia', noheal: 'se cura la mitad',
     vigor: 'tiene más vida máxima; al terminar, esa vida de más se va',
     prone: '−3 de defensa: es más fácil pegarle', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión',
-    corrode: '−2 de armadura', guard: 'más defensa: cuesta más pegarle', exposed: 'menos defensa',
+    corrode: '−2 de armadura', weak: '−2 de daño', shred: '−2 de armadura', guard: 'más defensa: cuesta más pegarle', exposed: 'menos defensa',
   };
   // v3.44.4: lo que cambia, escrito en la chapita (así se ve sin pasar el mouse)
-  const FX_TAG = { prone: '−3 DEF', blind: '−4 PREC', fear: '−2 PREC', grab: '−2 PREC', corrode: '−2 ARM', cold: '−2 DEF' };
+  const FX_TAG = { prone: '−3 DEF', blind: '−4 PREC', fear: '−2 PREC', grab: '−2 PREC', corrode: '−2 ARM', shred: '−2 ARM', weak: '−2 DAÑO', cold: '−2 DEF' };
 
   /** v3.19: quemado, veneno, sangrado, frío o electrizado se ven sobre la criatura mientras duran. */
   const AURA_TYPES = { fire: 'fire', burn: 'fire', poison: 'poison', bleed: 'bleed', cold: 'cold', freeze: 'cold', shock: 'shock', curse: 'curse' };

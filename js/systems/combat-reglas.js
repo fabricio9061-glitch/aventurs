@@ -240,7 +240,7 @@
     if (ef) ef.look = opts.look || (opts.source && opts.source !== 'unknown' ? opts.source : ef.look);
     return true;
   }
-  const HOLD_ON_ENEMY = ['prone', 'blind', 'fear', 'grab', 'curse', 'corrode', 'cold', 'exposed', 'silence', 'noheal'];
+  const HOLD_ON_ENEMY = ['prone', 'blind', 'fear', 'grab', 'curse', 'corrode', 'weak', 'shred', 'cold', 'exposed', 'silence', 'noheal'];
 
   function removeStatus(target, type) {
     if (!target || !target.effects) return;
@@ -253,7 +253,7 @@
       shock: 'choque', blind: 'ceguera', silence: 'silencio',
       stun: 'aturdido', curse: 'maldición', buff: 'mejora',
       // v2.5
-      prone: 'derribado', fear: 'miedo', grab: 'atrapado', corrode: 'ácido',
+      prone: 'derribado', fear: 'miedo', grab: 'atrapado', corrode: 'ácido', weak: 'debilidad', shred: 'armadura rota',
       rally: 'envalentonado', guard: 'en guardia',
       vigor: 'vigor', // v3.21.7
       // v3.11
@@ -266,7 +266,7 @@
   const STATUS_NOUN = {
     poison: 'el veneno', fire: 'el fuego', cold: 'el frío', shock: 'la descarga', bleed: 'el sangrado',
     blind: 'la ceguera', silence: 'el silencio', stun: 'el aturdimiento', curse: 'la maldición',
-    prone: 'el golpe', fear: 'el miedo', grab: 'el agarre', corrode: 'el ácido', noheal: 'la maldición',
+    prone: 'el golpe', fear: 'el miedo', grab: 'el agarre', corrode: 'el ácido', noheal: 'la maldición', weak: 'la debilidad', shred: 'el desgarro',
   };
   // y cómo lo dice una criatura inmune
   const IMMUNE_LINE = {
@@ -279,7 +279,7 @@
    * v2.5: aplica un estado y lo cuenta. Si es inmune, cuenta por qué.
    * opts.quiet: sin frase (ya la dijo la tirada) · opts.say: frase propia.
    */
-  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', cold: '−2 de defensa y −1 de precisión', exposed: 'menos defensa' };
+  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', weak: '−2 de daño', shred: '−2 de armadura', cold: '−2 de defensa y −1 de precisión', exposed: 'menos defensa' };
   function inflict(c, victim, type, opts = {}) {
     if (!victim || !c) return false;
     if (applyStatus(victim, type, opts)) {
