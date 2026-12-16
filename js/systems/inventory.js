@@ -47,7 +47,12 @@
   function cantEquipWhy(itemId) {
     const p = A.State.player;
     if (!p) return '';
-    if (classifyItem(itemId) !== 'weapon' || !A.Balance || !A.Balance.canWield) return '';
+    const kind = classifyItem(itemId);
+    const current = p.equipment?.[kind];
+    if (current && !A.State.roomForItems([[current, 1]], [[itemId, 1]]).ok) {
+      return 'Falta espacio en la mochila para guardar la pieza que llevás puesta.';
+    }
+    if (kind !== 'weapon' || !A.Balance || !A.Balance.canWield) return '';
     const r = A.Balance.canWield(p, resolveData(itemId));
     return r.ok ? '' : r.why;
   }
@@ -77,7 +82,7 @@
     // Quitar del inventario el item a equipar
     A.State.removeItem(itemId, 1);
 
-    // Si había algo equipado, devolverlo al inventario (siempre cabe porque acabamos de liberar un slot)
+    // Si había algo equipado, devolverlo al inventario
     if (currentlyEquippedId) {
       A.State.addItem(currentlyEquippedId, 1);
     }
@@ -102,7 +107,7 @@
     const equippedId = p.equipment[slotName];
     if (!equippedId) return false;
 
-    if (!A.State.inventoryHasSpace()) {
+    if (!A.State.inventoryHasSpaceFor(equippedId)) {
       A.Bus.emit('inventory:full');
       return false;
     }

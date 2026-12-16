@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.134.0</span>
+            <span class="version-pill" title="Versión del juego">v3.135.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -612,6 +612,7 @@
       <section class="sb-sec">
         <h3 class="sb-title">
           <span>${bag ? escH(bag.name) : 'Mochila'}</span>
+          <button type="button" class="bag-organize" data-action="organize" aria-haspopup="dialog">Organizar</button>
           <span class="fc-bagcount num ${used >= cap ? 'is-full' : ''}" title="Lugares ocupados"><i style="width:${pct(used, cap)}%"></i><b>${used}/${cap}</b></span>
         </h3>
         <div class="sb-bag">${cells.join('')}</div>
@@ -872,6 +873,7 @@
 
 
   function handleAction(action) {
+    if (action === 'organize') { A.State.openModal('inventory'); return; }
     if (action === 'party') { A.State.openModal('party', {}); return; }
     if (action === 'trade') { A.State.openModal('trade', {}); return; } // v3.48
     if (action === 'bestiary') { A.State.openModal('bestiary'); return; }
