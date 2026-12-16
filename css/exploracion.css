@@ -5,7 +5,7 @@
   gap: 10px;
   --exp-line: #887248;
   --exp-gold: #ffe4a4;
-  --exp-panel: linear-gradient(115deg,#26223a,#191725 68%,#201d2e);
+  --exp-panel: linear-gradient(115deg,#382e24,#241e18 68%,#2d261e);
 }
 .world2.expedition :is(.region2,.ztabs,.act2) {
   background: var(--exp-panel);
@@ -31,7 +31,7 @@
 .world2.expedition .region2-tag { font-size: 11px; padding: 3px 7px; letter-spacing: .02em; }
 .world2.expedition .region2-desc {
   flex-basis: 100%; max-width: none; display: block; overflow: visible; -webkit-line-clamp: unset;
-  font-size: 16px; line-height: 1.32; color: #e2daea; margin: 0;
+  font-size: 16px; line-height: 1.32; color: #e9e2db; margin: 0;
 }
 .world2.expedition .acts2 { display: grid; grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 8px; }
 .world2.expedition .act2 {
@@ -39,18 +39,18 @@
   padding: 12px; text-align: left; text-shadow: none; overflow: visible; overflow-wrap: anywhere;
 }
 .world2.expedition .act2.is-main { background: linear-gradient(125deg,#674926,#3b2a21); border-color: #edc363; }
-.world2.expedition .act2.is-lair { background: linear-gradient(125deg,#622738,#311b29); border-color: #da8760; }
+.world2.expedition .act2.is-lair { background: linear-gradient(125deg,#622738,#2f261d); border-color: #da8760; }
 .world2.expedition .act2 .act2-icon { flex: none; width: 46px; height: 46px; border: none; background: none; padding: 0; box-shadow: none; }
 .world2.expedition .act2-icon svg { width: 100%; height: 100%; }
 .world2.expedition .act2-label { font-size: clamp(16px,2.6cqi,20px); color: var(--exp-gold); line-height: 1.18; }
-.world2.expedition .act2 .act2-desc { display: block; color: #eee7ee; font-size: 13px; line-height: 1.3; }
-.world2.expedition .act2.is-tired { opacity: .85; border-color: #716379; }
+.world2.expedition .act2 .act2-desc { display: block; color: #edebe8; font-size: 13px; line-height: 1.3; }
+.world2.expedition .act2.is-tired { opacity: .85; border-color: #776e65; }
 .world2.expedition .ztabs { padding: 10px 12px 12px; }
-.expedition .ztabs-bar { flex: none; flex-wrap: wrap; gap: 5px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid #544764; }
-.expedition .ztab { border: 1px solid transparent; background: transparent; color: #e0d5ed; padding: 6px 9px; border-radius: 6px; text-shadow: none; box-shadow: none; }
-.expedition .ztab.is-on { color: var(--exp-gold); background: #43354a; border-color: #b39560; }
-.expedition .ztab .ztab-n { background: #141320; color: #fff1cc; }
-.expedition .ztabs-hint { color: #c3bbd3; }
+.expedition .ztabs-bar { flex: none; flex-wrap: wrap; gap: 5px; padding-bottom: 7px; margin-bottom: 8px; border-bottom: 1px solid #625649; }
+.expedition .ztab { border: 1px solid transparent; background: transparent; color: #ebe1d7; padding: 6px 9px; border-radius: 6px; text-shadow: none; box-shadow: none; }
+.expedition .ztab.is-on { color: var(--exp-gold); background: #484037; border-color: #b39560; }
+.expedition .ztab .ztab-n { background: #1f1a14; color: #fff1cc; }
+.expedition .ztabs-hint { color: #d1c7bd; }
 .expedition .ztabs-bar .block2-link { color: var(--exp-gold); }
 .world2.expedition .ztabs-body,.world2.expedition > .lair-card { overflow: auto; scrollbar-width: thin; }
 .world2.expedition .creature-strip,.world2.expedition .npc2-grid {
@@ -58,13 +58,13 @@
 }
 .world2.expedition .npc2-grid { grid-template-columns: repeat(auto-fit,minmax(min(100%,208px),1fr)); }
 .expedition.world2 :is(.creature-chip,.npc2-card) {
-  background: linear-gradient(120deg,#332d46,#211d30); border: 1px solid #554964; border-radius: 8px;
+  background: linear-gradient(120deg,#443a2f,#2f271e); border: 1px solid #62574b; border-radius: 8px;
   min-width: 0; padding: 6px 8px; gap: 6px; box-shadow: none; color: #f8eedb; white-space: normal; overflow-wrap: anywhere;
 }
 .expedition .creature-chip .creature-icon { width: 44px; height: 44px; flex: none; }
 .expedition .creature-chip .creature-dc { margin-left: auto; flex: none; }
 .expedition .npc2-card .npc2-card-name { color: var(--exp-gold); }
-.expedition .npc2-card .npc2-card-role { color: #dfd4e8; }
+.expedition .npc2-card .npc2-card-role { color: #e7ded6; }
 .expedition .npc2-card.has-quest { border-color: #dbae53; }
 .expedition .ztabs-body .quests3 { background: #f4e8c9; border-radius: 7px; padding: 7px; }
 .world2.expedition :is(.act2,.npc2-card,.creature-chip,.ztab):hover { border-color: #ffe29a; box-shadow: inset 0 0 0 1px #fddb8b66; transform: none; }

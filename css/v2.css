@@ -87,7 +87,7 @@
 .cmp-badge.is-better { background: #dff0c8; color: #2a5a10; border: 1px solid #8cb860; }
 .cmp-badge.is-worse { background: #f6dbd0; color: #8a2a10; border: 1px solid #d08a70; }
 .cmp-badge.is-same { background: #efe6cf; color: #6a5634; border: 1px solid #ccb68a; padding-left: 7px; }
-.cmp-badge.is-eq { background: #e6e0f2; color: #3c2f6a; border: 1px solid #a99ad0; }
+.cmp-badge.is-eq { background: #f1e9e1; color: #664d33; border: 1px solid #ccb59e; }
 .cmp-diff { font-size: 12px; font-weight: 700; margin-left: 6px; }
 .cmp-diff.is-up { color: #2f7a14; }
 .cmp-diff.is-down { color: #b0301a; }
@@ -117,15 +117,15 @@
 }
 .region2.biome-village { background: linear-gradient(135deg, #5a4426, #2a2014); }
 .region2.biome-forest { background: linear-gradient(135deg, #2f4a24, #141f10); }
-.region2.biome-graveyard { background: linear-gradient(135deg, #3c3a4a, #17161f); }
+.region2.biome-graveyard { background: linear-gradient(135deg, #49423b, #1e1a17); }
 .region2.biome-plains { background: linear-gradient(135deg, #5a5a28, #262410); }
 .region2.biome-swamp { background: linear-gradient(135deg, #34452e, #151c12); }
 .region2.biome-coast, .region2.biome-sea { background: linear-gradient(135deg, #2a4a5e, #0f1d26); }
 .region2.biome-arcane { background: linear-gradient(135deg, #3a2e5e, #171226); }
-.region2.biome-mountain { background: linear-gradient(135deg, #4a4a52, #1d1d22); }
+.region2.biome-mountain { background: linear-gradient(135deg, #4a4a52, #22201d); }
 .region2.biome-desert { background: linear-gradient(135deg, #6a4e24, #2a1e0e); }
 .region2.biome-ruins { background: linear-gradient(135deg, #4e4434, #1e1a14); }
-.region2.biome-crypt { background: linear-gradient(135deg, #2e2a36, #121016); }
+.region2.biome-crypt { background: linear-gradient(135deg, #35302b, #161310); }
 .region2.biome-cave { background: linear-gradient(135deg, #2e2a26, #110f0d); }
 .region2.biome-volcano, .region2.biome-hell { background: linear-gradient(135deg, #5e2416, #1f0b06); }
 .region2.biome-lair { background: linear-gradient(135deg, #4e2a1a, #1e100a); }
@@ -134,9 +134,9 @@
 .region2.biome-hills { background: linear-gradient(135deg, #4e5a2e, #1f2412); }
 .region2.biome-meadow { background: linear-gradient(135deg, #5a6a26, #22280e); }
 .region2.biome-darkwood { background: linear-gradient(135deg, #22303e, #0b1118); }
-.region2.biome-dream { background: linear-gradient(135deg, #3e2e6e, #141030); }
+.region2.biome-dream { background: linear-gradient(135deg, #694e33, #2e2012); }
 .region2.biome-grove { background: linear-gradient(135deg, #2e4e2e, #101c10); }
-.region2.biome-gothic { background: linear-gradient(135deg, #3a2436, #120a12); }
+.region2.biome-gothic { background: linear-gradient(135deg, #382f26, #110e0b); }
 .region2.biome-pirate { background: linear-gradient(135deg, #3a3a2a, #12140e); }
 .region2.biome-bloodwood { background: linear-gradient(135deg, #5a1420, #1c0608); }
 
@@ -322,11 +322,11 @@
   box-shadow: inset 0 -18px 30px rgba(0, 0, 0, 0.35);
 }
 .scene-modal.biome-forest .scene-art { background: linear-gradient(135deg, #2f4a24, #141f10); }
-.scene-modal.biome-graveyard .scene-art, .scene-modal.biome-crypt .scene-art { background: linear-gradient(135deg, #3c3a4a, #17161f); }
+.scene-modal.biome-graveyard .scene-art, .scene-modal.biome-crypt .scene-art { background: linear-gradient(135deg, #49423b, #1e1a17); }
 .scene-modal.biome-plains .scene-art { background: linear-gradient(135deg, #5a5a28, #262410); }
 .scene-modal.biome-swamp .scene-art { background: linear-gradient(135deg, #34452e, #151c12); }
 .scene-modal.biome-sea .scene-art, .scene-modal.biome-coast .scene-art, .scene-modal.biome-abyss .scene-art { background: linear-gradient(135deg, #2a4a5e, #0f1d26); }
-.scene-modal.biome-mountain .scene-art { background: linear-gradient(135deg, #4a4a52, #1d1d22); }
+.scene-modal.biome-mountain .scene-art { background: linear-gradient(135deg, #4a4a52, #22201d); }
 .scene-modal.biome-desert .scene-art { background: linear-gradient(135deg, #6a4e24, #2a1e0e); }
 .scene-modal.biome-ruins .scene-art { background: linear-gradient(135deg, #4e4434, #1e1a14); }
 .scene-modal.biome-cave .scene-art { background: linear-gradient(135deg, #2e2a26, #110f0d); }
@@ -335,7 +335,7 @@
 .scene-modal.biome-hills .scene-art { background: linear-gradient(135deg, #4e5a2e, #1f2412); }
 .scene-modal.biome-meadow .scene-art { background: linear-gradient(135deg, #5a6a26, #22280e); }
 .scene-modal.biome-darkwood .scene-art { background: linear-gradient(135deg, #22303e, #0b1118); }
-.scene-modal.biome-dream .scene-art { background: linear-gradient(135deg, #3e2e6e, #141030); }
+.scene-modal.biome-dream .scene-art { background: linear-gradient(135deg, #694e33, #2e2012); }
 .scene-modal.biome-bloodwood .scene-art, .scene-modal.biome-gothic .scene-art { background: linear-gradient(135deg, #5a1420, #1c0608); }
 .scene-art-icon {
   width: 96px; height: 96px;
@@ -684,7 +684,7 @@
 .map-decor .ink-tree { fill: rgba(70, 90, 40, 0.25); }
 .map-decor .ink-fire { fill: rgba(170, 60, 30, 0.25); stroke: rgba(150, 50, 20, 0.45); }
 .map-decor .ink-wave { stroke: rgba(40, 80, 100, 0.45); }
-.map-decor .ink-spark { fill: rgba(120, 90, 200, 0.28); stroke: rgba(90, 60, 160, 0.45); }
+.map-decor .ink-spark { fill: rgba(192, 145, 98, 0.28); stroke: rgba(153, 110, 68, 0.45); }
 .map-decor .ink-rose { stroke: rgba(140, 30, 40, 0.5); fill: rgba(160, 30, 40, 0.2); }
 
 .road { fill: none; stroke-linecap: round; }
@@ -900,7 +900,7 @@
   color: #f4e8cc;
 }
 .sb-head.sb-type-warrior { background: linear-gradient(135deg, #4a2e22, #1f130d); }
-.sb-head.sb-type-mage { background: linear-gradient(135deg, #2e2a4e, #14111f); }
+.sb-head.sb-type-mage { background: linear-gradient(135deg, #4b3c2d, #1e1812); }
 .sb-head.sb-type-hybrid { background: linear-gradient(135deg, #2e3e2a, #121a10); }
 .sb-portrait {
   position: relative;
@@ -930,8 +930,8 @@
   width: 34px; height: 34px;
   display: flex; align-items: center; justify-content: center;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, #5a4a9a, #2a2250);
-  border: 2px solid #a99ad0;
+  background: radial-gradient(circle at 40% 35%, #947250, #4d3925);
+  border: 2px solid #ccb59e;
   box-shadow: 0 0 10px rgba(150, 120, 255, 0.45);
   transition: transform 120ms ease;
 }
@@ -1108,7 +1108,7 @@ button.sb-eq:hover { transform: translateY(-2px); border-color: #a8833a; }
 }
 .cc-form::before { content: ''; display: block; height: 1px; margin-bottom: 4px; background: repeating-linear-gradient(90deg, rgba(140, 105, 50, 0.45) 0 4px, transparent 4px 8px); }
 .cc-spell { background: rgba(120, 100, 200, 0.08); border-color: rgba(120, 100, 200, 0.4); }
-.cc-regen { font-weight: 600; color: #4a3a8a; }
+.cc-regen { font-weight: 600; color: #846240; }
 .cc-kit.is-class { margin: 0; }
 
 /* ============================================================

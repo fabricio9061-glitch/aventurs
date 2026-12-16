@@ -19,7 +19,7 @@
 .pt-camp.tone-swamp { --sky1: #c9d1b0; --sky2: #a9b48a; --gr1: #5b6640; --gr2: #4a5433; --edge: #6d7850; }
 .pt-camp.tone-stone { --sky1: #dcd6cc; --sky2: #bfb6a8; --gr1: #7b7266; --gr2: #665e53; --edge: #8a8073; }
 .pt-camp.tone-fire  { --sky1: #f1b98f; --sky2: #d9845a; --gr1: #6e3324; --gr2: #55261a; --edge: #9a4a32; }
-.pt-camp.tone-night { --sky1: #6d6390; --sky2: #4d4570; --gr1: #2f2a45; --gr2: #221e34; --edge: #4a4268; }
+.pt-camp.tone-night { --sky1: #8d7a66; --sky2: #6d5a48; --gr1: #43382c; --gr2: #322920; --edge: #655545; }
 .pt-camp.tone-sky   { --sky1: #e6f1fb; --sky2: #bfd9f0; --gr1: #f4f7fb; --gr2: #dfe7f0; --edge: #9db9d4; }
 .pt-camp.tone-off   { --sky1: #ddd6c8; --sky2: #c9c0ae; --gr1: #9a917f; --gr2: #888070; --edge: #9a917f; filter: grayscale(.6); }
 .pt-camp.is-mine { box-shadow: 0 0 0 2px var(--gold, #c9a24a); }

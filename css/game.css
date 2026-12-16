@@ -2775,7 +2775,7 @@
 .effect-cold { background: #d8e7f0; border-color: #4a7fa1; color: #25516e; }
 .effect-shock { background: #f4ebca; border-color: #b08818; color: #6d530d; }
 .effect-blind { background: #e5e2dc; border-color: #8a7c63; color: #463d2e; }
-.effect-silence { background: #e6dde9; border-color: #7d4d8c; color: #4a2858; }
+.effect-silence { background: #e8e3de; border-color: #876d52; color: #54402c; }
 .effect-turns { font-size: 9px; opacity: 0.85; }
 
 /* Pill del dado de esquiva (se diferencia del de impacto) */
@@ -3825,8 +3825,8 @@
 .map-fullscreen-svg .map-node.biome-forest.is-current circle  { fill: #4a8810; stroke: #1a2e08; }
 
 /* Cementerio - violeta apagado pero notorio */
-.map-fullscreen-svg .map-node.biome-graveyard.is-neighbor circle { fill: #b8a8c8; stroke: #4a3060; }
-.map-fullscreen-svg .map-node.biome-graveyard.is-current circle  { fill: #6a5080; stroke: #28183c; }
+.map-fullscreen-svg .map-node.biome-graveyard.is-neighbor circle { fill: #c6b8aa; stroke: #5c4834; }
+.map-fullscreen-svg .map-node.biome-graveyard.is-current circle  { fill: #7c6854; stroke: #392a1b; }
 
 /* Llanura - amarillo verdoso (no se confunde con dorado) */
 .map-fullscreen-svg .map-node.biome-plains.is-neighbor circle { fill: #d8c878; stroke: #807030; }
@@ -3857,12 +3857,12 @@
 .map-fullscreen-svg .map-node.biome-ruins.is-current circle  { fill: #786040; stroke: #281808; }
 
 /* Cripta - violeta oscuro */
-.map-fullscreen-svg .map-node.biome-crypt.is-neighbor circle { fill: #a890b0; stroke: #2a1838; }
-.map-fullscreen-svg .map-node.biome-crypt.is-current circle  { fill: #503060; stroke: #100820; }
+.map-fullscreen-svg .map-node.biome-crypt.is-neighbor circle { fill: #aea092; stroke: #36281a; }
+.map-fullscreen-svg .map-node.biome-crypt.is-current circle  { fill: #5c4834; stroke: #100820; }
 
 /* Cueva - gris oscuro */
 .map-fullscreen-svg .map-node.biome-cave.is-neighbor circle { fill: #908880; stroke: #181410; }
-.map-fullscreen-svg .map-node.biome-cave.is-current circle  { fill: #484038; stroke: #08060a; }
+.map-fullscreen-svg .map-node.biome-cave.is-current circle  { fill: #484038; stroke: #0a0806; }
 
 /* Mar abierto - azul fuerte */
 .map-fullscreen-svg .map-node.biome-sea.is-neighbor circle { fill: #80b0e0; stroke: #103880; }
@@ -4318,7 +4318,7 @@
 /* Aplicar misma paleta de biomas que en el mapa principal */
 .graph-svg .graph-node.biome-village circle { fill: #f4e0b0; stroke: #b08820; }
 .graph-svg .graph-node.biome-forest circle { fill: #c8e0a8; stroke: #4a7028; }
-.graph-svg .graph-node.biome-graveyard circle { fill: #d8d0e0; stroke: #685080; }
+.graph-svg .graph-node.biome-graveyard circle { fill: #dfd8d1; stroke: #7c6854; }
 .graph-svg .graph-node.biome-plains circle { fill: #f0e8c8; stroke: #a89048; }
 .graph-svg .graph-node.biome-swamp circle { fill: #b8c89a; stroke: #5a6028; }
 .graph-svg .graph-node.biome-coast circle { fill: #c0e0d8; stroke: #2a8078; }
@@ -4326,7 +4326,7 @@
 .graph-svg .graph-node.biome-mountain circle { fill: #d8c8b0; stroke: #785838; }
 .graph-svg .graph-node.biome-desert circle { fill: #f0dca0; stroke: #b89030; }
 .graph-svg .graph-node.biome-ruins circle { fill: #d4ccc0; stroke: #6e5e48; }
-.graph-svg .graph-node.biome-crypt circle { fill: #c8b8c8; stroke: #4a3050; }
+.graph-svg .graph-node.biome-crypt circle { fill: #c7c0b9; stroke: #4e4032; }
 .graph-svg .graph-node.biome-cave circle { fill: #b8b0a8; stroke: #383028; }
 .graph-svg .graph-node.biome-sea circle { fill: #b0d0e8; stroke: #2858a0; }
 .graph-svg .graph-node.biome-volcano circle { fill: #f0c0a0; stroke: #b04020; }
@@ -5277,12 +5277,12 @@
   color: #8da7d6;
 }
 .chronicles-clock.is-dawn {
-  background: linear-gradient(135deg, #2a1a3a, #3e2858);
-  border-color: #6a4a88;
-  color: #e6dde6;
+  background: linear-gradient(135deg, #382a1c, #54402c);
+  border-color: #83694f;
+  color: #e5e2de;
 }
 .chronicles-clock.is-dawn .clock-phase {
-  color: #a88dd6;
+  color: #d1b292;
 }
 
 /* ============================================================
@@ -5328,7 +5328,7 @@
 .death-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(10, 10, 12, 0.92);
+  background: rgba(12, 11, 10, 0.92);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -6381,7 +6381,7 @@
 /* Variantes por bioma (color sutil de fondo) */
 .travel-biome-forest { background: linear-gradient(180deg, var(--surface), #f0f5e8); }
 .travel-biome-plains { background: linear-gradient(180deg, var(--surface), #faf6e0); }
-.travel-biome-graveyard, .travel-biome-crypt { background: linear-gradient(180deg, var(--surface), #e8e8ec); }
+.travel-biome-graveyard, .travel-biome-crypt { background: linear-gradient(180deg, var(--surface), #eceae8); }
 .travel-biome-swamp { background: linear-gradient(180deg, var(--surface), #ebefd8); }
 .travel-biome-coast, .travel-biome-sea { background: linear-gradient(180deg, var(--surface), #dceaf2); }
 .travel-biome-mountain { background: linear-gradient(180deg, var(--surface), #e8e6dc); }

@@ -29,7 +29,7 @@
   overflow: hidden;
 }
 .mt2-warrior { background: linear-gradient(135deg, #4a2e22, #1f130d); }
-.mt2-mage { background: linear-gradient(135deg, #2e2a4e, #14111f); }
+.mt2-mage { background: linear-gradient(135deg, #4b3c2d, #1e1812); }
 .mt2::before {
   content: "";
   position: absolute;

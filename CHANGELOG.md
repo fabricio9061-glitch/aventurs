@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.151.0 — Menos morado y íconos nuevos
+
+- Las ventanas (inicio, crear héroe, diario, grupo, menú, tiendas, mochila, grimorio y la ficha) dejan el fondo morado y pasan a cuero y madera. El morado queda solo para la magia, la maldición y los objetos épicos.
+- En crear héroe, los cuadros de "Al explorar" ya se leen: antes tenían fondo claro con letra clara.
+- 26 íconos usan los dibujos nuevos de los objetos: puño, bota, libro, puntería, trébol, corazón, monedas, calavera, llave, corona, mochila, poción, pergamino, comida, pluma, escudo, ojo, brújula, mapa, fuego, espadas y más.
+
 ## Versión 3.136.1 — Cartel del día arreglado
 
 - En la escena de la zona, el cartel "Día · hora" quedaba tapado por su propio dibujito estirado. Ahora el dibujito queda chico al lado del texto.

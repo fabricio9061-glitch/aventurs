@@ -159,7 +159,7 @@
    ============================================================ */
 .sb.fm {
   border-color: #6e5634;
-  background: radial-gradient(ellipse at 50% 14%, rgba(140, 110, 200, 0.28), transparent 55%), linear-gradient(180deg, #2a2340, #17131f 60%, #120e16);
+  background: radial-gradient(ellipse at 50% 14%, rgba(193, 155, 117, 0.28), transparent 55%), linear-gradient(180deg, #3e3225, #1e1914 60%, #15120f);
   color: #f1e4c6;
 }
 .sb.fm > .sb-body { gap: 8px; padding: 12px; background: none; }
@@ -205,7 +205,7 @@
 .sb.fm .fc-eq:hover .fc-eq-sprite { box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 14px rgba(242, 207, 115, 0.55); }
 .sb.fm .fc-eq-sprite, .sb.fm .fc-col.is-right .fc-eq-sprite {
   width: 44px; height: 44px; border-radius: 50%;
-  background: radial-gradient(circle at 50% 40%, #3e3352, #1a1524);
+  background: radial-gradient(circle at 50% 40%, #504335, #231c16);
   border: 2px solid #c9a24a;
   box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.5), 0 0 10px rgba(242, 207, 115, 0.25);
 }
@@ -273,14 +273,14 @@
 .fm-doll[data-race="driade"] { --scene: url("../assets/fichas/driade.webp"); --mote: #97ff84; --floor: 72%; }
 
 /* Escenario personal de la ficha. La imagen se solicita solo al elegir la raza. */
-.sb.fm { background: linear-gradient(#171827,#0f101c); border: 2px solid #9f7b42; box-shadow: inset 0 0 0 2px #292337; }
+.sb.fm { background: linear-gradient(#261f18,#1b1610); border: 2px solid #9f7b42; box-shadow: inset 0 0 0 2px #362d25; }
 .sb.fm .fm-doll {
   position:relative; isolation:isolate; margin:0 -10px; padding:9px 5px;
   grid-template-columns: 26% minmax(0,1fr) 26%; gap:0;
   min-height:204px;
   border-block:1px solid #b79150;
   background: linear-gradient(90deg,#070812aa,transparent 32% 68%,#070812aa),
-              var(--scene,linear-gradient(#28213c,#171523)) center/100% 100% no-repeat;
+              var(--scene,linear-gradient(#3a2f23,#221c16)) center/100% 100% no-repeat;
 }
 .sb.fm .fm-doll::before,.sb.fm .fm-doll::after {
   content:""; position:absolute; pointer-events:none; z-index:-1;
@@ -313,7 +313,7 @@
 }
 .sb.fm .fm-doll .fc-col .fc-eq-sprite {
   justify-self:center; width:52px;height:52px;border-radius:7px;
-  background:linear-gradient(#29263c,#0f1020);
+  background:linear-gradient(#3a3128,#1f1810);
 }
 .sb.fm .fm-doll .fc-col .fc-eq-sprite img {width:34px;height:34px}
 .sb.fm .fm-doll .fc-col .fc-eq-stat {
@@ -333,6 +333,6 @@
   content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(5% - 1px),#0e0e1c80 calc(5% - 1px) 5%);
 }
 .sb.fm .sb-slot {border-radius:4px}
-.sb.fm .sb-slot.is-filled {border-color:#987640;background:linear-gradient(#222339,#17182b)}
+.sb.fm .sb-slot.is-filled {border-color:#987640;background:linear-gradient(#372e24,#2a2119)}
 .sb.fm .fc-stats .sb-stat-label {color:#debf83}
-.sb.fm .fm-vitals .char-passive {background:#100f1e;border-radius:5px}
+.sb.fm .fm-vitals .char-passive {background:#1d1610;border-radius:5px}

@@ -72,7 +72,7 @@
 .scene-modal .scene-opt.is-stat-ingenio { border-left-color: #8a3a4a; }
 .scene-modal .scene-opt.is-stat-punteria { border-left-color: #c0392b; }
 .scene-modal .scene-opt.is-stat-suerte { border-left-color: #2f8a5a; }
-.scene-modal .scene-opt.is-stat-carrera { border-left-color: #6a6a7a; }
+.scene-modal .scene-opt.is-stat-carrera { border-left-color: #79726b; }
 .scene-modal .scene-opt.is-free { border-left-color: #b4955a; }
 .scene-modal .scene-opt.is-chain { background: linear-gradient(180deg, #fff6dc, #f0dcae); }
 .scene-opt-label { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }

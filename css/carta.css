@@ -101,7 +101,7 @@
 .mn-dot.is-worse, .mn-dot.is-no { background: #c0432a; }
 .mn-dot.is-half { background: #d79a2b; }
 .mn-dot.is-eq { background: #3a67a6; }
-.mn-dot.is-quest { background: #8a4ac0; }
+.mn-dot.is-quest { background: #b78553; }
 .mn-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; font-size: 11.5px; color: #85704d; font-style: italic; }
 .mn-key .mn-dot { margin-right: 5px; vertical-align: -1px; }
 
