@@ -136,11 +136,13 @@
     if (!can.ok) return can;
     if (!hid || hid === P().localHid || !P().member(hid)) return { ok: false, why: 'Ese compañero ya no está en el grupo.' };
     if (T && T.with === hid) return { ok: true };
+    if (T && T.phase === 'commit') return { ok: false, why: 'Esperá a que termine el intercambio.' };
     if (T) close('switch');
     // si justo él te estaba proponiendo, es un sí
     if (incoming && incoming.from === hid) return answer(true);
+    if (incoming) answer(false);
     T = { id: `x${Date.now().toString(36)}${(++seq).toString(36)}`, with: hid, withName: nameOf(hid), lead: true, phase: 'asking', mine: empty(), theirs: empty(), rev: 0, theirRev: 0, myOk: false, theirOk: false, escrow: null, timer: null };
-    T.timer = setTimeout(() => { if (T && T.phase === 'asking') { toast(`${T.withName} no contestó.`, 'bad'); drop(); } }, ASK_MS);
+    T.timer = setTimeout(() => { if (T && T.phase === 'asking') { toast(`${T.withName} no contestó.`, 'bad'); close('timeout'); } }, ASK_MS);
     send(hid, 'ask', { fromName: me().name });
     changed();
     return { ok: true };
@@ -322,15 +324,20 @@
     const mine = T && T.id === msg.id && T.with === msg.from;
     switch (msg.op) {
       case 'ask': {
-        const can = canTrade();
-        if (!can.ok || (T && T.phase === 'commit')) { const keep = T; T = { id: msg.id }; send(msg.from, 'no', { why: 'busy' }); T = keep; return; }
-        // los dos se propusieron a la vez: gana el que tiene el id más chico
-        if (T && T.with === msg.from && T.phase === 'asking') {
-          if (T.id < msg.id) return;
+        const crossed = T && T.with === msg.from && T.phase === 'asking';
+        if (!canTrade().ok || (T && !crossed) || incoming) {
+          send(msg.from, 'no', { id: msg.id, why: 'busy' });
+          return;
+        }
+        // Dos jugadores pueden generar el mismo id en el mismo milisegundo.
+        // Conservamos una sola invitación y abrimos la mesa sin aceptar ofertas.
+        if (crossed) {
+          if (T.id < msg.id || (T.id === msg.id && String(P().localHid) < String(msg.from))) return;
           clearTimeout(T.timer);
           T = null;
         }
         incoming = { id: msg.id, from: msg.from, fromName: msg.fromName || nameOf(msg.from), at: Date.now() };
+        if (crossed) return answer(true);
         changed();
         return;
       }
@@ -397,7 +404,7 @@
         giveBack(msg.why || 'fail');
         return;
       case 'close':
-        if (incoming && incoming.id === msg.id) { incoming = null; changed(); return; }
+        if (incoming && incoming.from === msg.from && incoming.id === msg.id) { incoming = null; changed(); return; }
         if (!mine || T.phase === 'commit') return;
         toast(`${T.withName} cerró el intercambio.`, 'bad');
         drop();
