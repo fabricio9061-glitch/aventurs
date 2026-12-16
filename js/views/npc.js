@@ -562,6 +562,11 @@
           <div class="ix-bottom">${tools || ''}${key ? `<div class="ix-key">${key}</div>` : ''}</div>
         </nav>
         <section class="ix-list">
+          <div class="mk-find">
+            <input type="search" data-mk-search aria-label="Buscar en esta sección" maxlength="70" placeholder="${cls.includes('is-craft') ? 'Buscar receta o ingrediente…' : 'Buscar objeto…'}">
+            ${cls.includes('is-buy') ? '<label><input type="checkbox" data-mk-pay> Me alcanza</label>' : ''}
+            <output aria-live="polite"></output>
+          </div>
           <div class="ix-rows" data-ix-rows>${rows}</div>
           <p class="ix-empty" hidden></p>
           <div class="book-foot">${pagerHtml()}</div>
@@ -573,7 +578,7 @@
 
   function renderBuy(npc, payload) {
     const all = (npc.sells || []).filter((id) => U().itemData(id));
-    const sel = payload.sel && all.includes(payload.sel) ? payload.sel : null;
+    const sel = payload.sel && all.includes(payload.sel) ? payload.sel : all[0];
     const groups = SHOP_GROUPS.map(([g, label]) => [g, label, all.filter((id) => shopGroupOf(id) === g).sort((a, b) => priceOf(npc, a) - priceOf(npc, b))]).filter(([, , l]) => l.length);
     const row = (id, g) => {
       const d = U().itemData(id);
@@ -851,7 +856,7 @@
         <div class="gains-title">Materiales</div>
         <ul class="craft-ings">${ings}</ul>
         <div class="shop-buy-row">
-          <span class="shop-hint ${check.ok ? 'is-good' : ''}">${check.ok ? 'Tenés todo' : U().esc(check.why || 'Te faltan materiales')}</span>
+          <span class="shop-hint ${check.ok ? 'is-good' : ''}">${check.ok ? 'Tenés todo' : U().esc(check.error || 'Te faltan materiales')}</span>
           <button class="btn-primary" data-craft2="${U().esc(r.id)}" data-craft-tab="${tab}" ${check.ok ? '' : 'disabled'}>${verb}</button>
         </div>
       </div>`;
@@ -872,7 +877,7 @@
       return `<span class="ix-slot ${have >= ing.qty ? 'is-ok' : 'is-miss'}" title="${U().esc(d.name)}: tenés ${have} de ${ing.qty}">${U().itemSprite(d, 24)}${ing.qty > 1 ? `<b class="num">${ing.qty}</b>` : ''}</span>`;
     }).join('<i class="ix-plus">+</i>');
     return `
-      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
+      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-mk-ingredients="${U().esc(ings.map(i => U().itemData(i.itemId)?.name || '').join(' '))}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
         <span class="ix-ings">${slots}</span>
         <span class="ix-arrow">→</span>
         <span class="ix-out">${U().itemSprite(res, 32)}${r.qty > 1 ? `<b class="num">${r.qty}</b>` : ''}</span>
@@ -970,7 +975,8 @@
       const pips = Array.from({ length: O.MAX }, (_, i) => `<i class="${i < lvl ? 'is-on' : ''}"></i>`).join('');
       return `
         <div class="of-forge ${u.max ? 'is-max' : ''}">
-          <span class="of-forge-art">${A.ItemSprites ? A.ItemSprites.html(u.item.id, { size: 48 }) : ''}${lvl ? `<b class="of-plus">+${lvl}</b>` : ''}</span>
+          <small class="mk-slot">${slot === 'weapon' ? 'Arma' : 'Armadura'}</small>
+          <span class="of-forge-art">${A.ItemSprites ? A.ItemSprites.html(u.item.id, { size: 76 }) : ''}${lvl ? `<b class="of-plus">+${lvl}</b>` : ''}</span>
           <div class="of-forge-info">
             <span class="of-forge-name">${U().esc(u.item.name)}${lvl ? ` <b>+${lvl}</b>` : ''}</span>
             <span class="of-pips" title="${lvl} de ${O.MAX}">${pips}</span>
@@ -979,15 +985,20 @@
               <span class="of-forge-next">En +${u.next}: ${O.bonusText(slot, u.next)}.</span>
               <span class="of-cost">${U().price(u.coins, 14)}<span class="of-gems ${u.have < u.gems ? 'is-short' : ''}">${A.ItemSprites ? A.ItemSprites.html(O.GEM, { size: 18 }) : ''}${u.have}/${u.gems}</span></span>`}
           </div>
+          ${!u.ok && !u.max && !u.capped ? `<span class="of-forge-wait">${U().esc(u.why)}</span>` : ''}
           ${u.max || u.capped ? '' : `<button class="btn-mini of-forge-btn" data-upgrade="${slot}" ${u.ok ? '' : 'disabled'} title="${U().esc(u.why || 'Mejorar')}">Mejorar a +${u.next}</button>`}
         </div>`;
     };
     return `
-      <div class="of-wrap">
-        <p class="of-intro">Mejoro lo que tenés puesto, de +1 a +5 (más alto cuanto más nivel tengas: +1 desde el nivel 5, +2 desde el 9, +3 desde el 13, +4 desde el 17 y +5 desde el 21). Cada vez pido más monedas y más Gemas de temple (las vendo yo; a veces las dejan las criaturas élite y los jefes). La mejora queda en esa pieza aunque la guardes.</p>
+      <div class="book-spread mk-forge">
+        <div class="mk-guide">
+          <strong>${U().icon('anvil',22)} Herrería</strong>
+          <span>Nivel ${p.level} · ${O.capFor(p.level) ? 'Podés mejorar hasta +' + O.capFor(p.level) : 'Primera mejora en nivel 5'}</span>
+          <span>${U().itemSprite(O.GEM,22)} ${O.gemsHave(p)} ${O.gemsHave(p) === 1 ? 'gema de temple' : 'gemas de temple'}</span>
+        </div>
         ${card('weapon')}
         ${card('armor')}
-        <p class="of-note">Tenés ${O.gemsHave(p)} ${O.gemsHave(p) === 1 ? 'Gema de temple' : 'Gemas de temple'}.</p>
+        <div class="mk-guide mk-levels" title="La mejora queda en la pieza aunque la guardes.">${Array.from({ length: O.MAX }, (_, i) => `<span class="${i < O.capFor(p.level) ? 'unlocked' : ''}">+${i+1} · Nv. ${5+i*4}</span>`).join('')}</div>
       </div>`;
   }
 
@@ -1109,15 +1120,19 @@
     }).join('');
 
     return `
-      <div class="modal npc2 is-book" role="dialog" aria-modal="true" aria-label="${U().esc(npc.name)}">
+      <div class="modal npc2 is-book market" role="dialog" aria-modal="true" aria-label="${U().esc(npc.name)}">
         <header class="npc2-head">
-          ${A.Scenes ? A.Scenes.html(A.Data.getById('regions', npc.region)) : ''}
+
           <span class="npc2-portrait">${A.Sprites && A.Sprites.npcHtml ? A.Sprites.npcHtml(npc, { size: 80 }) : ''}</span>
           <div class="npc2-id">
             <h2 class="npc2-name">${U().esc(npc.name)}</h2>
             <div class="npc2-role">${U().esc(npc.roleName || ROLE[npc.role] || npc.role || '')}</div>
-            <div class="npc2-wallet" title="Tu dinero">${U().icon('bag', 16)}${A.Currency.walletHtml(16)}</div>
+
             <div class="npc2-say"><span>${U().esc(line)}</span></div>
+          </div>
+          <div class="mk-funds">
+            <small>Tu dinero</small>${A.Currency.walletHtml(17)}
+            <span>${U().icon('bag',16)} Mochila <b>${A.State.inventoryUsedSlots()}/${A.State.inventoryCapacity()}</b></span>
           </div>
           <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
         </header>
@@ -1155,7 +1170,7 @@
       }
     }
     if (extra && extra.tab) payload.tab = extra.tab;
-    A.State.openModal('npc', { npcId: payload.npcId, tab: payload.tab, sel: payload.sel, lineIdx: payload.lineIdx, _talked: true, ...extra });
+    A.State.openModal('npc', { npcId: payload.npcId, tab: payload.tab, sel: payload.sel, filters: payload.filters, lineIdx: payload.lineIdx, _talked: true, ...extra });
     if (!saved.length) return;
     const restore = () => {
       const root = document.querySelector('.modal-overlay');
@@ -1226,6 +1241,14 @@
     const rows = [...box.children];
     const pager = sp.querySelector('.book-pager');
     const empty = sp.querySelector('.ix-empty');
+    const input = sp.querySelector('[data-mk-search]');
+    const pay = sp.querySelector('[data-mk-pay]');
+    const output = sp.querySelector('.mk-find output');
+    const filter = payload.filters[key] ||= { text: '', pay: false };
+    input.value = filter.text;
+    if (pay) pay.checked = filter.pay;
+    const norm = v => v.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    const names = new Map(rows.map(r => [r, norm((r.querySelector('.ix-tx b,.sl-tx b')?.textContent || '') + ' ' + (r.dataset.mkIngredients || ''))]));
     let pages = [[]];
     const paginate = () => {
       const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
@@ -1259,7 +1282,21 @@
     // más columnas, más chico) hasta que entra. v3.114.0: también Comprar y los talleres (al final,
     // cuadrícula de dibujos como un libro de recetas).
     const fit = () => {
-      const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
+      const term = norm(filter.text.trim());
+      const vis = rows.filter(r => (r.dataset.cats || '').split(' ').includes(st.cat)
+        && (!term || names.get(r).includes(term))
+        && (!filter.pay || !r.classList.contains('is-pricey'))
+        && (!(term || filter.pay) || !r.classList.contains('ix-sep')));
+      const count = vis.filter(r => !r.classList.contains('ix-sep')).length;
+      output.textContent = String(count);
+      empty.textContent = term || filter.pay ? 'Sin resultados en esta sección.' : (IX_EMPTY[st.cat] || 'No hay objetos.');
+      const side = sp.querySelector('.shop-side');
+      if (!sp.classList.contains('is-sell')) {
+        const visible = vis.some(r => r.classList.contains('is-selected'));
+        side.classList.toggle('mk-unselected', !visible);
+        side.dataset.hint = count ? 'Elegí un objeto para ver su ficha.' : 'Probá con otra categoría o búsqueda.';
+        side.querySelectorAll('button').forEach(b => { b.inert = !visible; });
+      }
       rows.forEach((r) => { r.hidden = !vis.includes(r); r.style.display = ''; });
       pager.hidden = true;
       empty.hidden = vis.length > 0;
@@ -1282,8 +1319,23 @@
       }
       show();
     };
-    sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.ixCat; st.page = 0; draw(false); }));
+    sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.addEventListener('click', () => { st.cat = b.dataset.ixCat; st.page = 0; box.scrollTop = 0; draw(false); }));
     pager.querySelectorAll('[data-book-turn]').forEach((b) => b.addEventListener('click', () => { st.page += Number(b.dataset.bookTurn); show(); }));
+    const search = () => {
+      filter.text = input.value;
+      filter.pay = !!pay?.checked;
+      box.scrollTop = 0;
+      draw(false);
+    };
+    input.addEventListener('input', search);
+    pay?.addEventListener('change', search);
+    if (typeof ResizeObserver !== 'undefined') {
+      const watch = new ResizeObserver(() => {
+        if (!sp.isConnected) { watch.disconnect(); return; }
+        draw(false);
+      });
+      watch.observe(box);
+    }
     // si hay muchas secciones y la pantalla es baja, se achican y, si hace falta, se saca la explicación
     const nav = sp.querySelector('.ix-nav');
     if (nav.scrollHeight > nav.clientHeight + 1) nav.classList.add('is-tight');
@@ -1294,20 +1346,24 @@
   function bind(overlay, payload) {
     const npc = npcOf(payload.npcId);
     if (!npc) return;
-    const cur = { ...payload }; // misma frase mientras el modal sigue abierto
-    setupIndex(overlay, payload);
+    const cur = { ...payload, filters: payload.filters || {} }; // misma frase mientras el modal sigue abierto
+    setupIndex(overlay, cur);
     setupPages(overlay, payload);
 
     overlay.querySelectorAll('[data-npc2-tab]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.npc2Tab, sel: null })));
+    const revealDetail = () => {
+      if (window.innerWidth <= 860 || window.innerHeight <= 570) requestAnimationFrame(() => {
+        document.querySelector('.market .shop-side')?.scrollIntoView({ block: 'nearest' });
+      });
+    };
     overlay.querySelectorAll('[data-shop-sel]').forEach((b) => b.addEventListener('click', () => {
       reopen(cur, { tab: 'buy', sel: b.dataset.shopSel });
-      // En el celular el detalle queda arriba: subir para verlo
-      const body = document.querySelector('.npc2-body');
-      if (body && window.innerWidth < 760) body.scrollTo({ top: 0, behavior: 'smooth' });
+      revealDetail();
     }));
     overlay.querySelectorAll('[data-buy]').forEach((b) => b.addEventListener('click', () => {
       const r = A.NPC.buy(npc.id, b.dataset.buy);
       if (r.ok) reopen(cur, { tab: 'buy', sel: b.dataset.buy });
+      else if (r.error) toast(r.error, 'bad');
     }));
     // v3.111.0: el mostrador de Vender
     const haveOf = (id) => sellRows().filter((s) => s.itemId === id).reduce((n, s) => n + (s.qty || 1), 0);
@@ -1345,13 +1401,9 @@
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tighter');
     });
-    // la lista del mostrador: si no entra, se aprieta y lo que sobra queda en "y N más"
+    // Todas las líneas siguen disponibles para cambiar las cantidades antes de vender.
     overlay.querySelectorAll('[data-sl-lines]').forEach((box) => {
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
-      const lines = [...box.querySelectorAll('.sl-line')];
-      const more = box.querySelector('.sl-more');
-      let hid = 0;
-      while (box.scrollHeight > box.clientHeight + 1 && lines.length > 1) { lines.pop().hidden = true; hid += 1; more.hidden = false; more.textContent = `y ${hid} más (ya van en el total)`; }
     });
     overlay.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.pickTab, sel: b.dataset.pick })));
     overlay.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
@@ -1363,10 +1415,11 @@
       if (r.ok) reopen(cur, { tab: 'school', sel: b.dataset.schoolLearn });
       else if (r.error && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad');
     }));
-    overlay.querySelectorAll('[data-craft-sel]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craftSel })));
+    overlay.querySelectorAll('[data-craft-sel]').forEach((b) => b.addEventListener('click', () => { reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craftSel }); revealDetail(); }));
     overlay.querySelectorAll('[data-craft2]').forEach((b) => b.addEventListener('click', () => {
       const r = A.Crafting.craft(b.dataset.craft2);
       if (r.ok) { A.Bus.emit('inventory:changed'); reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craft2 }); }
+      else if (r.error) toast(r.error, 'bad');
     }));
     overlay.querySelectorAll('[data-inn]').forEach((b) => b.addEventListener('click', () => {
       if (b.dataset.inn === 'sleep') {

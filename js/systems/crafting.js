@@ -31,15 +31,15 @@
     if (missing.length > 0) return { ok: false, missing };
 
     // Verificar espacio: contar slots usados después de consumir ingredientes y agregar resultado.
-    // Un ingrediente que se consume EXACTAMENTE (have === qty) y no es coin libera un slot.
+    // Un ingrediente que se consume EXACTAMENTE (have === qty) y no es coin libera sus espacios.
     let projectedUsed = A.State.inventoryUsedSlots();
     for (const ing of recipe.ingredients || []) {
       const slot = p.inventory.find((s) => s.itemId === ing.itemId);
       const item = A.Data.getById('items', ing.itemId);
       const isCoin = item && item.subtype === 'coin';
-      if (slot && slot.qty === ing.qty && !isCoin) projectedUsed -= 1;
+      if (slot && slot.qty === ing.qty && !isCoin) projectedUsed -= A.State.itemSlots(ing.itemId);
     }
-    // Resultado: si ya hay slot stackeable con espacio, no agrega nuevo. Si no, suma 1.
+    // Resultado: si ya hay slot stackeable con espacio, no agrega nuevo. Si no, reserva el tamaño real.
     const result = A.Data.getById('items', recipe.result) ||
                    A.Data.getById('weapons', recipe.result) ||
                    A.Data.getById('armors', recipe.result);
@@ -47,7 +47,7 @@
     const stackable = result && result.stack && result.stack > 1 && exists;
     // v3.13: no se fabrica más de lo que podés llevar
     if (A.State.itemAtCap && A.State.itemAtCap(recipe.result)) return { ok: false, error: `Ya llevás el máximo de ${result.name} (${result.stack}).` };
-    if (!stackable) projectedUsed += 1;
+    if (!stackable) projectedUsed += A.State.itemSlots(recipe.result);
 
     if (projectedUsed > A.State.inventoryCapacity()) {
       return { ok: false, error: 'Mochila llena.' };
