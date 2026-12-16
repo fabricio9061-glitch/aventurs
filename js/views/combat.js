@@ -1159,10 +1159,10 @@
     if (!target || need == null) return '<strong>Tu turno.</strong> Elegí qué hacer.';
     const range = damageRangeVs(p, target);
     const many = A.Combat.aliveEnemies().length > 1;
-    const pctTxt = hit != null ? ` (${Math.round(hit * 100)}%)` : '';
-    return `<strong>Tu turno.</strong> Para acertarle a ${esc(target.displayName || target.name)} necesitás <b>${need} o más</b> en el dado${pctTxt}.`
-      + (range ? ` Si acertás le sacás <b>${rangeTxt(range)}</b> de vida.` : '')
-      + (many ? ` Tocá a otro ${c && c.duel ? 'rival' : 'enemigo'} para cambiar de objetivo.` : '');
+    const name = esc(target.displayName || target.name);
+    return `<strong>Tu turno</strong><span class="cb-aim-name">${name}</span>
+      <span class="cb-aim-stats">Dado <b>${need}+</b>${hit == null ? '' : ` · Acierto <b>${Math.round(hit * 100)}%</b>`}${range ? ` · Daño <b>${rangeTxt(range)}</b>` : ''}</span>
+      ${many ? `<small>Tocá otro ${c && c.duel ? 'rival' : 'enemigo'} para cambiar el objetivo.</small>` : ''}`;
   }
 
   function actionsHtml(c, frozen, ready, busy) {

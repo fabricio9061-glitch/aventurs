@@ -737,7 +737,6 @@
     if (fx.tech && TECH[fx.tech]) {
       const who = fx.actor || fx.target || me;
       if (once(`t:${fx.tech}|${who}`, 900, t)) {
-        A.SealFx?.technique(K().spriteRect(who), fx.tech);
         run(TECH[fx.tech], { me: who, target: null }, delay);
       }
       return;
@@ -750,7 +749,6 @@
       const launch = !fx.chain && !fx.orbital && (fx.kind === 'spell' || (!fx.passive && !entry.passive)) &&
         (fx.kind === 'spell' || fx.kind === 'cast' || fx.kind === 'buff' ||
          (fx.kind === 'heal' && CAST[sid]) || (fx.kind === 'status' && entry.type === 'player'));
-      const sealed = launch && once(`seal:${sid}|${who}`, 720, t) && A.SealFx?.spell(K().spriteRect(who), sid);
       if ((launch || (fx.kind === 'heal' && entry.type === 'player')) && CAST[sid] && once(`c:${sid}|${who}`, 1200, t)) {
         const tgt = fx.target && fx.target !== who ? fx.target : null;
         run(CAST[sid], { me: who, target: tgt }, delay);
@@ -758,7 +756,7 @@
       if (HIT[sid] && fx.kind === 'spell' && !fx.orbital && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.target}`, 500, t)) {
         run(HIT[sid], { me: fx.actor || me, target: fx.target }, delay);
       }
-      return sealed;
+      return;
     }
     // 3) habilidades de criaturas y mascotas
     const sk = creatureSkill(entry);

@@ -62,107 +62,80 @@
 .combat-view.cb .turn-queue-item.is-dead .tq-face { filter: grayscale(1); opacity: 0.45; }
 .combat-view.cb .turn-queue-arrow { color: #8a6a32; opacity: 0.8; margin: 0 -2px; }
 
-/* ---------- Abajo: explicación a la izquierda, ranuras al centro ---------- */
+/* Bandeja de combate. La ficha y los botones comparten el espacio inferior. */
 .combat-view.cb .cb-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
-  column-gap: 16px;
-  row-gap: 6px;
+  display:grid; grid-template-columns:minmax(190px,285px) minmax(0,max-content);
+  align-items:center; justify-content:center; gap:8px 14px;
 }
 .combat-view.cb .cb-actions > .cb-turn-line {
-  grid-column: 1;
-  justify-self: end;
-  max-width: 460px;
-  text-align: right;
-  font-size: 13px;
-  line-height: 1.4;
+  min-width:0; text-align:left; font-size:12px; line-height:1.35; color:#d2cce0;
+  padding:4px 10px 4px 15px; border-left:2px solid #ab8751;
+  background:linear-gradient(90deg,#2b223080,transparent);
+}
+.combat-view.cb .cb-turn-line > strong {
+  display:block; color:#f5ca7a; font:700 11px/1.4 var(--font-display);
+  text-transform:uppercase; letter-spacing:.13em;
+}
+.cb-aim-name { display:block; font:700 16px/1.4 var(--font-display); color:#fff1d3; overflow-wrap:anywhere; }
+.cb-aim-stats { display:block; font-variant-numeric:tabular-nums; }
+.cb-aim-stats b { color:#ffe2a0; }
+.cb-aim-stats + small { display:block; margin-top:3px; color:#bdb6c8; font-size:10.5px; }
+.combat-view.cb .cb-actions > .cb-action-row, .modal.cbelt .cbt-bar {
+  box-sizing:border-box; border:1px solid #ac874b; border-radius:12px;
+  background:linear-gradient(125deg,#282334,#141323 48%,#211b2b);
+  box-shadow:inset 0 0 0 3px #100e19,inset 0 0 0 4px #5a4650,0 5px 18px #0008;
 }
 .combat-view.cb .cb-actions > .cb-action-row {
-  grid-column: 2;
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px;
-  border-radius: 14px;
-  background: linear-gradient(180deg, #2c2117, #120c07);
-  border: 2px solid #8a6a32;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 220, 150, 0.12);
+  display:flex; justify-content:center; flex-wrap:wrap; gap:6px; padding:9px; min-width:0;
 }
-.combat-view.cb .cb-actions > .cb-action-row.is-empty { min-height: 92px; min-width: 300px; }
-.combat-view.cb .cb-actions > .cb-fled-row { grid-column: 2; }
-
+.combat-view.cb .cb-actions > .cb-action-row.is-empty { min-height:106px; min-width:min(300px,100%); }
 .combat-view.cb .cb-btn {
-  flex: 0 1 132px;
-  width: 132px;
-  min-width: 96px;
-  min-height: 92px;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 8px 4px 6px;
-  text-align: center;
-  border-radius: 10px;
-  background: linear-gradient(180deg, #3c2c1a, #22180e);
-  border: 1px solid #6e5634;
-  color: #f2e2bc;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), inset 0 2px 6px rgba(0, 0, 0, 0.5);
+  --tone:240,180,84;
+  position:relative; display:flex; flex:1 1 108px; width:clamp(108px,10vw,146px);
+  min-width:0; max-width:154px; min-height:92px; flex-direction:column;
+  align-items:center; justify-content:center; gap:2px; padding:5px 6px;
+  text-align:center; border:1px solid #66546a; border-radius:7px;
+  color:#f9ecd2; background:radial-gradient(ellipse at 50% 35%,rgba(var(--tone),.21),transparent 67%),#191724;
+  box-shadow:inset 0 -3px #0e0c18; cursor:pointer;
 }
-.combat-view.cb .cb-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  filter: brightness(1.12);
-  border-color: #c9a24a;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6), 0 0 12px rgba(242, 207, 115, 0.3);
-}
-.combat-view.cb .cb-btn:active:not(:disabled),
-.combat-view.cb .cb-btn.is-pressed { transform: translateY(1px) scale(0.97); filter: brightness(1.2); }
-.combat-view.cb .cb-btn:disabled { opacity: 0.45; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.6); filter: grayscale(0.6); }
-.combat-view.cb .cb-btn-icon {
-  flex: 0 0 44px;
-  width: 44px;
-  height: 44px;
-  background: none;
-}
-.combat-view.cb .cb-btn-icon > * { transform: scale(1.3); }
-.combat-view.cb .cb-btn-text { align-items: center; max-width: 100%; gap: 1px; }
-.combat-view.cb .cb-btn .combat-action-label { font-size: 12.5px; color: #f2cf73; white-space: nowrap; }
-.combat-view.cb .cb-btn-hint { font-size: 10.5px; color: #bfa77a; max-width: 100%; }
-.combat-view.cb .cb-btn-hint.is-2 { display: none; }
-.combat-view.cb .cb-key {
-  position: absolute;
-  top: 4px;
-  left: 6px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  color: #8a6a32;
-}
-/* El ataque: la ranura dorada */
+.combat-view.cb .cb-btn[data-combat-action="spell"] { --tone:167,112,255; }
+.combat-view.cb .cb-btn[data-combat-action="item"] { --tone:245,80,113; }
+.combat-view.cb .cb-btn[data-combat-action="flee"] { --tone:89,174,203; }
+.combat-view.cb .cb-btn.combat-action-tame { --tone:102,205,132; }
+.combat-view.cb .cb-btn.is-power { --tone:242,110,63; }
 .combat-view.cb .cb-btn.is-primary {
-  background: linear-gradient(180deg, #7a5a20, #3e2b0f);
-  border-color: #f2cf73;
-  box-shadow: 0 0 0 1px #f2cf73, 0 0 14px rgba(242, 207, 115, 0.4);
+  border-color:#ebbd65; background:radial-gradient(ellipse at 50% 42%,#79542c,#392731 85%);
+  box-shadow:inset 0 -3px #a47637,inset 0 0 0 2px #38201c;
 }
-.combat-view.cb .cb-btn.is-primary .combat-action-label { color: #fff0b8; }
-.combat-view.cb .cb-btn.is-primary .cb-btn-hint { color: #f0d99a; }
-.combat-view.cb .cb-btn.is-primary .cb-key { color: #f2cf73; }
-.combat-view.cb .cb-actions.is-your-turn .cb-btn.is-primary { animation: slot-ready 1.6s ease-in-out infinite; }
-@keyframes slot-ready {
-  0%, 100% { box-shadow: 0 0 0 1px #f2cf73, 0 0 10px rgba(242, 207, 115, 0.3); }
-  50% { box-shadow: 0 0 0 2px #ffe7a0, 0 0 20px rgba(242, 207, 115, 0.65); }
+.combat-view.cb .cb-actions.is-your-turn .cb-btn.is-primary { animation:none; }
+.combat-view.cb .cb-btn:hover:not(:disabled),.combat-view.cb .cb-btn:focus-visible {
+  border-color:#ffe9a8; box-shadow:inset 0 -3px rgb(var(--tone)),0 0 10px rgba(var(--tone),.25); filter:brightness(1.14);
 }
-/* Golpe fuerte / técnicas: ranura cobriza */
-.combat-view.cb .cb-btn.is-power { background: linear-gradient(180deg, #7a3a14, #3a1a08); border-color: #e08a4a; }
-.combat-view.cb .cb-btn.is-power .combat-action-label { color: #ffd8b8; }
-.combat-view.cb .cb-btn.is-power .cb-btn-hint { color: #f0c0a0; }
-/* Domar: ranura verde */
-.combat-view.cb .cb-btn.combat-action-tame { background: linear-gradient(180deg, #34401e, #1c240e); border-color: #8fae5a; }
-.combat-view.cb .cb-btn.combat-action-tame .combat-action-label { color: #d8f0a8; }
-/* En cola: el cartelito arriba a la derecha */
-.combat-view.cb .cb-btn.is-queued::after { top: -9px; right: 4px; }
-
+.combat-view.cb .cb-btn:active:not(:disabled),.combat-view.cb .cb-btn.is-pressed { transform:translateY(1px); }
+.combat-view.cb .cb-btn:disabled { opacity:.62; filter:grayscale(.5); cursor:not-allowed; }
+.combat-view.cb .cb-btn-icon { flex:none; display:grid; place-items:center; width:42px; height:42px; background:none; }
+.combat-view.cb .cb-btn-icon img { image-rendering:pixelated; filter:drop-shadow(0 2px 1px #090819); }
+.combat-view.cb .cb-btn-text { align-items:center; max-width:100%; gap:1px; }
+.combat-view.cb .cb-btn .combat-action-label { font-size:12.5px; line-height:1.15; color:#ffe4ae; white-space:normal; overflow-wrap:anywhere; }
+.combat-view.cb .cb-btn-hint { max-width:100%; font-size:11px; color:#d2cce2; }
+.combat-view.cb .cb-btn.is-primary .cb-btn-hint { color:#ffe5bb; }
+.combat-view.cb .cb-btn-hint.is-2 { display:none; }
+.combat-view.cb .cb-key,.modal.cbelt .cbt-slot kbd {
+  position:absolute; left:4px; top:4px; z-index:1; padding:1px 4px;
+  border:1px solid #756044; border-radius:4px; background:#100e1cee;
+  color:#ffdf97; font:700 10px/1.2 var(--font);
+}
+.combat-view.cb .cb-btn.is-queued::after { top:-8px; right:4px; z-index:2; }
+@media(max-width:980px){
+  .combat-view.cb .cb-actions { grid-template-columns:minmax(0,1fr); gap:4px; }
+  .combat-view.cb .cb-actions > .cb-turn-line { text-align:center; border:none; padding:0; }
+  .combat-view.cb .cb-turn-line > strong,.cb-aim-name,.cb-aim-stats { display:inline; margin-right:7px; }
+  .cb-aim-stats + small { display:none; }
+  .combat-view.cb .cb-actions > .cb-action-row { padding:6px; gap:4px; }
+  .combat-view.cb .cb-btn { flex:1 1 74px; min-height:74px; padding:3px; }
+  .combat-view.cb .cb-btn-icon { height:33px; }
+  .combat-view.cb .cb-btn .combat-action-label { font-size:11px; }
+}
 /* Con mucha gente (crónica al lado): la explicación arriba y las ranuras debajo */
 @media (min-width: 1100px) and (min-height: 560px) {
   .combat-view.cb.is-arena.is-crowded:not(.log-drawer) .cb-actions { grid-template-columns: minmax(0, 1fr); justify-items: center; }

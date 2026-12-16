@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.128.0 — Controles de combate
+
+- Se retiraron los emblemas automáticos que aparecían al lanzar hechizos, activar técnicas y pasivas o anunciar habilidades de criaturas. Se conservan las animaciones propias de cada habilidad y los estados del objetivo.
+- La barra de acciones muestra el objetivo, la tirada necesaria, el acierto y el daño. Hechizos y Objetos muestran el detalle completo y separan el tiempo de espera del coste de maná.
+- Señal orbital y Bombardeo orbital usan la miniatura de la nave. Se conservan los atajos, el apuntado y los límites de uso.
+
 ## Versión 3.127.0 — Efectos en la arena y marcas de puntería
 
 - Cuatro esquinas animadas dejan libre el centro de la criatura al fijar un blanco. La señal orbital y Ojo certero usan la misma forma con su propio color.

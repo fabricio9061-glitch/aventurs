@@ -67,6 +67,18 @@
     if (t === 'buff' || s.partyBuff || t === 'shield') return 'Protegerte';
     return 'Contra ellos';
   }
+  // La miniatura reutiliza el casco de batalla, sin animación ni destello.
+  let shipIcon = '';
+  function spellIcon(s, size) {
+    if (['senal_orbital','bombardeo_orbital'].includes(s.id) && A.BattleArt?.mountShip) {
+      if (!shipIcon) {
+        const box = document.createElement('span');
+        if (A.BattleArt.mountShip(box)) shipIcon = box.firstChild.toDataURL();
+      }
+      if (shipIcon) return `<img class="cbt-ship" alt="" src="${shipIcon}" width="${size}">`;
+    }
+    return A.ItemSprites?.spellIcon?.(s, {size}) || '';
+  }
   function spells() {
     const P = p();
     return A.Combat.availableSpells().map((s) => {
@@ -89,7 +101,7 @@
         kind: 'spell', id: s.id, d: s, name: s.name, count: `${cost}`, isMana: true, g, short, sum: s.description || '', descHtml: M().spellDescLine ? M().spellDescLine(s) : esc(s.description || ''),
         note: notes.join(' · '), off, offWhy, wait: !info.ready ? info.wait : 0,
         enemyPick: (g === 'Daño' && !s.area) || g === 'Contra ellos',
-        icon: (n) => (A.ItemSprites && A.ItemSprites.spellIcon ? A.ItemSprites.spellIcon(s, { size: n }) : ''),
+        icon: (n) => spellIcon(s,n),
       };
     }).sort((a, b) => SPELL_GROUPS.indexOf(a.g) - SPELL_GROUPS.indexOf(b.g));
   }
@@ -149,8 +161,8 @@
         <div class="cbt-gt">${esc(g)}</div>
         <div class="cbt-slots">${list.filter((x) => x.g === g).map((x) => {
           k += 1;
-          return `<button type="button" class="cbt-slot r-${esc(x.rar || '')} ${x === sel ? 'is-sel' : ''} ${x.off ? 'is-off' : ''}" data-belt-slot="${esc(x.id)}" ${k <= 9 ? `data-belt-key="${k}"` : ''} title="${esc(x.name)}${x.off && x.offWhy ? ` · ${x.offWhy}` : ''}">
-            ${k <= 9 ? `<kbd>${k}</kbd>` : ''}${x.icon(40)}<em class="cbt-n ${x.isMana ? 'is-mana' : ''}">${esc(x.count)}</em>${x.wait ? `<span class="cbt-wait">${x.wait}</span>` : ''}
+          return `<button type="button" class="cbt-slot r-${esc(x.rar || '')} ${x === sel ? 'is-sel' : ''} ${x.off ? 'is-off' : ''}" aria-pressed="${x === sel}" aria-label="${esc([x.name, x.count + (x.isMana ? ' de maná' : ''), x.off && x.offWhy].filter(Boolean).join(', '))}" data-belt-slot="${esc(x.id)}" ${k <= 9 ? `data-belt-key="${k}"` : ''} title="${esc(x.name)}${x.off && x.offWhy ? ` · ${x.offWhy}` : ''}">
+            ${k <= 9 ? `<kbd>${k}</kbd>` : ''}${x.icon(40)}<em class="cbt-n ${x.isMana ? 'is-mana' : ''}">${esc(x.count)}</em>${x.wait ? `<span class="cbt-wait" aria-hidden="true">${x.wait} T</span>` : ''}
           </button>`;
         }).join('')}</div>
       </div>`).join('');
@@ -169,12 +181,11 @@
           </div>
           <div class="cbt-tip ${sel.off ? 'is-off' : ''}">
             <span class="cbt-tip-ic">${sel.icon(48)}</span>
-            <div class="cbt-tip-b">
+            <div class="cbt-tip-b" aria-live="polite" title="${esc(sel.note)}">
               <div class="cbt-tip-h"><b>${esc(sel.name)}</b>${sel.short ? `<span class="cbt-big">${esc(sel.short)}</span>` : ''}</div>
-              <div class="cbt-note">${esc(sel.note)}</div>
+
               <div class="cbt-desc">${desc}</div>
-              ${sel.off && sel.offWhy ? `<div class="cbt-offwhy">${esc(sel.offWhy)}</div>` : ''}
-              <div class="cbt-tgs ${tgsCls(sel)}">${targetsHtml(sel)}</div>
+              <div class="cbt-tgs ${tgsCls(sel)}">${sel.off && sel.offWhy ? `<span class="cbt-offwhy">${esc(sel.offWhy)}</span>${sel.isMana ? `<span class="cbt-cost">${esc(sel.count)} de maná</span>` : ''}` : targetsHtml(sel)}</div>
             </div>
           </div>
         </div>
@@ -209,6 +220,12 @@
           const barEl = overlay.querySelector('.cbt-bar');
           if (barEl) barEl.style.minHeight = `${Math.round(r.height)}px`;
         }
+      }
+      const rail = overlay.querySelector('.cbt-secs');
+      const selected = rail?.querySelector('.is-sel');
+      if (selected) {
+        const box = selected.getBoundingClientRect(), bounds = rail.getBoundingClientRect();
+        if (box.right > bounds.right || box.left < bounds.left) rail.scrollLeft += box.left - bounds.left - 10;
       }
       document.body.classList.add('belt-open');
       // al apuntar a otro enemigo en la pelea, la ficha dice el nuevo blanco

@@ -520,11 +520,6 @@
       spawn(`fx-skill-pill ${passive ? 'is-passive' : 'is-active'}`, r.left + r.width / 2, r.top - (passive ? 4 : 10),
         `${pxIcon(data.icon || 'star', passive ? 14 : 18)}<span>${esc(data.name)}</span>`, passive ? 1300 : 1600);
       playCardFx(sk.on, passive ? 'fx-skill-pas' : 'fx-skill-act', passive ? 700 : 900);
-      if (!sk.hero && A.SealFx?.creature(r, data)) return;
-      if (!passive) {
-        const ring = spawn('fx-skill-ring', r.left + r.width / 2, r.top + r.height / 2, null, 800);
-        if (ring) ring.style.setProperty('--c', /poison|acid/.test(data.icon || '') ? '#6fbf3a' : /bleed/.test(data.icon || '') ? '#d0342c' : /fire/.test(data.icon || '') ? '#ff8a2a' : /cold|ice/.test(data.icon || '') ? '#7cc6ff' : '#f2c14e');
-      }
     });
   }
 
@@ -539,7 +534,7 @@
     // v3.25: cada pasiva de raza tiene su dibujo (js/views/pasivas-fx.js)
     if (A.PassiveFx) A.PassiveFx.play(entry, at - t, me);
     // v3.69: cada técnica, hechizo y habilidad de criatura con su dibujo (js/views/firmas-fx.js)
-    const sealed = A.SignFx?.play(entry, at - t, me);
+    A.SignFx?.play(entry, at - t, me);
     // v3.32: cada cosa suena (js/core/sonido.js)
     if (A.Sound) A.Sound.fight(entry, { at: at - t, dice: entry._diceAt != null ? entry._diceAt - t : null, style: fx.kind === 'attack' ? (entry._style || (entry._style = attackStyle(entry))) : null });
 
@@ -591,7 +586,6 @@
         if (entry._diceAt != null) showDice(entry, entry._diceAt);
         if (!fx.chain && !fx.orbital) {
           playCardFx(fx.actor || me, 'fx-cast', CAST_MS + 120);
-          if (!sealed) castGlow(fx.actor || me, fx.element);
         }
         // v3.16: el hechizo viaja de quien lo lanza a quien lo recibe
         // v3.73: si la habilidad tiene su propio dibujo (firmas-fx.js), el genérico no se dibuja encima
@@ -623,7 +617,6 @@
       }
       case 'cast': {
         playCardFx(fx.actor || me, 'fx-cast', 480);
-        if (!sealed && !fx.skill) castGlow(fx.actor || me, fx.element || 'arcane');
         // v3.52: la habilidad viaja hasta su blanco (polvo, red, ondas, corazones, rayo de los ojos...)
         if (A.SkillFx) A.SkillFx.cast(entry, at - t);
         break;
@@ -1412,13 +1405,6 @@
     if (!r) return;
     spawn(`fx-burst is-${element}`, r.left + r.width / 2, r.top + r.height / 2, null, 700);
     sparks(key, 10, `spell-${element}`);
-  }
-
-  function castGlow(key, element) {
-    const r = spriteRect(key);
-    if (!r) return;
-    if (A.BattleArt?.effect('rune',centerOf(key),element||'arcane',590)) return;
-    spawn(`fx-cast-ring is-${element || 'arcane'}`, r.left + r.width / 2, r.top + r.height / 2, null, 650);
   }
 
   function sparkles(key, kind) {
