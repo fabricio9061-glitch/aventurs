@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.123.0 — Diez efectos nuevos en pixel art
+
+- Veneno, oscuridad, luz sagrada, tierra, sangrado, guardia, enredaderas, telaraña, encanto y sueño tienen animaciones de diez cuadros sobre el personaje.
+- El daño periódico usa una animación más pequeña para veneno y sangrado. Calambre evita superponer las estrellas de aturdimiento a la descarga.
+- Se mantienen los tiempos de combate y los efectos anteriores como alternativa.
+
 ## Versión 3.122.0: el juego ya no va a tirones
 
 - Pedido de Anibal: el juego iba a tirones.

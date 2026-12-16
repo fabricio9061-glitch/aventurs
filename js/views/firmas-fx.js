@@ -115,6 +115,7 @@
       for (const key of keys) {
         const p = C(key); if (!p) continue;
         put('sg-crack', p.x, p.r.bottom - 6, PSVG('crack'), 1100, { c: c || '#3a2a1a', w: px(p.r.width * 1.1) });
+        if (A.PixelFx?.hit('earth', p.r)) continue;
         for (let i = 0; i < 6; i++) put('sg-bit', p.x + rnd(-0.4, 0.4) * p.r.width, p.r.bottom - 8, PSVG('rock'), 900, { c: '#8a7a62', dx: px(rnd(-40, 40)), dy: px(-rnd(30, 80)), s: px(rnd(8, 16)), d: `${Math.round(rnd(0, 120))}ms` });
       }
     },
@@ -402,17 +403,17 @@
   const HIT = {
     dardo_arcano: (e) => A.PixelFx?.hit('arcane', K()?.spriteRect(e.target)) || R.rune(e.target, COL.arcane),
     flecha_lunar: (e) => { R.rise(e.target, SVG.star, COL.moon, 5); },
-    dardo_venenoso: (e) => R.drip(e.target, COL.poison),
+    dardo_venenoso: (e) => A.PixelFx?.hit('poison', K()?.spriteRect(e.target)) || R.drip(e.target, COL.poison),
     aliento_de_brasas: (e) => R.rise(e.target, SVG.flame, COL.fire, 5),
     descarga: (e) => R.zapRing(e.target, COL.zap),
     rayo_de_plasma: (e) => R.beam(e.me, e.target, '#7dff8a', 12),
     ascua_infernal: (e) => R.rise(e.target, SVG.flame, '#ff4a1a', 6),
-    luz_sagrada: (e) => R.pillar(e.target, COL.holy),
+    luz_sagrada: (e) => A.PixelFx?.hit('holy', K()?.spriteRect(e.target)) || R.pillar(e.target, COL.holy),
     toque_vampirico: (e) => R.drain(e.target, e.me, COL.blood),
     chispas_de_hada: (e) => { R.rise(e.target, SVG.star, '#ff9ae8', 5); R.rise(e.target, SVG.star, '#9ae8ff', 5); },
-    manto_oscuridad: (e) => R.puff(e.target, '#1c1028'),
-    enredadera: (e) => R.sprout(e.target, SVG.vine, '#3a8a2a', 4),
-    enredar: (e) => R.sprout(e.target, SVG.vine, '#3a8a2a', 5),
+    manto_oscuridad: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.puff(e.target, '#1c1028'),
+    enredadera: (e) => A.PixelFx?.hit('vines', K()?.spriteRect(e.target)) || R.sprout(e.target, SVG.vine, '#3a8a2a', 4),
+    enredar: (e) => A.PixelFx?.hit('vines', K()?.spriteRect(e.target)) || R.sprout(e.target, SVG.vine, '#3a8a2a', 5),
     drenar_vida: (e) => R.drain(e.target, e.me, '#a050ff'),
     niebla_sangre: (e) => { R.puff(e.target, '#8a1020'); R.drain(e.target, e.me, COL.blood); },
     lanza_sangre: (e) => R.beam(e.me, e.target, COL.blood, 10),
@@ -420,7 +421,7 @@
     meteoro: (e) => R.meteor(e.target, SVG.flame, COL.fire, true),
     lluvia_estrellas: (e) => R.meteor(e.target, SVG.star, '#fff2a8'),
     rayo_estelar: (e) => R.beam(e.me, e.target, '#fff2a8', 10),
-    singularidad: (e) => R.orbit(e.target, SVG.star, '#5a2aa0', 8),
+    singularidad: (e) => A.PixelFx?.hit('dark', K()?.spriteRect(e.target)) || R.orbit(e.target, SVG.star, '#5a2aa0', 8),
     colapso_gravitatorio: (e) => R.orbit(e.target, SVG.star, '#5a2aa0', 8),
     campo_gravitatorio: (e) => R.orbit(e.target, SVG.star, '#7a5ad0', 5),
     senal_orbital: (e) => R.reticle(e.target, '#7dff8a'),
@@ -538,7 +539,7 @@
     curarse: (e) => R.rise(e.me, SVG.cross, '#7dff8a', 8),
     merienda: (e) => { R.sprout(e.me, SVG.bamboo, '#7ac04a', 3); R.rise(e.me, SVG.leaf, '#9fe07a', 6); },
     curar_aliados: (e) => e.friends.forEach((k) => R.pillar(k, '#b8ffb8')),
-    guardia: (e) => R.shield(e.me, COL.metal, 'light'),
+    guardia: (e) => A.PixelFx?.hit('guard', K()?.spriteRect(e.me)) || R.shield(e.me, COL.metal, 'light'),
     aullido: (e) => { R.moon(e.me); R.roar(e.me, COL.moon); },
     grito: (e) => R.roar(e.me, COL.rage, true),
     vigor: (e) => R.rise(e.me, SVG.cross, '#ffb050', 8),

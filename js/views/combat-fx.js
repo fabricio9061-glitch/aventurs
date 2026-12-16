@@ -1235,6 +1235,8 @@
     const c = centerOf(key);
     if (!c) return;
     const { r, x, y } = c;
+    const kind = {poison:'poison', corrode:'poison', bleed:'bleed', guard:'guard', curse:'dark'}[effect];
+    if (kind && A.PixelFx?.hit(kind, r, false, !big)) return;
     const rnd = (a, b) => a + Math.random() * (b - a);
     switch (effect) {
       case 'poison': case 'corrode': {

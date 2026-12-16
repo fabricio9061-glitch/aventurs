@@ -209,6 +209,14 @@
     if (!r) return false;
     const c = look.c || '#fff';
     const { x, y } = pt(r, 0.5);
+    if (look.land === 'sleep' || look.land === 'dustsleep') {
+      if (A.PixelFx?.hit('sleep', r)) {
+        if (look.land === 'dustsleep') dustFall(k, r, c);
+        k.playCardFx(key, 'sk-card-sleep', 1400);
+        return true;
+      }
+    }
+    if ((look.land === 'web' || look.land === 'hearts') && A.PixelFx?.hit(look.land, r)) return true;
     switch (look.land) {
       case 'sleep': zzz(k, r, c); k.playCardFx(key, 'sk-card-sleep', 1400); return effect === 'stun';
       case 'dustsleep': dustFall(k, r, c); k.later(300, () => zzz(k, r, c)); k.playCardFx(key, 'sk-card-sleep', 1400); return effect === 'stun';
@@ -231,7 +239,7 @@
         return false;
       }
       case 'zap': {
-        if (A.PixelFx?.hit('shock',r)) { k.playCardFx(key, 'fx-stun', 600); return false; }
+        if (A.PixelFx?.hit('shock',r)) { k.playCardFx(key, 'fx-stun', 600); return true; }
         for (let i = 0; i < 4; i++) {
           const z = k.spawn('sk-zap-land', r.left + r.width * rnd(0.2, 0.8), r.top + r.height * rnd(0.2, 0.8), SVG.zap, 600);
           if (z) { z.style.transform = `rotate(${rnd(0, 360)}deg)`; z.style.animationDelay = `${i * 90}ms`; }
