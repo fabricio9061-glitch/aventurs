@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.118.1: blancos de la poción sin encimarse
+
+- Arreglo pedido por Anibal: en Usar objeto, con 3 o 4 a quién curar (vos, compañeros y mascotas), los nombres, las barras y el "queda…" se pisaban.
+- Con 3 o más blancos ahora van en columnas parejas, sin el dibujito: nombre, barra de vida y cuánto le queda (por ejemplo 67–74). Con 5 o más pasan a una segunda fila. Con 1 o 2 sigue igual que antes.
+- Vale también para el hechizo Curación.
+
 ## Versión 3.118.0: dientes del lobo y Cthulhu sin rectángulo
 
 - La limpieza de la 3.117.0 se pasaba: borraba también **dientes, garras y brillos** blancos pegados al borde (Anibal lo vio en el lobo). Ahora no toca lo blanco chico que está pegado a la boca ni lo encerrado dentro del cuerpo; solo borra las manchas de fondo grandes y el borde claro. Revisadas las 33.
