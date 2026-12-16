@@ -26,3 +26,75 @@
 .cb-arena:has(> .cb-bgart) > .cb-scene :is(.sc-junk, .sc-trees, .sc-sea, .sc-torii, .sc-moon, .sc-tombs, .sc-window, .sc-chasm, .sc-bridge,
   .sc-cave-teeth, .sc-ruins-sunk, .sc-pillar, .sc-stone-trees, .sc-swamp, .sc-reeds, .sc-ice, .sc-clouds, .sc-peaks, .sc-planet,
   .sc-heaven, .sc-cloudfloor, .sc-hellgate, .sc-lab) { display: none; }
+
+/* Bosque Sombrío. El arco queda centrado incluso en pantallas estrechas. */
+.cb-arena > .cb-bgart.cb-sombrio {
+  overflow: hidden;
+  background-position: 50% 53%;
+  image-rendering: pixelated;
+}
+.cb-sombrio > i {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: #fff8af;
+  box-shadow: 0 0 6px 2px #ffde6188, 12vw -7vh #edff99, -8vw 5vh #ffe87a;
+  animation: cb-luciernaga 6s ease-in-out infinite alternate;
+}
+.cb-sombrio > i:first-child { left: 17%; top: 43%; }
+.cb-sombrio > i:nth-child(2) { left: 78%; top: 34%; animation-delay: -4s; }
+.cb-sombrio > i:nth-child(n+3) {
+  top: -8px; left: 10%; width: 7px; height: 4px;
+  background: #afc753; box-shadow: 2px 2px #627c39;
+  animation: cb-hoja 12s linear -5s infinite;
+}
+.cb-sombrio > i:last-child { left: 80%; animation-delay: -10s; animation-duration: 15s; }
+@keyframes cb-luciernaga {
+  0%, 100% { opacity: .15; }
+  40% { opacity: .95; transform: translate(12px,-8px); }
+  100% { transform: translate(-6px,-20px); }
+}
+@keyframes cb-hoja {
+  0% { opacity: 0; }
+  20% { opacity: .9; }
+  45% { transform: translate(28px,0) rotate(120deg); }
+  85%, 100% { opacity: 0; }
+  100% { top: 77%; transform: translate(-15px,0) rotate(300deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-sombrio > i { display: none; }
+}
+
+.cb-sombrio.forest-night > i:nth-child(-n+2) {
+  box-shadow: 0 0 8px 3px #9fffd5aa, 12vw -7vh #aaffff, -8vw 5vh #ffe87a, 6vw 7vh #e6ffb4;
+}
+.cb-sombrio.weather-mist > span,
+.cb-sombrio.weather-rain > span {
+  position: absolute; inset: 0;
+  pointer-events: none;
+}
+.cb-sombrio.weather-mist > span {
+  left: -25%; right: -25%;
+  background: radial-gradient(ellipse 50% 14% at 33% 55%, #d9f6ff66, transparent),
+              radial-gradient(ellipse 44% 11% at 75% 65%, #c1ddfa50, transparent);
+  animation: cb-bruma 18s ease-in-out infinite alternate;
+}
+.cb-sombrio.weather-rain > span {
+  background: #0c224b40; overflow: hidden;
+}
+.cb-sombrio.weather-rain > i { display: none; }
+.cb-sombrio.weather-rain > span::before,
+.cb-sombrio.weather-rain > span::after {
+  content: ''; position: absolute; inset: -110px -30% 0;
+  transform: skewX(-12deg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='91' height='83'%3E%3Cpath stroke='%23d5f1ff' stroke-opacity='.48' d='M5 3v10M29 51v7M53 16v6M70 70v10M83 32v8'/%3E%3C/svg%3E");
+  background-size: 91px 83px; background-repeat: repeat;
+  animation: cb-lluvia .42s linear infinite;
+}
+.cb-sombrio.weather-rain > span::after {
+  left: -26%; opacity: .6; animation-duration: .68s; animation-delay: -.25s;
+}
+@keyframes cb-lluvia { to { transform: skewX(-12deg) translateY(83px); } }
+@keyframes cb-bruma { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@media (prefers-reduced-motion: reduce) {
+  .cb-sombrio > span, .cb-sombrio > span::before, .cb-sombrio > span::after { animation: none !important; }
+}
