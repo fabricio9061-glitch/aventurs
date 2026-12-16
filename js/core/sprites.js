@@ -3784,7 +3784,7 @@
     const portrait = A.CreatureArt && Object.prototype.hasOwnProperty.call(A.CreatureArt, id) && A.CreatureArt[id];
     const defaults = portrait && A.Seed && A.Seed.enemies.find(item => item.id === id);
     const edited = Object.keys(ov).some(k => JSON.stringify(ov[k]) !== JSON.stringify(defaults?.sprite?.[k]));
-    const dynamicTails = o.tails && e.tails > 0 && e.tails !== base.o.tails;
+    const dynamicTails = id !== 'kitsune' && o.tails && e.tails > 0 && e.tails !== base.o.tails;
     const artId = portrait && !edited && !dynamicTails ? id : null;
     return { artId, elite: !!e.elite, shiny: !!e.shiny, plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
   }
@@ -3913,6 +3913,49 @@
 
   // Cada entrada contiene un dibujo propio en píxeles, con su propia
   // paleta. Las filas no incluyen el margen transparente exterior.
+  // Kitsune conserva el cuerpo del bestiario. Las colas crecen detrás de él.
+  const foxStages = new Map();
+  function kitsuneArt(art, count) {
+    const n = Math.min(9, Math.max(1, Math.floor(count || 1)));
+    if (foxStages.has(n)) return foxStages.get(n);
+    const [x0, y0, colors, rows, eyes] = art;
+    const grid = Array.from({length:64}, () => Array(64).fill('.'));
+    const tips = [[10,15],[18,7],[28,3],[39,2],[49,5],[57,12],[62,22],[62,33],[61,45]];
+    const fans = [[5],[3,6],[2,5,7],[1,3,5,7],[1,3,5,6,8],[0,2,4,5,7,8],[0,2,3,4,5,7,8],[0,1,2,3,4,5,6,8],[0,1,2,3,4,5,6,7,8]];
+    for (const k of fans[n-1]) {
+      const [tx,ty] = tips[k];
+      const dx = tx-38, dy = ty-42, length = Math.hypot(dx,dy);
+      const width = Math.min(8.4, 4.9 + (9-n)*0.52, length*0.235);
+      for (let y=0; y<51; y++) for (let x=0; x<64; x++) {
+        const t = ((x-38)*dx+(y-42)*dy)/(length*length);
+        if (t<0 || t>1) continue;
+        const u = ((x-38)*dy-(y-42)*dx)/length + Math.sin(t*6.28)*width*0.33;
+        const r = 0.8 + width*Math.pow(Math.sin(Math.PI*t),0.83)*(1.28-t*0.56);
+        const edge = r-Math.abs(u);
+        if (edge<0) continue;
+        const tip = t > 0.72 + 0.075*Math.sin(2*u+k);
+        const light = u/r + 0.23*Math.sin(1.9*u+8*t) + 0.1*Math.sin(3*u-14*t) + 0.55*(t-0.4);
+        const ramp = tip ? 'YZ[\\]' : 'PNQOTM';
+        grid[y][x] = edge<0.85 ? 'K' : edge<1.5 ? (tip?'Y':'N') :
+          ramp[Math.max(0,Math.min(ramp.length-1,Math.floor((light+1)*ramp.length/2)))];
+      }
+    }
+    // Borde del lomo en el dibujo original, sin las colas fijas.
+    const limit = [20,21,22,23,24,31,33,34,35,36,36,37,37,37,37];
+    rows.forEach((row,y) => {
+      const end = y<11 ? 0 : y<20 ? 18 : limit[y-20] || row.length;
+      for(let x=0; x<end; x++) if(row[x] && row[x]!=='.') grid[y+y0][x+x0] = row[x];
+      if(y>=25 && y<35) grid[y+y0][x0+end-1]='K';
+    });
+    grid[35][12] = '^';
+    grid[34][13] = '^';
+    if (n===9) { grid[34][14]='Z'; grid[33][13]='Y'; grid[33][14]='Z'; grid[35][11]='Y'; }
+    const accents = n===9 ? '1638872261d53a93ff65dbffbafaff7ad8ff' : '790f2bb8183dec345bef698bffb1c4ff794e';
+    const stage = [0,0,colors+accents,grid.map(row=>row.join('').replace(/\.+$/,'')),[[12,35],[13,34],[14,34]]];
+    foxStages.set(n,stage);
+    return stage;
+  }
+
   function portraitFrame(spec, art, frame) {
     const [x0, y0, colors, rows, eyes] = art;
     const palette = colors.match(/.{6}/g).map(h => {
@@ -3978,7 +4021,10 @@
     PID = new Int32Array(W * W); pidNow = 0;
     try {
       if (spec.raceArt && W === 64) return raceFrame(spec);
-      if (spec.artId && W === 64) return portraitFrame(spec, A.CreatureArt[spec.artId], frame);
+      if (spec.artId && W === 64) {
+        const art = A.CreatureArt[spec.artId];
+        return portraitFrame(spec, spec.artId === 'kitsune' ? kitsuneArt(art, spec.o.tails) : art, frame);
+      }
       // Las formas y escalas personalizadas del editor conservan el generador.
       if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
       const g = new Array(W * W).fill(null);
