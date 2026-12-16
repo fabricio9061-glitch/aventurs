@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.115.0: habilidades de criaturas más variadas
+## Versión 3.116.0: habilidades de criaturas más variadas
 
 Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos nuevos y 41 habilidades propias cambiaron:
 
@@ -12,6 +12,14 @@ Anibal notó que muchas habilidades solo bajaban la defensa. Hay cuatro efectos 
 - **Te borra las mejoras** (Quiero lo tuyo, Deshacer, Error del sistema, Abanico de seda…).
 
 Antes había 57 habilidades que bajaban defensa y 3 que bajaban armadura; ahora 35 bajan defensa, 17 armadura, 15 el daño, 5 sacan maná y 4 borran mejoras. Las mascotas que las tienen: "sacar maná" le corta la magia un turno a la criatura y "borrar mejoras" le saca su guardia o su ánimo. Debilitado y armadura rota se curan con lo mismo que el resto y siguen después de la pelea como el ácido.
+
+## Versión 3.115.0: alfas, campeones y brillantes con los dibujos nuevos
+
+- Pedido de Anibal: revisar si los alfas/campeones y los brillantes quedan bien con los sprites nuevos. No se tocó ningún dibujo, solo cómo se pintan encima.
+- **Alfa / campeón / mayor:** antes quedaba una estatua de oro lisa (se perdían cara, ojos y contornos). Ahora el oro respeta la luz del dibujo: sombras oscuras, brillos claros y un poco del color propio. Las criaturas oscuras (cuervo, araña) se aclaran para que el oro brille igual. Los ojos rojos se ven enteros, no un solo píxel.
+- Las criaturas que **ya son doradas** (fénix, escorpión gigante, dragón anciano, el trono) tienen élite en **oro rojo**, así se nota la diferencia.
+- **Brillante:** toda la figura gira a un mismo tono (antes quedaba manchada). Lo negro o gris ya no sale verde barro: un lobo o cuervo negro sale plateado azulado, con el contorno oscuro.
+- Mismo color en la miniatura y en la pelea grande.
 
 ## Versión 3.114.0 — Cada pestaña del NPC, cómoda y sin hojas
 
