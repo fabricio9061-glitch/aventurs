@@ -529,7 +529,7 @@
   /** Un renglón de Comprar o Vender: dibujo, nombre entero, qué es, y a la derecha si conviene y el precio. */
   function ixRow({ d, attr, sel, price, off, qty, mark, cats }) {
     return `
-      <button class="ix-row ${sel ? 'is-selected' : ''} ${off ? 'is-pricey' : ''} rarity-${U().esc(d.rarity || 'common')}" ${attr} data-cats="${cats}">
+      <button class="ix-row ${sel ? 'is-selected' : ''} ${off ? 'is-pricey' : ''} rarity-${U().esc(d.rarity || 'common')}" ${attr} data-cats="${cats}" title="${U().esc(d.name)}">
         <span class="ix-sprite">${U().itemSprite(d, 32)}</span>
         <span class="ix-tx"><b>${U().esc(d.name)}${qty > 1 ? ` <span class="ix-qty num">×${qty}</span>` : ''}</b><small>${U().esc(subLine(d.id))}</small></span>
         <span class="ix-mark">${mark || ''}</span>
@@ -584,7 +584,7 @@
     };
     const rows = groups.map(([g, label, list]) => sepRow(label, 'all') + list.map((id) => row(id, g)).join('')).join('');
     const cats = [{ id: 'all', label: 'Todo', icon: 'shop', n: all.length }, ...groups.map(([g, label, l]) => ({ id: g, label, n: l.length }))];
-    return indexBook({ cats, rows, detail: buyDetail(npc, sel), key: ixKey(all), def: 'all', cls: 'is-buy' });
+    return indexBook({ cats, rows, detail: buyDetail(npc, sel), key: ixKey(all), def: 'all', cls: 'is-buy is-fit' });
   }
 
   function questNeeds() {
@@ -692,90 +692,119 @@
     return indexBook({ cats, rows: html, detail: cartHtml(cart, qtyOf, need), key: ixKey(ids, extra), tools, def: 'all', cls: 'is-sell sell3 is-fit' });
   }
 
-  function renderLearn(npc) {
+  // v3.113.0: Aprender y Escuela como lista + ficha: a la izquierda todos los poderes (entran
+  // siempre, sin hojas) y a la derecha el elegido con todo su texto y un botón grande.
+  const PICK_ST = {
+    known: ['check', 'is-known'], learn: ['coins', 'is-learn'], ready: ['quest', 'is-learn'], trial: ['quest', 'is-trial'],
+    doing: ['hourglass', 'is-trial'], level: ['lock', 'is-locked'], race: ['lock', 'is-locked'], money: ['coins', 'is-poor'],
+  };
+  function pickBook({ head, items, sel, tab }) {
+    const cur = items.find((x) => x.id === sel) || items.find((x) => ['learn', 'ready', 'trial', 'doing'].includes(x.state)) || items.find((x) => x.state !== 'known') || items[0];
+    const list = items.map((x) => {
+      const st = PICK_ST[x.state] || ['dot', ''];
+      return `
+        <button class="pk-row ${st[1]} ${cur && cur.id === x.id ? 'is-selected' : ''}" data-pick="${U().esc(x.id)}" data-pick-tab="${tab}">
+          <span class="pk-ic">${x.icon}</span>
+          <span class="pk-tx"><b>${U().esc(x.name)}</b><small>${U().esc(x.chip || '')}</small></span>
+          <span class="pk-st">${x.price != null ? U().price(x.price, 12) : `${U().icon(st[0], 14)}<span>${U().esc(x.stateText || '')}</span>`}</span>
+        </button>`;
+    }).join('');
+    return `
+      <div class="book-spread is-pick">
+        <section class="pk-list">
+          ${head || ''}
+          <div class="pk-rows" data-pk-rows>${list}</div>
+        </section>
+        <aside class="book-page is-right pk-detail">${cur ? cur.detail : ''}</aside>
+      </div>`;
+  }
+  function pickDetail({ icon, name, chip, meta, desc, note, action }) {
+    return `
+      <div class="pk-card">
+        <div class="pk-card-head">
+          <span class="pk-card-ic">${icon}</span>
+          <div><b class="pk-card-name">${U().esc(name)}</b>${chip ? `<span class="school2-rank">${U().esc(chip)}</span>` : ''}
+          ${meta ? `<p class="pk-card-meta">${U().esc(meta)}</p>` : ''}</div>
+        </div>
+        <p class="pk-card-desc">${U().esc(desc || '')}</p>
+        ${note ? `<p class="pk-card-note">${U().esc(note)}</p>` : ''}
+        <div class="pk-card-act">${action}</div>
+      </div>`;
+  }
+
+  function renderLearn(npc, payload = {}) {
     const p = player();
     const spells = (npc.teaches || []).map((id) => A.Data.getById('spells', id)).filter(Boolean);
-    return `
-      <div class="learn2">
-        ${spells.map((s) => {
-          const known = (p.spells || []).includes(s.id);
-          const price = A.NPC.spellPrice(s.id);
-          const canPay = A.Currency.canPay(price);
-          const why = !known && A.Spellbook && A.Spellbook.canLearn ? A.Spellbook.canLearn(p, s) : {};
-          const mageOnly = !!why.mageOnly;
-          const hybridOnly = !!why.hybridOnly; // v3.3: Segundo aliento
-          const cost = A.Passives && A.Passives.spellCost ? A.Passives.spellCost(p, s) : s.manaCost;
-          const what = s.damage ? `${s.damage} de daño${s.area ? (s.maxTargets ? ` a ${s.maxTargets}` : ' a todos') : ''}` : s.heal ? `cura ${s.heal}${s.selfOnly ? ' (solo a vos)' : ''}` : '';
-          return `
-            <div class="learn2-row ${known ? 'is-known' : ''}">
-              <span class="learn2-icon">${A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: 36 }) : ''}</span>
-              <span class="learn2-info">
-                <span class="learn2-name">${U().esc(s.name)}</span>
-                <span class="learn2-meta">${U().esc(what)} · ${cost} de maná${s.cooldown ? ` · cada ${s.cooldown} turnos` : ''}${s.damage ? (s.sure ? ' · no falla' : ' · puede fallar') : ''}</span>
-                <span class="learn2-desc">${U().esc(s.description || '')}</span>
-              </span>
-              ${known ? `<span class="cmp-badge is-eq">${U().icon('check', 12)}<span>Aprendido</span></span>` : mageOnly ? `
-                <span class="cmp-badge is-worse" title="Tu raza no lo puede aprender">${U().icon('lock', 12)}<span>No para tu raza</span></span>` : hybridOnly ? `
-                <span class="cmp-badge is-worse" title="Tu raza no lo puede aprender">${U().icon('lock', 12)}<span>No para tu raza</span></span>` : `
-                <span class="learn2-buy">${U().price(price, 14)}<button class="btn-mini" data-learn="${U().esc(s.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'Sin dinero'}</button></span>`}
-            </div>`;
-        }).join('')}
-      </div>
-    `;
+    const items = spells.map((s) => {
+      const known = (p.spells || []).includes(s.id);
+      const price = A.NPC.spellPrice(s.id);
+      const canPay = A.Currency.canPay(price);
+      const why = !known && A.Spellbook && A.Spellbook.canLearn ? A.Spellbook.canLearn(p, s) : {};
+      const noRace = !!(why.mageOnly || why.hybridOnly);
+      const cost = A.Passives && A.Passives.spellCost ? A.Passives.spellCost(p, s) : s.manaCost;
+      const what = s.damage ? `${s.damage} de daño${s.area ? (s.maxTargets ? ` a ${s.maxTargets}` : ' a todos') : ''}` : s.heal ? `cura ${s.heal}${s.selfOnly ? ' (solo a vos)' : ''}` : '';
+      const meta = `${what ? `${what} · ` : ''}${cost} de maná${s.cooldown ? ` · cada ${s.cooldown} turnos` : ''}${s.damage ? (s.sure ? ' · no falla' : ' · puede fallar') : ''}`;
+      const state = known ? 'known' : noRace ? 'race' : canPay ? 'learn' : 'money';
+      const icon = (n) => (A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: n }) : '');
+      const action = known ? `<span class="pk-done">${U().icon('check', 16)} Ya lo sabés</span>`
+        : noRace ? `<span class="pk-done is-off">${U().icon('lock', 16)} Tu raza no lo puede aprender</span>`
+          : `<span class="pk-price">${U().price(price, 18)}</span><button class="btn-primary" data-learn="${U().esc(s.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'No te alcanza'}</button>`;
+      return {
+        id: s.id, name: s.name, icon: icon(30), chip: meta, state,
+        stateText: known ? 'Lo sabés' : noRace ? 'No para tu raza' : '', price: known || noRace ? null : price,
+        detail: pickDetail({ icon: icon(56), name: s.name, meta, desc: s.description, action }),
+      };
+    });
+    return pickBook({ items, sel: payload.sel, tab: 'learn' });
   }
 
   // v3.13: la escuela de tu raza con su maestro: sus poderes y qué te falta para cada uno
   // v3.14: siete poderes (nacimiento, 5, 9, 13, 17, 21 y 25), con una prueba en el 9, el 17 y el 25
-  function renderSchool(npc) {
+  function renderSchool(npc, payload = {}) {
     const p = player();
     const sc = A.Schools ? A.Schools.of(npc.school) : null;
     if (!sc || sc.race !== p.raceId) return `<p class="muted">Enseña a otra raza.</p>`;
     const rows = A.Schools.powers(p);
-    const ic = (r) => (r.kind === 'spell' && A.ItemSprites ? A.ItemSprites.spellIcon(r.data, { size: 36 }) : U().icon(r.data.icon || 'swords', 36));
+    const ic = (r, n) => (r.kind === 'spell' && A.ItemSprites ? A.ItemSprites.spellIcon(r.data, { size: n }) : U().icon(r.data.icon || 'swords', n));
     const objOf = (r) => { const q = r.trial && A.Quests ? A.Quests.get(r.trial) : null; return q && q.objectives && q.objectives[0] ? (q.objectives[0].text || '') : ''; };
-    return `
-      <div class="learn2 school2">
-        <div class="school2-head">
-          <span class="school2-kind">${U().icon(sc.kind === 'discipline' ? 'swords' : 'book', 18)}<span>${sc.kind === 'discipline' ? 'Disciplina' : 'Escuela'}</span></span>
-          <b class="school2-name">${U().esc(sc.name)}</b>
-          <p class="school2-about">${U().esc(sc.about)}</p>
-        </div>
-        ${rows.map((r) => {
-          const rankTxt = r.rank === 1 ? 'De nacimiento' : `Nivel ${r.rank}`;
-          let meta = '';
-          if (r.kind === 'spell') {
-            const cost = A.Passives && A.Passives.spellCost ? A.Passives.spellCost(p, r.data) : r.data.manaCost;
-            const dice = r.data.damage ? `${A.Schools.diceOf(r.data, p)} de daño${r.data.area ? (r.data.maxTargets ? ` a ${r.data.maxTargets}` : ' a todos') : ''} · ` : '';
-            meta = `${dice}${cost} de maná${r.data.cooldown ? ` · cada ${r.data.cooldown} turnos` : ''}`;
-          } else if (r.kind === 'tech') meta = `Sin maná · ocupa tu ataque · espera ${r.data.cd} turnos`;
-          else meta = 'Sin maná · una vez por pelea';
-          let action = '';
-          if (r.state === 'known') action = `<span class="cmp-badge is-eq">${U().icon('check', 12)}<span>${r.rank === 1 ? 'Lo tenés' : 'Aprendido'}</span></span>`;
-          else if (r.state === 'learn') {
-            const canPay = A.Currency.canPay(r.price);
-            action = `<span class="learn2-buy">${U().price(r.price, 14)}<button class="btn-mini" data-school-learn="${U().esc(r.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'Sin dinero'}</button></span>`;
-          } else if (r.state === 'level') action = `<span class="cmp-badge is-worse">${U().icon('lock', 12)}<span>Nivel ${r.rank}</span></span>`;
-          else if (r.state === 'trial') action = `<button class="btn-mini" data-npc2-tab="talk">Pedir la prueba</button>`;
-          else if (r.state === 'doing') action = `<span class="cmp-badge">${U().icon('hourglass', 12)}<span>Prueba en curso</span></span>`;
-          else if (r.state === 'ready') action = `<button class="btn-mini" data-npc2-tab="talk">Entregar la prueba</button>`;
-          const objTxt = objOf(r);
-          const note = r.state === 'trial' ? `Para aprenderlo, ${npc.name} te pone una prueba: ${objTxt.toLowerCase()}.`
-            : r.state === 'doing' ? `Prueba: ${objTxt}. Después volvé acá.` : r.state === 'ready' ? '¡Cumpliste la prueba! Entregala y te lo enseña.'
-              : r.state === 'level' && !r.paid ? `Se aprende con una prueba de ${npc.name}.` : '';
-          return `
-            <div class="learn2-row school2-row ${r.state === 'known' ? 'is-known' : ''} is-${r.state}">
-              <span class="learn2-icon">${ic(r)}</span>
-              <span class="learn2-info">
-                <span class="learn2-name">${U().esc(r.name)} <span class="school2-rank">${rankTxt}</span></span>
-                <span class="learn2-meta">${U().esc(meta)}</span>
-                <span class="learn2-desc">${U().esc(r.text)}</span>
-                ${note ? `<span class="school2-note">${U().esc(note)}</span>` : ''}
-              </span>
-              ${action}
-            </div>`;
-        }).join('')}
-      </div>
-    `;
+    const items = rows.map((r) => {
+      const rankTxt = r.rank === 1 ? 'De nacimiento' : `Nivel ${r.rank}`;
+      let meta = '';
+      if (r.kind === 'spell') {
+        const cost = A.Passives && A.Passives.spellCost ? A.Passives.spellCost(p, r.data) : r.data.manaCost;
+        const dice = r.data.damage ? `${A.Schools.diceOf(r.data, p)} de daño${r.data.area ? (r.data.maxTargets ? ` a ${r.data.maxTargets}` : ' a todos') : ''} · ` : '';
+        meta = `${dice}${cost} de maná${r.data.cooldown ? ` · cada ${r.data.cooldown} turnos` : ''}`;
+      } else if (r.kind === 'tech') meta = `Sin maná · ocupa tu ataque · espera ${r.data.cd} turnos`;
+      else meta = 'Sin maná · una vez por pelea';
+      let action = '';
+      let stateText = '';
+      let state = r.state;
+      if (r.state === 'known') { action = `<span class="pk-done">${U().icon('check', 16)} ${r.rank === 1 ? 'Lo tenés de nacimiento' : 'Ya lo aprendiste'}</span>`; stateText = r.rank === 1 ? 'Lo tenés' : 'Aprendido'; }
+      else if (r.state === 'learn') {
+        const canPay = A.Currency.canPay(r.price);
+        if (!canPay) state = 'money';
+        action = `<span class="pk-price">${U().price(r.price, 18)}</span><button class="btn-primary" data-school-learn="${U().esc(r.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'No te alcanza'}</button>`;
+        stateText = '';
+      } else if (r.state === 'level') { action = `<span class="pk-done is-off">${U().icon('lock', 16)} Se abre en el nivel ${r.rank} (tenés ${p.level || 1})</span>`; stateText = `Nivel ${r.rank}`; }
+      else if (r.state === 'trial') { action = `<button class="btn-primary" data-npc2-tab="talk">Pedir la prueba</button>`; stateText = 'Prueba'; }
+      else if (r.state === 'doing') { action = `<span class="pk-done">${U().icon('hourglass', 16)} Prueba en curso</span>`; stateText = 'En curso'; }
+      else if (r.state === 'ready') { action = `<button class="btn-primary" data-npc2-tab="talk">Entregar la prueba</button>`; stateText = '¡Lista!'; }
+      const objTxt = objOf(r);
+      const note = r.state === 'trial' ? `Para aprenderlo, ${npc.name} te pone una prueba: ${objTxt.toLowerCase()}.`
+        : r.state === 'doing' ? `Prueba: ${objTxt}. Después volvé acá.` : r.state === 'ready' ? '¡Cumpliste la prueba! Entregala y te lo enseña.'
+          : r.state === 'level' && !r.paid ? `Se aprende con una prueba de ${npc.name}.` : '';
+      return {
+        id: r.id, name: r.name, icon: ic(r, 30), chip: rankTxt, state, stateText, price: r.state === 'learn' ? r.price : null,
+        detail: pickDetail({ icon: ic(r, 56), name: r.name, chip: rankTxt, meta, desc: r.text, note, action }),
+      };
+    });
+    const head = `
+      <div class="school2-head pk-head">
+        <span class="school2-kind">${U().icon(sc.kind === 'discipline' ? 'swords' : 'book', 18)}<span>${sc.kind === 'discipline' ? 'Disciplina' : 'Escuela'}</span></span>
+        <b class="school2-name">${U().esc(sc.name)}</b>
+        <p class="school2-about">${U().esc(sc.about)}</p>
+      </div>`;
+    return pickBook({ head, items, sel: payload.sel, tab: 'school' });
   }
 
   // v3.10: el taller (forja, encantamiento, alquimia) como la tienda: la lista a la izquierda y la
@@ -843,7 +872,7 @@
       return `<span class="ix-slot ${have >= ing.qty ? 'is-ok' : 'is-miss'}" title="${U().esc(d.name)}: tenés ${have} de ${ing.qty}">${U().itemSprite(d, 24)}${ing.qty > 1 ? `<b class="num">${ing.qty}</b>` : ''}</span>`;
     }).join('<i class="ix-plus">+</i>');
     return `
-      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}">
+      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
         <span class="ix-ings">${slots}</span>
         <span class="ix-arrow">→</span>
         <span class="ix-out">${U().itemSprite(res, 32)}${r.qty > 1 ? `<b class="num">${r.qty}</b>` : ''}</span>
@@ -875,29 +904,56 @@
       cats, rows, key,
       detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab),
       def: ready.length ? 'ready' : (groups[0] || {}).w,
-      cls: 'is-craft craft3',
+      cls: 'is-craft craft3 is-fit',
     });
   }
 
+  // v3.113.0: la posada en una sola vista: a la izquierda cómo estás (vida, maná, comida) y a la
+  // derecha las dos opciones grandes, cada una con lo que te cambia en números (antes → después).
   function renderInn(npc) {
     const p = player();
     const cost = npc.services.restCost;
     // v3.9: el plato rinde: llena 10 y cura un poco, por un tercio de la cama (antes 5 de comida por la mitad)
     const eatCost = Math.max(2, Math.ceil(cost * 0.3));
-    const tired = p.hp < p.maxHp || (p.hasMagic && p.mana < p.maxMana);
-    const hungry = (p.food || 0) < (p.maxFood || 20);
-    const row = (ic, name, desc, price, attr, ok, label) => `
-      <div class="inn-row ${ok ? '' : 'is-off'}">
-        <span class="inn-icon">${U().icon(ic, 36)}</span>
-        <span class="inn-info"><span class="inn-name">${name}</span><span class="inn-desc">${desc}</span></span>
-        <span class="inn-buy">${U().price(price, 14)}<button class="btn-mini" ${attr} ${ok ? '' : 'disabled'}>${label}</button></span>
+    const hp = p.hp || 0, maxHp = p.maxHp || 1;
+    const mana = p.mana || 0, maxMana = p.maxMana || 0;
+    const food = Math.round(p.food || 0), maxFood = p.maxFood || 20;
+    const tired = hp < maxHp || (p.hasMagic && mana < maxMana);
+    const hungry = food < maxFood;
+    const eatHeal = Math.max(1, Math.round(maxHp * INN_HEAL));
+    const bar = (cls, label, now, max, after) => `
+      <div class="inn3-bar is-${cls}">
+        <div class="inn3-bar-top"><b>${label}</b><span class="num">${now} / ${max}</span></div>
+        <div class="inn3-track"><i class="inn3-after" style="width:${Math.min(100, (after / max) * 100)}%"></i><i class="inn3-now" style="width:${Math.min(100, (now / max) * 100)}%"></i></div>
       </div>`;
+    const chg = (label, from, to) => (to > from ? `<li><span>${label}</span><b class="num">${from} → ${to}</b><em class="num">+${to - from}</em></li>` : `<li class="is-same"><span>${label}</span><b class="num">${from}</b><em>ya está lleno</em></li>`);
+    const sleepFood = Math.min(maxFood, food + 10);
+    const opt = (ic, name, desc, list, price, attr, ok, label, why) => `
+      <div class="inn3-opt ${ok ? '' : 'is-off'}">
+        <div class="inn3-opt-head"><span class="inn3-opt-ic">${U().icon(ic, 34)}</span><div><b>${name}</b><p>${desc}</p></div></div>
+        <ul class="inn3-chg">${list}</ul>
+        <div class="inn3-opt-act">${why ? `<small>${why}</small>` : ''}<span class="pk-price">${U().price(price, 16)}</span><button class="btn-primary" ${attr} ${ok ? '' : 'disabled'}>${label}</button></div>
+      </div>`;
+    const canSleep = A.Currency.canPay(cost);
+    const canEat = A.Currency.canPay(eatCost) && (hungry || hp < maxHp);
     return `
-      <div class="inn2">
-        ${row('tent', 'Una cama hasta mañana', 'Recuperás toda la vida y el maná, y comés algo antes de dormir.', cost, 'data-inn="sleep"', A.Currency.canPay(cost), tired ? 'Dormir' : 'Dormir igual')}
-        ${row('food', 'Un plato caliente', `+${INN_FOOD} de comida y +${Math.max(1, Math.round((p.maxHp || 1) * INN_HEAL))} de vida. No pasa el tiempo.`, eatCost, `data-inn="eat" data-cost="${eatCost}"`, A.Currency.canPay(eatCost) && (hungry || p.hp < p.maxHp), hungry || p.hp < p.maxHp ? 'Comer' : 'Lleno')}
-      </div>
-    `;
+      <div class="book-spread is-inn3">
+        <section class="inn3-me">
+          <div class="inn3-me-head">${U().icon('heart', 20)}<b>Cómo estás</b></div>
+          ${bar('hp', 'Vida', hp, maxHp, maxHp)}
+          ${maxMana ? bar('mana', 'Maná', mana, maxMana, maxMana) : ''}
+          ${bar('food', 'Comida', food, maxFood, sleepFood)}
+          <p class="inn3-tip">${tired ? 'Con una noche acá quedás como nuevo.' : hungry ? 'Estás entero; si tenés hambre, alcanza con un plato.' : 'Estás entero y comido. No te hace falta nada.'}</p>
+        </section>
+        <aside class="book-page is-right inn3-opts">
+          ${opt('tent', 'Una cama hasta mañana', 'Dormís hasta la mañana y comés algo antes.',
+            chg('Vida', hp, maxHp) + (maxMana ? chg('Maná', mana, maxMana) : '') + chg('Comida', food, sleepFood) + '<li class="is-time"><span>Hora</span><b>pasa a la mañana</b></li>',
+            cost, 'data-inn="sleep"', canSleep, tired ? 'Dormir' : 'Dormir igual', canSleep ? '' : 'No te alcanza')}
+          ${opt('food', 'Un plato caliente', 'Comés algo rico. No pasa el tiempo.',
+            chg('Vida', hp, Math.min(maxHp, hp + eatHeal)) + chg('Comida', food, Math.min(maxFood, food + INN_FOOD)),
+            eatCost, `data-inn="eat" data-cost="${eatCost}"`, canEat, 'Comer', !A.Currency.canPay(eatCost) ? 'No te alcanza' : !(hungry || hp < maxHp) ? 'Estás lleno' : '')}
+        </aside>
+      </div>`;
   }
 
   // ============================================================
@@ -935,36 +991,71 @@
       </div>`;
   }
 
-  function renderStyle() {
+  // v3.113.0: Lucirse como probador: tocás un marco o un título y lo ves puesto en tu retrato
+  // antes de comprarlo; abajo del retrato, el botón para comprarlo o ponértelo.
+  const TRY = { npc: '', frame: null, title: null };
+  function renderStyle(npc) {
     const p = player();
     const O = A.Oficios;
     const look = O.lookOf(p);
-    const btn = (kind, def) => {
+    if (TRY.npc !== npc.id) { TRY.npc = npc.id; TRY.frame = null; TRY.title = null; }
+    const fr = O.FRAMES.find((f) => f.id === TRY.frame) || look.frame || null;
+    const ti = O.TITLES.find((t) => t.id === TRY.title) || look.title || null;
+    const state = (kind, def) => {
       const has = O.owned(p, kind, def.id);
       const on = has && ((kind === 'frames' && look.frame && look.frame.id === def.id) || (kind === 'titles' && look.title && look.title.id === def.id));
       const locked = !has && def.minLevel && (p.level || 1) < def.minLevel;
-      const can = has || (!locked && A.Currency.canPay(def.price));
-      const label = on ? 'Sacar' : has ? 'Ponerme' : 'Comprar';
-      return `<span class="inn-buy">${has ? '<span class="of-have">Tuyo</span>' : locked ? `<span class="of-have">Nivel ${def.minLevel}</span>` : U().price(def.price, 14)}<button class="btn-mini ${on ? 'is-on' : ''}" data-wear="${kind}:${def.id}" ${can ? '' : 'disabled'}>${label}</button></span>`;
+      return { has, on, locked, can: has || (!locked && A.Currency.canPay(def.price)) };
     };
+    const tag = (kind, def) => {
+      const st = state(kind, def);
+      return st.on ? `<span class="st3-tag is-on">${U().icon('check', 11)} Puesto</span>` : st.has ? '<span class="st3-tag is-have">Tuyo</span>'
+        : st.locked ? `<span class="st3-tag is-lock">${U().icon('lock', 11)} Nivel ${def.minLevel}</span>` : U().price(def.price, 12);
+    };
+    const actRow = (kind, def, what) => {
+      if (!def) return `<div class="st3-act is-none"><span>${what}</span><em>Ninguno</em></div>`;
+      const st = state(kind, def);
+      const label = st.on ? 'Sacármelo' : st.has ? 'Ponérmelo' : st.locked ? `Desde nivel ${def.minLevel}` : st.can ? 'Comprar y poner' : 'No te alcanza';
+      return `
+        <div class="st3-act">
+          <span>${what}</span>
+          <b>${U().esc(def.name || def.text)}</b>
+          ${st.has || st.locked ? '' : `<span class="pk-price">${U().price(def.price, 14)}</span>`}
+          <button class="${st.on ? 'btn-secondary' : 'btn-primary'}" data-wear="${kind}:${def.id}" ${st.can ? '' : 'disabled'}>${label}</button>
+        </div>`;
+    };
+    const trying = (TRY.frame && (!look.frame || look.frame.id !== TRY.frame)) || (TRY.title && (!look.title || look.title.id !== TRY.title));
     return `
-      <div class="of-wrap">
-        <p class="of-intro">No te hacen más fuerte: son para que se note quién sos. Tu compañero de grupo también los ve.</p>
-        <h4 class="of-sub">Marcos para tu retrato</h4>
-        <div class="of-frames">
-          ${O.FRAMES.map((f) => `
-            <div class="of-frame ${look.frame && look.frame.id === f.id ? 'is-on' : ''}">
-              <span class="of-frame-art lk-${f.id}">${A.Sprites ? A.Sprites.heroFor(p, { size: 40 }) : ''}</span>
-              <span class="of-frame-name">${U().esc(f.name)}</span>
-              ${btn('frames', f)}
-            </div>`).join('')}
-        </div>
-        <h4 class="of-sub">Títulos <small>Van debajo de tu nombre.</small></h4>
-        ${O.TITLES.map((t) => `
-          <div class="inn-row ${look.title && look.title.id === t.id ? 'is-on' : ''}">
-            <span class="inn-info"><span class="inn-name">${U().esc(p.name)}, <i>${U().esc(t.text)}</i></span></span>
-            ${btn('titles', t)}
-          </div>`).join('')}
+      <div class="book-spread is-style3">
+        <section class="st3-mirror">
+          <div class="st3-mirror-head">${U().icon('star', 18)}<b>Así te ven</b>${trying ? '<small>probándote</small>' : ''}</div>
+          <div class="st3-portrait">
+            <span class="of-frame-art st3-big ${fr ? `lk-${fr.id}` : ''}">${A.Sprites ? A.Sprites.heroFor(p, { size: 92 }) : ''}</span>
+            <b class="st3-name">${U().esc(p.name)}</b>
+            <i class="st3-title">${ti ? U().esc(ti.text) : '&nbsp;'}</i>
+          </div>
+          ${actRow('frames', fr, 'Marco')}
+          ${actRow('titles', ti, 'Título')}
+          <p class="st3-tip">No te hacen más fuerte: son para que se note quién sos. Tu compañero de grupo también los ve.</p>
+        </section>
+        <aside class="book-page is-right st3-shelf">
+          <h4 class="of-sub">Marcos <small>Tocá uno para probártelo.</small></h4>
+          <div class="st3-frames">
+            ${O.FRAMES.map((f) => `
+              <button class="st3-frame ${fr && fr.id === f.id ? 'is-selected' : ''}" data-try="frame:${f.id}" title="${U().esc(f.name)}">
+                <span class="of-frame-art lk-${f.id}">${A.Sprites ? A.Sprites.heroFor(p, { size: 34 }) : ''}</span>
+                <span class="st3-fname">${U().esc(f.name.replace(/^Marco (de )?/, ''))}</span>
+                ${tag('frames', f)}
+              </button>`).join('')}
+          </div>
+          <h4 class="of-sub">Títulos <small>Van debajo de tu nombre.</small></h4>
+          <div class="st3-titles">
+            ${O.TITLES.map((t) => `
+              <button class="st3-titlebtn ${ti && ti.id === t.id ? 'is-selected' : ''}" data-try="title:${t.id}">
+                <i>${U().esc(t.text)}</i>${tag('titles', t)}
+              </button>`).join('')}
+          </div>
+        </aside>
       </div>`;
   }
 
@@ -1000,8 +1091,8 @@
     if (tab === 'talk') body = renderTalk(npc, payload);
     else if (tab === 'buy') body = renderBuy(npc, payload);
     else if (tab === 'sell') body = renderSell(npc, payload);
-    else if (tab === 'learn') body = renderLearn(npc);
-    else if (tab === 'school') body = renderSchool(npc);
+    else if (tab === 'learn') body = renderLearn(npc, payload);
+    else if (tab === 'school') body = renderSchool(npc, payload);
     else if (tab === 'craft') body = renderCraft(npc, 'craft', payload);
     else if (tab === 'alchemy') body = renderCraft(npc, 'alchemy', payload);
     else if (tab === 'inn') body = renderInn(npc);
@@ -1091,7 +1182,11 @@
       const gap = parseFloat(getComputedStyle(inner).columnGap) || 0;
       const step = box.clientWidth + gap;
       if (step <= 0) return;
-      const pages = Math.max(1, Math.round((inner.scrollWidth + gap) / step));
+      // v3.113.0: antes de pasar a otra hoja, se aprieta (letra y márgenes más chicos)
+      const count = () => Math.max(1, Math.round((inner.scrollWidth + gap) / step));
+      if (count() > 1) box.classList.add('is-tight');
+      if (count() > 1) box.classList.add('is-tighter');
+      const pages = count();
       let page = PAGES[key] || 0;
       const sel = inner.querySelector('.is-selected');
       if (sel) page = Math.floor(sel.offsetLeft / step);
@@ -1161,7 +1256,8 @@
       pager.querySelector('[data-book-turn="1"]').disabled = st.page === pages.length - 1;
     };
     // v3.111.0: Vender no usa hojas: todo entra junto y, si no, se aprieta (sin renglón de abajo,
-    // más columnas, más chico) hasta que entra.
+    // más columnas, más chico) hasta que entra. v3.113.0: también Comprar y los talleres (al final,
+    // cuadrícula de dibujos como un libro de recetas).
     const fit = () => {
       const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
       rows.forEach((r) => { r.hidden = !vis.includes(r); r.style.display = ''; });
@@ -1245,6 +1341,10 @@
       if (n && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(`Le vendiste ${n === 1 ? '1 cosa' : `${n} cosas`} a ${npc.name} por ${A.Currency.formatPrice(got)}.`, 'good', 'coins');
       reopen(cur, { tab: 'sell' });
     }));
+    overlay.querySelectorAll('[data-pk-rows]').forEach((box) => {
+      if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
+      if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tighter');
+    });
     // la lista del mostrador: si no entra, se aprieta y lo que sobra queda en "y N más"
     overlay.querySelectorAll('[data-sl-lines]').forEach((box) => {
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
@@ -1253,13 +1353,14 @@
       let hid = 0;
       while (box.scrollHeight > box.clientHeight + 1 && lines.length > 1) { lines.pop().hidden = true; hid += 1; more.hidden = false; more.textContent = `y ${hid} más (ya van en el total)`; }
     });
+    overlay.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.pickTab, sel: b.dataset.pick })));
     overlay.querySelectorAll('[data-learn]').forEach((b) => b.addEventListener('click', () => {
       const r = A.NPC.learnSpell(npc.id, b.dataset.learn);
-      if (r.ok) reopen(cur, { tab: 'learn' });
+      if (r.ok) reopen(cur, { tab: 'learn', sel: b.dataset.learn });
     }));
     overlay.querySelectorAll('[data-school-learn]').forEach((b) => b.addEventListener('click', () => {
       const r = A.Schools.learnAt(npc.id, b.dataset.schoolLearn);
-      if (r.ok) reopen(cur, { tab: 'school' });
+      if (r.ok) reopen(cur, { tab: 'school', sel: b.dataset.schoolLearn });
       else if (r.error && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad');
     }));
     overlay.querySelectorAll('[data-craft-sel]').forEach((b) => b.addEventListener('click', () => reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craftSel })));
@@ -1291,10 +1392,15 @@
       const r = A.Oficios.upgrade(b.dataset.upgrade);
       if (r.ok) { toast(`${r.item.name} quedó en +${r.level}.`, 'good'); reopen(cur, { tab: 'upgrade', justForged: b.dataset.upgrade }); } else toast(r.error, 'bad');
     }));
+    overlay.querySelectorAll('[data-try]').forEach((b) => b.addEventListener('click', () => {
+      const [kind, id] = b.dataset.try.split(':');
+      TRY[kind] = id;
+      reopen(cur, { tab: 'style' });
+    }));
     overlay.querySelectorAll('[data-wear]').forEach((b) => b.addEventListener('click', () => {
       const [kind, id] = b.dataset.wear.split(':');
       const r = A.Oficios.wear(kind, id);
-      if (r.ok) reopen(cur, { tab: 'style' }); else toast(r.error, 'bad');
+      if (r.ok) { TRY.frame = null; TRY.title = null; reopen(cur, { tab: 'style' }); } else toast(r.error, 'bad');
     }));
     overlay.querySelectorAll('[data-quest-accept]').forEach((b) => b.addEventListener('click', () => {
       if (A.Quests.accept(b.dataset.questAccept)) reopen(cur, { tab: 'talk' });
