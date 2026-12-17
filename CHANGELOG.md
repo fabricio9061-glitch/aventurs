@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.154.1 — Vuelven los dibujos nuevos de las criaturas
+
+- Pedido de Anibal: se sacaron otra vez los dibujos viejos de las criaturas y vuelven los nuevos en las 257, en el bestiario, la exploración y las batallas.
+
 ## Versión 3.154.0 — Vuelven las criaturas clásicas
 
 - Las 257 criaturas recuperan los dibujos y animaciones anteriores al rediseño en el bestiario, la exploración y las batallas. Los héroes y los escenarios conservan su aspecto actual.
