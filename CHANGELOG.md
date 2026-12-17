@@ -2,9 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.171.1 — Vender sin que se mueva la lista
+## Versión 3.171.2 — Vender sin que se mueva la lista
 
-- Pedido de Anibal: al tocar la espiga dorada (o el último objeto de la lista) para venderla, la lista cambiaba de 2 a 3 columnas y el objeto se escapaba del mouse. Ahora la lista se queda quieta y se vende normal.
+- Pedido de Anibal: al tocar la espiga dorada (o el último objeto de la lista) para venderla, la lista cambiaba de 3 a 2 columnas y el objeto se escapaba del mouse. Ahora la lista se queda quieta y se vende normal.
+
+## Versión 3.171.1 — Precios legibles en la tienda
+
+- Pedido de Anibal: en la cuadrícula de dibujos de Comprar casi no se veían los precios (amarillo claro sobre la tarjeta clara). Ahora van en marrón oscuro, más grandes y en negrita; los que no te alcanzan, en rojo oscuro.
 
 ## Versión 3.171.0 — Todos los objetos en estilo B
 

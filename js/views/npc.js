@@ -1310,7 +1310,7 @@
       steps.forEach((c) => c && box.classList.remove(c));
       for (const c of steps) {
         if (c) box.classList.add(c);
-        // v3.171.1: deja 2px de aire; si queda justo, cualquier pixel de más hace aparecer la barra
+        // v3.171.2: deja 2px de aire; si queda justo, cualquier pixel de más hace aparecer la barra
         // de scroll, la lista se angosta, cambia de columnas y el objeto se va de abajo del mouse
         if (box.scrollHeight > box.clientHeight + 1) continue;
         const top = box.getBoundingClientRect().top;
