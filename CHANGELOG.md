@@ -4,7 +4,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 ## Versión 3.155.0 — Muestras del estilo B en las figuras
 
-- Pedido de Anibal: primeras figuras pintadas en el estilo B (el mismo de los fondos que elegiste), sin fondo y con una respiración suave. Por ahora son muestras: el lobo, el basilisco, el dragón de la tormenta, el héroe humano y Borgan el mercader. El resto sigue igual hasta que des el visto bueno.
+- Pedido de Anibal: primeras figuras en el estilo B (pixel art con los colores apagados de los fondos que elegiste), sin fondo y con una respiración suave. Por ahora son muestras: el lobo, el basilisco, el dragón de la tormenta, el héroe humano y Borgan el mercader. El resto sigue igual hasta que des el visto bueno.
 
 ## Versión 3.154.3 — Nombres enteros al vender
 
