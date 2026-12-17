@@ -730,7 +730,7 @@
     if (dead || !effects || !effects.length) return '';
     const seen = new Set();
     for (const ef of effects) { const t = AURA_TYPES[ef.type]; if (t) seen.add(t); }
-    return [...seen].slice(0, 2).map((t) => `<span class="cb-aura is-${t}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>`).join('');
+    return [...seen].slice(0, 2).map((t) => `<span class="cb-aura${A.FxB?.has('aura-' + t) ? ' has-b' : ''} is-${t}" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>`).join('');
   }
 
   function tagOf(ef) {
