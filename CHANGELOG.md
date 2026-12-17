@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.159.0 — Nueva aventura rearmada y fondo nuevo
+
+- Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.
+- Las figuras de las razas ahora se ven bien: el recuadro de cada raza y el retrato grande tienen un fondo claro y un borde fino, en vez del marrón oscuro donde casi no se distinguían.
+- Pedido de Anibal: la pantalla de nueva aventura está rearmada. Todas las razas van en una tira arriba y abajo la figura grande de la raza elegida, con sus poderes y números a los costados.
+- El infernal tiene figura nueva: la espada salía cortada; ahora lleva su bastón de ascuas, que es el arma con la que empieza.
+- Las barras de la raza suman la comida: cuánto aguanta la panza de cada una, para comparar.
 ## Versión 3.158.0 — Efectos de pelea en estilo B
 
 - Pedido de Anibal: los efectos de la pelea se dibujaron de nuevo en el estilo B, el mismo pixel art apagado de los fondos y las figuras. Son 98 dibujos nuevos.
