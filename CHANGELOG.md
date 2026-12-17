@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.165.1 — Arreglo: el botón Hechizo no abría
+
+- Pedido de Anibal: con Señal orbital o Bombardeo orbital aprendidos, el botón Hechizo no abría la lista. Ya abre de nuevo y la nave se ve en su ícono.
+
 ## Versión 3.165.0 — Botones e íconos de pelea en estilo B
 
 - Pedido de Anibal: los botones de pelea (Disparo mágico, Atacar, Hechizo, Objeto, Huir, Rendirse, Golpe fuerte, Técnicas y Domar) tienen íconos nuevos en el mismo pixel art apagado de las figuras y los fondos.
