@@ -2,13 +2,22 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.157.0 — Fondo nuevo al entrar y al crear personaje
+## Versión 3.159.0 — Nueva aventura rearmada y fondo nuevo
 
 - Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.
 - Las figuras de las razas ahora se ven bien: el recuadro de cada raza y el retrato grande tienen un fondo claro y un borde fino, en vez del marrón oscuro donde casi no se distinguían.
 - Pedido de Anibal: la pantalla de nueva aventura está rearmada. Todas las razas van en una tira arriba y abajo la figura grande de la raza elegida, con sus poderes y números a los costados.
 - El infernal tiene figura nueva: la espada salía cortada; ahora lleva su bastón de ascuas, que es el arma con la que empieza.
 - Las barras de la raza suman la comida: cuánto aguanta la panza de cada una, para comparar.
+## Versión 3.158.0 — Efectos de pelea en estilo B
+
+- Pedido de Anibal: los efectos de la pelea se dibujaron de nuevo en el estilo B, el mismo pixel art apagado de los fondos y las figuras. Son 98 dibujos nuevos.
+- Las magias de cada raza tienen su propio proyectil que viaja hasta el blanco y su explosión al llegar: fuego, hielo, rayo, arcano, luz, sombra, veneno, naturaleza, luna, hada, plasma, sangre, piedra y acero.
+- Al lanzar un hechizo o técnica aparece el círculo mágico de su raza o escuela.
+- Las 17 pasivas de raza tienen su dibujo (Piel de roca, Sangre de dragón, Suerte, Furia, Bendición...). La nave del alienígena queda como estaba.
+- Los golpes de arma cambian según el arma: tajo, estocada, mazazo, mordida y zarpazo.
+- Los estados de las criaturas también: piedra, ceguera, silencio, maldición, miedo, aturdido, sueño, telaraña, encantar y abducción. Lo mismo las curas, el maná, los escudos y los rayos.
+- Si algún efecto todavía no tiene dibujo nuevo, sigue el de antes.
 
 ## Versión 3.156.0 — Figuras nuevas en estilo B
 
