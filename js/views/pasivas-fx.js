@@ -112,7 +112,7 @@
   function aura(key, color, ttl = 900) {
     const c = at(key);
     if (!c) return;
-    if (A.BattleArt?.effect('rune',c,color,ttl)) return;
+    if (A.BattleArt?.effect('embers',c,color,ttl)) return;
     put('pv-aura', c.x, c.y, null, ttl, { c: color, w: `${Math.max(70, c.r.width * 1.25)}px`, h: `${Math.max(80, c.r.height * 1.15)}px` });
   }
   /** Un dibujo grande que aparece sobre la tarjeta y se va. */
@@ -336,7 +336,7 @@
       // el anuncio: la nave baja sobre vos (después va a cada criatura)
       const h = ev.heroKey;
       const c = at(h);
-      if (c && !A.BattleArt?.effect('rune',c,'plasma',700)) put('pv-signal', c.x, c.r.top + c.r.height * 0.15, null, 900, { c: '#7fe0ff' });
+      if (c && !A.BattleArt?.effect('embers',c,'plasma',700)) put('pv-signal', c.x, c.r.top + c.r.height * 0.15, null, 900, { c: '#7fe0ff' });
       shipArrive(c ? c.x : ar.left + ar.width / 2, ar);
     },
     // Infernal: Llama interior (+daño a tus hechizos)
@@ -444,7 +444,7 @@
     return null;
   }
 
-  let lastEnemy = null; // la última criatura que golpeaste (para el robo de vida y la descarga)
+  const lastEnemy = new Map(); // Último blanco por héroe, incluso entre golpes simultáneos.
 
   /**
    * Llamado por A.CombatFx.play para cada frase. delay = cuándo cae (ms desde ahora).
@@ -453,7 +453,7 @@
   function play(entry, delay, heroKey) {
     if (!entry || !entry.fx) return;
     const fx = entry.fx;
-    if ((fx.kind === 'attack' || fx.kind === 'spell') && isEnemy(fx.target) && isHero(fx.actor)) lastEnemy = fx.target;
+    if ((fx.kind === 'attack' || fx.kind === 'spell') && isEnemy(fx.target) && isHero(fx.actor)) lastEnemy.set(fx.actor, fx.target);
     const id = passiveOf(entry);
     if (!id) return;
     // Los golpes que te pegan: solo si te pegaron (Piel de roca, Bendición, Determinación) o si fallaron (Suerte)
@@ -464,9 +464,9 @@
     if ((id === 'ojo_certero' || id === 'golpe_gigante') && res !== 'crit') return;
     const hk = isHero(fx.target) ? fx.target : isHero(fx.actor) ? fx.actor : heroKey;
     const target = isEnemy(fx.target) ? fx.target : null;
-    const ev = { id, kind: fx.kind, heroKey: hk, target, lastTarget: lastEnemy, effect: fx.effect };
+    const ev = { id, kind: fx.kind, heroKey: hk, target, lastTarget: lastEnemy.get(hk), effect: fx.effect };
     // las de varios golpes seguidos, una vez cada tanto por tarjeta (menos la nave, que dispara a cada una)
-    const key = `${id}|${fx.kind === 'spell' && id === 'mente_expansiva' ? fx.target : hk}|${fx.kind}`;
+    const key = `${id}|${fx.kind === 'spell' && id === 'mente_expansiva' ? hk + '>' + fx.target : hk}|${fx.kind}`;
     const t = performance.now() + Math.max(0, delay);
     const gap = id === 'cazador_sombras' ? 1800 : 700;
     if ((last.get(key) || -1e9) > t - gap) return;
@@ -478,7 +478,7 @@
     k.later(Math.max(0, delay - lead), () => { try { FX[id](ev); } catch (e) { console.error(e); } });
   }
 
-  function reset() { last.clear(); lastEnemy = null; if (ship) { clearTimeout(ship.leave); if (ship.el) ship.el.remove(); ship = null; } }
+  function reset() { last.clear(); lastEnemy.clear(); if (ship) { clearTimeout(ship.leave); if (ship.el) ship.el.remove(); ship = null; } }
 
   A.PassiveFx = { play, reset, passiveOf, FX, _svg: SVG };
 })(window.Aventurs = window.Aventurs || {});

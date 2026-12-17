@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.153.0 — Cuero, madera y magia en combate
+
+- El acceso, la ficha, la mochila, las tiendas, el mapa y el grupo comparten terminaciones de madera, cuero y latón. Renovamos 51 íconos y cinco dibujos de los botones de combate.
+- El plasma deja una estela recta y los dardos apuntan hacia su destino. Las pasivas usan destellos breves sin tapar a tu héroe con un sello.
+- En grupo, el efecto de robo de vida parte del blanco de cada vampiro. Dos héroes que lanzan la misma magia al mismo enemigo ya no se ocultan los impactos entre sí.
+
 ## Versión 3.152.2 — Un solo reloj
 
 - En el pueblo se veían dos relojes con el día y la hora: uno en la barra de crónicas y otro encima del dibujo del lugar. Quedó solo el de la barra, que se ve en todas las pantallas.
