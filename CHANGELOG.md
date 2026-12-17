@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.160.0 — Las colas del kitsune y la gente de los viajes
+
+- Pedido de Anibal: el kitsune tiene su propio dibujo en estilo B para cada etapa, de 1 a 9 colas. Es siempre el mismo zorro del mismo tamaño; solo le van creciendo las colas, y con nueve se le prende el fuego azul.
+- La gente que aparece en los viajes (el mercader ambulante, el herido en el camino) y los demás personajes sin retrato propio también tienen figura en estilo B. El herido ahora está dibujado tirado en el suelo.
 ## Versión 3.159.0 — Nueva aventura rearmada y fondo nuevo
 
 - Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.

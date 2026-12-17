@@ -678,3 +678,5 @@
     max-width: min(calc(100cqh - 14px), calc(100cqw / 1.8)); max-height: min(calc(100cqh - 14px), calc(100cqw / 1.8));
   }
 }
+/* v3.156.1: el herido en estilo B ya viene dibujado acostado */
+.people-card.is-wounded .people-face .px-b img, .tv-stage .people-card.is-wounded .people-face .px-b img { transform: none; }

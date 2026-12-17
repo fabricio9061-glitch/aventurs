@@ -631,7 +631,7 @@
 
   function eventIcon(ev, size) {
     if (ev.kind === 'creature' && ev.enemyId) return enemySprite(ev.enemyId, size);
-    if (ev.kind === 'people') return ev.who === 'bandits' || (ev.who === 'wounded' && ev.enemyId) ? enemySprite(ev.enemyId, size) : (A.Sprites && A.Sprites.npcHtml ? A.Sprites.npcHtml({ look: ev.who === 'merchant' ? 'merchant' : 'villager' }, { size }) : icon('party', size));
+    if (ev.kind === 'people') return ev.who === 'bandits' || (ev.who === 'wounded' && ev.enemyId) ? enemySprite(ev.enemyId, size) : (A.Sprites && A.Sprites.npcHtml ? A.Sprites.npcHtml({ look: ev.who === 'merchant' ? 'merchant' : ev.who === 'wounded' ? 'wounded' : 'villager' }, { size }) : icon('party', size));
     return icon(EVENT_ICON[ev.kind] || 'feather', size);
   }
 

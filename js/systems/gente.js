@@ -261,7 +261,7 @@
   /** Cómo se dibuja: título, quién es y qué dice. */
   function look(ev) {
     if (ev.who === 'merchant') return { title: 'Un mercader ambulante', say: '¡Buenas! Llevo poco, pero bueno. ¿Te interesa algo?', npc: { look: 'merchant' } };
-    if (ev.who === 'wounded') return { title: 'Un herido en el camino', say: 'Por favor… me asaltaron. No llego al pueblo así.', npc: { look: 'villager' } };
+    if (ev.who === 'wounded') return { title: 'Un herido en el camino', say: 'Por favor… me asaltaron. No llego al pueblo así.', npc: { look: 'wounded' } };
     return { title: 'Bandidos', say: `Este camino es nuestro. Para pasar, ${price(ev.toll)} por cabeza. O lo sacamos de tus bolsillos.`, enemy: ev.enemyId };
   }
 
