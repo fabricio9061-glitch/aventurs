@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.158.0 — Efectos de pelea en estilo B
+
+- Pedido de Anibal: los efectos de la pelea se dibujaron de nuevo en el estilo B, el mismo pixel art apagado de los fondos y las figuras. Son 98 dibujos nuevos.
+- Las magias de cada raza tienen su propio proyectil que viaja hasta el blanco y su explosión al llegar: fuego, hielo, rayo, arcano, luz, sombra, veneno, naturaleza, luna, hada, plasma, sangre, piedra y acero.
+- Al lanzar un hechizo o técnica aparece el círculo mágico de su raza o escuela.
+- Las 17 pasivas de raza tienen su dibujo (Piel de roca, Sangre de dragón, Suerte, Furia, Bendición...). La nave del alienígena queda como estaba.
+- Los golpes de arma cambian según el arma: tajo, estocada, mazazo, mordida y zarpazo.
+- Los estados de las criaturas también: piedra, ceguera, silencio, maldición, miedo, aturdido, sueño, telaraña, encantar y abducción. Lo mismo las curas, el maná, los escudos y los rayos.
+- Si algún efecto todavía no tiene dibujo nuevo, sigue el de antes.
+
 ## Versión 3.156.0 — Figuras nuevas en estilo B
 
 - Pedido de Anibal: se dibujaron de nuevo todas las figuras en el estilo B, pixel art con los colores apagados de los fondos nuevos. Son las 257 criaturas, las 18 razas del héroe y los 47 personajes de los pueblos, cada una sin fondo, de cuerpo entero y todas del mismo tamaño en la pelea. Respiran suave y las que vuelan flotan.

@@ -1067,6 +1067,11 @@
     if (!c) return;
     const { r, x, y } = c;
     const dir = sideOf(actorKey, key);
+    if (A.FxB?.weapon(style.kind, c, dir, crit)) {
+      if (style.kind==='smash') playCardFx('arena',crit?'fx-arena-bump-strong':'fx-arena-bump',280);
+      if (style.element) weaponElement(r,style.element,crit);
+      return;
+    }
     const mode = {bite:'fangs', claw:'slash', peck:'cut', punch:'shards', chop:'cut', smash:'shards', thrust:'sweep', stab:'cut', arrow:'sweep', staff:'rune'}[style.kind] || 'cut';
     if (skill && A.BattleArt?.effect(mode,c,crit?'holy':style.kind==='staff'?'arcane':'steel',420)) {
       if (style.kind==='smash') playCardFx('arena',crit?'fx-arena-bump-strong':'fx-arena-bump',280);
