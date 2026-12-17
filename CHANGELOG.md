@@ -5,6 +5,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 ## Versión 3.156.0 — Figuras nuevas en estilo B
 
 - Pedido de Anibal: se dibujaron de nuevo todas las figuras en el estilo B, pixel art con los colores apagados de los fondos nuevos. Son las 257 criaturas, las 18 razas del héroe y los 47 personajes de los pueblos, cada una sin fondo, de cuerpo entero y todas del mismo tamaño en la pelea. Respiran suave y las que vuelan flotan.
+- Los dragones se ven más grandes que el resto en la pelea.
 - Las criaturas élite y las brillantes siguen teniendo su color distinto.
 - Ojo: el héroe ahora tiene el arma dibujada fija, así que ya no cambia al equipar otra arma. Las variantes de colas del kitsune usan el mismo dibujo.
 

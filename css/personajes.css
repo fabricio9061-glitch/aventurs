@@ -59,3 +59,4 @@
 @keyframes px-b-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.01 1.025; } }
 @keyframes px-b-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3%; } }
 .cb-unit.is-dead .px-anim.px-b > img, .cb-res-unit.is-fallen .px-anim.px-b > img { animation: none; }
+.cb-arena .cb-sprite > .px-sprite.px-big > img { transform: scale(1.45); transform-origin: 50% 100%; }

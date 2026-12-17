@@ -4877,7 +4877,7 @@
     const id = figBId(spec);
     if (!id) return null;
     const url = 'assets/figuras-b/' + id + '.png?v=' + A.FigurasB.v;
-    let out = markup.replace('class="px-sprite', 'class="px-sprite px-b')
+    let out = markup.replace('class="px-sprite', 'class="px-sprite px-b' + (A.FigurasB.big && A.FigurasB.big.has(id) ? ' px-big' : ''))
       .replace(/(<img[^>]*?) src="[^"]*"/g, '$1 src="' + url + '"');
     const tone = spec.elite ? 2 : spec.shiny ? 1 : 0;
     if (tone && A.CreatureArt && A.CreatureArt[spec.artId]) {
