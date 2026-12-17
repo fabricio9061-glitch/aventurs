@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.171.1 — Vender sin que se mueva la lista
+
+- Pedido de Anibal: al tocar la espiga dorada (o el último objeto de la lista) para venderla, la lista cambiaba de 2 a 3 columnas y el objeto se escapaba del mouse. Ahora la lista se queda quieta y se vende normal.
+
 ## Versión 3.171.0 — Todos los objetos en estilo B
 
 - Pedido de Anibal: los 770 objetos del juego tienen dibujo nuevo con el mismo estilo que las criaturas, los efectos y los íconos: armas, armaduras, mochilas, pociones, comida, pergaminos, accesorios, gemas, materiales y trofeos de jefes.
