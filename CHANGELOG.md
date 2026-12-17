@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.169.0 — Mejoras y estados arriba de la cabeza
+
+- Pedido de Anibal: las chapitas de mejoras y estados (quemado, veneno, aturdido, fuerza, escudo...) ahora van siempre arriba de la cabeza de cada figura, centradas, y la flechita del objetivo queda justo encima de la cabeza. Si hay muchas, crecen hacia arriba.
+- Las chapitas tienen colores más apagados y un marco oscuro, como el resto del arte nuevo, y flotan apenas, cada una a su ritmo. La que está por terminar titila suave.
+
 ## Versión 3.168.0 — Los caminos largos se hacen de una
 
 - Pedido de Anibal: al elegir un destino lejano en el mapa, el botón ahora dice "Viajar hasta el final" y el viaje sigue solo de parada en parada hasta llegar. Antes te dejaba en la primera parada.
