@@ -6,6 +6,8 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 - Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.
 - Las figuras de las razas ahora se ven bien: el recuadro de cada raza y el retrato grande tienen un fondo claro y un borde fino, en vez del marrón oscuro donde casi no se distinguían.
+- Pedido de Anibal: la pantalla de nueva aventura está rearmada. Todas las razas van en una tira arriba y abajo la figura grande de la raza elegida, con sus poderes y números a los costados.
+- Las barras de la raza suman la comida: cuánto aguanta la panza de cada una, para comparar.
 
 ## Versión 3.156.0 — Figuras nuevas en estilo B
 

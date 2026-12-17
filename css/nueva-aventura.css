@@ -1,0 +1,131 @@
+/* ============================================================
+   v3.157.0: "Nueva aventura" rehecha. La ficha va en bloques
+   (.cc-b-*) y cada diseño (data-lay a/b/c) los acomoda en grilla.
+   Sin scroll: todo entra en la pantalla de la compu.
+   ============================================================ */
+.cc-na .cc-main { max-width: 1760px; width: 100%; }
+.cc-na .cc-detail { display: grid; gap: 10px 14px; align-content: start; }
+.cc-na .cc-detail > * { min-width: 0; }
+.cc-na .cc-b-face { display: flex; justify-content: center; }
+.cc-na .cc-b-face .cc-hero-portrait { margin: 0; }
+.cc-na .cc-b-title .cc-hero-name { margin: 0; }
+.cc-na .cc-b-title .cc-desc { margin: 4px 0 0; }
+.cc-na .cc-b-powers { display: grid; gap: 8px; align-content: start; }
+.cc-na .cc-b-powers .cc-passive { margin: 0; height: 100%; box-sizing: border-box; }
+.cc-na .cc-b-explore .cc-xstats { margin: 0; }
+.cc-na .cc-b-kit .cc-kit { margin: 0 0 4px; }
+.cc-na .cc-bars { padding: 10px 12px; border-radius: 9px; background: #241b13; border: 1px solid #6e5d4c; gap: 7px; align-content: center; }
+.cc-na .cc-form { grid-area: form; margin: 2px -20px 0; }
+.cc-na .cc-race-passive .px-sprite { flex: none; }
+
+/* ---------------- A: tarjetas ----------------
+   Razas a la izquierda llenando el alto; ficha con cabecera,
+   tres poderes en fila y números abajo. */
+.cc-na[data-lay=a] .cc-layout { grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr); }
+.cc-na[data-lay=a] .cc-picker { display: flex; flex-direction: column; }
+.cc-na[data-lay=a] .cc-all { flex: 1 1 auto; min-height: 0; }
+.cc-na[data-lay=a] .cc-grid { height: 100%; grid-auto-rows: minmax(0, 1fr); }
+.cc-na[data-lay=a] .cc-race { justify-content: center; }
+.cc-na[data-lay=a] .cc-race-portrait { width: 84px; height: 84px; }
+.cc-na[data-lay=a] .cc-race-portrait .px-sprite { --px-size: 78px !important; }
+.cc-na[data-lay=a] .cc-detail {
+  grid-template-columns: 150px minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-areas:
+    "face title bars"
+    "powers powers powers"
+    "stats stats explore"
+    "kit kit kit"
+    "form form form";
+}
+.cc-na[data-lay=a] .cc-b-face { grid-area: face; align-self: center; }
+.cc-na[data-lay=a] .cc-b-face .cc-hero-portrait { flex: none; width: 146px; height: 146px; }
+.cc-na[data-lay=a] .cc-b-face .cc-hero-portrait .px-sprite { --px-size: 136px !important; }
+.cc-na[data-lay=a] .cc-b-title { grid-area: title; align-self: center; }
+.cc-na[data-lay=a] .cc-b-bars { grid-area: bars; }
+.cc-na[data-lay=a] .cc-b-powers { grid-area: powers; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cc-na[data-lay=a] .cc-b-stats { grid-area: stats; align-self: stretch; }
+.cc-na[data-lay=a] .cc-b-explore { grid-area: explore; }
+.cc-na[data-lay=a] .cc-b-kit { grid-area: kit; }
+
+/* ---------------- B: escenario ----------------
+   Todas las razas en una tira arriba; abajo la figura grande
+   como en un escenario y la ficha a los costados. */
+.cc-na[data-lay=b] .cc-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 12px; }
+.cc-na[data-lay=b] .cc-picker { padding: 10px 14px 12px; gap: 8px; }
+.cc-na[data-lay=b] .cc-picker .cc-sub { display: none; }
+.cc-na[data-lay=b] .cc-grid { grid-template-columns: repeat(18, minmax(0, 1fr)); gap: 6px; }
+.cc-na[data-lay=b] .cc-race { padding: 5px 2px 4px; }
+.cc-na[data-lay=b] .cc-race-passive { display: none; }
+.cc-na[data-lay=b] .cc-race-name { font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cc-na[data-lay=b] .cc-race-portrait { width: 70px; height: 70px; }
+.cc-na[data-lay=b] .cc-race-portrait .px-sprite { --px-size: 64px !important; }
+.cc-na[data-lay=b] .cc-detail {
+  grid-template-columns: 250px minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "face title title"
+    "face powers stats"
+    "face powers explore"
+    "bars powers kit"
+    "form form form";
+  grid-template-rows: auto auto auto 1fr auto;
+}
+.cc-na[data-lay=b] .cc-b-face { grid-area: face; align-items: flex-end; }
+.cc-na[data-lay=b] .cc-b-face .cc-hero-portrait {
+  flex: none; width: 250px; height: 250px; border-radius: 14px;
+}
+.cc-na[data-lay=b] .cc-b-face .cc-hero-portrait .px-sprite { --px-size: 236px !important; }
+.cc-na[data-lay=b] .cc-b-title { grid-area: title; }
+.cc-na[data-lay=b] .cc-b-bars { grid-area: bars; align-self: start; }
+.cc-na[data-lay=b] .cc-b-powers { grid-area: powers; }
+.cc-na[data-lay=b] .cc-b-stats { grid-area: stats; }
+.cc-na[data-lay=b] .cc-b-explore { grid-area: explore; }
+.cc-na[data-lay=b] .cc-b-kit { grid-area: kit; }
+
+/* ---------------- C: hoja de personaje ----------------
+   Lista de razas angosta (3 columnas) y la ficha ancha en
+   tres columnas, como una hoja de rol. */
+.cc-na[data-lay=c] .cc-layout { grid-template-columns: minmax(0, 0.42fr) minmax(0, 1.58fr); }
+.cc-na[data-lay=c] .cc-picker { display: flex; flex-direction: column; }
+.cc-na[data-lay=c] .cc-heading { flex-wrap: wrap; }
+.cc-na[data-lay=c] .cc-all { flex: 1 1 auto; min-height: 0; }
+.cc-na[data-lay=c] .cc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); height: 100%; grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.cc-na[data-lay=c] .cc-race { flex-direction: column; justify-content: center; padding: 3px 2px; }
+.cc-na[data-lay=c] .cc-race-passive { display: none; }
+.cc-na[data-lay=c] .cc-race-portrait { width: 64px; height: 64px; }
+.cc-na[data-lay=c] .cc-race-portrait .px-sprite { --px-size: 58px !important; }
+.cc-na[data-lay=c] .cc-detail {
+  grid-template-columns: 140px minmax(0, 0.8fr) minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "face title title title"
+    "bars bars powers explore"
+    "stats stats powers kit"
+    "form form form form";
+  grid-template-rows: auto auto 1fr auto;
+}
+.cc-na[data-lay=c] .cc-b-face { grid-area: face; }
+.cc-na[data-lay=c] .cc-b-face .cc-hero-portrait { flex: none; width: 130px; height: 130px; }
+.cc-na[data-lay=c] .cc-b-face .cc-hero-portrait .px-sprite { --px-size: 120px !important; }
+.cc-na[data-lay=c] .cc-b-title { grid-area: title; align-self: center; }
+.cc-na[data-lay=c] .cc-b-face { justify-content: flex-start; }
+.cc-na[data-lay=c] .cc-b-bars { grid-area: bars; }
+.cc-na[data-lay=c] .cc-b-powers { grid-area: powers; }
+.cc-na[data-lay=c] .cc-b-stats { grid-area: stats; grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: start; }
+.cc-na[data-lay=c] .cc-b-explore { grid-area: explore; }
+.cc-na[data-lay=c] .cc-b-kit { grid-area: kit; }
+
+/* Pantallas más bajas */
+@media (max-height: 820px) {
+  .cc-na[data-lay=b] .cc-detail { grid-template-columns: 190px minmax(0, 0.85fr) minmax(0, 1.15fr); gap: 8px 12px; }
+  .cc-na[data-lay=b] .cc-b-title .cc-desc { margin-top: 2px; }
+  .cc-na[data-lay=b] .cc-b-face .cc-hero-portrait { width: 190px; height: 190px; }
+  .cc-na[data-lay=b] .cc-b-face .cc-hero-portrait .px-sprite { --px-size: 178px !important; }
+  .cc-na[data-lay=b] .cc-race-portrait { width: 56px; height: 56px; }
+  .cc-na[data-lay=b] .cc-race-portrait .px-sprite { --px-size: 50px !important; }
+  .cc-na[data-lay=b] .cc-race-name { font-size: 10px; }
+  .cc-na .cc-bars { padding: 7px 10px; gap: 4px; }
+  .cc-na[data-lay=a] .cc-b-face .cc-hero-portrait { width: 120px; height: 120px; }
+  .cc-na[data-lay=a] .cc-b-face .cc-hero-portrait .px-sprite { --px-size: 112px !important; }
+  .cc-na[data-lay=a] .cc-detail { grid-template-columns: 124px minmax(0, 1.1fr) minmax(0, 0.9fr); }
+  .cc-na[data-lay=a] .cc-race-portrait { width: 62px; height: 62px; }
+  .cc-na[data-lay=a] .cc-race-portrait .px-sprite { --px-size: 56px !important; }
+}
