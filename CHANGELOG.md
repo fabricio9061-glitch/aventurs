@@ -6,7 +6,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 - Pedido de Anibal: los botones de pelea (Disparo mágico, Atacar, Hechizo, Objeto, Huir, Rendirse, Golpe fuerte, Técnicas y Domar) tienen íconos nuevos en el mismo pixel art apagado de las figuras y los fondos.
 - Los hechizos del cinturón y las habilidades también: cada tipo de hechizo (fuego, hielo, rayo, curación, vacío, luna, escudos, cortes...) tiene su dibujo nuevo. Los hechizos mayores llevan una estrellita dorada en la esquina.
-- Las chapitas de estado sobre las criaturas y tu personaje (quemado, veneno, sangrado, frío, aturdido, maldición, miedo, derribado, mejoras de fuerza o escudo, etc.) usan los dibujos nuevos, con su cuadrito de color y su número de turnos como antes.
+- Las chapitas de estado sobre las criaturas y tu personaje (quemado, veneno, sangrado, frío, aturdido, maldición, miedo, derribado, mejoras de fuerza o escudo, etc.) usan los dibujos nuevos, con su cuadrito de color y su número de turnos como antes. Los dibujos de las chapitas son más grandes y tienen borde oscuro para que se vean bien; la mejora de fuerza ahora es un puño (las espadas casi no se veían).
 
 ## Versión 3.162.0 — Figuras que se mueven (prueba)
 

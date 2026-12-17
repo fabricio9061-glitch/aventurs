@@ -26,7 +26,7 @@
     fury: 'power',
   };
   const BUFF = {
-    dodge: 'speed', defense: 'speed', speed: 'speed', damage: 'power', armor: 'barrier', precision: 'precision', regen: 'regen',
+    dodge: 'speed', defense: 'speed', speed: 'speed', damage: 'technique', armor: 'barrier', precision: 'precision', regen: 'regen',
     reflect: 'reflect', invisible: 'invisible', immune: 'immune', resist: 'immune', invincible: 'invincible', thornproof: 'shield-ice',
   };
   const src = (id) => (IDS.has(id) ? `assets/iconos-b/${id}.png?v=${V}` : '');
