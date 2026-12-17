@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.160.2 — Jefes nítidos
+
+- Pedido de Anibal: los jefes (como la Tarrasca) se veían borrosos en la pelea porque se muestran más grandes. Ahora sus figuras tienen el doble de resolución y se ven nítidas.
+
 ## Versión 3.160.1 — Los jefes del mapa con su figura nueva
 
 - Pedido de Anibal: en el mapa, las guaridas de los jefes ahora muestran la figura nueva del jefe en estilo B en lugar del dibujo viejo.
