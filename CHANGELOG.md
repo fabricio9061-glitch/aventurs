@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.171.1 — Precios legibles en la tienda
+
+- Pedido de Anibal: en la cuadrícula de dibujos de Comprar casi no se veían los precios (amarillo claro sobre la tarjeta clara). Ahora van en marrón oscuro, más grandes y en negrita; los que no te alcanzan, en rojo oscuro.
+
 ## Versión 3.171.0 — Todos los objetos en estilo B
 
 - Pedido de Anibal: los 770 objetos del juego tienen dibujo nuevo con el mismo estilo que las criaturas, los efectos y los íconos: armas, armaduras, mochilas, pociones, comida, pergaminos, accesorios, gemas, materiales y trofeos de jefes.
