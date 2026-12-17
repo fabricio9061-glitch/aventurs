@@ -4554,7 +4554,12 @@
 
   function dataUrl(enemyOrId) {
     const e = resolve(enemyOrId);
-    return e ? urlForSpec(specFor(e)) : '';
+    if (!e) return '';
+    const spec = specFor(e);
+    // Con figura en estilo B (como los jefes en el mapa), se usa esa imagen.
+    const b = figBId(spec);
+    if (b && !spec.elite && !spec.shiny) return 'assets/figuras-b/' + b + '.png?v=' + A.FigurasB.v;
+    return urlForSpec(spec);
   }
 
   function html(enemyOrId, opts = {}) {
