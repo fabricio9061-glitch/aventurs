@@ -510,7 +510,7 @@
           <div class="item-modal-icon item2-medal ${rar ? `rarity-frame rarity-${esc(data.rarity || 'common')}` : ''}">${(A.ItemSprites ? A.ItemSprites.html(data, { size: 80 }) : '')}</div>
           <div class="item-modal-head-text">
             <div class="item-modal-name">${esc(data.name)} ${verdict && IC ? IC.verdictBadge(verdict) : ''}</div>
-            <div class="item-modal-chips">${chips.map((c) => (c.startsWith('<span class="rarity-tag') ? c : `<span class="item2-chip">${c}</span>`)).join('')}</div>
+            <div class="item-modal-chips">${chips.map((c) => (c.startsWith('<span class="rarity-tag') ? c : `<span class="item2-chip${c === esc(statsLine) && statsLine ? ' is-stats' : ''}">${c}</span>`)).join('')}</div>
           </div>
           <button class="modal-close item2-close" data-modal-close aria-label="Cerrar">×</button>
         </header>

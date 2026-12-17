@@ -5,7 +5,7 @@
 // las que vuelan o flotan, que van al centro.
 // Nombre del archivo: id de la criatura, "hero-<raza>" o id del NPC.
 window.Aventurs.FigurasB = {
-  v: '3.166.0',
+  v: '3.167.0',
   // Animación: tail/wings/fire = <id>-b.png alterna con la base; eyes = <id>-e.png (solo ojos cerrados) parpadea.
   anim: {
     aguila: 'wings eyes', ahogado: 'eyes', alamuerte: 'wings eyes', alma_condenada: 'eyes',

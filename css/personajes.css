@@ -60,7 +60,7 @@
 @keyframes px-b-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3%; } }
 .cb-unit.is-dead .px-anim.px-b > img, .cb-res-unit.is-fallen .px-anim.px-b > img { animation: none; }
 .cb-arena .cb-sprite > .px-sprite.px-big > img { transform: scale(1.45); transform-origin: 50% 100%; }
-/* v3.161 / v3.166: cuadros extra de las figuras B.
+/* v3.161 / v3.167: cuadros extra de las figuras B.
    Cola, alas y fuego: la base y px-f1 se alternan (el de abajo se esconde mientras se ve el otro).
    Ojos (px-f2): solo los ojos cerrados, encima de todo; aparecen un instante (parpadeo). */
 .px-anim.px-b:is(.px-b-tail, .px-b-wings, .px-b-fire) > img.px-f1, .px-anim.px-b.px-b-eyes > img.px-f2 { display: block; opacity: 0; }
