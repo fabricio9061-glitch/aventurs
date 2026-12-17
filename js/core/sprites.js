@@ -3742,6 +3742,8 @@
   }
 
   /** Forma + colores finales de un enemigo (especie, o automática, más lo cambiado en el editor). */
+  // Usar los planos originales de v3.107.1 también para el lobo. Conservar los retratos modernos.
+  const CLASSIC_CREATURES = true;
   function specFor(enemy) {
     const e = enemy || {};
     const ov = (e.sprite && typeof e.sprite === 'object') ? e.sprite : {};
@@ -3781,7 +3783,7 @@
     if (e.elite) { for (const k of Object.keys(p)) if (typeof p[k] === 'string' && /^#[0-9a-f]{6}$/i.test(p[k])) p[k] = goldHex(p[k]); p.e = '#ff2a2a'; }
     // El editor conserva las formas, escalas y colores personalizados.
     const id = e.id || e.species;
-    const portrait = A.CreatureArt && Object.prototype.hasOwnProperty.call(A.CreatureArt, id) && A.CreatureArt[id];
+    const portrait = !CLASSIC_CREATURES && A.CreatureArt && Object.prototype.hasOwnProperty.call(A.CreatureArt, id) && A.CreatureArt[id];
     const defaults = portrait && A.Seed && A.Seed.enemies.find(item => item.id === id);
     const edited = Object.keys(ov).some(k => JSON.stringify(ov[k]) !== JSON.stringify(defaults?.sprite?.[k]));
     const dynamicTails = id !== 'kitsune' && o.tails && e.tails > 0 && e.tails !== base.o.tails;
@@ -4468,7 +4470,7 @@
         return portraitFrame(spec, spec.artId === 'kitsune' ? kitsuneArt(art, spec.o.tails) : art, frame);
       }
       // Las formas y escalas personalizadas del editor conservan el generador.
-      if (spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
+      if (!CLASSIC_CREATURES && spec.o === SPECIES.lobo.o && spec.s === 1 && W === 64) return wolfCols(spec.p, frame);
       const g = new Array(W * W).fill(null);
       const P = makePen(g, spec.s || 1, spec.dx || 0);
       let o = spec.o || {};

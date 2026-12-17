@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.154.0 — Vuelven las criaturas clásicas
+
+- Las 257 criaturas recuperan los dibujos y animaciones anteriores al rediseño en el bestiario, la exploración y las batallas. Los héroes y los escenarios conservan su aspecto actual.
+
+## Versión 3.153.3 — Historias y resultados de exploración
+
+- Las historias y las tiradas ahora muestran el paisaje del lugar junto a las decisiones o al resultado. Los pasos, las recompensas y el botón para continuar quedan a la vista.
+
 ## Versión 3.153.1 — Encuentros con criaturas
 
 - Antes de pelear, ves a las criaturas en su entorno y podés comparar las opciones, sus riesgos y las probabilidades de éxito en una sola lista.
