@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.162.0 — Figuras que se mueven (prueba)
+
+- Pedido de Anibal: primera prueba de figuras animadas en estilo B. El goblin, el minotauro y el hombre lagarto parpadean; el jabalí, el león y el gato mueven la cola; el águila y el dragón joven baten las alas; y el kitsune de nueve colas tiene el fuego azul de las colas moviéndose.
+- El goblin vuelve a mirar hacia el héroe.
+
 ## Versión 3.161.0 — Efectos de pelea animados y los que faltaban
 
 - Pedido de Anibal: los efectos que eran una imagen quieta ahora se animan cuadro a cuadro. Los golpes y las pasivas aparecen desde el centro y se deshacen en cuadraditos, los círculos mágicos se dibujan girando, los escudos suben desde el suelo, los proyectiles titilan mientras vuelan y los rayos corren.
