@@ -30,7 +30,7 @@
 (function (A) {
   'use strict';
 
-  const VERSION = 79;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63 · v3.82.0: 64 · v3.82.1: 65 · v3.84.0: 66 · v3.85.0: 67 · v3.86.0: 68 · v3.88.3: 70 · v3.89.0: 71 · v3.94.0: 72 · v3.96.0: 73 · v3.99.1: 74 · v3.102.0: 75 · v3.104.0: 76 · v3.105.0: 77 · v3.116.0: 78 · v3.152.0: 79)
+  const VERSION = 80;       // si cambian los mensajes o las reglas, sube y avisa "actualicen los dos" (v3.2: 4 · v3.3: 5 · v3.4: 6 · v3.8: 7 · v3.9: 8 · v3.10: 9 · v3.11: 10 · v3.11.1: 11 · v3.12: 12 · v3.13: 13 · v3.14: 14 · v3.15: 15 · v3.20: 16 · v3.21: 17 · v3.21.7: 18 · v3.22.2: 19 · v3.23: 20 · v3.23.1: 21 · v3.23.2: 22 · v3.23.4: 23 · v3.25.1: 24 · v3.27.0: 25 · v3.30.0: 26 · v3.32.0: 27 · v3.35.0: 28 · v3.37.0: 29 · v3.38.0: 30 · v3.39.3: 31 · v3.40.0: 32 · v3.42: 33 · v3.44: 34 · v3.44.2: 35 · v3.45: 36 · v3.45.1: 37 · v3.45.2: 38 · v3.46.1: 39 · v3.46.2: 40 · v3.46.3: 41 · v3.46.4: 42 · v3.46.5: 43 · v3.48.0: 44 · v3.49.0: 45 · v3.51: 46 · v3.51.2: 47 · v3.52.0: 48 · v3.53.1: 49 · v3.59.0: 50 · v3.60.0: 51 · v3.61.0: 52 · v3.62.0: 53 · v3.63.0: 54 · v3.64.0: 55 · v3.68.0: 56 · v3.74.0: 57 · v3.77.0: 58 · v3.78.0: 59 · v3.78.1: 60 · v3.79.0: 61 · v3.80.0: 62 · v3.81.0: 63 · v3.82.0: 64 · v3.82.1: 65 · v3.84.0: 66 · v3.85.0: 67 · v3.86.0: 68 · v3.88.3: 70 · v3.89.0: 71 · v3.94.0: 72 · v3.96.0: 73 · v3.99.1: 74 · v3.102.0: 75 · v3.104.0: 76 · v3.105.0: 77 · v3.116.0: 78 · v3.152.0: 79 · v3.167.0: 80)
   const MAX_MEMBERS = 4;     // v3.2: hasta cuatro jugadores
   const SNAP_MS = 50;       // juntar cambios antes de mandar la foto
   const HERO_MS = 150;      // juntar cambios del invitado antes de mandarlos
@@ -226,7 +226,9 @@
 
   function propLabel(p) {
     if (p.kind === 'duel') return `un duelo (${duelSides(p.teams)})`; // v3.51
-    return p.kind === 'explore' ? 'explorar' : `ir a ${regionName(p.toId) || 'otro lugar'}`;
+    if (p.kind === 'explore') return 'explorar';
+    const last = p.route && p.route.length ? p.route[p.route.length - 1] : p.toId; // v3.167: camino largo
+    return `ir a ${regionName(last) || 'otro lugar'}${p.route && p.route.length ? ` (${p.route.length + 1} tramos, sin pararse)` : ''}`;
   }
   /** v3.51: "Ana contra Beto y Caro" */
   function duelSides(teams) {
@@ -266,9 +268,10 @@
       const check = A.Travel.canTravelToDetailed ? A.Travel.canTravelToDetailed(o.toId) : { ok: true };
       if (!check.ok) return { ok: false, error: check.error || 'No se puede ir para allá desde acá.', locked: !!check.locked };
     }
-    const same = P.prop && P.prop.kind === kind && P.prop.toId === (o.toId || null);
+    const route = kind === 'travel' && Array.isArray(o.route) ? o.route.filter((id) => typeof id === 'string').slice(0, 40) : []; // v3.167
+    const same = P.prop && P.prop.kind === kind && P.prop.toId === (o.toId || null) && (P.prop.route || []).join() === route.join();
     if (same) { P.prop.ready[hid] = true; checkProp(); changed(); scheduleSnap(); return { ok: true, pending: true, proposed: true }; }
-    P.prop = { id: `p${Date.now().toString(36)}${(++P.rpcSeq).toString(36)}`, kind, toId: kind === 'travel' ? o.toId : null, by: hid, byName: nameOf(hid), ready: { [hid]: true }, at: Date.now() };
+    P.prop = { id: `p${Date.now().toString(36)}${(++P.rpcSeq).toString(36)}`, kind, toId: kind === 'travel' ? o.toId : null, route: route.length ? route : null, by: hid, byName: nameOf(hid), ready: { [hid]: true }, at: Date.now() };
     tellAll(`${nameOf(hid)} quiere ${propLabel(P.prop)}. ¿Estás listo?`, 'info', hid);
     checkProp();
     changed();
@@ -316,7 +319,7 @@
       if (p.kind === 'duel') {
         res = A.Duelo ? A.Duelo.start({ teams: p.teams }) : null; // v3.51
       } else if (p.kind === 'travel') {
-        res = ORIG['Travel.start'](p.toId);
+        res = ORIG['Travel.start'](p.toId, p.route || null);
         if (res && res.ok && A.State.ui) { A.State.ui.showMap = false; A.Bus.emit('view:changed'); }
       } else {
         const hero = p.by === P.hostHid ? null : A.State.heroById(p.by);
@@ -523,7 +526,7 @@
       }
       case 'prop': {
         if (!hid || !P.members[hid] || !P.members[hid].together) return;
-        const r = propose(hid, { kind: msg.kind, toId: msg.toId, teams: msg.teams });
+        const r = propose(hid, { kind: msg.kind, toId: msg.toId, route: msg.route, teams: msg.teams });
         if (r && r.ok === false && r.error) tell(hid, r.error, 'bad');
         return;
       }
@@ -1694,7 +1697,7 @@
   /** v3.45: el anfitrión con compañeros al lado: viajar (y explorar si alguno está ocupado) se pregunta. */
   function hostRoute(name, args) {
     if (!isHost() || P.running || !guestsTogether().length) return PASS;
-    if (name === 'Travel.start') return propose(P.hostHid, { kind: 'travel', toId: args[0] });
+    if (name === 'Travel.start') return propose(P.hostHid, { kind: 'travel', toId: args[0], route: args[1] });
     if (name === 'Explore.explore' && othersBusy(P.hostHid)) {
       const r = propose(P.hostHid, { kind: 'explore' });
       if (r && r.ok === false && r.error) toast(r.error, 'bad');
@@ -1732,7 +1735,7 @@
         if (A.State.traveling && !A.State.traveling.completed) return { ok: false, error: 'Ya están en camino.' };
         const check = A.Travel.canTravelToDetailed ? A.Travel.canTravelToDetailed(args[0]) : { ok: true };
         if (!check.ok) return { ok: false, error: check.error || 'No se puede ir para allá desde acá.', locked: !!check.locked };
-        A.Link.send({ t: 'prop', kind: 'travel', toId: args[0] });
+        A.Link.send({ t: 'prop', kind: 'travel', toId: args[0], route: Array.isArray(args[1]) ? args[1] : null });
         return { ok: true, pending: true, proposed: true };
       }
       return { ok: false, error: `En grupo, eso lo hace ${hostName()}. Para ir por tu cuenta, tocá "Separarse" (en el mapa o en el grupo).`, separable: true };

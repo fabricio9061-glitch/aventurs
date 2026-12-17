@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.167.0 — Los caminos largos se hacen de una
+
+- Pedido de Anibal: al elegir un destino lejano en el mapa, el botón ahora dice "Viajar hasta el final" y el viaje sigue solo de parada en parada hasta llegar. Antes te dejaba en la primera parada.
+- Arriba del viaje se ve en qué tramo vas y hasta dónde sigue. Si querés quedarte en la parada a la que vas, tocá "Parar en …" (por ejemplo "Parar en Camino Real").
+- En grupo se propone el camino entero una sola vez. Los dos tienen que actualizar (Ctrl+F5).
+
 ## Versión 3.166.0 — Ficha de objeto nueva, oscura y con el dibujo grande
 
 - Pedido de Anibal: la ficha de cada objeto ahora es toda oscura, como el resto del estilo nuevo. A la izquierda va el dibujo grande y centrado, con el nombre y sus chapitas; a la derecha, qué te da, la comparación con lo que tenés puesto y para qué sirve.

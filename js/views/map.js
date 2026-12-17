@@ -900,8 +900,9 @@
     refreshCard();
   }
 
-  function travel(id) {
-    const res = A.Travel.start(id);
+  function travel(id, route) {
+    // v3.167: con route, al llegar a cada parada se sigue solo hasta el destino
+    const res = route && route.length ? A.Travel.start(id, route) : A.Travel.start(id);
     if (!res || !res.ok) {
       const box = mainEl.querySelector('.map2-info');
       // v3.9: un solo aviso (antes se repetía en cada toque) y, en grupo, el botón para separarse acá mismo
@@ -919,7 +920,7 @@
           let tries = 0;
           const go = () => {
             if (A.Party.guestTogether && A.Party.guestTogether()) { if (++tries < 20) setTimeout(go, 200); return; }
-            travel(id);
+            travel(id, route);
           };
           setTimeout(go, 200);
         });
@@ -930,7 +931,7 @@
 
   function bindCard() {
     A.Routes.paint(mainEl, itinerary, A.State.world.regionId, selectedId);
-    mainEl.querySelectorAll('[data-map-travel]').forEach((b) => b.addEventListener('click', () => travel(b.dataset.mapTravel)));
+    mainEl.querySelectorAll('[data-map-travel]').forEach((b) => b.addEventListener('click', () => travel(b.dataset.mapTravel, (b.dataset.mapRoute || '').split(',').filter(Boolean))));
     mainEl.querySelectorAll('[data-map-select]').forEach((b) => b.addEventListener('click', () => { select(b.dataset.mapSelect); centerRoute(); }));
   }
 

@@ -421,6 +421,14 @@
 
   function regionNameOf(id) { const r = A.Data.getById('regions', id); return r ? r.name : id; }
 
+  /** v3.167: en un camino largo, qué tramo es y hasta dónde se sigue (con botón para quedarse en esta parada). */
+  function routeLabel(t) {
+    if (!t.route || !t.route.length || t.back) return 'Destino';
+    const end = A.Data.getById('regions', t.route[t.route.length - 1]);
+    const stop = guestFollows() ? '' : ` <button type="button" class="travel-route-stop" data-travel-action="stop-here">Parar en ${A.Utils.escapeHtml(A.Data.getById('regions', t.toId)?.name || 'esta parada')}</button>`;
+    return `Tramo ${t.leg || 1} de ${t.legs || t.route.length + 1} · sigue hasta ${A.Utils.escapeHtml(end ? end.name : '')}${stop}`;
+  }
+
   function renderTraveling() {
     const t = A.State.traveling;
     const fromR = A.Data.getById('regions', t.fromId);
@@ -450,7 +458,7 @@
             <div class="travel-endpoint travel-endpoint-to">
               <div class="travel-endpoint-icon">${A.UI ? A.UI.biomeIcon(toR, 36) : ''}</div>
               <div class="travel-endpoint-name">${A.Utils.escapeHtml(toR ? toR.name : t.toId)}</div>
-              <div class="travel-endpoint-label dim">Destino</div>
+              <div class="travel-endpoint-label dim${t.route && t.route.length && !t.back ? ' is-route' : ''}">${routeLabel(t)}</div>
             </div>
           </div>
           <div class="travel-progress-v2">
@@ -1014,6 +1022,9 @@
         if (action === 'step') {
           A.Travel.step();
           // Re-render se hace via Bus, pero también iniciamos próximo auto-step
+          setTimeout(scheduleAutoStep, 100);
+        } else if (action === 'stop-here') {
+          A.Travel.stopAtNext(); // v3.167: re-dibuja por travel:step
           setTimeout(scheduleAutoStep, 100);
         } else if (action === 'cancel') {
           A.Travel.cancel();

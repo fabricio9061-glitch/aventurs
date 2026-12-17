@@ -212,7 +212,17 @@
     return !!(me && me.dead);
   }
 
-  function start(targetId) {
+  /** v3.167: limpia la lista de paradas que sigue (solo ids de regiones que existen). */
+  function cleanRoute(route) {
+    if (!Array.isArray(route)) return [];
+    return route.filter((id) => typeof id === 'string' && A.Data.getById('regions', id)).slice(0, 40);
+  }
+
+  /**
+   * v3.167: start(targetId, route?, leg?) · route = las paradas que siguen después de targetId.
+   * Al llegar a cada parada, el viaje sigue solo hasta la última.
+   */
+  function start(targetId, route, leg) {
     if (heroDead()) return { ok: false, error: 'Tu aventura terminó.' };
     // v1.8.0: devolver el motivo real (nivel, items, ya viajando, sin camino)
     const check = canTravelToDetailed(targetId);
@@ -227,6 +237,8 @@
     const totalSteps = calculateTravelSteps(target);
     const fromId = State().world.regionId;
 
+    const rest = cleanRoute(route);
+    const legNo = Math.max(1, Number(leg) || 1);
     State().traveling = {
       fromId,
       toId: targetId,
@@ -235,6 +247,7 @@
       events: [],
       completed: false,
     };
+    if (rest.length) Object.assign(State().traveling, { route: rest, leg: legNo, legs: legNo + rest.length });
     State().persist();
 
     A.Bus.emit('travel:started', { fromId, toId: targetId, totalSteps });
@@ -314,12 +327,40 @@
     if (!t) return;
     const fromId = t.fromId;
     const toId = t.toId;
+    const route = cleanRoute(t.route);
+    const leg = (Number(t.leg) || 1) + 1;
     t.completed = true;
     State().traveling = null;
     State().setRegion(toId);
     // v1.5.9: viajar avanza 2 unidades de tiempo
     if (A.Time) A.Time.advance(2, 'travel');
-    A.Bus.emit('travel:completed', { fromId, toId });
+    A.Bus.emit('travel:completed', { fromId, toId, route });
+    // v3.167: camino largo: al llegar a una parada se sigue solo hacia la próxima
+    if (route.length) setTimeout(() => nextLeg(toId, route, leg), 0);
+  }
+
+  /** v3.167: arranca el tramo que sigue de un camino largo (sin volver a preguntar al grupo). */
+  function nextLeg(atId, route, leg) {
+    if (State().traveling || heroDead() || A.State.combat) return;
+    if (!State().world || State().world.regionId !== atId) return;
+    const here = A.Data.getById('regions', atId);
+    const res = start(route[0], route.slice(1), leg);
+    if (!res || !res.ok) {
+      A.State.addChronicle({ type: 'travel', text: `Te quedaste en ${here ? here.name : 'esta parada'}: ${(res && res.error) || 'no se pudo seguir el camino.'}` });
+      A.Bus.emit('view:changed');
+    }
+  }
+
+  /** v3.167: en un camino largo, quedarse en la parada a la que vas ahora. */
+  function stopAtNext() {
+    const t = State().traveling;
+    if (!t || t.completed || !t.route || !t.route.length) return { ok: false };
+    delete t.route; delete t.leg; delete t.legs;
+    State().persist();
+    const dest = A.Data.getById('regions', t.toId);
+    A.State.addChronicle({ type: 'travel', text: `Decidiste quedarte en ${dest ? dest.name : 'la próxima parada'}.` });
+    A.Bus.emit('travel:step', { currentStep: t.currentStep, totalSteps: t.totalSteps, turned: true });
+    return { ok: true };
   }
 
   /** v3.10: llegaste de vuelta al origen caminando. */
@@ -1324,6 +1365,7 @@
     step,
     cancel,
     turnBack, // v3.10
+    stopAtNext, // v3.167: camino largo, quedarse en la próxima parada
     complete,
     resolveEvent,
     calculateTravelSteps,
