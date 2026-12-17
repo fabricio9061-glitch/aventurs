@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.163.0 — Botones e íconos de pelea en estilo B
+
+- Pedido de Anibal: los botones de pelea (Disparo mágico, Atacar, Hechizo, Objeto, Huir, Rendirse, Golpe fuerte, Técnicas y Domar) tienen íconos nuevos en el mismo pixel art apagado de las figuras y los fondos.
+- Los hechizos del cinturón y las habilidades también: cada tipo de hechizo (fuego, hielo, rayo, curación, vacío, luna, escudos, cortes...) tiene su dibujo nuevo. Los hechizos mayores llevan una estrellita dorada en la esquina.
+- Las chapitas de estado sobre las criaturas y tu personaje (quemado, veneno, sangrado, frío, aturdido, maldición, miedo, derribado, mejoras de fuerza o escudo, etc.) usan los dibujos nuevos, con su cuadrito de color y su número de turnos como antes.
+
 ## Versión 3.162.0 — Figuras que se mueven (prueba)
 
 - Pedido de Anibal: primera prueba de figuras animadas en estilo B. El goblin, el minotauro y el hombre lagarto parpadean; el jabalí, el león y el gato mueven la cola; el águila y el dragón joven baten las alas; y el kitsune de nueve colas tiene el fuego azul de las colas moviéndose.

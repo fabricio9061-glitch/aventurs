@@ -764,7 +764,7 @@
       const st = ef.stacks > 1 ? ef.stacks : 0;
       const stTxt = st ? ` (x${st}, acumulado)` : '';
       const stB = st ? `<u class="cb-fx-n">x${st}</u>` : '';
-      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${icon(ch.icon, 16, 'px-soft') || icon(FX_ICON_SPARE[ef.type] || 'star', 16, 'px-soft')}${tagOf(ef)}${stB}<b>${ef.turns}</b></span>`;
+      return `<span class="cb-fx effect-${esc(ch.cls || ef.type)} ${kind}${ending}${st ? ' is-stacked' : ''}" title="${esc(ch.label)}${esc(what)}${stTxt}: ${left}">${(A.IconosB && A.IconosB.effect(ef, 16)) || icon(ch.icon, 16, 'px-soft') || icon(FX_ICON_SPARE[ef.type] || 'star', 16, 'px-soft')}${tagOf(ef)}${stB}<b>${ef.turns}</b></span>`;
     }).join('');
     const more = list.length > max ? `<span class="cb-fx cb-fx-more" title="${list.length - max} efectos más">+${list.length - max}</span>` : '';
     return `<div class="cb-fx-row">${chips}${more}</div>`;

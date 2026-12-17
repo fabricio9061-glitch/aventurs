@@ -109,3 +109,11 @@
   background:#23160ef5
 }
 .tr-modal .tr-side.is-ok {background:linear-gradient(145deg,#1d412d,#211a11)}
+
+/* v3.163.0: íconos de pelea en estilo B (assets/iconos-b) */
+.battle-icon.battle-b, .combat-view.cb .cb-btn .battle-b { image-rendering:auto; object-fit:contain; }
+.battle-b-wrap { position:relative; display:block; flex:none; }
+.battle-b-wrap > .battle-b { width:100%; height:100%; }
+.battle-b-wrap.is-mayor::after { content:''; position:absolute; right:-2px; bottom:-2px; width:40%; height:40%;
+  background:url(../assets/iconos-b/star-gold.png) center/contain no-repeat; filter:drop-shadow(0 0 1px #000); }
+.combat-view.cb .cb-btn:not(:disabled):is(:hover,:focus-visible) .battle-b { animation:av-draw .21s ease-out; }
