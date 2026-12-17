@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.164.1</span>
+            <span class="version-pill" title="Versión del juego">v3.165.0</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">
@@ -491,7 +491,7 @@
       const hint = CURE_HINT[ef.type] || 'una poción purificadora';
       const left = `Te queda${n === 1 ? '' : 'n'} ${n} turno${n === 1 ? '' : 's'}: ${isPet ? 'le' : 'te'} sigue en la próxima pelea.`;
       const title = `${ch.label}${st}. ${left} ${cure ? `Clic para usar ${cure.name}.` : `Se cura con ${hint} (en las tiendas).`}`;
-      return `<button class="sb-fx effect-${escH(ch.cls || ef.type)} ${cure ? 'can-cure' : ''}" ${cure ? `data-cure-item="${escH(cure.id)}"` : 'disabled'} title="${escH(title)}">${ic(ch.icon, 14, 'px-soft')}<span>${escH(String(ch.label).replace(/ \(.*$/, ''))}${st}</span><b class="num">${n}</b></button>`;
+      return `<button class="sb-fx effect-${escH(ch.cls || ef.type)} ${cure ? 'can-cure' : ''}" ${cure ? `data-cure-item="${escH(cure.id)}"` : 'disabled'} title="${escH(title)}">${(A.IconosB && A.IconosB.effect(ef, 14)) || ic(ch.icon, 14, 'px-soft')}<span>${escH(String(ch.label).replace(/ \(.*$/, ''))}${st}</span><b class="num">${n}</b></button>`;
     }).join('');
     return `<div class="sb-fxrow ${isPet ? 'is-pet' : ''}" title="Lo malo que te quedó de la última pelea"><span class="sb-fx-head">${ic('warning', 12)}${isPet ? 'Le quedó' : 'Te quedó'}</span>${chips}</div>`;
   }

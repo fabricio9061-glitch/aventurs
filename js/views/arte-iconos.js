@@ -162,6 +162,7 @@
   }
   function image(spec,size,extra=false) {
     if(!spec) return '';
+    const b=A.IconosB?.spec(spec,size,extra); if(b) return b; // v3.165.0: estilo B
     const key=spec+extra;
     if(!cache.has(key)) {
       try { cache.set(key,paint(...spec.split(' '),extra)); }
@@ -187,8 +188,9 @@
   ];
   A.CombatIcons={
     action(id,role,duel){
-      if (id==='flee' && duel) return '';
+      if (id==='flee' && duel) return A.IconosB?.action('yield',40) || '';
       const key = id==='attack' && role==='mage' ? 'shot' : id;
+      const b = A.IconosB?.action(key,40); if (b) return b; // v3.165.0: estilo B
       const src = A.IconosTaller?.['act-'+key];
       if (src) return `<img class="battle-icon battle-forged" src="${src}" alt="" draggable="false">`;
       return image(id==='attack' ? (role==='mage'?'comet violet':'slash ice') : actions[id],40);
