@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.165.2 — La chapita "Mejor" se lee bien
+
+- Pedido de Anibal: en la ficha de un objeto, la chapita "Mejor" al lado del nombre se veía borrosa. Ahora es una pastilla verde nítida con letra clara. "Peor", "Puesto" y "Parecido" también se ven limpias.
+
 ## Versión 3.165.1 — Arreglo: el botón Hechizo no abría
 
 - Pedido de Anibal: con Señal orbital o Bombardeo orbital aprendidos, el botón Hechizo no abría la lista. Ya abre de nuevo y la nave se ve en su ícono.
