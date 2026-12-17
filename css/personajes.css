@@ -60,21 +60,22 @@
 @keyframes px-b-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3%; } }
 .cb-unit.is-dead .px-anim.px-b > img, .cb-res-unit.is-fallen .px-anim.px-b > img { animation: none; }
 .cb-arena .cb-sprite > .px-sprite.px-big > img { transform: scale(1.45); transform-origin: 50% 100%; }
-/* v3.161: segundo cuadro de las figuras B. Parpadeo: cierra los ojos un instante.
-   Cola, alas y fuego: alternan los dos cuadros. El cuadro de abajo se esconde mientras se ve el otro. */
-.px-anim.px-b[class*="px-b-"] > img.px-f1 { display: block; opacity: 0; }
-.px-anim.px-b.px-b-blink > img.px-f1 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-blink 4.4s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
-.px-anim.px-b.px-b-tail > img, .px-anim.px-b.px-b-wings > img, .px-anim.px-b.px-b-fire > img:first-child { animation-delay: var(--px-d, 0s); }
-.px-anim.px-b.px-b-tail > img:first-child, .px-anim.px-b.px-b-wings > img:first-child { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-a 1.4s steps(1, end) infinite; }
-.px-anim.px-b.px-b-tail > img.px-f1, .px-anim.px-b.px-b-wings > img.px-f1 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-b 1.4s steps(1, end) infinite; }
-.px-anim.px-b.px-b-fire > img:first-child { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-a 0.5s steps(1, end) infinite; }
-.px-anim.px-b.px-b-fire > img.px-f1 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-b 0.5s steps(1, end) infinite; }
-.px-anim.px-float.px-b.px-b-blink > img.px-f1 { animation-name: px-b-float, px-b-blink; }
+/* v3.161 / v3.167: cuadros extra de las figuras B.
+   Cola, alas y fuego: la base y px-f1 se alternan (el de abajo se esconde mientras se ve el otro).
+   Ojos (px-f2): solo los ojos cerrados, encima de todo; aparecen un instante (parpadeo). */
+.px-anim.px-b:is(.px-b-tail, .px-b-wings, .px-b-fire) > img.px-f1, .px-anim.px-b.px-b-eyes > img.px-f2 { display: block; opacity: 0; }
+.px-anim.px-b:is(.px-b-tail, .px-b-wings) > img:first-child { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-a 1.4s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
+.px-anim.px-b:is(.px-b-tail, .px-b-wings) > img.px-f1 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-b 1.4s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
+.px-anim.px-b.px-b-fire > img:first-child { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-a 0.5s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
+.px-anim.px-b.px-b-fire > img.px-f1 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-swap-b 0.5s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
+.px-anim.px-b.px-b-eyes > img.px-f2 { animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite, px-b-blink 4.4s steps(1, end) infinite; animation-delay: var(--px-d, 0s); }
 .px-anim.px-float.px-b:is(.px-b-tail, .px-b-wings, .px-b-fire) > img:first-child { animation-name: px-b-float, px-b-swap-a; }
 .px-anim.px-float.px-b:is(.px-b-tail, .px-b-wings, .px-b-fire) > img.px-f1 { animation-name: px-b-float, px-b-swap-b; }
+.px-anim.px-float.px-b.px-b-eyes > img.px-f2 { animation-name: px-b-float, px-b-blink; }
+.px-anim.px-b:is(.px-b-tail, .px-b-wings, .px-b-fire) > img, .px-anim.px-b.px-b-eyes > img.px-f2 { animation-delay: var(--px-d, 0s); }
 @keyframes px-b-blink { 0%, 92% { opacity: 0; } 93%, 97% { opacity: 1; } 98%, 100% { opacity: 0; } }
 @keyframes px-b-swap-a { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
 @keyframes px-b-swap-b { 0%, 49% { opacity: 0; } 50%, 100% { opacity: 1; } }
-.cb-unit.is-dead .px-anim.px-b > img.px-f1, .cb-res-unit.is-fallen .px-anim.px-b > img.px-f1 { animation: none; opacity: 0; }
+.cb-unit.is-dead .px-anim.px-b > img:is(.px-f1, .px-f2), .cb-res-unit.is-fallen .px-anim.px-b > img:is(.px-f1, .px-f2) { animation: none; opacity: 0; }
 .cb-unit.is-dead .px-anim.px-b > img:first-child, .cb-res-unit.is-fallen .px-anim.px-b > img:first-child { opacity: 1; }
-@media (prefers-reduced-motion: reduce) { .px-anim.px-b > img.px-f1 { animation: none !important; opacity: 0 !important; } .px-anim.px-b > img:first-child { opacity: 1 !important; } }
+@media (prefers-reduced-motion: reduce) { .px-anim.px-b > img:is(.px-f1, .px-f2) { animation: none !important; opacity: 0 !important; } .px-anim.px-b > img:first-child { opacity: 1 !important; } }
