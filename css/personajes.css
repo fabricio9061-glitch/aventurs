@@ -43,3 +43,20 @@
     image-rendering: crisp-edges;
   }
 }
+
+/* v3.155.0: figuras pintadas en estilo B (js/core/figuras-b.js). Un solo dibujo suave
+   que respira apenas (con `scale`, así no pisa el giro de .is-flipped). */
+.px-sprite.px-b > img,
+.cb-arena .cb-sprite > .px-sprite.px-b > img { image-rendering: auto; }
+.px-anim.px-b > img.px-f1, .px-anim.px-b > img.px-f2 { display: none; }
+.px-anim.px-b > img:first-child {
+  opacity: 1;
+  transform-origin: 50% 100%;
+  animation: px-b-breathe var(--px-t, 2.6s) ease-in-out infinite;
+  animation-delay: var(--px-d, 0s);
+}
+.px-anim.px-float.px-b > img:first-child { animation-name: px-b-float; }
+@keyframes px-b-breathe { 0%, 100% { scale: 1 1; } 50% { scale: 1.01 1.025; } }
+@keyframes px-b-float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3%; } }
+.cb-unit.is-dead .px-anim.px-b > img, .cb-res-unit.is-fallen .px-anim.px-b > img { animation: none; }
+.cb-arena .cb-sprite > .px-sprite.px-big > img { transform: scale(1.45); transform-origin: 50% 100%; }
