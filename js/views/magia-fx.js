@@ -115,7 +115,9 @@
   }
   function animate(type,a,b,tint,ms=580,power=1,detail={}){
     const k=kit();
-    if(!k||!a||!b||reduced()||typeof requestAnimationFrame!=='function')return false;
+    if(!k||!a||!b||typeof requestAnimationFrame!=='function')return false;
+    // No volver al efecto antiguo cuando se solicita menos movimiento.
+    if(reduced())return true;
     const color=inks[tint]||tint, pal=themes[color]||palette(tint);
     const unit=max(1.5,min(3,(b.r?.width||160)/65));
     const pad=48;
@@ -201,7 +203,18 @@
       const falling=type==='meteor',drain=type==='drain';
       const p=falling?min(1,t/.8)**2:t;
       if(falling&&t>=.8){burst((t-.8)/.2);return;}
-      const arc=falling?0:min(16,len*.08);
+      const arc=falling||color==='plasma'?0:min(16,len*.08);
+      if(!falling && !drain && color==='plasma'){
+        // Descarga lineal, con un núcleo blanco y dos estelas paralelas.
+        const tail=max(0,p-min(.52,52/len));
+        for(const [c,w] of [[0,8],[1,6],[2,4],[3,2]])ray(dx*tail,dy*tail,dx*p,dy*p,c,w);
+        for(const side of [-1,1]){
+          const d=side*(4+2*sin(t*PI));
+          ray(dx*tail+nx*d,dy*tail+ny*d,dx*p+nx*d,dy*p+ny*d,2);
+        }
+        star(dx*p,dy*p,4);
+        return;
+      }
       for(let i=28;i>=0;i--){
         const u=max(0,p-i*.009),f=1-i/29;
         const x=dx*u,y=dy*u-sin(u*PI)*arc;
@@ -222,9 +235,15 @@
           const q=j*sin(p*PI)*7;
           dot(x+nx*q,y+ny*q,1,6);dot(x+nx*q,y+ny*q,2,4);dot(x+nx*q-1,y+ny*q-1,3,2);
         }
-      }else if(color==='fairy'||color==='holy'||color==='arcane'){
-        star(x,y,7);ring(x,y,9,9,2);
-        for(let j=0;j<3;j++)star(x+cos(t*7+j*2.1)*12,y+sin(t*7+j*2.1)*12,2);
+      }else if(color==='arcane'||color==='holy'){
+        // Punta orientada según el recorrido, también cuando se dispara hacia la izquierda.
+        for(let i=0;i<14;i++){
+          const q=4*sin(i*PI/14);
+          ray(x+ny*i-nx*q,y-nx*i-ny*q,x+ny*i+nx*q,y-nx*i+ny*q,2,2);
+          dot(x+ny*i,y-nx*i,3,2);
+        }
+      }else if(color==='fairy'){
+        for(let j=0;j<3;j++)star(x+cos(t*7+j*2.1)*9,y+sin(t*7+j*2.1)*9,3);
       }else if(color==='lunar'||color==='ice'){
         for(let i=-9;i<=9;i++)dot(x+nx*i+ny*i*i*.09,y+ny*i-nx*i*i*.09,3,3);
       }else{
@@ -341,26 +360,33 @@
           break;
         }
         case 'reticle':{
-          const r=round(34-13*open+2*sin(PI*t*3));
-          for(const d of [-1,1])for(const e of [-1,1]){
-            const x=d*r,y=e*r;
-            for(const [c,w] of [[0,4],[2,2],[3,1]]){
-              ray(x,y,x-8*d,y,c,w);ray(x,y,x,y-8*e,c,w);
-            }
-            dot(x-3*d,y-3*e,2,2);
-            if(t>.35 && t<.75)star(x,y,2);
+          // Dos cortes de luz convergen sin tapar el rostro con una mira.
+          for(const side of [-1,1]){
+            const x=side*(37-26*open),y=18-32*t;
+            ray(x,y,x+side*6,y+10,1,4);
+            ray(x,y,x+side*6,y+10,3,1);
+            if(t>.28)star(x,y,2);
           }
           break;
         }
-        case 'rune':case 'zapRing':case 'gear':{
-          const rune=type==='rune',gear=type==='gear';
-          const radius=gear?9:rune?34*open:26;
-          const x=gear?-26:0,y=gear?2:rune?25:0,h=rune ? .29 : 1;
+        case 'embers':case 'rune':{
+          for(let i=0;i<12;i++){
+            const u=(i*.37+t)%1, x=(i%2?1:-1)*(14+9*sin(i*7+u*3));
+            const y=25-u*49;
+            ray(x,y,x-2*sin(i+u*4),y+6*wave,1,2);
+            dot(x,y,2,2);
+            if(i%3===0)dot(x,y-1,3);
+          }
+          break;
+        }
+        case 'zapRing':case 'gear':{
+          const gear=type==='gear';
+          const radius=gear?9:26;
+          const x=gear?-26:0,y=gear?2:0,h=1;
           ring(x,y,radius,radius*h,2);ring(x,y,radius-3,(radius-3)*h,1);
           for(let i=0;i<12;i++){
-            const a=i*PI/6+t*(gear?4:1.5),b=a+PI*2/3;
+            const a=i*PI/6+t*(gear?4:1.5);
             const u=x+cos(a)*radius,v=y+sin(a)*radius*h;
-            if(rune && i%2===0)ray(u,v,x+cos(b)*radius,y+sin(b)*radius*h,3);
             if(gear)dot(u,v,2,4);
             if(type==='zapRing'){
               const mid=a+PI/12,q=radius+sin(i*19+round(t*16))*8;

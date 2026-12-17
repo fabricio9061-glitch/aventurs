@@ -186,7 +186,13 @@
     [/hadas?|feerico|estrellas/,'star rose'],[/dardo|misil/,'comet violet']
   ];
   A.CombatIcons={
-    action:(id,role,duel)=>image(id==='attack' ? (role==='mage'?'comet violet':'slash ice') : id==='flee' && duel ? null : actions[id],40),
+    action(id,role,duel){
+      if (id==='flee' && duel) return '';
+      const key = id==='attack' && role==='mage' ? 'shot' : id;
+      const src = A.IconosTaller?.['act-'+key];
+      if (src) return `<img class="battle-icon battle-forged" src="${src}" alt="" draggable="false">`;
+      return image(id==='attack' ? (role==='mage'?'comet violet':'slash ice') : actions[id],40);
+    },
     skill:(id,icon)=>image(id==='colas_zorro'?'tails rose':skills[icon],26),
     spell:sprite
   };

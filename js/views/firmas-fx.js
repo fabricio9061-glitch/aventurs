@@ -737,7 +737,7 @@
     if (fx.tech && TECH[fx.tech]) {
       const who = fx.actor || fx.target || me;
       if (once(`t:${fx.tech}|${who}`, 900, t)) {
-        run(TECH[fx.tech], { me: who, target: null }, delay);
+        run(TECH[fx.tech], { me: who, target: fx.target && fx.target !== who ? fx.target : null }, delay);
       }
       return;
     }
@@ -750,10 +750,10 @@
         (fx.kind === 'spell' || fx.kind === 'cast' || fx.kind === 'buff' ||
          (fx.kind === 'heal' && CAST[sid]) || (fx.kind === 'status' && entry.type === 'player'));
       if ((launch || (fx.kind === 'heal' && entry.type === 'player')) && CAST[sid] && once(`c:${sid}|${who}`, 1200, t)) {
-        const tgt = fx.target && fx.target !== who ? fx.target : null;
+        const tgt = fx.kind === 'heal' ? fx.target || who : fx.target && fx.target !== who ? fx.target : null;
         run(CAST[sid], { me: who, target: tgt }, delay);
       }
-      if (HIT[sid] && fx.kind === 'spell' && !fx.orbital && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.target}`, 500, t)) {
+      if (HIT[sid] && fx.kind === 'spell' && !fx.orbital && fx.target && !fx.miss && landed && once(`h:${sid}|${fx.actor || me}|${fx.target}`, 500, t)) {
         run(HIT[sid], { me: fx.actor || me, target: fx.target }, delay);
       }
       return;
@@ -784,7 +784,7 @@
     const sg = entry.sign || {};
     const sid = entry.spellId || sg.spell || fx.spell || null;
     if (fx.kind === 'spell') {
-      if (sid && HIT[sid]) return { bolt: travels(HIT[sid]), impact: true };
+      if (sid && HIT[sid]) return { bolt: !fx.miss && travels(HIT[sid]), impact: true };
       if (sg.tech && TECH[sg.tech]) return { bolt: true, impact: true };
       if (ownSkill(sg.skill)) return { bolt: true, impact: true };
       return null;

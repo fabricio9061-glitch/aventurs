@@ -2434,6 +2434,8 @@
   function iconUrl(name) {
     const medal = regionMedal(name);
     if (medal) return medal;
+    const art = A.RelicIconUrl?.(name);
+    if (art) return art;
     const def = ICONS[name];
     return def ? renderCustom(`icon:${name}`, def.d, def.p) : '';
   }

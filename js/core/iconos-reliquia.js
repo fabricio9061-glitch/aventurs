@@ -37,9 +37,14 @@
     return (urls[t] = c.toDataURL());
   }
   // item-sprites.js icon() pregunta acá antes de dibujar el ícono viejo (también hechizos).
-  A.IconOverride = function (name, opts = {}) {
+  A.RelicIconUrl = function (name) {
+    if (Object.prototype.hasOwnProperty.call(A.IconosTaller || {}, name)) return A.IconosTaller[name];
     const t = MAP[name];
     const src = (t != null && A.RelicTiles && A.RelicTiles[t]) ? url(t) : DRAWN[name];
+    return typeof src === 'string' ? src : '';
+  };
+  A.IconOverride = function (name, opts = {}) {
+    const src = A.RelicIconUrl(name);
     if (!src) return null;
     const s = opts.size || 20;
     const cls = ['px-icon', 'px-soft', 'px-reliquia', opts.cls || ''].filter(Boolean).join(' ');
