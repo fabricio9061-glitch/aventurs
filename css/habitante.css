@@ -300,6 +300,19 @@
 .item2 .item2-medal .px-sprite, .item2 .item2-medal img { display: block; }
 .item2 .item-modal-name { font-family: var(--font-display); font-size: 26px; font-weight: 700; color: #fff3d6; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.5); line-height: 1.15; }
 .item2 .item-modal-name::after { content: ""; display: block; flex-basis: 100%; width: 150px; max-width: 70%; height: 2px; margin-top: 4px; border-radius: 2px; background: linear-gradient(90deg, #c9a24a, rgba(201, 162, 74, 0)); }
+/* v3.165.2: la chapita Mejor/Peor del título se veía borrosa (heredaba la letra del título y su sombra) */
+.item2 .item-modal-name .cmp-badge {
+  font-family: var(--font); font-size: 12px; font-weight: 800; letter-spacing: 0.06em; line-height: 1;
+  text-shadow: none; -webkit-font-smoothing: antialiased;
+  gap: 5px; padding: 5px 10px 5px 7px; border-radius: 999px;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.item2 .item-modal-name .cmp-badge.is-better { background: linear-gradient(180deg, #8fd16a, #4f9a2c); color: #fff; border: 1px solid #b9ea92; box-shadow: 0 0 10px rgba(120, 210, 80, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.4); }
+.item2 .item-modal-name .cmp-badge.is-worse { background: linear-gradient(180deg, #e07a5a, #a8401f); color: #fff; border: 1px solid #f0a88c; }
+.item2 .item-modal-name .cmp-badge.is-same { background: rgba(255, 240, 200, 0.14); color: #f0d9a0; border: 1px solid rgba(232, 196, 110, 0.5); }
+.item2 .item-modal-name .cmp-badge.is-eq { background: linear-gradient(180deg, #f1d488, #b8892f); color: #2e1d08; border: 1px solid #ffe7a6; }
+.item2 .item-modal-name .cmp-badge svg, .item2 .item-modal-name .cmp-badge img { filter: brightness(0) invert(1); }
+.item2 .item-modal-name .cmp-badge.is-eq svg, .item2 .item-modal-name .cmp-badge.is-eq img, .item2 .item-modal-name .cmp-badge.is-same svg, .item2 .item-modal-name .cmp-badge.is-same img { filter: none; }
 .item2 .item-modal-chips { gap: 6px; margin-top: 8px; color: inherit; }
 .item2-chip { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; background: rgba(255, 240, 200, 0.1); border: 1px solid rgba(232, 196, 110, 0.4); color: #f0d9a0; white-space: nowrap; }
 .item2-chip b { color: #ffe9a8; }
