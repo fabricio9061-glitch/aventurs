@@ -20,11 +20,6 @@
 .expedition .region2-name::after,.expedition .act2::before,.expedition .act2::after { content: none; }
 .exp-landscape { position: relative; height: clamp(110px,min(23vh,32cqi),250px); border-bottom: 1px solid var(--exp-line); }
 .exp-landscape > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; }
-.exp-hour {
-  position: absolute; top: 9px; right: 10px; display: inline-flex; align-items: center;
-  gap: 6px; padding: 5px 10px; color: #fff0c6; background: #12101feb;
-  border: 1px solid #b89b64; border-radius: 18px; font-size: 12px; font-weight: 700;
-}
 .expedition .region2-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; padding: 12px 16px; }
 .world2.expedition .region2-name { order: -1; margin: 0 auto 0 0; color: var(--exp-gold); font-size: clamp(22px,4cqi,33px); }
 .world2.expedition .region2-kicker { padding: 0; margin: 0; gap: 5px; }

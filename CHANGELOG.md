@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.152.2 — Un solo reloj
+
+- En el pueblo se veían dos relojes con el día y la hora: uno en la barra de crónicas y otro encima del dibujo del lugar. Quedó solo el de la barra, que se ve en todas las pantallas.
+
 ## Versión 3.152.1 — Fondo nuevo y ojos de Cthulhu
 
 - Los ojos que se abren en lo oscuro detrás de Cthulhu parecían puntitos verdes y negros. Ahora son más grandes, con forma de ojo, brillo y pupila de rendija que mira a los costados, y parpadean. Se rojizan cuando se enfurece.

@@ -57,10 +57,8 @@
   function panorama(region,world){
     const picture=A.Atlas?.scene(region.id,world.phase);
     if(!picture)return A.Scenes?.html(region)||'';
-    const phase=A.Utils.escapeHtml(A.Time?.phaseLabel()||'');
     return `<div class="exp-landscape">
       <img src="${picture.wide}" width="288" height="96" alt="">
-      <span class="exp-hour">${A.Time?.icon(17)||''} Día ${Number(world.day)||1} · ${phase}</span>
     </div>`;
   }
   A.Expedition={symbol,panorama};
