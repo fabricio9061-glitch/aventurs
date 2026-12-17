@@ -293,24 +293,30 @@
 
   function encounter(sc, region, biome) {
     const u = U();
+    const done = sc.stage === 'result' && sc.result;
+    const count = sc.enemies?.length || (!done && sc.foes?.length) || 0;
     const bg = A.ArenaBg?.url(biome, sc.regionId);
     return `<div class="modal scene-modal encounter is-${sc.kind} ${sc.party ? 'is-party' : ''}" role="dialog" aria-modal="true" aria-label="${u.esc(sc.title)}">
       <div class="enc-head">
-        ${u.icon(sc.party ? 'party' : 'paw', 26)}
+        ${u.icon(sc.party ? 'party' : count ? 'paw' : sc.stepsMax > 1 ? 'compass' : 'scroll', 26)}
         <h2>${u.esc(sc.title)}${sc.stepTitle ? ' · ' + u.esc(sc.stepTitle) : ''}</h2>
         ${region ? `<span class="enc-place">${u.biomeIcon(region,20)}${u.esc(region.name)}</span>` : ''}
         <span class="scene-voice">${u.voiceToggle?.(20) || ''}</span>
       </div>
       <div class="enc-layout">
         <div class="enc-story">
-          <div class="enc-stage ${sc.enemies.length === 1 ? 'solo' : ''}">
+          <div class="enc-stage ${count === 1 ? 'solo' : !count ? 'enc-location' : ''}">
             ${bg ? `<img alt="" class="enc-land" src="${u.esc(bg)}">` : ''}
-            ${enemiesRow(sc, true)}
+            ${count ? enemiesRow(sc, true) : `<span class="enc-emblem">${u.icon(sc.icon || 'scroll', 60)}</span>`}
           </div>
           <p>${u.esc(sc.text)}</p>
-          ${chainHtml(sc)}${voteBar(sc)}${lowHpHtml()}
+          ${voteBar(sc)}${done ? '' : lowHpHtml()}
         </div>
-        <div class="enc-actions"><h3>¿Qué hacés?</h3>${optionsHtml(sc)}</div>
+        <div class="enc-actions">
+          ${chainHtml(sc)}
+          <h3>${done ? (sc.result.roll ? 'Resultado de la tirada' : 'Resultado') : '¿Qué hacés?'}</h3>
+          ${done ? resultHtml(sc) : optionsHtml(sc)}
+        </div>
       </div>
     </div>`;
   }
@@ -327,28 +333,7 @@
     if (!sc || !sc.options) return '<div class="modal"><div class="modal-body">Nada por acá.</div></div>';
     const region = A.Data.getById('regions', sc.regionId);
     const biome = (region && region.biome) || 'plains';
-    if ((sc.kind === 'creature' || sc.kind === 'night') && sc.enemies?.length && sc.stage !== 'result') {
-      return encounter(sc, region, biome);
-    }
-    return `
-      <div class="modal scene-modal is-${sc.kind} biome-${biome} ${sc.stepsMax > 1 ? 'is-chain' : ''} ${sc.party ? 'is-party' : ''}" role="dialog" aria-modal="true" aria-label="${U().esc(sc.title)}">
-        <div class="scene-art">
-          ${A.Scenes && region ? `<span class="scene-art-land">${A.Scenes.html(region)}</span>` : ''}
-          <span class="scene-art-icon">${U().icon(sc.icon || 'scroll', 64)}</span>
-          <span class="scene-art-place">${U().biomeIcon(region, 18)}<span>${U().esc(region ? region.name : '')}</span></span>
-          <span class="scene-art-kind">${sc.party ? `${U().icon('party', 14)}<span>En grupo</span>` : sc.kind === 'creature' || sc.kind === 'night' ? `${U().icon('paw', 14)}<span>Criatura</span>` : sc.stepsMax > 1 ? `${U().icon('compass', 14)}<span>Historia</span>` : `${U().icon('scroll', 14)}<span>Suceso</span>`}</span>
-          ${U().voiceToggle ? `<span class="scene-voice">${U().voiceToggle(20)}</span>` : ''}
-        </div>
-        <div class="scene-body">
-          <h2 class="scene-title">${U().esc(sc.title)}${sc.stepTitle ? `<small class="scene-subtitle">${U().esc(sc.stepTitle)}</small>` : ''}</h2>
-          ${chainHtml(sc)}
-          ${voteBar(sc)}
-          <p class="scene-text">${U().esc(sc.text)}</p>
-          ${enemiesRow(sc)}
-          ${sc.stage === 'result' && sc.result ? resultHtml(sc) : `${lowHpHtml()}${optionsHtml(sc)}`}
-        </div>
-      </div>
-    `;
+    return encounter(sc, region, biome);
   }
 
   // v3.1: la voz del narrador lee la escena (una vez cada parte)

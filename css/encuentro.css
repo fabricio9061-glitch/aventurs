@@ -46,3 +46,26 @@
   .modal.encounter .scene-opt .scene-opt-hint{font-size:13px}
   .enc-story>p{font-size:16px;padding:12px}
 }
+
+/* Sucesos, historias por pasos y desenlaces. */
+.enc-stage.enc-location{min-height:185px;align-items:center}
+.enc-emblem{display:grid;place-items:center;width:84px;height:84px;border-radius:50%;border:2px solid #ebc67e;background:var(--av-hide);box-shadow:var(--av-stitch),0 4px 8px #120a06aa}
+.encounter .enc-actions .scene-chain{margin:0 0 12px;gap:8px;flex-wrap:wrap;background:linear-gradient(110deg,#ffedc4,#dcb67c);color:#39220e}
+.encounter .enc-actions .scene-trail{margin:0 0 10px}
+.encounter .enc-actions .scene-preview{grid-column:1;gap:5px;margin-top:4px}
+.encounter .scene-opt .scene-preview .sp-side{border-radius:7px;padding:4px 6px;gap:5px;background:#e7dabd;color:#372614}
+.encounter .scene-preview .sp-side.is-bad{background:#f1d1b6}
+.encounter .scene-preview .sp-tag{color:#314d22}
+.encounter .scene-preview .is-bad .sp-tag{color:#812c1c}
+.encounter .enc-actions .scene-result{display:flex;flex-direction:column;gap:12px;flex:1;padding:16px;border:1px solid #92683c;border-radius:10px;background:#291b12}
+.encounter .scene-result .scene-choice{margin:0;color:#ffdf9f;font-size:16px}
+.encounter .scene-result .scene-roll{margin:0;border:1px solid #a88450;background:#1b150f;padding:14px}
+.encounter .scene-result .scene-roll-math{color:#f9e6c6;font-size:15px}
+.encounter .scene-result .is-ok .scene-roll-verdict{color:#b8ed87}
+.encounter .scene-result .is-fail .scene-roll-verdict{color:#ffab92}
+.encounter .scene-result .scene-outcome{margin:0;color:#ffebcf;font:19px/1.42 Georgia,serif}
+.encounter .scene-result .scene-actions{margin-top:auto;gap:10px;flex-wrap:wrap}
+.encounter .scene-result .scene-next{white-space:normal;justify-content:center}
+.encounter .scene-result .scene-group-who,.encounter .scene-result .scene-for{color:#ffe5b3}
+.encounter .scene-result .scene-group{background:#20150f}
+.enc-stage .scene-foes:has(>:nth-child(3)) .scene-foe{padding-inline:4px}
