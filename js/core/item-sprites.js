@@ -1819,7 +1819,7 @@
   function dataUrl(itemOrId) {
     const it = resolveItem(itemOrId);
     if (!it) return '';
-    // v3.169.0: dibujo en estilo B si el objeto lo tiene (js/core/objetos-b.js)
+    // v3.171.0: dibujo en estilo B si el objeto lo tiene (js/core/objetos-b.js)
     const b = A.ObjetosB && A.ObjetosB.src(it);
     if (b) return b;
     const sh = shapeOf(it);

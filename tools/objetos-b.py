@@ -2,7 +2,7 @@
 """Aventurs — corta una grilla 4x4 de objetos en estilo B (Higgsfield) en 16 PNG.
 
 Uso:
-  python3 tools/objetos-b.py grilla.png id1,id2,...,id16 [--alfa=110] [--fino=id,id]
+  python3 tools/objetos-b.py grilla.png id1,id2,...,id16 [grilla2.png ids2 ...] [--alfa=110] [--fino=id,id]
   python3 tools/objetos-b.py --lista     (actualiza js/core/objetos-b.js)
 
 Cada celda (192 px en una imagen de 768) se pasa por rembg (isnet-general-use),
@@ -17,6 +17,7 @@ from scipy import ndimage
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'assets', 'objetos-b')
+solo = set()
 SIZE = 96
 
 def fondo(px):
@@ -36,11 +37,17 @@ def fondo(px):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
-    grid, ids = args[0], args[1].split(',')
     alfa = int(opts.get('alfa', 110))
     fino = set(opts.get('fino', '').split(','))
+    global solo
+    solo = set(opts.get('solo-rembg', '').split(','))  # ids donde el fondo no es gris parejo
     from rembg import remove, new_session
     ses = new_session('isnet-general-use')
+    for grid, ids in zip(args[0::2], args[1::2]):
+        cortar(grid, ids.split(','), ses, remove, alfa, fino)
+
+
+def cortar(grid, ids, ses, remove, alfa, fino):
     img = Image.open(grid).convert('RGB')
     n = 4
     cw, ch = img.width // n, img.height // n
@@ -56,8 +63,11 @@ def main():
         a = np.array(cut.getchannel('A')) > lim
         # además: lo que NO es fondo gris conectado al borde también es dibujo
         # (rembg a veces se come el relleno de cosas blancas: colmillos, perlas, huesos)
-        a |= ~fondo(np.array(cell).astype(int))
+        if iid not in solo:
+            a |= ~fondo(np.array(cell).astype(int))
         a = ndimage.binary_opening(a, iterations=1)
+        # las líneas de la grilla quedan pegadas al borde de la celda: se borra una franja
+        a[:8, :] = False; a[-8:, :] = False; a[:, :8] = False; a[:, -8:] = False
         lab, nl = ndimage.label(a)
         if nl > 1:  # saca motitas sueltas
             sizes = ndimage.sum(a, lab, range(1, nl + 1))
