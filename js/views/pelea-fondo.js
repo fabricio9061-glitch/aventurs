@@ -1167,7 +1167,15 @@
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
     return landscapes.has(seed) ? seed : null;
   }
+  // v3.154.4: lugares donde el dibujo no coincide con el bioma: bajo el agua suben
+  // burbujas (no llueve), adentro de edificios no llueve, y el cráter es de hielo y luz.
+  const CLIMATE_OF = {
+    abismo_marino: 'bubbles', fosa_leviatan: 'bubbles', altar_cthulhu: 'bubbles',
+    refugio_resistencia: 'dust', torre_datos: 'dust', nucleo_omega: 'dust',
+    crater_luminoso: 'stars',
+  };
   function climate(id) {
+    if (CLIMATE_OF[id]) return CLIMATE_OF[id];
     const biome = A.Data?.getById?.('regions',id)?.biome;
     if (['picos_helados','tundra_eterna','trono_escarcha','cumbre_mundo'].includes(id)) return 'snow';
     if (['volcano','hell'].includes(biome)) return 'ash';

@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.154.4 — El clima de cada pelea según el lugar
+
+- Pedido de Anibal (revisar los escenarios de las batallas): se revisaron los 103 lugares y los 31 jefes; todos cargan su fondo correcto. Lo que estaba mal era el clima animado encima del dibujo:
+  - En la Fosa del Leviatán, el Abismo Marino y el Altar de Cthulhu, que son bajo el agua, llovía. Ahora suben burbujas.
+  - En el Refugio de la Resistencia, la Torre de Datos y el Núcleo Omega, que son lugares cerrados, llovía adentro. Ahora queda polvo en el aire.
+  - En el Cráter Luminoso, que es de hielo y aurora, caían brasas naranjas de volcán. Ahora suben chispas de luz.
+
 ## Versión 3.154.3 — Nombres enteros al vender
 
 - Pedido de Anibal: en la lista para vender, los nombres largos se cortaban a mitad de palabra ("Pocio / n de curac / ión") porque la cantidad y el precio les sacaban lugar. Ahora el nombre va arriba a todo lo ancho y abajo quedan la descripción, la cantidad y el precio.
