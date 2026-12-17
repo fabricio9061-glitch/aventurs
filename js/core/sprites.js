@@ -4864,7 +4864,61 @@
   "hero:driade": 282
 };
   const hdSheets = new Map(), hdFrames = new Map(), hdSpecs = new Map();
+  // v3.155.0: figuras en estilo B (js/core/figuras-b.js). Se cambia el dibujo de
+  // píxeles por el PNG pintado; elite y brillante se tiñen al cargar (upgradeFigure).
+  const bSpecs = new Map(), bFrames = new Map();
+  function figBId(spec) {
+    const B = A.FigurasB;
+    if (!B || !spec) return null;
+    const id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    return id && B.ids.has(id) ? id : null;
+  }
+  function bTag(markup, spec) {
+    const id = figBId(spec);
+    if (!id) return null;
+    const url = 'assets/figuras-b/' + id + '.png?v=' + A.FigurasB.v;
+    let out = markup.replace('class="px-sprite', 'class="px-sprite px-b')
+      .replace(/(<img[^>]*?) src="[^"]*"/g, '$1 src="' + url + '"');
+    const tone = spec.elite ? 2 : spec.shiny ? 1 : 0;
+    if (tone && A.CreatureArt && A.CreatureArt[spec.artId]) {
+      const key = id + ':' + tone;
+      bSpecs.set(key, { spec, url });
+      out = out.replace('<span ', '<span data-figure-b="' + key + '" ');
+    }
+    return out;
+  }
+  function bRender(key) {
+    if (!bFrames.has(key)) {
+      const { spec, url } = bSpecs.get(key);
+      bFrames.set(key, new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => {
+          const cv = document.createElement('canvas');
+          cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+          const ctx = cv.getContext('2d', { willReadFrequently: true });
+          ctx.drawImage(im, 0, 0);
+          const img = ctx.getImageData(0, 0, cv.width, cv.height), px = img.data;
+          const tint = artTint(spec, artColors(A.CreatureArt[spec.artId]));
+          const memo = new Map();
+          for (let k = 0; k < px.length; k += 4) {
+            if (!px[k+3]) continue;
+            const v = (px[k]<<16) | (px[k+1]<<8) | px[k+2];
+            if (!memo.has(v)) memo.set(v, tint([px[k], px[k+1], px[k+2]]));
+            px.set(memo.get(v), k);
+          }
+          ctx.putImageData(img, 0, 0);
+          resolve(cv.toDataURL('image/png'));
+        };
+        im.onerror = reject;
+        im.src = url;
+      }));
+    }
+    return bFrames.get(key);
+  }
+
   function hdTag(markup, spec, size) {
+    const b = bTag(markup, spec);
+    if (b) return b;
     if ((size < 64 && spec.artId !== 'lobo') || (!spec.artId && !spec.raceArt)) return markup;
     const slot = hdIndex[figureId(spec)];
     if (!Number.isInteger(slot)) return markup;
@@ -4970,6 +5024,15 @@
   // descarga o el navegador bloquea el lienzo, queda el dibujo original.
   async function upgradeFigure(event) {
     const node = event.target?.parentElement;
+    const bKey = node?.dataset?.figureB;
+    if (bKey && bSpecs.has(bKey)) {
+      delete node.dataset.figureB;
+      try {
+        const url = await bRender(bKey);
+        if (node.isConnected) Array.from(node.children).forEach(im => { if (im.tagName === 'IMG') im.src = url; });
+      } catch (_) { bFrames.delete(bKey); }
+      return;
+    }
     const key = node?.dataset?.figure;
     if (!key || !hdSpecs.has(key)) return;
     delete node.dataset.figure;
@@ -5065,7 +5128,9 @@
   }
 
   function npcHtml(npc, opts = {}) {
-    return spriteTag(urlForSpec(npcSpec(npc)), opts.size || 48, ['px-npc', opts.cls || ''].filter(Boolean).join(' '));
+    const spec = npcSpec(npc);
+    const tag = spriteTag(urlForSpec(spec), opts.size || 48, ['px-npc', opts.cls || ''].filter(Boolean).join(' '));
+    return bTag(tag, spec) || tag;
   }
 
   function heroSpec(raceId, weaponKind, frame) {

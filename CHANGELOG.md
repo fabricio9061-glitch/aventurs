@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.155.0 — Muestras del estilo B en las figuras
+
+- Pedido de Anibal: primeras figuras pintadas en el estilo B (el mismo de los fondos que elegiste), sin fondo y con una respiración suave. Por ahora son muestras: el lobo, el basilisco, el dragón de la tormenta, el héroe humano y Borgan el mercader. El resto sigue igual hasta que des el visto bueno.
+
 ## Versión 3.154.3 — Nombres enteros al vender
 
 - Pedido de Anibal: en la lista para vender, los nombres largos se cortaban a mitad de palabra ("Pocio / n de curac / ión") porque la cantidad y el precio les sacaban lugar. Ahora el nombre va arriba a todo lo ancho y abajo quedan la descripción, la cantidad y el precio.
