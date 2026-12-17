@@ -21,7 +21,9 @@
   user-select: none;
 }
 .sl-row:hover { background: rgba(242, 207, 115, 0.22); border-color: #e2c78c; }
-.sl-row:active { transform: translateY(1px); }
+/* v3.171.2: al apretar no se mueve (antes bajaba 1px y, si la lista estaba justa, aparecía la barra
+   de scroll, la lista pasaba a 2 columnas y el objeto se escapaba del mouse: la espiga dorada) */
+.sl-row:active { box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.28); }
 .sl-row.is-in { background: #fff3d2; border-color: #e0c27e; }
 .sl-row.is-all { background: #f1ead9; border-color: #dccfae; }
 .sl-row.is-all .sl-sprite > :first-child, .sl-row.is-all .sl-tx { opacity: 0.55; }
