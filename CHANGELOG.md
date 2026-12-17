@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.155.0 — Escenarios de pelea nuevos
+
+- Pedido de Anibal (rehacer los escenarios de las batallas con el estilo B que eligió): se dibujaron de nuevo los fondos de pelea de los 103 lugares, incluidas las guaridas de los jefes y los cuatro momentos del día del Bosque Sombrío. Ahora todos tienen el mismo estilo, más detallado y con el suelo libre para que se vean bien los personajes.
+
 ## Versión 3.154.4 — El clima de cada pelea según el lugar
 
 - Pedido de Anibal (revisar los escenarios de las batallas): se revisaron los 103 lugares y los 31 jefes; todos cargan su fondo correcto. Lo que estaba mal era el clima animado encima del dibujo:
