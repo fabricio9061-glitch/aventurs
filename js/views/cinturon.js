@@ -73,7 +73,13 @@
     if (['senal_orbital','bombardeo_orbital'].includes(s.id) && A.BattleArt?.mountShip) {
       if (!shipIcon) {
         const box = document.createElement('span');
-        if (A.BattleArt.mountShip(box)) shipIcon = box.firstChild.toDataURL();
+        // v3.165.1: la nave ahora puede venir como <img> (efectos B) y no como <canvas>; si falla, ícono común
+        try {
+          if (A.BattleArt.mountShip(box)) {
+            const el = box.querySelector('canvas, img');
+            shipIcon = el ? (el.toDataURL ? el.toDataURL() : el.getAttribute('src') || '') : '';
+          }
+        } catch (e) { shipIcon = ''; }
       }
       if (shipIcon) return `<img class="cbt-ship" alt="" src="${shipIcon}" width="${size}">`;
     }
