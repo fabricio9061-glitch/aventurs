@@ -131,3 +131,13 @@
 .market .ix-list .ix-rows.fit-2 .ix-row:not(.ix-recipe) .ix-price{grid-column:2/-1;grid-row:2}
 .market .is-buy .ix-list .ix-rows.fit-3 .ix-row .ix-price{grid-column:auto;grid-row:auto}
 .market .shop-side.is-tighter .shop-detail .shop-detail-desc{display:block}
+/* v3.154.3: en Vender, el nombre usa todo el ancho de la tarjeta (antes la cantidad y el precio
+   lo apretaban y se cortaba a mitad de palabra: "Pocio/n"). Abajo: descripción, cantidad, marca y precio. */
+.market .sell3 .ix-rows:not(.fit-2) .sl-row{grid-template-columns:38px minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;row-gap:1px;align-items:center}
+.market .sell3 .ix-rows:not(.fit-2) .sl-sprite{grid-column:1;grid-row:1/3;align-self:center}
+.market .sell3 .ix-rows:not(.fit-2) .sl-tx{display:contents}
+.market .sell3 .ix-rows:not(.fit-2) .sl-tx b{grid-column:2/-1;grid-row:1;align-self:end}
+.market .sell3 .ix-rows:not(.fit-2) .sl-tx small{grid-column:2;grid-row:2;min-width:0;align-self:start}
+.market .sell3 .ix-rows:not(.fit-2) :is(.sl-have,.ix-mark,.ix-price){grid-row:2}
+.market .sell3 .ix-rows:not(.fit-2) .sl-row.is-all :is(.sl-tx b,.sl-tx small){opacity:.55}
+.market .sell3 .sl-row .sl-tx b{overflow-wrap:break-word;hyphens:auto}

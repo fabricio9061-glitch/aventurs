@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.154.3 — Nombres enteros al vender
+
+- Pedido de Anibal: en la lista para vender, los nombres largos se cortaban a mitad de palabra ("Pocio / n de curac / ión") porque la cantidad y el precio les sacaban lugar. Ahora el nombre va arriba a todo lo ancho y abajo quedan la descripción, la cantidad y el precio.
+
 ## Versión 3.154.2 — Márgenes del equipo en la ficha
 
 - Pedido de Anibal: en la ficha del héroe, cada objeto equipado tenía una placa oscura que llegaba hasta el borde del dibujo y el nombre quedaba pegado a su cuadro. Se sacó la placa y el nombre tiene más aire.
