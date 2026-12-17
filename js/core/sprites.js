@@ -3742,8 +3742,8 @@
   }
 
   /** Forma + colores finales de un enemigo (especie, o automática, más lo cambiado en el editor). */
-  // Usar los planos originales de v3.107.1 también para el lobo. Conservar los retratos modernos.
-  const CLASSIC_CREATURES = true;
+  // v3.154.1: pedido de Anibal, vuelven los dibujos nuevos (bestiario-*.js). En true usa los planos viejos de v3.107.1.
+  const CLASSIC_CREATURES = false;
   function specFor(enemy) {
     const e = enemy || {};
     const ov = (e.sprite && typeof e.sprite === 'object') ? e.sprite : {};
