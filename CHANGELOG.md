@@ -8,6 +8,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - El ángel y el hada mueven las alas.
 - Tu kitsune mueve las colas y parpadea, en todas sus etapas de 1 a 9 colas. Con 9 colas el fuego azul de las puntas se mueve.
 - Tu kitsune muestra sus colas también fuera de la pelea.
+- Pedido de Anibal: el héroe alien tiene figura nueva, un alien gris con armadura de runas celestes y espada.
 
 ## Versión 3.171.0 — Todos los objetos en estilo B
 
