@@ -13,6 +13,24 @@
 .fx-layer > .fx-b.is-beam { background-size: 100% 100%; animation: fxb-beam var(--ms) ease-out both; }
 .fx-layer > .fx-b.is-pillar { background-size: 100% 100%; animation: fxb-pillar var(--ms) ease-out both; }
 .fx-layer > .fx-b.is-seal { animation: fxb-seal var(--ms) ease-out both; }
+/* tiras de cuadros con movimiento propio: el cuadro avanza mientras se mueve */
+.fx-layer > .fx-b.is-strip.is-fly { animation: fxb-fly var(--ms) linear both, fxb-strip 280ms steps(var(--n), end) infinite; }
+.fx-layer > .fx-b.is-strip.is-beam { background-size: calc(var(--n) * 100%) 100%; animation: fxb-beam var(--ms) ease-out both, fxb-strip 260ms steps(var(--n), end) infinite; }
+.fx-layer > .fx-b.is-strip.is-pillar { background-size: calc(var(--n) * 100%) 100%; animation: fxb-strip var(--ms) steps(var(--n), end) both, fxb-fade var(--ms) linear both; }
+.fx-layer > .fx-b.is-strip.is-seal { animation: fxb-strip var(--ms) steps(var(--n), end) both, fxb-spin var(--ms) linear both; }
+.fx-layer > .fx-b.is-ship { background-size: 100% 100%; animation: none; }
+@keyframes fxb-spin { from { rotate: -20deg; } to { rotate: 25deg; } }
+
+/* Quemado, veneno, sangrado, frío, electrizado y maldición: dibujo B que se repite mientras dura */
+.cb-aura.has-b { left: 8%; right: 8%; top: 38%; bottom: 0; background-repeat: no-repeat; background-size: 400% 100%;
+  image-rendering: pixelated; animation: fxb-strip 720ms steps(4, end) infinite; --n: 4; opacity: .82; }
+.cb-aura.has-b i { display: none; }
+.cb-aura.has-b.is-fire { background-image: url("../assets/efectos-b/aura-fire.png?v=2"); }
+.cb-aura.has-b.is-poison { background-image: url("../assets/efectos-b/aura-poison.png?v=2"); animation-duration: 900ms; }
+.cb-aura.has-b.is-bleed { background-image: url("../assets/efectos-b/aura-bleed.png?v=2"); animation-duration: 820ms; }
+.cb-aura.has-b.is-cold { background-image: url("../assets/efectos-b/aura-cold.png?v=2"); animation-duration: 1000ms; }
+.cb-aura.has-b.is-shock { background-image: url("../assets/efectos-b/aura-shock.png?v=2"); animation-duration: 480ms; }
+.cb-aura.has-b.is-curse { background-image: url("../assets/efectos-b/aura-curse.png?v=2"); animation-duration: 1000ms; }
 
 /* escudos y lo que tapa al personaje: que se lo siga viendo */
 .fx-layer > .fx-b.is-soft { filter: opacity(.78); }

@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.160.0 — Efectos de pelea animados y los que faltaban
+
+- Pedido de Anibal: los efectos que eran una imagen quieta ahora se animan cuadro a cuadro. Los golpes y las pasivas aparecen desde el centro y se deshacen en cuadraditos, los círculos mágicos se dibujan girando, los escudos suben desde el suelo, los proyectiles titilan mientras vuelan y los rayos corren.
+- Quemado, veneno, sangrado, frío, electrizado y maldición se ven sobre la criatura con dibujos nuevos que se mueven mientras dura el estado.
+- La nave del alienígena (Apoyo orbital) está dibujada de nuevo en estilo B.
+- También son nuevos las chispas del golpe, el polvo al tirarse a pegar, el aro de las mejoras (Guardia, Vigor...), debilitado, miedo, ceguera, silencio, aturdido y el alma que sale cuando cae una criatura.
+- Las habilidades de las criaturas muestran el círculo mágico nuevo del color de su habilidad.
+
 ## Versión 3.159.0 — Nueva aventura rearmada y fondo nuevo
 
 - Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.
