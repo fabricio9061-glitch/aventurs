@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.166.0 — Ficha de objeto nueva, oscura y con el dibujo grande
+
+- Pedido de Anibal: la ficha de cada objeto ahora es toda oscura, como el resto del estilo nuevo. A la izquierda va el dibujo grande y centrado, con el nombre y sus chapitas; a la derecha, qué te da, la comparación con lo que tenés puesto y para qué sirve.
+- Al ser más ancha entra entera sin scroll, y ya no repite la línea de números arriba cuando la lista de "Qué te da" los explica.
+
 ## Versión 3.165.2 — La chapita "Mejor" se lee bien
 
 - Pedido de Anibal: en la ficha de un objeto, la chapita "Mejor" al lado del nombre se veía borrosa. Ahora es una pastilla verde nítida con letra clara. "Peor", "Puesto" y "Parecido" también se ven limpias.
