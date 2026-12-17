@@ -19,14 +19,14 @@
     return (h && h.name) || res.by || 'Tu compañero';
   }
 
-  function enemiesRow(sc) {
+  function enemiesRow(sc, featured = false) {
     // v3.3: en grupo, una escena que puede terminar en pelea ya sabe contra qué (sc.foes)
     const sure = sc.enemies && sc.enemies.length;
     const list = sure ? sc.enemies : (sc.foes && sc.foes.length && sc.stage !== 'result' ? sc.foes : null);
     if (!list) return '';
     const max = sc.party ? 7 : 4;
     const shown = list.slice(0, max);
-    const size = shown.length === 1 ? 72 : shown.length === 2 ? 60 : shown.length <= 4 ? 48 : 40;
+    const size = featured ? (shown.length === 1 ? 192 : shown.length === 2 ? 112 : 72) : shown.length === 1 ? 72 : shown.length === 2 ? 60 : shown.length <= 4 ? 48 : 40;
     const words = A.Encounter && A.Encounter.describeGroup ? A.Encounter.describeGroup(list) : '';
     const note = !sure
       ? `<p class="scene-foes-note">Si terminan peleando, es contra ${U().esc(words)}.</p>`
@@ -291,10 +291,45 @@
     return `<div class="scene-warn">${U().icon('skull', 16)}<span>Te queda poca vida (${p.hp}): si algo sale mal, podés morir.</span></div>`;
   }
 
+  function encounter(sc, region, biome) {
+    const u = U();
+    const bg = A.ArenaBg?.url(biome, sc.regionId);
+    return `<div class="modal scene-modal encounter is-${sc.kind} ${sc.party ? 'is-party' : ''}" role="dialog" aria-modal="true" aria-label="${u.esc(sc.title)}">
+      <div class="enc-head">
+        ${u.icon(sc.party ? 'party' : 'paw', 26)}
+        <h2>${u.esc(sc.title)}${sc.stepTitle ? ' · ' + u.esc(sc.stepTitle) : ''}</h2>
+        ${region ? `<span class="enc-place">${u.biomeIcon(region,20)}${u.esc(region.name)}</span>` : ''}
+        <span class="scene-voice">${u.voiceToggle?.(20) || ''}</span>
+      </div>
+      <div class="enc-layout">
+        <div class="enc-story">
+          <div class="enc-stage ${sc.enemies.length === 1 ? 'solo' : ''}">
+            ${bg ? `<img alt="" class="enc-land" src="${u.esc(bg)}">` : ''}
+            ${enemiesRow(sc, true)}
+          </div>
+          <p>${u.esc(sc.text)}</p>
+          ${chainHtml(sc)}${voteBar(sc)}${lowHpHtml()}
+        </div>
+        <div class="enc-actions"><h3>¿Qué hacés?</h3>${optionsHtml(sc)}</div>
+      </div>
+    </div>`;
+  }
+
+  function fitEncounter(el) {
+    if (!el || !el.isConnected) return;
+    el.style.zoom = '1';
+    const rect = el.getBoundingClientRect();
+    el.style.zoom = Math.min(1, (window.innerHeight - 40) / rect.height,
+      (window.innerWidth - 40) / rect.width);
+  }
+
   function render(sc) {
     if (!sc || !sc.options) return '<div class="modal"><div class="modal-body">Nada por acá.</div></div>';
     const region = A.Data.getById('regions', sc.regionId);
     const biome = (region && region.biome) || 'plains';
+    if ((sc.kind === 'creature' || sc.kind === 'night') && sc.enemies?.length && sc.stage !== 'result') {
+      return encounter(sc, region, biome);
+    }
     return `
       <div class="modal scene-modal is-${sc.kind} biome-${biome} ${sc.stepsMax > 1 ? 'is-chain' : ''} ${sc.party ? 'is-party' : ''}" role="dialog" aria-modal="true" aria-label="${U().esc(sc.title)}">
         <div class="scene-art">
@@ -347,6 +382,11 @@
   let lastOptsSig = '';
   let armAt = 0;
   function bind(overlay, sc) {
+    const panel = overlay.querySelector('.scene-modal.encounter');
+    if (panel) {
+      requestAnimationFrame(() => fitEncounter(panel));
+      document.fonts?.ready.then(() => fitEncounter(panel));
+    }
     speak(sc);
     const sig = sc && sc.stage === 'choose' ? `${sc.title}|${(sc.options || []).map((o) => o.key || o.label).join(',')}` : '';
     if (sig && sig !== lastOptsSig) armAt = Date.now() + 450;
@@ -379,6 +419,8 @@
       setTimeout(() => { try { next.focus({ preventScroll: true }); } catch (e) {} }, 50);
     }
   }
+
+  if (window.addEventListener) window.addEventListener('resize', () => fitEncounter(document.querySelector('.scene-modal.encounter')));
 
   A.ModalViews = A.ModalViews || {};
   A.ModalViews.event = { render, bind, blocking: true };
