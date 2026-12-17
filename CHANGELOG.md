@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.154.2 — Márgenes del equipo en la ficha
+
+- Pedido de Anibal: en la ficha del héroe, cada objeto equipado tenía una placa oscura que llegaba hasta el borde del dibujo y el nombre quedaba pegado a su cuadro. Se sacó la placa y el nombre tiene más aire.
+
 ## Versión 3.154.1 — Vuelven los dibujos nuevos de las criaturas
 
 - Pedido de Anibal: se sacaron otra vez los dibujos viejos de las criaturas y vuelven los nuevos en las 257, en el bestiario, la exploración y las batallas.

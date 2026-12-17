@@ -336,3 +336,10 @@
 .sb.fm .sb-slot.is-filled {border-color:#987640;background:linear-gradient(#372e24,#2a2119)}
 .sb.fm .fc-stats .sb-stat-label {color:#debf83}
 .sb.fm .fm-vitals .char-passive {background:#1d1610;border-radius:5px}
+
+/* v3.154.2: los cuadros del equipo en la ficha ya no llevan la placa oscura que llegaba
+   hasta el borde (venía de taller.css). Queda el cuadro del dibujo y el nombre con aire. */
+.sb.fm .fm-doll { padding:9px 10px; }
+.sb.fm .fm-doll .fc-col .fc-eq,
+.sb.fm .fm-doll .fc-col .fc-eq:not(.is-empty):not(:hover) { background:none; box-shadow:none; border:0; }
+.sb.fm .fm-doll .fc-col .fc-eq-name { padding:3px 7px; border-radius:5px; max-width:calc(100% - 4px); }
