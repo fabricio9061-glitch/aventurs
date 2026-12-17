@@ -4889,6 +4889,12 @@
     let out = markup.replace('class="px-sprite', 'class="px-sprite px-b' + (A.FigurasB.big && A.FigurasB.big.has(id) ? ' px-big' : ''))
       .replace(/(<img[^>]*?) src="[^"]*"/g, '$1 src="' + url + '"');
     const tone = spec.elite ? 2 : spec.shiny ? 1 : 0;
+    // Segundo cuadro (parpadeo, cola, alas o fuego): va en px-f1 y el CSS lo alterna.
+    const anim = A.FigurasB.anim && A.FigurasB.anim[id];
+    if (anim && !tone && out.includes('class="px-f1"')) {
+      out = out.replace('class="px-sprite px-b', 'class="px-sprite px-b px-b-' + anim)
+        .replace(/(<img class="px-f1"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-b.png?v=' + A.FigurasB.v + '"');
+    }
     if (tone && A.CreatureArt && A.CreatureArt[spec.artId]) {
       const key = id + ':' + tone;
       bSpecs.set(key, { spec, url });
