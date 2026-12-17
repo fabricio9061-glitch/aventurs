@@ -125,22 +125,25 @@
 .cb-land.climate-stars > i { background: #d5f7ff; box-shadow: 6vw -2vh white, -6vw 8vh #bee5ff; }
 
 /* La precipitación cambia según el entorno. */
-.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow) > span::before,
-.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow) > span::after {
+.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow,.climate-bubbles) > span::before,
+.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow,.climate-bubbles) > span::after {
   background-image: radial-gradient(circle at 16% 25%, var(--mote) 1.4px,transparent 2px),
     radial-gradient(circle at 60% 67%, var(--mote) 1px, transparent 2px),
     radial-gradient(circle at 79% 12%, var(--mote) 1px, transparent 1.6px);
   animation-duration: 4s;
 }
-.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow) > span::after {
+.cb-land.weather-rain:is(.climate-stars,.climate-dust,.climate-ash,.climate-snow,.climate-bubbles) > span::after {
   animation-duration: 6.5s;
 }
 .cb-land.climate-snow { --mote: #f4ffff; }
 .cb-land.climate-ash { --mote: #ffa24a; }
 .cb-land.climate-stars { --mote: #affaff; }
 .cb-land.climate-dust { --mote: #fbd89999; }
-.cb-land.weather-rain:is(.climate-stars,.climate-ash) > span::before,
-.cb-land.weather-rain:is(.climate-stars,.climate-ash) > span::after { animation-direction: reverse; }
+/* v3.154.4: bajo el agua, burbujas que suben en vez de lluvia y luciérnagas */
+.cb-land.climate-bubbles { --mote: #d8f6ffcc; }
+.cb-land.climate-bubbles > i { width: 4px; height: 4px; border-radius: 50%; background: transparent; border: 1px solid #c9f3ffcc; box-shadow: 9vw 4vh 0 -1px #c9f3ff88, -7vw 9vh 0 -1px #c9f3ff88; }
+.cb-land.weather-rain:is(.climate-stars,.climate-ash,.climate-bubbles) > span::before,
+.cb-land.weather-rain:is(.climate-stars,.climate-ash,.climate-bubbles) > span::after { animation-direction: reverse; }
 
 /* Evitar el muestreo suave en retratos ampliados durante la pelea. */
 .cb-arena .cb-sprite > .px-sprite > img {

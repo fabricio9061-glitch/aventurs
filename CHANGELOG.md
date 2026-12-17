@@ -2,9 +2,22 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.155.0 — Muestras del estilo B en las figuras
+## Versión 3.156.0 — Figuras nuevas en estilo B
 
-- Pedido de Anibal: primeras figuras en el estilo B (pixel art con los colores apagados de los fondos que elegiste), sin fondo y con una respiración suave. Por ahora son muestras: el lobo, el basilisco, el dragón de la tormenta, el héroe humano y Borgan el mercader. El resto sigue igual hasta que des el visto bueno.
+- Pedido de Anibal: se dibujaron de nuevo todas las figuras en el estilo B, pixel art con los colores apagados de los fondos nuevos. Son las 257 criaturas, las 18 razas del héroe y los 47 personajes de los pueblos, cada una sin fondo, de cuerpo entero y todas del mismo tamaño en la pelea. Respiran suave y las que vuelan flotan.
+- Las criaturas élite y las brillantes siguen teniendo su color distinto.
+- Ojo: el héroe ahora tiene el arma dibujada fija, así que ya no cambia al equipar otra arma. Las variantes de colas del kitsune usan el mismo dibujo.
+
+## Versión 3.155.0 — Escenarios de pelea nuevos
+
+- Pedido de Anibal (rehacer los escenarios de las batallas con el estilo B que eligió): se dibujaron de nuevo los fondos de pelea de los 103 lugares, incluidas las guaridas de los jefes y los cuatro momentos del día del Bosque Sombrío. Ahora todos tienen el mismo estilo, más detallado y con el suelo libre para que se vean bien los personajes.
+
+## Versión 3.154.4 — El clima de cada pelea según el lugar
+
+- Pedido de Anibal (revisar los escenarios de las batallas): se revisaron los 103 lugares y los 31 jefes; todos cargan su fondo correcto. Lo que estaba mal era el clima animado encima del dibujo:
+  - En la Fosa del Leviatán, el Abismo Marino y el Altar de Cthulhu, que son bajo el agua, llovía. Ahora suben burbujas.
+  - En el Refugio de la Resistencia, la Torre de Datos y el Núcleo Omega, que son lugares cerrados, llovía adentro. Ahora queda polvo en el aire.
+  - En el Cráter Luminoso, que es de hielo y aurora, caían brasas naranjas de volcán. Ahora suben chispas de luz.
 
 ## Versión 3.154.3 — Nombres enteros al vender
 
