@@ -94,3 +94,5 @@
   .world2.expedition .ztabs { padding: 7px; }
   .expedition .ztab { font-size: 13px; padding: 5px; }
 }
+/* v3.170.0: botones grandes con dibujo en estilo B */
+.act2-icon img.act-b { width: 100%; height: 100%; object-fit: contain; image-rendering: auto; filter: brightness(1.2) saturate(1.3) drop-shadow(0 0 1px rgba(255,232,190,.5)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }

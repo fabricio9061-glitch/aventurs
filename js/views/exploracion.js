@@ -52,6 +52,9 @@
       <path fill="#fff6bd" d="M22 2h4v5h-4zM2 7h5v5H2zm39 0h5v5h-5z"/>`
   };
   function symbol(key){
+    // v3.170.0: dibujo en estilo B si existe (assets/iconos-ui-b/act-<key>.png)
+    const b=A.IconosUIB?.act(key);
+    if(b)return b;
     return `<svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true" shape-rendering="crispEdges">${drawings[key]}</svg>`;
   }
   function panorama(region,world){
