@@ -96,7 +96,7 @@
     },
     cthulhu: {
       l: 'Mirarlo te vuelve loco', mode: 'flank', pose: 'giant',
-      scene: () => el('sc-ruins-sunk') + many('sc-twinkle sc-eye', 12, { y: (k) => 8 + Math.round(rnd(k, 8) * 48) }) + many('sc-rise sc-bubble', 14, { y: () => 100 }) + el('sc-madness'),
+      scene: () => el('sc-ruins-sunk') + many('sc-twinkle sc-eye', 9, { x: (k) => (k % 2 ? 66 : 4) + Math.round(rnd(k, 1) * 28), y: (k) => 8 + Math.round(rnd(k, 8) * 44), s: 1.2 }) + many('sc-rise sc-bubble', 14, { y: () => 100 }) + el('sc-madness'),
       // v3.117: sin agua adelante; con el dibujo nuevo y el fondo del altar quedaba un rectángulo oscuro tapándolo.
     },
     demonio_mayor: {

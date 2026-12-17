@@ -1186,10 +1186,12 @@
       return URL.createObjectURL(new Blob([u8], { type: 'image/png' }));
     } catch (e) { return ''; }
   }
+  // v3.152.1: fondos cambiados después: otro ?v= para que nadie vea el viejo guardado
+  const NEW_ART = { altar_cthulhu: 5 };
   /** La dirección de la imagen de un fondo ('' si no hay o no se pudo pintar). */
   function url(kind, seed) {
     const id = landscape(kind, seed);
-    if (id) return `assets/escenarios/${id}.webp?v=4`;
+    if (id) return `assets/escenarios/${id}.webp?v=${NEW_ART[id] || 4}`;
     if (isShadowForest(kind, seed)) return `assets/escenarios/bosque_sombrio-${dayPhase()}.webp?v=3`;
     const draw = ART[kind];
     if (!draw) return '';

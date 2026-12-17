@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.152.1 — Fondo nuevo y ojos de Cthulhu
+
+- Los ojos que se abren en lo oscuro detrás de Cthulhu parecían puntitos verdes y negros. Ahora son más grandes, con forma de ojo, brillo y pupila de rendija que mira a los costados, y parpadean. Se rojizan cuando se enfurece.
+- Ya no aparecen encima de Cthulhu: quedan a los costados de la escena.
+- Fondo nuevo del Altar de Cthulhu (hecho con Canva y elegido por Anibal): un trono de piedra negra con runas verdes en el fondo del mar, más oscuro, para que Cthulhu y los personajes resalten.
+
 ## Versión 3.152.0 — Cthulhu más difícil
 
 - Cthulhu era muy fácil, sobre todo en grupo: solo pegaba a uno por vez. Ahora tiene **Tentáculos de R'lyeh**: azota a todos a la vez y el que no lo resiste queda atrapado.
