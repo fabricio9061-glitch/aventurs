@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.170.1 — Chapitas alineadas
+
+- Pedido de Anibal: las chapitas que tienen algo escrito abajo (PIERDE TURNO, −2 DEF) quedaban más arriba que las demás. Ahora todos los cuadritos están a la misma altura y lo escrito cuelga abajo.
+
 ## Versión 3.170.0 — Botones del juego en estilo B
 
 - Pedido de Anibal: todos los íconos de la interfaz pasan al mismo estilo del arte nuevo (pixel art detallado, colores apagados): barra de arriba (música, sonido, Grupo, Intercambiar, Bestiario, Menú), barras de vida, maná, comida y XP, botones de los habitantes (Comercia, Lucirse, Alquimia, Encargos), Misiones, Crónicas, el menú, la ficha y los hechizos fuera de pelea.
