@@ -1,0 +1,770 @@
+espada_recluta|plain iron recruit shortsword
+arco_rama|crooked branch wooden bow
+cuchillo_caza|hunting knife with antler handle
+hacha_escamas|hand axe with green scaly blade
+punal_sangre|curved dagger with blood red blade
+martillo_minero|miner's pick hammer with wooden handle
+garrote_hueso|club made from a big femur bone
+maza_engranajes|brass mace with a gear-shaped head
+porra_piedra|stone-headed cudgel tied with rope
+colmillo_lobo|dagger made from a large wolf fang
+punal_obsidiana|black obsidian glass dagger
+varita_engranajes|brass clockwork wand with small gears
+cetro_plasma|metal scepter with glowing green plasma orb
+baston_ascuas|gnarled wooden staff with glowing ember on top
+baculo_luz|white wooden staff with golden glowing sun crystal
+varita_hada|thin green twig wand with pink fairy glow
+vara_sauce|long thin willow branch rod with leaves
+hacha_cuerno|axe with a curved horn blade
+garrote|simple wooden club
+daga|plain steel dagger
+espada_corta|steel short sword
+baston|plain wooden quarterstaff
+hacha_de_mano|small hand axe
+arco_corto|short wooden bow
+varita|simple wooden magic wand with spark
+lanza|wooden spear with iron tip
+maza|iron flanged mace
+daga_obsidiana|black obsidian dagger with leather grip
+espada_larga|steel longsword
+cetro_arcano|purple arcane scepter with violet crystal
+ballesta|wooden crossbow
+lanza_hueso|spear with ancient yellowed bone tip
+mandoble|huge two-handed greatsword
+katana|curved katana with black wrapped handle
+alabarda|halberd polearm with axe blade
+baston_de_fuego|staff topped with a burning flame
+baston_de_hielo|staff topped with a blue ice crystal
+arco_pluma|bow decorated with strange colorful feathers
+hacha_de_guerra|large double-bladed battle axe
+baston_arcano|staff with floating purple arcane orb
+martillo_de_guerra|heavy steel warhammer
+cetro_igneo|golden scepter with fiery red gem
+espada_runica|longsword with glowing blue runes
+baston_runico|stone staff carved with glowing runes
+hacha_runica|axe engraved with glowing blue runes
+matamuertos|holy silver sword with pale golden glow
+arco_elfico|elegant elven bow with leaf ornaments
+cetro_abisal|teal coral scepter with sea-green glow
+colmillo_de_dragon|sword made from a huge red dragon fang
+excalibur|legendary shining silver sword with gold hilt and blue gem
+mjolnir|short-handled runic war hammer crackling with lightning
+sable_pirata|curved pirate cutlass with brass basket guard
+martillo_enano|stout dwarven hammer with gold bands
+hoz|small farming sickle
+latigo|coiled leather whip
+estoque|thin rapier with ornate swept hilt
+cimitarra|curved scimitar
+nunchaku|wooden nunchaku with chain
+alfanje|broad curved falchion blade
+lucero_del_alba|morning star spiked ball on chain
+tomo_antiguo|old leather tome with brass clasp
+varita_runica|stone wand carved with glowing rune
+baston_natura|living wood staff with leaves and green glow
+mangual|flail with spiked iron ball and chain
+pica|very long pike polearm
+arco_largo|tall yew longbow
+orbe|glowing purple magic orb on gold stand
+claymore|scottish claymore greatsword
+tridente|three-pronged steel trident
+grimorio|dark red grimoire with skull clasp
+baston_trueno|staff with crackling yellow lightning crystal
+hacha_doble|double-headed axe
+lanza_caballero|knight's jousting lance with guard
+guadana|large reaper scythe
+cristal_arcano|floating violet arcane crystal shard
+baston_oscuro|black twisted staff with shadowy purple smoke
+espadon|massive flat greatsword
+baston_sagrado|white and gold holy staff with cross top
+matadragones|giant iron dragonslayer sword with red hilt
+segadora_almas|dark scythe with glowing violet soul blade
+vengador_sagrado|golden holy sword with radiant wings guard
+baston_vacio|black staff with swirling void portal top
+gungnir|golden runic spear
+masamune|very long elegant silver katana
+lamento_helado|frosted pale blue runic sword with icicles
+espada_oricalco|sword of orange-gold orichalcum metal
+hacha_oricalco|axe of orange-gold orichalcum metal
+martillo_oricalco|hammer of orange-gold orichalcum metal
+lanza_oricalco|spear of orange-gold orichalcum metal
+arco_oricalco|bow of orange-gold orichalcum metal
+daga_oricalco|dagger of orange-gold orichalcum metal
+baston_oricalco|staff of orange-gold orichalcum metal with gem
+espada_astral|sword of dark blue metal with tiny stars
+hacha_astral|axe of dark blue metal with tiny stars
+martillo_astral|hammer of dark blue metal with tiny stars
+lanza_astral|spear of dark blue metal with tiny stars
+arco_astral|bow of dark blue metal with tiny stars
+daga_astral|dagger of dark blue metal with tiny stars
+baston_astral|staff topped with a small glowing star
+espada_alba|pale gold dawn sword with sunrise emblem
+hacha_alba|pale gold dawn axe with sunrise emblem
+martillo_alba|pale gold dawn hammer with sunrise emblem
+lanza_alba|pale gold dawn spear with sunrise emblem
+arco_alba|pale gold dawn bow with sunrise emblem
+daga_alba|pale gold dawn dagger with sunrise emblem
+baston_alba|pale gold staff with a rising sun disc
+espada_fenix|flaming red-orange phoenix feather sword
+lanza_escarcha|spear with icy frost crystal tip
+martillo_primordial|primitive giant stone hammer with glowing lava cracks
+guadana_sombras|black scythe trailing purple shadow
+fin_del_mundo|apocalyptic black greatsword with red cracks
+cetro_vacio|black scepter with dark void orb
+espada_estelar|silver sword with glowing white star patterns
+hacha_estelar|silver axe with glowing white star patterns
+martillo_estelar|silver hammer with glowing white star patterns
+lanza_estelar|silver spear with glowing white star patterns
+arco_estelar|silver bow with glowing white star patterns
+daga_estelar|silver dagger with glowing white star patterns
+baston_estelar|silver staff with glowing star cluster
+espada_crepusculo|twilight purple-orange sword with crescent moon
+hacha_crepusculo|twilight purple-orange axe with crescent moon
+martillo_crepusculo|twilight purple-orange hammer with crescent moon
+lanza_crepusculo|twilight purple-orange spear with crescent moon
+arco_crepusculo|twilight purple-orange bow with crescent moon
+daga_crepusculo|twilight purple-orange dagger with crescent moon
+baston_crepusculo|twilight staff with crescent moon
+espada_eterna|white marble and gold eternal sword with halo
+hacha_eterna|white marble and gold eternal axe
+martillo_eterno|white marble and gold eternal hammer
+lanza_eterna|white marble and gold eternal spear
+arco_eterno|white marble and gold eternal bow
+daga_eterna|white marble and gold eternal dagger
+baston_eterno|white marble and gold eternal staff
+tridente_infernal|black iron trident with hellfire flames
+baston_colmena|organic alien hive staff with amber honeycomb
+agonia_escarcha|icy runic greatsword with skull hilt and frost mist
+martillo_maldito|cursed dark hammer with green ghostly glow
+crematoria|flaming orange greatsword with ember cracks
+baculo_sueno|emerald green dream staff with leafy top
+hoja_estrellas|night-blue sword with constellation blade
+espada_hueso_dino|sword carved from dinosaur bone
+hacha_hueso_dino|axe carved from dinosaur bone
+lanza_cuerno_tri|spear tipped with a triceratops horn
+daga_garra_raptor|dagger made of a sickle raptor claw
+baston_ambar|staff with a big amber stone with mosquito
+mordida_tirano|club lined with t-rex teeth
+espada_plasma|futuristic sword with glowing cyan plasma blade
+hacha_plasma|futuristic axe with glowing cyan plasma edge
+martillo_plasma|futuristic hammer with glowing cyan plasma core
+ballesta_plasma|futuristic crossbow with cyan energy bolt
+baston_datos|futuristic metal staff with holographic data cube
+espada_omega|sleek dark chrome sword with red omega glow
+espada_kaiju|huge jagged sword of kaiju bone
+hacha_pinza|axe made of a giant crab pincer
+martillo_kaiju|hammer made of a giant vertebra bone
+lanza_muralla|heavy fortress spear with stone shield guard
+arco_seda|bow strung with thick white spider silk
+daga_colmillo|dagger made of a long ivory fang
+baston_polilla|staff topped with glowing moth wings
+puno_gorrak|giant ape fist weapon with brass knuckles
+colmillo_abismo|dark abyssal fang blade with teal glow
+jf_espada_rey_goblin|crude jagged goblin king sword with gold crown pommel
+jf_cetro_rey_goblin|crude goblin king scepter with skull and gold
+jf_daga_reina_arana|black dagger shaped like a spider leg with purple venom
+jf_baston_reina_arana|staff topped with a black spider and web
+jf_hacha_ent|wooden axe with living bark and leaves
+jf_baculo_ent|ancient tree root staff with glowing green heart
+tunica_tela|simple plain cloth tunic
+tunica_cuero|brown leather tunic armor
+cuero_reforzado|reinforced leather armor with metal plates
+brigantina|brigandine vest with rivets
+cota_de_malla|steel chainmail shirt
+tabardo_arcano|purple tabard with arcane rune symbol
+coraza_acero|steel breastplate cuirass
+armadura_placas|full steel plate armor chest
+manto_brujo|dark hooded warlock robe
+armadura_runica|plate armor with glowing blue runes
+armadura_obsidiana|black obsidian plate armor
+manto_estelar|navy blue robe with star patterns
+placa_dragon|red dragon scale plate armor
+ropa_acolchada|quilted padded gambeson
+tunica_mago|blue wizard robe with gold trim
+pieles|rough fur pelts armor
+cuero_tachonado|studded leather armor
+cota_anillas|ring mail armor
+armadura_huesos|armor made of bones and skulls
+vestiduras|white and gold holy priest vestments
+tunica_druida|green druid robe with leaves
+corteza|armor made of tree bark
+quitina|insect chitin shell armor
+armadura_sombras|dark shadow leather armor with purple wisps
+armadura_escamas|green scale mail armor
+media_placa|half plate armor
+tablillas|splint armor with vertical metal strips
+armadura_coral|pink coral armor
+ropajes_oscuros|black necromancer robes
+armadura_bandas|banded mail armor
+armadura_cristal|translucent crystal armor
+vestido_elemental|robe with fire water earth air colors
+armadura_completa|heavy full plate armor with pauldrons
+armadura_volcanica|black volcanic armor with lava cracks
+armadura_escarcha|icy pale blue frost armor
+armadura_tormenta|grey storm armor with lightning bolts
+tunica_archimago|ornate purple archmage robe with gold stars
+armadura_gotica|gothic fluted plate armor
+armadura_torneo|tournament plate armor with heraldic tabard
+armadura_mithril|shining silvery mithril chainmail
+plumas_fenix|red-orange phoenix feather mantle
+manto_celestial|white celestial robe with gold halo motif
+armadura_adamantina|dark green-black adamantine plate armor
+armadura_vacio|black void armor with purple cosmic glow
+placa_oricalco|orange-gold orichalcum plate armor
+cuero_oricalco|leather armor with orichalcum plates
+tunica_bruma|misty grey-blue robe
+placa_astral|dark blue plate armor with tiny stars
+malla_astral|dark blue chainmail with tiny stars
+manto_astral|dark blue robe with tiny stars
+placa_alba|pale gold dawn plate armor with sun emblem
+escamas_alba|pale gold dawn scale armor
+vestiduras_alba|pale gold dawn robes
+coraza_ancestral|ancient bronze cuirass with patina
+manto_vacio|black void cloak with purple stars
+placa_estelar|silver plate armor with star patterns
+malla_estelar|silver chainmail with star patterns
+tunica_estelar|silver robe with star patterns
+placa_crepusculo|twilight purple-orange plate armor
+malla_crepusculo|twilight purple-orange chainmail
+manto_crepusculo|twilight purple-orange robe with moon
+placa_eterna|white marble and gold plate armor
+malla_eterna|white and gold chainmail
+manto_eterno|white and gold eternal robe
+coraza_infernal|black iron hellfire cuirass with horns
+traje_estelar|organic alien hive armor with amber carapace
+manto_sol|golden sun cloak with rays
+piel_valhir|great white wolf pelt cloak
+placas_estego|armor of stegosaurus back plates
+cuero_ptero|leather armor of pterodactyl skin
+manto_ambar|tribal shaman cloak with amber beads
+corona_tirano|armor of t-rex hide and teeth
+exoesqueleto|futuristic mechanical exoskeleton suit
+traje_sigilo|sleek black stealth suit
+capa_holografica|translucent cyan holographic cape
+armadura_omega|sleek chrome robot armor with red glow
+placas_tortuga|armor made of turtle shell
+cuero_varano|monitor lizard scaly leather armor
+manto_polilla|cloak made of brown moth wings
+piel_gorrak|giant silver-back ape fur armor
+escamas_tsunagor|teal sea monster scale armor
+bag_basic|small simple leather pouch backpack
+bag_reforzada|reinforced leather backpack with metal corners
+bag_large|large brown leather backpack
+bag_advanced|large adventurer backpack with bedroll and straps
+bag_arcane|purple arcane backpack with glowing runes
+coin_copper|single copper coin
+coin_silver|single silver coin
+coin_gold|small stack of gold coins
+pocion_curacion_menor|small round flask of red healing potion
+pocion_curacion|round glass flask of red healing potion with cork
+pocion_mana_menor|small round flask of blue mana potion
+pocion_mana|round glass flask of blue mana potion with cork
+antidoto|small vial of green antidote
+venda_limpia|rolled clean white bandage
+pocion_purificadora|clear white potion flask with sparkles
+elixir_fuerza|tall orange strength elixir bottle
+hierba_vida|glowing golden-green herb sprig of life
+te_de_hierbas|clay cup of herbal tea with steam
+pocion_lodo|flask of brown healing mud potion
+amuleto_fuego|amulet with red fire gem on cord
+talisman_arcano|purple arcane talisman with rune
+sal_conservante|salted cured meat slab
+collar_perlas|pearl necklace
+pan|round loaf of bread
+queso|wedge of yellow cheese
+carne_seca|strips of beef jerky
+pergamino_escape|rolled parchment scroll tied with red ribbon
+linterna|old brass oil lantern
+cuerda|coiled hemp rope
+carne_cruda|raw red meat steak with bone
+pescado_fresco|fresh silver fish
+semillas|small cloth sack of seeds
+carne_bestia|big raw beast haunch meat
+carne_ave|raw poultry drumstick
+carne_pez|raw fish fillet
+carne_reptil|raw green reptile meat
+carne_dragon|glowing red raw dragon meat
+carne_insecto|green insect pulp in a leaf
+carne_gigante|huge raw meat chunk with giant bone
+item_bag_reforzada|reinforced leather backpack with metal corners
+item_bag_large|large brown leather backpack
+item_bag_advanced|large adventurer backpack with bedroll and straps
+item_bag_arcane|purple arcane backpack with glowing runes
+mat_hierro|iron ingot bar
+mat_cuero|folded tanned leather hide
+mat_madera|bundle of hardwood planks
+mat_hueso|single white bone
+mat_colmillo|curved white wolf fang
+mat_piel_lobo|grey wolf pelt
+mat_veneno|green venom gland sac
+mat_escama_dragon|red dragon scale
+mat_sangre_dragon|vial of glowing red dragon blood
+mat_esencia|pale ghostly spectral wisp in jar
+mat_gema_arcana|glowing violet arcane gem
+mat_acero|polished steel ingot bar
+mat_plata|silver ingot bar
+mat_oro|gold ingot bar
+mat_cobre|copper ingot bar
+mat_carbon|lumps of black coal
+mat_cuero_grueso|thick dark brown leather hide
+mat_tela|folded roll of cloth fabric
+mat_seda|folded shiny silk fabric
+mat_hilo|spool of thread
+mat_rubi|faceted red ruby gem
+mat_zafiro|faceted blue sapphire gem
+mat_esmeralda|faceted green emerald gem
+mat_diamante|faceted white diamond
+mat_amatista|faceted purple amethyst gem
+mat_topacio|faceted yellow topaz gem
+mat_garra|sharp curved beast claw
+mat_cuerno|curved animal horn
+mat_escama|single grey-green scale
+mat_piel|brown animal hide
+mat_pluma|single white feather
+mat_ala_murcielago|leathery bat wing
+mat_ojo_magico|glowing magical eyeball
+mat_corazon|red beast heart
+mat_gelatina|blob of green slime jelly
+mat_ectoplasma|jar of glowing green ectoplasm
+mat_esencia_sombra|dark purple shadow essence wisp in vial
+mat_brasa_elemental|glowing fire elemental ember
+mat_esencia_hielo|vial of blue ice essence
+mat_chispa_tormenta|crackling yellow storm spark in glass
+mat_piel_oso|brown bear pelt
+mat_cola_rata|pink rat tail
+mat_seda_arana|white spider silk bundle
+mat_oreja_goblin|green pointy goblin ear
+mat_sangre_troll|vial of green troll blood
+mat_ceniza_fenix|pile of glowing orange phoenix ash
+mat_cuerno_unicornio|white spiral unicorn horn
+mat_cuerno_demonio|black curved demon horn
+mat_pluma_angel|white glowing angel feather
+mat_tinta_kraken|bottle of black kraken ink
+mat_escama_sirena|iridescent teal mermaid scale
+mat_nucleo_golem|glowing stone golem core
+mat_craneo|human skull
+mat_carne_zombi|rotten green zombie flesh
+mat_garra_licantropo|large werewolf claw
+mat_colmillo_vampiro|pair of vampire fangs
+mat_ojo_basilisco|yellow reptile basilisk eye
+mat_colmillo_hidra|green hydra fang dripping venom
+mat_pua_manticora|manticore tail spike
+mat_melena_quimera|tuft of lion mane fur
+mat_perla|white pearl
+mat_caparazon|hard brown carapace shell
+mat_diente_tiburon|triangular shark tooth
+mat_hierba_curativa|green healing herb leaves
+mat_flor_mana|blue glowing mana flower
+mat_belladona|purple belladonna flower with black berries
+mat_raiz_arcana|twisted violet glowing root
+mat_hongo_rojo|red spotted mushroom
+mat_hongo_azul|blue glowing mushroom
+mat_loto_negro|black lotus flower
+mat_mandragora|mandrake root with leaves and face
+mat_vendaje|bundle of bandages
+item_llave_oxidada|old rusty iron key
+item_llave_laton|brass key
+item_llave_plata|silver key
+item_llave_dorada|ornate golden key
+mat_pelo_rata|tuft of grey rat fur
+mat_pata_arana|hairy black spider leg
+mat_oreja_murcielago|pointed bat ear
+mat_diente_lobo|wolf tooth
+mat_nariz_goblin|green goblin nose
+mat_dedo_esqueleto|skeleton finger bones
+mat_ojo_zombi|rotten zombie eyeball
+mat_nucleo_slime|green slime core orb
+mat_cola_diablillo|red imp tail with arrow tip
+mat_escama_kobold|small reddish kobold scale
+hierba_silvestre|bunch of wild grass herbs
+baya_negra|cluster of black berries
+pluma_extraña|strange colorful iridescent feather
+espiga_dorada|golden wheat ear
+flor_silvestre|small wild flower
+fragmento_cuarzo|clear quartz crystal shard
+mineral_hierro|lump of iron ore rock
+cactus_carnoso|fleshy green cactus piece
+sal_de_dunas|small pile of desert salt
+aguja_escorpion|scorpion stinger
+hongo_pantanoso|swamp mushroom brown and green
+piel_anfibio|slimy green frog skin
+concha_iridiscente|iridescent seashell
+perla_pequeña|tiny pearl
+hongo_luminoso|glowing cyan mushroom
+moneda_antigua|ancient worn bronze coin
+fragmento_hueso_antiguo|ancient yellowed bone fragment
+obsidiana|chunk of black obsidian
+fragmento_lava|cooled lava rock with orange cracks
+gema_ignea|fiery orange gem
+fragmento_runa|broken stone tablet with rune
+reliquia_olvidada|old golden relic idol
+cristal_mana|blue mana crystal cluster
+polvo_arcano|small pouch of sparkling purple dust
+ron_anejo|bottle of aged rum
+vial_sangre|vial of dark red blood
+doblon|gold doubloon coin
+polvo_hada|small vial of pink sparkling fairy dust
+flor_sueno|pale blue dream flower
+rosa_carmesi|crimson rose flower
+idolo_kobold|small crude clay kobold idol
+bitacora_quemada|burned ship logbook
+tomo_antorcha|small red tome with flame emblem
+sello_ceniza|grey wax seal with ash emblem
+acc_anillo_cobre|plain copper ring
+acc_colgante_hueso|bone pendant on cord
+acc_amuleto_sabiduria|blue owl amulet of wisdom
+acc_talisman_fortuna|gold coin lucky talisman
+acc_trebol|four-leaf clover
+acc_botas_velocidad|pair of light boots with small wings
+acc_gema_mana|blue mana gem on silver setting
+acc_amuleto_iniciativa|amulet with lightning bolt emblem
+acc_perla_purificadora|white glowing pearl in silver claw setting
+acc_capa_evasion|grey hooded cloak
+acc_escudo_magico|small round magic shield with blue glow
+acc_cruz_sagrada|golden holy cross pendant
+acc_anillo_critico|ring with red target gem
+acc_anillo_espinas|ring with thorny vines
+acc_guantelete_poder|heavy steel gauntlet
+acc_orbe_regeneracion|green glowing regeneration orb
+acc_amuleto_vampirico|vampire amulet with red blood drop gem
+acc_rubi_fenix|large ruby with phoenix flame inside
+acc_zafiro_glacial|icy blue sapphire with frost
+acc_brazalete_contra|steel bracer with spikes
+acc_amuleto_superviviente|battered bronze survivor amulet
+acc_guantes_dobles|pair of leather fighting gloves
+perg_misil_arcano|parchment scroll with purple seal
+perg_escudo|parchment scroll with blue shield seal
+perg_quemar|parchment scroll with singed edges and red seal
+perg_estatica|parchment scroll with yellow spark seal
+perg_veneno|parchment scroll with green poison seal
+perg_purificar|parchment scroll with white seal
+perg_prisa|parchment scroll with wind feather seal
+perg_congelar|frosted parchment scroll with ice seal
+perg_maldicion|dark parchment scroll with black skull seal
+perg_enredar|parchment scroll wrapped in green vines
+perg_espinas|parchment scroll with thorny branch
+perg_fuerza|parchment scroll with orange fist seal
+perg_precision|parchment scroll with target seal
+perg_relampago|parchment scroll with lightning seal
+perg_drenar|parchment scroll with crimson drop seal
+perg_terror|dark parchment scroll with purple eye seal
+perg_armadura|parchment scroll with steel grey seal
+perg_barrera_hielo|parchment scroll with icy blue seal
+perg_ola_fuego|burning parchment scroll with orange flames
+perg_ventisca|parchment scroll with snowflakes
+perg_curacion_mayor|parchment scroll with large red heart seal
+perg_regenerar|parchment scroll with green leaf seal
+perg_furia|parchment scroll with red angry seal
+perg_infierno|black scroll with hellfire seal
+perg_trueno|parchment scroll with storm cloud seal
+perg_rayo_oscuro|black scroll with violet lightning seal
+perg_reflejar|parchment scroll with silver mirror seal
+perg_inmunidad|parchment scroll with gold shield seal
+perg_invisibilidad|faded translucent parchment scroll
+perg_caos|parchment scroll with swirling multicolor seal
+perg_nova_escarcha|parchment scroll with frost star seal
+perg_cadena_rayos|parchment scroll bound with lightning chain
+perg_polimorfia|parchment scroll with sheep seal
+perg_curacion_masiva|golden scroll with heart cluster seal
+perg_meteoro|parchment scroll with falling meteor seal
+perg_terremoto|stone grey scroll with cracked rock seal
+perg_perdicion|black scroll with red doom seal
+perg_poder_divino|golden glowing holy scroll
+perg_resurreccion|white scroll with golden phoenix seal
+perg_invencible|golden scroll with diamond seal
+perg_desintegrar|crumbling scroll with green energy seal
+perg_detener_tiempo|scroll with hourglass seal
+perg_deseo|shimmering scroll with shooting star seal
+pocion_curacion_mayor|large flask of red healing potion
+pocion_mana_mayor|large flask of blue mana potion
+elixir_vida|ornate gold bottle of glowing pink life elixir
+pocion_piel_piedra|grey stone-textured potion flask
+pocion_velocidad|thin yellow speed potion vial
+pocion_regeneracion|green bubbling regeneration potion
+pocion_invisibilidad|almost clear invisibility potion flask
+savia_corteza|small jar of amber tree sap
+pocion_contra_fuego|orange fire resistance potion
+pocion_contra_frio|light blue cold resistance potion
+manzana|red apple
+uvas|bunch of purple grapes
+frutillas|three red strawberries
+zanahoria|orange carrot
+papa_asada|baked potato
+huevos|three brown eggs
+champinones|roasted mushrooms on skewer
+miel|glass jar of honey
+sopa|bowl of hot soup
+pollo_asado|roast chicken
+pastel_carne|meat pie
+estofado|bowl of meat stew
+vino|bottle of red wine
+cerveza|wooden tankard of beer with foam
+hidromiel|horn cup of golden mead
+pan_elfico|elven waybread wrapped in leaf
+jalea_real|small jar of royal jelly
+festin_real|silver platter royal feast
+ambrosia|golden goblet of glowing ambrosia
+naranja|orange fruit
+platano|yellow banana
+sandia|slice of watermelon
+choclo|roasted corn on the cob
+tomate|red tomato
+cebolla|onion
+arroz|plate of rice
+fideos|plate of spaghetti with tomato sauce
+tocino|strips of bacon
+filete|grilled steak
+ensalada|bowl of green salad
+galletas|stack of cookies
+dulces|small bag of candies
+huevo_fenix|red-gold phoenix egg with flame patterns
+lata_aceite|small metal oil can
+bateria_runica|battery cell with glowing rune
+botella_sangre|corked bottle of blood
+copa_sangre|silver goblet of dark red blood
+frasco_nectar|small jar of golden nectar
+gel_algas|jar of green seaweed gel
+carbon_ardiente|glowing red hot burning coal
+idolo_rlyeh|green stone tentacled idol
+filacteria_rota|cracked dark phylactery box with green glow
+sello_infernal|red hellish wax seal with pentagram
+mat_oricalco|orange-gold orichalcum ore ingot
+mat_cristal_astral|dark blue crystal with stars inside
+mat_esencia_vacio|black void essence orb with purple swirl
+mat_escama_ancestral|large ancient bronze dragon scale
+pocion_curacion_suprema|ornate flask of bright red supreme healing potion
+pocion_mana_suprema|ornate flask of bright blue supreme mana potion
+corazon_fenix|burning phoenix heart
+corona_escarcha|icy crown of frost crystals
+nucleo_primordial|glowing primordial earth core stone
+velo_sombras|black translucent shadow veil cloth
+mat_metal_estelar|silvery star metal ingot with sparkles
+mat_luz_sagrada|vial of radiant golden holy light
+mat_hierro_infernal|black iron ingot with red glow
+mat_esencia_pecado|vial of dark crimson sin essence
+pocion_curacion_divina|winged golden flask of divine red potion
+pocion_mana_divina|winged golden flask of divine blue potion
+elixir_eterno|crystal bottle of rainbow eternal elixir
+mat_pluma_cuervo|black raven feather
+mat_pluma_buho|brown owl feather
+mat_pelo_gato|tuft of striped wildcat fur
+mat_cola_zorro|bushy orange fox tail
+mat_colmillo_perro|wild dog fang
+mat_piel_serpiente|shed snake skin
+mat_pluma_halcon|brown striped hawk feather
+mat_diente_rata|large yellow rat incisor tooth
+mat_colmillo_jabali|curved boar tusk
+mat_caparazon_tortuga|turtle shell
+mat_piel_panda|black and white panda fur pelt
+mat_pluma_aguila|golden eagle feather
+mat_tela_panuelo_bandido|red bandit bandana
+mat_caparazon_escarabajo|shiny green beetle shell
+mat_tela_parche_grumete|black eyepatch
+mat_bolsa_contrabando|small tied smuggler pouch
+mat_pluma_loro|bright red and green parrot feather
+mat_apuntes_aprendiz|apprentice notes papers with quill
+mat_esencia_chispa|vial of sparkling arcane spark
+mat_corona_rey_goblin|crude small gold goblin crown
+mat_sangre_sanguijuela|vial of dark leech blood
+mat_pluma_gaviota|white and grey seagull feather
+mat_tela_sudario|tattered pale ghost shroud cloth
+mat_pluma_arpia|dark harpy feather
+mat_oreja_hobgoblin|large orange hobgoblin ear
+mat_pinza_cangrejo|red crab claw
+mat_colmillo_orco|large orc tusk
+mat_escama_lagarto|green lizardman scale
+mat_garfio_pirata|pirate iron hook
+mat_melena_leon|golden lion mane tuft
+mat_tinta_golem|jar of dark grey golem ink
+mat_esencia_fatuo|blue will-o-wisp flame in jar
+mat_garra_necrofago|grey ghoul claw
+mat_seda_drow|black dark elf silk
+mat_hoja_driade|large glowing green dryad leaf
+mat_pelo_banshee|lock of pale white banshee hair
+mat_escama_salamandra|orange fiery salamander scale
+mat_pelo_osgo|tuft of coarse brown bugbear fur
+mat_ala_gargola|grey stone gargoyle wing
+mat_diente_ogro|large dirty ogre tooth
+mat_ala_hada|translucent pink fairy wing
+mat_ala_polilla|dreamy pastel moth wing
+mat_cuerno_ciervo|glowing blue astral deer antler
+mat_piel_yeti|white yeti fur pelt
+mat_craneo_pirata|pirate skull with bandana
+mat_cuerno_silbato|horn whistle on cord
+mat_corazon_reina_arana|purple glowing spider queen heart
+mat_gema_mago_oscuro|dark purple gem with evil glow
+mat_craneo_ritual|ritual skull painted with runes and candle
+mat_cuerno_minotauro|large minotaur bull horn
+mat_diente_ettin|huge two-headed giant tooth
+mat_madera_corteza_ent|thick piece of ent bark with moss
+mat_ala_alafeliz|colorful bright bird wing
+mat_diente_gusano_arena|sharp sandworm tooth
+mat_escama_profundo|dark teal deep-sea fishman scale
+mat_cola_kitsune|white fox tail with blue flame tip
+mat_crin_unicornio|white silky unicorn mane lock
+mat_crin_pesadilla|black flaming nightmare horse mane
+mat_mapa_tesoro|treasure map with red X
+mat_colmillo_huargo|large warg fang
+mat_corazon_ent|glowing green wooden ent heart
+mat_aguijon_escorpion_gigante|giant scorpion stinger
+mat_tinta_calamar|bottle of squid ink
+mat_ojo_medusa|green serpent eye of medusa
+mat_esencia_espectro|blue ghostly wraith essence in jar
+mat_ala_sucubo|small purple demon wing
+mat_nucleo_arcano|glowing violet arcane core sphere
+mat_nucleo_fuego|blazing orange fire core sphere
+mat_escama_naga|purple-green naga scale
+mat_nucleo_hielo|icy blue frost core sphere
+mat_escama_serpiente_marina|large blue sea serpent scale
+mat_runa_golem|stone golem rune tablet
+mat_escama_leviatan|huge dark blue leviathan scale
+mat_pluma_grifo|golden griffon feather
+mat_cola_kyubi|nine white fox tails bundle with golden glow
+mat_crin_centauro|brown centaur mane braid
+mat_ala_murcielago_vampiro|dark red vampire bat wing
+mat_colgante_siervo|iron servant collar
+mat_farol_aparicion|ghostly lantern with green flame
+mat_pluma_fenix|flaming red-gold phoenix feather
+mat_ojo_contemplador|large floating beholder eyeball
+mat_corazon_magma|molten magma heart rock
+mat_ojo_ciclope|huge single cyclops eye
+mat_yelmo_caballero_muerte|black death knight helmet with glowing eyes
+mat_garra_dragon_joven|young dragon claw
+mat_mascara_noble_vampira|ornate red venetian masquerade mask
+mat_garra_bestia_sangre|bloody red beast claw
+mat_linterna_pez_abisal|anglerfish glowing lure bulb
+mat_gelatina_abisal|dark blue glowing abyssal jelly
+mat_colmillo_sabueso|black hellhound fang with ember glow
+mat_cuerda_cadena_alma|spectral chain links glowing blue
+mat_mascara_funeraria|golden funerary mask
+mat_gema_archimago|large ornate blue archmage gem
+mat_filacteria_lich|ornate lich phylactery box with green soul glow
+mat_corazon_senor_vampiro|dark red vampire lord heart
+mat_escama_draconido|bronze dragonborn scale
+mat_aguijon_guiverno|wyvern tail stinger
+mat_ojo_calamar|giant squid eye
+mat_pinza_cangrejo_abisal|dark blue abyssal crab pincer
+mat_cuerno_demonio_menor|small red imp horn
+mat_amuleto_culto|dragon cult amulet with dragon head
+mat_cuerno_balrog|huge black fiery demon horn
+mat_ojo_kraken|giant yellow kraken eye
+mat_caparazon_tarrasca|piece of spiky giant monster shell
+mat_ojo_cthulhu|green tentacled eldritch eye
+mat_piel_lobo_bruma|misty pale grey wolf pelt
+mat_corona_coral|crown made of pink coral
+mat_mascara_torturador|black leather torturer mask
+mat_colmillo_dragon_rojo|huge red dragon fang
+mat_corazon_demonio_mayor|black and red demon heart with fire
+mat_esencia_bruma|jar of swirling grey mist
+mat_pluma_grifo_tormenta|blue griffon feather with lightning
+mat_madera_corteza_piedra|piece of stone-like bark
+mat_hueso_gigante|huge giant bone
+mat_pluma_cocatriz|green cockatrice feather
+mat_piel_lobo_escarcha|frosty white wolf pelt
+mat_ala_gargola_antigua|cracked ancient stone wing with moss
+mat_colmillo_mamut|long curved mammoth tusk
+mat_garra_yeti|large white furry yeti claw
+mat_diente_gusano_cienaga|slimy swamp worm tooth
+mat_corazon_hidra|green multi-veined hydra heart
+mat_nucleo_ventisca|swirling blizzard core sphere
+mat_corona_naga|ancient serpent crown
+mat_nucleo_celeste|glowing white-blue celestial core
+mat_nucleo_lodo|brown primordial mud core
+mat_nucleo_arcano_mayor|large violet arcane core with rings
+mat_pluma_angel_caido|black fallen angel feather
+mat_aguijon_cristal|crystal stinger
+mat_melena_esfinge|golden sphinx mane lock
+mat_nucleo_cristal|faceted crystal core
+mat_lampara_djinn|golden genie oil lamp with smoke
+mat_esencia_sombra_viviente|living black shadow in jar with eyes
+mat_colmillo_cristal|crystal fang
+mat_yelmo_abismo|dark abyssal horned helmet
+mat_ojo_devorador_almas|purple soul eater eye
+mat_cuerno_engendro|black shadow spawn horn with smoke
+mat_crin_pesadilla_verde|green flaming nightmare mane
+mat_polvo_sueno|pouch of glowing dream dust
+mat_aguijon_guiverno_ancestral|ancient large wyvern stinger
+mat_escama_draconido_elite|gold dragonborn scale
+mat_pluma_roc|giant roc feather
+mat_ojo_titan_celeste|glowing white celestial titan eye
+mat_escama_dragon_tormenta|blue storm dragon scale with sparks
+mat_garra_volibear|huge bear claw crackling with lightning
+mat_ala_hada_pesadilla|dark purple nightmare fairy wing
+mat_madera_corteza_sonadora|dreamy purple bark piece
+mat_amuleto_dragon|ornate dragon high priest amulet
+mat_colmillo_dragon_anciano|huge ancient dragon fang
+mat_corazon_titan|giant stone titan heart
+mat_ojo_horror|void horror eye with tentacles
+mat_nucleo_rayo|crackling lightning core sphere
+mat_esencia_eco|vial of shimmering echo sound waves
+mat_escama_ysera|green dream dragon scale
+mat_corazon_estelar|glowing cosmic star heart
+mat_escama_dragon_sueno|pale green dream dragon scale with mist
+mat_escama_alamuerte|black dragon scale with lava cracks
+mat_escama_sierpe_vacio|black void serpent scale with stars
+mat_mascara_heraldo|cracked herald mask with void eyes
+mat_ojo_devorador_mundos|huge cosmic world eater eye
+mat_engranaje_implante|alien cybernetic implant chip
+mat_engranaje_sensor_dron|drone sensor eye module
+mat_colmillo_cancerbero|three-headed hellhound fang
+mat_obolo_barquero|old silver ferryman obol coin
+mat_pluma_arcangel|golden radiant archangel feather
+mat_halo_principado|golden glowing halo ring
+mat_gelatina_estelar|blob of cosmic starry jelly
+mat_glandula_larva|pale alien larva gland sac
+mat_mascara_cazador|alien star hunter mask
+mat_corazon_pereza|grey sluggish sin heart
+mat_colmillo_gula|large greedy glutton fang
+mat_sello_potestad|golden angelic seal medallion
+mat_esencia_virtud|vial of white virtue light
+mat_caparazon_soldado|alien hive soldier carapace
+mat_colmillo_gusano_lunar|pale moon worm fang
+mat_moneda_avaricia|cursed gold greed coin
+mat_ojo_envidia|green envy eye
+mat_corona_dominacion|dark iron domination crown
+mat_ojo_trono|winged wheel of eyes angelic artifact
+mat_engranaje_centinela|robot sentinel core with red light
+mat_sello_comandante|grey alien commander insignia
+mat_mascara_lujuria|pink lust masquerade mask
+mat_cuerno_ira|red wrath horn with flames
+mat_melena_querubin|golden curly cherub hair lock
+mat_pluma_serafin|six-winged seraph feather glowing
+mat_corona_soberbia|golden pride crown with purple gems
+gema_temple|tempering gem orange and steel
+mat_corona_sol|radiant golden sun crown
+mat_cuerno_satanas|massive black satanic horn with red glow
+mat_corazon_colmena|pulsing alien hive mind heart
+mat_hueso_dino|dinosaur bone
+mat_garra_raptor|raptor sickle claw
+mat_cuero_ptero|pterodactyl leather
+mat_glandula_dilo|dilophosaurus venom gland
+mat_cuerno_tri|triceratops horn
+mat_placa_estego|stegosaurus back plate
+mat_vela_spino|spinosaurus sail fin piece
+mat_ambar|amber stone with mosquito inside
+mat_diente_tirano|huge t-rex tooth
+mat_chip|burnt computer chip
+mat_circuito|robot dog circuit board
+mat_bateria|plasma battery cell with cyan glow
+mat_aleacion|futuristic alloy ingot
+mat_codigo|glowing green code fragment hologram
+mat_nucleo_omega|red robotic omega eye
+huevo_dino|large speckled dinosaur egg
+racion_futuro|futuristic food ration pack
+mat_hueso_kaiju|giant kaiju bone
+mat_tinta_niebla|bottle of misty grey ink
+mat_seda_colosal|huge white silk cocoon bundle
+mat_pelo_simio|silver-crested ape fur tuft
+mat_escama_polilla|golden sun moth wing scale
+mat_pinza_titan|titan crab pincer
+mat_caparazon_isla|giant island turtle shell plate with moss
+mat_cristal_atomico|glowing green atomic crystal
+mat_colmillo_gorrak|huge ape fang
+mat_escama_tsunagor|teal sea monster scale
+fruta_colosal|giant tropical fruit
+jf_anillo_rey_goblin|crude gold goblin king ring
+jf_colgante_reina_arana|spider queen pendant with black spider
+jf_amuleto_ent|wooden amulet with glowing green leaf heart
+jf_talisman_leviatan|blue leviathan scale talisman
+jf_talisman_kyubi|fox talisman with nine tails
+jf_amuleto_cthulhu|green eldritch eye amulet with tentacles
+jf_colgante_hidra|hydra pendant with three snake heads

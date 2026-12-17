@@ -1819,6 +1819,9 @@
   function dataUrl(itemOrId) {
     const it = resolveItem(itemOrId);
     if (!it) return '';
+    // v3.171.0: dibujo en estilo B si el objeto lo tiene (js/core/objetos-b.js)
+    const b = A.ObjetosB && A.ObjetosB.src(it);
+    if (b) return b;
     const sh = shapeOf(it);
     const ui = /^ui:/.test(sh.shape) && ICONS[sh.shape.slice(3)];
     const draw = ui ? ui.d : SHAPES[sh.shape] || EXT.shapes[sh.shape] || SHAPES.rock;
@@ -1838,7 +1841,7 @@
     }
     const size = opts.size || 32;
     // v3.100.0: el dibujo es de 64×64; achicado se ve mejor suavizado (como las criaturas)
-    return imgTag(url, size, ['px-item', HI_ITEMS && size < 60 ? 'px-soft' : '', opts.cls || ''].filter(Boolean).join(' '));
+    return imgTag(url, size, ['px-item', HI_ITEMS && size < 60 ? 'px-soft' : '', /^assets\//.test(url) ? 'obj-b' : '', opts.cls || ''].filter(Boolean).join(' '));
   }
 
   // ============================================================

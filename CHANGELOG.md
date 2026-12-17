@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.171.0 — Todos los objetos en estilo B
+
+- Pedido de Anibal: los 770 objetos del juego tienen dibujo nuevo con el mismo estilo que las criaturas, los efectos y los íconos: armas, armaduras, mochilas, pociones, comida, pergaminos, accesorios, gemas, materiales y trofeos de jefes.
+- Se ven en la mochila, en lo que tenés puesto, en la tienda, en la ficha del objeto y en todos lados donde aparece un objeto.
+- Si se agrega un objeto nuevo desde el editor, usa su dibujo de antes hasta que se le haga uno.
+
 ## Versión 3.170.1 — Chapitas alineadas
 
 - Pedido de Anibal: las chapitas que tienen algo escrito abajo (PIERDE TURNO, −2 DEF) quedaban más arriba que las demás. Ahora todos los cuadritos están a la misma altura y lo escrito cuelga abajo.
