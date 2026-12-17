@@ -1,4 +1,4 @@
-// v3.163.0 — Íconos de pelea en estilo B (pixel art apagado, como las figuras y los efectos).
+// v3.165.0 — Íconos de pelea en estilo B (pixel art apagado, como las figuras y los efectos).
 // Botones de acción, hechizos, habilidades y chapitas de estado usan assets/iconos-b/<id>.png.
 // Si falta una imagen, queda el dibujo viejo.
 ((A) => {
@@ -9,7 +9,7 @@
     + 'shield-gold shield-ice shield-violet shock shot shred silence skull-jade slash-ember slash-gold slash-ice slash-rose slash-shadow '
     + 'sleep speed spell staff stagger star-gold star-rose star-violet stun sun tails-rose tame technique techs torch vigor vortex-shadow '
     + 'vortex-violet weak yield').split(' '));
-  const V = '3.163.0';
+  const V = '3.165.0';
   // dibujo viejo ("forma color") -> ícono B
   const SPEC = {
     'fire ember': 'fire', 'bolt gold': 'shock', 'paw gold': 'tame', 'skull shadow': 'curse', 'book violet': 'spell',
