@@ -9,6 +9,9 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - La nave del alienígena (Apoyo orbital) está dibujada de nuevo en estilo B.
 - También son nuevos las chispas del golpe, el polvo al tirarse a pegar, el aro de las mejoras (Guardia, Vigor...), debilitado, miedo, ceguera, silencio, aturdido y el alma que sale cuando cae una criatura.
 - Las habilidades de las criaturas muestran el círculo mágico nuevo del color de su habilidad.
+## Versión 3.160.2 — Jefes nítidos
+
+- Pedido de Anibal: los jefes (como la Tarrasca) se veían borrosos en la pelea porque se muestran más grandes. Ahora sus figuras tienen el doble de resolución y se ven nítidas.
 
 ## Versión 3.160.1 — Los jefes del mapa con su figura nueva
 
