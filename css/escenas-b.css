@@ -1,4 +1,4 @@
-/* v3.164.0: piezas de escena de jefes en estilo B (pixel art apagado, tools/escenas-jefes-b.py).
+/* v3.164.1: piezas de escena de jefes en estilo B (pixel art apagado, tools/escenas-jefes-b.py).
    Pedido de Anibal: las grietas de la Tarrasca, los ojos de Cthulhu y otros dibujos viejos no pegaban
    con los fondos nuevos. Solo cuando la pelea tiene el fondo dibujado. */
 
@@ -85,3 +85,9 @@
 .cb-arena:has(> .cb-bgart) .cb-unit.is-stage-boss .bs-back i.bs-throne,
 .cb-arena:has(> .cb-bgart).stage-reina_arana .cb-scene i.sc-web,
 .cb-arena:has(> .cb-bgart).stage-reina_arana .cb-scene i.sc-egg { display: none; }
+
+/* Tarrasca: las grietas van solo en la arena abierta, no sobre el cráneo ni los huesos del fondo. */
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(2) { left: 10%; bottom: 20%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(3) { left: 30%; bottom: 23%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(4) { left: 48%; bottom: 19%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(5) { left: 22%; bottom: 18%; }

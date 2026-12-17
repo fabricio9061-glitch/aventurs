@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.164.1 — Grietas de la Tarrasca en su lugar
+
+- Pedido de Anibal: una grieta quedaba sobre el cráneo del fondo y no tenía sentido. Ahora las grietas van solo en la arena abierta.
+
 ## Versión 3.164.0 — Escenas de jefes en estilo B
 
 - Pedido de Anibal: las rayas naranjas de la pelea contra la Tarrasca eran grietas dibujadas antes del estilo B y no pegaban con el fondo nuevo. Ahora las grietas son pixel art: oscuras en la arena y al rojo cuando la Tarrasca se enfurece. Las de lava de Alamuerte también.
