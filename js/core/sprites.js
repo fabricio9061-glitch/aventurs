@@ -4554,7 +4554,12 @@
 
   function dataUrl(enemyOrId) {
     const e = resolve(enemyOrId);
-    return e ? urlForSpec(specFor(e)) : '';
+    if (!e) return '';
+    const spec = specFor(e);
+    // Con figura en estilo B (como los jefes en el mapa), se usa esa imagen.
+    const b = figBId(spec);
+    if (b && !spec.elite && !spec.shiny) return 'assets/figuras-b/' + b + '.png?v=' + A.FigurasB.v;
+    return urlForSpec(spec);
   }
 
   function html(enemyOrId, opts = {}) {
@@ -4870,7 +4875,11 @@
   function figBId(spec) {
     const B = A.FigurasB;
     if (!B || !spec) return null;
-    const id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    let id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    // Gente sin retrato propio (los viajes, por ejemplo): una figura por tipo.
+    if (!id && spec.lookKey) id = 'look-' + spec.lookKey;
+    // El kitsune tiene un dibujo por cada cantidad de colas (1 a 9).
+    if (id === 'kitsune' && spec.o && spec.o.tails > 0) id = 'kitsune' + Math.min(9, Math.max(1, Math.floor(spec.o.tails)));
     return id && B.ids.has(id) ? id : null;
   }
   function bTag(markup, spec) {
@@ -5124,7 +5133,8 @@
     // Personajes personalizados y maestros sin retrato individual.
     if (npc && npc.heroRace && HEROES[npc.heroRace]) return heroSpec(npc.heroRace, npc.heroWeapon);
     const look = (npc && npc.look && NPC_LOOKS[npc.look]) || NPC_LOOKS[NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager'];
-    return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p };
+    const lookKey = (npc && npc.look) || NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager';
+    return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p, lookKey };
   }
 
   function npcHtml(npc, opts = {}) {
