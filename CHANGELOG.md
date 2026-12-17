@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.166.0 — Las criaturas se mueven
+
+- Pedido de Anibal: casi todas las criaturas tienen ahora un poco de vida. Parpadean (animales incluidos) y, según cómo son, mueven la cola, aletean o les tiembla el fuego.
+- Solo aletean las que tienen alas en su dibujo: a los aliens, al kaiju y a otras que no las tienen ya no les aparecen alas.
+- El hombre lagarto lleva el escudo en una mano y la lanza en la otra.
+
 ## Versión 3.165.2 — La chapita "Mejor" se lee bien
 
 - Pedido de Anibal: en la ficha de un objeto, la chapita "Mejor" al lado del nombre se veía borrosa. Ahora es una pastilla verde nítida con letra clara. "Peor", "Puesto" y "Parecido" también se ven limpias.

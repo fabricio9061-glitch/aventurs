@@ -4892,8 +4892,14 @@
     // Segundo cuadro (parpadeo, cola, alas o fuego): va en px-f1 y el CSS lo alterna.
     const anim = A.FigurasB.anim && A.FigurasB.anim[id];
     if (anim && !tone && out.includes('class="px-f1"')) {
-      out = out.replace('class="px-sprite px-b', 'class="px-sprite px-b px-b-' + anim)
-        .replace(/(<img class="px-f1"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-b.png?v=' + A.FigurasB.v + '"');
+      // anim = 'tail' | 'wings' | 'fire' | 'eyes', o dos juntos ('wings eyes').
+      // Movimiento: <id>-b.png en px-f1, alterna con la base. Ojos cerrados: <id>-e.png en px-f2, encima.
+      const parts = anim.split(' ');
+      const mv = parts.find(p => p !== 'eyes');
+      const q = '.png?v=' + A.FigurasB.v + '"';
+      out = out.replace('class="px-sprite px-b', 'class="px-sprite px-b ' + parts.map(p => 'px-b-' + p).join(' '));
+      if (mv) out = out.replace(/(<img class="px-f1"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-b' + q);
+      if (parts.includes('eyes')) out = out.replace(/(<img class="px-f2"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-e' + q);
     }
     if (tone && A.CreatureArt && A.CreatureArt[spec.artId]) {
       const key = id + ':' + tone;
