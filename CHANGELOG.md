@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.153.1 — Encuentros con criaturas
+
+- Antes de pelear, ves a las criaturas en su entorno y podés comparar las opciones, sus riesgos y las probabilidades de éxito en una sola lista.
+
 ## Versión 3.153.0 — Cuero, madera y magia en combate
 
 - El acceso, la ficha, la mochila, las tiendas, el mapa y el grupo comparten terminaciones de madera, cuero y latón. Renovamos 51 íconos y cinco dibujos de los botones de combate.
