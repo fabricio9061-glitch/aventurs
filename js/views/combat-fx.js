@@ -705,7 +705,7 @@
           playCardFx(fx.target, 'fx-die', DEATH_MS);
           if (!entry.fled) shatter(fx.target);
           const r = spriteRect(fx.target);
-          if (r) spawn('fx-soul', r.left + r.width / 2, r.top + r.height * 0.35, pxIcon('skull', 32), 1100);
+          if (r && A.FxB?.onRect('alma', r, 0.9, 0.3, { ms: 1100 })) {} else if (r) spawn('fx-soul', r.left + r.width / 2, r.top + r.height * 0.35, pxIcon('skull', 32), 1100);
           if (r && !entry.fled && String(fx.target).startsWith('enemy')) lootDrop(r);
         });
         later(at - t + DEATH_MS + 30, () => { if (rerender) rerender(); });
@@ -816,6 +816,7 @@
   function impactRing(key, crit) {
     const r = spriteRect(key);
     if (!r) return;
+    if (A.FxB?.onRect('chispas', r, crit ? 0.9 : 0.65, 0.45, { ms: 380 })) return;
     spawn(`fx-impact${crit ? ' is-crit' : ''}`, r.left + r.width / 2, r.top + r.height / 2, null, 420);
   }
 
@@ -823,6 +824,7 @@
   function speedLines(key, dir) {
     const r = spriteRect(key);
     if (!r) return;
+    if (A.FxB?.has('carrera')) { A.FxB.play('carrera', dir > 0 ? r.left + r.width * 0.2 : r.right - r.width * 0.2, r.bottom - r.height * 0.18, { size: Math.max(70, r.width * 0.8), ms: 420, flip: dir < 0 }); return; }
     for (let i = 0; i < 3; i++) {
       const x = dir > 0 ? r.left + r.width * 0.15 : r.right - r.width * 0.15;
       const l = spawn(`fx-speed${dir < 0 ? ' is-left' : ''}`, x, r.top + r.height * (0.35 + i * 0.18), null, 380);
@@ -1366,6 +1368,7 @@
   function buffAura(key) {
     const c = centerOf(key);
     if (!c) return;
+    if (A.FxB?.onRect('mejora', c.r, 1.05, 0, { anchor: 'bottom', ms: 820 })) return;
     const a = spawn('fx-buff-ring', c.x, c.r.bottom - 6, null, 900);
     if (a) a.style.setProperty('--w', `${Math.max(50, c.r.width * 0.9)}px`);
   }
@@ -1409,6 +1412,7 @@
   function sparks(key, count, kind) {
     const r = spriteRect(key);
     if (!r) return;
+    if ((kind === 'hit' || kind === 'crit') && A.FxB?.onRect('chispas', r, kind === 'crit' ? 1 : 0.75, 0.42, { ms: 420, rot: Math.random() * 1.2 - 0.6 })) return;
     const x = r.left + r.width / 2;
     const y = r.top + r.height / 2;
     for (let i = 0; i < count; i++) {
@@ -1425,6 +1429,7 @@
   function whoosh(key) {
     const r = spriteRect(key);
     if (!r) return;
+    if (A.FxB?.has('carrera')) return; // ya lo muestra speedLines con el dibujo B
     for (let i = 0; i < 3; i++) {
       const w = spawn('fx-whoosh', r.left + r.width * 0.2, r.top + r.height * (0.3 + i * 0.2), null, 500);
       if (w) w.style.animationDelay = `${i * 50}ms`;

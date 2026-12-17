@@ -19,27 +19,29 @@
   'use strict';
 
   const BASE = 'assets/efectos-b/';
-  const V = 1; // subir cuando cambien las imágenes
+  const V = 2; // subir cuando cambien las imágenes
   // id -> cuadros de la tira (1 = imagen sola)
   const SHEETS = {};
   const LIST = `
-    arma-corte:4 arma-golpe:4 arma-mordida:4 arma-pinchazo:4 arma-zarpazo:4 campo-crown
-    campo-gear campo-ghost campo-gust campo-horns campo-moon campo-sprout
-    campo-thorns campo-wave campo-wings columna-holy columna-plasma escudo-holy
-    escudo-steel escudo-stone estado-abduccion estado-aturdido estado-ceguera estado-destello
-    estado-maldicion estado-mente estado-miedo estado-piedra estado-silencio golpe-arcane:4
-    golpe-bleed:4 golpe-dark:4 golpe-earth:4 golpe-fairy:4 golpe-fire:4 golpe-guard:4
-    golpe-heal golpe-hearts:4 golpe-holy:4 golpe-ice golpe-lunar:4 golpe-mana:4
-    golpe-plasma:4 golpe-poison golpe-shock golpe-sleep:4 golpe-vines:4 golpe-web:4
-    onda:4 pasiva-bendicion pasiva-cazador_sombras pasiva-colmillos pasiva-corteza_espinosa pasiva-cuerpo_metal
-    pasiva-determinacion pasiva-embestida pasiva-furia pasiva-golpe_gigante pasiva-ingenio pasiva-llama_interior
-    pasiva-ojo_certero pasiva-piel_roca pasiva-polvo_hada pasiva-sangre_dragon pasiva-sangre_lobo pasiva-suerte
-    rayo-arcane rayo-plasma rayo-shock rayo-stone sello-arcane sello-blood
-    sello-dark sello-fairy sello-fire sello-heal sello-holy sello-ice
-    sello-leaf sello-lunar sello-plasma sello-poison sello-shock sello-steel
-    sello-stone viaja-arcane viaja-blood viaja-dark viaja-fairy viaja-fire
-    viaja-holy viaja-ice viaja-leaf viaja-lunar viaja-plasma viaja-poison
-    viaja-steel viaja-stone
+    alma:4 arma-corte:4 arma-golpe:4 arma-mordida:4 arma-pinchazo:4 arma-zarpazo:4
+    aura-bleed:4 aura-cold:4 aura-curse:4 aura-fire:4 aura-poison:4 aura-shock:4
+    campo-crown:8 campo-gear:8 campo-ghost:8 campo-gust:8 campo-horns:8 campo-moon:8
+    campo-sprout:8 campo-thorns:8 campo-wave:8 campo-wings:8 carrera:4 chispas:4
+    columna-holy:8 columna-plasma:8 debilita:4 escudo-holy:8 escudo-steel:8 escudo-stone:8
+    estado-abduccion:8 estado-aturdido:8 estado-ceguera:8 estado-destello:8 estado-maldicion:8 estado-mente:8
+    estado-miedo:8 estado-piedra:8 estado-silencio:8 golpe-arcane:4 golpe-bleed:4 golpe-dark:4
+    golpe-earth:4 golpe-fairy:4 golpe-fire:4 golpe-guard:4 golpe-heal:8 golpe-hearts:4
+    golpe-holy:4 golpe-ice:8 golpe-lunar:4 golpe-mana:4 golpe-plasma:4 golpe-poison:8
+    golpe-shock:8 golpe-sleep:4 golpe-vines:4 golpe-web:4 mejora:4 nave
+    onda:4 pasiva-bendicion:8 pasiva-cazador_sombras:8 pasiva-colmillos:8 pasiva-corteza_espinosa:8 pasiva-cuerpo_metal:8
+    pasiva-determinacion:8 pasiva-embestida:8 pasiva-furia:8 pasiva-golpe_gigante:8 pasiva-ingenio:8 pasiva-llama_interior:8
+    pasiva-ojo_certero:8 pasiva-piel_roca:8 pasiva-polvo_hada:8 pasiva-sangre_dragon:8 pasiva-sangre_lobo:8 pasiva-suerte:8
+    rayo-arcane:4 rayo-plasma:4 rayo-shock:4 rayo-stone:4 sello-arcane:8 sello-blood:8
+    sello-dark:8 sello-fairy:8 sello-fire:8 sello-heal:8 sello-holy:8 sello-ice:8
+    sello-leaf:8 sello-lunar:8 sello-plasma:8 sello-poison:8 sello-shock:8 sello-steel:8
+    sello-stone:8 viaja-arcane:4 viaja-blood:4 viaja-dark:4 viaja-fairy:4 viaja-fire:4
+    viaja-holy:4 viaja-ice:4 viaja-leaf:4 viaja-lunar:4 viaja-plasma:4 viaja-poison:4
+    viaja-steel:4 viaja-stone:4
   `.split(/\s+/).filter(Boolean);
   for (const s of LIST) { const [id, n] = s.split(':'); SHEETS[id] = +n || 1; }
 
@@ -300,6 +302,25 @@
       wrap('spell', (id) => { const s = spells.get(id); return s && (EXC[id] || s.racial || SCHOOL[s.school] || s.element); });
       wrap('technique', (id) => { for (const [race, list] of Object.entries(A.Techniques?.DISC || {})) if ((list || []).some((d) => d.id === id)) return race; return null; });
       wrap('passive', (id) => passives.get(id));
+      // habilidades de criaturas: el círculo según su ícono
+      const ICON = { paw:'stone', shield:'stone', poison:'poison', feather:'lunar', fist:'blood', heart:'heal', skull:'poison',
+        'biome-abyss':'ice', fire:'fire', skulls:'poison', bleed:'blood', spark:'shock', coins:'holy', gear:'steel', eye:'dark',
+        cold:'ice', swords:'blood', crown:'holy', stars:'fairy', target:'holy', 'arrow-up':'heal', heal:'heal', spell:'arcane',
+        compass:'holy', warning:'fire', blind:'dark', 'arrow-down':'blood', hourglass:'arcane', lock:'arcane', grab:'arcane',
+        breath:'lunar', ice:'ice', moon:'lunar', sun:'holy', storm:'shock', food:'heal' };
+      const oldCreature = S.creature;
+      S.creature = (r, skill) => (ICON[skill?.icon] && seal(r, ICON[skill.icon], 0.8)) || oldCreature(r, skill);
+      // estados: su dibujo propio (debilitado, miedo, ceguera, silencio, mejora...)
+      const STATE = { weak:'debilita', shred:'debilita', exposed:'debilita', stagger:'debilita', prone:'debilita', fear:'estado-miedo',
+        blind:'estado-ceguera', silence:'estado-silencio', noheal:'estado-maldicion', grab:'golpe-web', stun:'estado-aturdido',
+        manaburn:'golpe-mana', dispel:'onda', rally:'mejora', fury:'pasiva-furia', vigor:'mejora', immune:'escudo-holy', buff:'mejora', curse:'estado-maldicion' };
+      const oldStatus = S.status;
+      S.status = (r, id) => {
+        const img = firstOf(STATE[id]);
+        if (!img || !r || reduced()) return oldStatus(r, id);
+        const up = img === 'mejora' || img === 'debilita';
+        return !!onRect(img, r, up ? 1.05 : 1, up ? 0 : id === 'stun' ? 0.15 : 0.45, { ms: 820, anchor: up ? 'bottom' : null, cls: img.startsWith('escudo') ? 'is-soft' : '' });
+      };
       S._b = true;
     }
     if (A.PassiveFx && !A.PassiveFx._b) {

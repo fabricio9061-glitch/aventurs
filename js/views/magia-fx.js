@@ -6,6 +6,9 @@
   const reduced=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const kit=()=>A.CombatFx?.kit;
   let hull;
+  // v3.160.0: la nave en estilo B (assets/efectos-b/nave.png); si no cargó, la de siempre.
+  const shipB=typeof Image==='function'?new Image():null;
+  if(shipB)shipB.src='assets/efectos-b/nave.png?v=2';
   function ship(){
     if(hull) return hull;
     const cv=document.createElement('canvas');
@@ -80,6 +83,10 @@
     hull=cv;return cv;
   }
   function mountShip(el){
+    if(shipB&&shipB.complete&&shipB.naturalWidth){
+      const im=shipB.cloneNode();im.alt='';im.style.cssText='display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated';
+      el.appendChild(im);el.style.filter='none';return true;
+    }
     const model=ship();
     if(!model)return false;
     const cv=document.createElement('canvas');cv.width=128;cv.height=48;
