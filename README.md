@@ -7,6 +7,8 @@ RPG narrativo en español latino, jugable en navegador. Se juega solo o en grupo
 **Jugar en grupo (hasta 4):** conexión directa entre navegadores con PeerJS (`js/vendor/peerjs.min.js`), sin servidor propio.
 **Hosting:** GitHub Pages.
 
+**¿Sos una IA trabajando en el repo?** Leé primero [AGENTS.md](AGENTS.md): reglas, cómo está hecho y lo que falta.
+
 ## Estructura
 
 ```
