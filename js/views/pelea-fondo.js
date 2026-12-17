@@ -1167,7 +1167,15 @@
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
     return landscapes.has(seed) ? seed : null;
   }
+  // v3.154.4: lugares donde el dibujo no coincide con el bioma: bajo el agua suben
+  // burbujas (no llueve), adentro de edificios no llueve, y el cráter es de hielo y luz.
+  const CLIMATE_OF = {
+    abismo_marino: 'bubbles', fosa_leviatan: 'bubbles', altar_cthulhu: 'bubbles',
+    refugio_resistencia: 'dust', torre_datos: 'dust', nucleo_omega: 'dust',
+    crater_luminoso: 'stars',
+  };
   function climate(id) {
+    if (CLIMATE_OF[id]) return CLIMATE_OF[id];
     const biome = A.Data?.getById?.('regions',id)?.biome;
     if (['picos_helados','tundra_eterna','trono_escarcha','cumbre_mundo'].includes(id)) return 'snow';
     if (['volcano','hell'].includes(biome)) return 'ash';
@@ -1187,12 +1195,13 @@
     } catch (e) { return ''; }
   }
   // v3.152.1: fondos cambiados después: otro ?v= para que nadie vea el viejo guardado
-  const NEW_ART = { altar_cthulhu: 5 };
+  // v3.155.0: todos los escenarios nuevos (estilo B, Higgsfield) → ?v=6 para todos (el de Cthulhu ya usaba 5)
+  const NEW_ART = {};
   /** La dirección de la imagen de un fondo ('' si no hay o no se pudo pintar). */
   function url(kind, seed) {
     const id = landscape(kind, seed);
-    if (id) return `assets/escenarios/${id}.webp?v=${NEW_ART[id] || 4}`;
-    if (isShadowForest(kind, seed)) return `assets/escenarios/bosque_sombrio-${dayPhase()}.webp?v=3`;
+    if (id) return `assets/escenarios/${id}.webp?v=${NEW_ART[id] || 6}`;
+    if (isShadowForest(kind, seed)) return `assets/escenarios/bosque_sombrio-${dayPhase()}.webp?v=4`;
     const draw = ART[kind];
     if (!draw) return '';
     const key = `${kind}|${seed || ''}`;
