@@ -63,7 +63,7 @@
 .dv-mentors .journal-sec,.journal .diary-day{border-radius:9px;padding:12px;background:#f4e7cc;color:#352d24;--text:#352d24;--text-muted:#5b4f43;--text-dim:#534531;--gold-text:#775220}
 .journal .journal-empty{color:var(--av-muted)}
 /* Acceso y linajes */
-.lg-page,.cc-page.cc3{background:#251c12 url(alcazar.webp?v=3.150.0) center/cover no-repeat}
+.lg-page,.cc-page.cc3{background:#1d1914 url(inicio-b.webp?v=1) center/cover no-repeat}
 .lg-page .lg-card{padding:clamp(17px,2.2vw,32px);background:linear-gradient(160deg,#27243efa,#101224fa);width:min(454px,100%)}
 .lg-sigil{color:#cc8aff;display:flex;align-items:center;gap:9px;justify-content:center;text-shadow:0 0 8px #9765fa}
 .lg-sigil:before,.lg-sigil:after{content:'';height:1px;width:31%;background:linear-gradient(90deg,transparent,#d6ab58)}
@@ -82,8 +82,10 @@
 .cc-page.cc3 .cc-race{position:relative;background:radial-gradient(ellipse at top,#4c3f32,#292118);color:#fff1d5;border:1px solid #65584a;box-shadow:none}
 .cc-page.cc3 .cc-race:is(.is-selected,:hover,.is-rolling){border-color:#ffda8b;box-shadow:inset 0 0 0 1px #dfab56;background:radial-gradient(ellipse at top,#705c47,#342a20)}
 .cc-page.cc3 .cc-resource{position:absolute;right:6px;top:6px}
-.cc-page.cc3 :is(.cc-hero-portrait,.cc-race-portrait,.cc-passive-icon){background:radial-gradient(ellipse,#624f3b,#281e13);border-color:#796958}
-.cc-page.cc3 .cc-hero-portrait{background:#251c12 url(alcazar.webp?v=3.150.0) 21% center/cover}
+.cc-page.cc3 .cc-passive-icon{background:radial-gradient(ellipse,#624f3b,#281e13);border-color:#796958}
+/* Las figuras B son de colores apagados: fondo claro para que se lean. */
+.cc-page.cc3 :is(.cc-hero-portrait,.cc-race-portrait){background:radial-gradient(ellipse at 50% 92%,#0000002e,transparent 58%),radial-gradient(circle at 50% 38%,#e9dfca,#b3a587 72%,#8e8066);border-color:#a8946f}
+.cc-page.cc3 :is(.cc-hero-portrait,.cc-race-portrait) .px-sprite{filter:drop-shadow(0 0 1px #1d150c) drop-shadow(0 1px 2px #0000004d)}
 .cc3.cc-page .cc-form{background:#292018;border-color:#6b5646}
 .cc-page.cc3 .cc-stat>span,.cc-page.cc3 .cc-xstat b{color:#e8ddfa}
 .cc-loadout{display:flex;gap:6px;align-items:center;color:#ffd881;margin-bottom:4px;flex-wrap:wrap}

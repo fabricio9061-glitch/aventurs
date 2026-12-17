@@ -107,7 +107,7 @@
     const cols = Math.max(4, Math.min(6, Math.ceil(races.length / 3)));
 
     rootEl.innerHTML = `
-      <div class="cc-page cc3">
+      <div class="cc-page cc3 cc-na">
         <header class="cc-topbar">
           <div class="cc-brand">${icon('swords', 28)}<span>Aventurs</span></div>
           <div class="cc-top-actions">
@@ -196,6 +196,13 @@
         out[k].min = Math.min(out[k].min, v);
         out[k].max = Math.max(out[k].max, v);
       }
+      const d = A.Survival && A.Survival.dietOf ? A.Survival.dietOf(r.id) : null;
+      if (d) {
+        const v = d.stomach || 20;
+        out.stomach = out.stomach || { min: v, max: v };
+        out.stomach.min = Math.min(out.stomach.min, v);
+        out.stomach.max = Math.max(out.stomach.max, v);
+      }
     }
     return out;
   }
@@ -277,46 +284,45 @@
           <span class="cc-passive-text">${esc(kitText(type, race))}</span>
         </span>
       </div>`;
+    const diet = A.Survival && A.Survival.dietOf ? A.Survival.dietOf(race.id) : null;
+    const stomach = diet ? (diet.stomach || 20) : 0;
+    // v3.157.0: la ficha va en bloques sueltos; css/nueva-aventura.css los acomoda.
     return `
-      <div class="cc-hero">
-        <div class="cc-hero-portrait">${portrait(race, 104)}</div>
-        <div class="cc-hero-text">
-          <h2 class="cc-hero-name">${esc(race.name)}${rolledId === race.id ? `<span class="cc-rolled">${icon('dice', 16)}<span>Al azar</span></span>` : ''}</h2>
-          <div class="cc-hero-type">${esc(styleLine(race))}</div>
-          <p class="cc-desc">${esc(race.description)}</p>
-        </div>
+      <div class="cc-b-face"><div class="cc-hero-portrait">${portrait(race, 160)}</div></div>
+      <div class="cc-b-title">
+        <h2 class="cc-hero-name">${esc(race.name)}${rolledId === race.id ? `<span class="cc-rolled">${icon('dice', 16)}<span>Al azar</span></span>` : ''}</h2>
+        <div class="cc-hero-type">${esc(styleLine(race))}</div>
+        <p class="cc-desc">${esc(race.description)}</p>
       </div>
-
-      <div class="cc-cols">
-        <div class="cc-col">
-          ${pas ? `
-            <div class="cc-passive">
-              <span class="cc-passive-icon">${icon(pas.icon, 32)}</span>
-              <span class="cc-passive-body">
-                <span class="cc-passive-label">Pasiva</span>
-                <span class="cc-passive-name">${esc(pas.name)}</span>
-                <span class="cc-passive-text">${esc(pas.text)}</span>
-              </span>
-            </div>` : ''}
-          ${magic ? magicBox(race) : classBox}
-          ${magic ? `<p class="cc-kit is-class">${esc(kitText(type, race))}</p>` : ''}
-          <p class="cc-kit cc-startkit">${startKitHtml(race)}</p>
-        </div>
-        <div class="cc-col">
-          <div class="cc-bars">
-            ${bar('Vida', st.maxHp, rg.maxHp, '#c4513a')}
-            ${bar('Maná', magic ? st.maxMana : 0, rg.maxMana, '#3a78c4', 'Sin magia')}
-            ${bar('Velocidad', st.speed, rg.speed, '#7a9c3a')}
-          </div>
-          <div class="cc-stats">
-            <div class="cc-stat" title="Se suma al dado para acertar"><span>Precisión</span><b>+${st.precision + (A.Passives && A.Passives.precisionBonus ? A.Passives.precisionBonus({ raceId: race.id, level: 1 }) : 0)}</b><small>Se suma al dado para acertar</small></div>
-            <div class="cc-stat" title="Lo que sacás al acertar"><span>Daño</span><b>${dmg}</b><small>Al acertar: ${dmgRange.min}&nbsp;a&nbsp;${dmgRange.max}</small></div>
-            <div class="cc-stat" title="Lo que el enemigo necesita sacar para pegarte"><span>Defensa</span><b>${8 + st.dodge}</b><small>Lo que necesitan para pegarte</small></div>
-            <div class="cc-stat" title="Se resta de cada golpe que recibís"><span>Armadura</span><b>${st.armor + startArmor}</b><small>Se resta de cada golpe</small></div>
-          </div>
-          ${exploreBox(race, st, magic)}
-          ${schoolBox(race)}
-        </div>
+      <div class="cc-b-bars cc-bars">
+        ${bar('Vida', st.maxHp, rg.maxHp, '#c4513a')}
+        ${bar('Maná', magic ? st.maxMana : 0, rg.maxMana, '#3a78c4', 'Sin magia')}
+        ${bar('Velocidad', st.speed, rg.speed, '#7a9c3a')}
+        ${bar('Comida', stomach, rg.stomach, '#c8913a')}
+      </div>
+      <div class="cc-b-stats cc-stats">
+        <div class="cc-stat" title="Se suma al dado para acertar"><span>Precisión</span><b>+${st.precision + (A.Passives && A.Passives.precisionBonus ? A.Passives.precisionBonus({ raceId: race.id, level: 1 }) : 0)}</b><small>Se suma al dado para acertar</small></div>
+        <div class="cc-stat" title="Lo que sacás al acertar"><span>Daño</span><b>${dmg}</b><small>Al acertar: ${dmgRange.min}&nbsp;a&nbsp;${dmgRange.max}</small></div>
+        <div class="cc-stat" title="Lo que el enemigo necesita sacar para pegarte"><span>Defensa</span><b>${8 + st.dodge}</b><small>Lo que necesitan para pegarte</small></div>
+        <div class="cc-stat" title="Se resta de cada golpe que recibís"><span>Armadura</span><b>${st.armor + startArmor}</b><small>Se resta de cada golpe</small></div>
+      </div>
+      <div class="cc-b-powers">
+        ${pas ? `
+          <div class="cc-passive">
+            <span class="cc-passive-icon">${icon(pas.icon, 32)}</span>
+            <span class="cc-passive-body">
+              <span class="cc-passive-label">Pasiva</span>
+              <span class="cc-passive-name">${esc(pas.name)}</span>
+              <span class="cc-passive-text">${esc(pas.text)}</span>
+            </span>
+          </div>` : ''}
+        ${magic ? magicBox(race) : classBox}
+        ${schoolBox(race)}
+      </div>
+      <div class="cc-b-explore">${exploreBox(race, st, magic)}</div>
+      <div class="cc-b-kit">
+        ${magic ? `<p class="cc-kit is-class">${esc(kitText(type, race))}</p>` : ''}
+        <p class="cc-kit cc-startkit">${startKitHtml(race)}</p>
       </div>
     `;
   }

@@ -1,0 +1,58 @@
+/* Efectos de pelea en estilo B (js/views/efectos-b.js). */
+.fx-layer > .fx-b {
+  --rot: 0rad; --sx: 1; --grow: 1;
+  transform: translate(-50%, -50%) rotate(var(--rot)) scaleX(var(--sx));
+  background-repeat: no-repeat; background-position: 0 0;
+  image-rendering: pixelated; pointer-events: none; will-change: transform, opacity;
+}
+.fx-layer > .fx-b.is-still { background-size: 100% 100%; animation: fxb-pop var(--ms) cubic-bezier(.2,.8,.3,1) both; }
+.fx-layer > .fx-b.is-strip { animation: fxb-strip var(--ms) steps(var(--n), end) both, fxb-fade var(--ms) linear both; }
+.fx-layer > .fx-b.at-bottom { transform-origin: 50% 100%; transform: translate(-50%, -100%) rotate(var(--rot)) scaleX(var(--sx)); }
+.fx-layer > .fx-b.at-bottom.is-still { animation-name: fxb-rise; }
+.fx-layer > .fx-b.is-fly { animation: fxb-fly var(--ms) linear both; }
+.fx-layer > .fx-b.is-beam { background-size: 100% 100%; animation: fxb-beam var(--ms) ease-out both; }
+.fx-layer > .fx-b.is-pillar { background-size: 100% 100%; animation: fxb-pillar var(--ms) ease-out both; }
+.fx-layer > .fx-b.is-seal { animation: fxb-seal var(--ms) ease-out both; }
+
+/* escudos y lo que tapa al personaje: que se lo siga viendo */
+.fx-layer > .fx-b.is-soft { filter: opacity(.78); }
+
+@keyframes fxb-strip { from { background-position-x: 0%; } to { background-position-x: calc(var(--n) / (var(--n) - 1) * 100%); } }
+@keyframes fxb-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fxb-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) scale(calc(var(--sx) * .45), .45); }
+  22% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) scale(calc(var(--sx) * 1.06), 1.06); }
+  60% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--rot)) scale(var(--sx), 1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) scale(calc(var(--sx) * 1.12), 1.12); }
+}
+@keyframes fxb-rise {
+  0% { opacity: 0; transform: translate(-50%, -100%) scale(calc(var(--sx) * .8), .3); }
+  25% { opacity: 1; transform: translate(-50%, -100%) scale(var(--sx), 1.05); }
+  70% { opacity: 1; transform: translate(-50%, -100%) scale(var(--sx), 1); }
+  100% { opacity: 0; transform: translate(-50%, -104%) scale(var(--sx), 1.03); }
+}
+@keyframes fxb-fly {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--rot)) scale(.6); }
+  12% { opacity: 1; }
+  90% { opacity: 1; transform: translate(calc(-50% + var(--dx) * .92), calc(-50% + var(--dy) * .92)) rotate(var(--rot)) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(var(--rot)) scale(1.1); }
+}
+@keyframes fxb-beam {
+  0% { opacity: 0; clip-path: inset(0 100% 0 0); }
+  20% { opacity: 1; clip-path: inset(0 0 0 0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; clip-path: inset(30% 0 30% 0); }
+}
+@keyframes fxb-pillar {
+  0% { opacity: 0; clip-path: inset(0 0 100% 0); }
+  25% { opacity: 1; clip-path: inset(0 0 0 0); }
+  75% { opacity: 1; }
+  100% { opacity: 0; clip-path: inset(0 25% 0 25%); }
+}
+@keyframes fxb-seal {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.3) rotate(-40deg); }
+  30% { opacity: .95; transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+  75% { opacity: .9; transform: translate(-50%, -50%) scale(1) rotate(25deg); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1.1) rotate(40deg); }
+}
+@media (prefers-reduced-motion: reduce) { .fx-layer > .fx-b { display: none; } }
