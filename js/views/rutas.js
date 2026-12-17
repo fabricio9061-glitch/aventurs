@@ -56,7 +56,7 @@
       <h3>${stops.length} ${stops.length===1?'tramo':'tramos'} · ${path.steps} pasos estimados</h3>
       ${blocked?`<p class="rt-warning">Paso bloqueado en <button data-map-select="${esc(blocked.id)}">${esc(blocked.name)}</button></p>`:''}
       ${stops.length>1?`<details ${stops.length<=3?'open':''}><summary>Recorrido desde ${esc(get(path.ids[0]).name)}</summary>${links}</details>`:''}
-      ${!blocked?`<button class="btn-primary map2-go" data-map-travel="${esc(first.id)}">${A.UI.icon('boot',18)}<span>${stops.length===1?'Viajar':'Primer tramo a '+esc(first.name)} · ${cost(get(path.ids[0]),first)} pasos</span></button>`:''}
+      ${!blocked?`<button class="btn-primary map2-go" data-map-travel="${esc(first.id)}" data-map-route="${esc(path.ids.slice(2).join(','))}">${A.UI.icon('boot',18)}<span>${stops.length===1?'Viajar · '+cost(get(path.ids[0]),first)+' pasos':'Viajar hasta el final · '+path.steps+' pasos'}</span></button>`:''}
     </section>`;
   }
   function paint(root,path,here,end){
