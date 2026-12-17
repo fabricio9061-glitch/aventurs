@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.153.2 — Transparencia en seis criaturas
+
+- Ahora se ve el escenario entre las piedras del Elemental arcano mayor y las llamas del Devorador de almas. También corregimos restos de fondo en el Djinn, el Lodo primordial, el Engendro de las sombras y el Heraldo del vacío.
+
 ## Versión 3.153.1 — Encuentros con criaturas
 
 - Antes de pelear, ves a las criaturas en su entorno y podés comparar las opciones, sus riesgos y las probabilidades de éxito en una sola lista.
