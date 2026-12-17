@@ -4870,7 +4870,9 @@
   function figBId(spec) {
     const B = A.FigurasB;
     if (!B || !spec) return null;
-    const id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    let id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    // El kitsune tiene un dibujo por cada cantidad de colas (1 a 9).
+    if (id === 'kitsune' && spec.o && spec.o.tails > 0) id = 'kitsune' + Math.min(9, Math.max(1, Math.floor(spec.o.tails)));
     return id && B.ids.has(id) ? id : null;
   }
   function bTag(markup, spec) {
