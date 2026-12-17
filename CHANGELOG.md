@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.152.3 — Combates en el camino
+
+- Si peleás durante un viaje, el resumen muestra hacia dónde ibas y la ilustración del destino. Antes aparecía el lugar de partida.
+
 ## Versión 3.152.2 — Un solo reloj
 
 - En el pueblo se veían dos relojes con el día y la hora: uno en la barra de crónicas y otro encima del dibujo del lugar. Quedó solo el de la barra, que se ve en todas las pantallas.

@@ -1909,7 +1909,10 @@
       const pet = h.pet && !h.pet.dead && !dr && A.Sprites && A.Sprites.petHtml ? `<span class="cb-res-unit is-pet ${down ? 'is-fallen' : ''}">${A.Sprites.petHtml(h.pet, { size: 72 })}</span>` : '';
       return `<span class="cb-res-unit ${down ? 'is-fallen' : ''} ${h === meHero ? 'is-me' : ''}" title="${esc(h.name || '')}">${A.Sprites && A.Sprites.heroFor ? A.Sprites.heroFor(h, { size: heroes.length > 2 ? 100 : 132 }) : ''}</span>${pet}`;
     }).join('');
-    const region = A.Data.getById('regions', A.State.world && A.State.world.regionId);
+    const trip = A.State.traveling;
+    const destination = trip && !trip.completed && A.Data.getById('regions', trip.toId || trip.to || trip.destination);
+    const region = destination || A.Data.getById('regions', A.State.world && A.State.world.regionId);
+    const location = destination ? `Rumbo a ${destination.name}` : region?.name || 'Combate';
     const night = A.Time && A.Time.isNight();
     // la experiencia: cuánto falta para el próximo nivel
     let xpHtml = '';
@@ -1941,7 +1944,7 @@
             </div>
           </header>
           <div class="cb-res-body">
-            <div class="cb-recap"><span>${icon('pin',16)}${esc(region?.name||'Combate')}</span>${c.round?`<span>${c.round} ${c.round===1?'ronda':'rondas'}</span>`:''}<span>${icon('paw',16)}${c.enemies.length} ${c.enemies.length===1?'rival':'rivales'}</span></div>
+            <div class="cb-recap"><span>${icon('pin',16)}${esc(location)}</span>${c.round?`<span>${c.round} ${c.round===1?'ronda':'rondas'}</span>`:''}<span>${icon('paw',16)}${c.enemies.length} ${c.enemies.length===1?'rival':'rivales'}</span></div>
             ${rescueHtml}
             ${chips.length ? `<div class="cb-res-label">${lost ? 'Lo que pasó' : 'Lo que ganaste'}</div><div class="cb-rewards">${chips.join('')}</div>` : ''}
             ${xpHtml}
