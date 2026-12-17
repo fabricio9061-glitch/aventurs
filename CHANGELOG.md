@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.157.0 — Fondo nuevo al entrar y al crear personaje
+
+- Pedido de Anibal: la pantalla de entrar y la de nueva aventura tienen un fondo nuevo en el mismo estilo de los escenarios: una terraza en ruinas de noche, con niebla, un lago y un castillo en el risco.
+- Las figuras de las razas ahora se ven bien: el recuadro de cada raza y el retrato grande tienen un fondo claro y un borde fino, en vez del marrón oscuro donde casi no se distinguían.
+
 ## Versión 3.156.0 — Figuras nuevas en estilo B
 
 - Pedido de Anibal: se dibujaron de nuevo todas las figuras en el estilo B, pixel art con los colores apagados de los fondos nuevos. Son las 257 criaturas, las 18 razas del héroe y los 47 personajes de los pueblos, cada una sin fondo, de cuerpo entero y todas del mismo tamaño en la pelea. Respiran suave y las que vuelan flotan.
