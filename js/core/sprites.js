@@ -4891,6 +4891,12 @@
     const tone = spec.elite ? 2 : spec.shiny ? 1 : 0;
     // Segundo cuadro (parpadeo, cola, alas o fuego): va en px-f1 y el CSS lo alterna.
     const anim = A.FigurasB.anim && A.FigurasB.anim[id];
+    // Las figuras sueltas (NPC) no traen los cuadros extra: se agregan para poder animarlas.
+    if (anim && !tone && !out.includes('class="px-f1"')) {
+      out = out.replace(/(<img [^>]*>)/, '$1<img class="px-f1" src="' + url + '" alt="" draggable="false"><img class="px-f2" src="' + url + '" alt="" draggable="false">');
+      out = out.replace('class="px-sprite px-b', 'class="px-sprite px-anim px-b');
+      if (!out.includes('--px-d')) out = out.replace(/style="([^"]*)"/, (m, st) => 'style="' + st + ';--px-d:-' + (Math.random() * 4).toFixed(2) + 's"');
+    }
     if (anim && !tone && out.includes('class="px-f1"')) {
       // anim = 'tail' | 'wings' | 'fire' | 'eyes', o dos juntos ('wings eyes').
       // Movimiento: <id>-b.png en px-f1, alterna con la base. Ojos cerrados: <id>-e.png en px-f2, encima.
@@ -5097,7 +5103,8 @@
     if (!pet) return '';
     let enemy = (A.Data && A.Data.getById && A.Data.getById('enemies', pet.species)) || { id: pet.species, family: pet.family, tags: pet.tags, name: pet.name };
     // v3.8: en combate, tu kitsune muestra las colas que le crecieron
-    if (pet.tails > 0 && A.State && A.State.combat && !A.State.combat.result) enemy = { ...enemy, tails: pet.tails };
+    // v3.172: con las figuras B se ve siempre (fuera de la pelea también), así se anima su cola.
+    if (pet.tails > 0) enemy = { ...enemy, tails: pet.tails };
     if (pet.shiny) enemy = { ...enemy, shiny: true }; // v3.9: tu mascota brillante
     return html(enemy, { flip: true, ...opts });
   }

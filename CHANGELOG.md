@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.172.0 — Héroes, gente y kitsune animados
+
+- Pedido de Anibal: los héroes de todas las razas, la gente de los pueblos y de los viajes, y los maestros parpadean.
+- El ángel y el hada mueven las alas.
+- Tu kitsune mueve las colas y parpadea, en todas sus etapas de 1 a 9 colas. Con 9 colas el fuego azul de las puntas se mueve.
+- Tu kitsune muestra sus colas también fuera de la pelea.
+
 ## Versión 3.171.0 — Todos los objetos en estilo B
 
 - Pedido de Anibal: los 770 objetos del juego tienen dibujo nuevo con el mismo estilo que las criaturas, los efectos y los íconos: armas, armaduras, mochilas, pociones, comida, pergaminos, accesorios, gemas, materiales y trofeos de jefes.
