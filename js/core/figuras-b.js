@@ -5,7 +5,7 @@
 // las que vuelan o flotan, que van al centro.
 // Nombre del archivo: id de la criatura, "hero-<raza>" o id del NPC.
 window.Aventurs.FigurasB = {
-  v: '3.156.1',
+  v: '3.156.1b',
   // Los dragones se ven más grandes en la pelea (pedido de Anibal).
   big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra_joven', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
   ids: new Set([
@@ -20,7 +20,8 @@ window.Aventurs.FigurasB = {
     'demonio_mayor', 'hidra', 'balrog', 'dragon_anciano', 'kraken', 'alamuerte', 'titan', 'tarrasca',
     'escarabajo_minero', 'sapo_gigante', 'hombre_lagarto', 'grumete_pirata', 'contrabandista', 'loro_pirata',
     'pirata', 'ahogado', 'momia', 'gusano_arena', 'hada_traviesa', 'polilla_onirica', 'ciervo_astral',
-    'yeti', 'leviatan', 'leon', 'panda', 'profundo', 'grifo', 'kitsune', 'kitsune1', 'kitsune2', 'kitsune3', 'kitsune4', 'kitsune5', 'kitsune6', 'kitsune7', 'kitsune8', 'kitsune9', 'kyubi', 'cthulhu', 'unicornio',
+    'yeti', 'leviatan', 'leon', 'panda', 'profundo', 'grifo', 'kitsune', 'kitsune1', 'kitsune2', 'kitsune3', 'kitsune4', 'kitsune5', 'kitsune6', 'kitsune7', 'kitsune8', 'kitsune9',
+    'look-blacksmith', 'look-captain', 'look-druid', 'look-dwarf', 'look-dwarf_woman', 'look-guard', 'look-healer', 'look-merchant', 'look-noble', 'look-noble_apothecary', 'look-pirate', 'look-pirate_woman', 'look-sage', 'look-tavernkeeper', 'look-villager', 'look-wounded', 'kyubi', 'cthulhu', 'unicornio',
     'pesadilla', 'esqueleto_pirata', 'contramaestre', 'capitan_pirata', 'huargo', 'bruja', 'centauro',
     'murcielago_vampiro', 'siervo_sangre', 'noble_vampira', 'bestia_sangre', 'draconido_salvaje',
     'guiverno', 'aprendiz_renegado', 'chispa_arcana', 'golem_tinta', 'rey_goblin', 'reina_arana',
