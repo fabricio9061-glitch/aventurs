@@ -1,0 +1,93 @@
+/* v3.164.1: piezas de escena de jefes en estilo B (pixel art apagado, tools/escenas-jefes-b.py).
+   Pedido de Anibal: las grietas de la Tarrasca, los ojos de Cthulhu y otros dibujos viejos no pegaban
+   con los fondos nuevos. Solo cuando la pelea tiene el fondo dibujado. */
+
+/* grietas: Tarrasca (oscuras, rojas si se enfurece) y Alamuerte (lava) */
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack {
+  width: calc(192px * var(--s, 1)); height: 36px;
+  bottom: calc(19% + var(--y) * 0.1);
+  clip-path: none; filter: none;
+  background: url('../assets/escenas-b/grieta-0.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+}
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack:nth-child(4n+2) { background-image: url('../assets/escenas-b/grieta-1.png'); }
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack:nth-child(4n+3) { background-image: url('../assets/escenas-b/grieta-2.png'); }
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack:nth-child(4n) { background-image: url('../assets/escenas-b/grieta-3.png'); }
+.cb-arena:has(> .cb-bgart).is-raged .cb-scene .sc-crack,
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack.is-lava { background-image: url('../assets/escenas-b/grieta-roja-0.png'); filter: drop-shadow(0 0 4px rgba(224, 110, 40, 0.55)); scale: none; }
+.cb-arena:has(> .cb-bgart).is-raged .cb-scene .sc-crack:nth-child(4n+2),
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack.is-lava:nth-child(4n+2) { background-image: url('../assets/escenas-b/grieta-roja-1.png'); }
+.cb-arena:has(> .cb-bgart).is-raged .cb-scene .sc-crack:nth-child(4n+3),
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack.is-lava:nth-child(4n+3) { background-image: url('../assets/escenas-b/grieta-roja-2.png'); }
+.cb-arena:has(> .cb-bgart).is-raged .cb-scene .sc-crack:nth-child(4n),
+.cb-arena:has(> .cb-bgart) .cb-scene .sc-crack.is-lava:nth-child(4n) { background-image: url('../assets/escenas-b/grieta-roja-3.png'); }
+.cb-arena:has(> .cb-bgart).stage-alamuerte.is-raged .sc-crack { filter: drop-shadow(0 0 7px rgba(240, 120, 40, 0.8)) brightness(1.15); }
+
+/* ojos de Cthulhu: se abren, miran a los costados, parpadean y se cierran */
+.cb-arena:has(> .cb-bgart).stage-cthulhu .sc-eye {
+  width: calc(52px * var(--s, 1)); height: calc(28px * var(--s, 1));
+  border-radius: 0; box-shadow: none;
+  background: url('../assets/escenas-b/ojo.png') 0 0 / 500% 100% no-repeat;
+  image-rendering: pixelated;
+  animation-name: esb-eye; animation-timing-function: step-end; scale: none;
+}
+.cb-arena:has(> .cb-bgart).stage-cthulhu .sc-eye::before,
+.cb-arena:has(> .cb-bgart).stage-cthulhu .sc-eye::after { display: none; }
+.cb-arena:has(> .cb-bgart).stage-cthulhu.is-raged .sc-eye { background-image: url('../assets/escenas-b/ojo-rojo.png'); filter: drop-shadow(0 0 6px rgba(220, 70, 40, 0.6)); }
+@keyframes esb-eye {
+  0% { opacity: 0; background-position-x: 0%; }
+  26% { opacity: 1; background-position-x: 0%; }
+  30% { background-position-x: 25%; }
+  34% { background-position-x: 50%; }
+  46% { background-position-x: 75%; }
+  58% { background-position-x: 100%; }
+  68% { background-position-x: 50%; }
+  71% { background-position-x: 25%; }
+  73% { background-position-x: 0%; }
+  75% { background-position-x: 50%; }
+  86% { background-position-x: 25%; }
+  90% { opacity: 1; background-position-x: 0%; }
+  96%, 100% { opacity: 0; background-position-x: 0%; }
+}
+
+/* libros que flotan alrededor del archimago */
+.cb-arena:has(> .cb-bgart).stage-archimago .sc-book {
+  width: calc(50px * var(--s, 1)); height: calc(35px * var(--s, 1));
+  border-radius: 0; box-shadow: none;
+  background: url('../assets/escenas-b/libro-rojo.png') 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 5px rgba(160, 130, 230, 0.45));
+  animation: sc-bob 5s ease-in-out infinite, esb-flip 0.9s steps(1, end) infinite;
+  animation-delay: calc(var(--t, 0ms) - var(--k) * 0.8s), calc(var(--k) * -0.3s);
+}
+.cb-arena:has(> .cb-bgart).stage-archimago .sc-book:nth-child(2n) { background-image: url('../assets/escenas-b/libro-azul.png'); }
+@keyframes esb-flip { 0% { background-position-x: 0%; } 50% { background-position-x: 100%; } }
+
+/* velas: candelabros del vampiro y la vela de la Reina de las Sombras */
+.cb-arena:has(> .cb-bgart).stage-senor_vampiro .sc-candles {
+  width: 54px; height: 84px;
+  background: url('../assets/escenas-b/candelabro.png') 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 6px rgba(240, 170, 70, 0.35));
+  animation: esb-flip 0.5s steps(1, end) infinite;
+}
+.cb-arena:has(> .cb-bgart).stage-reina_sombras .sc-candle {
+  width: 24px; height: 60px; border-radius: 0;
+  background: url('../assets/escenas-b/vela.png') 0 0 / 200% 100% no-repeat;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0 8px rgba(240, 170, 70, 0.45));
+  animation: esb-flip 0.45s steps(1, end) infinite;
+}
+.cb-arena:has(> .cb-bgart).stage-senor_vampiro .sc-candles::before,
+.cb-arena:has(> .cb-bgart).stage-reina_sombras .sc-candle::before { display: none; }
+
+/* Lo que el fondo nuevo ya tiene dibujado: tronos, telarañas y huevos. */
+.cb-arena:has(> .cb-bgart) .cb-unit.is-stage-boss .bs-back i.bs-throne,
+.cb-arena:has(> .cb-bgart).stage-reina_arana .cb-scene i.sc-web,
+.cb-arena:has(> .cb-bgart).stage-reina_arana .cb-scene i.sc-egg { display: none; }
+
+/* Tarrasca: las grietas van solo en la arena abierta, no sobre el cráneo ni los huesos del fondo. */
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(2) { left: 10%; bottom: 20%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(3) { left: 30%; bottom: 23%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(4) { left: 48%; bottom: 19%; }
+.cb-arena:has(> .cb-bgart).stage-tarrasca .cb-scene .sc-crack:nth-child(5) { left: 22%; bottom: 18%; }
