@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.170.0 — Botones del juego en estilo B
+
+- Pedido de Anibal: todos los íconos de la interfaz pasan al mismo estilo del arte nuevo (pixel art detallado, colores apagados): barra de arriba (música, sonido, Grupo, Intercambiar, Bestiario, Menú), barras de vida, maná, comida y XP, botones de los habitantes (Comercia, Lucirse, Alquimia, Encargos), Misiones, Crónicas, el menú, la ficha y los hechizos fuera de pelea.
+- Los botones grandes del pueblo (Explorar, Descansar, Dormir, Viajar y el del jefe) tienen dibujo nuevo.
+- Los íconos nuevos tienen un borde claro suave para que se lean bien sobre el fondo oscuro.
+
 ## Versión 3.169.0 — Mejoras y estados arriba de la cabeza
 
 - Pedido de Anibal: las chapitas de mejoras y estados (quemado, veneno, aturdido, fuerza, escudo...) ahora van siempre arriba de la cabeza de cada figura, centradas, y la flechita del objetivo queda justo encima de la cabeza. Si hay muchas, crecen hacia arriba.
