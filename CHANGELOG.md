@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.160.1 — Los jefes del mapa con su figura nueva
+
+- Pedido de Anibal: en el mapa, las guaridas de los jefes ahora muestran la figura nueva del jefe en estilo B en lugar del dibujo viejo.
+
 ## Versión 3.160.0 — Las colas del kitsune y la gente de los viajes
 
 - Pedido de Anibal: el kitsune tiene su propio dibujo en estilo B para cada etapa, de 1 a 9 colas. Es siempre el mismo zorro del mismo tamaño; solo le van creciendo las colas, y con nueve se le prende el fuego azul.
