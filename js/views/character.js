@@ -97,13 +97,6 @@
   // Render
   // ============================================================
 
-  /** v3.157.0: diseño de la pantalla (A, B o C). */
-  function layout() {
-    let v = '';
-    try { v = localStorage.getItem('aventurs:cc-lay') || ''; } catch (e) { /* nada */ }
-    return /^[abc]$/.test(v) ? v : 'b';
-  }
-
   function render() {
     if (!rootEl) return;
     const races = A.Data.races;
@@ -114,7 +107,7 @@
     const cols = Math.max(4, Math.min(6, Math.ceil(races.length / 3)));
 
     rootEl.innerHTML = `
-      <div class="cc-page cc3 cc-na" data-lay="${esc(layout())}">
+      <div class="cc-page cc3 cc-na">
         <header class="cc-topbar">
           <div class="cc-brand">${icon('swords', 28)}<span>Aventurs</span></div>
           <div class="cc-top-actions">
