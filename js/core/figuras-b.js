@@ -5,7 +5,7 @@
 // las que vuelan o flotan, que van al centro.
 // Nombre del archivo: id de la criatura, "hero-<raza>" o id del NPC.
 window.Aventurs.FigurasB = {
-  v: '3.160.0',
+  v: '3.160.2',
   // Los dragones se ven más grandes en la pelea (pedido de Anibal).
   big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra_joven', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
   ids: new Set([
