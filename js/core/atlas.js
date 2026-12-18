@@ -71,6 +71,9 @@
     bifrost:'sky clouds arch stairs', valhalla:'amber clouds temple banners', asgard:'amber clouds city pillars',
     jarnvidr:'storm forest snags wisps', mar_midgard:'storm sea cliff rocks', isla_lyngvi:'moon lake island stones',
     abrazo_serpiente:'storm sea vortex spikes', campo_vigrid:'blood lava gate ash',
+    // v3.203.0: los seis parajes nuevos de Asgard
+    puertas_valhalla:'amber clouds gate banners', pozo_wyrd:'dawn forest well roots', vanaheim:'sunrise forest bloom vines',
+    yggdrasil:'dawn forest oak roots', alfheim:'sky clouds spire lights', nidavellir:'copper stone mine sparks',
     // v3.192.0: El Otro Lado
     portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
     ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',

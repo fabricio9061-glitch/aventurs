@@ -249,6 +249,41 @@
       scene: () => many('sc-rise sc-ember', 24, { y: () => 100 }) + many('sc-fall sc-ash', 10),
       back: () => el('bs-quake'),
     },
+    // v3.203.0: los ocho que se sumaron en Asgard (el fondo es el dibujo de un lugar del norte)
+    ratatoskr: {
+      l: 'Corre del fondo a la copa del fresno', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-leaf', 16) + many('sc-twinkle sc-firefly', 6, { y: (k) => 10 + Math.round(rnd(k, 5) * 30) }),
+    },
+    heimdall: {
+      l: 'Oye crecer la hierba', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-twinkle sc-sparkle', 12, { y: (k) => 6 + Math.round(rnd(k, 3) * 40) }) + el('sc-mist'),
+    },
+    freyr: {
+      l: 'El señor de la cosecha', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-leaf', 14) + many('sc-twinkle sc-firefly', 8, { y: (k) => 10 + Math.round(rnd(k, 5) * 30) }),
+    },
+    rey_alfheim: {
+      l: 'Toda la luz de las torres en su cetro', mode: 'float', pose: 'cape',
+      scene: () => many('sc-twinkle sc-sparkle', 16, { y: (k) => 6 + Math.round(rnd(k, 3) * 44) }),
+    },
+    reina_valquirias: {
+      l: 'Elige a los caídos', mode: 'float', pose: 'cape',
+      scene: () => many('sc-fall sc-snow', 10) + many('sc-twinkle sc-sparkle', 8, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),
+    },
+    sindri: {
+      l: 'El mejor herrero de los enanos', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 20, { y: () => 100 }) + many('sc-fall sc-dust', 8),
+      back: () => el('bs-quake'),
+    },
+    tres_nornas: {
+      l: 'Tejen lo que fue, lo que es y lo que será', mode: 'ghost', pose: 'cape',
+      scene: () => el('sc-mist') + many('sc-twinkle sc-sparkle', 10, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),
+    },
+    odin: {
+      l: 'El Padre de Todos', mode: 'feet', pose: 'throne',
+      scene: () => many('sc-twinkle sc-sparkle', 10, { y: (k) => 6 + Math.round(rnd(k, 3) * 40) }) + many('sc-fall sc-dust', 8),
+      back: () => el('bs-throne'),
+    },
     // v3.198.0: los cuatro de Camelot (el fondo ya es el dibujo de su guarida)
     caballero_verde: {
       l: 'Un golpe por otro golpe', mode: 'feet', pose: 'giant',

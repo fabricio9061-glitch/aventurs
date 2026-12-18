@@ -481,8 +481,10 @@
     </g>`;
   }
 
-  function html(pos, regions, W, H) {
-    const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
+  // v3.203.0: el dibujo de Yggdrasil y los nombres del norte solo se ven cuando ya conocés Yggdrasil
+  function html(pos, regions, W, H, known) {
+    const seenNorth = !!(known && known.has('yggdrasil'));
+    const key = `${W}x${H}|${seenNorth ? 'N' : ''}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
     if (cache.key === key) return cache.html;
     const kept = stored(`${VER}|${key}`);
     if (kept) { cache = { key, html: kept }; return kept; }
@@ -505,7 +507,7 @@
           const k = j * nx + k0;
           const v = F[i][k];
           if (v < 28) continue;
-          if (M.north && t === "asgard" && j * G < pos.asgard.y - 515 && j * G > pos.asgard.y - 1160 && Math.abs(k0 * G - pos.asgard.x - 180) < 540) continue;
+          if (seenNorth && M.north && t === "asgard" && j * G < pos.asgard.y - 515 && j * G > pos.asgard.y - 1160 && Math.abs(k0 * G - pos.asgard.x - 180) < 540) continue;
           if (v > 40) {
             // el nombre entra entero adentro, sin tapar lugares ni caminos
             const half = Math.ceil((NAMES[t].length * 11) / G);
@@ -520,7 +522,7 @@
         }
       }
       decos.push(`<g class="mt-art is-${t}">${art1.join('')}</g>`);
-      if (M.north && t === 'asgard') titles.push(northArt(pos.asgard));
+      if (seenNorth && M.north && t === 'asgard') titles.push(northArt(pos.asgard));
       else if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
     });
     // olas en el mar de afuera
