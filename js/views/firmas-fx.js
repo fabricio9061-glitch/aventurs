@@ -717,9 +717,40 @@
         e.foes = e.foes || foesOf(e.me);
         e.friends = e.friends || friendsOf(e.me);
         if (!e.target && e.foes.length) e.target = e.foes[0];
-        fn(e);
+        // v3.226.0: lo que se dibuja sobre una tarjeta la sigue si se corre
+        // (antes, si un jefe llamaba ayuda justo al pegarle, el escudo quedaba en el lugar viejo)
+        const made = [];
+        const spawn0 = k.spawn;
+        k.spawn = function () { const el = spawn0.apply(this, arguments); if (el) made.push(el); return el; };
+        try { fn(e); } finally { k.spawn = spawn0; }
+        if (made.length && !travels(fn)) follow(made, e.anchor || e.me);
       } catch (err) { console.error(err); }
     });
+  }
+
+  /** Corre los dibujos con la tarjeta mientras duran (si un aliado aparece y las tarjetas se acomodan). */
+  function follow(els, key) {
+    const k = K();
+    const p0 = key && C(key);
+    if (!p0 || typeof requestAnimationFrame !== 'function') return;
+    const t0 = performance.now();
+    const base = new Map(els.map((el) => [el, [parseFloat(el.style.left) || 0, parseFloat(el.style.top) || 0]]));
+    const step = () => {
+      const live = els.filter((el) => el.isConnected);
+      if (!live.length || performance.now() - t0 > 2500) return;
+      const p = C(key);
+      if (p) {
+        const dx = Math.round(p.x - p0.x); const dy = Math.round(p.y - p0.y);
+        for (const el of live) {
+          const [x, y] = base.get(el);
+          const l = `${x + dx}px`; const tp = `${y + dy}px`;
+          if (el.style.left !== l) el.style.left = l;
+          if (el.style.top !== tp) el.style.top = tp;
+        }
+      }
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
   }
 
   /**
@@ -763,7 +794,7 @@
     if (!sk || !SKILL[sk.id] || HAS_OWN.includes(sk.id)) return;
     if (ON_HIT.has(sk.id)) {
       if (fx.kind !== 'attack' || !landed || !fx.target) return;
-      if (once(`s:${sk.id}|${fx.target}`, 500, t)) run(SKILL[sk.id], { me: sk.me, target: fx.target }, delay);
+      if (once(`s:${sk.id}|${fx.target}`, 500, t)) run(SKILL[sk.id], { me: sk.me, target: fx.target, anchor: fx.target }, delay);
       return;
     }
     if (once(`s:${sk.id}|${sk.me}`, 1100, t)) run(SKILL[sk.id], { me: sk.me, target: sk.target || null }, delay);
