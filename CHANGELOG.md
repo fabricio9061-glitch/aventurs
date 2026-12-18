@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.200.0
+
+- Pedido de Anibal (la 3.199.0 "quedó peor": los pasos largos parecían brazos): **los mundos ahora se tocan**, como las Tierras Altas con las Bajas. Cada mundo se acerca al lugar del que sale hasta compartir borde con el continente o con el mundo vecino, sin pisar a nadie. Quedó un solo continente con tierras de distintos colores.
+- **Las islas siguen siendo islas**: Isla Calavera queda suelta en el mar y no se une por tierra.
+
 ## 3.199.0
 
 - Pedido de Anibal: **uniones más naturales en el mapa**, como la de las Tierras Altas con las Tierras Bajas. Antes varios mundos (el Jardín de los Titanes, el Pasado, el Futuro, El Otro Lado, el Ginnungagap) quedaban sueltos en el mar, unidos con una rayita. Ahora todo mundo que sale de otro se une con un paso de tierra.

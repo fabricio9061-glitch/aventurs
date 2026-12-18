@@ -183,10 +183,10 @@
         const o = regions.find((x) => x.id === c);
         const len = Math.hypot(p.x - q.x, p.y - q.y);
         // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
-        // siempre hay un paso de tierra, aunque sea largo; adentro de una tierra, los caminos largos no.
-        const cross = terr[r.id] !== terr[c];
+        // hay un paso de tierra (v3.200.0: cortito, porque map.js pega cada mundo al suyo); adentro de una tierra, los caminos largos no.
+        const cross = terr[r.id] !== terr[c] && terr[r.id] !== 'isla' && terr[c] !== 'isla'; // v3.200.0: a las islas no se llega por tierra
         if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
-        if (!cross && len > 1100) continue;
+        if (len > (cross ? 700 : 1100)) continue; // v3.200.0: un paso largo entre tierras se veía como un brazo; los mundos ya se tocan
         roads.push([p, q]);
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
         const tc = ti[terr[c]];
