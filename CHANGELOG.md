@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.217.0
+
+- Pedido de Anibal: en el mapa del Editor, al hacer zoom la vista se iba a la derecha. Tiene que ser como el mapa normal.
+- Ahora el zoom del Editor anda como el del juego: acerca y aleja hacia donde está el mouse, y al llegar al tope (lo más cerca o lo más lejos) la vista se queda quieta en vez de correrse.
+- El mapa llena todo el recuadro, sin franjas a los costados, y se acomoda si cambiás el tamaño de la ventana.
+
 ## 3.216.0
 
 - Pedido de Anibal: el mapa del Editor estaba desactualizado (el dibujo quedaba chico y los lugares se salían a la derecha y abajo). Tiene que funcionar como el mapa normal.
