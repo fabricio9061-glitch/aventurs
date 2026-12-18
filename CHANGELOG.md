@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.190.0
+
+- Pedido de Anibal: **un mundo nuevo para los niveles 26 a 30: el Reino de Nácar**, una ciudad entera bajo el mar, al oeste de Isla Calavera. Se baja en la **Campana del Buzo**, desde la Cumbre del Simio.
+- Cinco zonas (Bosque de Algas Gigantes, Jardines de Coral, Ruinas Hundidas, Fosa de la Tinta y Chimeneas Hirvientes), la **Ciudad de Nácar** con su regente, un herrero y una posada, y 12 criaturas nuevas del fondo del mar.
+- Tres jefes: **Bastirón, el Cangrejo Fortaleza** (27), **Sirelda, la Reina Ahogada** (29) y **Thalvorn, la Marea Negra** (30). Cada uno tiene su segunda fase y suelta un arma y una armadura legendarias.
+- Siete misiones nuevas: empieza Neko el pescador de la Muralla, después de Tsunagor.
+- Equipo propio del mundo: armas y armaduras de nácar (nivel 27) y abisales (nivel 30), para llegar bien armado a los mundos que vienen.
+- Los fondos de pelea del reino son por ahora los del mar de siempre, con otros colores: cuando vuelvan los créditos de Higgsfield se pueden hacer nuevos.
+
 ## 3.189.0
 
 - Pedido de Anibal: **los jefes quedan más parejos**. Los medí a todos contra las 18 razas: con dos niveles más que el jefe, ahora casi todos se ganan entre la mitad y tres cuartos de las veces (peleando solo).

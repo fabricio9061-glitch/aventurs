@@ -1137,7 +1137,17 @@
     "corazon_vacio",
     "nido_tejedora",
     "fondo_nada",
-    "cuna_silencio"
+    "cuna_silencio",
+    "campana_nacar",
+    "ciudad_nacar",
+    "bosque_kelp",
+    "jardines_coral",
+    "ruinas_hundidas",
+    "fosa_tinta",
+    "chimeneas_hirvientes",
+    "torre_hundida",
+    "palacio_ahogado",
+    "ojo_marea"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1173,7 +1183,10 @@
     "jefe-tsunagor": "bahia_abismo",
     "jefe-tejedora_vacio": "nido_tejedora",
     "jefe-ommoth": "fondo_nada",
-    "jefe-primer_silencio": "cuna_silencio"
+    "jefe-primer_silencio": "cuna_silencio",
+    "jefe-bastiron": "torre_hundida",
+    "jefe-reina_ahogada": "palacio_ahogado",
+    "jefe-thalvorn": "ojo_marea"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1188,6 +1201,9 @@
     // v3.184.0: el Vacío (no hay viento ni polvo: estrellitas)
     umbral_vacio: 'stars', faro_vacio: 'stars', islas_deriva: 'stars', jardin_ecos: 'stars', mar_nada: 'stars',
     corazon_vacio: 'stars', nido_tejedora: 'stars', fondo_nada: 'bubbles', cuna_silencio: 'stars',
+    // v3.190.0: el Reino de Nácar está todo bajo el agua (la campana, arriba, en la costa)
+    ciudad_nacar: 'bubbles', bosque_kelp: 'bubbles', jardines_coral: 'bubbles', ruinas_hundidas: 'bubbles', fosa_tinta: 'bubbles',
+    chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];

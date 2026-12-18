@@ -4877,7 +4877,7 @@
   function figBId(spec) {
     const B = A.FigurasB;
     if (!B || !spec) return null;
-    let id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId || spec.figB);
+    let id = spec.npcArt || spec.figNpc || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId || spec.figB);
     // Gente sin retrato propio (los viajes, por ejemplo): una figura por tipo.
     if (!id && spec.lookKey) id = 'look-' + spec.lookKey;
     // El kitsune tiene un dibujo por cada cantidad de colas (1 a 9).
@@ -5158,7 +5158,9 @@
     if (npc && npc.heroRace && HEROES[npc.heroRace]) return heroSpec(npc.heroRace, npc.heroWeapon);
     const look = (npc && npc.look && NPC_LOOKS[npc.look]) || NPC_LOOKS[NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager'];
     const lookKey = (npc && npc.look) || NPC_ROLE_LOOK[(npc && npc.role) || ''] || 'villager';
-    return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p, lookKey };
+    // v3.190.0: gente que solo tiene figura B propia (sin retrato de Anibal), como la regente de Nácar
+    const figNpc = npc && A.FigurasB && A.FigurasB.ids.has(npc.id) ? npc.id : null;
+    return { plan: 'humanoid', s: 1, o: { ...look.o, weaponSide: 'right' }, p: look.p, lookKey, figNpc };
   }
 
   function npcHtml(npc, opts = {}) {
