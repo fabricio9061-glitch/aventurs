@@ -2,11 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.181.2 — Jefes que se mueven y figuras nuevas en el mapa
+## Versión 3.182.1 — Jefes que se mueven y figuras nuevas en el mapa
 
 - Pedido de Anibal: los jefes supremos (como el Fénix ancestral) ahora también se mueven y parpadean, con su color de supremo. El Gólem primordial parpadea.
 - En el mapa, las fichas de tus compañeros de grupo muestran las figuras nuevas.
 - La espada del héroe infernal se ve bien: hoja ancha con filo de brasa.
+
+## Versión 3.182.0 — Invisible de verdad
+
+- Pedido de Anibal: "usa un ataque que dice que es inmune por un turno y no lo es". Vuelo de dragón (y las pociones y pergaminos de invisibilidad) solo paraban los golpes comunes: los alientos, temblores, hechizos y miradas de las criaturas te alcanzaban igual. Ahora, mientras estás invisible, tampoco te encuentran: no te hacen daño ni te dejan estados.
 
 ## Versión 3.181.1 — Precios con tres monedas en la tienda
 
