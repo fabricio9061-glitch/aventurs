@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.183.0 — Las armaduras mágicas suman poder mágico
+
+- Pedido de Anibal: que las armaduras mágicas que ya existen ayuden a la magia. Las 24 (túnicas, mantos, vestiduras, Placa de dragón...) ahora dan poder mágico: +1, +2 desde el tier 8, +3 desde el 16 y +4 desde el 24. Siguen bajando un 25% el daño de los hechizos de las criaturas.
+- El poder mágico sube el daño de tus hechizos y todo lo que suma tu magia (como la nave del alienígena). Se ve en la ficha de la armadura y en el inventario.
+
 ## Versión 3.182.0 — Invisible de verdad
 
 - Pedido de Anibal: "usa un ataque que dice que es inmune por un turno y no lo es". Vuelo de dragón (y las pociones y pergaminos de invisibilidad) solo paraban los golpes comunes: los alientos, temblores, hechizos y miradas de las criaturas te alcanzaban igual. Ahora, mientras estás invisible, tampoco te encuentran: no te hacen daño ni te dejan estados.
