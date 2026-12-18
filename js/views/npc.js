@@ -1007,7 +1007,7 @@
         </div>
         ${card('weapon')}
         ${card('armor')}
-        <div class="mk-guide mk-levels" title="La mejora queda en la pieza aunque la guardes.">${Array.from({ length: O.MAX }, (_, i) => `<span class="${i < O.capFor(p.level) ? 'unlocked' : ''}">+${i+1} · Nv. ${5+i*4}</span>`).join('')}</div>
+        <div class="mk-guide mk-levels" title="La mejora queda en la pieza aunque la guardes.">${Array.from({ length: O.MAX }, (_, i) => `<span class="${i < O.capFor(p.level) ? 'unlocked' : ''}">+${i+1} · Nv. ${O.levelFor ? O.levelFor(i+1) : 5+i*4}</span>`).join('')}</div>
       </div>`;
   }
 

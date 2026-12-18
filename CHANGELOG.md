@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.187.0
+
+- Pedido de Anibal: **el nivel máximo sube de 25 a 40** (para vos, tu mascota y las criaturas). Del 25 al 40 cada nivel pide un poco más de experiencia que el anterior.
+- El herrero mejora hasta **+8**: +6 desde el nivel 29, +7 desde el 33 y +8 desde el 37 (piden 6, 7 y 8 gemas de temple).
+- Las criaturas y los jefes de nivel 26 a 40 siguen la misma curva que hasta ahora, con dados más grandes.
+- Esto es la primera parte: después vienen poderes nuevos en los niveles 29, 33 y 37, el rebalanceo de los jefes y tres mundos nuevos para los niveles 26 a 40.
+
 ## 3.186.0
 
 - Pedido de Anibal: **un mundo nuevo, El Vacío** (nivel 21 a 25). Una nada antigua y con hambre que quiere borrar el reino. Se entra desde el Fin del Mundo o el Trono del Vacío.

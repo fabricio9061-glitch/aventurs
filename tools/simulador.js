@@ -137,7 +137,7 @@ function newCharacter(G, raceId, opts = {}) {
   if (opts.armor !== undefined) p.equipment.armor = opts.armor;
   // v3.20: --mejora=N simula el arma y la armadura mejoradas por el herrero (+1 a +5)
   // --mejora=tope: lo máximo que el herrero deja con ese nivel
-  const mej = (opts.mejora != null ? opts.mejora : MEJORA) === 'tope' ? Math.max(0, Math.min(5, Math.floor(((p.level || 1) - 1) / 4))) : Number(opts.mejora != null ? opts.mejora : MEJORA) || 0;
+  const mej = (opts.mejora != null ? opts.mejora : MEJORA) === 'tope' ? (A.Oficios && A.Oficios.capFor ? A.Oficios.capFor(p.level || 1) : Math.max(0, Math.min(5, Math.floor(((p.level || 1) - 1) / 4)))) : Number(opts.mejora != null ? opts.mejora : MEJORA) || 0;
   if (mej > 0) {
     p.forge = {};
     if (p.equipment.weapon) p.forge[p.equipment.weapon] = mej;
