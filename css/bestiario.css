@@ -29,8 +29,10 @@
 .bkb-c.is-unknown b { color: #9a8a6a; }
 .bkb-c.is-boss { border: 2px solid #c9a24a; }
 .bkb-c.is-sel { outline: 3px solid #c9a24a; background: #fff3cf; }
-.bkb-tabs { position: absolute; right: 6px; top: 24px; bottom: 24px; display: flex; flex-direction: column; justify-content: center; gap: 3px; }
-.bkb-tab { width: 38px; height: 24px; padding: 0; border: 0; border-radius: 0 8px 8px 0; cursor: pointer; font: 700 12px Inter, sans-serif; color: #f3e6c4; background: #8a5a2a; box-shadow: inset 3px 0 4px rgba(0, 0, 0, 0.3); transition: width 120ms; }
+/* v3.196.1: con 50 niveles las pestañas se achican para entrar todas (antes se cortaban arriba y abajo) */
+.bkb-tabs { position: absolute; right: 6px; top: 24px; bottom: 24px; display: flex; flex-direction: column; justify-content: center; gap: 2px; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.bkb-tabs::-webkit-scrollbar { display: none; }
+.bkb-tab { width: 38px; flex: 0 1 24px; height: auto; min-height: 11px; line-height: 1; padding: 0; border: 0; border-radius: 0 8px 8px 0; cursor: pointer; font: 700 clamp(9px, 1.4vh, 12px) Inter, sans-serif; color: #f3e6c4; background: #8a5a2a; box-shadow: inset 3px 0 4px rgba(0, 0, 0, 0.3); transition: width 120ms; }
 .bkb-tab:hover { width: 42px; }
 .bkb-tab.is-full { background: #a8802a; }
 .bkb-tab.is-dim { background: #6a4a2a; color: #b89a70; }
