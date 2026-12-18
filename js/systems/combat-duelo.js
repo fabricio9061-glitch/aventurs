@@ -257,7 +257,7 @@
     for (const hid of d.all) {
       const h = heroOf(hid);
       if (!h) continue;
-      // v3.175.0 (pedido de Anibal): el duelo no quita vida real. La vida y el maná
+      // v3.176.0 (pedido de Anibal): el duelo no quita vida real. La vida y el maná
       // vuelven a como estaban antes de empezar (lo que se usó, como pociones, se gasta).
       const bv = d.before && d.before[hid];
       const hp0 = bv && Number.isFinite(bv.hp) ? bv.hp : h.hp;

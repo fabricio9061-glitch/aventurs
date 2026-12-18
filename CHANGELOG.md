@@ -2,11 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## Versión 3.175.0 — Los duelos no quitan vida real
+## Versión 3.176.0 — Los duelos no quitan vida real
 
 - Pedido de Anibal: al terminar un duelo, cada uno vuelve a la vida y el maná que tenía antes de empezar. Pelear de amigos ya no te deja herido.
 - Lo que gastaste en el duelo (pociones, comida) sí se gasta, y lo malo que traías de antes vuelve, como hasta ahora.
 - En grupo, los dos tienen que actualizar (Ctrl+F5).
+## Versión 3.175.0 — Todos los hechizos con recarga
+
+- Pedido de Anibal: que los hechizos funcionen por recarga y que ninguno quede sin ella. Se queda el maná, y ahora todos esperan turnos.
+- Los 17 que no tenían recarga ahora se usan un turno sí y otro no (recarga 2): los de nacimiento de Humano, Elfo, Mediano, Gnomo, Alienígena, Infernal, Ángel, Vampiro, Hada y Dríade, y Chispa, Llama, Rayo helado, Misil arcano, Quemar, Estática y Nube venenosa. En el turno de espera, el arma o el Disparo mágico.
+- Para que los magos no pierdan fuerza, sus hechizos de nacimiento pegan un dado más: Descarga, Ascua infernal y Chispas de hada arrancan en 1d8 (hasta 3d10) y Rayo de plasma en 1d10 (hasta 4d8). Medido con el simulador y contra los jefes: quedan parejos con antes.
+- Cambian las reglas de pelea: el grupo en red pide que todos actualicen.
 
 ## Versión 3.174.0 — Tu héroe y tu mascota comen solos
 
