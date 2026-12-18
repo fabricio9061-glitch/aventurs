@@ -74,7 +74,13 @@
     // v3.192.0: El Otro Lado
     portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
     ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',
-    jardines_reina:'dusk heath pillars flag', galeria_caras:'ghost stone pillars eyes', grieta_vidrio:'ice stone cave crystals', trono_reves:'dusk clouds castle spire'
+    jardines_reina:'dusk heath pillars flag', galeria_caras:'ghost stone pillars eyes', grieta_vidrio:'ice stone cave crystals', trono_reves:'dusk clouds castle spire',
+    // v3.198.0: el Reino de Camelot
+    camino_camelot:'day meadow highway flag', camelot:'day meadow castle banners', campos_torneo:'day meadow tents flag',
+    bosque_brocelianda:'mist forest stones wisps', capilla_verde:'mist forest cave vines', lago_dama:'dawn lake island reeds',
+    colinas_gales:'storm hills cliff rocks', pozo_vortigern:'fire stone cave smoke', tierra_baldia:'storm heath snags debris',
+    abadia_glaston:'dusk meadow temple lamps', castillo_grial:'ghost stone ruin pillars', brumas_avalon:'moon lake island stones',
+    torre_morgana:'dusk clouds spire runes', llanura_camlann:'blood heath tents flag', campo_camlann:'blood heath snags ash'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

@@ -17,6 +17,7 @@
 .mt-title.is-ginnunga { fill: rgba(240, 240, 250, 0.6); } /* v3.193 */
 .mt-title.is-asgard { fill: rgba(90, 60, 10, 0.55); } /* v3.193 */
 .mt-title.is-mirror { fill: rgba(225, 232, 245, 0.6); } /* v3.192 */
+.mt-title.is-camelot { fill: rgba(240, 244, 255, 0.6); } /* v3.198 */
 .mt-art path, .mt-art rect, .mt-art circle { pointer-events: none; }
 .mt-cloud { fill: rgba(255, 255, 255, 0.75); stroke: rgba(120, 150, 170, 0.45); stroke-width: 1.5; }
 .mt-star { fill: rgba(240, 235, 255, 0.8); }

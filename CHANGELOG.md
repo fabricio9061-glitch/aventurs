@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.198.0
+
+- Pedido de Anibal: **un reino nuevo, Camelot**, la ciudad del rey Arturo y la Mesa Redonda. Es para los **niveles 20 a 30**.
+- **Cómo se llega**: pasando la **Fortaleza Caída** (la de los caballeros que siguen de guardia) sale el **Camino de Camelot** hacia el oeste. La primera misión la da **Tomas el guardia** en el Pueblo Inicial (a partir del nivel 20).
+- **15 lugares nuevos**: el Camino de Camelot, la ciudad de **Camelot**, los Campos del Torneo, el Bosque de Brocelianda, el Lago de la Dama, las Colinas de Gales, la Tierra Baldía, la **Abadía de Glastonbury** (segunda base), el Castillo del Grial, las Brumas de Ávalon, la Llanura de Camlann y las guaridas de los jefes. En el mapa es la tierra azul de la izquierda.
+- **Gente nueva**: el rey Arturo, Merlín, la reina Ginebra, Edric el herrero (equipo del nivel 24), Marta la posadera y el hermano Anselmo en la abadía (equipo del nivel 28).
+- **22 criaturas nuevas** (caballeros negros, korrigans, el afanc, la Bestia Buscada, el Gato de Palug...) y **4 jefes**: **el Caballero Verde** (22), **el Dragón Rojo de Vortigern** (25), **Morgana** (28) y **Mordred** (30). Cada uno con su poder especial a media vida y su equipo legendario.
+- **11 misiones** con la historia del reino. La última te da **Caliburno, la espada de la piedra**.
+- Todos los dibujos (fondos de pelea y figuras) son nuevos, en estilo B.
+
 ## 3.197.0
 
 - Pedido de Anibal: **el bestiario junta los niveles de a dos**. Cada pestaña es un par (1-2, 3-4... hasta 49-50), así hay la mitad de pestañas y cada página muestra las criaturas de los dos niveles, separadas con un renglón por nivel.

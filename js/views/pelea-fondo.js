@@ -1182,7 +1182,22 @@
     "jardines_reina",
     "galeria_caras",
     "grieta_vidrio",
-    "trono_reves"
+    "trono_reves",
+    "camino_camelot",
+    "camelot",
+    "campos_torneo",
+    "bosque_brocelianda",
+    "capilla_verde",
+    "lago_dama",
+    "colinas_gales",
+    "pozo_vortigern",
+    "tierra_baldia",
+    "abadia_glaston",
+    "castillo_grial",
+    "brumas_avalon",
+    "torre_morgana",
+    "llanura_camlann",
+    "campo_camlann"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1233,7 +1248,11 @@
     "jefe-surtr": "campo_vigrid",
     "jefe-narvex": "galeria_caras",
     "jefe-vitrea": "grieta_vidrio",
-    "jefe-reina_reves": "trono_reves"
+    "jefe-reina_reves": "trono_reves",
+    "jefe-caballero_verde": "capilla_verde",
+    "jefe-dragon_vortigern": "pozo_vortigern",
+    "jefe-morgana": "torre_morgana",
+    "jefe-mordred": "campo_camlann"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1259,6 +1278,10 @@
     // v3.192.0: El Otro Lado (polvo de plata que brilla)
     portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
     mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',
+    // v3.198.0: el Reino de Camelot (hojas en el bosque, niebla quieta en el lago y Ávalon, ceniza en la Tierra Baldía y en Camlann)
+    camino_camelot: 'leaves', camelot: 'wind', campos_torneo: 'wind', bosque_brocelianda: 'leaves', capilla_verde: 'snow',
+    lago_dama: 'stars', colinas_gales: 'wind', pozo_vortigern: 'ash', tierra_baldia: 'dust', abadia_glaston: 'leaves',
+    castillo_grial: 'dust', brumas_avalon: 'stars', torre_morgana: 'stars', llanura_camlann: 'ash', campo_camlann: 'ash',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];
