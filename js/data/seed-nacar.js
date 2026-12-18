@@ -122,7 +122,7 @@
       drops: [{ itemId: 'mat_tinta_negra', chance: 0.5, kind: 'own' }, { itemId: 'mat_perla_negra', chance: 0.06, kind: 'related' }] }),
     D({ id: 'sirena_tinta', name: 'Sirena de tinta', tier: 29, category: 'normal', family: ['spirit', 'marine'], tags: ['aquatic', 'magic'], biome: ['abyss'], speed: 13, regions: ['fosa_tinta'], spawn: SPAWN(1, 2), ...stats(29, 'normal', { hp: 0.9, dmg: 1.05 }), skills: ['encantar', 'lamento', 'hechizo', 'etereo'],
       description: 'Eran las damas de la reina. Ahora la tinta les corre por las venas y cantan la misma canción que ella, la que te hace soltar el arma.',
-      drops: [{ itemId: 'mat_escama_sirena', chance: 0.45, kind: 'own' }, { itemId: 'mat_perla_negra', chance: 0.08, kind: 'related' }] }),
+      drops: [{ itemId: 'mat_escama_tinta', chance: 0.45, kind: 'own' }, { itemId: 'mat_perla_negra', chance: 0.08, kind: 'related' }] }),
 
     // ---------------- las Chimeneas Hirvientes ----------------
     D({ id: 'gusano_chimenea', name: 'Gusano de las chimeneas', tier: 29, category: 'normal', family: ['beast', 'marine'], tags: ['aquatic', 'fire'], biome: ['volcano'], speed: 11, regions: ['chimeneas_hirvientes'], spawn: SPAWN(1, 2), ...stats(29, 'normal', { hp: 1.05 }), skills: ['cuerpo_fuego', 'tragar', 'ignifugo'],
@@ -168,7 +168,7 @@
     M('mat_nacar_tallado', 'Nácar tallado', 28, 'rare', 'Un pedazo de estatua de nácar, con un dibujo que ya nadie sabe leer.', { b: '#e8e0f0', c: '#a0c8e0' }, 'guardian_nacar'),
     M('mat_luz_linterna', 'Luz de pez linterna', 28, 'uncommon', 'Una bolita que sigue brillando aunque el pez ya no esté. Sirve de farol.', { b: '#203040', c: '#a0f0ff' }, 'pez_linterna'),
     M('mat_tinta_negra', 'Tinta negra', 28, 'rare', 'Tinta espesa de la marea. Se mueve sola dentro del frasco, como si buscara salir.', { b: '#0e0e18', c: '#4a4a80' }, 'calamar_tinta'),
-    M('mat_escama_sirena', 'Escama de sirena', 29, 'rare', 'Una escama negra con borde de plata. Si la acercás al oído, se oye un canto lejano.', { b: '#1e2a3a', c: '#c0d0e0' }, 'sirena_tinta'),
+    M('mat_escama_tinta', 'Escama de sirena de tinta', 29, 'rare', 'Una escama negra con borde de plata. Si la acercás al oído, se oye un canto lejano.', { b: '#1e2a3a', c: '#c0d0e0' }, 'sirena_tinta'),
     M('mat_penacho_rojo', 'Penacho rojo', 29, 'uncommon', 'Las plumitas rojas del gusano de las chimeneas. Están calientes aunque las saques del agua.', { b: '#d03020', c: '#ffc0a0' }, 'gusano_chimenea'),
     M('mat_caparazon_brasa', 'Caparazón de brasa', 30, 'rare', 'Un pedazo de caparazón con grietas que brillan rojas. Calienta la mochila entera.', { t: '#3a2a20', r: '#ff6a20' }, 'tortuga_brasa'),
     M('mat_nacar', 'Nácar', 26, 'uncommon', 'Lo de adentro de una concha: blanco, liso, con todos los colores cuando lo movés. En el reino del fondo, con esto se hace todo.', { b: '#f0ecf4', c: '#b0d0f0' }),
