@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.189.0
+
+- Pedido de Anibal: **los jefes quedan más parejos**. Los medí a todos contra las 18 razas: con dos niveles más que el jefe, ahora casi todos se ganan entre la mitad y tres cuartos de las veces (peleando solo).
+- Más difíciles (tenían más vida o pegan más): Rey Goblin, Tarrasca, Demonio mayor, Hidra, Gólem Primordial, Reina de las Sombras, Aurelion Sol y Nhalia, la Tejedora del Vacío.
+- Más fáciles (pegan un poco menos; a ninguno se le bajó la vida): Ent Anciano, Lich, Gorrak, Tsunagor, Dios y la Mente Colmena. Al Ent, Tsunagor, Dios y la Mente Colmena también se les bajó algo de armadura, porque a las razas con magia les costaban muchísimo.
+- Los demás jefes ya estaban en la medida y no cambian.
+
 ## 3.188.0
 
 - Pedido de Anibal: **tres poderes nuevos para cada raza, en los niveles 29, 33 y 37** (54 en total). Cada uno sigue el estilo de su raza: por ejemplo, el ángel suma Escudo celestial, Luz redentora y Ascensión; el orco, Carnicería, Grito sangriento y Señor de la guerra; el gnomo, Rayo iónico, Torreta pesada y Tormenta perfecta.
