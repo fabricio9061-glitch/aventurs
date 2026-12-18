@@ -10,6 +10,14 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Tu kitsune muestra sus colas también fuera de la pelea.
 - Pedido de Anibal: el héroe alien tiene figura nueva, un alien gris con armadura de runas celestes y espada.
 
+## Versión 3.171.2 — Vender sin que se mueva la lista
+
+- Pedido de Anibal: al tocar la espiga dorada (o el último objeto de la lista) para venderla, la lista cambiaba de 3 a 2 columnas y el objeto se escapaba del mouse. Ahora la lista se queda quieta y se vende normal.
+
+## Versión 3.171.1 — Precios legibles en la tienda
+
+- Pedido de Anibal: en la cuadrícula de dibujos de Comprar casi no se veían los precios (amarillo claro sobre la tarjeta clara). Ahora van en marrón oscuro, más grandes y en negrita; los que no te alcanzan, en rojo oscuro.
+
 ## Versión 3.171.0 — Todos los objetos en estilo B
 
 - Pedido de Anibal: los 770 objetos del juego tienen dibujo nuevo con el mismo estilo que las criaturas, los efectos y los íconos: armas, armaduras, mochilas, pociones, comida, pergaminos, accesorios, gemas, materiales y trofeos de jefes.

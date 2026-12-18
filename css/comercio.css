@@ -141,3 +141,8 @@
 .market .sell3 .ix-rows:not(.fit-2) :is(.sl-have,.ix-mark,.ix-price){grid-row:2}
 .market .sell3 .ix-rows:not(.fit-2) .sl-row.is-all :is(.sl-tx b,.sl-tx small){opacity:.55}
 .market .sell3 .sl-row .sl-tx b{overflow-wrap:break-word;hyphens:auto}
+/* v3.171.1: en la cuadrícula de dibujos de Comprar las tarjetas son claras: el precio va oscuro, más grande y en negrita
+   (antes era amarillo claro sobre crema y casi no se veía). Los caros, en rojo oscuro y sin transparencia. */
+.market .is-buy .ix-list .ix-rows:is(.fit-3,.fit-4) .ix-price{font-size:14px;opacity:1}
+.market .is-buy .ix-list .ix-rows:is(.fit-3,.fit-4) .ix-price .coin-amt b{color:#3a2a12;font-size:1em;font-weight:800}
+.market .is-buy .ix-list .ix-rows:is(.fit-3,.fit-4) .ix-row.is-pricey .ix-price .coin-amt b{color:#a4281a}
