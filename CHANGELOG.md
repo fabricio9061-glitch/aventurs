@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.210.0
+
+- Pedido de Anibal: que los ángeles se parezcan a los de verdad (los de la Biblia). Revisé los nueve coros: seis ya eran como tienen que ser (ángeles con alas y forma de persona) y quedan igual. **Cambian tres:**
+  - **Serafín:** ya no es una persona con túnica. Ahora son seis alas llenas de ojos, con brasas entre las plumas. Aletea y los ojos parpadean.
+  - **Querubín:** ya no es un guerrero con cabezas de adorno. Ahora es de bronce, con cuatro caras (hombre, buey, león y águila), cuatro alas y patas de becerro.
+  - **Trono:** ya no es una rueda plana. Ahora son anillos de oro cruzados, una rueda dentro de otra, llenos de ojos, con un ojo grande en el medio, alas y llamas.
+- El Trono se llamaba "Thrones" y su material "Ojo de Thrones": ahora dicen "Trono" y "Ojo de trono".
+- No cambia nada de cómo se pelea con ellos.
+
 ## 3.209.0
 
 - Pedido de Anibal: "optimizá el juego, que va muy lento". Medí la carga, el mapa, las peleas y las ventanas. Las peleas y la carga andaban bien; lo pesado era el mapa y las ventanas. **No cambia nada de cómo se ve ni de cómo se juega.**
