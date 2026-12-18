@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.201.0
+
+- Pedido de Anibal: **algunos mundos son islas** y no se pegan al continente. Anibal eligió los que se entran por portal: **el Pasado**, **el Futuro** y **El Otro Lado** (además de Isla Calavera) ahora quedan sueltos en el mar, con agua alrededor. Los demás mundos siguen pegados al continente.
+
 ## 3.200.0
 
 - Pedido de Anibal (la 3.199.0 "quedó peor": los pasos largos parecían brazos): **los mundos ahora se tocan**, como las Tierras Altas con las Bajas. Cada mundo se acerca al lugar del que sale hasta compartir borde con el continente o con el mundo vecino, sin pisar a nadie. Quedó un solo continente con tierras de distintos colores.

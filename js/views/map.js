@@ -112,10 +112,12 @@
   // Tierras Altas y Bajas, que comparten borde; "si son islas no deberían conectarse"):
   // cada mundo se acerca al mundo del que sale hasta tocarlo, sin pisar a nadie. Las islas
   // (ISLANDS) quedan sueltas en el mar, donde estaban.
-  const ISLANDS = new Set(['isla']);
+  const islands = () => (A.MapLands && A.MapLands.ISLANDS) || new Set(['isla']);
+  const SEA_GAP = 470; // v3.201.0: entre una isla y la costa queda mar (las manchas no se tocan)
   const TOUCH = 285; // distancia entre dos lugares de tierras vecinas: las manchas se tocan y comparten borde
   function spreadOut(pos, regions) {
     const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};
+    const ISLANDS = islands();
     const ids = Object.keys(pos);
     const tOf = (id) => terr[id] || 'low';
     const members = {};
@@ -127,37 +129,34 @@
       c.x += pos[id].x; c.y += pos[id].y; c.n++;
     }
     for (const id of ids) {
-      const t = tOf(id); const p = pos[id];
-      let px = 0; let py = 0;
-      if (ISLANDS.has(t)) { // las islas, como antes: lejos de la costa
-        const c = cen[t];
-        const dx = c.x / c.n - BASE.x; const dy = c.y / c.n - BASE.y; const L = Math.hypot(dx, dy) || 1;
-        px = (dx / L) * PUSH + dx * FAR_PUSH; py = (dy / L) * PUSH + dy * FAR_PUSH;
-      }
-      p.x = BASE.x + (p.x - BASE.x) * SPREAD + px;
-      p.y = BASE.y + (p.y - BASE.y) * SPREAD + py;
+      const p = pos[id];
+      p.x = BASE.x + (p.x - BASE.x) * SPREAD;
+      p.y = BASE.y + (p.y - BASE.y) * SPREAD;
     }
     // 2) cada mundo se pega al que lo lleva (de a uno, del centro hacia afuera)
     const byId = {}; for (const r of regions) byId[r.id] = r;
-    const placed = new Set([...CORE, ...ISLANDS].filter((t) => members[t]));
-    const gap = (t, dx, dy) => {
-      let m = Infinity;
+    const placed = new Set([...CORE].filter((t) => members[t]));
+    // ¿entra ahí sin pisar a nadie? Dos tierras pegadas: TOUCH; si una es isla, queda mar en el medio (SEA_GAP)
+    const fits = (t, dx, dy) => {
       for (const id of members[t]) {
         const x = pos[id].x + dx; const y = pos[id].y + dy;
         for (const o of ids) {
           const to = tOf(o); if (to === t || !placed.has(to)) continue;
-          const d = Math.hypot(pos[o].x - x, pos[o].y - y); if (d < m) m = d;
+          const need = (ISLANDS.has(t) || ISLANDS.has(to)) ? SEA_GAP : TOUCH - 5;
+          if (Math.hypot(pos[o].x - x, pos[o].y - y) < need) return false;
         }
       }
-      return m;
+      return true;
     };
     for (let guard = 0; guard < 40; guard++) {
       let link = null;
-      for (const t of Object.keys(members)) {
+      // primero los mundos que van pegados al continente; las islas, al final, con mar alrededor
+      const order = Object.keys(members).sort((x, y) => ISLANDS.has(x) - ISLANDS.has(y));
+      for (const t of order) {
         if (placed.has(t)) continue;
         for (const id of members[t]) {
           for (const c of (byId[id] && byId[id].connections) || []) {
-            if (pos[c] && placed.has(tOf(c)) && !ISLANDS.has(tOf(c))) { link = { t, b: id, a: c }; break; }
+            if (pos[c] && placed.has(tOf(c))) { link = { t, b: id, a: c }; break; }
           }
           if (link) break;
         }
@@ -177,7 +176,7 @@
         const ux = Math.cos(ang); const uy = Math.sin(ang);
         for (let k = TOUCH; k < 4000 && (!best || k < best.k); k += 30) {
           const ex = pos[a].x + ux * k - pos[b].x; const ey = pos[a].y + uy * k - pos[b].y;
-          if (gap(t, ex, ey) >= TOUCH - 5) { best = { k, ex, ey }; break; }
+          if (fits(t, ex, ey)) { best = { k, ex, ey }; break; }
         }
       }
       const mx = best.ex; const my = best.ey;

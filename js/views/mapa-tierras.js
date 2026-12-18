@@ -35,6 +35,8 @@
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
     space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado', camelot: 'Reino de Camelot',
   };
+  // v3.201.0: mundos que son islas sueltas en el mar (no se unen por tierra; map.js los deja con mar alrededor)
+  const ISLANDS = new Set(['isla', 'past', 'future', 'mirror']);
   const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror', 'camelot'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
@@ -184,7 +186,7 @@
         const len = Math.hypot(p.x - q.x, p.y - q.y);
         // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
         // hay un paso de tierra (v3.200.0: cortito, porque map.js pega cada mundo al suyo); adentro de una tierra, los caminos largos no.
-        const cross = terr[r.id] !== terr[c] && terr[r.id] !== 'isla' && terr[c] !== 'isla'; // v3.200.0: a las islas no se llega por tierra
+        const cross = terr[r.id] !== terr[c] && !ISLANDS.has(terr[r.id]) && !ISLANDS.has(terr[c]); // v3.200.0: a las islas no se llega por tierra
         if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
         if (len > (cross ? 700 : 1100)) continue; // v3.200.0: un paso largo entre tierras se veía como un brazo; los mundos ya se tocan
         roads.push([p, q]);
@@ -440,5 +442,5 @@
     return out;
   }
 
-  A.MapLands = { TERR, NAMES, territories, compute, html };
+  A.MapLands = { TERR, NAMES, ISLANDS, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});
