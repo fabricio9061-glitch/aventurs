@@ -4,6 +4,7 @@
    Cada raza tiene su escuela (12 de magia) o su disciplina (6 de guerrero)
    con siete poderes: el de nacimiento y los de los niveles 5, 9, 13, 17, 21 y 25.
    v3.188.0: y tres más en el 29, 33 y 37 (los enseña el maestro, pagando).
+   v3.206.0: y tres más en el 41, 45 y 49 (js/data/seed-poderes-50.js).
      - Niveles 5, 13 y 21: los enseña su maestro (se pagan).
      - Niveles 9, 17 y 25: el maestro te pone una prueba (misión). Al entregarla, te lo enseña.
    v3.14: es la única magia que hay: los sabios ya no enseñan hechizos comunes y los
@@ -24,9 +25,9 @@
 (function (A) {
   'use strict';
 
-  const RANKS = [5, 9, 13, 17, 21, 25, 29, 33, 37]; // v3.188.0: + 29, 33 y 37 (tope 40)
+  const RANKS = [5, 9, 13, 17, 21, 25, 29, 33, 37, 41, 45, 49]; // v3.188.0: + 29, 33 y 37 (tope 40) · v3.203.0: + 41, 45 y 49 (tope 50)
   /** v3.14: los que enseña el maestro pagando; los demás (9, 17, 25) se ganan con una prueba. */
-  const PAID = [5, 13, 21, 29, 33, 37]; // v3.188.0: los de 29, 33 y 37 también los enseña pagando
+  const PAID = [5, 13, 21, 29, 33, 37, 41, 45, 49]; // v3.188.0: los de 29, 33 y 37 también los enseña pagando
   const isPaid = (rank) => PAID.includes(rank);
   /** La prueba de cada nivel (la de 9 es la de la v3.13). */
   function trialOf(sc, rank) { return !sc ? null : rank === 9 ? sc.trial : rank === 17 ? sc.trial17 : rank === 25 ? sc.trial25 : null; }

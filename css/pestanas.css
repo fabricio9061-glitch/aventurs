@@ -88,6 +88,11 @@
 .pk-rows.is-tight .pk-tx small { display: none; }
 .pk-rows.is-tighter .pk-ic { width: 28px; height: 28px; }
 .pk-rows.is-tighter .pk-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
+.pk-rows.is-tightest { gap: 1px; } /* v3.206.0: escuelas con 13 poderes */
+.pk-rows.is-tightest .pk-row { padding-top: 0; padding-bottom: 0; min-height: 0; }
+.pk-rows.is-tightest .pk-ic { width: 24px; height: 24px; }
+.pk-rows.is-tightest .pk-ic > * { max-width: 22px; max-height: 22px; }
+.pk-rows.is-tightest .pk-row { grid-template-columns: 24px minmax(0, 1fr) auto; font-size: 13px; }
 
 .book-spread.is-pick > .pk-detail {
   min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column;

@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.206.0
+
+- Pedido de Anibal ("hay que equilibrar todo", con el tope en 50): **cada raza aprende tres poderes más, en el 41, el 45 y el 49**, con su propio estilo, como los del 29, 33 y 37. Los enseña su maestro, pagando. Son 54 en total: 36 hechizos y 18 técnicas.
+- Algunos: el humano aprende **El último duelo** (sella a todos los enemigos), el elfo **Lluvia de estrellas**, el vampiro **Banquete de sangre**, el gnomo arma un **Gran autómata**, la dríade despierta un **Bosque antiguo**, el orco hace **El fin de la guerra** (cinco golpes seguidos) y el licántropo se vuelve **Devorador de lunas**.
+- **El ángel, por fin, puede pegar**: en el 41 aprende **Espada de luz** (13d8 que no falla y lo cura un tercio). Antes casi no tenía con qué lastimar.
+- La ventana del maestro achica la lista para que entren los 13 poderes sin scroll.
+- Jefes del norte medidos con las 18 razas y 2 niveles más: con los poderes nuevos quedan entre 53% y 71% de victorias (antes, 50% a 55%).
+
 ## 3.205.0
 
 - El mapa del Espacio muestra Marte, la Infestación, la Colmena, la Cacería y la Anomalía. Los 28 puntos con candado son un adelanto. Los cuatro destinos de siempre mantienen sus viajes y encuentros.
