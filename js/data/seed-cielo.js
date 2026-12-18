@@ -34,4 +34,18 @@
     r.connections = [...r.connections.filter(c => !path.includes(c)),
       ...[path[i - 1], path[i + 1]].filter(Boolean)];
   });
+
+  // v3.207.0: cada coro tiene su guardián. Para pasar al coro siguiente hay que haberle
+  // ganado al del coro donde estás (una vez alcanza). Si ya estuviste del otro lado, queda abierto.
+  const guards = ['angel_coro', 'arcangel', 'principado', 'potestad', 'virtud', 'dominacion', 'trono', 'querubin', 'serafin'];
+  path.forEach((id, i) => {
+    if (!i) return;
+    const r = S.regions.find(zone => zone.id === id);
+    const prev = S.regions.find(zone => zone.id === path[i - 1]);
+    const g = S.enemies.find(e => e.id === guards[i - 1]);
+    if (!r || !g) return;
+    r.unlockConditions = Object.assign({}, r.unlockConditions, { requiredDefeats: [g.id] });
+    delete r.unlockConditions.warningText;
+    r.guardOf = prev ? prev.id : null;
+  });
 })(window.Aventurs);

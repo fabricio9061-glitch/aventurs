@@ -510,7 +510,9 @@
         if (portal && !bothKnown && !isRoute) continue; // v3.39: el salto largo de la grieta, solo si ya conocés las dos puntas
         const curve = a.crater && b.crater && A.MapLands.craterRoads[key];
         const offset = curve ? ` transform="translate(${a.crater.x} ${a.crater.y})"` : '';
-        roads.push(`<path${offset} data-road="${U().esc(key)}" class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${curve || roadPath(a, b, key)}"/>`);
+        // v3.207.0: el camino a un lugar que cuida un guardián que todavía no venciste va con cadenas
+        const chained = [r, ob].some((x) => x && x.unlockConditions && x.unlockConditions.requiredDefeats && requirements(x).some((q) => q.guard && !q.met));
+        roads.push(`<path${offset} data-road="${U().esc(key)}" class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}${chained ? ' is-chained' : ''}" d="${curve || roadPath(a, b, key)}"/>`);
       }
     }
 
