@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.204.0
+
+- El Cielo tiene nueve regiones y seis paradas nuevas. Desde las Puertas, recorré los coros en orden hasta El Empíreo. Desde ahí sale el único camino a la Cuna del Sol.
+
+## 3.203.0
+
+- El Infierno ahora se ve como un cráter de nueve círculos. Seguí el camino en espiral hasta el trono sobre el lago helado. Los destinos y las distancias de viaje se mantienen.
+
 ## 3.202.0
 
 - Ocho caminos nuevos llevan a las guaridas de Ratatöskr, Freyr, el Rey de los elfos, Sindri, las tres Nornas, Heimdall, la Reina de las Valquirias y Odín. Buscá sus coronas en el mapa de Asgard.

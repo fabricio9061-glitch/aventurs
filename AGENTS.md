@@ -4,7 +4,7 @@ Aventurs es el juego de Anibal: un RPG narrativo por turnos en el navegador, en 
 hecho con HTML, CSS y JavaScript puro (sin frameworks, sin bundlers), publicado con GitHub Pages
 desde `main`. Se juega solo o en grupo de hasta 4 por PeerJS.
 
-Leé esto entero antes de tocar algo. Está separado en tres partes:
+Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquier otra IA: varias trabajan en paralelo sobre `main`. Está separado en tres partes:
 **1. Reglas**, **2. Cómo está hecho**, **3. Lo que falta**.
 
 ---
@@ -95,6 +95,32 @@ El detalle de carpetas y archivos está en [README.md](README.md). Lo más impor
 - `assets/` imágenes de Anibal: figuras HD, fondos de pelea (`escenarios/`), fichas.
 - Partida en `localStorage` (hasta 6 personajes por cuenta).
 
+### Sumar un mundo nuevo (no zonas sueltas: mundos enteros)
+Un mundo tiene varias zonas, una aldea/base con NPC (herrero, posada), 7-11 misiones, 3-4 jefes, equipo propio y una **forma de llegar que tenga sentido** (cada mundo sale de un lugar relacionado: el Vacío por el Fin del Mundo, el Nácar bajando del Mar del Sur, Camelot por la Fortaleza Caída, Ginnungagap por el Fin del Mundo).
+- Todo el mundo va en **su propio archivo** `js/data/seed-<mundo>.js` (mirá `seed-camelot.js` o `seed-nordico.js` como ejemplo), cargado en `index.html` **antes de `seed-jefes-ajuste.js` y `seed-trofeos.js`** (así los trofeos de jefes generan recetas).
+- Tierra en el mapa: `js/views/mapa-tierras.js` (TERR, NAMES, FILL, BAND, arte). Los mundos que se entran por portal o barco son **islas** (`MapLands.ISLANDS`): quedan sueltas en el mar. Los demás se pegan al lugar del que salen, sin pisar otras tierras. El acomodo final lo hace `spreadOut` en `js/views/map.js`.
+- Mundos que ya hay: Isla Calavera 20-24, el Vacío 21-25, Camelot 20-30, Reino de Nácar 26-30, El Otro Lado 31-35, Jardín de los Titanes 36-40, Ginnungagap 41-45, Asgard 46-50.
+- Equipo del mundo: épico, con `alto: true` (si no, el simulador no lo usa al medir). Vara: armas +1,2 de daño promedio y armaduras +0,4 de defensa por nivel sobre el equipo eterno del 25.
+- Recompensas: misión común ≈ media pieza de equipo de su nivel en monedas + 8% de la XP del nivel; jefe ≈ una pieza + 20%; hablar/llegar ≈ 20% de pieza + 5%.
+- Herreros nuevos: su `crafts` en el seed decide qué forjan.
+
+### Sumar un jefe
+- Escena en `js/views/jefes-escena.js` (+ su css), fondo en `js/views/pelea-fondo.js` (`BOSS`).
+- Poder especial a media vida y equipo legendario propio.
+- **Medilo**: `node tools/jefes.js --jefes=<id> --razas=<las 18>`. Meta: **50-75% de victorias** con el héroe 2 niveles arriba. Ajustá hp/dmg del jefe en su seed, no le bajes la vida por las invocaciones: si la invocación es muy fuerte, bajale la vida a la invocación.
+
+### Sumar criaturas
+- En el seed del mundo, con su zona y nivel. Cada criatura necesita su figura (ver arte).
+- Las criaturas **miran a la izquierda** (el juego no las espeja); los héroes a la derecha.
+
+### Arte: "estilo B"
+Todo el arte nuevo es estilo B, hecho con IA (Higgsfield) y recortado sin fondo:
+- **Figuras** (criaturas, héroes, NPC): pixel art detallado de 32 bits, colores apagados y terrosos, contorno oscuro, cuerpo entero, fondo gris liso para recortar. PNG sin fondo en `assets/figuras-b/<id>.png`, **192 px** (lado mayor al 94%, apoyada abajo; voladoras al centro). Jefes y dragones a **384 px**. Después sumá el id en `js/core/figuras-b.js` (`ids`, `big` si es grande, y su recorte en `crop` para el círculo del mapa).
+- **Fondos de pelea**: realista y sobrio (el "estilo B" del Pueblo Inicial), en `assets/escenarios/`.
+- **Objetos**: íconos 96x96 en `assets/objetos-b/<id>.png`, listados en `js/core/objetos-b.js`. Las pociones se distinguen por tamaño de frasco de menor a mayor.
+- **Íconos/botones**: `assets/iconos-b/` y `assets/iconos-ui-b/`. Efectos de pelea: `assets/efectos-b/`.
+- Revisá siempre que no quede fondo gris, halo ni rayitas de la grilla alrededor de los recortes.
+
 ### Correrlo
 ```
 python3 -m http.server 8000      # y abrir http://localhost:8000
@@ -124,6 +150,17 @@ Nunca se probó de verdad entre dos compus distintas.
 ---
 
 ## 3. Lo que falta
+
+- **Cielo, mapa integrado en v3.204.0.** [Recorrido y nota para Claude](docs/cielo/README.md). La Cuna del Sol se conecta únicamente con El Empíreo.
+
+### Idea pendiente de Anibal — Los siete pecados del Infierno
+
+La v3.203.0 solo cambia el mapa. Esta propuesta queda para una futura versión.
+
+- Convertir en jefes a los siete pecados que ya existen (lujuria, gula, avaricia, ira, pereza, envidia y soberbia). Conservar sus identificadores, nombres y sprites. Darle a cada uno su propia guarida, estadísticas y habilidades de jefe.
+- Usar el Limbo como entrada y los círculos II a VIII para los siete desafíos. Mantener a Satanás en el noveno círculo, en el lago helado. Definir el orden de los pecados y su correspondencia con los rótulos del mapa antes de implementar.
+- Para pasar al círculo siguiente hay que vencer al jefe anterior. Mostrar cadenas y candados en las rutas bloqueadas. Guardar los desbloqueos por personaje de forma permanente, incluso cuando reaparezca el jefe para volver a conseguir botín.
+- Antes de activar los bloqueos, resolver cómo conservar el acceso de las partidas avanzadas y cómo registrar las victorias en grupo.
 
 ### Ofrecido a Anibal, esperando que elija (no empezar sin su ok)
 - **Antitrampa**: hoy se puede revivir o cambiar todo desde la consola (`window.Aventurs.State.player`).

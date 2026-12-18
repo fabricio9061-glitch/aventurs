@@ -1268,7 +1268,14 @@
     "jefe-morgana": "torre_morgana",
     "jefe-mordred": "campo_camlann"
 };
+  // Los coros comparten los paisajes de su tramo del Cielo.
+  const skyScenes = new Map([
+    ['arcangeles','puertas_cielo'], ['principados','puertas_cielo'],
+    ['potestades','salones_luz'], ['virtudes','salones_luz'],
+    ['tronos','empireo'], ['querubines','empireo'],
+  ]);
   function landscape(kind, seed) {
+    if (skyScenes.has(seed)) return skyScenes.get(seed);
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
     return landscapes.has(seed) ? seed : null;
   }

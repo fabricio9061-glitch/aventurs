@@ -205,6 +205,7 @@
       if (src) pos[r.id] = { x: src.pos.x, y: src.pos.y, label: src.labelAt || r.labelAt || 'b' };
     }
     spreadOut(pos, regions);
+    A.MapLands?.placeSky?.(pos, regions, W, H);
     // Regiones nuevas del editor: cerca de algún vecino ya ubicado, sin pisar a nadie
     let guard = 0;
     let pending = regions.filter((r) => !pos[r.id]);
@@ -225,6 +226,7 @@
       }
       pending = regions.filter((r) => !pos[r.id]);
     }
+    A.MapLands?.placeCrater?.(pos, W, H);
     return pos;
   }
 
@@ -501,11 +503,13 @@
         // v3.12: en el Espacio (fondo oscuro) los caminos van en tinta clara
         const ob = A.Data.getById('regions', c);
         const DARK = ['space', 'machine', 'factory']; // v3.38: también en el Mundo de las Máquinas
-        const dark = DARK.includes(r.biome) || (ob && DARK.includes(ob.biome));
+        const dark = (a.crater && b.crater) || DARK.includes(r.biome) || (ob && DARK.includes(ob.biome));
         // v3.38: el salto de una grieta a la otra punta del mapa va en línea de puntos que brilla
         const portal = (r.portal || (ob && ob.portal)) && Math.hypot(a.x - b.x, a.y - b.y) > 500;
         if (portal && !bothKnown && !isRoute) continue; // v3.39: el salto largo de la grieta, solo si ya conocés las dos puntas
-        roads.push(`<path data-road="${U().esc(key)}" class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${roadPath(a, b, key)}"/>`);
+        const curve = a.crater && b.crater && A.MapLands.craterRoads[key];
+        const offset = curve ? ` transform="translate(${a.crater.x} ${a.crater.y})"` : '';
+        roads.push(`<path${offset} data-road="${U().esc(key)}" class="road ${cls}${dark ? ' in-space' : ''}${portal ? ' is-portal' : ''}" d="${curve || roadPath(a, b, key)}"/>`);
       }
     }
 
@@ -548,7 +552,7 @@
     }).join('');
 
     const boxes = Object.values(labels).map((l) => l.box);
-    const decorHtml = regions.filter((r) => known.has(r.id)).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
+    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
     const hp = pos[here];
     const pinUrl = A.ItemSprites ? A.ItemSprites.iconUrl('pin') : '';
 
