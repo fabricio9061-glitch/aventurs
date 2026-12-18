@@ -16,7 +16,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => { const m = /^-
 const PELEAS = +(args.peleas || 60);
 const G = S.createGame(); const { A } = G;
 if (args.boss) { const [hp, dmg, rage] = String(args.boss).split(',').map(Number); Object.assign(A.Balance.BOSS, { hp, dmg, rage }); } // --boss=1.15,1.05,1.2
-const RAZAS = ['orco', 'humano', 'gnomo'];
+const RAZAS = args.razas ? String(args.razas).split(',') : ['orco', 'humano', 'gnomo']; // v3.177.0: --razas=gnomo,hada,driade
 const out = [];
 const antes = args.comparar ? JSON.parse(fs.readFileSync(args.comparar, 'utf8')) : null;
 const SOLO = args.jefes ? String(args.jefes).split(',') : null; // --jefes=kyubi,kraken

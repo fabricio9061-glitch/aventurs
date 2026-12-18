@@ -64,7 +64,7 @@
     const t = (s.effect && s.effect.type) || '';
     if (s.damage) return 'Daño';
     if (s.heal || s.partyHeal || s.cleanse || t === 'cleanse') return 'Curar';
-    if (t === 'buff' || s.partyBuff || t === 'shield') return 'Protegerte';
+    if (t === 'buff' || s.partyBuff || t === 'shield' || s.summon || s.ward || s.firePact) return 'Protegerte'; // v3.177.0: torreta, árbol, escudo de fe y pacto
     return 'Contra ellos';
   }
   // La miniatura reutiliza el casco de batalla, sin animación ni destello.

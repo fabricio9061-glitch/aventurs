@@ -76,6 +76,8 @@
       if (c) addLog(c, 'system', { text: `${enemy.displayName} ataca por sorpresa.`, fx: { kind: 'note', actor: fxKey(enemy), skill: 'emboscada' }, say: { text: `${n.charAt(0).toUpperCase()}${n.slice(1)} ataca por sorpresa: el golpe viene con todo.`, tone: 'bad' } });
     }
     if (opts.mult) raw *= opts.mult;
+    // v3.177.0: Encoger (hada): pega la mitad mientras dura
+    if ((enemy.effects || []).some((e) => e.type === 'shrunk')) raw *= enemy.category === 'boss' ? 0.75 : 0.5; // a los jefes, un cuarto menos
     return Math.max(1, Math.round(raw));
   }
 

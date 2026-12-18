@@ -119,7 +119,7 @@
     let fortune = false;
     if (r.hit && !targetPet && !unseen && mods.dodgeNext > 0) {
       const fb = (p.effects || []).find((e) => e.type === 'buff' && e.mods && e.mods.dodgeNext > 0);
-      if (fb) { fb.mods = { ...fb.mods, dodgeNext: 0 }; r.hit = false; r.crit = false; fortune = true; }
+      if (fb) { fb.mods = { ...fb.mods, dodgeNext: fb.mods.dodgeNext - 1 }; r.hit = false; r.crit = false; fortune = fb.name || true; } // v3.177.0: Espejismo (hada) tiene varias copias
     }
     const enemyIcon = '';
     const damageNotation = enemy.damage;
@@ -131,7 +131,7 @@
       const missEntry = {
         passive: lucky ? 'suerte' : null,
         skill: opts.skill || null,
-        text: r.fumble ? `${enemy.displayName} ataca a ${targetName} pero falla por completo` : fortune ? `Paso afortunado: el golpe de ${enemy.displayName} pasa de largo` : lucky ? `¡Suerte! El golpe de ${enemy.displayName} pasa de largo` : unseen ? `${enemy.displayName} no te encuentra` : `${enemy.displayName} ataca pero ${targetName} esquiva`,
+        text: r.fumble ? `${enemy.displayName} ataca a ${targetName} pero falla por completo` : fortune ? `${fortune === true ? 'Paso afortunado' : fortune}: el golpe de ${enemy.displayName} pasa de largo` : lucky ? `¡Suerte! El golpe de ${enemy.displayName} pasa de largo` : unseen ? `${enemy.displayName} no te encuentra` : `${enemy.displayName} ataca pero ${targetName} esquiva`,
         actor: enemy.displayName, target: targetName, actorIcon: enemyIcon,
         roll: r.roll, bonus: atk, total: r.total, vs: defense, vsLabel: 'defensa',
         result: r.fumble ? 'fumble' : 'evaded',
@@ -140,7 +140,7 @@
       if (opts.label) missEntry.text += ` (${opts.label})`;
       if (petDodge) { missEntry.say = { text: petDodge.say, tone: 'good' }; missEntry.dodgeSkill = petDodge.skill; missEntry.result = 'evaded'; }
       else if (unseen && !r.fumble) missEntry.say = { text: `${capE} te busca, pero no te ve: el golpe pasa de largo.`, tone: 'good' };
-      else if (fortune && !r.fumble) missEntry.say = { text: `Das un paso al costado justo a tiempo: el golpe de ${E} pasa de largo.`, tone: 'good' };
+      else if (fortune && !r.fumble) missEntry.say = { text: fortune !== true && /Espejismo/.test(fortune) ? `${capE} le pega a una de tus copias, que se deshace en chispas.` : `Das un paso al costado justo a tiempo: el golpe de ${E} pasa de largo.`, tone: 'good' };
       else if (sayFn && !r.fumble && !lucky) { const s = sayFn('miss', { toPet: targetPet }); if (s) missEntry.say = s; }
       addLog(c, 'enemy', missEntry);
       if (A.Tactics && A.Tactics.afterStrike && !lucky && !unseen && !fortune) A.Tactics.afterStrike(c, enemy, { hit: false, toPet: targetPet }, kit);
