@@ -5,6 +5,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 ## 3.202.0
 
 - El Jardín de los Titanes, el Cielo, el Espacio, el Vacío y el Infierno son ahora cinco islas independientes. Las otras cuatro islas siguen separadas. El mapa tiene costas irregulares, bahías y pasos de tierra más anchos. Un estrecho separa Ginnungagap de las Tierras Altas y mantiene su unión con Asgard. Todos los caminos de viaje se mantienen.
+- Asgard se extiende al norte con el árbol Yggdrasil, Vanaheim, Alfheim, Nidavellir y el Pozo de Wyrd como referencias del paisaje.
 
 ## 3.201.0
 

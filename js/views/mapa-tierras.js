@@ -198,6 +198,24 @@
         feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : cross ? (len > 480 ? 62 : 166) : RAD.road });
       }
     }
+    // La meseta septentrional es paisaje. No agrega destinos, rutas ni
+    // condiciones de viaje. Si el editor movió Asgard, respetar el espacio
+    // disponible sin cubrir otro reino o cortar el dibujo con el marco.
+    const a = pos.asgard;
+    const north = a && ti.asgard != null && a.y > 1440 && W - a.x > 1010 &&
+      !regions.some(r => {
+        const p = pos[r.id];
+        return p && terr[r.id] !== 'asgard' && p.x > a.x - 640 && p.x < a.x + 1190 &&
+          p.y > a.y - 1630 && p.y < a.y - 150;
+      });
+    if (north) {
+      const ridge = [
+        [-260,-1050,211], [40,-1140,247], [355,-1150,226], [638,-980,290],
+        [-205,-745,254], [170,-775,333], [511,-663,285], [741,-508,186],
+        [-197,-444,220], [30,-430,215], [335,-439,236], [570,-335,225]
+      ];
+      for (const [dx, dy, rad] of ridge) feats[ti.asgard].push({x:a.x+dx, y:a.y+dy, rad});
+    }
     for (const l of feats) {
       for (const f of l) {
         if (f.ax != null) { f.x0 = Math.min(f.ax, f.bx); f.x1 = Math.max(f.ax, f.bx); f.y0 = Math.min(f.ay, f.by); f.y1 = Math.max(f.ay, f.by); }
@@ -296,7 +314,7 @@
       }
       coast[k] = c;
     }
-    const out = { used, nx, ny, F, nodeD, roadD, terr };
+    const out = { used, nx, ny, F, nodeD, roadD, terr, north };
     out.loops = used.map((t, i) => contours(F[i], nx, ny, G));
     out.coast = contours(coast, nx, ny, G);
     out.coastF = coast;
@@ -422,6 +440,48 @@
     try { localStorage.setItem(STORE, JSON.stringify({ key, html: out })); } catch (e) { /* sin lugar: se calcula cada vez */ }
   }
   /** Todo el dibujo de las tierras (va debajo de los caminos y los lugares). */
+  // Carta del norte. Las raíces bajan hacia el pozo y el paso de Vígrid.
+  function northArt({x, y}) {
+    const trees = [[-112,0],[-72,-22],[-44,5],[-16,-34],[9,3],[42,-10],[81,-29],[105,4]];
+    const peaks = [[-126,6,0.69],[-82,-8,1.06],[-26,4,1.34],[41,-5,0.94],[93,8,1.17],[137,5,0.72]];
+    return `<g transform="translate(${x+180} ${y-829})" pointer-events="none"
+        stroke-linejoin="round" stroke-linecap="round" stroke="#553d23" stroke-width="4">
+      <g fill="none" stroke="#916739" stroke-width="8">
+        <path d="M-13 36 Q-95 110 -217 105 T-350 182 M-185 107 Q-231 99 -293 63 M-95 86 Q-151 132 -141 177"/>
+        <path d="M14 34 Q121 111 211 96 T354 136 M144 96 Q233 106 240 167 M48 59 Q76 119 73 164"/>
+      </g>
+      <g transform="translate(-330 -97)">
+        ${trees.map(([u,v])=>`<path transform="translate(${u} ${v})" fill="#668454" d="M0 17v-22h-25l13-22h-8L0-67l19 40h-8L25-5H0"/>`).join('')}
+      </g>
+      <g transform="translate(343 -108)" fill="#d2e5ac">
+        <path d="M-95 5Q0-79 95 5Q0 40-95 5Z" fill="#829d69"/>
+        ${[-54,0,54].map(u=>`<path transform="translate(${u} ${u?0:-28})" d="M-13 5v-57l-9 2 22-55 22 55-9-2V5Z M0-27v17"/>`).join('')}
+      </g>
+      <g fill="#a77642">
+        <path d="M-23-123Q5-18-64 30L-123 64-40 48-72 86-9 53 9 96 22 52 91 81 59 42 121 48Q4 12 27-125Z"/>
+        <path d="M-5-36Q-30-115-145-143Q-64-135-26-107L0-90 89-151 145-145Q55-127 10-31Z"/>
+        <path d="M-13 24Q13-20 1-71M16 14L6-2" fill="none" stroke="#674624"/>
+        <path fill="#45684b" d="M-184-100Q-220-147-169-178Q-181-218-106-221Q-70-268-26-247Q26-294 80-239Q153-245 157-197Q231-165 179-111Q165-76 108-106Q65-63 16-98Q-55-64-83-101Q-134-74-184-100Z"/>
+        <path fill="#83a265" stroke="#395740" d="M-169-164Q-159-211-102-197Q-88-229-54-211Q2-265 45-221Q99-229 116-193Q155-211 176-159Q112-178 83-142Q32-179 6-135Q-13-177-69-158Q-95-185-169-164Z"/>
+        <path d="M-136-190l27-10m60 12 36-21m32 12 29 13m50 8 20 9" fill="none" stroke="#c2ce7a" stroke-width="7"/>
+      </g>
+      <g transform="translate(-352 182)">
+        <path d="M-46-7V15Q0 45 46 15V-7" fill="#99826a"/>
+        <ellipse cy="-7" rx="48" ry="22" fill="#e9d29c"/><ellipse cy="-6" rx="34" ry="13" fill="#518c91"/>
+        <path d="M-18-6Q-10-14 10-8" stroke="#eeefd6" fill="none"/>
+      </g>
+      <g transform="translate(363 216)">
+        ${peaks.map(([u,v,s])=>`<g transform="translate(${u} ${v}) scale(${s})"><path fill="#967456" d="M-59 0L0-82 56 0"/><path fill="#e9daac" d="M-26-46L0-82 25-45 4-55-5-41-11-55Z"/></g>`).join('')}
+        <path fill="#49372c" d="M-28 10v-34Q0-65 28-24V10Z"/><path d="M-12 7v-26Q0-38 12-19V7" fill="#eba644"/>
+      </g>
+      <g fill="#422e1c" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" stroke="none">
+        <text y="-292" font-size="40">Yggdrasil</text><text x="-330" y="-34">Vanaheim</text>
+        <text x="343" y="-34">Alfheim</text><text x="-352" y="250">Pozo de Wyrd</text>
+        <text x="363" y="276">Nidavellir</text><text y="210" font-size="52" letter-spacing="6">ASGARD</text>
+      </g>
+    </g>`;
+  }
+
   function html(pos, regions, W, H) {
     const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
     if (cache.key === key) return cache.html;
@@ -446,6 +506,7 @@
           const k = j * nx + k0;
           const v = F[i][k];
           if (v < 28) continue;
+          if (M.north && t === "asgard" && j * G < pos.asgard.y - 515 && j * G > pos.asgard.y - 1160 && Math.abs(k0 * G - pos.asgard.x - 180) < 540) continue;
           if (v > 40) {
             // el nombre entra entero adentro, sin tapar lugares ni caminos
             const half = Math.ceil((NAMES[t].length * 11) / G);
@@ -460,7 +521,8 @@
         }
       }
       decos.push(`<g class="mt-art is-${t}">${art1.join('')}</g>`);
-      if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
+      if (M.north && t === 'asgard') titles.push(northArt(pos.asgard));
+      else if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
     });
     // olas en el mar de afuera
     const waves = [];
