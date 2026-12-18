@@ -5,7 +5,7 @@
 // las que vuelan o flotan, que van al centro.
 // Nombre del archivo: id de la criatura, "hero-<raza>" o id del NPC.
 window.Aventurs.FigurasB = {
-  v: '3.173.1',
+  v: '3.183.1',
   // Animación: tail/wings/fire = <id>-b.png alterna con la base; eyes = <id>-e.png (solo ojos cerrados) parpadea.
   anim: {
     aguila: 'wings eyes', ahogado: 'eyes', alamuerte: 'wings eyes', alma_condenada: 'eyes',
@@ -67,6 +67,7 @@ window.Aventurs.FigurasB = {
     triceratops: 'tail eyes', troll: 'eyes', trono: 'wings', tsunagor: 'eyes', unicornio: 'eyes',
     vampiro: 'eyes', velocirraptor: 'eyes', virtud: 'wings eyes', virus_ia: 'eyes', volibear: 'tail eyes',
     yeti: 'eyes', yeti_anciano: 'eyes', ysera: 'wings eyes', zombi: 'eyes', zorro: 'tail eyes',
+    golem_primordial: 'eyes',
     // Héroes, NPC, gente de los viajes y el kitsune compañero (1 a 9 colas).
     'hero-alienigena': 'eyes', 'hero-angel': 'wings eyes', 'hero-draconido': 'eyes', 'hero-driade': 'eyes',
     'hero-elfo': 'eyes', 'hero-elfo_oscuro': 'eyes', 'hero-enano': 'eyes', 'hero-gnomo': 'eyes',

@@ -521,7 +521,7 @@
       return `
       <g class="map-ally ${spot.moving ? 'is-moving' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
         <circle class="map-ally-ring" r="17"/>
-        ${url ? `<image href="${url}" x="-14" y="-16" width="28" height="28"/>` : ''}
+        ${url && url.includes('figuras-b/') ? `<svg x="-15" y="-15" width="30" height="30" viewBox="44 10 104 104"><image href="${url}" width="192" height="192"/></svg>` : url ? `<image href="${url}" x="-14" y="-16" width="28" height="28"/>` : ''}
         <text class="map-ally-name" y="${31 + (i % 2) * 11}" text-anchor="middle">${U().esc(spot.m.name || 'Compañero')}</text>
       </g>`;
     }).join('');

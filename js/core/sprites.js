@@ -4892,12 +4892,12 @@
     // Segundo cuadro (parpadeo, cola, alas o fuego): va en px-f1 y el CSS lo alterna.
     const anim = A.FigurasB.anim && A.FigurasB.anim[id];
     // Las figuras sueltas (NPC) no traen los cuadros extra: se agregan para poder animarlas.
-    if (anim && !tone && !out.includes('class="px-f1"')) {
+    if (anim && !out.includes('class="px-f1"')) {
       out = out.replace(/(<img [^>]*>)/, '$1<img class="px-f1" src="' + url + '" alt="" draggable="false"><img class="px-f2" src="' + url + '" alt="" draggable="false">');
       out = out.replace('class="px-sprite px-b', 'class="px-sprite px-anim px-b');
       if (!out.includes('--px-d')) out = out.replace(/style="([^"]*)"/, (m, st) => 'style="' + st + ';--px-d:-' + (Math.random() * 4).toFixed(2) + 's"');
     }
-    if (anim && !tone && out.includes('class="px-f1"')) {
+    if (anim && out.includes('class="px-f1"')) {
       // anim = 'tail' | 'wings' | 'fire' | 'eyes', o dos juntos ('wings eyes').
       // Movimiento: <id>-b.png en px-f1, alterna con la base. Ojos cerrados: <id>-e.png en px-f2, encima.
       const parts = anim.split(' ');
@@ -4909,15 +4909,18 @@
     }
     if (tone && A.CreatureArt && A.CreatureArt[spec.artId]) {
       const key = id + ':' + tone;
-      bSpecs.set(key, { spec, url });
+      // v3.180.1: también se tiñen los cuadros de la animación (cola, alas, ojos), así el jefe supremo se mueve.
+      bSpecs.set(key, { spec, urls: [...out.matchAll(/<img[^>]*? src="([^"]*)"/g)].map(m => m[1]) });
       out = out.replace('<span ', '<span data-figure-b="' + key + '" ');
     }
     return out;
   }
   function bRender(key) {
     if (!bFrames.has(key)) {
-      const { spec, url } = bSpecs.get(key);
-      bFrames.set(key, new Promise((resolve, reject) => {
+      const { spec, urls } = bSpecs.get(key);
+      const tint = artTint(spec, artColors(A.CreatureArt[spec.artId]));
+      const memo = new Map();
+      const one = url => new Promise((resolve, reject) => {
         const im = new Image();
         im.onload = () => {
           const cv = document.createElement('canvas');
@@ -4925,8 +4928,6 @@
           const ctx = cv.getContext('2d', { willReadFrequently: true });
           ctx.drawImage(im, 0, 0);
           const img = ctx.getImageData(0, 0, cv.width, cv.height), px = img.data;
-          const tint = artTint(spec, artColors(A.CreatureArt[spec.artId]));
-          const memo = new Map();
           for (let k = 0; k < px.length; k += 4) {
             if (!px[k+3]) continue;
             const v = (px[k]<<16) | (px[k+1]<<8) | px[k+2];
@@ -4938,7 +4939,9 @@
         };
         im.onerror = reject;
         im.src = url;
-      }));
+      });
+      const cache = new Map();
+      bFrames.set(key, Promise.all(urls.map(u => { if (!cache.has(u)) cache.set(u, one(u)); return cache.get(u); })));
     }
     return bFrames.get(key);
   }
@@ -5055,8 +5058,8 @@
     if (bKey && bSpecs.has(bKey)) {
       delete node.dataset.figureB;
       try {
-        const url = await bRender(bKey);
-        if (node.isConnected) Array.from(node.children).forEach(im => { if (im.tagName === 'IMG') im.src = url; });
+        const urls = await bRender(bKey);
+        if (node.isConnected) Array.from(node.children).filter(im => im.tagName === 'IMG').forEach((im, i) => { if (urls[i]) im.src = urls[i]; });
       } catch (_) { bFrames.delete(bKey); }
       return;
     }
@@ -5174,7 +5177,12 @@
   }
 
   /** v3.1: la imagen del héroe sola (para dibujarla en el mapa). */
-  function heroUrl(raceId, weapon) { return urlForSpec(heroSpec(raceId, weapon)); }
+  function heroUrl(raceId, weapon) {
+    // v3.180.1: con figura en estilo B (las fichas del grupo en el mapa), se usa esa imagen.
+    const spec = heroSpec(raceId, weapon);
+    const b = figBId(spec);
+    return b ? 'assets/figuras-b/' + b + '.png?v=' + A.FigurasB.v : urlForSpec(spec);
+  }
 
   // v3.28: el héroe se mueve en loop (respira, aletea, parpadea). Son 3 dibujos
   // apilados que se prenden y apagan con CSS (css/personajes.css), sin filtros.
