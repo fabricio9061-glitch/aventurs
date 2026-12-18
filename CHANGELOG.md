@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.2 — Un solo diseño en todas las ventanas de los habitantes
+
+- Pedido de Anibal: cada pestaña de los habitantes tenía su propio estilo (Vender con tarjetas negras, Hablar y Posada como un libro claro, Mejorar oscuro...). Ahora todas son iguales:
+  - el fondo de la ventana es siempre el cuero oscuro;
+  - la información va en paneles de papel claro (la ficha, el mostrador, los encargos, la posada, el espejo de Lucirse, la escuela, la herrería);
+  - los objetos, recetas y opciones son tarjetas crema con letra marrón oscuro, con el dibujo sobre un hueco claro;
+  - títulos con la misma letra, verde para lo que tenés o te conviene y rojo para lo que falta.
+
 ## Versión 3.173.1 — Medusa con cola de serpiente
 
 - Pedido de Anibal: Medusa ya no tiene piernas ni arco. Ahora es mitad mujer, mitad serpiente, con cabellos de víboras, y se mueve y parpadea como las demás criaturas.
