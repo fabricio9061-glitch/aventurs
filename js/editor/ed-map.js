@@ -122,25 +122,39 @@
     return LP[r.id] || (GM.CENTER || { x: W / 2, y: H / 2 });
   }
 
-  // ---------- v3.9: acercar y alejar ----------
-  const ZMIN = 0.45; // lo más cerca: casi la mitad del mapa
-  const ZMAX = 1.6;  // lo más lejos: se ve todo con margen
-  function viewOf(S) { return S.mapView || { x: 0, y: 0, w: W, h: H }; }
+  // ---------- v3.9: acercar y alejar · v3.217: como el mapa del juego ----------
+  // Antes, en el tope de acercar o alejar, el ancho no cambiaba pero la vista sí se corría
+  // (a la derecha). Ahora primero se pone el tope y con ESE factor se corre, como en el juego,
+  // y la vista tiene la forma del recuadro (sin franjas a los costados).
+  let ASP = 0.6;
+  function aspOf(svg) {
+    const r = svg ? svg.getBoundingClientRect() : null;
+    if (r && r.width > 0 && r.height > 0) ASP = r.height / r.width;
+    return ASP;
+  }
+  const maxW = () => Math.max(W, H / ASP) * 1.08;
+  const minW = () => Math.min(820, maxW());
+  function fitView() {
+    const w = maxW(); const h = w * ASP;
+    return { x: Math.round(W / 2 - w / 2), y: Math.round(H / 2 - h / 2), w: Math.round(w), h: Math.round(h) };
+  }
+  function viewOf(S) { return S.mapView || fitView(); }
   function clampView(v) {
-    const w = Math.max(W * ZMIN, Math.min(W * ZMAX, v.w));
-    const h = w * (H / W);
-    const mx = W * 0.3, my = H * 0.3;
-    const x = Math.max(-mx - (w > W ? (w - W) : 0), Math.min(W + mx - w, v.x));
-    const y = Math.max(-my - (h > H ? (h - H) : 0), Math.min(H + my - h, v.y));
-    return { x: Math.round(x), y: Math.round(y), w: Math.round(w), h: Math.round(h) };
+    const w = Math.max(minW(), Math.min(maxW(), v.w));
+    const h = w * ASP;
+    // el medio de la vista no sale del papel
+    const cx = Math.max(0, Math.min(W, v.x + w / 2));
+    const cy = Math.max(0, Math.min(H, v.y + h / 2));
+    return { x: Math.round(cx - w / 2), y: Math.round(cy - h / 2), w: Math.round(w), h: Math.round(h) };
   }
   function zoomView(S, f, cx, cy) {
     const v = viewOf(S);
-    const nw = v.w * f;
+    const nw = Math.max(minW(), Math.min(maxW(), v.w * f));
     const k = nw / v.w;
+    if (Math.abs(k - 1) < 1e-6) return v;
     const px = cx != null ? cx : v.x + v.w / 2;
     const py = cy != null ? cy : v.y + v.h / 2;
-    S.mapView = clampView({ x: px - (px - v.x) * k, y: py - (py - v.y) * k, w: nw, h: v.h * k });
+    S.mapView = clampView({ x: px - (px - v.x) * k, y: py - (py - v.y) * k, w: nw, h: nw * ASP });
     return S.mapView;
   }
 
@@ -303,11 +317,21 @@
     let drag = null;
     let pan = null;
     const setVB = () => { const v = viewOf(S); svg.setAttribute('viewBox', `${v.x} ${v.y} ${v.w} ${v.h}`); };
+    // la vista toma la forma del recuadro (y la mantiene si cambia el tamaño de la ventana)
+    const fitShape = () => {
+      const before = ASP;
+      aspOf(svg);
+      if (!S.mapView) S.mapView = fitView();
+      else if (Math.abs(before - ASP) > 1e-3 || Math.abs(S.mapView.h - S.mapView.w * ASP) > 1) S.mapView = clampView(S.mapView);
+      setVB();
+    };
+    fitShape();
+    if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (!svg.isConnected) { ro.disconnect(); return; } fitShape(); }); ro.observe(svg); }
 
     // v3.9: acercar/alejar con los botones y con la rueda; arrastrar el fondo mueve el mapa
     root.querySelectorAll('[data-map-zoom]').forEach((b) => b.addEventListener('click', () => {
       const z = b.dataset.mapZoom;
-      if (z === 'fit') S.mapView = clampView({ x: -40, y: -30, w: W + 80, h: H + 60 });
+      if (z === 'fit') S.mapView = fitView();
       else zoomView(S, z === 'in' ? 0.8 : 1.25);
       setVB();
     }));
