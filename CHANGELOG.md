@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.199.1
+
+- Pedido de Anibal: al **afanc** (Lago de la Dama, Camelot) le faltaba la punta de la cola. Ahora se ve entero.
+
 ## 3.199.0
 
 - Pedido de Anibal: **uniones más naturales en el mapa**, como la de las Tierras Altas con las Tierras Bajas. Antes varios mundos (el Jardín de los Titanes, el Pasado, el Futuro, El Otro Lado, el Ginnungagap) quedaban sueltos en el mar, unidos con una rayita. Ahora todo mundo que sale de otro se une con un paso de tierra.
