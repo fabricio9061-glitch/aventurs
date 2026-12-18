@@ -870,7 +870,7 @@
     if ((n.sells || []).length) offers.push(['shop', 'Comercia']);
     // v3.3: los talleres de cada uno (forja, encantamiento, alquimia)
     const ws = Array.isArray(n.crafts) ? n.crafts : (n.role === 'blacksmith' ? ['forge', 'enchant'] : []);
-    if (ws.includes('forge')) offers.push(['anvil', 'Forja']);
+    if (ws.includes('forge') || (n.role === 'blacksmith' && !ws.includes('enchant'))) offers.push(['anvil', 'Forja']);
     else if (ws.includes('enchant')) offers.push(['arcane', 'Encanta']);
     if (n.role === 'blacksmith' && A.Oficios) offers.push(['up', 'Mejora']);
     if (ws.includes('alchemy')) offers.push(['potion', 'Alquimia']);

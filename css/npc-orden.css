@@ -203,3 +203,11 @@
 .modal.npc2.market .mk-forge :is(.of-forge-wait, .of-gems.is-short) { color: var(--np-bad); }
 .modal.npc2.market .mk-forge .coin-amt b { color: #3a2a12; }
 .modal.npc2.market .mk-forge .of-pips i:not(.is-on):not(.on) { background-color: #d9c7a0; }
+
+/* v3.194.0: recetas que este taller no hace (se hacen en otra ciudad) */
+.market .craft3 .ix-recipe.is-away { opacity: .62; }
+.market .craft3 .ix-recipe.is-away.is-selected, .market .craft3 .ix-recipe.is-away:hover { opacity: 1; }
+.ix-v.is-away { color: #7a5a2c; }
+.craft-elsewhere { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border: 1px solid #c9a86a; border-radius: 8px; background: #f7ecd3; color: #4a3418; }
+.craft-elsewhere p { margin: 0; line-height: 1.35; }
+.craft-elsewhere b { color: #2a1d0c; }

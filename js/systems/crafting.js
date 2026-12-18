@@ -82,9 +82,53 @@
     return { ok: true };
   }
 
+  // v3.194.0: quién hace cada taller y cuál te queda más cerca (pedido de Anibal: que cada forja
+  // te diga "este no lo hace, andá a tal lugar").
+  function workshopsOf(npc) {
+    if (!npc) return [];
+    if (Array.isArray(npc.crafts)) return npc.crafts;
+    return npc.role === 'blacksmith' ? ['forge', 'enchant'] : [];
+  }
+  function makersOf(workshop) {
+    return (A.Data.npcs || []).filter((n) => workshopsOf(n).includes(workshop));
+  }
+  /** Saltos de camino desde una región a todas las demás (los caminos van para los dos lados). */
+  function hopsFrom(regionId) {
+    const regions = A.Data.regions || [];
+    const adj = new Map(regions.map((r) => [r.id, new Set()]));
+    for (const r of regions) for (const c of r.connections || []) {
+      if (!adj.has(c)) adj.set(c, new Set());
+      adj.get(r.id).add(c); adj.get(c).add(r.id);
+    }
+    const dist = new Map([[regionId, 0]]);
+    const queue = [regionId];
+    while (queue.length) {
+      const cur = queue.shift();
+      for (const nx of adj.get(cur) || []) if (!dist.has(nx)) { dist.set(nx, dist.get(cur) + 1); queue.push(nx); }
+    }
+    return dist;
+  }
+  function tierOf(regionId) {
+    const r = A.Data.getById('regions', regionId);
+    return r && Array.isArray(r.tier) ? r.tier[0] : (r && r.tier) || 0;
+  }
+  /** El que hace ese taller más cerca de una región: { npc, region } o null. */
+  function nearestMaker(workshop, fromRegion, exceptId) {
+    const list = makersOf(workshop).filter((n) => n.id !== exceptId);
+    if (!list.length) return null;
+    const dist = fromRegion ? hopsFrom(fromRegion) : new Map();
+    const t0 = tierOf(fromRegion);
+    const score = (n) => (dist.has(n.region) ? dist.get(n.region) : 1000 + Math.abs(tierOf(n.region) - t0));
+    const best = list.slice().sort((a, b) => score(a) - score(b))[0];
+    return { npc: best, region: A.Data.getById('regions', best.region) || null };
+  }
+
   A.Crafting = {
     canCraft,
     craft,
     recipesForWorkshop,
+    workshopsOf,
+    makersOf,
+    nearestMaker,
   };
 })(window.Aventurs);

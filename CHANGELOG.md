@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.194.0
+
+- Pedido de Anibal: **todas las forjas te dicen qué se puede hacer**, aunque ese herrero no lo haga. Cada herrero (y cada encantador) muestra todas las recetas de forja y encantamiento del mundo.
+- Las que ese no hace se ven más clarito, con un mapita, y al tocarlas te dice: **"Este no puede hacer este objeto. Lo forja tal, en tal lugar"**, el que te queda más cerca por los caminos.
+- Los herreros que solo hacían pociones ahora también tienen su pestaña **Forjar**, para que sepas adónde ir. A la izquierda se puede filtrar por **"Lo hace él"** o **"En otro lado"**.
+
 ## 3.193.0
 
 - Pedido de Anibal: **el tope de nivel sube a 50** y **un mundo nórdico en dos partes**. Experiencia hasta el 50, y el herrero ahora mejora hasta **+9 (nivel 41), +10 (45) y +11 (49)**.
