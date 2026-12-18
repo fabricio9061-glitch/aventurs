@@ -38,6 +38,7 @@
         ? ['Daño '+d.damage+(b.damage ? '+'+b.damage : ''), 'Precisión '+((d.precision||0)+(b.precision||0))]
         : ['Defensa '+((d.dodge||0)+(b.defense||0)), 'Armadura '+((d.defense||0)+(b.armor||0))];
       if(d.mana) lines.push('Maná +'+d.mana);
+      if(k === 'armor' && A.Balance.armorSpellPower?.(d)) lines.push('Poder mágico +'+A.Balance.armorSpellPower(d)); // v3.183.0
       lines.push('Peso '+(d.weight||0));
       return lines;
     }

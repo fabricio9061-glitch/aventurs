@@ -428,10 +428,14 @@
   function spellPowerOf(p, weapon) {
     const type = classOf(p);
     const lvl = Math.max(1, (p && p.level) || 1);
-    if (type === 'mage') return Math.floor(lvl / 2) + mageWeaponPower(weapon);
-    if (type === 'hybrid') return Math.floor((lvl - 1) / 2);
+    // v3.183.0: Pedido de Anibal: las armaduras mágicas (túnicas, mantos) también suman poder mágico
+    const armor = p && p.equipment && p.equipment.armor && A.Data ? A.Data.getById('armors', p.equipment.armor) : null;
+    if (type === 'mage') return Math.floor(lvl / 2) + mageWeaponPower(weapon) + armorSpellPower(armor);
+    if (type === 'hybrid') return Math.floor((lvl - 1) / 2) + armorSpellPower(armor);
     return 0;
   }
+  /** v3.183.0: poder mágico de una armadura mágica: +1, y +1 más cada 8 tiers (tier 8, 16 y 24). */
+  function armorSpellPower(a) { return a && a.magic ? (a.spellPower != null ? a.spellPower : 1 + Math.floor((a.tier || 1) / 8)) : 0; }
 
   /**
    * v2.1: recuperación de maná. Solo los magos recuperan solos:
@@ -954,7 +958,7 @@
     furyGain,
     manaOnHit,
     TUNE: Balance_TUNE,
-    spellPowerOf,
+    spellPowerOf, armorSpellPower,
     classOf,
     profileOf, // v3.65.0
     racesWhere,
