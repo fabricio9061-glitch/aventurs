@@ -349,8 +349,11 @@
     ch += (dcMod || 0) * SAVE_TUNE.perDc;
     return Math.max(0.05, Math.min(0.95, ch));
   }
+  // v3.182.0: invisible = nadie te alcanza hasta que se te pasa
+  function unseenNow(p) { return !!(p && A.ItemFx && A.ItemFx.buffMods(p).invisible); }
   function playerSave(c, enemy, stat, opts = {}) {
     const p = State().player;
+    if (unseenNow(p)) return true; // v3.182.0: no te ve, no te puede encantar ni asustar
     let roll = A.Utils.dice(20);
     if (roll === 1 && P() && P().rerollOnes(p)) {
       addLog(c, 'system', { text: 'Suerte: sacaste un 1 y el dado se vuelve a tirar.', fx: { kind: 'passive', passive: 'suerte' } });
@@ -376,6 +379,12 @@
   /** Daño sin tirada de ataque (alientos, hechizos, temblores). Devuelve lo que te sacó. */
   function hurtPlayer(c, enemy, dmg, opts = {}) {
     const p = State().player;
+    // v3.182.0: invisible (Vuelo de dragón, pociones): los alientos, hechizos y temblores tampoco te encuentran
+    if (dmg > 0 && unseenNow(p)) {
+      addLog(c, 'enemy', { text: `${enemy.displayName} no te encuentra.`, actor: enemy.displayName, target: p.name, dmg: 0, result: 'miss',
+        fx: { kind: 'note', actor: fxKey(enemy), target: 'player' }, say: { text: 'No te ve: el golpe pasa de largo y no te hace nada.', tone: 'good' } });
+      return 0;
+    }
     const ab = shieldPlayer(c, p, sturdyCut(p, Math.max(0, dmg), false)); // v3.13: Fortaleza ancestral
     A.State.damagePlayer(ab.dmg);
     if (ab.dmg > 0 && A.Ident) A.Ident.wake(c, p); // v3.95.0: el golpe te despierta
