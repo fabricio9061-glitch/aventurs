@@ -11,6 +11,10 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Equipo propio del mundo: armas de vidrio negro y azogue y armaduras espejadas de nivel 33, que vende Tomé.
 - Los fondos de pelea son los de lugares conocidos, dados vuelta y en plata, como vistos en un espejo. Las figuras están en el estilo nuevo.
 
+## 3.191.1
+
+- Arreglo: la escama que suelta la Sirena de tinta del Reino de Nácar tenía el mismo nombre interno que la Escama de sirena de siempre y la pisaba. Ahora es la **Escama de sirena de tinta**, aparte, y la de siempre vuelve a ser como era.
+
 ## 3.191.0
 
 - Pedido de Anibal: **un mundo nuevo para los niveles 36 a 40: el Jardín de los Titanes**. Sylveth, la druida del Santuario del Roble, te achica con su polvo y cruzás el **Cerco de los Titanes**: del tamaño de una bellota, el pasto es un bosque y una hormiga es un caballo.
