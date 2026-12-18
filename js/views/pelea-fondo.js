@@ -1156,7 +1156,23 @@
     "lecho_titanes",
     "hormiguero_rojo",
     "nenufar_sapo",
-    "almohada_titan"
+    "almohada_titan",
+    "ginnungagap",
+    "hrafnvik",
+    "niflheim",
+    "muspelheim",
+    "raices_yggdrasil",
+    "glaciar_jotnar",
+    "forja_muspel",
+    "pozo_hvergelmir",
+    "bifrost",
+    "valhalla",
+    "asgard",
+    "jarnvidr",
+    "mar_midgard",
+    "isla_lyngvi",
+    "abrazo_serpiente",
+    "campo_vigrid"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1198,7 +1214,13 @@
     "jefe-thalvorn": "ojo_marea",
     "jefe-reina_roja": "hormiguero_rojo",
     "jefe-morgru": "nenufar_sapo",
-    "jefe-bramor": "almohada_titan"
+    "jefe-bramor": "almohada_titan",
+    "jefe-hrimgar": "glaciar_jotnar",
+    "jefe-sinmara": "forja_muspel",
+    "jefe-nidhogg": "pozo_hvergelmir",
+    "jefe-fenrir": "isla_lyngvi",
+    "jefe-jormungandr": "abrazo_serpiente",
+    "jefe-surtr": "campo_vigrid"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1218,6 +1240,9 @@
     chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
     // v3.190.0: el Jardín de los Titanes (semillas y polen flotando; burbujas en el estanque no: es de día y al aire)
     puerta_jardin: 'leaves', aldea_dedal: 'leaves', pastizal_alto: 'leaves', huerta_titanes: 'leaves', lecho_titanes: 'leaves', almohada_titan: 'leaves',
+    // v3.193.0: el norte antiguo (nieve del lado del hielo, ceniza del lado del fuego, estrellas en el cielo de Asgard)
+    ginnungagap: 'snow', hrafnvik: 'snow', niflheim: 'snow', glaciar_jotnar: 'snow', raices_yggdrasil: 'leaves', pozo_hvergelmir: 'dust',
+    bifrost: 'stars', valhalla: 'stars', asgard: 'stars', isla_lyngvi: 'snow', jarnvidr: 'leaves', mar_midgard: 'wind', abrazo_serpiente: 'wind', campo_vigrid: 'ash',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];

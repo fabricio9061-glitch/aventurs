@@ -222,6 +222,33 @@
       scene: () => many('sc-fall sc-petal', 18) + many('sc-fall sc-leaf', 10) + many('sc-fall sc-pebble', 6),
       back: () => el('bs-quake'),
     },
+    // v3.193.0: los seis del norte antiguo (el fondo ya es el dibujo de su guarida)
+    hrimgar: {
+      l: 'El rey de los jötnar', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-snow', 22) + el('sc-mist'),
+    },
+    sinmara: {
+      l: 'Guarda la espada de fuego', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 18, { y: () => 100 }) + many('sc-fall sc-dust', 8),
+    },
+    nidhogg: {
+      l: 'Roe la raíz del mundo', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-bubble is-green', 12, { y: () => 100 }) + el('sc-mist is-green') + many('sc-fall sc-dust', 8),
+    },
+    fenrir: {
+      l: 'Rompió sus cadenas', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-snow', 14) + many('sc-twinkle sc-firefly', 6, { y: (k) => 10 + Math.round(rnd(k, 5) * 30) }),
+      back: () => el('bs-quake'),
+    },
+    jormungandr: {
+      l: 'Rodea todos los mundos', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-bubble', 14, { y: () => 100 }) + el('sc-mist'),
+    },
+    surtr: {
+      l: 'La espada que brilla más que el sol', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 24, { y: () => 100 }) + many('sc-fall sc-ash', 10),
+      back: () => el('bs-quake'),
+    },
     omega: {
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),

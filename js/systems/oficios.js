@@ -8,6 +8,7 @@
                daño en +2 y +5; la armadura, defensa y armadura igual.
                Con tu nivel: +1 desde el 5, +2 desde el 9 ... +5 desde el 21.
                v3.187.0 (tope 40): +6 desde el 29, +7 desde el 33 y +8 desde el 37.
+               v3.193.0 (tope 50): +9 desde el 41, +10 desde el 45 y +11 desde el 49.
                La mejora queda en esa pieza (p.forge[id]) aunque la guardes.
    Lucirse   - marcos para tu retrato y títulos (p.look, p.owned).
    ============================================================ */
@@ -15,12 +16,12 @@
 (function (A) {
   'use strict';
 
-  const MAX = 8; // v3.187.0: antes 5
+  const MAX = 11; // v3.187.0: antes 5 · v3.193.0: hasta +11 (tope 50)
   const GEM = 'gema_temple';
   /** Parte del valor de la pieza que cuesta cada nivel (+1 a +5): llegar a +5 sale 15 veces lo que vale. */
-  const COST_MULT = [2, 4, 7, 11, 16, 22, 29, 37]; // v3.21.3: más caro (antes 0.8, 1.6, 2.8, 4, 6)
-  const GEMS = [1, 2, 3, 4, 5, 6, 7, 8];
-  const MIN_COST = [100, 250, 500, 900, 1500, 2400, 3600, 5200]; // v3.21.3: antes 30, 60, 120, 200, 320
+  const COST_MULT = [2, 4, 7, 11, 16, 22, 29, 37, 46, 56, 67]; // v3.21.3: más caro (antes 0.8, 1.6, 2.8, 4, 6)
+  const GEMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const MIN_COST = [100, 250, 500, 900, 1500, 2400, 3600, 5200, 7200, 9600, 12500]; // v3.21.3: antes 30, 60, 120, 200, 320
 
   function St() { return A.State; }
   function gearOf(p, slot) {
@@ -37,8 +38,9 @@
   // v3.20 (medido): cada nivel suma 1 punto, más precisión que daño (el daño pesa mucho más en la pelea).
   // +1 precisión · +2 daño · +3 precisión · +4 precisión · +5 daño (la armadura igual: defensa y armadura)
   // v3.187.0: +6 precisión · +7 daño · +8 precisión
-  const SOFT = [0, 1, 1, 2, 3, 3, 4, 4, 5];
-  const HARD = [0, 0, 1, 1, 1, 2, 2, 3, 3];
+  // v3.193.0: +9 precisión · +10 daño · +11 precisión
+  const SOFT = [0, 1, 1, 2, 3, 3, 4, 4, 5, 6, 6, 7];
+  const HARD = [0, 0, 1, 1, 1, 2, 2, 3, 3, 3, 4, 4];
   function bonusAt(slot, lvl) {
     const l = Math.max(0, Math.min(MAX, lvl || 0));
     return slot === 'weapon' ? { damage: HARD[l], precision: SOFT[l], armor: 0, defense: 0 } : { damage: 0, precision: 0, armor: HARD[l], defense: SOFT[l] };
@@ -47,7 +49,7 @@
   /** Hasta qué + te deja llegar el herrero con tu nivel: +1 desde el 5, +2 desde el 9... +5 desde el 21. */
   function capFor(level) {
     const L = level || 1;
-    if (L >= 29) return Math.min(MAX, 5 + Math.floor((L - 25) / 4)); // v3.187.0: +6 en el 29, +7 en el 33, +8 en el 37
+    if (L >= 29) return Math.min(MAX, 5 + Math.floor((L - 25) / 4)); // v3.187.0: +6 en el 29, +7 en el 33, +8 en el 37 · v3.193.0: +9 en el 41, +10 en el 45, +11 en el 49
     return Math.max(0, Math.min(5, Math.floor((L - 1) / 4)));
   }
   /** v3.187.0: desde qué nivel se puede llegar a cada + (para la guía del herrero). */

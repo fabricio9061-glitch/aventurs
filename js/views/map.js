@@ -25,10 +25,19 @@
   //   Abajo, el mar y el Infierno. Cada tierra tiene bordes que ondulan (no son recortes).
   // v3.40: el Pueblo Inicial en el medio del mapa y todo alrededor, según cómo se conecta.
   //   Cada tierra toma la forma de sus lugares y caminos (js/views/mapa-tierras.js), con fronteras.
-  const W = 4254;
-  const H = 2728;
-  const CENTER = { x: 2127, y: 1364 }; // el Pueblo Inicial
-  const START_H = 1450; // alto de la vista de arranque
+  // v3.193.0 (pedido de Anibal: "hacé el mapa más grande así no está todo pegado"): los lugares
+  // se separan un 20% entre sí y cada mundo de afuera (Cielo, Pasado, Isla Calavera, Vacío...) se
+  // corre 300 más lejos del centro, así no se tocan. El tamaño del papel sale de dónde quedan.
+  const SPREAD = 1.2;
+  const PUSH = 260;
+  const FAR_PUSH = 0.18; // ...y un poco más cuanto más lejos está (así dos mundos del mismo lado se separan entre sí)
+  const MARGIN = 200;
+  const CORE = new Set(['low', 'high', 'sea']); // las tierras del medio no se corren
+  const BASE = { x: 2127, y: 1364 }; // el Pueblo Inicial en las posiciones de los datos
+  let W = 4254;
+  let H = 2728;
+  const CENTER = { x: 2127, y: 1364 }; // el Pueblo Inicial (en el mapa agrandado)
+  const START_H = 1650; // alto de la vista de arranque (v3.193.0: antes 1450)
   const U = () => A.UI;
 
   let mainEl = null;
@@ -98,6 +107,37 @@
     return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
   }
 
+  /** v3.193.0: separa los lugares y aleja los mundos de afuera; ajusta el tamaño del papel. */
+  function spreadOut(pos, regions) {
+    const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};
+    const cen = {};
+    for (const id of Object.keys(pos)) {
+      const t = terr[id] || 'low';
+      const c = cen[t] || (cen[t] = { x: 0, y: 0, n: 0 });
+      c.x += pos[id].x; c.y += pos[id].y; c.n++;
+    }
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    for (const id of Object.keys(pos)) {
+      const t = terr[id] || 'low';
+      const c = cen[t];
+      let px = 0; let py = 0;
+      if (!CORE.has(t)) {
+        const dx = c.x / c.n - BASE.x; const dy = c.y / c.n - BASE.y; const L = Math.hypot(dx, dy) || 1;
+        px = (dx / L) * PUSH + dx * FAR_PUSH; py = (dy / L) * PUSH + dy * FAR_PUSH;
+      }
+      const p = pos[id];
+      p.x = BASE.x + (p.x - BASE.x) * SPREAD + px;
+      p.y = BASE.y + (p.y - BASE.y) * SPREAD + py;
+      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
+    }
+    if (!(x1 >= x0)) return;
+    const ox = MARGIN - x0; const oy = MARGIN - y0;
+    for (const id of Object.keys(pos)) { pos[id].x = Math.round(pos[id].x + ox); pos[id].y = Math.round(pos[id].y + oy); }
+    W = Math.round(x1 - x0 + 2 * MARGIN);
+    H = Math.round(y1 - y0 + 2 * MARGIN);
+    CENTER.x = Math.round(BASE.x + ox); CENTER.y = Math.round(BASE.y + oy);
+  }
+
   /** Posición y lado de la etiqueta de cada región. */
   function layout() {
     const regions = A.Data.regions;
@@ -108,6 +148,7 @@
       const src = (r.pos && typeof r.pos.x === 'number') ? r : (seedById[r.id] && seedById[r.id].pos ? seedById[r.id] : null);
       if (src) pos[r.id] = { x: src.pos.x, y: src.pos.y, label: src.labelAt || r.labelAt || 'b' };
     }
+    spreadOut(pos, regions);
     // Regiones nuevas del editor: cerca de algún vecino ya ubicado, sin pisar a nadie
     let guard = 0;
     let pending = regions.filter((r) => !pos[r.id]);
@@ -1009,6 +1050,7 @@
       mainEl = container;
       selectedId = A.State.ui.mapFocus || (A.State.world ? A.State.world.regionId : null);
       A.State.ui.mapFocus = null; // v3.21.6: "Ver en el mapa" (tu maestro)
+      layout(); // v3.193.0: el tamaño del papel sale de dónde quedan los lugares
       // En pantallas chicas arranca acercado a donde estás
       view = { x: 0, y: 0, w: W, h: H };
       userMoved = false;
@@ -1051,7 +1093,7 @@
     },
     route,
     // v3.12: el editor usa el mismo tamaño de mapa
-    W, H, CENTER, layout, bgHtml: () => (A.MapLands ? A.MapLands.html(layout(), A.Data.regions, W, H) : ''),
+    get W() { return W; }, get H() { return H; }, CENTER, layout, bgHtml: () => (A.MapLands ? A.MapLands.html(layout(), A.Data.regions, W, H) : ''),
   };
 
   A.Views = A.Views || {};
