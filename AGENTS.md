@@ -153,7 +153,7 @@ Nunca se probó de verdad entre dos compus distintas.
 
 **Para seguir, empezá por [PENDIENTES.md](PENDIENTES.md)**: tiene un prompt listo y la lista de lo que falta, en orden.
 
-- **Espacio y Marte.** [Boceto aprobado, ubicaciones y rutas](docs/espacio/README.md). Diseño integrado en v3.205.0. Claude tiene pendientes las zonas jugables, criaturas y mecánicas.
+- **Espacio y Marte.** [Boceto aprobado, ubicaciones y rutas](docs/espacio/README.md). Diseño integrado en v3.205.0. Jugable desde v3.213.0 (`js/data/seed-espacio.js`).
 
 - **Cielo, mapa integrado en v3.204.0.** [Recorrido y nota para Claude](docs/cielo/README.md). La Cuna del Sol se conecta únicamente con El Empíreo.
 

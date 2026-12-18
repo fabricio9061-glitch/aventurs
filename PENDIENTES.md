@@ -18,10 +18,8 @@ Trabajás en **Aventurs**, un juego de rol en el navegador (JavaScript sin frame
 
 ## Qué falta, en orden
 
-### 1. El Espacio (el más grande)
-Diseño en `docs/espacio/README.md`. Hay 28 lugares dibujados con candado en `assets/mapa/espacio.svg` que no se pueden jugar.
-- Hay un borrador casi completo en la rama **`claude/espacio-sectores-1797627556`**, archivo `js/data/seed-espacio.js`: los 28 lugares con sus caminos, 12 criaturas nuevas, 4 jefes nuevos (Reina del Enjambre 23, Cazador Primordial 24, Emperador marciano 24, El que mira desde afuera 25; la Mente Colmena ya existía) con trofeo y objeto único. Las figuras ya están en `assets/figuras-b/` y en `js/core/figuras-b.js`.
-- Le falta: cargarlo en `index.html` (antes de `seed-jefes-ajuste.js` y `seed-trofeos.js`); en `js/views/mapa-tierras.js` sumar los 28 ids a `TERR.space` y sus coordenadas a `spacePins` (son los centros de los marcadores del SVG, por ejemplo Estación abandonada 470,929); sacar del SVG los marcadores con candado, sus nombres, los caminos punteados y la leyenda "Próximamente" (dejar la tierra, los títulos de sector y "EL ESPACIO") y subir el `?v=` del SVG; dibujo en `js/core/atlas.js` y fondo de pelea para cada lugar (se puede copiar un `.webp` parecido de `assets/escenarios/` con el id nuevo); escena y fondo de los 4 jefes; medirlos; probar que el mapa no muestre lo no explorado.
+### 1. El Espacio: hecho en v3.213.0
+Los 28 lugares, 12 criaturas y 4 jefes ya están (`js/data/seed-espacio.js`). Si algo se ve raro, empezá por ahí.
 
 ### 2. Poderes del 41, 45 y 49
 Usan el ícono genérico de libro. Falta dibujarles su ícono (ver `PowerArt` / `js/core/poder-arte.js`).

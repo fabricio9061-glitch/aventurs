@@ -351,6 +351,24 @@
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),
     },
+    // v3.213.0: los jefes de los sectores del Espacio
+    reina_enjambre: {
+      l: 'La madre de la Infestación', mode: 'feet', pose: 'giant',
+      scene: () => el('sc-mist is-green') + many('sc-egg', 7, { y: (k) => 8 + Math.round(rnd(k, 3) * 30) }) + many('sc-rise sc-ember', 10, { y: () => 100 }),
+    },
+    cazador_primordial: {
+      l: 'Vos sos la presa', mode: 'feet', pose: 'cape',
+      scene: () => el('sc-mist is-red') + many('sc-fall sc-dust', 12),
+    },
+    emperador_marciano: {
+      l: 'El señor de Marte', mode: 'feet', pose: 'throne',
+      scene: () => el('sc-planet') + many('sc-fall sc-dust', 12),
+      back: () => el('bs-throne'),
+    },
+    ojo_universo: {
+      l: 'Al borde de todo', mode: 'float', pose: 'giant',
+      scene: () => el('sc-vortex') + many('sc-twinkle sc-sparkle', 12, { y: (k) => 6 + Math.round(rnd(k, 3) * 60) }),
+    },
     mente_colmena: {
       l: 'Ahora piensa por vos', mode: 'flank', pose: 'tank',
       scene: () => el('sc-lab') + many('sc-wave-psi', 3) + el('sc-alarm'),
