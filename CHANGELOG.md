@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.0 — Ventanas de los habitantes ordenadas
+
+- Pedido de Anibal: en Comprar, Forjar, Encantar y Alquimia ahora cada objeto muestra su nombre debajo del dibujo (antes había que tocarlo para saber qué era). El precio va en un solo renglón.
+- El nombre del objeto en la ficha de la derecha se lee bien (dorado sobre la franja oscura; antes era marrón sobre marrón).
+- Todas las letras de la ficha usan los mismos colores: marrón oscuro para el texto, verde para lo que tenés y rojo para lo que te falta. Los materiales de los talleres ya no son cajas negras sobre el papel.
+- Las categorías largas ("Encantamiento", "Pociones y remedios") ya no se pisan con el número.
+- Si hay muchísimas recetas y la pantalla es chica, se achican solas para que entre todo sin scroll.
+
 ## Versión 3.172.0 — Héroes, gente y kitsune animados
 
 - Pedido de Anibal: los héroes de todas las razas, la gente de los pueblos y de los viajes, y los maestros parpadean.
