@@ -57,7 +57,11 @@
     umbral_vacio:'void clouds cliff stars', faro_vacio:'void clouds spire lights',
     islas_deriva:'void clouds island floating', jardin_ecos:'ghost heath ruin wisps',
     mar_nada:'void sea island eyes', corazon_vacio:'void space rift eclipse',
-    nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse'
+    nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse',
+    puerta_jardin:'day meadow stones vines', aldea_dedal:'dawn meadow village lamps',
+    pastizal_alto:'day meadow wheat ferns', huerta_titanes:'sunrise forest bloom vines',
+    estanque_rocio:'dawn lake island reeds', lecho_titanes:'mist hills titan bloom',
+    hormiguero_rojo:'copper hills cave eggs', nenufar_sapo:'bog lake island reeds', almohada_titan:'sunset meadow titan bloom'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

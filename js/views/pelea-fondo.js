@@ -1137,7 +1137,16 @@
     "corazon_vacio",
     "nido_tejedora",
     "fondo_nada",
-    "cuna_silencio"
+    "cuna_silencio",
+    "puerta_jardin",
+    "aldea_dedal",
+    "pastizal_alto",
+    "huerta_titanes",
+    "estanque_rocio",
+    "lecho_titanes",
+    "hormiguero_rojo",
+    "nenufar_sapo",
+    "almohada_titan"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1173,7 +1182,10 @@
     "jefe-tsunagor": "bahia_abismo",
     "jefe-tejedora_vacio": "nido_tejedora",
     "jefe-ommoth": "fondo_nada",
-    "jefe-primer_silencio": "cuna_silencio"
+    "jefe-primer_silencio": "cuna_silencio",
+    "jefe-reina_roja": "hormiguero_rojo",
+    "jefe-morgru": "nenufar_sapo",
+    "jefe-bramor": "almohada_titan"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1188,6 +1200,8 @@
     // v3.184.0: el Vacío (no hay viento ni polvo: estrellitas)
     umbral_vacio: 'stars', faro_vacio: 'stars', islas_deriva: 'stars', jardin_ecos: 'stars', mar_nada: 'stars',
     corazon_vacio: 'stars', nido_tejedora: 'stars', fondo_nada: 'bubbles', cuna_silencio: 'stars',
+    // v3.190.0: el Jardín de los Titanes (semillas y polen flotando; burbujas en el estanque no: es de día y al aire)
+    puerta_jardin: 'leaves', aldea_dedal: 'leaves', pastizal_alto: 'leaves', huerta_titanes: 'leaves', lecho_titanes: 'leaves', almohada_titan: 'leaves',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];

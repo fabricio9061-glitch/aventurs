@@ -195,6 +195,20 @@
       l: 'Antes de todo, había silencio', mode: 'float', pose: 'float',
       scene: () => el('sc-vortex') + many('sc-drain', 12) + many('sc-twinkle sc-star', 10, { y: (k) => 4 + Math.round(rnd(k, 6) * 30) }),
     },
+    // v3.190.0: los tres del Jardín de los Titanes (el fondo ya es el dibujo de su guarida)
+    reina_roja: {
+      l: 'Mil hijas le obedecen', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-egg', 7, { y: (k) => 74 + Math.round(rnd(k, 9) * 14), x: (k) => (k < 4 ? 4 + k * 7 : 70 + k * 4) }) + many('sc-fall sc-dust', 14),
+    },
+    morgru: {
+      l: 'El agua es suya', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-bubble is-green', 14, { y: () => 100 }) + many('sc-twinkle sc-firefly', 10, { y: (k) => 20 + Math.round(rnd(k, 3) * 40) }) + el('sc-mist is-green'),
+    },
+    bramor: {
+      l: 'El jardinero más viejo del mundo', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-petal', 18) + many('sc-fall sc-leaf', 10) + many('sc-fall sc-pebble', 6),
+      back: () => el('bs-quake'),
+    },
     omega: {
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),

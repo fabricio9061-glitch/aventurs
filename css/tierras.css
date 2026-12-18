@@ -12,6 +12,7 @@
 .mt-title.is-sky { fill: rgba(150, 110, 30, 0.45); }
 .mt-title.is-isla { fill: rgba(235, 230, 200, 0.55); } /* v3.81 */
 .mt-title.is-void { fill: rgba(200, 170, 255, 0.55); } /* v3.184 */
+.mt-title.is-garden { fill: rgba(30, 60, 20, 0.5); } /* v3.190 */
 .mt-art path, .mt-art rect, .mt-art circle { pointer-events: none; }
 .mt-cloud { fill: rgba(255, 255, 255, 0.75); stroke: rgba(120, 150, 170, 0.45); stroke-width: 1.5; }
 .mt-star { fill: rgba(240, 235, 255, 0.8); }

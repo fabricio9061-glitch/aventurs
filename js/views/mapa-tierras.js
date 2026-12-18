@@ -24,12 +24,13 @@
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
     isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio'], // v3.81 (v3.83: la Bahía del Abismo es mar)
     void: ['umbral_vacio', 'faro_vacio', 'islas_deriva', 'jardin_ecos', 'mar_nada', 'corazon_vacio', 'nido_tejedora', 'fondo_nada', 'cuna_silencio'], // v3.184
+    garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', garden: 'Jardín de los Titanes',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'garden'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -269,12 +270,15 @@
     </linearGradient>
     <radialGradient id="mt-void" cx="0.5" cy="0.5" r="0.7">
       <stop offset="0%" stop-color="#05030a"/><stop offset="100%" stop-color="#2a1a42"/>
-    </radialGradient>`;
+    </radialGradient>
+    <linearGradient id="mt-garden" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8ab858"/><stop offset="100%" stop-color="#5a8a3a"/>
+    </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', garden: 'url(#mt-garden)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', garden: '#3f6a2a' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -293,6 +297,12 @@
       case 'void': return rnd() < 0.3 // v3.184: grietas violetas en la nada
         ? `<path d="M ${f(x - 14)} ${f(y + 6)} l 8 -6 l 4 4 l 9 -10" fill="none" stroke="#a070e0" stroke-width="2" opacity="0.8"/>`
         : `<circle class="mt-star" cx="${f(x)}" cy="${f(y)}" r="${rnd() < 0.2 ? 1.8 : 1}" style="fill:#c8a8ff"/>`;
+      case 'garden': { // v3.190: pasto gigante y flores grandes como árboles
+        const r = rnd();
+        if (r < 0.45) return `<path d="M ${f(x - 6)} ${f(y + 8)} q 1 -12 -4 -20 M ${f(x)} ${f(y + 8)} q 0 -14 3 -24 M ${f(x + 6)} ${f(y + 8)} q 2 -10 7 -16" fill="none" stroke="#2f5a20" stroke-width="2"/>`;
+        if (r < 0.75) return `<path d="M ${f(x)} ${f(y + 10)} L ${f(x)} ${f(y - 6)}" stroke="#3f6a2a" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="5" fill="${rnd() < 0.5 ? '#f0e0f0' : '#f0c040'}" stroke="#a07040" stroke-width="1"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="1.8" fill="#c08020"/>`;
+        return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="9" ry="4" fill="#4a8a3a" stroke="#2f5a20" stroke-width="1"/>`;
+      }
       case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;
       case 'high': return rnd() < 0.5
         ? `<path class="mt-peak" d="M ${f(x - 18)} ${f(y + 10)} L ${f(x)} ${f(y - 14)} L ${f(x + 18)} ${f(y + 10)}"/><path class="mt-snow" d="M ${f(x - 6)} ${f(y - 6)} L ${f(x)} ${f(y - 14)} L ${f(x + 6)} ${f(y - 6)}"/>`
@@ -302,7 +312,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, garden: 0.14 };
 
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):

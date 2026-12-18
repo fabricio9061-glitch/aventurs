@@ -29,6 +29,10 @@
     tsunagor: { dmg: 0.88, armor: -1 },
     dios: { dmg: 0.8, armor: -4 },
     mente_colmena: { dmg: 0.8, armor: -2 },
+    // v3.190.0: el Jardín de los Titanes (los magos sufrían con la armadura del nivel 37-40)
+    reina_roja: { dmg: 0.85, armor: -4 },
+    morgru: { dmg: 0.95, armor: -3 },
+    bramor: { dmg: 0.88, armor: -4 },
   };
   const S = A.Seed || {};
   const B = () => A.Balance;
