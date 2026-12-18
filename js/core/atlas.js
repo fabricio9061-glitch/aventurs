@@ -64,7 +64,11 @@
     puerta_jardin:'day meadow stones vines', aldea_dedal:'dawn meadow village lamps',
     pastizal_alto:'day meadow wheat ferns', huerta_titanes:'sunrise forest bloom vines',
     estanque_rocio:'dawn lake island reeds', lecho_titanes:'mist hills titan bloom',
-    hormiguero_rojo:'copper hills cave eggs', nenufar_sapo:'bog lake island reeds', almohada_titan:'sunset meadow titan bloom'
+    hormiguero_rojo:'copper hills cave eggs', nenufar_sapo:'bog lake island reeds', almohada_titan:'sunset meadow titan bloom',
+    // v3.192.0: El Otro Lado
+    portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
+    ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',
+    jardines_reina:'dusk heath pillars flag', galeria_caras:'ghost stone pillars eyes', grieta_vidrio:'ice stone cave crystals', trono_reves:'dusk clouds castle spire'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

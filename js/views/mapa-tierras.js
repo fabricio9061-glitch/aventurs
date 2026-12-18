@@ -26,12 +26,13 @@
     void: ['umbral_vacio', 'faro_vacio', 'islas_deriva', 'jardin_ecos', 'mar_nada', 'corazon_vacio', 'nido_tejedora', 'fondo_nada', 'cuna_silencio'], // v3.184
     nacar: ['campana_nacar', 'ciudad_nacar', 'bosque_kelp', 'jardines_coral', 'ruinas_hundidas', 'fosa_tinta', 'chimeneas_hirvientes', 'torre_hundida', 'palacio_ahogado', 'ojo_marea'], // v3.190
     garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
+    mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', mirror: 'El Otro Lado',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'mirror'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -277,12 +278,15 @@
     </linearGradient>
     <linearGradient id="mt-garden" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#8ab858"/><stop offset="100%" stop-color="#5a8a3a"/>
+    </linearGradient>
+    <linearGradient id="mt-mirror" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9aa4b8"/><stop offset="50%" stop-color="#c8d0de"/><stop offset="100%" stop-color="#7a7e98"/>
     </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)', mirror: 'url(#mt-mirror)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a', mirror: '#e8eef8' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -310,6 +314,9 @@
         if (r < 0.75) return `<path d="M ${f(x)} ${f(y + 10)} L ${f(x)} ${f(y - 6)}" stroke="#3f6a2a" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="5" fill="${rnd() < 0.5 ? '#f0e0f0' : '#f0c040'}" stroke="#a07040" stroke-width="1"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="1.8" fill="#c08020"/>`;
         return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="9" ry="4" fill="#4a8a3a" stroke="#2f5a20" stroke-width="1"/>`;
       }
+      case 'mirror': return rnd() < 0.4 // v3.192: espejitos y árboles al revés
+        ? `<path d="M ${f(x)} ${f(y - 12)} l 6 8 l -6 8 l -6 -8 Z" fill="rgba(245,248,255,0.55)" stroke="#6a7290" stroke-width="1.2"/>`
+        : `<path d="M ${f(x)} ${f(y - 10)} l 0 12 M ${f(x)} ${f(y + 2)} l -6 6 M ${f(x)} ${f(y + 2)} l 6 6 M ${f(x)} ${f(y - 10)} l -5 -4 M ${f(x)} ${f(y - 10)} l 5 -4" fill="none" stroke="#5a6078" stroke-width="1.6" opacity="0.8"/>`;
       case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;
       case 'high': return rnd() < 0.5
         ? `<path class="mt-peak" d="M ${f(x - 18)} ${f(y + 10)} L ${f(x)} ${f(y - 14)} L ${f(x + 18)} ${f(y + 10)}"/><path class="mt-snow" d="M ${f(x - 6)} ${f(y - 6)} L ${f(x)} ${f(y - 14)} L ${f(x + 6)} ${f(y - 6)}"/>`
@@ -319,7 +326,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14, mirror: 0.14 };
 
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):

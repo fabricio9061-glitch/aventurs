@@ -222,6 +222,19 @@
       scene: () => many('sc-fall sc-petal', 18) + many('sc-fall sc-leaf', 10) + many('sc-fall sc-pebble', 6),
       back: () => el('bs-quake'),
     },
+    // v3.192.0: los tres del Otro Lado (el fondo ya es el dibujo de su guarida)
+    narvex: {
+      l: 'Se lleva tu cara de recuerdo', mode: 'float', pose: 'cape',
+      scene: () => el('sc-candles is-l') + el('sc-candles is-r') + many('sc-fall sc-dust', 10) + many('sc-twinkle sc-sparkle', 8, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),
+    },
+    vitrea: {
+      l: 'Lo que nada atrás de ella se congela', mode: 'feet', pose: 'giant',
+      scene: () => el('sc-frost') + many('sc-fall sc-snow', 18) + many('sc-twinkle sc-sparkle', 10, { y: (k) => 10 + Math.round(rnd(k, 5) * 50) }),
+    },
+    reina_reves: {
+      l: 'Del otro lado, todo es suyo', mode: 'float', pose: 'float',
+      scene: () => el('sc-moon') + many('sc-twinkle sc-sparkle', 14, { y: (k) => 4 + Math.round(rnd(k, 9) * 40) }) + many('sc-fall sc-petal', 10),
+    },
     omega: {
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),

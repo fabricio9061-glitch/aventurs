@@ -1156,7 +1156,17 @@
     "lecho_titanes",
     "hormiguero_rojo",
     "nenufar_sapo",
-    "almohada_titan"
+    "almohada_titan",
+    "portal_espejo",
+    "villa_azogue",
+    "bosque_reves",
+    "ciudad_reves",
+    "laberinto_espejos",
+    "mar_vidrio",
+    "jardines_reina",
+    "galeria_caras",
+    "grieta_vidrio",
+    "trono_reves"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1198,7 +1208,10 @@
     "jefe-thalvorn": "ojo_marea",
     "jefe-reina_roja": "hormiguero_rojo",
     "jefe-morgru": "nenufar_sapo",
-    "jefe-bramor": "almohada_titan"
+    "jefe-bramor": "almohada_titan",
+    "jefe-narvex": "galeria_caras",
+    "jefe-vitrea": "grieta_vidrio",
+    "jefe-reina_reves": "trono_reves"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1218,6 +1231,9 @@
     chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
     // v3.190.0: el Jardín de los Titanes (semillas y polen flotando; burbujas en el estanque no: es de día y al aire)
     puerta_jardin: 'leaves', aldea_dedal: 'leaves', pastizal_alto: 'leaves', huerta_titanes: 'leaves', lecho_titanes: 'leaves', almohada_titan: 'leaves',
+    // v3.192.0: El Otro Lado (polvo de plata que brilla)
+    portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
+    mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];
