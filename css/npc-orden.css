@@ -1,0 +1,122 @@
+/* ============================================================
+   Aventurs — Ventanas de los habitantes ordenadas (v3.173.0)
+   Pedido de Anibal: en Comprar y en los talleres no se veían los
+   nombres de los objetos, el título de la ficha casi no se leía y
+   cada parte tenía su color de letra.
+   Regla única para todas las pestañas:
+   - sobre fondo oscuro: letra crema (#f7f0e8), secundaria #dacec1, resaltado dorado (#ffe1a0)
+   - sobre papel claro: letra marrón oscuro (#33220e), secundaria #6f5737, resaltado #8a5a14
+   - verde = lo tenés / te conviene, rojo = te falta / no te alcanza (en tono oscuro sobre papel)
+   ============================================================ */
+
+.modal.npc2.market {
+  --np-ink: #33220e; --np-ink2: #6f5737; --np-accent: #8a5a14;
+  --np-good: #2f6b1f; --np-bad: #9c2a1a;
+  --np-card: #fffaf0; --np-card-line: #dcc69a;
+}
+
+/* ---------- Columna de la izquierda: el número no pisa el nombre ---------- */
+.market .ix-nav .ix-cat { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.market .ix-nav .ix-cat .ix-cat-name { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; hyphens: auto; line-height: 1.15; }
+.market .ix-nav .ix-cat small { margin-left: auto; flex: none; padding-left: 4px; }
+
+/* ---------- Ficha de la derecha: más angosta, así la lista tiene más lugar ---------- */
+.market .book-spread.is-index:not(.sell3) { grid-template-columns: 176px minmax(0, 1fr) minmax(300px, 330px); }
+
+/* ---------- Título de la ficha: dorado sobre la franja oscura (antes, marrón sobre marrón) ---------- */
+.market.npc2 .shop-detail-head .shop-detail-name {
+  color: var(--mk-gold); font-size: 18px; line-height: 1.15; text-shadow: 0 1px 0 #0008;
+}
+.market.npc2 .shop-detail-head .shop-detail-meta { color: var(--mk-muted); font-size: 12.5px; }
+.market.npc2 .shop-detail-head { padding: 6px 10px 6px 6px; border-radius: 10px; }
+
+/* ---------- Texto del papel de la ficha: todo del mismo marrón ---------- */
+.market .shop-side { color: var(--np-ink); }
+.market .shop-side :is(.shop-detail-desc, .shop-cmp-head, .shop-cmp-note) { color: var(--np-ink2); }
+.market .shop-side :is(.gains-title, .shop-detail .gains-title) { color: var(--np-accent); }
+.market .shop-side :is(.gains-list li, .item-uses li, .shop-cmp-row) { color: var(--np-ink); }
+.market .shop-side .gains-list li.is-bad { color: var(--np-bad); }
+.market .shop-side .shop-hint { color: var(--np-ink2); }
+.market .shop-side .shop-hint.is-good { color: var(--np-good); }
+.market .shop-side .shop-hint.is-bad { color: var(--np-bad); }
+
+/* materiales del taller: renglones claros como el papel (antes, cajas negras) */
+.craft3 .craft-detail .craft-ings li,
+.market .shop-side .craft-ings li {
+  background: var(--np-card); color: var(--np-ink); border: 1px solid var(--np-card-line);
+  border-left: 3px solid #c8553f; font-size: 13px;
+}
+.market .shop-side .craft-ings li.is-ok { border-left-color: #4f9a3a; }
+.market .shop-side .craft-ings li b { color: var(--np-bad); }
+.market .shop-side .craft-ings li.is-ok b { color: var(--np-good); }
+
+/* ---------- Cuadrícula de dibujos (Comprar y talleres) con el nombre abajo ---------- */
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4),
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; align-content: start;
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-row,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-row.ix-recipe {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px;
+  min-height: auto; padding: 5px 3px 4px; border: 1px solid var(--np-card-line); border-radius: 10px;
+  background: var(--np-card); color: var(--np-ink); box-shadow: 0 1px 0 #0004;
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-row:hover,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-row.ix-recipe:hover {
+  background: #fff4d8; border-color: #c99a45; color: var(--np-ink);
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-row.is-selected,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-row.ix-recipe.is-selected {
+  background: #fff0c8; border-color: #b8892e; box-shadow: 0 0 0 2px #e4b65d;
+}
+/* el nombre: dos renglones, marrón oscuro, centrado */
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-tx,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-tx {
+  display: block; flex: none; width: 100%; min-width: 0; text-align: center;
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-tx small,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-tx small { display: none; }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-tx b,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-tx b {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+  white-space: normal; overflow-wrap: break-word; hyphens: auto;
+  font: 700 11.5px/1.18 var(--font-ui, Inter, sans-serif); color: var(--np-ink); min-height: 2.36em;
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-tx .ix-qty { color: var(--np-ink2); }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-sprite,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-out { width: 36px; height: 36px; flex: none; }
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-ings,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-arrow { display: none; }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-mark,
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-mark { position: absolute; top: 3px; right: 3px; min-width: 0; }
+/* el precio en un solo renglón, oscuro y legible (lo de v3.171.1, ahora en una línea) */
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-price { font-size: 12.5px; opacity: 1; }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-price .coin-price { gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+/* recetas que ya podés hacer: borde verde; las que no: dibujo un poco apagado */
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-recipe.is-ready { border-color: #6fae58; box-shadow: inset 0 0 0 1px #6fae58; }
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-recipe .ix-out { border: 0; background: radial-gradient(#f6e9cc, #ecdbb6); border-radius: 8px; }
+.market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-recipe:not(.is-ready) .ix-out > :first-child { opacity: 0.75; }
+
+/* talleres con pocas recetas: tarjetas más anchas, así el nombre entra entero */
+.market .craft3 .ix-list .ix-rows.fit-2:not(.fit-3) { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); }
+
+/* si todavía no entra: más chico (el nombre sigue en dos renglones) */
+.market .is-buy .ix-list .ix-rows.fit-4,
+.market .craft3 .ix-list .ix-rows:is(.fit-3, .fit-4) { grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; }
+.market .is-buy .ix-list .ix-rows.fit-4 .ix-sprite,
+.market .craft3 .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-out { width: 30px; height: 30px; }
+.market .is-buy .ix-list .ix-rows.fit-4 .ix-tx b,
+.market .craft3 .ix-list .ix-rows.fit-4 .ix-tx b { font-size: 10.5px; }
+.market .is-buy .ix-list .ix-rows.fit-4 .ix-row,
+.market .craft3 .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-row.ix-recipe { padding: 4px 3px; gap: 2px; }
+.market .is-buy .ix-list .ix-rows.fit-4 .ix-price { font-size: 11.5px; }
+
+/* último paso (muchas recetas en pantalla chica): todo más chico y el nombre en un renglón */
+.market .is-buy .ix-list .ix-rows.fit-5,
+.market .craft3 .ix-list .ix-rows.fit-5 { grid-template-columns: repeat(auto-fill, minmax(62px, 1fr)); gap: 3px; }
+.market .is-buy .ix-list .ix-rows.fit-5 .ix-sprite,
+.market .craft3 .ix-list .ix-rows.fit-5 .ix-out { width: 28px; height: 28px; }
+.market .is-buy .ix-list .ix-rows.fit-5 .ix-tx b,
+.market .craft3 .ix-list .ix-rows.fit-5 .ix-tx b { -webkit-line-clamp: 1; min-height: 0; font-size: 10px; }
+.market .is-buy .ix-list .ix-rows.fit-5 .ix-row,
+.market .craft3 .ix-list .ix-rows.fit-5 .ix-row.ix-recipe { padding: 3px 2px; gap: 1px; }

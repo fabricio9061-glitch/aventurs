@@ -1306,7 +1306,7 @@
       rows.forEach((r) => { r.hidden = !vis.includes(r); r.style.display = ''; });
       pager.hidden = true;
       empty.hidden = vis.length > 0;
-      const steps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4'];
+      const steps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4', 'fit-5']; // v3.173.0: fit-5 = cuadrícula con el nombre en un renglón
       steps.forEach((c) => c && box.classList.remove(c));
       for (const c of steps) {
         if (c) box.classList.add(c);
