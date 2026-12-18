@@ -299,6 +299,7 @@
     if (spec.verb) a.verb = spec.verb; // v3.177.0: torreta ("dispara a"), árbol ("golpea a")
     if (spec.bye) a.bye = spec.bye;
     if (spec.status) a.status = spec.status;
+    if (spec.drainPct) a.drainPct = spec.drainPct; // v3.178.0: murciélagos
     c.allies.push(a);
     c.initiative.push({ kind: 'ally', id: allyKey(a), aid: a.aid, hid: c.party ? hidOf(owner) : undefined, name: a.name, speed: spec.speed || 12, tieRoll: 0 });
     return a;
@@ -345,6 +346,11 @@
       damageDice: a.damage, rawDmg: raw, targetArmor: es.armor, dmg, hpAfter: target.hp, hpMax: target.maxHp, result: r.crit ? 'crit' : 'hit', softened: soft.skill,
       say: { text: a.verb ? (dmg > 0 ? `${a.name} ${a.verb} ${n}: ${dmg} de daño${r.crit ? ', ¡crítico!' : '.'}` : `${a.name} ${a.verb} ${n}, pero no le hace nada.`) : dmg > 0 ? `${a.name} ${r.crit ? 'se prende del cuello de' : 'muerde a'} ${n}: ${dmg} de daño.` : `${a.name} muerde a ${n}, pero no le hace nada.`, tone: r.crit ? 'crit' : 'good' },
     });
+    // v3.178.0: los murciélagos del vampiro le pasan parte de la sangre a su dueño
+    if (a.drainPct && dmg > 0) {
+      const own = heroesOf(c).find((h) => h.hp > 0 && allyOwnerKey(c, h) === a.owner);
+      if (own && own.hp < own.maxHp && C.healAlly) C.healAlly({ kind: 'hero', ref: own }, Math.max(1, Math.round(dmg * a.drainPct)));
+    }
     // v3.177.0: la torreta tesla puede electrizar
     if (target.hp > 0 && a.status && Math.random() < (a.status.chance || 0) && C.inflict) C.inflict(c, target, a.status.type, { turns: a.status.turns || 2, value: a.status.value || 1, source: a.kind });
     if (target.hp <= 0) enemyDown(c, target, 'pet');

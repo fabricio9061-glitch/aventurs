@@ -168,6 +168,9 @@
     if (mods.regen) parts.push(`+${mods.regen} de vida por turno`);
     if (mods.lifesteal) parts.push(`el ${Math.round(mods.lifesteal * 100)}% del daño de tus golpes vuelve como vida`);
     if (mods.reflect) parts.push(`el que te pega recibe el ${Math.round(mods.reflect * 100)}% del golpe`);
+    if (mods.swapNext) parts.push('el próximo golpe que te tiren se lo come el que lo tiró');
+    if (mods.critNext) parts.push('tu próximo golpe a un maldito o ciego es crítico');
+    if (mods.invisible) parts.push('no te ven hasta tu próximo turno');
     if (mods.dodgeNext > 1) parts.push(`${mods.dodgeNext} copias tuyas se comen los próximos golpes`);
     else if (mods.dodgeNext) parts.push('el próximo golpe que te apunten falla');
     if (mods.advantage) parts.push('tirás dos dados y te quedás con el mejor');
@@ -196,7 +199,8 @@
       const bf = schoolBuff(p, spell, spell.buff, b);
       if (spell.buff.resist) for (const t of spell.buff.resist) removeStatus(p, t);
       const parts = buffParts(bf.mods, bf.touch, spell.buff.resist);
-      const txt = parts.length ? `${parts.join(', ')} (${bf.turns} turnos)` : `${bf.turns} turnos`;
+      const tt = `${bf.turns} ${bf.turns === 1 ? 'turno' : 'turnos'}`; // v3.178.0: "1 turno"
+      const txt = parts.length ? `${parts.join(', ')} (${tt})` : tt;
       addLog(c, 'player', { text: `${ok || after ? spell.name : `Lanzaste ${spell.name}`}: ${txt}.`, fx: { kind: 'buff', actor: 'player', target: 'player', label: spell.name, icon: spell.iconName || 'star' }, say: { text: `${spell.name}: ${txt}.`, tone: 'good' } });
       ok = true;
     }
@@ -260,7 +264,7 @@
       const a = C.summonAlly(c, p, {
         kind: S.kind, species: S.species, name: S.name, hp: SC().val(S.hp, b), damage: flat ? `${dice}+${flat}` : dice,
         attack: (playerStats().attack || 0) + (A.Balance.SPELL_HIT || 2), defense: 10 + Math.floor(lv / 2), armor: S.armor ? SC().val(S.armor, b) : 0,
-        attacks: S.attacks || 3, speed: S.speed || 12, verb: S.verb, bye: S.bye, status: S.status,
+        attacks: S.attacks || 3, speed: S.speed || 12, verb: S.verb, bye: S.bye, status: S.status, drainPct: S.drainPct,
       });
       addLog(c, 'player', { text: `${ok || after ? 'Llega' : `Lanzaste ${spell.name}: llega`} ${a.name} (${a.hp} de vida, ${a.damage}, ${a.attacksLeft} ataques).`, fx: { kind: 'summon', actor: C.allyKey(a) }, say: { text: S.say || `${a.name} se pone a tu lado.`, tone: 'good' } });
       ok = true;
