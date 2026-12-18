@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.183.3
+
+- Pedido de Anibal: en el mapa los jefes se ven enteros y sobre un fondo claro, así se distinguen bien.
+
 ## 3.183.2
 
 - Pedido de Anibal: en el mapa, los jefes y tus compañeros se ven más grandes. La figura llena el círculo, y los círculos de los jefes son un poco más grandes.
