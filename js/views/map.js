@@ -205,6 +205,7 @@
       if (src) pos[r.id] = { x: src.pos.x, y: src.pos.y, label: src.labelAt || r.labelAt || 'b' };
     }
     spreadOut(pos, regions);
+    A.MapLands?.placeSky?.(pos, regions, W, H);
     // Regiones nuevas del editor: cerca de algún vecino ya ubicado, sin pisar a nadie
     let guard = 0;
     let pending = regions.filter((r) => !pos[r.id]);
@@ -249,6 +250,8 @@
       for (const c of (r && r.connections) || []) known.add(c);
     }
     for (const id of northGuide) if (A.Data.getById('regions', id)) known.add(id);
+    // Mostrar el itinerario celestial sin marcar visitas ni revelar el botín.
+    for (const id of A.MapLands?.TERR.sky || []) if (A.Data.getById('regions', id)) known.add(id);
     return { visited, known };
   }
 
@@ -558,7 +561,7 @@
     }).join('');
 
     const boxes = Object.values(labels).map((l) => l.box);
-    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
+    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
     const hp = pos[here];
     const pinUrl = A.ItemSprites ? A.ItemSprites.iconUrl('pin') : '';
 
