@@ -217,6 +217,14 @@
       ];
       for (const [dx, dy, rad] of ridge) feats[ti.asgard].push({x:a.x+dx, y:a.y+dy, rad});
     }
+    const crater = pos.rio_estigia?.crater;
+    if (crater) {
+      // Misma costa irregular que las demás islas, con la cuenca cerrada.
+      for (const [dx,dy,rad] of [
+        [235,310,210],[416,200,240],[650,210,278],[864,170,220],
+        [1044,351,208],[938,510,219],[669,468,333],[390,491,235],[249,520,156],
+      ]) feats[ti.hell].push({x:crater.x+dx,y:crater.y+dy,rad});
+    }
     for (const l of feats) {
       for (const f of l) {
         if (f.ax != null) { f.x0 = Math.min(f.ax, f.bx); f.x1 = Math.max(f.ax, f.bx); f.y0 = Math.min(f.ay, f.by); f.y1 = Math.max(f.ay, f.by); }
@@ -481,6 +489,58 @@
     </g>`;
   }
 
+  // El relieve y los caminos usan las mismas coordenadas locales (1280 × 800).
+  // Los círculos son rótulos de paisaje, no regiones nuevas de la partida.
+  const craterPins = {
+    rio_estigia: [146, 178, 'b'], circulo_pecados: [1040, 175, 'b'],
+    ciudad_dite: [884, 626, 'b'], trono_satanas: [642, 509, 'b'],
+  };
+  const craterRoads = {
+    'circulo_pecados|rio_estigia': 'M146 178 C430 91 676 32 1040 175',
+    'circulo_pecados|ciudad_dite': 'M1040 175 Q1280 451 884 626',
+    'ciudad_dite|trono_satanas': 'M884 626 C708 720 315 685 214 554 Q183 423 380 397 Q370 545 642 509',
+  };
+  function placeCrater(pos, W, H) {
+    const ids = Object.keys(craterPins);
+    if (!ids.every(id => pos[id])) return;
+    const others = Object.entries(pos).filter(([id]) => !ids.includes(id));
+    const cx = Math.round(ids.reduce((s,id) => s + pos[id].x, 0) / 4);
+    const cy = Math.round(ids.reduce((s,id) => s + pos[id].y, 0) / 4);
+    // Con mapas editados, buscar mar libre cerca del emplazamiento original.
+    for (let radius = 0; radius <= 600; radius += 50) {
+      for (let i = 0; i < (radius ? 16 : 1); i++) {
+        const x = Math.round(cx + radius * Math.cos(i * Math.PI / 8));
+        const y = Math.round(cy + radius * Math.sin(i * Math.PI / 8));
+        if (x < 690 || y < 480 || x > W - 690 || y > H - 480) continue;
+        if (others.some(([,p]) => Math.hypot((p.x-x)/900, (p.y-y)/665) < 1)) continue;
+        const crater = { x: x - 640, y: y - 400 };
+        for (const id of ids) {
+          const [dx,dy,label] = craterPins[id];
+          pos[id] = { x: crater.x + dx, y: crater.y + dy, label, crater };
+        }
+        return;
+      }
+    }
+  }
+  // Nueve rótulos geográficos. Solo las cuatro fichas existentes son destinos.
+  function craterArt({x,y}) {
+    const circles = [
+      [238,99,'I · Limbo'], [555,47,'II · Lujuria'], [889,51,'III · Gula'],
+      [1014,330,'IV · Avaricia'], [1046,589,'V · Ira'], [607,728,'VI · Herejía'],
+      [359,540,'VII · Violencia'], [305,350,'VIII · Fraude'], [642,433,'IX · Traición'],
+    ];
+    // El borde de las terrazas acompaña las curvas de los caminos.
+    const rim = 'M180 242 C510 124 894 136 980 236 C1120 375 937 530 780 566 M780 566 Q576 611 439 557 M204 342 Q500 190 780 235 Q964 252 921 395 Q901 490 797 533';
+    return `<g transform="translate(${x} ${y})" pointer-events="none" text-anchor="middle">
+      <path d="${rim}" fill="none" stroke="#48180f" stroke-width="15" opacity=".25"/>
+      <path d="${rim}" fill="none" stroke="#ec9b56" stroke-width="4" opacity=".5"/>
+      <path fill="#91b6b6" stroke="#542a1b" stroke-width="4" d="M499 415 Q552 380 588 390 T684 383 Q757 372 805 419 L789 449 Q823 486 754 521 Q740 549 667 544 Q608 565 552 523 Q497 527 505 481 Q472 450 499 415Z"/>
+      <path fill="none" stroke="#dfefdb" stroke-width="3" opacity=".7" d="M507 455l45 -9 27 22 -9 23 M552 446l-6 -27 M765 417l-32 36 23 26 M733 453l-36 3"/>
+      <text class="mt-title is-hell" x="609" y="193" style="fill:#ffdda6">El Infierno</text>
+      ${circles.map(([cx,cy,name],i) => `<text x="${cx}" y="${cy}" font-family="var(--font-display,serif)" font-size="18" font-weight="bold" fill="${i===8?'#293c41':'#ffe0ab'}" stroke="${i===8?'#b9d6d4':'#632514'}" stroke-width="4" paint-order="stroke">${name}</text>`).join('')}
+    </g>`;
+  }
+
   function html(pos, regions, W, H) {
     const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
     if (cache.key === key) return cache.html;
@@ -497,6 +557,12 @@
       fills.push(`<path class="mt-fill is-${t}" d="${d}" fill="${FILL[t]}" fill-rule="evenodd"/>`);
       if (t !== 'sea') bands.push(`<path class="mt-band" d="${d}" stroke="${BAND[t]}" clip-path="url(#mt-clip-${t})"/>`);
       if (t !== 'sea') lines.push(`<path class="mt-border" d="${d}"/>`);
+      if (t === 'hell' && pos.rio_estigia?.crater) {
+        const {x,y} = pos.rio_estigia.crater;
+        decos.push(`<g class="mt-art is-hell" clip-path="url(#mt-clip-hell)">${[[85,220],[258,295],[406,79],[722,70],[992,128],[1157,286],[1030,458],[901,527],[762,602],[485,707],[281,490],[165,395],[409,278],[799,305]].map(([dx,dy])=>art(t,x+dx,y+dy,rnd)).join('')}</g>`);
+        titles.push(craterArt(pos.rio_estigia.crater));
+        return;
+      }
       // dibujitos y nombre, lejos de los lugares y los caminos
       const art1 = [];
       let best = null;
@@ -551,5 +617,5 @@
     return out;
   }
 
-  A.MapLands = { TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
+  A.MapLands = { placeCrater, craterRoads, TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});
