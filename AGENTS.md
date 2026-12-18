@@ -151,6 +151,8 @@ Nunca se probó de verdad entre dos compus distintas.
 
 ## 3. Lo que falta
 
+- **Espacio y Marte.** [Boceto aprobado, ubicaciones y rutas](docs/espacio/README.md). Pendiente de integrar al juego.
+
 - **Cielo, mapa integrado en v3.204.0.** [Recorrido y nota para Claude](docs/cielo/README.md). La Cuna del Sol se conecta únicamente con El Empíreo.
 
 ### Idea pendiente de Anibal — Los siete pecados del Infierno
