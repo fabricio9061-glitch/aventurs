@@ -28,7 +28,9 @@
     aullido_manada:15, rastro_presa:2, caceria_lunar:1, desgarro:26, llamado_manada:27, frenesi_lunar:4,
     alfa_manada:16, manto_oscuridad:34, maldicion_penumbra:31, eclipse_arcano:16, daga_sombra:26,
     noche_cerrada:19, toque_penumbra:0, eclipse_total:22, enredadera:17, balsamo_savia:28, raices_protectoras:5,
-    bosque_despierto:24, espinas_bosque:2, savia_vital:4, furia_bosque:35, corazon_bosque:29
+    bosque_despierto:24, espinas_bosque:2, savia_vital:4, furia_bosque:35, corazon_bosque:29,
+    // v3.188.0: los poderes de los niveles 29, 33 y 37
+    sello_maestro:18, duelo_eterno:27, sello_absoluto:24, flecha_estelar:18, velo_plateado:20, luna_llena:33, dado_cargado:10, trebol_dorado:17, jugada_maestra:28, llama_ancestral:0, escamas_eternas:32, dragon_primordial:33, tormenta_sangre:22, sed_eterna:28, rey_sangre:1, filo_umbrio:27, manto_noche:1, noche_eterna:24, rayo_ionico:20, torreta_doble:26, tormenta_perfecta:19, rayo_psionico:0, gravedad_cero:16, nave_madre:10, lanza_infierno:18, pacto_abismo:31, juicio_llamas:3, escudo_celestial:7, luz_redentora:18, ascension:14, encoger_mayor:20, danza_estelar:33, sueno_eterno:16, raiz_ancestral:32, bosque_eterno:33, arbol_madre:14, yunque_viviente:7, ancestros_piedra:25, corazon_montana:28, carniceria:31, grito_sangriento:16, senor_guerra:23, reparacion_total:28, bateria_completa:18, aniquilacion:26, lanzar_monte:20, fuerza_titan:9, cataclismo:19, estampida_real:23, laberinto_eterno:19, senor_cuernos:12, garras_luna:8, manada_eterna:28, rey_lobo:23
   };
   // La pasiva de cada raza
   const PASSIVE = {
