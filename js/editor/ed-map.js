@@ -15,9 +15,37 @@
   const { esc, clone, icon } = Ed.util;
 
   // v3.12: el mismo tamaño que el mapa del juego (con las Tierras Altas y los tres reinos)
+  // v3.216: el mismo acomodo que el mapa del juego (que separa los mundos y agranda el papel).
+  // Antes el editor dibujaba los lugares donde dicen los datos y el papel quedaba chico.
   const GM = (A.Views && A.Views.Map) || {};
-  const W = GM.W || 4254; // v3.40: el Pueblo Inicial en el medio
-  const H = GM.H || 2728;
+  let W = GM.W || 4254;
+  let H = GM.H || 2728;
+  let LP = {}; // dónde se ve cada lugar (como en el juego)
+  function sync() {
+    LP = GM.layout ? GM.layout() : {};
+    W = GM.W || W; H = GM.H || H;
+  }
+  // El juego estira las posiciones de los datos (SPREAD) y corre cada mundo entero; para guardar
+  // lo que se arrastró, el corrimiento en pantalla se pasa a los datos dividiendo por ese estirón.
+  const SPREAD = 1.2;
+  function dataPosOf(r) {
+    if (r.pos && typeof r.pos.x === 'number') return r.pos;
+    const seed = ((A.Seed && A.Seed.regions) || []).find((x) => x.id === r.id);
+    return seed && seed.pos ? seed.pos : null;
+  }
+  /** Un punto del mapa (como se ve) pasado a coordenadas de los datos, tomando el lugar más cercano. */
+  function toData(p, exceptId) {
+    let best = null;
+    for (const r of A.Data.regions) {
+      if (r.id === exceptId) continue;
+      const q = LP[r.id]; const d = q && dataPosOf(r);
+      if (!q || !d || q.heaven || q.atlas) continue;
+      const k = Math.hypot(q.x - p.x, q.y - p.y);
+      if (!best || k < best.k) best = { k, q, d };
+    }
+    if (!best) return { x: Math.round(p.x), y: Math.round(p.y) };
+    return { x: Math.round(best.d.x + (p.x - best.q.x) / SPREAD), y: Math.round(best.d.y + (p.y - best.q.y) / SPREAD) };
+  }
   const SIDE_OFF = { t: [0, -34], b: [0, 44], l: [-30, 6], r: [30, 6] };
   const ANCHOR = { t: 'middle', b: 'middle', l: 'end', r: 'start' };
 
@@ -91,9 +119,7 @@
 
   /** v3.40: las zonas sin lugar fijo van donde las pone el mapa del juego (al lado de un vecino). */
   function posOf(r) {
-    if (r.pos) return r.pos;
-    const L = GM.layout ? GM.layout() : null;
-    return (L && L[r.id]) || (GM.CENTER || { x: W / 2, y: H / 2 });
+    return LP[r.id] || (GM.CENTER || { x: W / 2, y: H / 2 });
   }
 
   // ---------- v3.9: acercar y alejar ----------
@@ -119,6 +145,8 @@
   }
 
   function render(S) {
+    sync();
+    if (S.mapW !== W || S.mapH !== H) { S.mapView = null; S.mapW = W; S.mapH = H; }
     const regions = A.Data.regions;
     const byId = new Map(regions.map((r) => [r.id, r]));
     const sel = S.mapSel ? byId.get(S.mapSel) : null;
@@ -192,9 +220,9 @@
   /** v3.12: dónde empieza cada parte del mundo · v3.40: las mismas tierras con fronteras del mapa del juego. */
   function regionsBg() {
     if (!A.MapLands) return '';
-    const pos = {};
-    for (const r of A.Data.regions) pos[r.id] = posOf(r);
-    return `<g class="ed-map-areas">${A.MapLands.html(pos, A.Data.regions, W, H)}</g>`;
+    // como en el juego, con todo a la vista (el editor ve también lo que no exploraste)
+    const all = new Set(A.Data.regions.map((r) => r.id));
+    return `<g class="ed-map-areas">${A.MapLands.html(LP, A.Data.regions, W, H, all)}</g>`;
   }
 
   function sideCard(S, r) {
@@ -296,7 +324,7 @@
       if (!node) {
         if (S.mapPlacing) {
           S.mapPlacing = false;
-          Ed.view.newRegionAt({ x: Math.round(Math.max(30, Math.min(W - 30, p.x))), y: Math.round(Math.max(30, Math.min(H - 30, p.y))) });
+          Ed.view.newRegionAt(toData({ x: Math.max(30, Math.min(W - 30, p.x)), y: Math.max(30, Math.min(H - 30, p.y)) }));
           return;
         }
         const rect = svg.getBoundingClientRect();
@@ -365,7 +393,10 @@
         if (!r) return;
         const next = Ed.store.cleanEntity(r);
         S.mapUndo = { kind: 'move', before: [Ed.store.cleanEntity(r)] };
-        next.pos = { x: d.now.x, y: d.now.y };
+        const was = dataPosOf(r);
+        next.pos = was
+          ? { x: Math.round(was.x + (d.now.x - d.orig.x) / SPREAD), y: Math.round(was.y + (d.now.y - d.orig.y) / SPREAD) }
+          : toData(d.now, d.id);
         next.mapV = 5; // v3.40: posición en el mapa con el Pueblo Inicial al medio
         saveRegions(S, [next]);
         S.mapSel = d.id;
