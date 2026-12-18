@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.208.0
+
+- Pedido de Anibal: terminar el Cielo. **Cada coro tiene su guardián.** Para pasar al coro siguiente tenés que vencer al guardián del coro donde estás: el Ángel en las Puertas, el Arcángel en Arcángeles, y así hasta el Serafín del Empíreo, que cuida la Cuna del Sol.
+- El camino cerrado se ve con cadenas en el mapa y el lugar con candado. El guardián que te falta aparece mucho más seguido mientras estás en su coro.
+- Si ya habías llegado más lejos, no perdés nada: los lugares donde ya estuviste quedan abiertos. Volver para atrás siempre se puede.
+- Los seis coros nuevos tienen su dibujito en el mapa y su fondo de pelea.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.207.0
 
 - Pedido de Anibal: corregir lo que quedó mal en Asgard.

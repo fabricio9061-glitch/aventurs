@@ -71,6 +71,9 @@
     bifrost:'sky clouds arch stairs', valhalla:'amber clouds temple banners', asgard:'amber clouds city pillars',
     jarnvidr:'storm forest snags wisps', mar_midgard:'storm sea cliff rocks', isla_lyngvi:'moon lake island stones',
     abrazo_serpiente:'storm sea vortex spikes', campo_vigrid:'blood lava gate ash',
+    // v3.208.0: los seis coros nuevos del Cielo
+    arcangeles:'day clouds spire banners', principados:'sky clouds castle flag', potestades:'storm clouds wall rift',
+    virtudes:'dawn clouds pillars sparks', tronos:'sunset clouds throne eyes', querubines:'amber clouds stairs halo',
     // v3.207.0: los seis parajes nuevos de Asgard
     puertas_valhalla:'amber clouds gate banners', pozo_wyrd:'dawn forest well roots', vanaheim:'sunrise forest bloom vines',
     yggdrasil:'dawn forest oak roots', alfheim:'sky clouds spire lights', nidavellir:'copper stone mine sparks',

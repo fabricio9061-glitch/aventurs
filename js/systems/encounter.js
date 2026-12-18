@@ -76,6 +76,15 @@
         }
       });
     }
+    // v3.208.0: el guardián que te falta vencer para pasar al lugar de al lado también aparece más
+    const here = A.Data.getById('regions', A.State.world && A.State.world.regionId);
+    if (here && A.Travel && A.Travel.evaluateRegionRequirements) {
+      for (const c of here.connections || []) {
+        const r = A.Data.getById('regions', c);
+        if (!r || !(r.unlockConditions && r.unlockConditions.requiredDefeats)) continue;
+        for (const req of A.Travel.evaluateRegionRequirements(r)) if (req.guard && !req.met) set.add(req.id.slice(7));
+      }
+    }
     return set;
   }
   function spawnFactor(e, lvl) {
