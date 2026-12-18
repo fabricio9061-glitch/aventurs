@@ -155,6 +155,18 @@
     C._victim = targetPet ? pet : p; // v3.95.0: para lo que pega distinto según a quién (identidad.js)
     let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1 });
     if (r.crit) rawDmg *= 2;
+    // v3.178.0: Cambiazo (mediano): el golpe que te iba a dar se lo come el que lo tiró
+    if (!targetPet && mods.swapNext > 0 && enemy.hp > 0) {
+      const sb = (p.effects || []).find((e) => e.type === 'buff' && e.mods && e.mods.swapNext > 0);
+      if (sb) {
+        sb.mods = { ...sb.mods, swapNext: sb.mods.swapNext - 1 };
+        const back = Math.max(1, rawDmg - (enemyStats(enemy).armor || 0));
+        enemy.hp = Math.max(0, enemy.hp - back);
+        addLog(c, 'system', { text: `${sb.name}: el golpe de ${enemy.displayName} le pega a sí mismo (${back} de daño).`, target: enemy.displayName, dmg: back, hpAfter: enemy.hp, hpMax: enemy.maxHp, fx: { kind: 'attack', actor: 'player', target: fxKey(enemy) }, say: { text: `Un truco de manos y ${E} termina pegándose a sí mismo: ${back} de daño.`, tone: 'good' } });
+        if (enemy.hp <= 0) enemyDown(c, enemy, 'thorns');
+        return { hit: false, toPet: false };
+      }
+    }
     let finalDmg = mitigate(rawDmg, armor, r.crit);
     const learnInfo = { hit: true, toPet: targetPet, raw: rawDmg, dmg: finalDmg, armor: fullArmor, gap: learn.gap > 0 && armor < fullArmor };
     let passive = null;

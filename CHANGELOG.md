@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.178.0 — Poderes con identidad: elfo, mediano, dracónido, vampiro y elfo oscuro
+
+- Pedido de Anibal: segunda tanda de poderes que hacen algo propio de cada raza (el humano ya tenía los suyos: sellos y eco en el arma).
+- **Elfo, Flecha al corazón** (antes Rayo de luna): no falla nunca y, contra un blanco expuesto, pega un 60% más.
+- **Mediano, Cambiazo** (antes Veneno de la ciénaga): un truco de manos rápido; el próximo golpe que te tiren se lo come el que lo tiró.
+- **Dracónido, Vuelo de dragón** (antes Garra ígnea): caés en llamas sobre todos los enemigos y, hasta tu próximo turno, desde el aire no te alcanzan.
+- **Vampiro, Nube de murciélagos** (antes Marea carmesí): una nube que muerde sola 3 veces y te pasa el 40% de lo que muerde como vida.
+- **Elfo oscuro, Paso de sombra** (antes Toque de la penumbra): daño y maldición, y tu próximo golpe con arma a un maldito o ciego es crítico.
+- Medido con `tools/jefes.js` (60 peleas por jefe, niveles 14 a 22): quedan parecidas a antes; los murciélagos se bajaron un poco porque pegaban de más.
+- Cambian las reglas de pelea: el grupo en red pide que todos actualicen.
+
 ## Versión 3.177.0 — Poderes con identidad: gnomo, alienígena, infernal, ángel, hada y dríade
 
 - Pedido de Anibal: que los poderes de cada raza no se parezcan tanto. Primera tanda de seis razas: los poderes que eran "más dados con otro color" pasan a hacer algo que solo esa raza hace.

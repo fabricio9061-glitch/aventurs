@@ -313,6 +313,11 @@
     // (v3.11: la Embestida del minotauro ya no hace que el primer ataque no falle: ver rushBonus)
     const dodge = A.Skills && !pw ? A.Skills.dodgeHit(target, r) : null;
     if (dodge) { r.hit = false; r.crit = false; }
+    // v3.178.0: Paso de sombra (elfo oscuro): el próximo golpe que acierta a un maldito o ciego es crítico
+    if (r.hit && !r.crit && (target.effects || []).some((e) => e.type === 'curse' || e.type === 'blind')) {
+      const sb = (p.effects || []).find((e) => e.type === 'buff' && e.mods && e.mods.critNext > 0);
+      if (sb) { sb.mods = { ...sb.mods, critNext: sb.mods.critNext - 1 }; r.crit = true; addLog(c, 'system', { text: `${sb.name}: salís de las sombras y el golpe es crítico.`, fx: { kind: 'note' } }); }
+    }
 
     if (!r.hit) {
       const miss = {
