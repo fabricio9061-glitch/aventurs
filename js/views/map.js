@@ -118,6 +118,7 @@
   function spreadOut(pos, regions) {
     const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};
     const ISLANDS = islands();
+    const acrossSea = A.MapLands?.acrossSea || ((a, b) => ISLANDS.has(a) || ISLANDS.has(b));
     const ids = Object.keys(pos);
     const tOf = (id) => terr[id] || 'low';
     const members = {};
@@ -142,7 +143,7 @@
         const x = pos[id].x + dx; const y = pos[id].y + dy;
         for (const o of ids) {
           const to = tOf(o); if (to === t || !placed.has(to)) continue;
-          const need = (ISLANDS.has(t) || ISLANDS.has(to)) ? SEA_GAP : TOUCH - 5;
+          const need = acrossSea(t, to) ? SEA_GAP : TOUCH - 5;
           if (Math.hypot(pos[o].x - x, pos[o].y - y) < need) return false;
         }
       }

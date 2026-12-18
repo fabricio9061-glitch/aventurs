@@ -37,6 +37,9 @@
   };
   // Los mundos insulares conservan sus rutas, pero el paisaje deja agua alrededor.
   const ISLANDS = new Set(['isla', 'past', 'future', 'mirror', 'garden', 'sky', 'space', 'void', 'hell']);
+  // Ginnungagap y Asgard comparten una isla al otro lado del estrecho.
+  const nordic = t => t === 'ginnunga' || t === 'asgard';
+  const acrossSea = (a, b) => a !== b && (ISLANDS.has(a) || ISLANDS.has(b) || nordic(a) !== nordic(b));
   const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror', 'camelot'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
@@ -184,8 +187,8 @@
         const len = Math.hypot(p.x - q.x, p.y - q.y);
         // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
         // hay un paso de tierra (v3.200.0: cortito, porque map.js pega cada mundo al suyo); adentro de una tierra, los caminos largos no.
-        const cross = terr[r.id] !== terr[c] && !ISLANDS.has(terr[r.id]) && !ISLANDS.has(terr[c]); // v3.200.0: a las islas no se llega por tierra
-        if (terr[r.id] !== terr[c] && (ISLANDS.has(terr[r.id]) || ISLANDS.has(terr[c]))) continue;
+        if (acrossSea(terr[r.id], terr[c])) continue;
+        const cross = terr[r.id] !== terr[c];
         if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
         if (len > (cross ? 700 : 1100)) continue; // v3.200.0: un paso largo entre tierras se veía como un brazo; los mundos ya se tocan
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
@@ -487,5 +490,5 @@
     return out;
   }
 
-  A.MapLands = { TERR, NAMES, ISLANDS, territories, compute, html };
+  A.MapLands = { TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});
