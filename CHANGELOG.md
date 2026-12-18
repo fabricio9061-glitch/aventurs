@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.191.0
+
+- Pedido de Anibal: **un mundo nuevo para los niveles 36 a 40: el Jardín de los Titanes**. Sylveth, la druida del Santuario del Roble, te achica con su polvo y cruzás el **Cerco de los Titanes**: del tamaño de una bellota, el pasto es un bosque y una hormiga es un caballo.
+- Cinco zonas (Cerco de los Titanes, Pastizal Alto, Huerta de los Titanes, Estanque del Rocío y Lecho de los Titanes), la **Aldea Dedal** (un pueblo adentro de una tetera rota) con su alcaldesa, un herrero y una posada, y 11 criaturas nuevas: hormigas, saltamontes, escarabajos, abejas, caracoles, libélulas, ranas y los sueños de los titanes.
+- Tres jefes: **Krisza, la Reina Roja** (37), **Morgrú, el Sapo Rey** (39) y **Bramor, el Titán que Despierta** (40). Cada uno tiene su segunda fase y suelta un arma y una armadura legendarias. Medidos con las 18 razas: con dos niveles más se ganan la mitad de las veces.
+- Ocho misiones nuevas: empieza Sylveth en el Santuario del Roble (desde el nivel 36).
+- Equipo propio del mundo (nivel 38, en el herrero de la Aldea Dedal) para pelear bien hasta el 40.
+- Figuras nuevas en estilo B para todas las criaturas y jefes, y fondos nuevos para el Pastizal Alto, la Aldea Dedal y la Almohada del Titán. Los otros seis lugares usan por ahora fondos que ya había; cuando vuelvan los créditos de Higgsfield se hacen nuevos.
+
 ## 3.190.0
 
 - Pedido de Anibal: **un mundo nuevo para los niveles 26 a 30: el Reino de Nácar**, una ciudad entera bajo el mar, al oeste de Isla Calavera. Se baja en la **Campana del Buzo**, desde la Cumbre del Simio.

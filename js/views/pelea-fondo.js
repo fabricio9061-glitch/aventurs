@@ -1147,7 +1147,16 @@
     "chimeneas_hirvientes",
     "torre_hundida",
     "palacio_ahogado",
-    "ojo_marea"
+    "ojo_marea",
+    "puerta_jardin",
+    "aldea_dedal",
+    "pastizal_alto",
+    "huerta_titanes",
+    "estanque_rocio",
+    "lecho_titanes",
+    "hormiguero_rojo",
+    "nenufar_sapo",
+    "almohada_titan"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1186,7 +1195,10 @@
     "jefe-primer_silencio": "cuna_silencio",
     "jefe-bastiron": "torre_hundida",
     "jefe-reina_ahogada": "palacio_ahogado",
-    "jefe-thalvorn": "ojo_marea"
+    "jefe-thalvorn": "ojo_marea",
+    "jefe-reina_roja": "hormiguero_rojo",
+    "jefe-morgru": "nenufar_sapo",
+    "jefe-bramor": "almohada_titan"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1204,6 +1216,8 @@
     // v3.190.0: el Reino de Nácar está todo bajo el agua (la campana, arriba, en la costa)
     ciudad_nacar: 'bubbles', bosque_kelp: 'bubbles', jardines_coral: 'bubbles', ruinas_hundidas: 'bubbles', fosa_tinta: 'bubbles',
     chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
+    // v3.190.0: el Jardín de los Titanes (semillas y polen flotando; burbujas en el estanque no: es de día y al aire)
+    puerta_jardin: 'leaves', aldea_dedal: 'leaves', pastizal_alto: 'leaves', huerta_titanes: 'leaves', lecho_titanes: 'leaves', almohada_titan: 'leaves',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];
