@@ -142,7 +142,7 @@
       drops: [own('mat_diente_vidrio'), AZ()] }),
     D({ id: 'ermitano_vidrio', name: 'Ermitaño de espejo', tier: 34, category: 'strong', family: ['marine', 'beast'], tags: ['armored', 'grab'], biome: [D_], speed: 8, regions: ['mar_vidrio'], spawn: SPAWN(1, 1), ...stats(34, 'strong', { armor: 1, hp: 1.05 }), skills: ['caparazon', 'agarre', 'espinas', 'piel_gruesa'],
       description: 'Un cangrejo ermitaño del tamaño de un carro que se metió adentro de un espejo roto. Las puntas del vidrio le sirven de lanzas.',
-      drops: [own('mat_pinza_ermitano', 0.55), LAG(0.08)] }),
+      drops: [own('mat_pinza_ermitano_espejo', 0.55), LAG(0.08)] }),
 
     // ---------------- los Jardines de la Reina ----------------
     D({ id: 'grifo_azogue', name: 'Grifo de azogue', tier: 35, category: 'normal', family: ['beast', 'flying'], tags: ['flying', 'fast'], biome: [D_], speed: 15, regions: ['jardines_reina'], spawn: SPAWN(1, 2), ...stats(35, 'normal'), skills: ['vuelo', 'picada', 'zarpazo', 'rugido'],
@@ -193,7 +193,7 @@
     M('mat_placa_espejo', 'Placa espejada', 33, 'rare', 'Una placa de armadura pulida como un espejo. No tiene un solo rayón.', { t: '#d0d8e4', r: '#8a94a8' }, 'guardia_espejo'),
     M('mat_velo_vidrio', 'Velo de vidrio', 34, 'rare', 'Una tela finita de vidrio, blanda como seda. Suena como campanitas cuando la doblás.', { b: '#c8d4e4', c: '#f4f8ff' }, 'dama_vidrio'),
     M('mat_diente_vidrio', 'Diente de vidrio', 33, 'uncommon', 'Transparente y filoso. Si no lo envolvés en un trapo, lo perdés de vista en la mochila.', { t: '#d8e8f4', r: '#88a0b8' }, 'tiburon_vidrio'),
-    M('mat_pinza_ermitano', 'Pinza del ermitaño', 34, 'rare', 'Una pinza enorme, dura como piedra, con pedacitos de espejo pegados.', { t: '#a8684a', r: '#d0d8e4' }, 'ermitano_vidrio'),
+    M('mat_pinza_ermitano_espejo', 'Pinza del ermitaño', 34, 'rare', 'Una pinza enorme, dura como piedra, con pedacitos de espejo pegados.', { t: '#a8684a', r: '#d0d8e4' }, 'ermitano_vidrio'),
     M('mat_pluma_azogue', 'Pluma de azogue', 35, 'rare', 'Una pluma de plata que se derrite en la mano y se vuelve a armar cuando la soltás.', { b: '#b8c0cc', c: '#f0f4fa' }, 'grifo_azogue'),
     M('mat_gota_coloso', 'Gota del coloso', 35, 'rare', 'Una bola de azogue del tamaño de un puño. Rueda sola hacia el lado del lago.', { b: '#9aa2b0', c: '#f4f6fa' }, 'coloso_azogue'),
     M('mat_esquirla_capitan', 'Esquirla del capitán', 35, 'rare', 'Un pedazo de la armadura del capitán. Adentro se ve una pelea que nunca pasó.', { t: '#c4ccda', r: '#7a6aa0' }, 'caballero_espejos'),
