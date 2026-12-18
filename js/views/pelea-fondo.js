@@ -1269,13 +1269,14 @@
     "jefe-emperador_marciano": "trono_marte",
     "jefe-ojo_universo": "ojo_del_universo",
     "jefe-satanas": "trono_satanas",
-    "jefe-pecado_lujuria": "circulo_pecados",
-    "jefe-pecado_gula": "circulo_pecados",
-    "jefe-pecado_avaricia": "circulo_pecados",
-    "jefe-pecado_ira": "ciudad_dite",
-    "jefe-pecado_pereza": "rio_estigia",
-    "jefe-pecado_envidia": "ciudad_dite",
-    "jefe-pecado_soberbia": "trono_satanas",
+    // v3.225.0: cada pecado y cada guarida de Asgard con su propio fondo (antes usaban el de su zona)
+    "jefe-pecado_lujuria": "circ_lujuria",
+    "jefe-pecado_gula": "circ_gula",
+    "jefe-pecado_avaricia": "circ_avaricia",
+    "jefe-pecado_ira": "circ_ira",
+    "jefe-pecado_pereza": "circ_pereza",
+    "jefe-pecado_envidia": "circ_envidia",
+    "jefe-pecado_soberbia": "circ_soberbia",
     "jefe-ysera": "sueno_esmeralda",
     "jefe-volibear": "cumbre_tormenta",
     "jefe-tirano_rey": "nido_tirano",
@@ -1297,14 +1298,14 @@
     "jefe-fenrir": "isla_lyngvi",
     "jefe-jormungandr": "abrazo_serpiente",
     "jefe-surtr": "campo_vigrid",
-    "jefe-ratatoskr": "yggdrasil",
-    "jefe-heimdall": "bifrost",
-    "jefe-freyr": "vanaheim",
-    "jefe-rey_alfheim": "alfheim",
-    "jefe-reina_valquirias": "valhalla",
-    "jefe-sindri": "nidavellir",
-    "jefe-tres_nornas": "pozo_wyrd",
-    "jefe-odin": "asgard",
+    "jefe-ratatoskr": "copa_eterna",
+    "jefe-heimdall": "torre_vigilante",
+    "jefe-freyr": "santuario_vanir",
+    "jefe-rey_alfheim": "palacio_luz",
+    "jefe-reina_valquirias": "salon_caidos",
+    "jefe-sindri": "gran_forja_enana",
+    "jefe-tres_nornas": "camara_destino",
+    "jefe-odin": "trono_dioses",
     "jefe-narvex": "galeria_caras",
     "jefe-vitrea": "grieta_vidrio",
     "jefe-reina_reves": "trono_reves",
@@ -1314,11 +1315,9 @@
     "jefe-mordred": "campo_camlann"
 };
   // Los coros comparten los paisajes de su tramo del Cielo.
-  const skyScenes = new Map([
-    ['arcangeles','puertas_cielo'], ['principados','puertas_cielo'],
-    ['potestades','salones_luz'], ['virtudes','salones_luz'],
-    ['tronos','empireo'], ['querubines','empireo'],
-  ]);
+  // v3.225.0: los seis coros ya tienen su propio fondo (antes usaban el de Puertas, Salones o Empíreo)
+  const skyScenes = new Map();
+  ['arcangeles', 'principados', 'potestades', 'virtudes', 'tronos', 'querubines'].forEach((id) => landscapes.add(id));
   function landscape(kind, seed) {
     if (skyScenes.has(seed)) return skyScenes.get(seed);
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];

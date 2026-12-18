@@ -94,6 +94,9 @@
     // v3.93.0: cada lugar con su propio dibujo (zona-disenos.js); si no tiene, el de su tipo
     const own = region && region.id ? icon(`zone-${region.id}`, size || 32) : '';
     if (own) return own;
+    // v3.225.0: si no, el mismo dibujo del círculo del mapa (A.Atlas) en vez del genérico
+    const scene = region && region.id && A.Atlas ? A.Atlas.scene(region.id) : null;
+    if (scene && scene.icon) { const s = size || 32; return `<span class="px-sprite px-icon px-region" style="--px-size:${s}px"><img src="${scene.icon}" alt="" draggable="false"></span>`; }
     return icon(`biome-${b}`, size || 32) || icon('map', size || 32);
   }
 
