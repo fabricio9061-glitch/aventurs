@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — v3.218.0: misiones que faltaban en los mundos nuevos
+   Aventurs — v3.220.0: misiones que faltaban en los mundos nuevos
    Pedido de Anibal: revisar misiones, botín y recompensas para que todo
    siga teniendo sentido.
 
@@ -23,7 +23,7 @@
   'use strict';
   const S = A.Seed = A.Seed || {};
   const B = A.Balance;
-  const SRC = 'v3218';
+  const SRC = 'v3220';
   const XPN = (l) => (B.Progression && B.Progression.xpToNext ? B.Progression.xpToNext(l) : 50000);
   const round = (n, k) => Math.round(n / k) * k;
   const PRIZE = (l, kind) => {

@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.218.0
+## 3.220.0
 
 - Pedido de Anibal: revisión de misiones, botín y recompensas.
 - El Infierno, el Espacio y el Cielo ahora tienen misiones: Seren (en el Bastión del Alba) te encarga, después del Devorador, los siete pecados uno por uno, los cuatro jefes del Espacio (Reina del Enjambre, Cazador Primordial, Emperador de Marte y el Ojo del Universo) y subir por los coros del Cielo hasta el Serafín.
@@ -11,6 +11,11 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Las pruebas de escuela ya no piden "2 pecados" ni mandan a lugares donde no están.
 - Las misiones viejas del nivel 12 al 25 (guardianes, Pasado, Futuro, Isla Calavera, el Vacío, los jefes del Bastión) pagan las mismas monedas que las nuevas de su nivel. La experiencia no cambia.
 - El demonio de los círculos deja más botín.
+## 3.219.0
+
+- Pedido de Anibal: no le gustaba la figura de **El que mira desde afuera** (jefe del Ojo del Universo, Espacio). Quería un ser cósmico tipo gusano gigante con tentáculos llenos de ojos que se come una estrella, con horror cósmico.
+- Figura nueva hecha con Higgsfield usando de modelo figuras del juego (la Sierpe y el Horror del vacío) para que tenga el mismo pixel art: un gusano enorme de cielo estrellado cuya cabeza es una maraña de tentáculos con ojos rojos estrujando un sol. Anibal eligió esta entre cuatro.
+- En el mapa, su ficha redonda muestra la cabeza con el sol.
 
 ## 3.217.0
 
