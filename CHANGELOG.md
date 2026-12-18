@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.192.1
+
+- Pedido de Anibal: **arreglo del bestiario**. Las criaturas sin ver que solo tienen figura nueva (casi todas las de los niveles altos) mostraban una silueta genérica de fantasma, o la de otro bicho. Ahora la silueta sale de su propia figura, así se adivina qué es antes de verla.
+
 ## 3.192.0
 
 - Pedido de Anibal: **un mundo nuevo para los niveles 31 a 35: El Otro Lado**, el mundo del otro lado del espejo. Se entra por el **Reflejo del Lago**, un rincón del Lago Espejo donde el agua refleja otro cielo (desde el nivel 31, después de la puerta que tapaba el dragón).
