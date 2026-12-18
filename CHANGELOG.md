@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.181.2 — Jefes que se mueven y figuras nuevas en el mapa
+
+- Pedido de Anibal: los jefes supremos (como el Fénix ancestral) ahora también se mueven y parpadean, con su color de supremo. El Gólem primordial parpadea.
+- En el mapa, las fichas de tus compañeros de grupo muestran las figuras nuevas.
+- La espada del héroe infernal se ve bien: hoja ancha con filo de brasa.
+
 ## Versión 3.181.1 — Precios con tres monedas en la tienda
 
 - Pedido de Anibal: en la tienda (por ejemplo, Brunhild la herrera), los objetos que cuestan oro, plata y cobre tenían el precio cortado o pisado con la tarjeta de al lado, y la grilla se podía correr de costado. Ahora las monedas que no entran bajan al renglón de abajo y nada se sale de la tarjeta.
