@@ -5,7 +5,7 @@
 // las que vuelan o flotan, que van al centro.
 // Nombre del archivo: id de la criatura, "hero-<raza>" o id del NPC.
 window.Aventurs.FigurasB = {
-  v: '3.167.0',
+  v: '3.172.0',
   // Animación: tail/wings/fire = <id>-b.png alterna con la base; eyes = <id>-e.png (solo ojos cerrados) parpadea.
   anim: {
     aguila: 'wings eyes', ahogado: 'eyes', alamuerte: 'wings eyes', alma_condenada: 'eyes',
@@ -66,10 +66,38 @@ window.Aventurs.FigurasB = {
     tortuga: 'eyes', tortuga_isla: 'wings eyes', torturador: 'fire eyes', treant_piedra: 'eyes',
     triceratops: 'tail eyes', troll: 'eyes', trono: 'wings', tsunagor: 'eyes', unicornio: 'eyes',
     vampiro: 'eyes', velocirraptor: 'eyes', virtud: 'wings eyes', virus_ia: 'eyes', volibear: 'tail eyes',
-    yeti: 'eyes', yeti_anciano: 'eyes', ysera: 'wings eyes', zombi: 'eyes', zorro: 'tail eyes'
+    yeti: 'eyes', yeti_anciano: 'eyes', ysera: 'wings eyes', zombi: 'eyes', zorro: 'tail eyes',
+    // Héroes, NPC, gente de los viajes y el kitsune compañero (1 a 9 colas).
+    'hero-alienigena': 'eyes', 'hero-angel': 'wings eyes', 'hero-draconido': 'eyes', 'hero-driade': 'eyes',
+    'hero-elfo': 'eyes', 'hero-elfo_oscuro': 'eyes', 'hero-enano': 'eyes', 'hero-gnomo': 'eyes',
+    'hero-goliat': 'eyes', 'hero-hada': 'wings eyes', 'hero-humano': 'eyes', 'hero-infernal': 'eyes',
+    'hero-licantropo': 'eyes', 'hero-mediano': 'eyes', 'hero-minotauro': 'eyes', 'hero-orco': 'eyes',
+    'hero-robot': 'eyes', 'hero-vampiro': 'eyes', kitsune1: 'tail eyes', kitsune2: 'tail eyes',
+    kitsune3: 'tail eyes', kitsune4: 'tail eyes', kitsune5: 'tail eyes', kitsune6: 'tail eyes',
+    kitsune7: 'tail eyes', kitsune8: 'tail eyes', kitsune9: 'fire eyes', 'look-blacksmith': 'eyes',
+    'look-captain': 'eyes', 'look-druid': 'eyes', 'look-dwarf': 'eyes', 'look-dwarf_woman': 'eyes',
+    'look-guard': 'eyes', 'look-healer': 'eyes', 'look-merchant': 'eyes', 'look-noble': 'eyes',
+    'look-noble_apothecary': 'eyes', 'look-pirate': 'eyes', 'look-pirate_woman': 'eyes', 'look-sage': 'eyes',
+    'look-tavernkeeper': 'eyes', 'look-villager': 'eyes', 'look-wounded': 'eyes',
+    npc_almacenera_puerto: 'eyes', npc_boticaria_velmora: 'eyes', npc_buhonero_faroles: 'eyes',
+    npc_capitana_puerto: 'eyes', npc_cazador_ambar: 'eyes', npc_chamana_ambar: 'eyes',
+    npc_condesa_velmora: 'eyes', npc_contrabandista_calavera: 'eyes', npc_druida_santuario: 'eyes',
+    npc_exploradora_ambar: 'eyes', npc_guardia_pueblo: 'eyes', npc_herrera_bastion: 'eyes',
+    npc_herrera_muralla: 'eyes', npc_herrero_piedrahonda: 'eyes', npc_herrero_puerto: 'eyes',
+    npc_ingeniera_refugio: 'eyes', npc_jefa_muralla: 'eyes', npc_lider_resistencia: 'eyes',
+    npc_maestra_angel: 'eyes', npc_maestra_driade: 'eyes', npc_maestra_elfo: 'eyes',
+    npc_maestra_gnomo: 'eyes', npc_maestra_goliat: 'eyes', npc_maestra_hada: 'eyes',
+    npc_maestra_infernal: 'eyes', npc_maestra_mediano: 'eyes', npc_maestra_vampiro: 'eyes',
+    npc_maestro_alienigena: 'eyes', npc_maestro_draconido: 'eyes', npc_maestro_elfo_oscuro: 'eyes',
+    npc_maestro_enano: 'eyes', npc_maestro_humano: 'eyes', npc_maestro_licantropo: 'eyes',
+    npc_maestro_minotauro: 'eyes', npc_maestro_orco: 'eyes', npc_maestro_robot: 'eyes',
+    npc_medica_refugio: 'eyes', npc_mercader_pueblo: 'eyes', npc_montero_velmora: 'eyes',
+    npc_pescador_muralla: 'eyes', npc_posadera_faroles: 'eyes', npc_posadero_bastion: 'eyes',
+    npc_sabia_bastion: 'eyes', npc_sabio_torre: 'eyes', npc_tabernera_piedrahonda: 'eyes',
+    npc_tabernero_calavera: 'eyes', npc_tabernero_pueblo: 'eyes'
   },
   // Los dragones se ven más grandes en la pelea (pedido de Anibal).
-  big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra_joven', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
+  big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
   ids: new Set([
     'cuervo', 'murcielago', 'rata', 'buho', 'arana', 'gato', 'zorro', 'perro_salvaje', 'serpiente',
     'halcon', 'kobold', 'rata_gigante', 'esqueleto', 'goblin', 'tsunagor', 'jabali', 'zombi', 'slime',
