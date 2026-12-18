@@ -14,7 +14,9 @@
    - El Ginnungagap (41-45). Se entra desde el Mar de la Nada.
      Base: Hrafnvik, la aldea de los cuervos. Jefes: Hrimgar (42),
      Sinmara (44) y Níðhöggr (45). Equipo de tienda del 43.
-   - Asgard (46-50). Se sube por el Bifröst desde las Raíces.
+   - Asgard (46-50). Se sube por el Bifröst desde las Raíces. v3.205.0: ocho jefes más
+     (Ratatöskr y Heimdall 46, Freyr 47, Rey de los elfos y Reina de las Valquirias 48,
+     Sindri y las Nornas 49, Odín 50), cada uno con trofeo y pieza legendaria propios.
      Base: Valhalla, el salón de los guerreros. Jefes: Fenrir (47),
      Jörmungandr (49) y Surtr (50). Equipo de tienda del 48.
    Vara del equipo (v3.187.0): sobre el eterno del 25, armas +1,2 de
