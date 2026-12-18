@@ -1,12 +1,13 @@
 /* ============================================================
    Aventurs — Oficios: en qué gastar la plata (v3.20)
 
-   Herrero   - mejora el arma y la armadura que tenés puestas, de +1 a +5.
+   Herrero   - mejora el arma y la armadura que tenés puestas, de +1 a +5 (v3.187.0: hasta +8).
                Cada nivel pide monedas (según lo que vale la pieza) y
-               Gemas de temple (1, 2, 3, 4 y 5: quince para llegar a +5).
+               Gemas de temple (1, 2, 3, 4 y 5: quince para llegar a +5; v3.187.0: 6, 7 y 8 más hasta +8).
                Cada + da un punto: el arma, precisión en +1, +3 y +4 y
                daño en +2 y +5; la armadura, defensa y armadura igual.
                Con tu nivel: +1 desde el 5, +2 desde el 9 ... +5 desde el 21.
+               v3.187.0 (tope 40): +6 desde el 29, +7 desde el 33 y +8 desde el 37.
                La mejora queda en esa pieza (p.forge[id]) aunque la guardes.
    Lucirse   - marcos para tu retrato y títulos (p.look, p.owned).
    ============================================================ */
@@ -14,12 +15,12 @@
 (function (A) {
   'use strict';
 
-  const MAX = 5;
+  const MAX = 8; // v3.187.0: antes 5
   const GEM = 'gema_temple';
   /** Parte del valor de la pieza que cuesta cada nivel (+1 a +5): llegar a +5 sale 15 veces lo que vale. */
-  const COST_MULT = [2, 4, 7, 11, 16]; // v3.21.3: más caro (antes 0.8, 1.6, 2.8, 4, 6)
-  const GEMS = [1, 2, 3, 4, 5];
-  const MIN_COST = [100, 250, 500, 900, 1500]; // v3.21.3: antes 30, 60, 120, 200, 320
+  const COST_MULT = [2, 4, 7, 11, 16, 22, 29, 37]; // v3.21.3: más caro (antes 0.8, 1.6, 2.8, 4, 6)
+  const GEMS = [1, 2, 3, 4, 5, 6, 7, 8];
+  const MIN_COST = [100, 250, 500, 900, 1500, 2400, 3600, 5200]; // v3.21.3: antes 30, 60, 120, 200, 320
 
   function St() { return A.State; }
   function gearOf(p, slot) {
@@ -35,15 +36,22 @@
   /** Lo que suma una pieza con esa mejora. */
   // v3.20 (medido): cada nivel suma 1 punto, más precisión que daño (el daño pesa mucho más en la pelea).
   // +1 precisión · +2 daño · +3 precisión · +4 precisión · +5 daño (la armadura igual: defensa y armadura)
-  const SOFT = [0, 1, 1, 2, 3, 3];
-  const HARD = [0, 0, 1, 1, 1, 2];
+  // v3.187.0: +6 precisión · +7 daño · +8 precisión
+  const SOFT = [0, 1, 1, 2, 3, 3, 4, 4, 5];
+  const HARD = [0, 0, 1, 1, 1, 2, 2, 3, 3];
   function bonusAt(slot, lvl) {
     const l = Math.max(0, Math.min(MAX, lvl || 0));
     return slot === 'weapon' ? { damage: HARD[l], precision: SOFT[l], armor: 0, defense: 0 } : { damage: 0, precision: 0, armor: HARD[l], defense: SOFT[l] };
   }
 
   /** Hasta qué + te deja llegar el herrero con tu nivel: +1 desde el 5, +2 desde el 9... +5 desde el 21. */
-  function capFor(level) { return Math.max(0, Math.min(MAX, Math.floor(((level || 1) - 1) / 4))); }
+  function capFor(level) {
+    const L = level || 1;
+    if (L >= 29) return Math.min(MAX, 5 + Math.floor((L - 25) / 4)); // v3.187.0: +6 en el 29, +7 en el 33, +8 en el 37
+    return Math.max(0, Math.min(5, Math.floor((L - 1) / 4)));
+  }
+  /** v3.187.0: desde qué nivel se puede llegar a cada + (para la guía del herrero). */
+  function levelFor(plus) { return plus <= 5 ? 1 + plus * 4 : 25 + (plus - 5) * 4; }
 
   /** Lo que suman el arma y la armadura mejoradas que tenés puestas. */
   function gearBonus(p) {
@@ -77,7 +85,7 @@
     const item = gearOf(p, slot);
     if (!item) return { item: null, slot, ok: false, why: slot === 'weapon' ? 'No tenés un arma puesta.' : 'No tenés una armadura puesta.' };
     const lvl = levelOf(p, item.id);
-    if (lvl >= MAX) return { item, slot, lvl, max: true, ok: false, why: 'Ya está en +5: más no se puede.' };
+    if (lvl >= MAX) return { item, slot, lvl, max: true, ok: false, why: `Ya está en +${MAX}: más no se puede.` };
     const cap = capFor(p.level);
     if (lvl >= cap) return { item, slot, lvl, ok: false, capped: true, why: cap === 0 ? 'Recién desde el nivel 5 te mejoro algo: antes no aguantás el acero templado.' : `Con tu nivel llego hasta +${cap}. +${cap + 1} recién desde el nivel ${(cap + 1) * 4 + 1}.` };
     const coins = Math.max(MIN_COST[lvl], Math.round((item.value || 0) * COST_MULT[lvl]));
@@ -180,7 +188,7 @@
   }
 
   A.Oficios = {
-    MAX, GEM, levelOf, bonusAt, capFor, bonusText, gearBonus, nextUpgrade, upgrade, nameWith, gemsHave,
+    MAX, GEM, levelFor, levelOf, bonusAt, capFor, bonusText, gearBonus, nextUpgrade, upgrade, nameWith, gemsHave,
     FRAMES, TITLES, owned, lookOf, frameCls, wear,
   };
 })(window.Aventurs);

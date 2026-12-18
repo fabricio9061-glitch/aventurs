@@ -35,8 +35,9 @@
   };
 
   // v3.11: el tope sube de 10 a 20 (para vos, tu mascota y las criaturas) · v3.12: hasta el 25 (el Cielo, el Espacio y el Infierno profundo)
-  const MAX_LEVEL = 25;
-  const MAX_TIER = 25;
+  // v3.187.0: hasta el 40 (pedido de Anibal); las curvas de criaturas siguen igual de parejas del 26 al 40
+  const MAX_LEVEL = 40;
+  const MAX_TIER = 40;
 
   // ---------- v2.4: rarezas ----------
   // value: cuánto vale un material (por la moneda base de su nivel)
@@ -106,6 +107,10 @@
     // v3.12: para los niveles 21 a 25 (con pasos intermedios: de 6d10 a 7d10 había mucho salto)
     ['6d10+3', 36], ['7d10+3', 41.5],
     ['8d10', 44], ['9d10', 49.5], ['10d10', 55], ['11d10', 60.5], ['12d10', 66],
+    // v3.187.0: para los niveles 26 a 40
+    ['8d10+3', 47], ['9d10+3', 52.5], ['10d10+3', 58], ['11d10+3', 63.5], ['12d10+3', 69],
+    ['13d10', 71.5], ['13d10+3', 74.5], ['14d10', 77], ['14d10+3', 80], ['15d10', 82.5],
+    ['15d10+3', 85.5], ['16d10', 88], ['17d10', 93.5], ['18d10', 99], ['19d10', 104.5], ['20d10', 110],
   ];
 
   function damageToNotation(avg) {
@@ -172,7 +177,9 @@
      */
     // v3.11: del 10 al 20 cuesta más (de unas 30 peleas por nivel a unas 45; en total, unas 2,5 veces lo del 1 al 10)
     // v3.12: del 20 al 25 (el Cielo, el Espacio y el Infierno profundo), cada nivel pide un poco más
-    XP_TABLE: [100, 210, 470, 850, 1300, 1850, 2900, 3700, 4500, 8500, 10500, 12800, 15400, 18300, 21500, 25000, 29000, 33500, 38500, 44000, 50500, 57500, 65500, 74500],
+    XP_TABLE: [100, 210, 470, 850, 1300, 1850, 2900, 3700, 4500, 8500, 10500, 12800, 15400, 18300, 21500, 25000, 29000, 33500, 38500, 44000, 50500, 57500, 65500, 74500,
+      // v3.187.0: del 25 al 40, unas 3 peleas más por nivel que el anterior (de ~98 a ~140)
+      82500, 91500, 101500, 112000, 123000, 134500, 147000, 160500, 174500, 189000, 204500, 221000, 238500, 256500, 275500],
     /** v3.0: la tabla de antes (para pasar las partidas viejas sin perder lo avanzado). */
     XP_TABLE_V2: [45, 100, 250, 390, 580, 820, 1240, 1800, 1950],
     xpToNext(level) {
