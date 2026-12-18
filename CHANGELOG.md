@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.2 — Objetos sin fondos ni rayitas
+
+- Pedido de Anibal: se sacaron los restos de fondo que quedaban en algunos objetos (el cuadrado gris de la poción divina, el brillo claro alrededor de la perla purificadora y otros parecidos) y las rayitas que se veían debajo de algunos. Todos son PNG sin fondo.
+- El ala de Alafeliz ahora es un ala de dragón hada (con huesos y membrana lila), no de pájaro.
+
 ## Versión 3.173.1 — Medusa con cola de serpiente
 
 - Pedido de Anibal: Medusa ya no tiene piernas ni arco. Ahora es mitad mujer, mitad serpiente, con cabellos de víboras, y se mueve y parpadea como las demás criaturas.

@@ -34,6 +34,36 @@ def fondo(px):
     return np.isin(lab, list(borde))
 
 
+def halo(px):
+    """Fondo + brillos: píxeles grises/blanquecinos (poco color, no más oscuros que el fondo)
+    conectados al borde. El contorno oscuro de cada objeto corta el relleno."""
+    esq = np.concatenate([px[:6, :6].reshape(-1, 3), px[:6, -6:].reshape(-1, 3), px[-6:, :6].reshape(-1, 3), px[-6:, -6:].reshape(-1, 3)])
+    bg = np.median(esq, axis=0).mean()
+    sat = px.max(axis=2) - px.min(axis=2)
+    luz = px.mean(axis=2)
+    claro = (sat < 22) & (luz > bg - 8)
+    lab, _ = ndimage.label(claro)
+    borde = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+    return np.isin(lab, list(borde))
+
+
+def rayas(a, px):
+    """Líneas de la grilla que cayeron adentro de la celda: tiras grises finitas (≤4 px) y largas (≥50 px)."""
+    gris = (px.max(axis=2) - px.min(axis=2)) < 22
+    m = a & gris
+    out = np.zeros_like(a)
+    for largo, ancho in (((1, 50), (5, 1)), ((50, 1), (1, 5))):
+        tira = ndimage.binary_opening(m, structure=np.ones(largo))
+        grueso = ndimage.binary_opening(tira, structure=np.ones(ancho))
+        out |= tira & ~grueso
+    # solo cerca del borde de la celda (donde caen las líneas corridas de la grilla)
+    h, w = a.shape
+    cerca = np.zeros_like(a)
+    cerca[:22, :] = cerca[-22:, :] = True
+    cerca[:, :22] = cerca[:, -22:] = True
+    return ndimage.binary_dilation(out & cerca, iterations=1) & gris
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith('--')]
     opts = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
@@ -65,7 +95,10 @@ def cortar(grid, ids, ses, remove, alfa, fino):
         # (rembg a veces se come el relleno de cosas blancas: colmillos, perlas, huesos)
         if iid not in solo:
             a |= ~fondo(np.array(cell).astype(int))
+        # brillos y auras claras alrededor del dibujo (sobre el gris del fondo) también son fondo
+        a &= ~halo(np.array(cell).astype(int))
         a = ndimage.binary_opening(a, iterations=1)
+        a &= ~rayas(a, np.array(cell).astype(int))
         # las líneas de la grilla quedan pegadas al borde de la celda: se borra una franja
         a[:8, :] = False; a[-8:, :] = False; a[:, :8] = False; a[:, -8:] = False
         lab, nl = ndimage.label(a)
