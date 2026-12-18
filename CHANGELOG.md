@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.218.0
+
+- Pedido de Anibal: revisión de misiones, botín y recompensas.
+- El Infierno, el Espacio y el Cielo ahora tienen misiones: Seren (en el Bastión del Alba) te encarga, después del Devorador, los siete pecados uno por uno, los cuatro jefes del Espacio (Reina del Enjambre, Cazador Primordial, Emperador de Marte y el Ojo del Universo) y subir por los coros del Cielo hasta el Serafín.
+- La historia principal ya no termina en Dios: sigue con un capítulo por mundo hasta el nivel 50 (Nácar, El Otro Lado, Titanes, Ginnungagap y Asgard), y cada uno te dice cómo llegar.
+- Satanás, la Mente Colmena y Dios explican el camino nuevo (los círculos, la Luna Rota, los coros).
+- Las pruebas de escuela ya no piden "2 pecados" ni mandan a lugares donde no están.
+- Las misiones viejas del nivel 12 al 25 (guardianes, Pasado, Futuro, Isla Calavera, el Vacío, los jefes del Bastión) pagan las mismas monedas que las nuevas de su nivel. La experiencia no cambia.
+- El demonio de los círculos deja más botín.
+
 ## 3.217.0
 
 - Pedido de Anibal: en el mapa del Editor, al hacer zoom la vista se iba a la derecha. Tiene que ser como el mapa normal.
