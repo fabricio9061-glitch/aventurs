@@ -250,6 +250,15 @@
       say: '{E} suelta la cola. El mar del mundo se levanta como una pared.' },
     surtr: { name: 'La espada del fin', text: 'Con la mitad de la vida levanta la espada de fuego: todos los que no la esquivan se queman, pega 20% más y 4 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.2, fireHit: 0.4 }, start: 'swordFire',
       say: '{E} levanta la espada y el cielo entero se pone rojo.' },
+    // v3.198.0: el Reino de Camelot
+    caballero_verde: { name: 'Se vuelve a poner la cabeza', text: 'Con la mitad de la vida levanta su cabeza del piso y se la vuelve a poner: ruge (asusta a todos) y desde ahí recupera un cuarto del daño que hace.', mods: { lifesteal: 0.25 }, start: 'roarAll',
+      say: '{E} levanta su propia cabeza del pasto, se la acomoda y se ríe.' },
+    dragon_vortigern: { name: 'Despierta del todo', text: 'Con la mitad de la vida escupe fuego a todos (si no lo esquivan, se queman), pega 15% más y 3 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.15, fireHit: 0.3 }, start: 'vortigernFire',
+      say: '{E} abre las alas y la caverna entera se pone roja.' },
+    morgana: { name: 'Hechizo de Ávalon', text: 'Con la mitad de la vida maldice a todos (el que no lo resiste no se puede curar por 3 turnos), pega 10% más y cada 3 turnos tira una maldición.', mods: { dmg: 1.1, every: { n: 3, skill: 'maldicion' } }, start: 'avalonCurse',
+      say: '{E} levanta el báculo y la niebla de Ávalon entra por las ventanas.' },
+    mordred: { name: 'La corona robada', text: 'Con la mitad de la vida se acomoda la corona: ruge (asusta a todos), pega 20% más y cada 3 turnos barre con la espada.', mods: { dmg: 1.2, every: { n: 3, skill: 'barrido' } }, start: 'roarAll',
+      say: '{E} se acomoda la corona sobre el yelmo. "El rey soy yo."' },
     // v3.192.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
@@ -863,6 +872,9 @@
     rootVenom: (x, k) => allSave(x, k, 'poison', 3, { name: 'La raíz envenenada', save: 'fuerza', resist: 'Te tapás la boca y el veneno no te entra.' }),
     coilAll: (x, k) => allSave(x, k, 'grab', 2, { name: 'Suelta la cola', save: 'fuerza', resist: 'Te zafás de la cola antes de que apriete.' }),
     swordFire: (x, k) => allSave(x, k, 'fire', 3, { name: 'La espada del fin', save: 'agilidad', resist: 'Te tirás al suelo y la llamarada pasa por arriba.' }),
+    // v3.198.0: el Reino de Camelot
+    vortigernFire: (x, k) => allSave(x, k, 'fire', 3, { name: 'Fuego de Vortigern', save: 'agilidad', resist: 'Te tirás detrás de una piedra y el fuego pasa de largo.' }),
+    avalonCurse: (x, k) => allSave(x, k, 'noheal', 3, { name: 'Hechizo de Ávalon', save: 'ingenio', resist: 'Reconocés las palabras del hechizo y no te agarra.' }),
     contract: (x, k) => allSave(x, k, 'noheal', 3, { name: 'Contrato', save: 'ingenio', resist: 'Rompés el pergamino antes de que lo firmes.' }),
     roarAll: (x, k) => { const sk = S().get('rugido'); if (sk) S().act(sk, x); },
     sunBurst: (x) => { const sk = S().get('aliento_fuego'); if (sk) S().act(Object.assign({}, sk, { name: 'Sol naciente' }), x); },

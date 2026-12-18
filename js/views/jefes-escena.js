@@ -249,6 +249,24 @@
       scene: () => many('sc-rise sc-ember', 24, { y: () => 100 }) + many('sc-fall sc-ash', 10),
       back: () => el('bs-quake'),
     },
+    // v3.198.0: los cuatro de Camelot (el fondo ya es el dibujo de su guarida)
+    caballero_verde: {
+      l: 'Un golpe por otro golpe', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-snow', 12) + many('sc-fall sc-leaf', 10) + el('sc-mist'),
+    },
+    dragon_vortigern: {
+      l: 'Lo despertaron de cien años de sueño', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 20, { y: () => 100 }) + many('sc-fall sc-dust', 8),
+      back: () => el('bs-quake'),
+    },
+    morgana: {
+      l: 'La mejor alumna de Merlín', mode: 'float', pose: 'cape',
+      scene: () => el('sc-mist is-green') + many('sc-twinkle sc-sparkle', 10, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),
+    },
+    mordred: {
+      l: 'Con la corona del rey sobre el yelmo', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 12, { y: () => 100 }) + many('sc-fall sc-ash', 12),
+    },
     // v3.192.0: los tres del Otro Lado (el fondo ya es el dibujo de su guarida)
     narvex: {
       l: 'Se lleva tu cara de recuerdo', mode: 'float', pose: 'cape',

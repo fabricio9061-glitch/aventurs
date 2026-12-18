@@ -28,13 +28,14 @@
     garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
     ginnunga: ['ginnungagap', 'hrafnvik', 'niflheim', 'muspelheim', 'raices_yggdrasil', 'glaciar_jotnar', 'forja_muspel', 'pozo_hvergelmir'], // v3.193
     asgard: ['bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
+    camelot: ['camino_camelot', 'camelot', 'campos_torneo', 'bosque_brocelianda', 'capilla_verde', 'lago_dama', 'colinas_gales', 'pozo_vortigern', 'tierra_baldia', 'abadia_glaston', 'castillo_grial', 'brumas_avalon', 'torre_morgana', 'llanura_camlann', 'campo_camlann'], // v3.198
     mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado', camelot: 'Reino de Camelot',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror', 'camelot'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -287,14 +288,17 @@
     <linearGradient id="mt-asgard" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#f0dc98"/><stop offset="100%" stop-color="#c8a454"/>
     </linearGradient>
+    <linearGradient id="mt-camelot" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#a8b8d8"/><stop offset="100%" stop-color="#7a8cb8"/>
+    </linearGradient>
     <linearGradient id="mt-mirror" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#9aa4b8"/><stop offset="50%" stop-color="#c8d0de"/><stop offset="100%" stop-color="#7a7e98"/>
     </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)', ginnunga: 'url(#mt-ginnunga)', asgard: 'url(#mt-asgard)', mirror: 'url(#mt-mirror)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)', ginnunga: 'url(#mt-ginnunga)', asgard: 'url(#mt-asgard)', mirror: 'url(#mt-mirror)', camelot: 'url(#mt-camelot)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a', ginnunga: '#2a3040', asgard: '#8a6a2a', mirror: '#e8eef8' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a', ginnunga: '#2a3040', asgard: '#8a6a2a', mirror: '#e8eef8', camelot: '#34406a' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -334,6 +338,12 @@
         if (r < 0.8) return `<rect x="${f(x - 3)}" y="${f(y - 8)}" width="6" height="12" rx="2" fill="#b89a5a" stroke="#6a5020" stroke-width="1"/><path d="M ${f(x)} ${f(y - 5)} L ${f(x)} ${f(y + 1)} M ${f(x)} ${f(y - 4)} l 2 2" stroke="#4ac0e0" stroke-width="1"/>`;
         return `<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="#fff4b0" opacity="0.9"/>`;
       }
+      case 'camelot': { // v3.198: torrecitas de piedra con techo azul, robles y colinas (tierra azul de estandarte)
+        const r = rnd();
+        if (r < 0.2) return `<rect x="${f(x - 3)}" y="${f(y - 10)}" width="6" height="13" fill="#e8e4d8" stroke="#6a6458" stroke-width="1"/><path d="M ${f(x - 4)} ${f(y - 10)} L ${f(x)} ${f(y - 16)} L ${f(x + 4)} ${f(y - 10)} Z" fill="#4a6aa8" stroke="#2a3a6a" stroke-width="1"/>`;
+        if (r < 0.6) return `<circle cx="${f(x)}" cy="${f(y - 4)}" r="6" fill="#4a7a4a" stroke="#2a4a2a" stroke-width="1"/><path d="M ${f(x)} ${f(y + 2)} L ${f(x)} ${f(y + 7)}" stroke="#5a4028" stroke-width="2"/>`;
+        return `<path class="mt-hill" d="M ${f(x - 12)} ${f(y + 5)} q 12 -12 24 0"/>`;
+      }
       case 'mirror': return rnd() < 0.4 // v3.192: espejitos y árboles al revés
         ? `<path d="M ${f(x)} ${f(y - 12)} l 6 8 l -6 8 l -6 -8 Z" fill="rgba(245,248,255,0.55)" stroke="#6a7290" stroke-width="1.2"/>`
         : `<path d="M ${f(x)} ${f(y - 10)} l 0 12 M ${f(x)} ${f(y + 2)} l -6 6 M ${f(x)} ${f(y + 2)} l 6 6 M ${f(x)} ${f(y - 10)} l -5 -4 M ${f(x)} ${f(y - 10)} l 5 -4" fill="none" stroke="#5a6078" stroke-width="1.6" opacity="0.8"/>`;
@@ -346,7 +356,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14, ginnunga: 0.18, asgard: 0.12, mirror: 0.14 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14, ginnunga: 0.18, asgard: 0.12, mirror: 0.14, camelot: 0.1 };
 
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
