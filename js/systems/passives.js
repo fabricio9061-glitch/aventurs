@@ -53,6 +53,9 @@
     hada: { turns: 1, stagger: [1, 2, 2, 3, 3], expose: [0, 0, 1, 1, 2] },
     // v3.11 (dossier): Bendición divina: al empezar cada ronda, una luz protege al más herido del grupo
     bendicion: { absorb: [1, 2, 3, 4, 5], uses: [2, 3, 3, 4, 4] },
+    // v3.223.0: Luz que juzga: lo que frena la luz del ángel (Bendición y escudos de luz) le pega al que golpeó.
+    // Desde el nivel 18 la Bendición frena un poco más por nivel (con 5 no servía contra los jefes altos).
+    juicio: { back: 0.2, backFrom: 20, backStep: 0.01, backMax: 0.5, from: 17, perLevel: 0.5 }, // devuelve 20% hasta el 20, +1% por nivel (50% en el 50)
     ingenio: { pct: 0.2, min: 1, big: 5, extra: [0, 1, 1, 2, 2], spells: [0, 1, 2, 2, 3] }, // Ingenio (gnomo): -20% (mínimo 1) · v3.11: 1 menos en los primeros hechizos de 5 o más
     // v3.11 (dossier): Llama interior: +1/+2/+3 a un blanco; en área, +1 a cada uno (después del crítico)
     llama: { single: [3, 4, 5, 6, 7], area: [1, 2, 2, 3, 3] },
@@ -148,7 +151,7 @@
     },
     bendicion: {
       name: 'Bendición divina', icon: 'sun',
-      text: (p) => { const b = band(p); const T = TUNE.bendicion; return `Al empezar cada ronda, una luz protege al más herido del grupo (vos también contás): le frena ${T.absorb[b]} del próximo golpe. Hasta ${NUM[T.uses[b]] || T.uses[b]} golpes frenados por pelea.`; },
+      text: (p) => { const b = band(p); const T = TUNE.bendicion; return `Al empezar cada ronda, una luz protege al más herido del grupo (vos también contás): le frena ${blessAmount(p)} del próximo golpe. Hasta ${NUM[T.uses[b]] || T.uses[b]} golpes frenados por pelea. Luz que juzga: lo que frenan tu Bendición y tus escudos de luz le pega al que golpeó (${pctTxt(judgePct(p))} de lo frenado; sube con tu nivel).`; },
     },
     // v3.0: razas nuevas
     colmillos: { // v3.9: Sed de sangre (el id sigue siendo "colmillos" para no tocar las partidas guardadas)
@@ -372,7 +375,7 @@
       }
       tag = 'determinacion';
     }
-    return { dmg: out, passive: tag, absorbed, roca, blessed, blessBy };
+    return { dmg: out, passive: tag, absorbed, roca, blessed, blessBy, judged: judgeBack(p, absorbed) };
   }
 
   // ---------- v3.0 ----------
@@ -608,6 +611,11 @@
 
   // ---------- Bendición divina (ángel) ----------
   function blessKey(p) { return heroKey(p, 'b'); }
+  /** Cuánto frena la Bendición de este ángel (v3.223.0: sigue creciendo después del 17). */
+  function blessAmount(a) { const J = TUNE.juicio; return TUNE.bendicion.absorb[band(a)] + Math.floor(Math.max(0, lvl(a) - J.from) * J.perLevel); }
+  /** v3.223.0: Luz que juzga: cuánto le devuelve la luz al que pegó, de lo que frenó. */
+  function judgePct(p) { const J = TUNE.juicio; return Math.min(J.backMax, J.back + Math.max(0, lvl(p) - J.backFrom) * J.backStep); }
+  function judgeBack(p, frenado) { return frenado > 0 ? Math.max(1, Math.round(frenado * judgePct(p))) : 0; }
   /** Golpes que ya frenó la Bendición de este ángel en la pelea. */
   function blessUsed(c, angel) { return ((c && c.blessUses) || {})[blessKey(angel)] || 0; }
   function blessLeft(c, angel) { return has(angel, 'bendicion') ? Math.max(0, TUNE.bendicion.uses[band(angel)] - blessUsed(c, angel)) : 0; }
@@ -630,7 +638,7 @@
       if (!pool.length) continue;
       pool.sort((x, y) => (x.hp / x.maxHp - y.hp / y.maxHp) || (x.hp - y.hp) || ((x === a ? 0 : 1) - (y === a ? 0 : 1)));
       const t = pool[0];
-      const amount = TUNE.bendicion.absorb[band(a)];
+      const amount = blessAmount(a);
       const prev = (c._blessPrev || {})[blessKey(a)];
       c.blessings[blessKey(t)] = { by: blessKey(a), byName: t === a ? null : a.name, amount };
       out.push({ angel: a, target: t, amount, fresh: prev !== blessKey(t) });

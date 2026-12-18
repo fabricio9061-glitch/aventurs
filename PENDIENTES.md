@@ -24,8 +24,8 @@ Los 28 lugares, 12 criaturas y 4 jefes ya están (`js/data/seed-espacio.js`). Si
 ### 2. Poderes del 41, 45 y 49
 Usan el ícono genérico de libro. Falta dibujarles su ícono (ver `PowerArt` / `js/core/poder-arte.js`).
 
-### 3. El ángel pierde contra todos los jefes altos
-Con `tools/jefes.js` el ángel saca 0% contra los jefes de nivel alto (también Bramor y los nórdicos). Hay que mejorar la raza respetando su estilo (cura y protege), sin bajar a los jefes.
+### 3. El ángel contra los jefes altos: hecho en v3.223.0
+Luz que juzga (lo que frena su luz le pega al que golpeó) y el simulador ahora lo juega como soporte. Con 2 niveles más gana 57-76% contra los jefes del 16 al 50. Anibal: es un soporte, la idea es que se cure y aguante; no subirle el daño directo.
 
 ### 4. Ventanas lentas: hecho en v3.221.0
 Lo lento era lo que se mueve adentro de la ventana (figura o ruedita) encima del fondo borroso. Se arregló en `css/rapido.css`.

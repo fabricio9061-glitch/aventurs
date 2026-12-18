@@ -174,6 +174,7 @@
     let passive = null;
     let guard = null;
     let absorbed = 0;
+    let judged = 0;
     let guardNotes = {};
     const victim = targetPet ? pet : p;
     let petSoft = null;
@@ -187,6 +188,7 @@
       passive = ab.passive;
       guard = ab.guard;
       absorbed = ab.absorbed;
+      judged = ab.judged || 0;
       guardNotes = { roca: ab.roca || undefined, blessed: ab.blessed || undefined, blessBy: ab.blessBy || undefined };
       A.State.damagePlayer(finalDmg);
       if (finalDmg > 0 && C.addFury) C.addFury(c, p, 'hurt'); // v3.61.0: el guerrero junta furia al recibir golpes
@@ -229,6 +231,8 @@
     if (!targetPet) maybeAnnounceFury(c, p);
     // v3.9: si la mascota tiene espinas o el cuerpo en llamas, el que le pega lo sufre
     if (targetPet && finalDmg >= 0 && !opts.ranged && enemy.hp > 0 && !c.result && A.Skills && A.Skills.petReactions) A.Skills.petReactions(c, pet, enemy, kit);
+    // v3.223.0: Luz que juzga (ángel): lo que frenó la luz le pega al que golpeó
+    if (!targetPet) holyJudge(c, enemy, judged, capE);
     // v3.3: Corteza espinosa (dríade): el que te pega de cerca se clava tus espinas
     const bark = !targetPet && !opts.ranged && P() && P().thornsOf ? P().thornsOf(p) : 0;
     if (bark > 0 && enemy.hp > 0 && !c.result) {
@@ -399,7 +403,22 @@
     });
     announceGuard(c, ab.guard);
     if (p.hp > 0) maybeAnnounceFury(c, p);
+    holyJudge(c, enemy, ab.judged, null);
     return ab.dmg;
+  }
+
+  /** v3.223.0: Luz que juzga (ángel): la luz que frenó el golpe quema al que lo dio. */
+  function holyJudge(c, enemy, amount, capE) {
+    if (!(amount > 0) || !enemy || enemy.hp <= 0 || c.result) return;
+    enemy.hp = Math.max(0, enemy.hp - amount);
+    const E = capE || enemy.displayName;
+    addLog(c, 'system', {
+      text: `Luz que juzga: ${enemy.displayName} recibe ${amount} de daño.`,
+      passive: 'bendicion', target: enemy.displayName, dmg: amount, hpAfter: enemy.hp, hpMax: enemy.maxHp,
+      fx: { kind: 'tick', target: fxKey(enemy), amount, effect: 'sun', passive: 'bendicion' },
+      say: { text: `La luz que te cuida le devuelve el golpe a ${E}: ${amount} de daño.`, tone: 'good' },
+    });
+    if (enemy.hp <= 0) enemyDown(c, enemy, 'thorns');
   }
 
   function hurtPet(c, enemy, dmg, opts = {}) {

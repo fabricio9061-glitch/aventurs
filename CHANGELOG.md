@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.223.0
+
+- Pedido de Anibal: el ángel perdía siempre contra los jefes altos.
+- Nueva parte de la Bendición divina, **Luz que juzga**: lo que frenan tu Bendición y tus escudos de luz (Escudo de fe, Escudo celestial, Muralla del cielo) le pega al que te golpeó. Devuelve el 20% de lo frenado en el nivel 20 y sube 1% por nivel (50% en el 50). Cuanto más aguanta el ángel, más castiga.
+- Desde el nivel 18, la Bendición frena un poco más del próximo golpe (antes se quedaba en 5 aunque los jefes peguen 70).
+- La prueba de jefes ahora juega al ángel como un soporte de verdad: no tira curas grandes con la vida casi llena ni pone un escudo arriba de otro.
+
 ## 3.221.0
 
 - Pedido de Anibal: las ventanas de Grupo, Menú, Magia y Comercio abrían lentas.

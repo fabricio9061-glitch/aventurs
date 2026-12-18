@@ -151,7 +151,7 @@
     const ab = P() ? P().absorbHit(c, p, dmg, opts) : { dmg, passive: null };
     const gd = A.ItemFx ? A.ItemFx.guard(c, p, ab.dmg) : { dmg: ab.dmg, tag: null };
     // v3.11: cuánto sacó la Piel de roca y cuánto frenó la Bendición divina (para contarlo)
-    return { dmg: gd.dmg, passive: ab.passive, guard: gd.tag, absorbed: ab.absorbed || 0, roca: ab.roca || 0, blessed: ab.blessed || 0, blessBy: ab.blessBy || null };
+    return { dmg: gd.dmg, passive: ab.passive, guard: gd.tag, absorbed: ab.absorbed || 0, roca: ab.roca || 0, blessed: ab.blessed || 0, blessBy: ab.blessBy || null, judged: ab.judged || 0 };
   }
 
   /** Cuenta lo que hizo un objeto que te salvó (después del golpe). */
