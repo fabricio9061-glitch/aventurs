@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.182.0 — Invisible de verdad
+
+- Pedido de Anibal: "usa un ataque que dice que es inmune por un turno y no lo es". Vuelo de dragón (y las pociones y pergaminos de invisibilidad) solo paraban los golpes comunes: los alientos, temblores, hechizos y miradas de las criaturas te alcanzaban igual. Ahora, mientras estás invisible, tampoco te encuentran: no te hacen daño ni te dejan estados.
+
 ## Versión 3.181.1 — Precios con tres monedas en la tienda
 
 - Pedido de Anibal: en la tienda (por ejemplo, Brunhild la herrera), los objetos que cuestan oro, plata y cobre tenían el precio cortado o pisado con la tarjeta de al lado, y la grilla se podía correr de costado. Ahora las monedas que no entran bajan al renglón de abajo y nada se sale de la tarjeta.
