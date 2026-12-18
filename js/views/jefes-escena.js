@@ -195,6 +195,19 @@
       l: 'Antes de todo, había silencio', mode: 'float', pose: 'float',
       scene: () => el('sc-vortex') + many('sc-drain', 12) + many('sc-twinkle sc-star', 10, { y: (k) => 4 + Math.round(rnd(k, 6) * 30) }),
     },
+    // v3.190.0: los tres del Reino de Nácar (el fondo ya es el dibujo de su guarida)
+    bastiron: {
+      l: 'Lleva mil años con la torre a cuestas', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-bubble', 14, { y: () => 100 }) + many('sc-fall sc-dust', 8),
+    },
+    reina_ahogada: {
+      l: 'Canta para que bajes con ella', mode: 'float', pose: 'float',
+      scene: () => many('sc-rise sc-bubble', 16, { y: () => 100 }) + many('sc-twinkle sc-star', 8, { y: (k) => 6 + Math.round(rnd(k, 3) * 40) }),
+    },
+    thalvorn: {
+      l: 'La tinta despierta', mode: 'feet', pose: 'giant',
+      scene: () => el('sc-vortex') + many('sc-drain', 10) + many('sc-rise sc-bubble', 12, { y: () => 100 }),
+    },
     // v3.190.0: los tres del Jardín de los Titanes (el fondo ya es el dibujo de su guarida)
     reina_roja: {
       l: 'Mil hijas le obedecen', mode: 'feet', pose: 'giant',
