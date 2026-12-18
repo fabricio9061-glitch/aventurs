@@ -63,7 +63,8 @@
     }
     // v3.3: cada uno con su taller (los herreros, forja y encantamiento; algunos, alquimia)
     const ws = workshopsOf(npc);
-    if (ws.includes('forge') || ws.includes('enchant')) tabs.push({ id: 'craft', label: ws.includes('forge') ? 'Forjar' : 'Encantar', icon: ws.includes('forge') ? 'anvil' : 'arcane' });
+    // v3.194.0: todo herrero tiene su forja, aunque no sepa hacer nada: te dice adónde ir
+    if (ws.includes('forge') || ws.includes('enchant') || npc.role === 'blacksmith') tabs.push({ id: 'craft', label: ws.includes('forge') || !ws.includes('enchant') ? 'Forjar' : 'Encantar', icon: ws.includes('forge') || !ws.includes('enchant') ? 'anvil' : 'arcane' });
     if (ws.includes('alchemy')) tabs.push({ id: 'alchemy', label: 'Alquimia', icon: 'potion' });
     if (npc.services && npc.services.restCost != null) tabs.push({ id: 'inn', label: 'Posada', icon: 'tent' });
     // v3.20: en qué gastar la plata
@@ -825,17 +826,19 @@
   }
   function craftGroups(npc, only, inspect) {
     const ws = workshopsOf(npc);
-    // primero lo que ya podés hacer; después, por nivel
-    const sorted = (list) => list.slice().sort((a, b) => (inspect(b.id).ok - inspect(a.id).ok) || ((a.tier || 1) - (b.tier || 1)));
+    const here = (r) => ws.includes(r.workshop);
+    // primero lo que hace este; dentro, lo que ya podés hacer; después, por nivel
+    const sorted = (list) => list.slice().sort((a, b) => (here(b) - here(a)) || (inspect(b.id).ok - inspect(a.id).ok) || ((a.tier || 1) - (b.tier || 1)));
+    // v3.194.0: la forja muestra todo lo que se forja o encanta en el mundo, también lo que este no hace
     const groups = [
       ['forge', 'Forja', 'anvil', 'Forjar'], ['alchemy', 'Alquimia', 'potion', 'Preparar'], ['enchant', 'Encantamiento', 'arcane', 'Encantar'],
-    ].filter(([w]) => ws.includes(w) && (only === 'alchemy' ? w === 'alchemy' : w !== 'alchemy'))
+    ].filter(([w]) => (only === 'alchemy' ? w === 'alchemy' && ws.includes(w) : w !== 'alchemy'))
       .map(([w, label, ic, verb]) => ({
         w, label, ic, verb,
         recipes: sorted(A.Crafting.recipesForWorkshop(w).filter((r) => !r.boss)),
       }));
     if (only !== 'alchemy') {
-      const boss = A.Data.recipes.filter((r) => r.boss && ws.includes(r.workshop) && bossRecipeKnown(r));
+      const boss = A.Data.recipes.filter((r) => r.boss && r.workshop !== 'alchemy' && bossRecipeKnown(r));
       if (boss.length) groups.unshift({ w: 'boss', label: 'Botín de jefes', ic: 'trophy', verb: 'Forjar', recipes: sorted(boss) });
     }
     return groups.filter((g) => g.recipes.length);
@@ -844,9 +847,18 @@
     const slot = (player().inventory || []).find((s) => s.itemId === itemId);
     return slot ? slot.qty : 0;
   }
-  function craftDetail(r, verb, tab, inspect) {
+  /** v3.194.0: "Druss no puede hacer este objeto. Andá a lo de Grimbold, en Piedrahonda." */
+  function elsewhereNote(npc, r) {
+    const who = npc.name.split(' ')[0];
+    const m = A.Crafting.nearestMaker(r.workshop, npc.region, npc.id);
+    const what = r.workshop === 'enchant' ? 'Lo encanta' : 'Lo forja';
+    const where = m ? `${what} ${U().esc(m.npc.name)}${m.region ? `, en <b>${U().esc(m.region.name)}</b>` : ''}. Llevá los materiales allá.` : 'Nadie lo hace todavía.';
+    return `<div class="craft-elsewhere">${U().icon('map', 18)}<p><b>${U().esc(who)} no puede hacer este objeto.</b> ${where}</p></div>`;
+  }
+  function craftDetail(r, verb, tab, inspect, npc) {
     if (!r) return `<div class="shop-detail is-empty">${U().icon('anvil', 40)}<p>Tocá una receta para ver qué sale, qué te da y qué materiales faltan.</p></div>`;
-    const check = inspect(r.id);
+    const away = npc && !workshopsOf(npc).includes(r.workshop);
+    const check = away ? { ok: false, error: '' } : inspect(r.id);
     const ings = (r.ingredients || []).map((ing) => {
       const d = U().itemData(ing.itemId);
       const have = haveOf(ing.itemId);
@@ -858,34 +870,35 @@
         ${r.qty > 1 ? `<p class="shop-hint">Salen ${r.qty}.</p>` : ''}
         <div class="gains-title">Materiales · ${(r.ingredients||[]).filter(i=>haveOf(i.itemId)>=i.qty).length} de ${(r.ingredients||[]).length} reunidos</div>
         <ul class="craft-ings">${ings}</ul>
-        <div class="shop-buy-row">
+        ${away ? elsewhereNote(npc, r) : `<div class="shop-buy-row">
           <span class="shop-hint ${check.ok ? 'is-good' : ''}">${check.ok ? 'Tenés todo' : U().esc(check.error || 'Te faltan materiales')}</span>
           <button class="btn-primary" data-craft2="${U().esc(r.id)}" data-craft-tab="${tab}" ${check.ok ? '' : 'disabled'}>${verb}</button>
-        </div>
+        </div>`}
       </div>`;
   }
 
   /** Un renglón del taller, como en un libro de recetas: materiales → lo que sale. */
-  function recipeRow(r, g, picked, tab, inspect) {
-    const ok = inspect(r.id).ok;
+  function recipeRow(r, g, picked, tab, inspect, npc) {
+    const away = !workshopsOf(npc).includes(r.workshop);
+    const ok = !away && inspect(r.id).ok;
     const res = U().itemData(r.result) || { name: r.result };
     const ings = r.ingredients || [];
     const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
     const v = gearVerdict(r.result);
     const boss = r.boss ? (A.Data.getById('enemies', r.boss) || {}).name : '';
-    const cats = [g.w, ok ? 'ready' : '', !ok && missing === 1 ? 'near' : ''].filter(Boolean).join(' ');
+    const cats = [g.w, away ? 'away' : 'here', ok ? 'ready' : '', !ok && !away && missing === 1 ? 'near' : ''].filter(Boolean).join(' ');
     const slots = ings.map((ing) => {
       const d = U().itemData(ing.itemId) || { name: ing.itemId };
       const have = haveOf(ing.itemId);
       return `<span class="ix-slot ${have >= ing.qty ? 'is-ok' : 'is-miss'}" title="${U().esc(d.name)}: tenés ${have} de ${ing.qty}">${U().itemSprite(d, 24)}${ing.qty > 1 ? `<b class="num">${ing.qty}</b>` : ''}</span>`;
     }).join('<i class="ix-plus">+</i>');
     return `
-      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-mk-ingredients="${U().esc(ings.map(i => U().itemData(i.itemId)?.name || '').join(' '))}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
+      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${away ? 'is-away' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-mk-ingredients="${U().esc(ings.map(i => U().itemData(i.itemId)?.name || '').join(' '))}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${away ? ` (${U().esc(npc.name.split(' ')[0])} no lo hace)` : ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
         <span class="ix-ings">${slots}</span>
         <span class="ix-arrow">→</span>
         <span class="ix-out">${U().itemSprite(res, 32)}${r.qty > 1 ? `<b class="num">${r.qty}</b>` : ''}</span>
         <span class="ix-tx"><b>${U().esc(res.name)}</b><small>${boss ? `<em>${U().esc(boss)}</em> · ` : ''}${U().esc(subLine(r.result))}</small></span>
-        <span class="ix-mark">${verdictIc(v)}</span>
+        <span class="ix-mark">${away ? `<i class="ix-v is-away" title="Se hace en otro lado">${U().icon('map', 12)}</i>` : verdictIc(v)}</span>
       </button>`;
   }
 
@@ -899,25 +912,34 @@
     const groups = craftGroups(npc, only, inspect);
     const tab = only === 'alchemy' ? 'alchemy' : 'craft';
     const all = groups.flatMap((g) => g.recipes.map((r) => ({ r, g })));
-    const picked = all.find((x) => x.r.id === payload.sel) || all.find((x) => inspect(x.r.id).ok) || all[0] || null;
+    const ws = workshopsOf(npc);
+    const isHere = (x) => ws.includes(x.r.workshop);
+    const picked = all.find((x) => x.r.id === payload.sel) || all.find((x) => isHere(x) && inspect(x.r.id).ok) || all.find(isHere) || all[0] || null;
     const lead = only === 'alchemy'
       ? `<p class="npc2-note">${U().esc(npc.name.split(' ')[0])} te prepara pociones con lo que juntes al explorar y viajar (hierbas, flores, hongos).</p>`
       : '';
     if (!all.length) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
-    const ready = all.filter((x) => inspect(x.r.id).ok);
-    const near = all.filter((x) => !inspect(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
-    const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab, inspect)).join('');
+    const ready = all.filter((x) => isHere(x) && inspect(x.r.id).ok);
+    const near = all.filter((x) => isHere(x) && !inspect(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
+    const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab, inspect, npc)).join('');
+    const nHere = all.filter(isHere).length;
+    const who = npc.name.split(' ')[0];
     const cats = [
       { id: 'ready', label: 'Listos', icon: 'check', n: ready.length, cls: ready.length ? 'is-ready' : '' },
       { id: 'near', label: 'Casi', icon: 'hourglass', n: near.length },
+      ...(only === 'alchemy' || nHere === all.length ? [] : [
+        { sec: 'Quién lo hace' },
+        { id: 'here', label: `Lo hace ${who}`, icon: 'check', n: nHere },
+        { id: 'away', label: 'En otro lado', icon: 'map', n: all.length - nHere },
+      ]),
       { sec: 'Todo el taller' },
       ...groups.map((g) => ({ id: g.w, label: g.label, icon: g.ic, n: g.recipes.length })),
     ];
     const key = `<span><i class="ix-slot is-ok"></i>lo tenés</span><span><i class="ix-slot is-miss"></i>te falta</span>${ixKey(all.map((x) => x.r.result))}`;
     return indexBook({
       cats, rows, key,
-      detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab, inspect),
-      def: ready.length ? 'ready' : (groups[0] || {}).w,
+      detail: (lead ? `<div class="ix-lead">${lead}</div>` : '') + craftDetail(picked && picked.r, picked ? picked.g.verb : '', tab, inspect, npc),
+      def: ready.length ? 'ready' : nHere && nHere < all.length ? 'here' : (groups[0] || {}).w,
       cls: 'is-craft craft3 is-fit',
     });
   }
@@ -1431,6 +1453,8 @@
     }));
     overlay.querySelectorAll('[data-craft-sel]').forEach((b) => b.addEventListener('click', () => { reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craftSel }); revealDetail(); }));
     overlay.querySelectorAll('[data-craft2]').forEach((b) => b.addEventListener('click', () => {
+      const rec = A.Data.getById('recipes', b.dataset.craft2);
+      if (rec && !workshopsOf(npc).includes(rec.workshop)) return;
       const r = A.Crafting.craft(b.dataset.craft2);
       if (r.ok) { A.Bus.emit('inventory:changed'); reopen(cur, { tab: b.dataset.craftTab || 'craft', sel: b.dataset.craft2 }); }
       else if (r.error) toast(r.error, 'bad');
