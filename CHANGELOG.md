@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.196.1
+
+- Pedido de Anibal: **arreglo del bestiario**. Con el tope en nivel 50, las pestañas de niveles del costado no entraban y se cortaban arriba y abajo. Ahora se achican para que se vean las 50.
+
 ## 3.196.0
 
 - Pedido de Anibal: **la comparación con lo que tenés puesto muestra todo lo que cambia**, no solo armadura, defensa y maná. En las armaduras ahora suma **poder mágico**, **contra hechizos** (armadura mágica), **qué no te afecta** (fuego, frío...; avisa si perdés alguna) y la **mejora del herrero**. En las armas, lo **especial** del arma y la mejora del herrero.
