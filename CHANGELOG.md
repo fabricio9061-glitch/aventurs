@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.214.0
+
+- Pedido de Anibal: volver a poner el **Editor** para poder ver todo.
+- Vuelve el botón **Editor** (con el lápiz) en la barra de arriba, al lado de Bestiario, y en la pantalla de personajes. Como antes, solo lo ve la cuenta del dueño.
+- Es el mismo editor que se había sacado en la 3.101, con todo lo que se sumó desde entonces: 227 lugares, 401 criaturas, 71 habitantes, 18 razas, 200 misiones, 687 objetos, 264 armas, 137 armaduras, 261 recetas y 198 hechizos. El mapa del editor ya muestra el mundo entero (Cielo, Infierno, Espacio, nórdico, Camelot…).
+- Abrir una criatura tardaba unos 45 segundos (la prueba de combate medía las 400 criaturas). Ahora mide unas pocas de cada tipo y lo guarda: la primera vez tarda unos 4 segundos y después abre al toque.
+
 ## 3.213.0
 
 - Pedido de Anibal: terminar el Espacio que dejó ChatGPT. **Los 28 lugares que tenían candado ya se pueden jugar.**

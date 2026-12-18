@@ -113,6 +113,7 @@
           <div class="cc-top-actions">
             ${backChip()}
             ${accountChip()}
+            ${A.Views.Editor && (!A.Accounts || A.Accounts.canEdit()) ? '<button class="cc-editor-btn" data-action="open-editor">Editor</button>' : ''}
           </div>
         </header>
 
@@ -351,6 +352,8 @@
     }
     const create = rootEl.querySelector('#btn-create');
     if (create) create.addEventListener('click', onCreate);
+    const editorBtn = rootEl.querySelector('[data-action="open-editor"]');
+    if (editorBtn) editorBtn.addEventListener('click', () => { if (!A.Accounts || A.Accounts.canEdit()) A.Views.Editor.mount(rootEl); });
     const back = rootEl.querySelector('[data-action="back-hero"]');
     if (back) back.addEventListener('click', () => {
       const h = A.Accounts.slots().filter((x) => !x.active && !x.dead)[0];
