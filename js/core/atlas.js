@@ -90,7 +90,11 @@
     bosque_brocelianda:'mist forest stones wisps', capilla_verde:'mist forest cave vines', lago_dama:'dawn lake island reeds',
     colinas_gales:'storm hills cliff rocks', pozo_vortigern:'fire stone cave smoke', tierra_baldia:'storm heath snags debris',
     abadia_glaston:'dusk meadow temple lamps', castillo_grial:'ghost stone ruin pillars', brumas_avalon:'moon lake island stones',
-    torre_morgana:'dusk clouds spire runes', llanura_camlann:'blood heath tents flag', campo_camlann:'blood heath snags ash'
+    torre_morgana:'dusk clouds spire runes', llanura_camlann:'blood heath tents flag', campo_camlann:'blood heath snags ash',
+    // v3.225.0: las guaridas de Asgard tenían el dibujo de su tipo en la ficha
+    copa_eterna:'dawn forest oak floating', santuario_vanir:'sunrise forest shrine bloom', palacio_luz:'sky clouds castle lights',
+    gran_forja_enana:'fire stone forge sparks', camara_destino:'mist forest well runes', torre_vigilante:'sky clouds spire aurora',
+    salon_caidos:'amber clouds temple braziers', trono_dioses:'amber clouds throne banners'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

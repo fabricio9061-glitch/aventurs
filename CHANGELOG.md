@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.225.0
+
+- Pedido de Anibal: en la ficha de los lugares (a la derecha del mapa) y en los viajes, el diario y los encuentros, muchos lugares nuevos mostraban el dibujo genérico del camino con el cartel.
+- Ahora muestran el mismo dibujo que su círculo en el mapa: el Vacío, Nácar, el Jardín de los Titanes, El Otro Lado, el norte, Asgard, el Cielo, Camelot, el Infierno y el Espacio.
+- Las 8 guaridas de Asgard (Copa del Árbol Eterno, Santuario de los Vanir, Palacio de la Luz, Gran Forja Enana, Cámara del Destino, Torre del Vigilante, Salón de los Caídos y Trono de los Dioses) tienen dibujo propio.
+
 ## 3.223.0
 
 - Pedido de Anibal: el ángel perdía siempre contra los jefes altos.
