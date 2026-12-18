@@ -3,6 +3,7 @@
 
    Cada raza tiene su escuela (12 de magia) o su disciplina (6 de guerrero)
    con siete poderes: el de nacimiento y los de los niveles 5, 9, 13, 17, 21 y 25.
+   v3.188.0: y tres más en el 29, 33 y 37 (los enseña el maestro, pagando).
      - Niveles 5, 13 y 21: los enseña su maestro (se pagan).
      - Niveles 9, 17 y 25: el maestro te pone una prueba (misión). Al entregarla, te lo enseña.
    v3.14: es la única magia que hay: los sabios ya no enseñan hechizos comunes y los
@@ -23,9 +24,9 @@
 (function (A) {
   'use strict';
 
-  const RANKS = [5, 9, 13, 17, 21, 25];
+  const RANKS = [5, 9, 13, 17, 21, 25, 29, 33, 37]; // v3.188.0: + 29, 33 y 37 (tope 40)
   /** v3.14: los que enseña el maestro pagando; los demás (9, 17, 25) se ganan con una prueba. */
-  const PAID = [5, 13, 21];
+  const PAID = [5, 13, 21, 29, 33, 37]; // v3.188.0: los de 29, 33 y 37 también los enseña pagando
   const isPaid = (rank) => PAID.includes(rank);
   /** La prueba de cada nivel (la de 9 es la de la v3.13). */
   function trialOf(sc, rank) { return !sc ? null : rank === 9 ? sc.trial : rank === 17 ? sc.trial17 : rank === 25 ? sc.trial25 : null; }
@@ -241,7 +242,7 @@
   function toast(text) {
     if (A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(text, 'good', 'book');
   }
-  /** Al llegar al nivel 5, 9, 13, 17, 21 o 25: tu maestro te espera. */
+  /** Al llegar al nivel 5, 9, 13, 17, 21, 25, 29, 33 o 37: tu maestro te espera. */
   function onLeveled(ev) {
     const p = A.State && A.State.player;
     const lv = ev && ev.newLevel;

@@ -261,6 +261,9 @@
       say: 'Sos el alfa: saltás primero y la manada te sigue.' },
   );
 
+  // v3.188.0: las de los niveles 29, 33 y 37 (js/data/seed-poderes-40.js)
+  const ALTO = (A.Seed && A.Seed.techAlto) || {};
+  for (const race of Object.keys(ALTO)) if (DISC[race]) for (const t of ALTO[race]) if (!DISC[race].some((x) => x.id === t.id)) DISC[race].push(t);
   const DISC_BY_ID = {};
   for (const race of Object.keys(DISC)) for (const t of DISC[race]) DISC_BY_ID[t.id] = Object.assign(t, { race });
 

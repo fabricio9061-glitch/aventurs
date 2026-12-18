@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.188.0
+
+- Pedido de Anibal: **tres poderes nuevos para cada raza, en los niveles 29, 33 y 37** (54 en total). Cada uno sigue el estilo de su raza: por ejemplo, el ángel suma Escudo celestial, Luz redentora y Ascensión; el orco, Carnicería, Grito sangriento y Señor de la guerra; el gnomo, Rayo iónico, Torreta pesada y Tormenta perfecta.
+- Los enseña tu maestro, pagando, al llegar a cada nivel. En el libro de magia y en la ventana del maestro ya aparecen, con su dibujo.
+
 ## 3.187.0
 
 - Pedido de Anibal: **el nivel máximo sube de 25 a 40** (para vos, tu mascota y las criaturas). Del 25 al 40 cada nivel pide un poco más de experiencia que el anterior.
