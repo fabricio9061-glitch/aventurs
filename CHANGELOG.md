@@ -9,6 +9,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Las 8 guaridas de Asgard (Copa del Árbol Eterno, Santuario de los Vanir, Palacio de la Luz, Gran Forja Enana, Cámara del Destino, Torre del Vigilante, Salón de los Caídos y Trono de los Dioses) tienen dibujo propio.
 - Esas 8 guaridas y los 7 círculos de los pecados tienen ahora **su propio fondo de pelea** (antes usaban el de la zona de al lado): el nido de Ratatöskr, el huerto de Freyr, el palacio de cristal, la forja de Sindri, la rueca de las Nornas, el cuerno de Heimdall, la arena de las valquirias, el trono de Odín, el torbellino, el fango, las rocas de oro, la laguna negra, la niebla, el muro de ojos y la torre de mármol negro.
 - Los seis coros del Cielo (Arcángeles, Principados, Potestades, Virtudes, Tronos y Querubines) también tienen su propio fondo de pelea.
+- Las figuras de los 8 jefes de Asgard y los 7 pecados estaban a la mitad del tamaño de los demás jefes y se veían pixeladas en la pelea. Ahora están en grande (mismo dibujo). Los pecados dejaron de parpadear por ahora, porque esos cuadros eran del dibujo chico.
 
 ## 3.224.0
 
