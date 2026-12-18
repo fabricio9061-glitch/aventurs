@@ -35,7 +35,7 @@
       ...[path[i - 1], path[i + 1]].filter(Boolean)];
   });
 
-  // v3.207.0: cada coro tiene su guardián. Para pasar al coro siguiente hay que haberle
+  // v3.208.0: cada coro tiene su guardián. Para pasar al coro siguiente hay que haberle
   // ganado al del coro donde estás (una vez alcanza). Si ya estuviste del otro lado, queda abierto.
   const guards = ['angel_coro', 'arcangel', 'principado', 'potestad', 'virtud', 'dominacion', 'trono', 'querubin', 'serafin'];
   path.forEach((id, i) => {

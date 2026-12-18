@@ -145,7 +145,7 @@
       }
     }
 
-    // 6. v3.207.0: guardianes. Para pasar hay que haberle ganado a alguno (el Cielo, el Infierno).
+    // 6. v3.208.0: guardianes. Para pasar hay que haberle ganado a alguno (el Cielo, el Infierno).
     //    Si ya estuviste en el lugar, queda abierto (las partidas avanzadas no pierden el camino).
     if (Array.isArray(conds.requiredDefeats) && conds.requiredDefeats.length > 0) {
       const been = new Set((State().world && State().world.visited) || []).has(region.id);
