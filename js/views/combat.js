@@ -1242,7 +1242,7 @@
               });
             }
             if (!tq) return '';
-            return btn('technique', icon(tq.icon, 32), tq.name, {
+            return btn('technique', A.PowerArt && A.PowerArt.has(tq.id) ? A.PowerArt.html(tq.id, 32) : icon(tq.icon, 32), tq.name, {
               cls: tq.used ? '' : 'is-power',
               disabled: off || tq.used,
               title: tq.used ? 'Ya la usaste en esta pelea' : tq.text,

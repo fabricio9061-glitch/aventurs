@@ -67,3 +67,4 @@
 .gr-passive span{grid-column:2;grid-row:2}
 @media(min-width:681px){.gr-grid:has(.gr-choice:nth-child(9):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:680px){.gr-grid:has(.gr-choice:nth-child(9):last-child) .gr-passive{display:flex;grid-column:auto;text-align:center;padding:4px}}
+.pw-glyph{display:inline-block;vertical-align:middle;filter:drop-shadow(0 1px 1px #0008)}

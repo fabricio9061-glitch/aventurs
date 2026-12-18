@@ -34,22 +34,8 @@
     return out.join('');
   }
 
-  // Primera miniatura: pasiva. Las demás siguen el orden de la escuela.
-  const plates = {
-    humano:[25,0,26,22,30,5,29,21], elfo:[30,30,24,22,2,13,18,1],
-    mediano:[29,2,14,24,33,22,31,25], draconido:[3,12,5,23,27,4,18,3],
-    vampiro:[34,4,25,19,0,27,12,34], enano:[32,5,32,24,8,26,23,33],
-    orco:[6,6,27,26,8,4,12,5], robot:[7,10,24,21,7,5,18,23],
-    goliat:[8,26,22,32,8,5,23,12], minotauro:[9,9,8,22,27,12,32,33],
-    gnomo:[21,10,7,22,18,24,0,23], alienigena:[11,18,19,20,0,22,21,11],
-    infernal:[12,12,16,23,3,19,0,33], angel:[13,33,28,5,24,18,29,13,22],
-    hada:[14,29,22,1,0,14,18,19], licantropo:[1,15,2,1,27,26,4,16],
-    elfo_oscuro:[16,34,31,16,2,19,0,22], driade:[17,17,28,5,35,2,4,27,29]
-  };
   const elements={arcane:'arcana',light:'de luz',nature:'natural',fire:'de fuego',shadow:'de sombra',holy:'sagrada',ice:'de hielo',water:'de agua',earth:'de tierra',air:'de aire',lightning:'eléctrica'};
-  function glyph(n) {
-    return `<i class="gr-glyph" aria-hidden="true" style="background-position:${n%6*20}% ${Math.floor(n/6)*20}%"></i>`;
-  }
+  const glyph = (n) => A.PowerArt.glyph(n);
   function status(r,fem) {
     const tutor=fem?'tu maestra':'tu maestro';
     const fee=r.price ? ' · '+(A.Currency?.formatPrice(r.price)||r.price+' de cobre') : '';
@@ -83,16 +69,16 @@
     const T=A.Techniques, S=A.Schools, sc=S.forPlayer(p);
     const rows=S.powers(p), master=S.masterOf(p.raceId);
     const fem=/^Maestra/.test(master?.roleName||'');
-    const art=plates[p.raceId]||[];
-    rows.forEach((r,i)=>r.tile=art[i+1]??25);
+    // v3.180.0: el mismo dibujo que en la pelea (js/core/poder-arte.js)
+    rows.forEach((r)=>r.tile=A.PowerArt.tile(r.data||r.id));
     for(const id of p.spells||[]){
       if(rows.some(r=>r.id===id))continue;
       const data=A.Data.getById('spells',id);
-      if(data)rows.push({id,data,kind:'spell',text:data.description||'',state:'known',name:data.name,tile:{fire:12,light:33,shadow:16,holy:13,nature:17}[data.school]??25});
+      if(data)rows.push({id,data,kind:'spell',text:data.description||'',state:'known',name:data.name,tile:A.PowerArt.tile(data)});
     }
     const passive=A.Passives.info(p);
     const powers=rows.slice();
-    if(passive)powers.push({kind:'passive',state:'known',data:passive,name:passive.name,text:passive.text,tile:art[0]??29});
+    if(passive)powers.push({kind:'passive',state:'known',data:passive,name:passive.name,text:passive.text,tile:A.PowerArt.passiveTile(p.raceId)});
     if(!powers.length)return '<p>No hay habilidades para mostrar.</p>';
     const active=Math.max(0,powers.findIndex(r=>r.state==='known'));
     const magic=p.hasMagic, max=magic?p.maxMana:T.energyMax(p);
