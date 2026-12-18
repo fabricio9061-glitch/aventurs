@@ -1315,11 +1315,9 @@
     "jefe-mordred": "campo_camlann"
 };
   // Los coros comparten los paisajes de su tramo del Cielo.
-  const skyScenes = new Map([
-    ['arcangeles','puertas_cielo'], ['principados','puertas_cielo'],
-    ['potestades','salones_luz'], ['virtudes','salones_luz'],
-    ['tronos','empireo'], ['querubines','empireo'],
-  ]);
+  // v3.225.0: los seis coros ya tienen su propio fondo (antes usaban el de Puertas, Salones o Empíreo)
+  const skyScenes = new Map();
+  ['arcangeles', 'principados', 'potestades', 'virtudes', 'tronos', 'querubines'].forEach((id) => landscapes.add(id));
   function landscape(kind, seed) {
     if (skyScenes.has(seed)) return skyScenes.get(seed);
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];

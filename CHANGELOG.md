@@ -8,6 +8,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Ahora muestran el mismo dibujo que su círculo en el mapa: el Vacío, Nácar, el Jardín de los Titanes, El Otro Lado, el norte, Asgard, el Cielo, Camelot, el Infierno y el Espacio.
 - Las 8 guaridas de Asgard (Copa del Árbol Eterno, Santuario de los Vanir, Palacio de la Luz, Gran Forja Enana, Cámara del Destino, Torre del Vigilante, Salón de los Caídos y Trono de los Dioses) tienen dibujo propio.
 - Esas 8 guaridas y los 7 círculos de los pecados tienen ahora **su propio fondo de pelea** (antes usaban el de la zona de al lado): el nido de Ratatöskr, el huerto de Freyr, el palacio de cristal, la forja de Sindri, la rueca de las Nornas, el cuerno de Heimdall, la arena de las valquirias, el trono de Odín, el torbellino, el fango, las rocas de oro, la laguna negra, la niebla, el muro de ojos y la torre de mármol negro.
+- Los seis coros del Cielo (Arcángeles, Principados, Potestades, Virtudes, Tronos y Querubines) también tienen su propio fondo de pelea.
 
 ## 3.224.0
 
