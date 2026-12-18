@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.219.0
+
+- Pedido de Anibal: no le gustaba la figura de **El que mira desde afuera** (jefe del Ojo del Universo, Espacio). Quería un ser cósmico tipo gusano gigante con tentáculos llenos de ojos que se come una estrella, con horror cósmico.
+- Figura nueva hecha con Higgsfield usando de modelo figuras del juego (la Sierpe y el Horror del vacío) para que tenga el mismo pixel art: un gusano enorme de cielo estrellado cuya cabeza es una maraña de tentáculos con ojos rojos estrujando un sol. Anibal eligió esta entre cuatro.
+- En el mapa, su ficha redonda muestra la cabeza con el sol.
+
 ## 3.217.0
 
 - Pedido de Anibal: en el mapa del Editor, al hacer zoom la vista se iba a la derecha. Tiene que ser como el mapa normal.
