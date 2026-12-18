@@ -15,3 +15,20 @@
 :has(> .modal-overlay) > .game-shell *::after {
   animation-play-state: paused !important;
 }
+
+/* v3.221.0 — Pedido de Anibal: Grupo, Menú, Magia y Comercio seguían lentas.
+   Esas ventanas ya dejaban quieto lo de atrás, pero tienen adentro algo que se mueve
+   (la figura del personaje o del NPC, o la ruedita de "Conectando…"). Cualquier cosa
+   que se mueve encima del fondo borroso obliga a rehacer el borroso en cada cuadro
+   (medido: ~17 cuadros por segundo). Las figuras de adentro quedan quietas, y mientras
+   gira la ruedita el fondo se oscurece en vez de ponerse borroso. Así van a 60. */
+.modal-overlay .px-anim,
+.modal-overlay .px-anim *,
+.modal-overlay .px-anim *::before,
+.modal-overlay .px-anim *::after {
+  animation-play-state: paused !important;
+}
+.modal-overlay:has(.pt-spinner) {
+  backdrop-filter: none;
+  background: rgba(8, 5, 2, 0.84);
+}
