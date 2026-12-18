@@ -50,7 +50,7 @@
           <div class="shell-brand">
             <span class="brand-icon">${A.UI ? A.UI.icon('swords', 26) : ''}</span>
             <span class="brand-name">Aventurs</span>
-            <span class="version-pill" title="Versión del juego">v3.182.1</span>
+            <span class="version-pill" title="Versión del juego">v3.183.1</span>
           </div>
           ${tabs.length > 1 ? `
             <nav class="shell-nav">

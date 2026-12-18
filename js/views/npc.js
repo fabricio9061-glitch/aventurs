@@ -377,6 +377,9 @@
       else if (mana) out.push({ icon: 'spark', text: `+${mana} de maná máximo, pero solo si usás magia (a vos no te sirve).`, bad: true });
       const RES = { fire: 'el fuego', cold: 'el frío', shock: 'los rayos', poison: 'el veneno', bleed: 'el sangrado' };
       if (Array.isArray(d.resist) && d.resist.length) out.push({ icon: 'shield', text: `${d.resist.map((t) => RES[t] || t).join(' y ').replace(/^./, (c) => c.toUpperCase())} no te afecta.` });
+      const asp = A.Balance.armorSpellPower ? A.Balance.armorSpellPower(d) : 0; // v3.183.0
+      if (asp && p.hasMagic) out.push({ icon: 'spell', text: `+${asp} de poder mágico: tus hechizos (y lo que suma tu magia) pegan más.` });
+      else if (asp) out.push({ icon: 'spell', text: `+${asp} de poder mágico, pero solo si usás magia (a vos no te sirve).`, bad: true });
       if (d.magic && A.Balance.SPELL_WARD) out.push({ icon: 'arcane', text: `Armadura mágica: los hechizos de las criaturas te hacen un ${Math.round(A.Balance.SPELL_WARD * 100)}% menos.` }); // v3.32.0
       extraGains(out, p, d, 'armor'); // v3.31.1
       const weaponNow = p.equipment.weapon ? A.Data.getById('weapons', p.equipment.weapon) : null;
