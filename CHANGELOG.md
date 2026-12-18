@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.184.0
+
+- Pedido de Anibal: **un mundo nuevo, El Vacío** (nivel 21 a 25). Una nada antigua y con hambre que quiere borrar el reino. Se entra desde el Fin del Mundo o el Trono del Vacío.
+- Seis zonas: Umbral del Vacío, Islas a la Deriva, Jardín de los Ecos, Mar de la Nada y Corazón del Vacío, más el Faro de la Última Luz, el campamento de la resistencia en el borde (el vacío no tiene pueblos).
+- Once criaturas del vacío nuevas y tres jefes: **Nhalia, la Tejedora del Vacío** (22), **Ommoth, el Leviatán de la Nada** (24) y **El Primer Silencio** (25), cada uno con su guarida, su fase con media vida y sus trofeos (con recetas).
+- Seis misiones (empiezan con Seren en el Bastión del Alba, después de vencer al Devorador), tres personas en el Faro (farera, herrero y cartógrafo), armas y armaduras nuevas.
+- Todo con figuras y fondos de pelea en estilo B, y el Vacío tiene su propia tierra en el mapa.
+
 ## 3.183.4
 
 - Pedido de Anibal: en el mapa ningún jefe queda cortado por el círculo (cola del leviatán, cabeza de Tsunagor).

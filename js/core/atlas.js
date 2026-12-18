@@ -53,7 +53,11 @@
     aldea_muralla:'dawn sea wall pier', selva_colosal:'jungle forest oak vines',
     cienaga_huesos:'mist swamp ribs reeds', crater_luminoso:'ghost hills nest pods',
     costa_titanes:'storm sea island spikes', cumbre_simio:'sunrise peaks skull rocks',
-    bahia_abismo:'moon sea vortex eyes'
+    bahia_abismo:'moon sea vortex eyes',
+    umbral_vacio:'void clouds cliff stars', faro_vacio:'void clouds spire lights',
+    islas_deriva:'void clouds island floating', jardin_ecos:'ghost heath ruin wisps',
+    mar_nada:'void sea island eyes', corazon_vacio:'void space rift eclipse',
+    nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={
