@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.183.4
+
+- Pedido de Anibal: en el mapa ningún jefe queda cortado por el círculo (cola del leviatán, cabeza de Tsunagor).
+
 ## 3.183.3
 
 - Pedido de Anibal: en el mapa los jefes se ven enteros y sobre un fondo claro, así se distinguen bien.
