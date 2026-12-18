@@ -750,7 +750,7 @@
       const what = s.damage ? `${s.damage} de daño${s.area ? (s.maxTargets ? ` a ${s.maxTargets}` : ' a todos') : ''}` : s.heal ? `cura ${s.heal}${s.selfOnly ? ' (solo a vos)' : ''}` : '';
       const meta = `${what ? `${what} · ` : ''}${cost} de maná${s.cooldown ? ` · cada ${s.cooldown} turnos` : ''}${s.damage ? (s.sure ? ' · no falla' : ' · puede fallar') : ''}`;
       const state = known ? 'known' : noRace ? 'race' : canPay ? 'learn' : 'money';
-      const icon = (n) => (A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: n }) : '');
+      const icon = (n) => (A.PowerArt ? A.PowerArt.html(s, n) : A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: n }) : '');
       const action = known ? `<span class="pk-done">${U().icon('check', 16)} Ya lo sabés</span>`
         : noRace ? `<span class="pk-done is-off">${U().icon('lock', 16)} Tu raza no lo puede aprender</span>`
           : `<span class="pk-price">${U().price(price, 18)}</span><button class="btn-primary" data-learn="${U().esc(s.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'No te alcanza'}</button>`;
@@ -770,7 +770,7 @@
     const sc = A.Schools ? A.Schools.of(npc.school) : null;
     if (!sc || sc.race !== p.raceId) return `<p class="muted">Enseña a otra raza.</p>`;
     const rows = A.Schools.powers(p);
-    const ic = (r, n) => (r.kind === 'spell' && A.ItemSprites ? A.ItemSprites.spellIcon(r.data, { size: n }) : U().icon(r.data.icon || 'swords', n));
+    const ic = (r, n) => (A.PowerArt && (r.kind === 'spell' || A.PowerArt.has(r.data.id)) ? A.PowerArt.html(r.data, n) : r.kind === 'spell' && A.ItemSprites ? A.ItemSprites.spellIcon(r.data, { size: n }) : U().icon(r.data.icon || 'swords', n));
     const objOf = (r) => { const q = r.trial && A.Quests ? A.Quests.get(r.trial) : null; return q && q.objectives && q.objectives[0] ? (q.objectives[0].text || '') : ''; };
     const items = rows.map((r) => {
       const rankTxt = r.rank === 1 ? 'De nacimiento' : `Nivel ${r.rank}`;

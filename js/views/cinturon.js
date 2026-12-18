@@ -67,24 +67,8 @@
     if (t === 'buff' || s.partyBuff || t === 'shield' || s.summon || s.ward || s.firePact) return 'Protegerte'; // v3.177.0: torreta, árbol, escudo de fe y pacto
     return 'Contra ellos';
   }
-  // La miniatura reutiliza el casco de batalla, sin animación ni destello.
-  let shipIcon = '';
-  function spellIcon(s, size) {
-    if (['senal_orbital','bombardeo_orbital'].includes(s.id) && A.BattleArt?.mountShip) {
-      if (!shipIcon) {
-        const box = document.createElement('span');
-        // v3.165.1: la nave ahora puede venir como <img> (efectos B) y no como <canvas>; si falla, ícono común
-        try {
-          if (A.BattleArt.mountShip(box)) {
-            const el = box.querySelector('canvas, img');
-            shipIcon = el ? (el.toDataURL ? el.toDataURL() : el.getAttribute('src') || '') : '';
-          }
-        } catch (e) { shipIcon = ''; }
-      }
-      if (shipIcon) return `<img class="cbt-ship" alt="" src="${shipIcon}" width="${size}">`;
-    }
-    return A.CombatIcons?.spell(s, size) || A.ItemSprites?.spellIcon?.(s, {size}) || '';
-  }
+  // v3.180.0: el mismo dibujo que en el libro de magia (js/core/poder-arte.js)
+  const spellIcon = (s, size) => A.PowerArt ? A.PowerArt.html(s, size) : (A.ItemSprites?.spellIcon?.(s, {size}) || '');
   function spells() {
     const P = p();
     return A.Combat.availableSpells().map((s) => {

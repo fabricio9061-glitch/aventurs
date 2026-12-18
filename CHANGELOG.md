@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.180.0 — Cada poder con el mismo dibujo en todos lados
+
+- Pedido de Anibal: "los dibujos son diferentes". La barra de hechizos de la pelea y el libro de magia mostraban dibujos distintos para el mismo poder (por ejemplo, Señal orbital era un planeta en el libro y la nave en la pelea, y Abducción tenía el mismo rayo que Rayo de plasma).
+- Ahora cada hechizo y cada técnica tiene un solo dibujo (las láminas del libro de magia) y se usa igual en el libro, la barra de pelea, la lista de hechizos y técnicas, el botón de la técnica de nacimiento, el maestro y la creación del personaje.
+- Los poderes nuevos tienen un dibujo que va con lo que hacen y ninguna raza repite dibujo entre sus poderes: Abducción es la nave, Bombardeo orbital el meteoro, Torreta tesla el núcleo, Pacto de fuego la gota de sangre, Escudo de fe el escudo, Espejismo la burbuja, Árbol guardián el árbol, Nube de murciélagos el murciélago, Vuelo de dragón las alas, Cambiazo el escudo, Sobrecarga el sol, Encierro el puño y Forma de lobo las garras, entre otros.
+
 ## Versión 3.179.0 — Técnicas con identidad: enano, orco, robot, goliat, minotauro y licántropo
 
 - Pedido de Anibal: tercera tanda. Las técnicas que eran "un golpe más fuerte" pasan a hacer algo propio de cada raza.

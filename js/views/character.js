@@ -71,7 +71,7 @@
     ].filter(Boolean).join(' · ');
     return `
       <div class="cc-passive cc-spell">
-        <span class="cc-passive-icon">${A.ItemSprites ? A.ItemSprites.spellIcon(spell, { size: 32 }) : ''}</span>
+        <span class="cc-passive-icon">${A.PowerArt ? A.PowerArt.html(spell, 32) : A.ItemSprites ? A.ItemSprites.spellIcon(spell, { size: 32 }) : ''}</span>
         <span class="cc-passive-body">
           <span class="cc-passive-label">Hechizo de nacimiento</span>
           <span class="cc-passive-name">${esc(spell.name)}</span>

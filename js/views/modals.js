@@ -295,7 +295,7 @@
               const dmgStr = s.damage ? `${s.damage} daño` : s.heal ? `${s.heal} cura` : '';
               return `
                 <div class="learn-row ${known ? 'is-known' : ''}">
-                  <div class="learn-icon">${A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: 28 }) : ''}</div>
+                  <div class="learn-icon">${A.PowerArt ? A.PowerArt.html(s, 28) : A.ItemSprites ? A.ItemSprites.spellIcon(s, { size: 28 }) : ''}</div>
                   <div class="learn-info">
                     <div class="learn-name">${A.Utils.escapeHtml(s.name)}</div>
                     <div class="learn-meta dim">${dmgStr}${dmgStr ? ' · ' : ''}Maná ${s.manaCost} · Nivel ${s.tier}</div>
@@ -1312,7 +1312,7 @@
             const waitTxt = !info.ready ? (info.quickUsed ? '<b class="combat-spell-wait">Ya usaste uno rápido en este turno</b> · ' : `<b class="combat-spell-wait">Listo en ${info.wait} ${info.wait === 1 ? 'turno' : 'turnos'}</b> · `) : (s.quick ? '<b class="combat-spell-quick">Rápido: no gasta el turno</b> · ' : '');
             return `
               <button class="combat-spell-row ${can ? '' : 'is-disabled'}" data-cast-spell="${A.Utils.escapeHtml(s.id)}" ${can ? '' : 'disabled'}>
-                <span class="combat-spell-icon">${A.ItemSprites && A.ItemSprites.spellIcon ? A.ItemSprites.spellIcon(s, { size: 32 }) : ''}</span>
+                <span class="combat-spell-icon">${A.PowerArt ? A.PowerArt.html(s, 32) : A.ItemSprites && A.ItemSprites.spellIcon ? A.ItemSprites.spellIcon(s, { size: 32 }) : ''}</span>
                 <span class="combat-spell-info">
                   <span class="combat-spell-name">${A.Utils.escapeHtml(s.name)}</span>
                   ${spellDescLine(s)}
@@ -1358,7 +1358,7 @@
     const disc = A.Combat.disciplineInfo ? A.Combat.disciplineInfo() : [];
     const row = (id, iconName, name, text, can, meta) => `
       <button class="combat-spell-row ${can ? '' : 'is-disabled'}" data-use-tech="${esc(id)}" ${can ? '' : 'disabled'}>
-        <span class="combat-spell-icon">${ic(iconName, 32)}</span>
+        <span class="combat-spell-icon">${A.PowerArt && A.PowerArt.has(id) ? A.PowerArt.html(id, 32) : ic(iconName, 32)}</span>
         <span class="combat-spell-info">
           <span class="combat-spell-name">${esc(name)}</span>
           <span class="combat-spell-desc">${esc(text)}</span>
