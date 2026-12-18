@@ -1,6 +1,6 @@
 # El Espacio y Marte
 
-**Boceto aprobado para Aventurs.** El mapa propone 32 ubicaciones y 36 caminos. Esta entrega guarda el diseño para su implementación posterior. La versión jugable sigue en v3.204.0.
+**Diseño integrado al mapa en v3.205.0.** Cuatro destinos ya permiten viajar. Los otros 28 se muestran con candado y caminos tenues en la capa visual. Los 36 tramos de la tabla corresponden al diseño completo.
 
 ![Cinco sectores del Espacio conectados por la Luna Rota](Aventurs-Marte.svg)
 
@@ -69,5 +69,7 @@ Todos los caminos son de ida y vuelta. Las filas muestran las salidas directas d
 | Marte | Trono de Marte | Ciudad marciana |
 
 ## Nota para Claude
+
+El mapa usa `assets/mapa/espacio.svg` como fondo transparente. La geometría y los cuatro destinos interactivos se alinean en `placeSpace` de `js/views/mapa-tierras.js`. Las coordenadas del SVG están en un plano de 2100 × 1860. Al activar un punto, quitá su marcador y los tramos correspondientes del fondo, y usá una ficha real y conexiones del juego en su lugar. Evitá duplicar los iconos o dejar candados en zonas activas. Actualizá la versión del fondo si lo cambiás. Quedan pendientes el contenido jugable, los enemigos, los jefes nuevos y las mecánicas de cada sector.
 
 Conservá los identificadores de Camino de las Estrellas, La Luna Rota, La Nave Nodriza y Núcleo de la Colmena, junto con la llegada desde la Cumbre del Mundo. El boceto intercala dos recorridos entre la Luna Rota y la Nave Nodriza. Revisá las misiones y los viajes guardados antes de reemplazar ese tramo directo. Reutilizá la Mente Colmena y las criaturas espaciales existentes donde corresponda.

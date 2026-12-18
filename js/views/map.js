@@ -227,6 +227,7 @@
       pending = regions.filter((r) => !pos[r.id]);
     }
     A.MapLands?.placeCrater?.(pos, W, H);
+    A.MapLands?.placeSpace?.(pos, regions, W, H);
     return pos;
   }
 
@@ -252,6 +253,7 @@
     for (const id of northGuide) if (A.Data.getById('regions', id)) known.add(id);
     // Mostrar el itinerario celestial sin marcar visitas ni revelar el botín.
     for (const id of A.MapLands?.TERR.sky || []) if (A.Data.getById('regions', id)) known.add(id);
+    for (const id of A.MapLands?.TERR.space || []) if (A.Data.getById('regions', id)) known.add(id);
     return { visited, known };
   }
 
@@ -561,7 +563,7 @@
     }).join('');
 
     const boxes = Object.values(labels).map((l) => l.box);
-    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
+    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven && !pos[r.id].atlas).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
     const hp = pos[here];
     const pinUrl = A.ItemSprites ? A.ItemSprites.iconUrl('pin') : '';
 
