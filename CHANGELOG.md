@@ -2,14 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.205.0
+## 3.206.0
 
 - Pedido de Anibal: corregir lo que quedó mal en Asgard.
-- **El mapa ya no muestra lo que no exploraste.** Asgard y el Cielo mostraban todos sus lugares, jefes y criaturas aunque no hubieras llegado. Ahora salen con "?" hasta que los conocés, como el resto del mapa. El dibujo de Yggdrasil aparece cuando llegás a Yggdrasil.
+- **El mapa ya no muestra lo que no exploraste.** Asgard, el Cielo y el Espacio mostraban todos sus lugares, jefes y criaturas aunque no hubieras llegado. Ahora salen con "?" hasta que los conocés, como el resto del mapa. El dibujo de Yggdrasil aparece cuando llegás a Yggdrasil.
 - **Cada lugar del mapa tiene su propio dibujito.** 53 lugares (el Vacío, Nácar, el Jardín, El Otro Lado, el norte y Camelot) tenían un ícono repetido.
 - **Los ocho jefes nuevos de Asgard, arreglados:** van del nivel 46 al 50 (antes llegaban al 55, más alto que el tope). Cada uno suelta su propio trofeo y su propia arma o armadura legendaria (antes soltaban cosas de otros jefes). Tienen su escena de jefe y su fondo de pelea, y quedaron medidos con las 18 razas.
 - Arreglado un error que podía trabar el mapa al mirar Valhalla.
 - Para jugar en grupo, actualicen todos (Ctrl+F5).
+
+## 3.205.0
+
+- El mapa del Espacio muestra Marte, la Infestación, la Colmena, la Cacería y la Anomalía. Los 28 puntos con candado son un adelanto. Los cuatro destinos de siempre mantienen sus viajes y encuentros.
 
 ## 3.204.0
 

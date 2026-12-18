@@ -249,7 +249,7 @@
       scene: () => many('sc-rise sc-ember', 24, { y: () => 100 }) + many('sc-fall sc-ash', 10),
       back: () => el('bs-quake'),
     },
-    // v3.203.0: los ocho que se sumaron en Asgard (el fondo es el dibujo de un lugar del norte)
+    // v3.206.0: los ocho que se sumaron en Asgard (el fondo es el dibujo de un lugar del norte)
     ratatoskr: {
       l: 'Corre del fondo a la copa del fresno', mode: 'feet', pose: 'giant',
       scene: () => many('sc-fall sc-leaf', 16) + many('sc-twinkle sc-firefly', 6, { y: (k) => 10 + Math.round(rnd(k, 5) * 30) }),

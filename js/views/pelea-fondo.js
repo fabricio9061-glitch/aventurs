@@ -1296,7 +1296,7 @@
     // v3.193.0: el norte antiguo (nieve del lado del hielo, ceniza del lado del fuego, estrellas en el cielo de Asgard)
     ginnungagap: 'snow', hrafnvik: 'snow', niflheim: 'snow', glaciar_jotnar: 'snow', raices_yggdrasil: 'leaves', pozo_hvergelmir: 'dust',
     bifrost: 'stars', valhalla: 'stars', asgard: 'stars', isla_lyngvi: 'snow', jarnvidr: 'leaves', mar_midgard: 'wind', abrazo_serpiente: 'wind', campo_vigrid: 'ash',
-    // v3.203.0: los parajes nuevos de Asgard
+    // v3.206.0: los parajes nuevos de Asgard
     puertas_valhalla: 'stars', pozo_wyrd: 'leaves', vanaheim: 'leaves', yggdrasil: 'leaves', alfheim: 'stars', nidavellir: 'dust',
     copa_eterna: 'leaves', santuario_vanir: 'leaves', palacio_luz: 'stars', gran_forja_enana: 'ash', camara_destino: 'leaves', torre_vigilante: 'stars', salon_caidos: 'stars', trono_dioses: 'stars',
     // v3.192.0: El Otro Lado (polvo de plata que brilla)

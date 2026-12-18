@@ -1052,7 +1052,7 @@
   --px-size: var(--gb-size, 160px) !important;
 }
 
-/* v3.203.0: los ocho jefes nuevos de Asgard */
+/* v3.206.0: los ocho jefes nuevos de Asgard */
 .stage-ratatoskr .sc-leaf, .stage-freyr .sc-leaf { --drift: 90px; width: calc(10px * var(--s)); height: calc(6px * var(--s)); border-radius: 0 80% 0 80%; background: #7aa64a; }
 .stage-ratatoskr .sc-leaf:nth-child(3n) { background: #d08a3a; }
 .stage-freyr .sc-leaf:nth-child(3n) { background: #e0c050; }

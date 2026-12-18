@@ -14,7 +14,7 @@
    - El Ginnungagap (41-45). Se entra desde el Mar de la Nada.
      Base: Hrafnvik, la aldea de los cuervos. Jefes: Hrimgar (42),
      Sinmara (44) y Níðhöggr (45). Equipo de tienda del 43.
-   - Asgard (46-50). Se sube por el Bifröst desde las Raíces. v3.205.0: ocho jefes más
+   - Asgard (46-50). Se sube por el Bifröst desde las Raíces. v3.206.0: ocho jefes más
      (Ratatöskr y Heimdall 46, Freyr 47, Rey de los elfos y Reina de las Valquirias 48,
      Sindri y las Nornas 49, Odín 50), cada uno con trofeo y pieza legendaria propios.
      Base: Valhalla, el salón de los guerreros. Jefes: Fenrir (47),
@@ -324,7 +324,7 @@
     M('mat_cinta_gleipnir', 'Cinta rota de Gleipnir', 47, 'legendary', 'La cinta que ataba a Fenrir: fina como seda y hecha con el ruido de los pasos de un gato y la barba de una mujer. Rota, pero todavía no se puede cortar.', { b: '#d0d0e0', c: '#ffffff' }, 'fenrir'),
     M('mat_veneno_serpiente', 'Veneno de Jörmungandr', 49, 'legendary', 'Un frasco con una gota verde que se come el vidrio despacio. Hay que cambiarla de frasco cada semana.', { b: '#40a040', c: '#c0ff80' }, 'jormungandr'),
     M('mat_llama_surtr', 'Llama de Surtr', 50, 'legendary', 'Un pedazo del fuego de la espada de Surtr, encerrado en un frasco de hierro negro. El frasco está tibio.', { b: '#ff6020', c: '#fff080' }, 'surtr'),
-    // v3.203.0: los ocho jefes que se sumaron en Asgard (cada uno con su trofeo)
+    // v3.206.0: los ocho jefes que se sumaron en Asgard (cada uno con su trofeo)
     M('mat_diente_ratatoskr', 'Diente de Ratatöskr', 46, 'legendary', 'Un diente largo y anaranjado, gastado de roer la corteza del fresno. Si lo apoyás en la mesa, se oye un chisme.', { t: '#e09040', c: '#fff0d0', r: '#a05020' }, 'ratatoskr'),
     M('mat_cuerno_gjallar', 'Astilla del cuerno del Vigilante', 46, 'legendary', 'Un pedazo del cuerno que avisa cuando llega la última batalla. Todavía zumba despacio.', { b: '#e0d0a0', c: '#fff8e0' }, 'heimdall'),
     M('mat_espiga_freyr', 'Espiga dorada de Freyr', 47, 'legendary', 'Una espiga de trigo de oro que no se seca. Donde la plantás, al otro día hay un campo entero.', { t: '#e0b030', c: '#fff090', r: '#a07010' }, 'freyr'),
@@ -370,7 +370,7 @@
     W({ id: 'garras_fenrir', name: 'Colmillo de Fenrir', damage: '16d6+9', weight: 2, tier: 47, rarity: 'legendary', value: gp(47, 'legendary'), bane: { families: ['beast'], bonus: 6, label: 'Matabestias' }, description: 'Un colmillo del lobo más grande del mundo, con mango de hueso. Contra las bestias pega más fuerte, y las heridas no cierran.', statusEffect: { type: 'bleed', chance: 0.3, turns: 3, value: 12 } }),
     W({ id: 'tridente_jormungandr', name: 'Tridente de la Serpiente', damage: '14d8+6', weight: 5, tier: 49, rarity: 'legendary', value: gp(49, 'legendary'), description: 'Tres colmillos de Jörmungandr en un asta de coral negro. El veneno de la serpiente del mundo gotea de las tres puntas.', statusEffect: { type: 'poison', chance: 0.35, turns: 3, value: 14 }, tint: { c: '#80e080', g: '#2a6a3a' } }),
     W({ id: 'espada_surtr', name: 'Espada de Surtr', damage: '15d8+5', weight: 6, tier: 50, rarity: 'legendary', value: gp(50, 'legendary'), description: 'La espada de fuego que brilla más que el sol, achicada por las brasas hasta que le entra a una mano de gente. Todavía quema.', statusEffect: { type: 'fire', chance: 0.3, turns: 3, value: 14 }, tint: { m: '#ff8030', c: '#ffe080', g: '#ff4010' } }),
-    // v3.203.0: de los ocho jefes nuevos de Asgard (cada uno suelta la suya)
+    // v3.206.0: de los ocho jefes nuevos de Asgard (cada uno suelta la suya)
     W({ id: 'daga_ratatoskr', name: 'Diente chismoso', damage: '15d6+11', weight: 1, tier: 46, rarity: 'legendary', value: gp(46, 'legendary'), description: 'Un diente de Ratatöskr con mango de rama de fresno. Corta rápido, y las heridas que deja no se cierran.', statusEffect: { type: 'bleed', chance: 0.3, turns: 3, value: 11 }, tint: { c: '#f0a050', g: '#a05020' } }),
     W({ id: 'espada_heimdall', name: 'Espada del Vigilante', damage: '13d8+6', weight: 3, tier: 46, rarity: 'legendary', value: gp(46, 'legendary'), precision: 2, description: 'La espada del que cuida el puente. El que la lleva oye venir el golpe antes que nadie. +2 de precisión.', tint: { m: '#f0e0b0', c: '#ffffff', g: '#e0c060' } }),
     W({ id: 'espada_freyr', name: 'Espada que pelea sola', damage: '14d8+3', weight: 3, tier: 47, rarity: 'legendary', value: gp(47, 'legendary'), description: 'La espada de Freyr. Dicen que si la soltás, sigue peleando un rato. Por las dudas, no la sueltes.', statusEffect: { type: 'shock', chance: 0.2, turns: 2, value: 11 }, tint: { m: '#e0c060', c: '#fff4c0', g: '#80c040' } }),
@@ -396,7 +396,7 @@
     R({ id: 'piel_fenrir', name: 'Piel de Fenrir', defense: 23, dodge: 4, weight: 5, tier: 47, rarity: 'legendary', value: gp(47, 'legendary', 'armor'), description: 'Un pedazo de la piel del lobo más grande del mundo, gris y caliente. El que la lleva, no le tiene miedo a nada.' }),
     R({ id: 'escamas_jormungandr', name: 'Escamas de la Serpiente', defense: 25, dodge: 1, weight: 8, tier: 49, rarity: 'legendary', value: gp(49, 'legendary', 'armor'), description: 'Escamas verdes de la serpiente que rodea el mundo, grandes como escudos. Frías como el fondo del mar.' }),
     R({ id: 'manto_surtr', name: 'Manto de ceniza de Surtr', defense: 21, dodge: 6, weight: 2, tier: 50, rarity: 'legendary', magic: true, mana: 60, value: gp(50, 'legendary', 'armor'), description: 'Tejido con la ceniza que deja la espada de Surtr. Siempre está tibio, y la magia del fuego corre por él.' }),
-    // v3.203.0: de los jefes nuevos de Asgard
+    // v3.206.0: de los jefes nuevos de Asgard
     R({ id: 'coraza_reina_valquirias', name: 'Coraza de la Reina de las Valquirias', defense: 24, dodge: 3, weight: 6, tier: 48, rarity: 'legendary', value: gp(48, 'legendary', 'armor'), description: 'Plata de Asgard con alas grabadas en el pecho. Pesa poco y el que la lleva no cae nunca de espaldas.' }),
     R({ id: 'manto_nornas', name: 'Manto de las Nornas', defense: 21, dodge: 6, weight: 1, tier: 49, rarity: 'legendary', magic: true, mana: 58, value: gp(49, 'legendary', 'armor'), description: 'Tejido en el telar del destino con hilo de oro. La magia corre por él como si ya supiera adónde ir.' }),
   ];

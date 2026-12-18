@@ -227,6 +227,7 @@
       pending = regions.filter((r) => !pos[r.id]);
     }
     A.MapLands?.placeCrater?.(pos, W, H);
+    A.MapLands?.placeSpace?.(pos, regions, W, H);
     return pos;
   }
 
@@ -552,7 +553,7 @@
     }).join('');
 
     const boxes = Object.values(labels).map((l) => l.box);
-    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
+    const decorHtml = regions.filter((r) => known.has(r.id) && !pos[r.id].crater && !pos[r.id].heaven && !pos[r.id].atlas).map((r) => decor(r, Object.assign({}, pos[r.id], { label: (labels[r.id] && labels[r.id].side) || pos[r.id].label }), boxes)).join('');
     const hp = pos[here];
     const pinUrl = A.ItemSprites ? A.ItemSprites.iconUrl('pin') : '';
 
