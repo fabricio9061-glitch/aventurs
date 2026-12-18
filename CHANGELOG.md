@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.184.0
+
+- Pedido de Anibal: las recompensas de las misiones ahora son parejas para su nivel. Una misión común paga más o menos media pieza de equipo de su nivel; un jefe, una pieza entera.
+- Las de nivel alto (12 en adelante) y los jefes pagan bastante más monedas; las de nivel 1 a 7 que pagaban de más bajan un poco (por ejemplo, las perlas de Irena).
+- Ya no hay misiones que no den monedas o experiencia (polvo arcano, pesadillas, huargos, la bruja, dientes de lobo).
+- Morvaith, el lich, ahora paga como los demás jefes.
+- Pedido de Anibal: las misiones ya no dan pociones de premio: en su lugar pagan lo que valían en monedas.
+- Pedido de Anibal: los jefes siempre dan su experiencia entera, aunque ya tengas más nivel que ellos (antes casi no daban).
+- Hay que actualizar los dos (Ctrl+F5) para jugar en grupo.
+
 ## 3.183.4
 
 - Pedido de Anibal: en el mapa ningún jefe queda cortado por el círculo (cola del leviatán, cabeza de Tsunagor).

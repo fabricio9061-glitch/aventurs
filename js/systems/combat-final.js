@@ -83,7 +83,7 @@
     const xpMult = (e) => (e.fled ? 0.5 : 1) * (e.elite ? EL.xp : 1) * (e.summoned ? 0.5 : 1) * (e.shiny ? 2 : 1) * (e.miniBoss ? 2.5 : 1); // v3.9: la brillante, el doble · v3.11.1: mini jefe ×2,5
     let totalXp = 0;
     // v3.0: la experiencia depende también de la diferencia de nivel (ver Progression.levelGapMult)
-    for (const e of pool) totalXp += Math.round(A.Progression.xpForEnemy(e) * xpMult(e) * (A.Progression.levelGapMult ? A.Progression.levelGapMult(p.level, e.tier) : 1));
+    for (const e of pool) totalXp += Math.round(A.Progression.xpForEnemy(e) * xpMult(e) * (A.Progression.levelGapMult ? (e.category === 'boss' ? Math.max(1, A.Progression.levelGapMult(p.level, e.tier)) : A.Progression.levelGapMult(p.level, e.tier)) : 1)); // v3.184.0: los jefes siempre dan su experiencia entera (pedido de Anibal)
     totalXp = Math.round(totalXp * share);
     // v2.4: Amuleto de sabiduría
     if (acc('xp') > 0) totalXp = Math.round(totalXp * (1 + acc('xp')));

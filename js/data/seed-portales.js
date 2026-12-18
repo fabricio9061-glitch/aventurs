@@ -297,7 +297,7 @@
       offer: 'El ámbar recuerda. Si me traés dos gotas, te muestro en el fuego lo que vieron los mosquitos de adentro. En el Pantano de Brea hay muchas, pero ahí vive el que nada en lo negro.',
       text: 'Yara necesita dos piedras de ámbar con mosquito. Las sueltan los espinosaurios, los cazadores de la tribu, los raptores alfa y los braquiosaurios.',
       objectives: [{ type: 'collect', item: 'mat_ambar', count: 2, text: 'Conseguí dos ámbares con mosquito' }],
-      done: 'En el humo ves una corona de oro caer desde el cielo, por una grieta, sobre la cabeza de un tiranosaurio. Desde entonces el lagarto no es un lagarto: es un rey, y la grieta le obedece.', reward: { xp: 1800, coins: 2650, items: [['pocion_curacion_suprema', 1]] } },
+      done: 'En el humo ves una corona de oro caer desde el cielo, por una grieta, sobre la cabeza de un tiranosaurio. Desde entonces el lagarto no es un lagarto: es un rey, y la grieta le obedece.', reward: { xp: 1800, coins: 3400 } },
     { id: 'tq4_valle', giver: 'npc_cazador_ambar', requires: 'tq3_ambar', minLevel: 14, turnIn: true, title: 'Cuernos para la tribu',
       offer: 'Para llegar al Rey Lagarto hay que cruzar el Valle de los Volcanes. Ahí pastan los de tres cuernos. Ruk necesita dos cuernos para hacer lanzas a los cazadores que van con vos.',
       text: 'Ruk quiere dos cuernos de triceratops del Valle de los Volcanes (o del Pantano de Brea).',
@@ -307,7 +307,7 @@
       offer: 'Es hora. El Tiranosaurio Rey duerme en su nido, pasando el Valle de los Volcanes. Si le sacás la corona, a lo mejor la grieta deja de crecer. Es para nivel 16.',
       text: 'Derrotá al Tiranosaurio Rey en su nido y volvé con Lía.',
       objectives: [{ type: 'kill', enemy: 'tirano_rey', count: 1, text: 'Derrotá al Tiranosaurio Rey' }],
-      done: 'Lía da vuelta la corona entre las manos: tiene grabado un ojo rojo dentro de un círculo. "Esto no es de nuestro tiempo... ni de este. Es de mucho, mucho después." Lejos, del otro lado del mundo, algo zumba.', reward: { xp: 5000, coins: 8500, items: [['elixir_vida', 1]] } },
+      done: 'Lía da vuelta la corona entre las manos: tiene grabado un ojo rojo dentro de un círculo. "Esto no es de nuestro tiempo... ni de este. Es de mucho, mucho después." Lejos, del otro lado del mundo, algo zumba.', reward: { xp: 5000, coins: 13000 } },
     // --- el futuro ---
     { id: 'fq1_grieta', giver: 'npc_sabia_bastion', requires: 'mq9c_golem', minLevel: 17, title: 'La grieta del futuro',
       offer: 'El Gólem Primordial tenía en el pecho un engranaje que no es de piedra ni de este mundo. Desde que cayó, al este del Desierto de Cristal se abrió otra grieta, y de ella sale un zumbido de máquinas. Cruzá y averiguá quién hizo ese engranaje.',
@@ -323,7 +323,7 @@
       offer: 'Para entrar a la torre hace falta una llave, y la llave la armo yo. Necesito tres aleaciones de la Fábrica sin Fin. Las arañas mecánicas están hechas de eso.',
       text: 'Nova necesita tres aleaciones del futuro. Las sueltan las arañas mecánicas, los androides, los tanques y los mechs de la Fábrica sin Fin.',
       objectives: [{ type: 'collect', item: 'mat_aleacion', count: 3, text: 'Conseguí tres aleaciones del futuro' }],
-      done: 'Nova suelda las piezas en una llave que brilla. "Con esto la puerta de la torre te va a confundir con una máquina. Ojalá no te confunda OMEGA."', reward: { xp: 3300, coins: 5500, items: [['pocion_curacion_suprema', 2]] } },
+      done: 'Nova suelda las piezas en una llave que brilla. "Con esto la puerta de la torre te va a confundir con una máquina. Ojalá no te confunda OMEGA."', reward: { xp: 3300, coins: 6950 } },
     { id: 'fq4_virus', giver: 'npc_lider_resistencia', requires: 'fq3_fabrica', minLevel: 19, turnIn: true, title: 'Fantasmas en la torre',
       offer: 'En la Torre de Datos hay unos fantasmas de luz verde que son pedazos de OMEGA. Traeme dos fragmentos de su código: Ada cree que con eso podemos saber cómo apagarlo.',
       text: 'Kael quiere dos fragmentos de código de los virus de la IA, en la Torre de Datos.',
@@ -333,7 +333,7 @@
       offer: 'Es ahora o nunca. Subí al Núcleo Omega, en la punta de la torre, y rompele el ojo. Si caés, nadie va a contar que lo intentaste. Es para nivel 20.',
       text: 'Derrotá a OMEGA en el Núcleo Omega y volvé al Refugio.',
       objectives: [{ type: 'kill', enemy: 'omega', count: 1, text: 'Derrotá a OMEGA' }],
-      done: 'Por primera vez en cien años, la gente del refugio sale a la calle de día. Kael te da la mano: "Ya sabemos de dónde vino la corona del Tirano. OMEGA mandó máquinas al pasado para que nunca naciéramos." Las dos grietas siguen abiertas. Quién sabe qué más puede pasar por ellas.', reward: { xp: 8000, coins: 17000, items: [['elixir_vida', 2]] } },
+      done: 'Por primera vez en cien años, la gente del refugio sale a la calle de día. Kael te da la mano: "Ya sabemos de dónde vino la corona del Tirano. OMEGA mandó máquinas al pasado para que nunca naciéramos." Las dos grietas siguen abiertas. Quién sabe qué más puede pasar por ellas.', reward: { xp: 8000, coins: 25500 } },
   ];
   for (const q of quests) q._source = 'v338';
   S.quests = (S.quests || []).concat(quests);

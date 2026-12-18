@@ -221,17 +221,17 @@
       offer: 'Los gigantes de la isla comen unas piedras azules que zumban. Si me traés dos, averiguo qué son. En la Ciénaga de los Huesos los cocodrilos titán se las tragan; en el cráter, la polilla las guarda en el capullo.',
       text: 'Oru necesita dos cristales atómicos. Los sueltan las criaturas grandes de la Ciénaga de los Huesos, el Cráter Luminoso y la Costa de los Titanes.',
       objectives: [{ type: 'collect', item: 'mat_cristal_atomico', count: 2, text: 'Conseguí dos cristales atómicos' }],
-      done: 'Oru pone los cristales al lado del fuego y el fuego se vuelve azul. "Esto no es de la isla. Viene del fondo del mar, de la bahía. Y lo que vive en la bahía se los come desde hace mil años."', reward: { xp: 5000, coins: 9650, items: [['pocion_curacion_divina', 2]] } },
+      done: 'Oru pone los cristales al lado del fuego y el fuego se vuelve azul. "Esto no es de la isla. Viene del fondo del mar, de la bahía. Y lo que vive en la bahía se los come desde hace mil años."', reward: { xp: 5000, coins: 14500 } },
     { id: 'ic4_gorrak', giver: 'npc_jefa_muralla', requires: 'ic3_cristal', minLevel: 22, turnIn: true, hunt: true, title: 'El rey de la montaña',
       offer: 'Gorrak no va a dejar que bajes a la bahía sin probarte. Subí a la Cumbre del Simio y demostrale que sos fuerte. No hace falta que lo odies: con que lo venzas, alcanza. Es para nivel 22.',
       text: 'Derrotá a Gorrak, el Simio Colosal, en la Cumbre del Simio y volvé con la Abuela Tamu.',
       objectives: [{ type: 'kill', enemy: 'gorrak', count: 1, text: 'Derrotá a Gorrak, el Simio Colosal' }],
-      done: '"Lo venciste y no te mató. Eso quiere decir que te respetó." La Abuela Tamu señala el mar: allá lejos, en la bahía, se prende una luz azul. "Ahora que el rey está herido, el otro va a subir. Preparate."', reward: { xp: 10000, coins: 22000, items: [['elixir_vida', 1]] } },
+      done: '"Lo venciste y no te mató. Eso quiere decir que te respetó." La Abuela Tamu señala el mar: allá lejos, en la bahía, se prende una luz azul. "Ahora que el rey está herido, el otro va a subir. Preparate."', reward: { xp: 10000, coins: 28000 } },
     { id: 'ic5_tsunagor', giver: 'npc_jefa_muralla', requires: 'ic4_gorrak', minLevel: 24, turnIn: true, hunt: true, title: 'La luz azul de la bahía',
       offer: 'Tsunagor se despertó. Si sale del agua, no hay muralla que lo pare. No vive en la isla: vive en el mar. Navegá por el Mar de la Niebla hasta la Bahía del Abismo, mar adentro, y hacelo volver al fondo. Es para nivel 24.',
       text: 'Derrotá a Tsunagor, el Rey del Abismo, en la Bahía del Abismo (mar adentro, saliendo del Mar de la Niebla) y volvé a la Aldea de la Muralla.',
       objectives: [{ type: 'kill', enemy: 'tsunagor', count: 1, text: 'Derrotá a Tsunagor, el Rey del Abismo' }],
-      done: 'Esa noche, en la aldea, hacen la fiesta más grande que vio la isla. Arriba en la montaña, Gorrak se golpea el pecho, pero esta vez suena distinto: suena a gracias.', reward: { xp: 14000, coins: 35500, items: [['elixir_vida', 2]] } },
+      done: 'Esa noche, en la aldea, hacen la fiesta más grande que vio la isla. Arriba en la montaña, Gorrak se golpea el pecho, pero esta vez suena distinto: suena a gracias.', reward: { xp: 14000, coins: 47500 } },
   ];
   for (const q of quests) q._source = SRC;
   S.quests = (S.quests || []).concat(quests);
