@@ -35,8 +35,8 @@
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
     space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado', camelot: 'Reino de Camelot',
   };
-  // v3.201.0: mundos que son islas sueltas en el mar (no se unen por tierra; map.js los deja con mar alrededor)
-  const ISLANDS = new Set(['isla', 'past', 'future', 'mirror']);
+  // Los mundos insulares conservan sus rutas, pero el paisaje deja agua alrededor.
+  const ISLANDS = new Set(['isla', 'past', 'future', 'mirror', 'garden', 'sky', 'space', 'void', 'hell']);
   const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror', 'camelot'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;

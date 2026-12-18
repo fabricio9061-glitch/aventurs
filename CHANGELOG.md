@@ -4,7 +4,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 ## 3.202.0
 
-- El mapa del mundo tiene costas más irregulares, bahías y pasos de tierra más anchos. Isla Calavera, el Pasado, el Futuro y el Otro Lado siguen separados por mar. Se conservan los destinos y caminos de viaje.
+- El Jardín de los Titanes, el Cielo, el Espacio, el Vacío y el Infierno son ahora cinco islas independientes. Las otras cuatro islas siguen separadas. El mapa tiene costas irregulares, bahías y pasos de tierra más anchos. Todos los caminos de viaje se mantienen.
 
 ## 3.201.0
 
