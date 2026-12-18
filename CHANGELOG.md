@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.192.1
+
+- Pedido de Anibal: **arreglo del bestiario**. Las criaturas sin ver que solo tienen figura nueva (casi todas las de los niveles altos) mostraban una silueta genérica de fantasma, o la de otro bicho. Ahora la silueta sale de su propia figura, así se adivina qué es antes de verla.
+
+## 3.192.0
+
+- Pedido de Anibal: **un mundo nuevo para los niveles 31 a 35: El Otro Lado**, el mundo del otro lado del espejo. Se entra por el **Reflejo del Lago**, un rincón del Lago Espejo donde el agua refleja otro cielo (desde el nivel 31, después de la puerta que tapaba el dragón).
+- Es nuestro reino, pero al revés: el **Bosque del Revés**, el **Pueblo del Revés** (el Pueblo Inicial, gris y con vecinos sin cara), el **Laberinto de Espejos**, el **Mar de Vidrio** y los **Jardines de la Reina**. La base es **Villa Azogue**, con Odila (un reflejo que se escapó), Tomé el vidriero y Nela la posadera.
+- 17 criaturas nuevas (lobos de cristal, espejos con hambre, tu doble oscuro, un coloso de azogue...) y tres jefes: **Narvex, el Ladrón de Caras** (32), **Vitrea, la Sierpe de Cristal** (34) e **Ilvane, la Reina del Revés** (35). Cada uno tiene su segunda fase y suelta un arma y una armadura legendarias. Medidos con las 18 razas: con dos niveles más se ganan entre la mitad y tres cuartos de las veces.
+- Siete misiones nuevas: empieza Brenna, la tabernera de Piedrahonda.
+- Equipo propio del mundo: armas de vidrio negro y azogue y armaduras espejadas de nivel 33, que vende Tomé.
+- Los fondos de pelea son los de lugares conocidos, dados vuelta y en plata, como vistos en un espejo. Las figuras están en el estilo nuevo.
+
 ## 3.191.1
 
 - Arreglo: la escama que suelta la Sirena de tinta del Reino de Nácar tenía el mismo nombre interno que la Escama de sirena de siempre y la pisaba. Ahora es la **Escama de sirena de tinta**, aparte, y la de siempre vuelve a ser como era.

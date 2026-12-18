@@ -70,7 +70,11 @@
     forja_muspel:'copper lava forge chains', pozo_hvergelmir:'bog stone well roots',
     bifrost:'sky clouds arch stairs', valhalla:'amber clouds temple banners', asgard:'amber clouds city pillars',
     jarnvidr:'storm forest snags wisps', mar_midgard:'storm sea cliff rocks', isla_lyngvi:'moon lake island stones',
-    abrazo_serpiente:'storm sea vortex spikes', campo_vigrid:'blood lava gate ash'
+    abrazo_serpiente:'storm sea vortex spikes', campo_vigrid:'blood lava gate ash',
+    // v3.192.0: El Otro Lado
+    portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
+    ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',
+    jardines_reina:'dusk heath pillars flag', galeria_caras:'ghost stone pillars eyes', grieta_vidrio:'ice stone cave crystals', trono_reves:'dusk clouds castle spire'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

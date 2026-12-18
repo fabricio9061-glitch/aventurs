@@ -21,6 +21,7 @@
 .map2-svg .node-rift .rift-in { fill: rgba(255, 240, 255, 0.55); stroke: none; }
 .map2-svg .node.is-portal-past .node-rift ellipse { fill: rgba(70, 150, 40, 0.35); stroke: rgba(170, 240, 120, 0.9); }
 .map2-svg .node.is-portal-future .node-rift ellipse { fill: rgba(200, 40, 40, 0.3); stroke: rgba(255, 110, 100, 0.9); }
+.map2-svg .node.is-portal-mirror .node-rift ellipse { fill: rgba(200, 215, 240, 0.35); stroke: rgba(235, 242, 255, 0.95); } /* v3.192: el Reflejo del Lago */
 .map2-svg .node-rift { animation: rift-pulse 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
 .map2-svg .node.is-locked .node-rift { animation: none; opacity: 0.45; }
 @keyframes rift-pulse { 0%, 100% { transform: scale(1, 1); opacity: 0.85; } 50% { transform: scale(1.12, 1.04); opacity: 1; } }

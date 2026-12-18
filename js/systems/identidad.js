@@ -250,6 +250,13 @@
       say: '{E} suelta la cola. El mar del mundo se levanta como una pared.' },
     surtr: { name: 'La espada del fin', text: 'Con la mitad de la vida levanta la espada de fuego: todos los que no la esquivan se queman, pega 20% más y 4 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.2, fireHit: 0.4 }, start: 'swordFire',
       say: '{E} levanta la espada y el cielo entero se pone rojo.' },
+    // v3.192.0: El Otro Lado
+    narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
+      say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
+    vitrea: { name: 'Mar congelado', text: 'Con la mitad de la vida congela todo alrededor: a todos les entra el frío (el que no lo resiste queda helado), y desde ahí pega 10% más y recupera un cuarto del daño que hace.', mods: { dmg: 1.1, lifesteal: 0.25 }, start: 'freezeAll',
+      say: '{E} se enrosca y el aire se llena de escarcha. Se te pegan las pestañas.' },
+    reina_reves: { name: 'Mil espejos', text: 'Con la mitad de la vida se rompe su vestido en mil espejos: a todos los encandila (el que no lo resiste casi no acierta), pega 15% más y cada 3 turnos tira un destello.', mods: { dmg: 1.15, every: { n: 3, skill: 'destello' } }, start: 'blindAll',
+      say: 'El vestido de {E} estalla en mil espejitos que giran a tu alrededor. En todos estás vos.' },
     gorrak: { name: 'Golpes en el pecho', text: 'Con la mitad de la vida se golpea el pecho: la primera vez que lo voltean se queda en pie con 1 de vida.', mods: { lastStand: true },
       say: '{E} se golpea el pecho como un tambor de guerra.' },
     tsunagor: { name: 'Marea atómica', text: 'Con la mitad de la vida se le prenden las espinas: pega 10% más y cada 3 turnos suelta su aliento atómico.', mods: { dmg: 1.1, every: { n: 3, skill: 'aliento_atomico' } },
@@ -841,6 +848,7 @@
   const START = {
     fireAll: (x, k) => allSave(x, k, 'fire', 3, { name: 'Látigo de llamas', save: 'agilidad', resist: 'Te agachás y el látigo pasa por arriba.' }),
     grabAll: (x, k) => allSave(x, k, 'grab', 2, { name: 'Abrazo del abismo', save: 'fuerza', resist: 'Cortás el tentáculo antes de que te apriete.' }),
+    charmAllMirror: (x, k) => allSave(x, k, 'stun', 1, { name: 'Mil caras', save: 'ingenio', resist: 'Te das cuenta de que esa cara no es la tuya.', look: 'encantar' }), // v3.192.0
     abyssAll: (x, k) => allSave(x, k, 'curse', 3, { name: 'Despierta', save: 'ingenio', resist: 'Cerrás los ojos a tiempo.', look: 'vision_abismo' }),
     webAll: (x, k) => {
       allSave(x, k, 'grab', 2, { name: 'Capullo', save: 'agilidad', resist: 'Te tirás a un costado y la red cae al lado.', look: 'telarana' });

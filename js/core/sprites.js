@@ -4576,7 +4576,14 @@
     const spec = specFor(e);
     if (opts.silhouette || opts.still) {
       const tag = spriteTag(urlForSpec(spec, !!opts.silhouette), opts.size || 48, cls);
-      return opts.silhouette ? tag : hdTag(tag, spec, opts.size || 48);
+      if (opts.silhouette) {
+        // v3.192.1: con figura en estilo B, la silueta sale de esa figura (al cargar,
+        // upgradeFigure la pinta de un color). Sin esto, las criaturas que solo tienen
+        // figura B mostraban la silueta genérica (un fantasma).
+        const b = figBId(spec);
+        return b ? tag.replace('<span ', '<span data-figure-sil="' + b + '" ') : tag;
+      }
+      return hdTag(tag, spec, opts.size || 48);
     }
     const seed = `${(enemyOrId && typeof enemyOrId === 'object' && enemyOrId.instanceId) || e.id || e.name || ''}|${opts.seed || ''}`;
     return hdTag(animTag(spec, opts.size || 48, cls, seed), spec, opts.size || 48);
@@ -4948,6 +4955,34 @@
     return bFrames.get(key);
   }
 
+  // Silueta de una figura B: cada píxel visible pasa al color de las siluetas (se guarda la transparencia).
+  const silFrames = new Map();
+  function silRender(id) {
+    if (!silFrames.has(id)) {
+      silFrames.set(id, new Promise((resolve, reject) => {
+        const im = new Image();
+        im.onload = () => {
+          try {
+            const cv = document.createElement('canvas');
+            cv.width = im.naturalWidth; cv.height = im.naturalHeight;
+            const ctx = cv.getContext('2d', { willReadFrequently: true });
+            ctx.drawImage(im, 0, 0);
+            const img = ctx.getImageData(0, 0, cv.width, cv.height), px = img.data;
+            for (let k = 0; k < px.length; k += 4) {
+              if (!px[k+3]) continue;
+              px[k] = 0x76; px[k+1] = 0x64; px[k+2] = 0x4a;
+            }
+            ctx.putImageData(img, 0, 0);
+            resolve(cv.toDataURL('image/png'));
+          } catch (err) { reject(err); }
+        };
+        im.onerror = reject;
+        im.src = 'assets/figuras-b/' + id + '.png?v=' + A.FigurasB.v;
+      }));
+    }
+    return silFrames.get(id);
+  }
+
   function hdTag(markup, spec, size) {
     const b = bTag(markup, spec);
     if (b) return b;
@@ -5056,6 +5091,16 @@
   // descarga o el navegador bloquea el lienzo, queda el dibujo original.
   async function upgradeFigure(event) {
     const node = event.target?.parentElement;
+    const silId = node?.dataset?.figureSil;
+    if (silId) {
+      delete node.dataset.figureSil;
+      try {
+        const url = await silRender(silId);
+        const im = node.querySelector('img');
+        if (node.isConnected && im) { im.src = url; node.classList.add('px-b'); if (A.FigurasB.big && A.FigurasB.big.has(silId)) node.classList.add('px-big'); }
+      } catch (_) { silFrames.delete(silId); }
+      return;
+    }
     const bKey = node?.dataset?.figureB;
     if (bKey && bSpecs.has(bKey)) {
       delete node.dataset.figureB;

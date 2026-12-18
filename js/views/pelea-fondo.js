@@ -1172,7 +1172,17 @@
     "mar_midgard",
     "isla_lyngvi",
     "abrazo_serpiente",
-    "campo_vigrid"
+    "campo_vigrid",
+    "portal_espejo",
+    "villa_azogue",
+    "bosque_reves",
+    "ciudad_reves",
+    "laberinto_espejos",
+    "mar_vidrio",
+    "jardines_reina",
+    "galeria_caras",
+    "grieta_vidrio",
+    "trono_reves"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1220,7 +1230,10 @@
     "jefe-nidhogg": "pozo_hvergelmir",
     "jefe-fenrir": "isla_lyngvi",
     "jefe-jormungandr": "abrazo_serpiente",
-    "jefe-surtr": "campo_vigrid"
+    "jefe-surtr": "campo_vigrid",
+    "jefe-narvex": "galeria_caras",
+    "jefe-vitrea": "grieta_vidrio",
+    "jefe-reina_reves": "trono_reves"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1243,6 +1256,9 @@
     // v3.193.0: el norte antiguo (nieve del lado del hielo, ceniza del lado del fuego, estrellas en el cielo de Asgard)
     ginnungagap: 'snow', hrafnvik: 'snow', niflheim: 'snow', glaciar_jotnar: 'snow', raices_yggdrasil: 'leaves', pozo_hvergelmir: 'dust',
     bifrost: 'stars', valhalla: 'stars', asgard: 'stars', isla_lyngvi: 'snow', jarnvidr: 'leaves', mar_midgard: 'wind', abrazo_serpiente: 'wind', campo_vigrid: 'ash',
+    // v3.192.0: El Otro Lado (polvo de plata que brilla)
+    portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
+    mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];

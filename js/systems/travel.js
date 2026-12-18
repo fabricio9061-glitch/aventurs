@@ -600,6 +600,13 @@
       { itemId: 'mat_cristal_atomico', weight: 5, qty: [1, 1], msg: 'Una piedra azul que zumba, en el fondo de una huella gigante.' },
       { itemId: 'hierba_vida', weight: 30, qty: [1, 2], msg: 'Hierbas que acá crecen del tamaño de un árbol.' },
     ],
+    // v3.192.0: El Otro Lado (regiones con paisaje: 'espejo')
+    espejo: [
+      { itemId: 'mat_azogue', weight: 35, qty: [1, 2], msg: 'Un charquito de plata en el camino. No se moja: rueda.' },
+      { itemId: 'mat_lagrima_espejo', weight: 5, qty: [1, 1], msg: 'Una gota de vidrio perfecta, sola, arriba de una piedra.' },
+      { itemId: 'torta_reves', weight: 20, qty: [1, 1], msg: 'Una torta del revés enfriándose en una ventana sin nadie atrás.' },
+      { itemId: 'hierba_vida', weight: 40, qty: [1, 2], msg: 'Hierbas que crecen hacia abajo, colgando de una roca.' },
+    ],
     machine: [
       { itemId: 'mat_chip', weight: 35, qty: [1, 2], msg: 'Un dron roto tirado en la calle. Le sacás lo que sirve.' },
       { itemId: 'mat_bateria', weight: 25, qty: [1, 1], msg: 'Una batería que todavía zumba, debajo de un auto quemado.' },
@@ -922,6 +929,13 @@
         { text: 'Una huella en el barro donde entra una casa entera. Está fresca.', icon: '' },
         { text: 'Los árboles se mueven a lo lejos, como si algo enorme caminara entre ellos.', icon: '' },
         { text: 'Una luz azul se prende un momento en el mar, y se apaga.', icon: '' },
+      ],
+      // v3.192.0: El Otro Lado
+      espejo: [
+        { text: 'Tu sombra se queda quieta un segundo después de que frenás.', icon: '' },
+        { text: 'Un cartel dice "ODANIREP" y tardás un rato en darte cuenta de que dice al revés.', icon: '' },
+        { text: 'En un charco te ves saludando. Vos no saludaste.', icon: '' },
+        { text: 'Las hojas caen para arriba y se pegan al cielo.', icon: '' },
       ],
       machine: [
         { text: 'Un cartel de luz parpadea con una palabra que no entendés.', icon: '' },
