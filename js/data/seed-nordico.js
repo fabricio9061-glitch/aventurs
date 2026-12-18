@@ -2,8 +2,8 @@
    Aventurs — v3.193: el norte antiguo (el Ginnungagap y Asgard)
    Pedido de Anibal: mitología nórdica, con el tope de nivel en 50.
 
-   Pasando el Vacío, la nada tiene un fondo más viejo que ella:
-   el Ginnungagap, el abismo de antes de que existiera el mundo,
+   Pasando El Fin del Mundo, donde se termina el reino, está lo
+   que había antes del mundo: el Ginnungagap, el abismo de antes de que existiera el mundo,
    donde la escarcha de Niflheim y las brasas de Muspelheim se
    tocan. De ese vapor nacieron los primeros gigantes. Del abismo
    sube Yggdrasil, el fresno que sostiene los mundos, y arriba de
@@ -43,66 +43,66 @@
   const ZONE = (o) => Object.assign({ type: 'combat', distance: 2, icon: '', encounter: FIGHT }, o);
 
   // ============================================================
-  // Lugares (a la derecha de todo, pasando el Vacío: el mapa se agrandó para que entren)
+  // Lugares (arriba a la derecha, pasando El Fin del Mundo: el mapa se agrandó para que entren)
   // ============================================================
   const regions = [
     // ---------------- el Ginnungagap (41-45) ----------------
-    ZONE({ id: 'ginnungagap', name: 'Ginnungagap', biome: 'abyss', tier: [41, 42], connections: ['mar_nada', 'hrafnvik', 'niflheim', 'muspelheim'], pos: { x: 4620, y: 1480 }, labelAt: 'b',
+    ZONE({ id: 'ginnungagap', name: 'Ginnungagap', biome: 'abyss', tier: [41, 42], connections: ['fin_mundo', 'hrafnvik', 'niflheim', 'muspelheim'], pos: { x: 4340, y: 880 }, labelAt: 'b',
       description: 'El abismo de antes de todo. De un lado cae escarcha azul, del otro suben chispas rojas, y donde se tocan sale un vapor que respira. Ahí, dicen, nació el primer gigante.',
-      unlockConditions: LOCK(41, 'El Ginnungagap es más viejo que la nada. Antes del nivel 41, el frío y el fuego te deshacen en vapor.') }),
-    { id: 'hrafnvik', name: 'Hrafnvik', type: 'safe', biome: 'village', tier: [41, 41], connections: ['ginnungagap', 'niflheim', 'muspelheim', 'raices_yggdrasil'], distance: 1, pos: { x: 4800, y: 1330 }, labelAt: 'r', icon: '',
+      unlockConditions: LOCK(41, 'El Ginnungagap es más viejo que el mundo. Antes del nivel 41, el frío y el fuego te deshacen en vapor.') }),
+    { id: 'hrafnvik', name: 'Hrafnvik', type: 'safe', biome: 'village', tier: [41, 41], connections: ['ginnungagap', 'niflheim', 'muspelheim', 'raices_yggdrasil'], distance: 1, pos: { x: 4520, y: 730 }, labelAt: 'r', icon: '',
       description: 'La aldea de los cuervos: casas largas de madera con techo de pasto, levantadas sobre una raíz de Yggdrasil ancha como un camino. Siempre hay un fuego prendido y un cuervo mirando.',
       unlockConditions: LOCK(41), encounter: FIGHT },
-    ZONE({ id: 'niflheim', name: 'Nieblas de Niflheim', biome: 'mountain', tier: [42, 43], connections: ['ginnungagap', 'hrafnvik', 'glaciar_jotnar', 'raices_yggdrasil'], pos: { x: 4600, y: 1180 }, labelAt: 'l',
+    ZONE({ id: 'niflheim', name: 'Nieblas de Niflheim', biome: 'mountain', tier: [42, 43], connections: ['ginnungagap', 'hrafnvik', 'glaciar_jotnar', 'raices_yggdrasil'], pos: { x: 4320, y: 580 }, labelAt: 'l',
       description: 'El mundo de la niebla y el hielo. Ríos congelados en plena caída, una niebla tan fría que corta y, entre la niebla, muertos que no se quedaron en su tumba.',
       unlockConditions: LOCK(42) }),
-    ZONE({ id: 'muspelheim', name: 'Brasas de Muspelheim', biome: 'volcano', tier: [43, 44], connections: ['ginnungagap', 'hrafnvik', 'forja_muspel', 'raices_yggdrasil'], pos: { x: 5000, y: 1520 }, labelAt: 'b',
+    ZONE({ id: 'muspelheim', name: 'Brasas de Muspelheim', biome: 'volcano', tier: [43, 44], connections: ['ginnungagap', 'hrafnvik', 'forja_muspel', 'raices_yggdrasil'], pos: { x: 4720, y: 920 }, labelAt: 'b',
       description: 'El mundo del fuego. Ríos de lava, cielo rojo y piedras que nunca se enfrían. Los hijos de Muspel afilan sus espadas para el día en que el fuego suba por el fresno.',
       unlockConditions: LOCK(43) }),
-    ZONE({ id: 'raices_yggdrasil', name: 'Raíces de Yggdrasil', biome: 'forest', tier: [44, 45], connections: ['niflheim', 'muspelheim', 'hrafnvik', 'pozo_hvergelmir', 'bifrost'], pos: { x: 4920, y: 1130 }, labelAt: 'r',
+    ZONE({ id: 'raices_yggdrasil', name: 'Raíces de Yggdrasil', biome: 'forest', tier: [44, 45], connections: ['niflheim', 'muspelheim', 'hrafnvik', 'pozo_hvergelmir', 'bifrost'], pos: { x: 4640, y: 530 }, labelAt: 'r',
       description: 'Raíces más grandes que montañas, con túneles adentro y musgo que brilla. Arriba se pierde el tronco del fresno que sostiene los mundos. Abajo, algo las está mordiendo.',
       unlockConditions: LOCK(44) }),
-    LAIR({ id: 'glaciar_jotnar', name: 'Glaciar de los Jötnar', boss: 'hrimgar', biome: 'mountain', tier: [42, 42], connections: ['niflheim'], pos: { x: 4550, y: 1010 }, labelAt: 'l',
+    LAIR({ id: 'glaciar_jotnar', name: 'Glaciar de los Jötnar', boss: 'hrimgar', biome: 'mountain', tier: [42, 42], connections: ['niflheim'], pos: { x: 4270, y: 410 }, labelAt: 'l',
       description: 'Un glaciar azul con una sala tallada adentro, tan alta que tiene nubes. En el fondo hay un trono de hielo y, sentado, un gigante que no se movió en cien años.',
       unlockConditions: LOCK(42) }),
-    LAIR({ id: 'forja_muspel', name: 'Forja de Muspel', boss: 'sinmara', biome: 'volcano', tier: [44, 44], connections: ['muspelheim'], pos: { x: 5120, y: 1680 }, labelAt: 'b',
+    LAIR({ id: 'forja_muspel', name: 'Forja de Muspel', boss: 'sinmara', biome: 'volcano', tier: [44, 44], connections: ['muspelheim'], pos: { x: 4840, y: 1080 }, labelAt: 'b',
       description: 'Una fragua del tamaño de un valle, con un yunque de piedra negra y un río de lava que hace de fuelle. Ahí se forjó la espada de fuego, y ahí la guarda quien la cuida.',
       unlockConditions: LOCK(44) }),
-    LAIR({ id: 'pozo_hvergelmir', name: 'Pozo de Hvergelmir', boss: 'nidhogg', biome: 'cave', tier: [45, 45], connections: ['raices_yggdrasil'], pos: { x: 5140, y: 1230 }, labelAt: 'r',
+    LAIR({ id: 'pozo_hvergelmir', name: 'Pozo de Hvergelmir', boss: 'nidhogg', biome: 'cave', tier: [45, 45], connections: ['raices_yggdrasil'], pos: { x: 4860, y: 630 }, labelAt: 'r',
       description: 'El pozo hirviente debajo de la raíz más honda del fresno. De ahí salen todos los ríos del mundo, y ahí abajo, enroscado entre huesos, algo mastica la raíz sin parar.',
       unlockConditions: LOCK(45) }),
 
     // ---------------- Asgard (46-50) ----------------
-    ZONE({ id: 'bifrost', name: 'Puente Bifröst', biome: 'sky', tier: [46, 47], connections: ['raices_yggdrasil', 'valhalla', 'asgard'], pos: { x: 4840, y: 920 }, labelAt: 'l',
+    ZONE({ id: 'bifrost', name: 'Puente Bifröst', biome: 'sky', tier: [46, 47], connections: ['raices_yggdrasil', 'valhalla', 'asgard'], pos: { x: 5220, y: 920 }, labelAt: 'l',
       description: 'Un puente de luz de todos los colores que sube del fresno hasta el cielo. Antes lo cuidaba un guardián que oía crecer el pasto. Ahora el puente tiembla y nadie lo cuida.',
       unlockConditions: LOCK(46, 'El Bifröst quema los pies del que no es digno. Antes del nivel 46, no llegás ni a la mitad.') }),
-    { id: 'valhalla', name: 'Valhalla', type: 'safe', biome: 'village', tier: [46, 46], connections: ['bifrost', 'asgard'], distance: 1, pos: { x: 4650, y: 800 }, labelAt: 'l', icon: '',
+    { id: 'valhalla', name: 'Valhalla', type: 'safe', biome: 'village', tier: [46, 46], connections: ['bifrost', 'asgard'], distance: 1, pos: { x: 5030, y: 800 }, labelAt: 'l', icon: '',
       description: 'El salón de los guerreros: un techo de escudos dorados, vigas de lanzas y quinientas cuarenta puertas. Las mesas siguen puestas para un banquete que nadie vino a comer.',
       unlockConditions: LOCK(46), encounter: FIGHT },
-    ZONE({ id: 'asgard', name: 'Asgard', biome: 'ruins', tier: [47, 48], connections: ['bifrost', 'valhalla', 'isla_lyngvi', 'jarnvidr', 'campo_vigrid'], pos: { x: 4900, y: 720 }, labelAt: 'b',
+    ZONE({ id: 'asgard', name: 'Asgard', biome: 'ruins', tier: [47, 48], connections: ['bifrost', 'valhalla', 'isla_lyngvi', 'jarnvidr', 'campo_vigrid'], pos: { x: 5280, y: 720 }, labelAt: 'b',
       description: 'La ciudad dorada de los dioses: salones con techos de escudos, murallas de oro y un silencio enorme. Los dioses duermen desde hace mil años, y sus guerreros muertos ya no saben por qué pelean.',
       unlockConditions: LOCK(47) }),
-    ZONE({ id: 'jarnvidr', name: 'Bosque de Járnviðr', biome: 'darkwood', tier: [48, 49], connections: ['asgard', 'mar_midgard'], pos: { x: 5140, y: 830 }, labelAt: 'r',
+    ZONE({ id: 'jarnvidr', name: 'Bosque de Járnviðr', biome: 'darkwood', tier: [48, 49], connections: ['asgard', 'mar_midgard'], pos: { x: 5520, y: 830 }, labelAt: 'r',
       description: 'El bosque de hierro, al este de todo: árboles negros con hojas de metal que cortan, y una bruja vieja que cría lobos. De acá salieron los lobos más grandes del mundo.',
       unlockConditions: LOCK(48) }),
-    ZONE({ id: 'mar_midgard', name: 'Orilla del Mar del Mundo', biome: 'coast', tier: [49, 50], connections: ['jarnvidr', 'abrazo_serpiente', 'campo_vigrid'], pos: { x: 5180, y: 590 }, labelAt: 'r',
+    ZONE({ id: 'mar_midgard', name: 'Orilla del Mar del Mundo', biome: 'coast', tier: [49, 50], connections: ['jarnvidr', 'abrazo_serpiente', 'campo_vigrid'], pos: { x: 5560, y: 590 }, labelAt: 'r',
       description: 'El mar que rodea todos los mundos. Las olas son negras, el horizonte se dobla hacia abajo y, muy lejos, algo enorme da vuelta despacio debajo del agua.',
       unlockConditions: LOCK(49) }),
-    LAIR({ id: 'isla_lyngvi', name: 'Isla de Lyngvi', boss: 'fenrir', biome: 'mountain', tier: [47, 47], connections: ['asgard'], pos: { x: 4650, y: 600 }, labelAt: 'l',
+    LAIR({ id: 'isla_lyngvi', name: 'Isla de Lyngvi', boss: 'fenrir', biome: 'mountain', tier: [47, 47], connections: ['asgard'], pos: { x: 5030, y: 600 }, labelAt: 'l',
       description: 'Una isla de piedra en un lago negro, con una roca clavada en el medio y una cadena fina como una cinta. La cinta está rota. Alrededor, huellas del tamaño de una casa.',
       unlockConditions: LOCK(47) }),
-    LAIR({ id: 'abrazo_serpiente', name: 'Abrazo de la Serpiente', boss: 'jormungandr', biome: 'sea', tier: [49, 49], connections: ['mar_midgard'], pos: { x: 5280, y: 420 }, labelAt: 'b',
+    LAIR({ id: 'abrazo_serpiente', name: 'Abrazo de la Serpiente', boss: 'jormungandr', biome: 'sea', tier: [49, 49], connections: ['mar_midgard'], pos: { x: 5660, y: 420 }, labelAt: 'b',
       description: 'El lugar donde la serpiente que rodea el mundo se muerde la cola. El agua hierve de veneno y las escamas sobresalen del mar como islas.',
       unlockConditions: LOCK(49) }),
-    LAIR({ id: 'campo_vigrid', name: 'Campo de Vígrid', boss: 'surtr', biome: 'volcano', tier: [50, 50], connections: ['asgard', 'mar_midgard'], pos: { x: 4940, y: 480 }, labelAt: 't',
+    LAIR({ id: 'campo_vigrid', name: 'Campo de Vígrid', boss: 'surtr', biome: 'volcano', tier: [50, 50], connections: ['asgard', 'mar_midgard'], pos: { x: 5320, y: 480 }, labelAt: 't',
       description: 'La llanura delante de las murallas de Asgard, de cien leguas por lado. Las viejas canciones dicen que ahí se pelea la última batalla. Hoy el pasto está quemado y huele a hierro.',
       unlockConditions: LOCK(50) }),
   ];
   for (const r of regions) r._source = SRC;
   S.regions = (S.regions || []).concat(regions);
-  // el Mar de la Nada ahora también baja al Ginnungagap
+  // v3.195.0 (Anibal: el Vacío no tiene nada que ver): se baja al Ginnungagap desde El Fin del Mundo
   {
-    const r = S.regions.find((x) => x.id === 'mar_nada');
+    const r = S.regions.find((x) => x.id === 'fin_mundo');
     if (r && !(r.connections || []).includes('ginnungagap')) r.connections = (r.connections || []).concat('ginnungagap');
   }
 
@@ -350,11 +350,11 @@
   const Q = (o) => Object.assign({ _source: SRC }, o);
   const quests = [
     // ---------------- el Ginnungagap (41-45) ----------------
-    Q({ id: 'nd1_fondo', giver: 'npc_farera_vacio', requires: 'vd6_silencio', minLevel: 41, title: 'El fondo de la nada',
-      offer: 'Desde que el Primer Silencio cayó, la luz del faro llega más lejos. Y anoche vio algo que no tendría que estar: al fondo del Mar de la Nada hay un fondo. Un abismo más viejo que la nada, con escarcha de un lado y fuego del otro. Y del abismo sube un árbol tan grande que no se le ve la punta. Andá a ver quién vive ahí.',
-      text: 'Ilse la farera vio un abismo más viejo que la nada al fondo del Mar de la Nada. Bajá al Ginnungagap y encontrá a la gente que vive sobre las raíces del fresno.',
+    Q({ id: 'nd1_fondo', giver: 'npc_sabio_torre', requires: 'jt8_bramor', minLevel: 41, title: 'Lo que había antes del mundo',
+      offer: 'Los libros más viejos de la torre dicen que el mundo no empezó en el mundo. Antes había un abismo: escarcha de un lado, fuego del otro, y nada en el medio. Siempre creí que era un cuento. Pero desde El Fin del Mundo se ve una luz que no es del Vacío: azul de un lado y roja del otro. Andá a ver si el cuento es verdad.',
+      text: 'Velrith el sabio cree que pasando El Fin del Mundo está el Ginnungagap, el abismo de antes de la creación. Bajá y encontrá a la gente que vive sobre las raíces del fresno.',
       objectives: [{ type: 'visit', region: 'hrafnvik', text: 'Bajá por el Ginnungagap hasta Hrafnvik' }],
-      done: 'Entre la niebla aparecen casas largas con humo saliendo del techo y una mujer con hacha que te mira de arriba abajo. "Otro que bajó de la nada. Vos tenés pinta de saber pelear. Pasá, que el fuego está prendido."', reward: { xp: 15800, coins: coins(41, 0.2) } }),
+      done: 'Entre la niebla aparecen casas largas con humo saliendo del techo y una mujer con hacha que te mira de arriba abajo. "Otro que se cayó del borde del mundo. Vos tenés pinta de saber pelear. Pasá, que el fuego está prendido."', reward: { xp: 15800, coins: coins(41, 0.2) } }),
     Q({ id: 'nd2_lobos', giver: 'npc_jarl_hrafnvik', requires: 'nd1_fondo', minLevel: 41, turnIn: true, title: 'Los lobos del ocaso',
       offer: 'Desde hace un mes, los lobos del ocaso suben del abismo de a manadas. Se comen las ovejas, y la semana pasada se llevaron a un chico que juntaba leña. Bajá al Ginnungagap y sacame unos cuantos de encima.',
       text: 'Ragna quiere que derrotes a cuatro lobos del ocaso en el Ginnungagap o en Muspelheim.',
