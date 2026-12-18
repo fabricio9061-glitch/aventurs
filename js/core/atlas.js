@@ -58,6 +58,9 @@
     islas_deriva:'void clouds island floating', jardin_ecos:'ghost heath ruin wisps',
     mar_nada:'void sea island eyes', corazon_vacio:'void space rift eclipse',
     nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse',
+    campana_nacar:'storm sea cliff pier', ciudad_nacar:'deep abyss city lights', bosque_kelp:'deep abyss willow vines',
+    jardines_coral:'deep abyss coral pods', ruinas_hundidas:'deep abyss ruin pillars', fosa_tinta:'deep abyss rift eyes',
+    chimeneas_hirvientes:'fire abyss spikes smoke', torre_hundida:'deep abyss spire pillars', palacio_ahogado:'deep abyss castle stairs', ojo_marea:'deep abyss vortex eyes',
     // v3.191.0: El Otro Lado
     portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
     ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',

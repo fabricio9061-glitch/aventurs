@@ -1138,6 +1138,16 @@
     "nido_tejedora",
     "fondo_nada",
     "cuna_silencio",
+    "campana_nacar",
+    "ciudad_nacar",
+    "bosque_kelp",
+    "jardines_coral",
+    "ruinas_hundidas",
+    "fosa_tinta",
+    "chimeneas_hirvientes",
+    "torre_hundida",
+    "palacio_ahogado",
+    "ojo_marea",
     "portal_espejo",
     "villa_azogue",
     "bosque_reves",
@@ -1184,6 +1194,9 @@
     "jefe-tejedora_vacio": "nido_tejedora",
     "jefe-ommoth": "fondo_nada",
     "jefe-primer_silencio": "cuna_silencio",
+    "jefe-bastiron": "torre_hundida",
+    "jefe-reina_ahogada": "palacio_ahogado",
+    "jefe-thalvorn": "ojo_marea",
     "jefe-narvex": "galeria_caras",
     "jefe-vitrea": "grieta_vidrio",
     "jefe-reina_reves": "trono_reves"
@@ -1201,6 +1214,9 @@
     // v3.184.0: el Vacío (no hay viento ni polvo: estrellitas)
     umbral_vacio: 'stars', faro_vacio: 'stars', islas_deriva: 'stars', jardin_ecos: 'stars', mar_nada: 'stars',
     corazon_vacio: 'stars', nido_tejedora: 'stars', fondo_nada: 'bubbles', cuna_silencio: 'stars',
+    // v3.190.0: el Reino de Nácar está todo bajo el agua (la campana, arriba, en la costa)
+    ciudad_nacar: 'bubbles', bosque_kelp: 'bubbles', jardines_coral: 'bubbles', ruinas_hundidas: 'bubbles', fosa_tinta: 'bubbles',
+    chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
     // v3.191.0: El Otro Lado (polvo de plata que brilla)
     portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
     mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',

@@ -223,6 +223,13 @@
       say: 'Se abren todos los ojos blancos de {e}, uno detrás del otro.' },
     primer_silencio: { name: 'Silencio absoluto', text: 'Con la mitad de la vida apaga el sonido: a todos les muestra la nada (el que no lo resiste queda maldito), pega 20% más y cada 3 turnos corta la magia.', mods: { dmg: 1.2, every: { n: 3, skill: 'antimagia' } }, start: 'abyssAll',
       say: 'Todo se queda callado. Ni tu respiración se oye. {E} levanta los brazos.' },
+    // v3.190.0: el Reino de Nácar
+    bastiron: { name: 'Fortaleza cerrada', text: 'Con la mitad de la vida se mete entero en su torre: +5 de defensa por 3 turnos y recupera un sexto de la vida. Después sale con 10% más de daño.', mods: { dmg: 1.1 }, start: 'shellUp',
+      say: '{E} mete las patas adentro de la torre y cierra la puerta. Se oye cómo se acomoda.' },
+    reina_ahogada: { name: 'Canto de la ahogada', text: 'Con la mitad de la vida canta: a todos los que no lo resisten los duerme, pega 15% más y cada 3 turnos vuelve a encantar a alguien.', mods: { dmg: 1.15, every: { n: 3, skill: 'encantar' } }, start: 'sleepAll',
+      say: '{E} abre la boca y sale la canción más linda que escuchaste en tu vida. Se te cierran los ojos.' },
+    thalvorn: { name: 'La marea sube', text: 'Con la mitad de la vida se vuelve tinta: a todos los que no lo resisten los deja casi ciegos, recupera un cuarto del daño que hace, pega 15% más y cada 3 turnos levanta una ola.', mods: { dmg: 1.15, lifesteal: 0.25, every: { n: 3, skill: 'ola' } }, start: 'blindAll',
+      say: 'El agua alrededor de {e} se pone negra de golpe. Ya no ves ni tus manos.' },
     // v3.191.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
