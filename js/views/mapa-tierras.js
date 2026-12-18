@@ -17,7 +17,8 @@
       'cienaga_primordial', 'ruinas_celestes', 'desierto_cristal', 'abismo_sombras', 'cumbre_mundo', 'fin_mundo', 'nido_fenix',
       'trono_escarcha', 'forja_primordial', 'palacio_sombras', 'trono_vacio', 'sueno_esmeralda', 'cumbre_tormenta', 'linde_sueno',
       'picos_dragon', 'grieta_futuro'],
-    sky: ['puertas_cielo', 'salones_luz', 'empireo', 'cuna_sol'],
+    sky: ['puertas_cielo', 'arcangeles', 'principados', 'potestades', 'virtudes',
+      'salones_luz', 'tronos', 'querubines', 'empireo', 'cuna_sol'],
     space: ['camino_estrellas', 'luna_rota', 'nave_nodriza', 'nucleo_colmena'],
     hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas'],
     past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
@@ -216,6 +217,13 @@
         [-197,-444,220], [30,-430,215], [335,-439,236], [570,-335,225]
       ];
       for (const [dx, dy, rad] of ridge) feats[ti.asgard].push({x:a.x+dx, y:a.y+dy, rad});
+    }
+    const heaven = pos.puertas_cielo?.heaven;
+    if (heaven) {
+      for (const [dx,dy,rad] of [[345,441,199],[503,336,171],[700,333,205],
+        [913,290,177],[1059,454,226],[926,674,179],[656,704,196],[400,740,170]]) {
+        feats[ti.sky].push({x:heaven.x+dx, y:heaven.y+dy, rad});
+      }
     }
     const crater = pos.rio_estigia?.crater;
     if (crater) {
@@ -489,6 +497,82 @@
     </g>`;
   }
 
+  // Coordenadas del diseño aprobado en docs/cielo. Los caminos reales salen
+  // de las conexiones del seed, igual que en el resto del mapa.
+  const skyPins = {
+    puertas_cielo: [337,801], arcangeles: [304,550], principados: [351,326],
+    potestades: [652,239], virtudes: [1064,287], salones_luz: [1110,505],
+    tronos: [1060,722], querubines: [725,806], empireo: [565,545], cuna_sol: [793,477],
+  };
+  function placeSky(pos, regions, W, H) {
+    const sky = regions.filter(r => skyPins[r.id]);
+    if (sky.length !== TERR.sky.length || sky.some(r => r._patched?.includes('pos'))) return;
+    const others = Object.entries(pos).filter(([id]) => !skyPins[id]);
+    // Buscar un claro al norte sin desplazar otros mundos.
+    for (let radius = 0; radius <= 700; radius += 50) {
+      for (let i = 0; i < (radius ? 16 : 1); i++) {
+        const x = Math.round(2160 + radius * Math.cos(i * Math.PI / 8));
+        const y = Math.round(345 + radius * Math.sin(i * Math.PI / 8));
+        if (x < 0 || y < 0 || x + 1440 > W || y + 1080 > H) continue;
+        if (others.some(([,p]) => Math.hypot((p.x-x-720)/1040, (p.y-y-540)/775) < 1)) continue;
+        const heaven = {x, y};
+        for (const [id, [dx,dy]] of Object.entries(skyPins)) {
+          pos[id] = { x:x+dx, y:y+dy, label:'b', heaven };
+        }
+        return;
+      }
+    }
+  }
+  function skyArt({x, y}) {
+    const random = seeded(3204);
+    // Las regiones vecinas comparten exactamente la misma frontera en sentido inverso.
+    const borders = new Map();
+    function border(points) {
+      let d = 'M' + points[0];
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i-1], b = points[i], key = [a.join(','),b.join(',')].sort().join('|');
+        if (!borders.has(key)) {
+          const steps = Math.ceil(Math.hypot(b[0]-a[0], b[1]-a[1]) / 14);
+          const line = [a];
+          for (let j = 1; j < steps; j++) {
+            line.push(a.map((v,k) => Math.round(v + (b[k]-v)*j/steps + random()*9-4.5)));
+          }
+          borders.set(key, [...line, b]);
+        }
+        const line = borders.get(key);
+        const segment = line[0].join(',') === a.join(',') ? line : line.slice().reverse();
+        d += 'L' + segment.slice(1).join(' ');
+      }
+      return d + 'Z';
+    }
+    const patches = [
+      ['#f3ecd7', [[0, 650], [390, 670], [520, 790], [560, 1100], [0, 1100]]],
+      ['#c2dce4', [[0, 436], [288, 425], [475, 513], [470, 644], [390, 670], [0, 650]]],
+      ['#e9d7aa', [[0, 436], [288, 425], [475, 513], [556, 397], [497, 289], [451, 0], [0, 0]]],
+      ['#cfdfc6', [[451, 0], [497, 289], [556, 397], [737, 350], [871, 256], [862, 0]]],
+      ['#b9d4dc', [[862, 0], [871, 256], [957, 398], [1115, 418], [1440, 283], [1440, 0]]],
+      ['#a4bfce', [[1440, 283], [1115, 418], [957, 398], [927, 568], [1086, 656], [1440, 599]]],
+      ['#ebd3a1', [[1440, 599], [1086, 656], [927, 568], [841, 669], [1050, 1100], [1440, 1100]]],
+      ['#f4dfb2', [[1050, 1100], [841, 669], [647, 641], [520, 790], [560, 1100]]],
+    ];
+    const sun = Array.from({length:32}, (_,i) =>
+      `<path transform="rotate(${i*11.25})" d="M-4 -30L0 -${i%2 ? 55 : 82} 4 -30Z" fill="#edba53" stroke="#ae782e"/>`).join('');
+    const names = [['Ángeles',427,716],['Dominaciones',970,435],['Serafines',565,460]];
+    const clouds = [[230,362],[457,258],[526,790],[710,627],[845,322],[1183,618],[955,771],[656,376],[393,626],[892,565]];
+    return `<g clip-path="url(#mt-clip-sky)" pointer-events="none">
+      <g transform="translate(${x} ${y})">
+        <rect width="1440" height="1080" fill="#f8efcf"/>
+        ${patches.map(([fill,points]) => `<path d="${border(points)}" fill="${fill}" stroke="#83673f" stroke-opacity=".35" stroke-dasharray="5 6"/>`).join('')}
+        ${clouds.map(([dx,dy]) => art('sky',dx,dy,random)).join('')}
+        ${[[260,441],[777,671],[984,526],[395,721],[867,323],[463,390],[1051,613],[583,713],[723,506],[269,656],[1084,389]].map(([u,v]) =>
+          `<path transform="translate(${u} ${v})" d="M0-9L2-2 8 0 2 2 0 9-2 2-8 0-2-2Z" fill="#fff5bf" stroke="#bd9e60"/>`).join('')}
+        <g transform="translate(793 477)">${sun}</g>
+        <text class="mt-title" x="752" y="145" text-anchor="middle">El Cielo</text>
+        ${names.map(([name,x,y]) => `<text x="${x}" y="${y}" text-anchor="middle" fill="#684e2c" font-family="var(--font-display,serif)" letter-spacing="2" font-size="18">${name}</text>`).join('')}
+      </g>
+    </g>`;
+  }
+
   // El relieve y los caminos usan las mismas coordenadas locales (1280 × 800).
   // Los círculos son rótulos de paisaje, no regiones nuevas de la partida.
   const craterPins = {
@@ -557,6 +641,10 @@
       fills.push(`<path class="mt-fill is-${t}" d="${d}" fill="${FILL[t]}" fill-rule="evenodd"/>`);
       if (t !== 'sea') bands.push(`<path class="mt-band" d="${d}" stroke="${BAND[t]}" clip-path="url(#mt-clip-${t})"/>`);
       if (t !== 'sea') lines.push(`<path class="mt-border" d="${d}"/>`);
+      if (t === 'sky' && pos.puertas_cielo?.heaven) {
+        decos.push(skyArt(pos.puertas_cielo.heaven));
+        return;
+      }
       if (t === 'hell' && pos.rio_estigia?.crater) {
         const {x,y} = pos.rio_estigia.crater;
         decos.push(`<g class="mt-art is-hell" clip-path="url(#mt-clip-hell)">${[[85,220],[258,295],[406,79],[722,70],[992,128],[1157,286],[1030,458],[901,527],[762,602],[485,707],[281,490],[165,395],[409,278],[799,305]].map(([dx,dy])=>art(t,x+dx,y+dy,rnd)).join('')}</g>`);
@@ -617,5 +705,5 @@
     return out;
   }
 
-  A.MapLands = { placeCrater, craterRoads, TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
+  A.MapLands = { placeSky, placeCrater, craterRoads, TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});

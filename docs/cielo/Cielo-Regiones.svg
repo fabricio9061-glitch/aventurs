@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1440" height="1080" viewBox="0 0 1440 1080" font-family="Georgia,DejaVu Serif,serif" role="img" aria-labelledby="title desc">
 <title id="title">El Cielo de Aventurs</title>
-<desc id="desc">Nueve regiones en una sola isla. El único acceso a la Cuna del Sol parte de El Empíreo.</desc>
+<desc id="desc">Nueve regiones en una sola isla con un recorrido progresivo sin atajos. El único acceso a la Cuna del Sol parte de El Empíreo.</desc>
 <defs>
 <radialGradient id="water">
 <stop stop-color="#ccded5"/>
@@ -1258,12 +1258,9 @@
 </g>
 <use xlink:href="#coast" fill="none" stroke="#59432c" stroke-width="3" stroke-linejoin="round"/>
 <path d="M337 801Q345.5 652.5 304 550" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
-<path d="M337 801Q556 780.5 725 806" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M304 550Q352.5 415 351 326" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
-<path d="M304 550Q459.5 524.5 565 545" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M351 326Q526.5 259.5 652 239" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M652 239Q883 240 1064 287" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
-<path d="M652 239Q633.5 369 565 545" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M1064 287Q1112 373 1110 505" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M1110 505Q1110 590.5 1060 722" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
 <path d="M1060 722Q917.5 741 725 806" fill="none" stroke="#765e3e" stroke-width="3" stroke-linecap="round" stroke-dasharray="7 7"/>
