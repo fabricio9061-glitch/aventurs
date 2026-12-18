@@ -75,6 +75,10 @@
       A.Bus.emit('player:food-changed', { food: p.food, max: p.maxFood });
     }
 
+    // v3.174.0: si tiene hambre, come solo de la mochila (y avisa si se queda sin comida)
+    autoEat(p);
+    checkSupply(p);
+
     // Aplicar daño por inanición
     const status = getStatus();
     if (status.penalties.hpDrain && p.food === 0) {
@@ -299,6 +303,94 @@
     return false;
   }
 
+  // ============================================================
+  // v3.174.0: comer solo y avisar cuando se acaba la comida
+  //   Cuando la panza baja de la mitad, el héroe come solo lo que tenga en la
+  //   mochila (lo más barato primero, sin desperdiciar, nunca lo mágico).
+  //   Cuando lo que queda en la mochila no llena ni una panza, avisa una vez.
+  // ============================================================
+
+  const AUTO_EAT_PCT = 0.5;
+
+  function baseFood(item) {
+    const ef = (item && item.effect) || {};
+    return (ef.type === 'food' ? ef.amount || 0 : 0) + (ef.hungerRestore || 0) + (item.hungerRestore || 0) + (item.foodValue || 0);
+  }
+
+  /** Comida de la mochila que ese héroe puede comer: [{ slot, item, gain }] */
+  function edibles(p, withMagic) {
+    const out = [];
+    for (const s of (p && p.inventory) || []) {
+      if (!(s.qty > 0)) continue;
+      const it = A.Data.getById('items', s.itemId);
+      if (!isFood(it)) continue;
+      if (!withMagic && kindsOf(it).includes('magico')) continue;
+      const gain = foodAmount(p, it, baseFood(it));
+      if (gain > 0) out.push({ slot: s, item: it, gain });
+    }
+    return out;
+  }
+
+  function isLocal() { return !(A.State && A.State.isForeign && A.State.isForeign()); }
+  function toast(text, kind) {
+    if (!isLocal()) return;
+    if (A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(text, kind || 'bad', 'food');
+  }
+
+  /** Si la panza bajó de la mitad, come solo hasta pasarla. Devuelve lo que comió. */
+  function autoEat(p) {
+    p = p || getPlayer();
+    if (!p || p.hp <= 0 || p.autoEat === false) return [];
+    const max = p.maxFood || 20;
+    const eaten = [];
+    for (let i = 0; i < 12 && (p.food || 0) < max * AUTO_EAT_PCT; i++) {
+      const room = max - (p.food || 0);
+      const list = edibles(p, false);
+      if (!list.length) break;
+      // lo que entra sin desperdiciar, lo más barato por punto; si nada entra, lo más chico
+      const fits = list.filter((e) => e.gain <= room);
+      const pick = fits.length
+        ? fits.sort((a, b) => (a.item.value || 1) / a.gain - (b.item.value || 1) / b.gain || b.gain - a.gain)[0]
+        : list.sort((a, b) => a.gain - b.gain || (a.item.value || 0) - (b.item.value || 0))[0];
+      const before = p.food || 0;
+      if (A.ItemFx && A.ItemFx.restore) A.ItemFx.restore(p, pick.item);
+      else p.food = Math.min(max, before + pick.gain);
+      if ((p.food || 0) <= before) break;
+      A.State.removeItem(pick.item.id, 1);
+      eaten.push(pick.item.name);
+    }
+    if (eaten.length) {
+      const counts = {};
+      eaten.forEach((n) => { counts[n] = (counts[n] || 0) + 1; });
+      const what = listY(Object.keys(counts).map((n) => (counts[n] > 1 ? `${counts[n]} × ${n}` : n)));
+      A.State.addChronicle({ type: 'item', text: `Tenías hambre y comiste solo: ${what}. Comida ${p.food}/${max}.` });
+      A.Bus.emit('player:food-changed', { food: p.food, max });
+    }
+    return eaten;
+  }
+
+  /** Cuánta comida (en puntos) queda en la mochila para ese héroe. */
+  function supplyOf(p) {
+    return edibles(p, true).reduce((t, e) => t + e.gain * e.slot.qty, 0);
+  }
+
+  /** Avisa una vez cuando la comida de la mochila se está acabando (y otra vez si se acaba del todo). */
+  function checkSupply(p) {
+    p = p || getPlayer();
+    if (!p || p.hp <= 0) return;
+    const max = p.maxFood || 20;
+    const left = supplyOf(p);
+    const level = left <= 0 ? 2 : left < max ? 1 : 0;
+    const was = p.foodWarn || 0;
+    p.foodWarn = level;
+    if (level <= was) return;
+    const text = level === 2
+      ? 'No te queda nada de comida que puedas comer. Comprá o conseguí comida antes de seguir.'
+      : `Te estás quedando sin comida: lo que tenés en la mochila no llega a llenarte una vez (${left} de ${max}). Conseguí más.`;
+    A.State.addChronicle({ type: 'note', text });
+    toast(text, 'bad');
+  }
+
   A.Survival = {
     STATES,
     getStatus,
@@ -319,5 +411,10 @@
     describeDiet,
     startFood,
     hasEdible,
+    // v3.174.0
+    autoEat,
+    supplyOf,
+    checkSupply,
+    toast,
   };
 })(window.Aventurs);
