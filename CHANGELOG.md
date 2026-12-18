@@ -9,6 +9,10 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Desde el nivel 18, la Bendición frena un poco más del próximo golpe (antes se quedaba en 5 aunque los jefes peguen 70).
 - La prueba de jefes ahora juega al ángel como un soporte de verdad: no tira curas grandes con la vida casi llena ni pone un escudo arriba de otro.
 
+## 3.222.0
+
+- Pedido de Anibal: los 51 poderes nuevos de los niveles 41, 45 y 49 tienen su propio dibujo en el libro de magia, el cinturón y la pelea (antes salía un libro genérico). Por ejemplo, el Agujero negro tiene su remolino con anillo de fuego y el Devorador de lunas, un lobo mordiendo la luna.
+
 ## 3.221.0
 
 - Pedido de Anibal: las ventanas de Grupo, Menú, Magia y Comercio abrían lentas.
