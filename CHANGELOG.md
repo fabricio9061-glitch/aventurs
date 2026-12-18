@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.215.0
+
+- Pedido de Anibal: el mapa del Editor estaba desactualizado (el dibujo quedaba chico y los lugares se salían a la derecha y abajo). Tiene que funcionar como el mapa normal.
+- Ahora el Editor usa el mismo acomodo que el mapa del juego: mismo tamaño de papel, los mundos separados igual (Cielo, Espacio, Asgard, Infierno, Camelot…) y cada lugar en el mismo punto. Se ven todas las tierras, también las que no exploraste.
+- Arrastrar un lugar o poner una zona nueva sigue andando: lo que lo movés en el mapa se guarda en los datos y en el juego queda donde lo soltaste.
+
 ## 3.214.0
 
 - Pedido de Anibal: volver a poner el **Editor** para poder ver todo.
