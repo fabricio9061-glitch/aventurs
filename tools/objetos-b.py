@@ -18,6 +18,7 @@ from scipy import ndimage
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'assets', 'objetos-b')
 solo = set()
+escala = {}
 SIZE = 96
 
 def fondo(px):
@@ -69,7 +70,9 @@ def main():
     opts = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
     alfa = int(opts.get('alfa', 110))
     fino = set(opts.get('fino', '').split(','))
-    global solo
+    global solo, escala
+    # --escala=id:0.7,id2:0.8 achica el dibujo (pociones menores más chicas que las mayores)
+    escala = {k: float(v) for k, v in (x.split(':') for x in opts.get('escala', '').split(',') if ':' in x)}
     solo = set(opts.get('solo-rembg', '').split(','))  # ids donde el fondo no es gris parejo
     from rembg import remove, new_session
     ses = new_session('isnet-general-use')
@@ -115,7 +118,7 @@ def cortar(grid, ids, ses, remove, alfa, fino):
             continue
         cut = cut.crop(box)
         w, h = cut.size
-        f = (SIZE * 0.9) / max(w, h)
+        f = (SIZE * 0.9 * escala.get(iid, 1)) / max(w, h)
         cut = cut.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
         al = cut.getchannel('A').point(lambda v: 255 if v > 128 else 0)
         rgb = cut.convert('RGB').quantize(128, method=Image.MEDIANCUT).convert('RGB')
