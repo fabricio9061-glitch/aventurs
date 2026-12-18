@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.205.0
+
+- El mapa del Espacio muestra Marte, la Infestación, la Colmena, la Cacería y la Anomalía. Los 28 puntos con candado son un adelanto. Los cuatro destinos de siempre mantienen sus viajes y encuentros.
+
 ## 3.204.0
 
 - El Cielo tiene nueve regiones y seis paradas nuevas. Desde las Puertas, recorré los coros en orden hasta El Empíreo. Desde ahí sale el único camino a la Cuna del Sol.

@@ -177,6 +177,7 @@
     const seen = new Set();
     for (const r of regions) {
       const p = pos[r.id]; if (!p) continue;
+      if (p.atlas) continue; // La isla espacial ya incluye su costa.
       const t = ti[terr[r.id]];
       const sea = terr[r.id] === 'sea';
       feats[t].push({ x: p.x, y: p.y, rad: sea ? RAD.seaNode : RAD.node });
@@ -504,6 +505,30 @@
     potestades: [652,239], virtudes: [1064,287], salones_luz: [1110,505],
     tronos: [1060,722], querubines: [725,806], empireo: [565,545], cuna_sol: [793,477],
   };
+  // El SVG contiene solo paisaje y puntos en preparación. Las cuatro
+  // fichas activas siguen usando el viaje, las misiones y la selección del mapa.
+  const spacePins = {
+    camino_estrellas: [904, 987, 'b'], luna_rota: [1010, 805, 'b'],
+    nave_nodriza: [1010, 406, 'b'], nucleo_colmena: [1010, 225, 't'],
+  };
+  function placeSpace(pos, regions, W, H) {
+    const ids = Object.keys(spacePins);
+    if (!ids.every(id => pos[id]) ||
+        regions.some(r => spacePins[r.id] && r._patched?.includes('pos'))) return;
+    const scale = 0.52;
+    const x = Math.round(pos.camino_estrellas.x - 904 * scale);
+    const y = 35;
+    const width = 2100 * scale, height = 1860 * scale;
+    // Si el editor ocupó este estrecho, conservar el dibujo automático.
+    if (x < 0 || x + width > W || y + height > H ||
+        Object.entries(pos).some(([id,p]) => !spacePins[id] &&
+          p.x > x-155 && p.x < x+width+155 && p.y < y+height+155)) return;
+    const atlas = {x, y, width, height};
+    for (const [id, [u,v,label]] of Object.entries(spacePins)) {
+      pos[id] = {x:Math.round(x+scale*u), y:Math.round(y+scale*v), label, atlas};
+    }
+  }
+
   function placeSky(pos, regions, W, H) {
     const sky = regions.filter(r => skyPins[r.id]);
     if (sky.length !== TERR.sky.length || sky.some(r => r._patched?.includes('pos'))) return;
@@ -635,6 +660,11 @@
     const rnd = seeded(7331);
     const fills = []; const clips = []; const bands = []; const lines = []; const decos = []; const titles = [];
     used.forEach((t, i) => {
+      if (t === 'space' && pos.camino_estrellas?.atlas) {
+        const {x,y,width,height} = pos.camino_estrellas.atlas;
+        titles.push(`<image href="assets/mapa/espacio.svg?v=3.205.0" x="${x}" y="${y}" width="${width}" height="${height}" pointer-events="none" aria-label="El Espacio. Los puntos con candado todavía no están disponibles."/>`);
+        return;
+      }
       const d = M.loops[i].map(loopD).join(' ');
       if (!d) return;
       clips.push(`<clipPath id="mt-clip-${t}"><path d="${d}" clip-rule="evenodd"/></clipPath>`);
@@ -705,5 +735,5 @@
     return out;
   }
 
-  A.MapLands = { placeSky, placeCrater, craterRoads, TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
+  A.MapLands = { placeSpace, placeSky, placeCrater, craterRoads, TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});
