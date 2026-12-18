@@ -216,6 +216,13 @@
       say: '{E} baja la cabeza y olfatea: busca al más herido.' },
     omega: { name: 'Protocolo final', text: 'Con la mitad de la vida carga el rayo final: dos turnos después lo dispara mucho más fuerte (se ve venir).', windup: 'rayo_omega', windupTurns: 2,
       say: '{E} dice con voz de metal: "Protocolo final". Algo empieza a cargarse con un zumbido.' },
+    // v3.184.0: el Vacío
+    tejedora_vacio: { name: 'Tela de nada', text: 'Con la mitad de la vida tira su tela sobre todos (el que no lo resiste queda atrapado) y desde ahí pega 15% más y cada 4 turnos vuelve a tejer.', mods: { dmg: 1.15, every: { n: 4, skill: 'telarana' } }, start: 'webAll',
+      say: '{E} sube por sus hilos y empieza a tejer sobre todos.' },
+    ommoth: { name: 'Hambre del fondo', text: 'Con la mitad de la vida abre todos sus ojos: desde ahí recupera un tercio del daño que hace y pega 10% más.', mods: { lifesteal: 0.33, dmg: 1.1 },
+      say: 'Se abren todos los ojos blancos de {e}, uno detrás del otro.' },
+    primer_silencio: { name: 'Silencio absoluto', text: 'Con la mitad de la vida apaga el sonido: a todos les muestra la nada (el que no lo resiste queda maldito), pega 20% más y cada 3 turnos corta la magia.', mods: { dmg: 1.2, every: { n: 3, skill: 'antimagia' } }, start: 'abyssAll',
+      say: 'Todo se queda callado. Ni tu respiración se oye. {E} levanta los brazos.' },
     gorrak: { name: 'Golpes en el pecho', text: 'Con la mitad de la vida se golpea el pecho: la primera vez que lo voltean se queda en pie con 1 de vida.', mods: { lastStand: true },
       say: '{E} se golpea el pecho como un tambor de guerra.' },
     tsunagor: { name: 'Marea atómica', text: 'Con la mitad de la vida se le prenden las espinas: pega 10% más y cada 3 turnos suelta su aliento atómico.', mods: { dmg: 1.1, every: { n: 3, skill: 'aliento_atomico' } },

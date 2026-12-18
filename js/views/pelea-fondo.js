@@ -1128,7 +1128,16 @@
     "crater_luminoso",
     "costa_titanes",
     "cumbre_simio",
-    "bahia_abismo"
+    "bahia_abismo",
+    "umbral_vacio",
+    "faro_vacio",
+    "islas_deriva",
+    "jardin_ecos",
+    "mar_nada",
+    "corazon_vacio",
+    "nido_tejedora",
+    "fondo_nada",
+    "cuna_silencio"
 ]);
   const lairs = {
     "jefe-rey_goblin": "trono_goblin",
@@ -1161,7 +1170,10 @@
     "jefe-tirano_rey": "nido_tirano",
     "jefe-omega": "nucleo_omega",
     "jefe-gorrak": "cumbre_simio",
-    "jefe-tsunagor": "bahia_abismo"
+    "jefe-tsunagor": "bahia_abismo",
+    "jefe-tejedora_vacio": "nido_tejedora",
+    "jefe-ommoth": "fondo_nada",
+    "jefe-primer_silencio": "cuna_silencio"
 };
   function landscape(kind, seed) {
     if (Object.prototype.hasOwnProperty.call(lairs, kind)) return lairs[kind];
@@ -1173,6 +1185,9 @@
     abismo_marino: 'bubbles', fosa_leviatan: 'bubbles', altar_cthulhu: 'bubbles',
     refugio_resistencia: 'dust', torre_datos: 'dust', nucleo_omega: 'dust',
     crater_luminoso: 'stars',
+    // v3.184.0: el Vacío (no hay viento ni polvo: estrellitas)
+    umbral_vacio: 'stars', faro_vacio: 'stars', islas_deriva: 'stars', jardin_ecos: 'stars', mar_nada: 'stars',
+    corazon_vacio: 'stars', nido_tejedora: 'stars', fondo_nada: 'bubbles', cuna_silencio: 'stars',
   };
   function climate(id) {
     if (CLIMATE_OF[id]) return CLIMATE_OF[id];

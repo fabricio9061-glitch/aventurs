@@ -181,6 +181,20 @@
       l: 'Despierta el Rey del Abismo', mode: 'feet', pose: 'giant',
       scene: () => many('sc-fall sc-drop', 16) + many('sc-rise sc-spark', 12, { y: () => 90 }),
     },
+    // v3.184.0: los tres señores del Vacío (el fondo ya es el dibujo de su guarida)
+    tejedora_vacio: {
+      l: 'Lo que teje, el mundo lo olvida', mode: 'hang', pose: 'hang',
+      scene: () => many('sc-twinkle sc-star', 12, { y: (k) => 6 + Math.round(rnd(k, 5) * 40) }) + many('sc-fall sc-dust', 8),
+      back: () => el('bs-thread'),
+    },
+    ommoth: {
+      l: 'Tiene hambre desde antes de los mares', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-twinkle sc-eye', 7, { x: (k) => (k % 2 ? 70 : 6) + Math.round(rnd(k, 1) * 24), y: (k) => 10 + Math.round(rnd(k, 8) * 40) }) + many('sc-rise sc-bubble', 12, { y: () => 100 }),
+    },
+    primer_silencio: {
+      l: 'Antes de todo, había silencio', mode: 'float', pose: 'float',
+      scene: () => el('sc-vortex') + many('sc-drain', 12) + many('sc-twinkle sc-star', 10, { y: (k) => 4 + Math.round(rnd(k, 6) * 30) }),
+    },
     omega: {
       l: 'Piensa por todas las máquinas', mode: 'float', pose: 'float',
       scene: () => el('sc-alarm') + many('sc-twinkle sc-firefly', 10, { y: (k) => 10 + Math.round(rnd(k, 7) * 60) }),

@@ -3788,7 +3788,9 @@
     const edited = Object.keys(ov).some(k => JSON.stringify(ov[k]) !== JSON.stringify(defaults?.sprite?.[k]));
     const dynamicTails = id !== 'kitsune' && o.tails && e.tails > 0 && e.tails !== base.o.tails;
     const artId = portrait && !edited && !dynamicTails ? id : null;
-    return { artId, elite: !!e.elite, shiny: !!e.shiny, plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
+    // v3.184.0: criaturas que solo tienen figura B (sin dibujo de Anibal), como las del Vacío
+    const figB = !artId && !edited && A.FigurasB && A.FigurasB.ids.has(id) ? id : null;
+    return { artId, figB, elite: !!e.elite, shiny: !!e.shiny, plan: base.plan, s: base.s || 1, dx: base.dx || 0, o, p };
   }
 
   // ============================================================
@@ -4875,7 +4877,7 @@
   function figBId(spec) {
     const B = A.FigurasB;
     if (!B || !spec) return null;
-    let id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId);
+    let id = spec.npcArt || (spec.raceArt ? 'hero-' + spec.raceArt : spec.artId || spec.figB);
     // Gente sin retrato propio (los viajes, por ejemplo): una figura por tipo.
     if (!id && spec.lookKey) id = 'look-' + spec.lookKey;
     // El kitsune tiene un dibujo por cada cantidad de colas (1 a 9).
