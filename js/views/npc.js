@@ -1467,6 +1467,7 @@
     overlay.querySelectorAll('[data-pk-rows]').forEach((box) => {
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tight');
       if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tighter');
+      if (box.scrollHeight > box.clientHeight + 1) box.classList.add('is-tightest'); // v3.206.0: escuelas con 13 poderes (hasta el 49)
     });
     // Todas las líneas siguen disponibles para cambiar las cantidades antes de vender.
     overlay.querySelectorAll('[data-sl-lines]').forEach((box) => {
