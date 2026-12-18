@@ -23,12 +23,15 @@
 /* ---------- Ficha de la derecha: más angosta, así la lista tiene más lugar ---------- */
 .market .book-spread.is-index:not(.sell3) { grid-template-columns: 176px minmax(0, 1fr) minmax(300px, 330px); }
 
-/* ---------- Título de la ficha: dorado sobre la franja oscura (antes, marrón sobre marrón) ---------- */
-.market.npc2 .shop-detail-head .shop-detail-name {
-  color: var(--mk-gold); font-size: 18px; line-height: 1.15; text-shadow: 0 1px 0 #0008;
+/* ---------- Título de la ficha: tarjeta clara con el nombre en marrón oscuro (como todas las tarjetas) ---------- */
+.modal.npc2.market .shop-side .shop-detail-head {
+  background: var(--np-card); color: var(--np-ink); border: 1px solid var(--np-card-line);
+  padding: 6px 10px 6px 6px; border-radius: 10px; box-shadow: none;
 }
-.market.npc2 .shop-detail-head .shop-detail-meta { color: var(--mk-muted); font-size: 12.5px; }
-.market.npc2 .shop-detail-head { padding: 6px 10px 6px 6px; border-radius: 10px; }
+.market.npc2 .shop-detail-head .shop-detail-name {
+  color: var(--np-ink); font-family: var(--font-display); font-size: 18px; line-height: 1.15; text-shadow: none;
+}
+.market.npc2 .shop-detail-head .shop-detail-meta { color: var(--np-ink2); font-size: 12.5px; }
 
 /* ---------- Texto del papel de la ficha: todo del mismo marrón ---------- */
 .market .shop-side { color: var(--np-ink); }
@@ -120,3 +123,75 @@
 .market .craft3 .ix-list .ix-rows.fit-5 .ix-tx b { -webkit-line-clamp: 1; min-height: 0; font-size: 10px; }
 .market .is-buy .ix-list .ix-rows.fit-5 .ix-row,
 .market .craft3 .ix-list .ix-rows.fit-5 .ix-row.ix-recipe { padding: 3px 2px; gap: 1px; }
+
+/* ============================================================
+   v3.173.2: UN SOLO DISEÑO para todas las pestañas de todos los habitantes
+   (Hablar, Comprar, Vender, Forjar, Encantar, Alquimia, Mejorar, Posada, Lucirse,
+   Aprender, Escuela). Siempre lo mismo:
+   1. Fondo de la ventana: cuero oscuro (#201b15).
+   2. Navegación (pestañas y categorías de la izquierda): botones oscuros con letra crema.
+   3. Paneles: papel claro con esquinas redondeadas (la ficha, el mostrador, las hojas).
+   4. Tarjetas (objetos, recetas, encargos, opciones): crema (#fffaf0), borde dorado suave,
+      letra marrón oscuro. Elegida: crema más clara con borde dorado.
+   5. Letras: títulos en Cinzel; texto en Inter; lo que dice el personaje en cursiva.
+   ============================================================ */
+.modal.npc2.market {
+  --np-paper: linear-gradient(130deg, #fff6de, #efe0bc);
+  --np-well: radial-gradient(#f6e9cc, #ead7ad);
+}
+/* 1. el fondo: igual en todas las pestañas (antes Hablar, Posada, Lucirse y Escuela eran un libro claro) */
+.modal.npc2.market .npc2-book {
+  background: #201b15; border: 1px solid #685e54; border-radius: 10px; box-shadow: none;
+}
+.modal.npc2.market .book-spread { background: none; }
+.modal.npc2.market .book-spread::before, .modal.npc2.market .book-spread::after { content: none; display: none; }
+
+/* 3. los paneles de papel: los mismos en todas las pestañas */
+.modal.npc2.market .book-spread.is-flow,
+.modal.npc2.market .book-spread:is(.is-inn3, .is-style3, .is-pick) > *,
+.modal.npc2.market .book-spread.is-index > .book-page.is-right,
+.modal.npc2.market .mk-forge .of-forge {
+  background: var(--np-paper); color: var(--np-ink);
+  border: 0; border-radius: 9px; margin: 7px; box-shadow: inset 0 0 0 3px #94693733;
+}
+.modal.npc2.market .book-spread:is(.is-inn3, .is-style3, .is-pick) > * + * { margin-left: 0; }
+.modal.npc2.market .book-spread.is-flow { padding: 16px 20px 10px; }
+
+/* títulos de los paneles: todos en Cinzel, marrón oscuro */
+.market :is(.inn3-me-head, .st3-mirror-head, .sl-cart-head) {
+  font-family: var(--font-display); font-size: 16px; font-weight: 700; color: var(--np-ink); border-bottom-color: #d8c08e;
+}
+.market :is(.inn3-me-head, .st3-mirror-head) small { font-family: var(--font-ui, Inter, sans-serif); color: var(--np-ink2); }
+.market :is(.of-sub, .gains-title, .qc-reward-label, .qc-tag) { color: var(--np-accent); }
+/* lo que dice o explica el personaje: cursiva, marrón medio */
+.market :is(.npc2-note, .sl-cart-hint p, .qc-offer, .shop-detail-desc, .of-intro) { color: var(--np-ink2); }
+
+/* 4. las tarjetas: crema con letra oscura en todos lados (antes Vender y las listas eran tarjetas negras) */
+.modal.npc2.market .ix-list :is(.ix-row, .sl-row) {
+  background: var(--np-card); border: 1px solid var(--np-card-line); border-radius: 9px; color: var(--np-ink);
+}
+.modal.npc2.market .ix-list :is(.ix-row, .sl-row):hover { background: #fff4d8; border-color: #c99a45; color: var(--np-ink); }
+.modal.npc2.market .ix-list :is(.ix-row.is-selected, .sl-row.is-in) {
+  background: #fff0c8; border-color: #b8892e; color: var(--np-ink); box-shadow: 0 0 0 2px #e4b65d;
+}
+.modal.npc2.market .ix-list .sl-row.is-all { background: #efe6d2; }
+.modal.npc2.market .ix-list :is(.ix-tx, .sl-tx) b { color: var(--np-ink); }
+.modal.npc2.market .ix-list :is(.ix-tx, .sl-tx) small,
+.modal.npc2.market .ix-list :is(.sl-have, .ix-arrow, .ix-qty) { color: var(--np-ink2); }
+.modal.npc2.market .ix-list .coin-amt b { color: #3a2a12; font-weight: 800; }
+.modal.npc2.market .ix-list .ix-row.is-pricey .ix-price .coin-amt b { color: var(--np-bad); }
+.modal.npc2.market .ix-list :is(.ix-row.is-pricey .ix-price) { opacity: 1; }
+/* el hueco del dibujo: claro en todas las tarjetas */
+.modal.npc2.market .ix-list :is(.ix-sprite, .sl-sprite, .ix-out) { background: var(--np-well); border-radius: 8px; }
+/* separadores dentro de la lista (sobre el fondo oscuro): dorado */
+.modal.npc2.market .ix-list .ix-sep { color: var(--mk-gold); border-color: #62564a; }
+
+/* Mejorar: las dos tarjetas son papel con letra oscura, como la ficha de las otras pestañas */
+.modal.npc2.market .mk-forge .of-forge-art { background: var(--np-well); border-color: #c7a059; box-shadow: 0 0 0 3px #efe0bc; }
+.modal.npc2.market .mk-forge .mk-slot { color: var(--np-accent); }
+.modal.npc2.market .mk-forge :is(.of-forge-name, .of-forge-name b) { color: var(--np-ink); font-family: var(--font-display); }
+.modal.npc2.market .mk-forge :is(.of-forge-now, .of-cost, .of-gems, .of-forge.is-empty p) { color: var(--np-ink); }
+.modal.npc2.market .mk-forge .of-forge-next { color: var(--np-good); }
+.modal.npc2.market .mk-forge :is(.of-forge-wait, .of-gems.is-short) { color: var(--np-bad); }
+.modal.npc2.market .mk-forge .coin-amt b { color: #3a2a12; }
+.modal.npc2.market .mk-forge .of-pips i:not(.is-on):not(.on) { background-color: #d9c7a0; }
