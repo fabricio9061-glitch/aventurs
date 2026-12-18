@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.1 — Medusa con cola de serpiente
+
+- Pedido de Anibal: Medusa ya no tiene piernas ni arco. Ahora es mitad mujer, mitad serpiente, con cabellos de víboras, y se mueve y parpadea como las demás criaturas.
+
 ## Versión 3.173.0 — Ventanas de los habitantes ordenadas
 
 - Pedido de Anibal: en Comprar, Forjar, Encantar y Alquimia ahora cada objeto muestra su nombre debajo del dibujo (antes había que tocarlo para saber qué era). El precio va en un solo renglón.
