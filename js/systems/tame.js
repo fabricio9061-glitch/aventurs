@@ -408,6 +408,10 @@
     upgradeLegacyPet(pet);
     const before = pet.food;
     pet.food = Math.max(0, pet.food - amount);
+    // v3.174.0: si le baja de la mitad, come sola de tu mochila (y te avisa si se acaba su comida)
+    autoFeed();
+    checkPetSupply();
+    if (pet.food > 0) return;
     if (before > 0 && pet.food === 0) {
       A.State.addChronicle({ type: 'note', text: `${pet.name} tiene hambre: pega la mitad, no usa sus habilidades, no te ayuda y se va debilitando hasta que coma (${dietInfo(pet).eats}).` });
       if (A.UI && A.Bus) A.Bus.emit('toast', { text: `${pet.name} tiene hambre: dale de comer (${dietInfo(pet).eats}).`, tone: 'bad' });
@@ -415,6 +419,47 @@
       // v3.9: si sigue sin comer, pierde vida (nunca menos de 1)
       pet.health = Math.max(1, pet.health - Math.max(1, Math.round((pet.maxHealth || 10) * 0.1)));
     }
+  }
+
+  /** v3.174.0: le da de comer sola mientras esté por debajo de la mitad. */
+  function autoFeed() {
+    const p = player();
+    const pet = p && p.pet;
+    if (!pet || pet.health <= 0 || p.autoEat === false) return [];
+    const max = pet.maxFood || maxFoodFor(pet);
+    const eaten = [];
+    for (let i = 0; i < 8 && pet.food < max * 0.5; i++) {
+      const before = pet.food;
+      const r = feed(true);
+      if (!r.ok || pet.food <= before) break;
+      eaten.push(r.itemName);
+    }
+    if (eaten.length) {
+      const counts = {};
+      eaten.forEach((n) => { counts[n] = (counts[n] || 0) + 1; });
+      const what = Object.keys(counts).map((n) => (counts[n] > 1 ? `${counts[n]} × ${n}` : n)).join(', ');
+      A.State.addChronicle({ type: 'note', text: `${pet.name} tenía hambre y comió sola de tu mochila: ${what}. Saciedad ${pet.food}/${max}.` });
+    }
+    return eaten;
+  }
+
+  /** v3.174.0: avisa una vez cuando se acaba la comida de tu mascota. */
+  function checkPetSupply() {
+    const p = player();
+    const pet = p && p.pet;
+    if (!pet || pet.health <= 0) return;
+    const diet = dietInfo(pet);
+    const max = pet.maxFood || maxFoodFor(pet);
+    const left = (p.inventory || []).reduce((t, s) => (diet.foods.includes(s.itemId) && s.qty > 0 ? t + foodPoints(A.Data.getById('items', s.itemId)) * s.qty : t), 0);
+    const level = left <= 0 ? 2 : left < max ? 1 : 0;
+    const was = pet.foodWarn || 0;
+    pet.foodWarn = level;
+    if (level <= was) return;
+    const text = level === 2
+      ? `No te queda comida para ${pet.name} (come ${diet.eats}). Conseguí antes de que pase hambre.`
+      : `Se está acabando la comida de ${pet.name}: no alcanza ni para llenarla una vez. Come ${diet.eats}.`;
+    A.State.addChronicle({ type: 'note', text });
+    if (A.Survival && A.Survival.toast) A.Survival.toast(text, 'bad');
   }
 
   /** Para el viaje: 1 de saciedad cada 4 pasos (v3.1: igual que la comida tuya). */
@@ -432,7 +477,7 @@
   }
 
   /** Alimenta a la mascota con la primera comida de su dieta que tengas. */
-  function feed() {
+  function feed(auto) {
     const p = player();
     const pet = p && p.pet;
     if (!pet) return { ok: false, text: 'No tenés mascota.' };
@@ -452,8 +497,8 @@
     pet.health += Math.max(0, healed);
     A.State.persist();
     const text = `${pet.name} comió ${item.name}. Saciedad ${before}→${pet.food}${healed > 0 ? `, +${healed} vida` : ''}.`;
-    A.State.addChronicle({ type: 'note', text });
-    return { ok: true, text };
+    if (!auto) A.State.addChronicle({ type: 'note', text });
+    return { ok: true, text, itemName: item.name };
   }
 
   /** Cura a la mascota con una poción (si está inconsciente, la despierta solo la hierba de la vida). */
@@ -521,6 +566,8 @@
     consumePetFood,
     onTravelStep,
     feed,
+    autoFeed, // v3.174.0
+    checkPetSupply,
     healWithPotion,
     restPet,
     dietInfo,

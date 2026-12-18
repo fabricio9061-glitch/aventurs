@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.174.0 — Tu héroe y tu mascota comen solos
+
+- Pedido de Anibal: cuando la panza baja de la mitad, tu personaje come solo lo que tenga en la mochila. Elige lo más barato primero, no desperdicia comida llenándose de más y nunca toca la comida mágica (ambrosía, huevo de fénix). En el diario queda qué comió.
+- Tu mascota también: cuando su saciedad baja de la mitad, come sola de tu mochila lo que le gusta.
+- Aviso cuando te estás quedando sin comida: si lo que tenés en la mochila no alcanza ni para llenarte una vez, aparece un cartel y una nota en el diario. Otro aviso cuando no te queda nada. Lo mismo con la comida de tu mascota.
+- En grupo, los dos tienen que actualizar (Ctrl+F5).
+
 ## Versión 3.173.4 — Las pociones se ven de menor a mayor
 
 - Pedido de Anibal: las pociones de curación y de maná ahora se distinguen por nivel a simple vista. La menor es un tubito finito, la normal un frasco redondo chico, la mayor un frasco grande con lacre, correa y etiqueta, la suprema un frasco de cristal con filigrana de plata y una gema de tapón, y la divina sigue con alas doradas.
