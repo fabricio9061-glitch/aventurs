@@ -95,7 +95,7 @@
 /* el precio en un solo renglón, oscuro y legible (lo de v3.171.1, ahora en una línea) */
 .market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-price { font-size: 12.5px; opacity: 1; }
 .market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-price { max-width: 100%; min-width: 0; }
-/* v3.180.1: con oro, plata y cobre el precio no entraba y se pisaba con la tarjeta de al lado:
+/* v3.181.1: con oro, plata y cobre el precio no entraba y se pisaba con la tarjeta de al lado:
    ahora cada moneda queda entera y, si no entran las tres, bajan al renglón de abajo (centradas) */
 .market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-price .coin-price {
   display: flex; flex-wrap: wrap; justify-content: center; column-gap: 4px; row-gap: 0; white-space: normal; max-width: 100%;

@@ -685,3 +685,12 @@
 .tv-head .travel-endpoint-label.is-route { display: flex; flex-direction: column; align-items: center; gap: 4px; text-transform: none; letter-spacing: 0.02em; font-size: 11px; }
 .travel-route-stop { font: inherit; font-size: 10px; font-weight: 700; color: #f3e2b8; background: rgba(20, 12, 6, 0.6); border: 1px solid rgba(217, 189, 128, 0.55); border-radius: 999px; padding: 2px 10px; cursor: pointer; }
 .travel-route-stop:hover { background: rgba(60, 36, 14, 0.8); }
+
+/* v3.181: las etiquetas de dificultad del encuentro (Débil, Normal, Fuerte, Jefe, Mini jefe) con fondo lleno y letra clara, para que se lean sobre el fondo oscuro */
+.encounter-meta-v2 .pill[class*="pill-cat-"] { font-weight: 700; border-width: 1px; border-style: solid; text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35); }
+.encounter-meta-v2 .pill.pill-cat-weak   { background: #5f6b4a; color: #f1f4e6; border-color: #93a074; }
+.encounter-meta-v2 .pill.pill-cat-normal { background: #6b5a44; color: #f6ecd8; border-color: #a28b68; }
+.encounter-meta-v2 .pill.pill-cat-strong { background: #c0541e; color: #fff3e4; border-color: #f08a4e; }
+.encounter-meta-v2 .pill.pill-cat-boss   { background: #9b2216; color: #ffeae4; border-color: #e0604c; }
+.encounter-meta-v2 .pill.pill-cat-mini,
+.encounter-meta-v2 .pill.pill-cat-strong.is-mini { background: #6e3f8c; color: #f6ecff; border-color: #a77cc6; }
