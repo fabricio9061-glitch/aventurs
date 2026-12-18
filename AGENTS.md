@@ -151,13 +151,15 @@ Nunca se probó de verdad entre dos compus distintas.
 
 ## 3. Lo que falta
 
+**Para seguir, empezá por [PENDIENTES.md](PENDIENTES.md)**: tiene un prompt listo y la lista de lo que falta, en orden.
+
 - **Espacio y Marte.** [Boceto aprobado, ubicaciones y rutas](docs/espacio/README.md). Diseño integrado en v3.205.0. Claude tiene pendientes las zonas jugables, criaturas y mecánicas.
 
 - **Cielo, mapa integrado en v3.204.0.** [Recorrido y nota para Claude](docs/cielo/README.md). La Cuna del Sol se conecta únicamente con El Empíreo.
 
-### Idea pendiente de Anibal — Los siete pecados del Infierno
+### Los siete pecados del Infierno (hecho en v3.212.0)
 
-La v3.203.0 solo cambia el mapa. Esta propuesta queda para una futura versión.
+Ya están: cada pecado es jefe en su círculo y abre el siguiente (`js/data/seed-infierno.js`). Lo de abajo era la idea original.
 
 - Convertir en jefes a los siete pecados que ya existen (lujuria, gula, avaricia, ira, pereza, envidia y soberbia). Conservar sus identificadores, nombres y sprites. Darle a cada uno su propia guarida, estadísticas y habilidades de jefe.
 - Usar el Limbo como entrada y los círculos II a VIII para los siete desafíos. Mantener a Satanás en el noveno círculo, en el lago helado. Definir el orden de los pecados y su correspondencia con los rótulos del mapa antes de implementar.
