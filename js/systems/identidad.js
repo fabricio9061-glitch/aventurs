@@ -168,7 +168,7 @@
       say: '{E} se clava las garras en el pecho y su sangre se prende fuego: va a pegar con todo lo que le queda.' },
     hidra: { name: 'Más cabezas', text: 'Con la mitad de la vida le crece una cuarta cabeza, y con un cuarto, una quinta (si no está en llamas). Cada cabeza muerde en cada turno.', mods: { heads: 1 },
       say: 'Del cuello cortado de {e} brota una cabeza nueva. ¡Ahora son cuatro!' },
-    balrog: { name: 'Látigo de llamas', text: 'Con la mitad de la vida azota con fuego a todos (si no lo resisten, se prenden) y desde ahí 6 de cada 10 golpes te prenden fuego.', mods: { fireHit: 0.6 }, start: 'fireAll',
+    balrog: { name: 'Látigo de llamas', text: 'Con la mitad de la vida azota con fuego a todos (si no lo resisten, se prenden) y desde ahí pega 15% más y 6 de cada 10 golpes te prenden fuego.', mods: { fireHit: 0.6, dmg: 1.15 }, start: 'fireAll',
       say: '{E} desenrolla un látigo de llamas y lo hace restallar sobre todos.' },
     kraken: { name: 'Abrazo del abismo', text: 'Con la mitad de la vida intenta atrapar a todos con sus tentáculos y desde ahí pega 15% más.', mods: { dmg: 1.15 }, start: 'grabAll',
       say: 'Los tentáculos de {e} salen del agua por todos lados y buscan a quién apretar.' },
