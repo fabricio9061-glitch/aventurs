@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.3 — Objetos sin fondos ni rayitas
+
+- Pedido de Anibal: se sacaron los restos de fondo que quedaban en algunos objetos (el cuadrado gris de la poción divina, el brillo claro alrededor de la perla purificadora y otros parecidos) y las rayitas que se veían debajo de algunos. Todos son PNG sin fondo.
+- El ala de Alafeliz ahora es un ala de dragón hada (con huesos y membrana lila), no de pájaro.
+
 ## Versión 3.173.2 — Un solo diseño en todas las ventanas de los habitantes
 
 - Pedido de Anibal: cada pestaña de los habitantes tenía su propio estilo (Vender con tarjetas negras, Hablar y Posada como un libro claro, Mejorar oscuro...). Ahora todas son iguales:
