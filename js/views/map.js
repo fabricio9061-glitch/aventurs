@@ -31,7 +31,7 @@
   const SPREAD = 1.2;
   const PUSH = 260;
   const FAR_PUSH = 0.18; // ...y un poco más cuanto más lejos está (así dos mundos del mismo lado se separan entre sí)
-  const MARGIN = 200;
+  const MARGIN = 295;
   const CORE = new Set(['low', 'high', 'sea']); // las tierras del medio no se corren
   const BASE = { x: 2127, y: 1364 }; // el Pueblo Inicial en las posiciones de los datos
   let W = 4254;
@@ -113,11 +113,12 @@
   // cada mundo se acerca al mundo del que sale hasta tocarlo, sin pisar a nadie. Las islas
   // (ISLANDS) quedan sueltas en el mar, donde estaban.
   const islands = () => (A.MapLands && A.MapLands.ISLANDS) || new Set(['isla']);
-  const SEA_GAP = 470; // v3.201.0: entre una isla y la costa queda mar (las manchas no se tocan)
+  const SEA_GAP = 560; // v3.201.0: entre una isla y la costa queda mar (las manchas no se tocan)
   const TOUCH = 285; // distancia entre dos lugares de tierras vecinas: las manchas se tocan y comparten borde
   function spreadOut(pos, regions) {
     const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};
     const ISLANDS = islands();
+    const acrossSea = A.MapLands?.acrossSea || ((a, b) => ISLANDS.has(a) || ISLANDS.has(b));
     const ids = Object.keys(pos);
     const tOf = (id) => terr[id] || 'low';
     const members = {};
@@ -142,7 +143,7 @@
         const x = pos[id].x + dx; const y = pos[id].y + dy;
         for (const o of ids) {
           const to = tOf(o); if (to === t || !placed.has(to)) continue;
-          const need = (ISLANDS.has(t) || ISLANDS.has(to)) ? SEA_GAP : TOUCH - 5;
+          const need = acrossSea(t, to) ? SEA_GAP : TOUCH - 5;
           if (Math.hypot(pos[o].x - x, pos[o].y - y) < need) return false;
         }
       }
@@ -231,6 +232,12 @@
   // Conocimiento del jugador
   // ============================================================
 
+  // El mapa nórdico anuncia sus habitantes sin marcar visitas ni
+  // descubrimientos en el bestiario. El botín aún requiere conocerlos.
+  const northGuide = new Set(['copa_eterna', 'santuario_vanir', 'palacio_luz', 'gran_forja_enana', 'camara_destino', 'torre_vigilante', 'salon_caidos', 'trono_dioses',
+    'bifrost', 'valhalla', 'puertas_valhalla', 'pozo_wyrd',
+    'vanaheim', 'yggdrasil', 'alfheim', 'nidavellir']);
+
   function knowledge() {
     const w = A.State.world || {};
     const visited = new Set(w.visited || []);
@@ -240,6 +247,7 @@
       const r = A.Data.getById('regions', id);
       for (const c of (r && r.connections) || []) known.add(c);
     }
+    for (const id of northGuide) if (A.Data.getById('regions', id)) known.add(id);
     return { visited, known };
   }
 
@@ -745,7 +753,9 @@
   const sortLoot = (wanted) => (a, b) => (wanted.has(b[0]) - wanted.has(a[0])) || (b[1] - a[1]) || ((RAR_ORDER[(A.Inventory.resolveData(b[0]) || {}).rarity] || 1) - (RAR_ORDER[(A.Inventory.resolveData(a[0]) || {}).rarity] || 1));
 
   function zoneLootBlock(r) {
-    const foes = r.type === 'safe' ? [] : A.Data.enemiesInRegion(r.id);
+    const gates = r.id === 'valhalla' && A.Data.getById('regions', 'puertas_valhalla');
+    const foes = gates ? A.Data.enemiesInRegion(gates.id)
+      : r.type === 'safe' ? [] : A.Data.enemiesInRegion(r.id);
     const isKnown = (e) => !A.Bestiary || A.Bestiary.isKnown(e.id);
     const known = foes.filter(isKnown);
     const Q = A.Quests;
@@ -754,12 +764,13 @@
     // una fila por criatura
     for (const e of foes) {
       const ok = isKnown(e);
+      const visible = ok || northGuide.has(r.id);
       const tl = ok && A.Encounter && A.Encounter.timeLabel ? A.Encounter.timeLabel(e) : '';
       const drops = ok ? [...dropsOfFoe(e, wanted).entries()].sort(sortLoot(wanted)) : [];
       rows.push(`
-          <li class="map3-row ${ok ? '' : 'is-unknown'}">
-            <span class="map3-row-spr" title="${U().esc(ok ? `${e.name}${tl ? ` · ${tl}` : ''}` : 'Todavía no la viste')}">${A.Sprites ? A.Sprites.html(e, { size: 24, silhouette: !ok }) : ''}${tl ? `<span class="map3-row-time">${U().icon(e.time === 'night' ? 'moon' : 'sun', 11)}</span>` : ''}</span>
-            <span class="map3-row-name" lang="es">${ok ? U().esc(e.name) : '¿?'}${e.category === 'boss' ? '<span class="map3-row-tag">Jefe</span>' : ''}</span>
+          <li class="map3-row ${visible ? '' : 'is-unknown'}">
+            <span class="map3-row-spr" title="${U().esc(visible ? `${e.name}${tl ? ` · ${tl}` : ''}` : 'Todavía no la viste')}">${A.Sprites ? A.Sprites.html(e, { size: 24, silhouette: !visible }) : ''}${tl ? `<span class="map3-row-time">${U().icon(e.time === 'night' ? 'moon' : 'sun', 11)}</span>` : ''}</span>
+            <span class="map3-row-name" lang="es">${visible ? U().esc(e.name) : '¿?'}${e.category === 'boss' ? '<span class="map3-row-tag">Jefe</span>' : ''}</span>
             <span class="map3-row-items">${ok ? (drops.length ? drops.map(([id, ch]) => lootIcon(id, ch, '', wanted.has(id))).join('') : '<small>no suelta nada</small>') : '<small>Todavía no la viste</small>'}</span>
           </li>`);
     }
@@ -801,7 +812,7 @@
           </li>`);
     }
     if (!rows.length) return '';
-    const title = !foes.length ? 'Se consigue' : r.type === 'road' ? 'En el camino y qué suelta' : 'Quién vive y qué suelta';
+    const title = gates ? 'En las puertas de Valhalla' : !foes.length ? 'Se consigue' : r.type === 'road' ? 'En el camino y qué suelta' : 'Quién vive y qué suelta';
     return `
       <div class="map3-sec map3-who">
         <h3 class="map3-h" title="Apagado: cae poco. Pasá el mouse por un objeto para ver su nombre.">${U().icon(foes.length ? 'skulls' : 'bag', 16)}<span>${title}</span>${foes.length ? `<span class="map3-count num">${known.length}/${foes.length}</span>` : ''}</h3>

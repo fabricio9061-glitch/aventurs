@@ -27,7 +27,8 @@
     nacar: ['campana_nacar', 'ciudad_nacar', 'bosque_kelp', 'jardines_coral', 'ruinas_hundidas', 'fosa_tinta', 'chimeneas_hirvientes', 'torre_hundida', 'palacio_ahogado', 'ojo_marea'], // v3.190
     garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
     ginnunga: ['ginnungagap', 'hrafnvik', 'niflheim', 'muspelheim', 'raices_yggdrasil', 'glaciar_jotnar', 'forja_muspel', 'pozo_hvergelmir'], // v3.193
-    asgard: ['bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
+    asgard: ['copa_eterna', 'santuario_vanir', 'palacio_luz', 'gran_forja_enana', 'camara_destino', 'torre_vigilante', 'salon_caidos', 'trono_dioses',
+    'puertas_valhalla', 'pozo_wyrd', 'vanaheim', 'yggdrasil', 'alfheim', 'nidavellir', 'bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
     camelot: ['camino_camelot', 'camelot', 'campos_torneo', 'bosque_brocelianda', 'capilla_verde', 'lago_dama', 'colinas_gales', 'pozo_vortigern', 'tierra_baldia', 'abadia_glaston', 'castillo_grial', 'brumas_avalon', 'torre_morgana', 'llanura_camlann', 'campo_camlann'], // v3.198
     mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
@@ -35,8 +36,11 @@
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
     space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado', camelot: 'Reino de Camelot',
   };
-  // v3.201.0: mundos que son islas sueltas en el mar (no se unen por tierra; map.js los deja con mar alrededor)
-  const ISLANDS = new Set(['isla', 'past', 'future', 'mirror']);
+  // Los mundos insulares conservan sus rutas, pero el paisaje deja agua alrededor.
+  const ISLANDS = new Set(['isla', 'past', 'future', 'mirror', 'garden', 'sky', 'space', 'void', 'hell']);
+  // Ginnungagap y Asgard comparten una isla al otro lado del estrecho.
+  const nordic = t => t === 'ginnunga' || t === 'asgard';
+  const acrossSea = (a, b) => a !== b && (ISLANDS.has(a) || ISLANDS.has(b) || nordic(a) !== nordic(b));
   const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror', 'camelot'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
@@ -136,14 +140,14 @@
         if (other[0] === pts[0][0]) break;
         pts.push(other);
       }
-      if (pts.length >= 6) loops.push(pts.map((p) => [p[1], p[2]]));
+      if (pts.length >= 12) loops.push(pts.map((p) => [p[1], p[2]]));
     }
     return loops;
   }
 
   /** Camino SVG suave y cerrado por los puntos de una vuelta. */
   function loopD(pts) {
-    const q = pts.filter((_, i) => i % 2 === 0);
+    const q = pts;
     const n = q.length;
     if (n < 3) return '';
     const m = (i) => [(q[i % n][0] + q[(i + 1) % n][0]) / 2, (q[i % n][1] + q[(i + 1) % n][1]) / 2];
@@ -155,9 +159,9 @@
     return `${d} Z`;
   }
 
-  const G = 22; // tamaño de la grilla
-  const RAD = { node: 165, road: 82, seaNode: 215, seaRoad: 120 };
-  const AMP = 42; // cuánto ondulan las orillas
+  const G = 19; // tamaño de la grilla
+  const RAD = { node: 167, road: 133, seaNode: 215, seaRoad: 120 };
+  const AMP = 92; // cuánto ondulan las orillas
   const FAR = 300;
 
   /** Calcula las tierras: campo de cada una, contornos y lugares para el nombre y los dibujitos. */
@@ -168,15 +172,13 @@
     const T = used.length;
     // lo que forma cada tierra: sus lugares y la mitad de cada camino que sale de ellos
     const feats = used.map(() => []);
-    const nodes = [];
-    const roads = [];
+
     const seen = new Set();
     for (const r of regions) {
       const p = pos[r.id]; if (!p) continue;
       const t = ti[terr[r.id]];
       const sea = terr[r.id] === 'sea';
       feats[t].push({ x: p.x, y: p.y, rad: sea ? RAD.seaNode : RAD.node });
-      nodes.push(p);
       for (const c of r.connections || []) {
         const q = pos[c]; if (!q) continue;
         const key = [r.id, c].sort().join('|');
@@ -186,16 +188,34 @@
         const len = Math.hypot(p.x - q.x, p.y - q.y);
         // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
         // hay un paso de tierra (v3.200.0: cortito, porque map.js pega cada mundo al suyo); adentro de una tierra, los caminos largos no.
-        const cross = terr[r.id] !== terr[c] && !ISLANDS.has(terr[r.id]) && !ISLANDS.has(terr[c]); // v3.200.0: a las islas no se llega por tierra
+        if (acrossSea(terr[r.id], terr[c])) continue;
+        const cross = terr[r.id] !== terr[c];
         if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
         if (len > (cross ? 700 : 1100)) continue; // v3.200.0: un paso largo entre tierras se veía como un brazo; los mundos ya se tocan
-        roads.push([p, q]);
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
         const tc = ti[terr[c]];
         const seaC = terr[c] === 'sea';
-        feats[t].push({ ax: p.x, ay: p.y, bx: mx, by: my, rad: sea ? RAD.seaRoad : RAD.road });
-        feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : RAD.road });
+        feats[t].push({ ax: p.x, ay: p.y, bx: mx, by: my, rad: sea ? RAD.seaRoad : cross ? (len > 480 ? 62 : 166) : RAD.road });
+        feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : cross ? (len > 480 ? 62 : 166) : RAD.road });
       }
+    }
+    // La meseta septentrional es paisaje. No agrega destinos, rutas ni
+    // condiciones de viaje. Si el editor movió Asgard, respetar el espacio
+    // disponible sin cubrir otro reino o cortar el dibujo con el marco.
+    const a = pos.asgard;
+    const north = a && ti.asgard != null && a.y > 1440 && W - a.x > 1010 &&
+      !regions.some(r => {
+        const p = pos[r.id];
+        return p && terr[r.id] !== 'asgard' && p.x > a.x - 640 && p.x < a.x + 1190 &&
+          p.y > a.y - 1630 && p.y < a.y - 150;
+      });
+    if (north) {
+      const ridge = [
+        [-260,-1050,211], [40,-1140,247], [355,-1150,226], [638,-980,290],
+        [-205,-745,254], [170,-775,333], [511,-663,285], [741,-508,186],
+        [-197,-444,220], [30,-430,215], [335,-439,236], [570,-335,225]
+      ];
+      for (const [dx, dy, rad] of ridge) feats[ti.asgard].push({x:a.x+dx, y:a.y+dy, rad});
     }
     for (const l of feats) {
       for (const f of l) {
@@ -204,34 +224,76 @@
       }
     }
     const nx = Math.ceil(W / G) + 1; const ny = Math.ceil(H / G) + 1;
+    // Relieve compartido por los reinos vecinos. Las tres escalas forman
+    // penínsulas, caletas y pequeñas irregularidades sobre la misma costa.
+    const relief = makeNoise(395);
     const noises = used.map((t, i) => makeNoise(4001 + i * 97));
     const D = used.map(() => new Float32Array(nx * ny));
+    const terrain = new Float32Array(nx * ny);
     const nodeD = new Float32Array(nx * ny);
     const roadD = new Float32Array(nx * ny);
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        const x = i * G; const y = j * G; const k = j * nx + i;
-        for (let t = 0; t < T; t++) {
-          let best = FAR; // más lejos que esto da lo mismo (es mar)
-          for (const f of feats[t]) {
-            const ox = x < f.x0 ? f.x0 - x : x > f.x1 ? x - f.x1 : 0;
-            const oy = y < f.y0 ? f.y0 - y : y > f.y1 ? y - f.y1 : 0;
-            if (ox - f.rad >= best || oy - f.rad >= best) continue; // ni se acerca: no hace falta medir
-            const d = (f.ax != null ? segDist(x, y, f.ax, f.ay, f.bx, f.by) : Math.hypot(x - f.x, y - f.y)) - f.rad;
-            if (d < best) best = d;
+    // Cada lugar solo afecta a su vecindad. Las distancias de caminos
+    // y pueblos se reutilizan para dejar libres los rótulos.
+    nodeD.fill(FAR);
+    roadD.fill(FAR);
+    for (let t = 0; t < T; t++) {
+      const field = D[t];
+      field.fill(FAR);
+      for (const f of feats[t]) {
+        const reach = FAR + f.rad;
+        const left = Math.max(1, Math.floor((f.x0 - reach) / G));
+        const right = Math.min(nx - 2, Math.ceil((f.x1 + reach) / G));
+        const top = Math.max(1, Math.floor((f.y0 - reach) / G));
+        const bottom = Math.min(ny - 2, Math.ceil((f.y1 + reach) / G));
+        const distances = f.ax != null ? roadD : nodeD;
+        for (let j = top; j <= bottom; j++) {
+          for (let i = left; i <= right; i++) {
+            const x = i * G, y = j * G, k = j * nx + i;
+            const d = f.ax != null ? segDist(x, y, f.ax, f.ay, f.bx, f.by) : Math.hypot(x - f.x, y - f.y);
+            if (d < distances[k]) distances[k] = d;
+            if (d - f.rad < field[k]) field[k] = d - f.rad;
           }
-          D[t][k] = best + AMP * noises[t](x, y);
         }
-        let nd = FAR;
-        for (const p of nodes) { if (Math.abs(x - p.x) >= nd || Math.abs(y - p.y) >= nd) continue; const d = Math.hypot(x - p.x, y - p.y); if (d < nd) nd = d; }
-        nodeD[k] = nd;
-        let rd = FAR;
-        for (const [p, q] of roads) {
-          if (Math.min(p.x, q.x) - x >= rd || x - Math.max(p.x, q.x) >= rd || Math.min(p.y, q.y) - y >= rd || y - Math.max(p.y, q.y) >= rd) continue;
-          const d = segDist(x, y, p.x, p.y, q.x, q.y); if (d < rd) rd = d;
+      }
+    }
+    for (let j = 1; j < ny - 1; j++) {
+      for (let i = 1; i < nx - 1; i++) {
+        const x = i * G, y = j * G;
+        terrain[j * nx + i] = AMP * relief(x * .72, y * .72)
+          + 49 * relief(x * 2.4, y * 2.4) + 29 * relief(x * 6, y * 6);
+      }
+    }
+    // Promediar el campo de distancias antes de recortar. Así los pueblos
+    // y cruces no dejan una sucesión de círculos sobre la orilla.
+    const tmp = new Float32Array(nx * ny);
+    for (let t = 0; t < T; t++) {
+      const field = D[t];
+      const radius = 5;
+      for (let y = 1; y < ny - 1; y++) {
+        for (let x = 1; x < nx - 1; x++) {
+          const k = y * nx + x;
+          let sum = 0;
+          for (let d = -radius; d <= radius; d++) {
+            sum += field[y * nx + Math.max(1, Math.min(nx - 2, x + d))];
+          }
+          tmp[k] = sum / (2 * radius + 1);
         }
-        roadD[k] = rd;
-        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) for (let t = 0; t < T; t++) D[t][k] = 1e9; // nada toca el borde
+      }
+      for (let y = 1; y < ny - 1; y++) {
+        for (let x = 1; x < nx - 1; x++) {
+          const k = y * nx + x;
+          if (field[k] > 145) continue;
+          let sum = 0;
+          for (let d = -radius; d <= radius; d++) {
+            sum += tmp[Math.max(1, Math.min(ny - 2, y + d)) * nx + x];
+          }
+          const base = sum / (2 * radius + 1) - 28;
+          const detail = noises[t](x * G * 3, y * G * 3) * 24;
+          const rough = base + terrain[k] + detail;
+          // Mantener tierra en los pasos y evitar que la costa invada otra isla.
+          const blend = Math.min(1, nodeD[k] / 105);
+          field[k] += blend * Math.max(-70, Math.min(67, rough - field[k]));
+        }
       }
     }
     // campo de cada tierra: positivo adentro (cerca de lo suyo y más cerca de lo suyo que de lo ajeno)
@@ -245,11 +307,15 @@
         for (let u = 0; u < T; u++) if (u !== t && D[u][k] < other) other = D[u][k];
         const v = Math.min((other - D[t][k]) / 2, -D[t][k]);
         F[t][k] = v;
-        if (t !== seaI && v > c) c = v;
+        // Una frontera entre dos tierras es interior, nunca una costa.
+        if (t !== seaI) {
+          const land = -D[t][k];
+          c = Math.max(c, seaI == null ? land : Math.min(land, (D[seaI][k] + land) / 2));
+        }
       }
       coast[k] = c;
     }
-    const out = { used, nx, ny, F, nodeD, roadD, terr };
+    const out = { used, nx, ny, F, nodeD, roadD, terr, north };
     out.loops = used.map((t, i) => contours(F[i], nx, ny, G));
     out.coast = contours(coast, nx, ny, G);
     out.coastF = coast;
@@ -375,6 +441,46 @@
     try { localStorage.setItem(STORE, JSON.stringify({ key, html: out })); } catch (e) { /* sin lugar: se calcula cada vez */ }
   }
   /** Todo el dibujo de las tierras (va debajo de los caminos y los lugares). */
+  // Carta del norte. Las raíces bajan hacia el pozo y el paso de Vígrid.
+  function northArt({x, y}) {
+    const trees = [[-112,0],[-72,-22],[-44,5],[-16,-34],[9,3],[42,-10],[81,-29],[105,4]];
+    const peaks = [[-126,6,0.69],[-82,-8,1.06],[-26,4,1.34],[41,-5,0.94],[93,8,1.17],[137,5,0.72]];
+    return `<g transform="translate(${x+180} ${y-829})" pointer-events="none"
+        stroke-linejoin="round" stroke-linecap="round" stroke="#553d23" stroke-width="4">
+      <g fill="none" stroke="#916739" stroke-width="8">
+        <path d="M-13 36 Q-95 110 -217 105 T-350 182 M-185 107 Q-231 99 -293 63 M-95 86 Q-151 132 -141 177"/>
+        <path d="M14 34 Q121 111 211 96 T354 136 M144 96 Q233 106 240 167 M48 59 Q76 119 73 164"/>
+      </g>
+      <g transform="translate(-330 -97)">
+        ${trees.map(([u,v])=>`<path transform="translate(${u} ${v})" fill="#668454" d="M0 17v-22h-25l13-22h-8L0-67l19 40h-8L25-5H0"/>`).join('')}
+      </g>
+      <g transform="translate(343 -108)" fill="#d2e5ac">
+        <path d="M-95 5Q0-79 95 5Q0 40-95 5Z" fill="#829d69"/>
+        ${[-54,0,54].map(u=>`<path transform="translate(${u} ${u?0:-28})" d="M-13 5v-57l-9 2 22-55 22 55-9-2V5Z M0-27v17"/>`).join('')}
+      </g>
+      <g fill="#a77642">
+        <path d="M-23-123Q5-18-64 30L-123 64-40 48-72 86-9 53 9 96 22 52 91 81 59 42 121 48Q4 12 27-125Z"/>
+        <path d="M-5-36Q-30-115-145-143Q-64-135-26-107L0-90 89-151 145-145Q55-127 10-31Z"/>
+        <path d="M-13 24Q13-20 1-71M16 14L6-2" fill="none" stroke="#674624"/>
+        <path fill="#45684b" d="M-184-100Q-220-147-169-178Q-181-218-106-221Q-70-268-26-247Q26-294 80-239Q153-245 157-197Q231-165 179-111Q165-76 108-106Q65-63 16-98Q-55-64-83-101Q-134-74-184-100Z"/>
+        <path fill="#83a265" stroke="#395740" d="M-169-164Q-159-211-102-197Q-88-229-54-211Q2-265 45-221Q99-229 116-193Q155-211 176-159Q112-178 83-142Q32-179 6-135Q-13-177-69-158Q-95-185-169-164Z"/>
+        <path d="M-136-190l27-10m60 12 36-21m32 12 29 13m50 8 20 9" fill="none" stroke="#c2ce7a" stroke-width="7"/>
+      </g>
+      <g transform="translate(-352 182)">
+        <path d="M-46-7V15Q0 45 46 15V-7" fill="#99826a"/>
+        <ellipse cy="-7" rx="48" ry="22" fill="#e9d29c"/><ellipse cy="-6" rx="34" ry="13" fill="#518c91"/>
+        <path d="M-18-6Q-10-14 10-8" stroke="#eeefd6" fill="none"/>
+      </g>
+      <g transform="translate(363 216)">
+        ${peaks.map(([u,v,s])=>`<g transform="translate(${u} ${v}) scale(${s})"><path fill="#967456" d="M-59 0L0-82 56 0"/><path fill="#e9daac" d="M-26-46L0-82 25-45 4-55-5-41-11-55Z"/></g>`).join('')}
+        <path fill="#49372c" d="M-28 10v-34Q0-65 28-24V10Z"/><path d="M-12 7v-26Q0-38 12-19V7" fill="#eba644"/>
+      </g>
+      <g fill="#422e1c" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" stroke="none">
+        <text y="210" font-size="52" letter-spacing="6">ASGARD</text>
+      </g>
+    </g>`;
+  }
+
   function html(pos, regions, W, H) {
     const key = `${W}x${H}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
     if (cache.key === key) return cache.html;
@@ -399,6 +505,7 @@
           const k = j * nx + k0;
           const v = F[i][k];
           if (v < 28) continue;
+          if (M.north && t === "asgard" && j * G < pos.asgard.y - 515 && j * G > pos.asgard.y - 1160 && Math.abs(k0 * G - pos.asgard.x - 180) < 540) continue;
           if (v > 40) {
             // el nombre entra entero adentro, sin tapar lugares ni caminos
             const half = Math.ceil((NAMES[t].length * 11) / G);
@@ -413,7 +520,8 @@
         }
       }
       decos.push(`<g class="mt-art is-${t}">${art1.join('')}</g>`);
-      if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
+      if (M.north && t === 'asgard') titles.push(northArt(pos.asgard));
+      else if (best) titles.push(`<text class="mt-title is-${t}" x="${best.x}" y="${best.y + 10}" text-anchor="middle">${NAMES[t]}</text>`);
     });
     // olas en el mar de afuera
     const waves = [];
@@ -429,6 +537,7 @@
       <g class="map-tierras">
         <rect width="${W}" height="${H}" fill="url(#mt-ocean)"/>
         <g class="mt-waves">${waves.join('')}</g>
+        <path fill="none" stroke="#d4ebd8" opacity=".28" stroke-width="83" stroke-linejoin="round" d="${coastD}"/>
         <path class="mt-glow" d="${coastD}"/>
         ${fills.join('')}
         ${decos.join('')}
@@ -442,5 +551,5 @@
     return out;
   }
 
-  A.MapLands = { TERR, NAMES, ISLANDS, territories, compute, html };
+  A.MapLands = { TERR, NAMES, ISLANDS, acrossSea, territories, compute, html };
 })(window.Aventurs = window.Aventurs || {});
