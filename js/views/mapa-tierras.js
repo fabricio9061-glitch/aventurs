@@ -27,7 +27,7 @@
     nacar: ['campana_nacar', 'ciudad_nacar', 'bosque_kelp', 'jardines_coral', 'ruinas_hundidas', 'fosa_tinta', 'chimeneas_hirvientes', 'torre_hundida', 'palacio_ahogado', 'ojo_marea'], // v3.190
     garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
     ginnunga: ['ginnungagap', 'hrafnvik', 'niflheim', 'muspelheim', 'raices_yggdrasil', 'glaciar_jotnar', 'forja_muspel', 'pozo_hvergelmir'], // v3.193
-    asgard: ['bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
+    asgard: ['puertas_valhalla', 'pozo_wyrd', 'vanaheim', 'yggdrasil', 'alfheim', 'nidavellir', 'bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
     camelot: ['camino_camelot', 'camelot', 'campos_torneo', 'bosque_brocelianda', 'capilla_verde', 'lago_dama', 'colinas_gales', 'pozo_vortigern', 'tierra_baldia', 'abadia_glaston', 'castillo_grial', 'brumas_avalon', 'torre_morgana', 'llanura_camlann', 'campo_camlann'], // v3.198
     mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
@@ -475,9 +475,7 @@
         <path fill="#49372c" d="M-28 10v-34Q0-65 28-24V10Z"/><path d="M-12 7v-26Q0-38 12-19V7" fill="#eba644"/>
       </g>
       <g fill="#422e1c" text-anchor="middle" font-family="Georgia,serif" font-weight="bold" font-size="34" stroke="none">
-        <text y="-292" font-size="40">Yggdrasil</text><text x="-330" y="-34">Vanaheim</text>
-        <text x="343" y="-34">Alfheim</text><text x="-352" y="250">Pozo de Wyrd</text>
-        <text x="363" y="276">Nidavellir</text><text y="210" font-size="52" letter-spacing="6">ASGARD</text>
+        <text y="210" font-size="52" letter-spacing="6">ASGARD</text>
       </g>
     </g>`;
   }
