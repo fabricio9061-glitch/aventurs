@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.206.0
+## 3.207.0
 
 - Pedido de Anibal: corregir lo que quedó mal en Asgard.
 - **El mapa ya no muestra lo que no exploraste.** Asgard, el Cielo y el Espacio mostraban todos sus lugares, jefes y criaturas aunque no hubieras llegado. Ahora salen con "?" hasta que los conocés, como el resto del mapa. El dibujo de Yggdrasil aparece cuando llegás a Yggdrasil.
@@ -11,6 +11,14 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - **Ocho cacerías nuevas en Asgard**, una por jefe: las dan Brynja, Hild y Andvar en Valhalla y Ragna en Hrafnvik. Con los trofeos se pueden forjar sus piezas legendarias.
 - Arreglado un error que podía trabar el mapa al mirar Valhalla.
 - Para jugar en grupo, actualicen todos (Ctrl+F5).
+
+## 3.206.0
+
+- Pedido de Anibal ("hay que equilibrar todo", con el tope en 50): **cada raza aprende tres poderes más, en el 41, el 45 y el 49**, con su propio estilo, como los del 29, 33 y 37. Los enseña su maestro, pagando. Son 54 en total: 36 hechizos y 18 técnicas.
+- Algunos: el humano aprende **El último duelo** (sella a todos los enemigos), el elfo **Lluvia de estrellas**, el vampiro **Banquete de sangre**, el gnomo arma un **Gran autómata**, la dríade despierta un **Bosque antiguo**, el orco hace **El fin de la guerra** (cinco golpes seguidos) y el licántropo se vuelve **Devorador de lunas**.
+- **El ángel, por fin, puede pegar**: en el 41 aprende **Espada de luz** (13d8 que no falla y lo cura un tercio). Antes casi no tenía con qué lastimar.
+- La ventana del maestro achica la lista para que entren los 13 poderes sin scroll.
+- Jefes del norte medidos con las 18 razas y 2 niveles más: con los poderes nuevos quedan entre 53% y 71% de victorias (antes, 50% a 55%).
 
 ## 3.205.0
 

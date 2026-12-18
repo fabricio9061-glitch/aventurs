@@ -650,7 +650,7 @@
     </g>`;
   }
 
-  // v3.206.0: el dibujo de Yggdrasil y los nombres del norte solo se ven cuando ya conocés Yggdrasil
+  // v3.207.0: el dibujo de Yggdrasil y los nombres del norte solo se ven cuando ya conocés Yggdrasil
   function html(pos, regions, W, H, known) {
     const seenNorth = !!(known && known.has('yggdrasil'));
     const key = `${W}x${H}|${seenNorth ? 'N' : ''}|${regions.map((r) => { const p = pos[r.id]; return p ? `${r.id}:${Math.round(p.x)},${Math.round(p.y)}:${(r.connections || []).join('.')}` : ''; }).join(';')}`;
