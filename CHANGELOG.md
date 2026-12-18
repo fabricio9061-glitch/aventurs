@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.195.0
+
+- Pedido de Anibal: **el mapa con más sentido**. Cada mundo sale de un lugar que tiene que ver con él.
+- **Reino de Nácar**: como es un mundo bajo el mar, la Campana del Buzo ahora baja desde el **Abismo Marino** (Mar del Sur), colgada de un barco, y ya no desde Isla Calavera. La misión de entrada la da **Irena la capitana** en el Puerto. En el mapa, el reino quedó debajo del Mar del Sur.
+- **Ginnungagap**: el abismo de antes del mundo ahora está **pasando El Fin del Mundo**, y ya no tiene nada que ver con el Vacío. La primera misión la da **Velrith el sabio** (en la torre), después de vencer a Bramor. En el mapa, el norte antiguo quedó arriba a la derecha, entre el Espacio y Asgard.
+
 ## 3.194.0
 
 - Pedido de Anibal: **todas las forjas te dicen qué se puede hacer**, aunque ese herrero no lo haga. Cada herrero (y cada encantador) muestra todas las recetas de forja y encantamiento del mundo.

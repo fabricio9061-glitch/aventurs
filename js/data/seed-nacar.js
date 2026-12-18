@@ -5,7 +5,7 @@
    subir desde la fosa una marea negra de tinta que vuelve locas a las
    criaturas, y la reina bajó a frenarla... y no volvió.
    Nivel 26 a 30. Se baja en la Campana del Buzo, una campana de bronce
-   que la herrera de la Muralla cuelga desde la Cumbre del Simio.
+   que la capitana del Puerto cuelga de un barco sobre el Abismo Marino.
    Tres jefes: Bastirón, el Cangrejo Fortaleza (27), Sirelda, la Reina
    Ahogada (29), y Thalvorn, la Marea Negra (30).
    El mundo trae su propio equipo (nivel 27 y nivel 30), medido con la
@@ -44,41 +44,41 @@
   // Lugares (abajo a la izquierda, al oeste de Isla Calavera)
   // ============================================================
   const regions = [
-    { id: 'campana_nacar', name: 'Campana del Buzo', type: 'road', biome: 'coast', tier: [26, 26], connections: ['cumbre_simio', 'ciudad_nacar'], distance: 1, pos: { x: 690, y: 2230 }, labelAt: 'r', icon: '',
-      description: 'Una campana de bronce del tamaño de una casa, colgada de una cadena desde el acantilado. Adentro queda aire. Abajo, muy abajo, brilla algo blanco como el interior de una concha.',
+    { id: 'campana_nacar', name: 'Campana del Buzo', type: 'road', biome: 'coast', tier: [26, 26], connections: ['abismo_marino', 'ciudad_nacar'], distance: 1, pos: { x: 2280, y: 2420 }, labelAt: 'r', icon: '',
+      description: 'Una campana de bronce del tamaño de una casa, colgada de la grúa de un barco anclado sobre el Abismo Marino. Adentro queda aire. Abajo, muy abajo, brilla algo blanco como el interior de una concha.',
       unlockConditions: LOCK(26, 'La campana baja más hondo que cualquier barco. Antes del nivel 26, el agua de allá abajo te aplastaría.'), encounter: NO_FIGHT },
-    { id: 'ciudad_nacar', name: 'Ciudad de Nácar', type: 'safe', biome: 'sea', tier: [26, 26], connections: ['campana_nacar', 'bosque_kelp', 'jardines_coral'], distance: 1, pos: { x: 540, y: 2350 }, labelAt: 'r', icon: '',
+    { id: 'ciudad_nacar', name: 'Ciudad de Nácar', type: 'safe', biome: 'sea', tier: [26, 26], connections: ['campana_nacar', 'bosque_kelp', 'jardines_coral'], distance: 1, pos: { x: 2240, y: 2790 }, labelAt: 'r', icon: '',
       description: 'Torres de nácar que brillan con todos los colores, puentes de coral y una burbuja de aire enorme donde vive la gente del fondo del mar. Las campanas de la ciudad suenan solas cuando pasa la corriente.',
       unlockConditions: LOCK(26), encounter: FIGHT },
-    { id: 'bosque_kelp', name: 'Bosque de Algas Gigantes', type: 'combat', biome: 'sea', tier: [26, 27], connections: ['ciudad_nacar', 'ruinas_hundidas', 'fosa_tinta'], distance: 2, pos: { x: 390, y: 2190 }, labelAt: 't', icon: '',
+    { id: 'bosque_kelp', name: 'Bosque de Algas Gigantes', type: 'combat', biome: 'sea', tier: [26, 27], connections: ['ciudad_nacar', 'ruinas_hundidas', 'fosa_tinta'], distance: 2, pos: { x: 2090, y: 2630 }, labelAt: 't', icon: '',
       description: 'Algas más altas que un campanario que se mueven todas juntas, despacio, como si respiraran. Entre los tallos pasan sombras rápidas.',
       unlockConditions: LOCK(26), encounter: FIGHT },
-    { id: 'jardines_coral', name: 'Jardines de Coral', type: 'combat', biome: 'sea', tier: [26, 27], connections: ['ciudad_nacar', 'ruinas_hundidas', 'chimeneas_hirvientes'], distance: 2, pos: { x: 560, y: 2540 }, labelAt: 'r', icon: '',
+    { id: 'jardines_coral', name: 'Jardines de Coral', type: 'combat', biome: 'sea', tier: [26, 27], connections: ['ciudad_nacar', 'ruinas_hundidas', 'chimeneas_hirvientes'], distance: 2, pos: { x: 2260, y: 2980 }, labelAt: 'r', icon: '',
       description: 'Los jardines de la reina: coral rojo, naranja y violeta, cuidado durante siglos. Desde que llegó la tinta, algunos corales tienen dientes.',
       unlockConditions: LOCK(26), encounter: FIGHT },
-    { id: 'ruinas_hundidas', name: 'Ruinas Hundidas', type: 'combat', biome: 'ruins', tier: [27, 28], connections: ['bosque_kelp', 'jardines_coral', 'torre_hundida', 'fosa_tinta', 'chimeneas_hirvientes'], distance: 2, pos: { x: 360, y: 2400 }, labelAt: 'b', icon: '',
+    { id: 'ruinas_hundidas', name: 'Ruinas Hundidas', type: 'combat', biome: 'ruins', tier: [27, 28], connections: ['bosque_kelp', 'jardines_coral', 'torre_hundida', 'fosa_tinta', 'chimeneas_hirvientes'], distance: 2, pos: { x: 2060, y: 2840 }, labelAt: 'b', icon: '',
       description: 'Una ciudad de la superficie que se hundió hace mil años, con calles enteras, estatuas y una torre que todavía está de pie. Los nacarinos dicen que no hay que entrar en la torre.',
       unlockConditions: LOCK(27), encounter: FIGHT },
-    { id: 'fosa_tinta', name: 'Fosa de la Tinta', type: 'combat', biome: 'abyss', tier: [28, 29], connections: ['bosque_kelp', 'ruinas_hundidas', 'palacio_ahogado'], distance: 2, pos: { x: 230, y: 2060 }, labelAt: 'r', icon: '',
+    { id: 'fosa_tinta', name: 'Fosa de la Tinta', type: 'combat', biome: 'abyss', tier: [28, 29], connections: ['bosque_kelp', 'ruinas_hundidas', 'palacio_ahogado'], distance: 2, pos: { x: 1930, y: 2500 }, labelAt: 'r', icon: '',
       description: 'Un tajo en el fondo del mar del que sale tinta negra, como humo. Adentro no se ve nada; solo las lucecitas de los peces que cazan a oscuras.',
       unlockConditions: LOCK(28), encounter: FIGHT },
-    { id: 'chimeneas_hirvientes', name: 'Chimeneas Hirvientes', type: 'combat', biome: 'volcano', tier: [29, 30], connections: ['jardines_coral', 'ruinas_hundidas', 'ojo_marea'], distance: 2, pos: { x: 360, y: 2620 }, labelAt: 'r', icon: '',
+    { id: 'chimeneas_hirvientes', name: 'Chimeneas Hirvientes', type: 'combat', biome: 'volcano', tier: [29, 30], connections: ['jardines_coral', 'ruinas_hundidas', 'ojo_marea'], distance: 2, pos: { x: 2060, y: 3060 }, labelAt: 'r', icon: '',
       description: 'Torres de piedra negra que escupen agua hirviendo desde el fondo del mundo. Alrededor crecen gusanos rojos y cosas que no necesitan luz para vivir.',
       unlockConditions: LOCK(29), encounter: FIGHT },
-    { id: 'torre_hundida', name: 'Torre Hundida', type: 'lair', boss: 'bastiron', biome: 'ruins', tier: [27, 27], connections: ['ruinas_hundidas'], distance: 1, pos: { x: 170, y: 2330 }, labelAt: 'r', icon: '',
+    { id: 'torre_hundida', name: 'Torre Hundida', type: 'lair', boss: 'bastiron', biome: 'ruins', tier: [27, 27], connections: ['ruinas_hundidas'], distance: 1, pos: { x: 1870, y: 2770 }, labelAt: 'r', icon: '',
       description: 'La torre de las Ruinas Hundidas no está quieta: cada tanto se mueve unos pasos. Debajo tiene patas.',
       unlockConditions: LOCK(27), encounter: NO_FIGHT, altar: null },
-    { id: 'palacio_ahogado', name: 'Palacio Ahogado', type: 'lair', boss: 'reina_ahogada', biome: 'abyss', tier: [29, 29], connections: ['fosa_tinta'], distance: 1, pos: { x: 430, y: 1990 }, labelAt: 'r', icon: '',
+    { id: 'palacio_ahogado', name: 'Palacio Ahogado', type: 'lair', boss: 'reina_ahogada', biome: 'abyss', tier: [29, 29], connections: ['fosa_tinta'], distance: 1, pos: { x: 2130, y: 2430 }, labelAt: 'r', icon: '',
       description: 'El palacio de verano de la reina, en el borde de la fosa. La tinta entró por las ventanas y ahora de adentro sale un canto muy lindo y muy triste.',
       unlockConditions: LOCK(29), encounter: NO_FIGHT, altar: null },
-    { id: 'ojo_marea', name: 'Ojo de la Marea', type: 'lair', boss: 'thalvorn', biome: 'abyss', tier: [30, 30], connections: ['chimeneas_hirvientes'], distance: 1, pos: { x: 160, y: 2580 }, labelAt: 'r', icon: '',
+    { id: 'ojo_marea', name: 'Ojo de la Marea', type: 'lair', boss: 'thalvorn', biome: 'abyss', tier: [30, 30], connections: ['chimeneas_hirvientes'], distance: 1, pos: { x: 1860, y: 3020 }, labelAt: 'r', icon: '',
       description: 'El lugar más hondo del mar: un remolino negro que gira al revés, hacia abajo. De ahí sube la tinta. De ahí sube algo que es la tinta.',
       unlockConditions: LOCK(30), encounter: NO_FIGHT, altar: null },
   ];
   for (const r of regions) r._source = SRC;
   S.regions = (S.regions || []).concat(regions);
-  // la Cumbre del Simio (Isla Calavera) ahora también lleva a la Campana
-  for (const id of ['cumbre_simio']) {
+  // v3.195.0: la Campana baja desde el Abismo Marino (Mar del Sur), no desde Isla Calavera
+  for (const id of ['abismo_marino']) {
     const r = S.regions.find((x) => x.id === id);
     if (r && !(r.connections || []).includes('campana_nacar')) r.connections = (r.connections || []).concat('campana_nacar');
   }
@@ -246,9 +246,9 @@
   // Misiones (van aparte de la historia principal)
   // ============================================================
   const quests = [
-    { id: 'nc1_campana', giver: 'npc_pescador_muralla', requires: 'ic5_tsunagor', minLevel: 26, title: 'Lo que sube en las redes',
-      offer: 'Desde hace un tiempo las redes salen negras, llenas de tinta... y con perlas adentro. Perlas negras, grandes como un puño. Oru dice que abajo, bien abajo, hay luz. Armó una campana de bronce para bajar. Yo no me animo. ¿Vos?',
-      text: 'Neko te pide bajar en la Campana del Buzo (desde la Cumbre del Simio) y ver qué hay en el fondo del mar.',
+    { id: 'nc1_campana', giver: 'npc_capitana_puerto', requires: 'ic5_tsunagor', minLevel: 26, title: 'Lo que sube en las redes',
+      offer: 'Desde hace un tiempo las redes de mis pescadores salen negras, llenas de tinta... y con perlas adentro. Perlas negras, grandes como un puño. Oru, la herrera de la Muralla, dice que abajo, bien abajo, hay luz, y me armó una campana de bronce para bajar. La colgamos de un barco anclado sobre el Abismo Marino. Yo no me animo. ¿Vos?',
+      text: 'Irena te pide bajar en la Campana del Buzo (desde un barco anclado sobre el Abismo Marino) y ver qué hay en el fondo del mar.',
       objectives: [{ type: 'visit', region: 'ciudad_nacar', text: 'Llegá a la Ciudad de Nácar' }],
       done: 'La campana se apoya en el fondo con un golpe suave. Delante tuyo hay torres blancas que brillan con todos los colores y una burbuja de aire enorme. Una chica con una corona chiquita te mira: "Un visitante de arriba. Justo cuando más los necesitamos."', reward: premio(26, 'llegar') },
     { id: 'nc2_caballitos', giver: 'npc_regente_nacar', requires: 'nc1_campana', minLevel: 26, turnIn: true, title: 'Los corceles de la guardia',
