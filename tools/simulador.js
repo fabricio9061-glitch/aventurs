@@ -318,6 +318,10 @@ function schoolAI(G, p, c, alive) {
     if (c._aiTry === tryKey) continue;
     c._aiTry = tryKey;
     // las mejoras: un mago (que necesita el maná para pegar) solo si le sobra más de la mitad
+    // v3.223.0: como haría una persona que juega de soporte: no gasta una cura grande con la vida casi llena
+    // ni tira un escudo de luz encima de otro (antes el ángel se quedaba sin maná y casi no pegaba)
+    if ((s.partyHeal || s.heal) && p.hp > p.maxHp * 0.6) continue;
+    if (s.ward && (p.effects || []).some((e) => e.ward > 0)) continue;
     if ((s.buff || s.echo || s.partyBuff) && big && !has(s.id) && (regen <= 0 || p.mana - cost(s) >= p.maxMana * 0.5)) { A.Combat.playerSpell(s.id); return true; }
     if (s.pact && big && p.hp > p.maxHp * 0.6) {
       const bi = A.Passives.bloodInfo ? A.Passives.bloodInfo(c, p) : null;
