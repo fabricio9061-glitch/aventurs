@@ -230,6 +230,13 @@
       say: '{E} abre la boca y sale la canción más linda que escuchaste en tu vida. Se te cierran los ojos.' },
     thalvorn: { name: 'La marea sube', text: 'Con la mitad de la vida se vuelve tinta: a todos los que no lo resisten los deja casi ciegos, recupera un cuarto del daño que hace, pega 15% más y cada 3 turnos levanta una ola.', mods: { dmg: 1.15, lifesteal: 0.25, every: { n: 3, skill: 'ola' } }, start: 'blindAll',
       say: 'El agua alrededor de {e} se pone negra de golpe. Ya no ves ni tus manos.' },
+    // v3.190.0: el Jardín de los Titanes
+    reina_roja: { name: '¡A la reina!', text: 'Con la mitad de la vida llama a dos hijas aunque ya tenga alguna al lado, y desde ahí pega 10% más y cada 4 turnos escupe ácido.', mods: { dmg: 1.1, every: { n: 4, skill: 'acido' } }, start: 'hiveCall',
+      say: '{E} levanta las antenas y chilla: de todos los túneles se oyen patitas.' },
+    morgru: { name: 'Croar del pantano', text: 'Con la mitad de la vida infla el buche y croa: una nube de veneno a todos (si no la resisten, se envenenan) y desde ahí recupera un cuarto del daño que hace.', mods: { lifesteal: 0.25 }, start: 'croak',
+      say: '{E} infla el buche hasta ponerse redondo como la luna.' },
+    bramor: { name: 'Se despierta', text: 'Con la mitad de la vida abre los ojos del todo: ruge (asusta a todos), pega 20% más y cada 4 turnos hace temblar el jardín.', mods: { dmg: 1.2, every: { n: 4, skill: 'terremoto' } }, start: 'roarAll',
+      say: 'Los párpados de piedra de {e} se abren del todo. El jardín entero se queda callado.' },
     // v3.192.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
@@ -837,6 +844,8 @@
     },
     freezeAll: (x, k) => allSave(x, k, 'cold', 2, { name: 'Invierno eterno', save: 'fuerza', resist: 'Te frotás los brazos y el hielo no te agarra.' }),
     blindAll: (x, k) => allSave(x, k, 'blind', 1, { name: 'Eclipse', save: 'agilidad', resist: 'Te acostumbrás rápido a la oscuridad.' }),
+    // v3.190.0: el Jardín de los Titanes
+    croak: (x, k) => allSave(x, k, 'poison', 3, { name: 'Croar del pantano', save: 'fuerza', resist: 'Aguantás la respiración hasta que pasa la nube.' }),
     contract: (x, k) => allSave(x, k, 'noheal', 3, { name: 'Contrato', save: 'ingenio', resist: 'Rompés el pergamino antes de que lo firmes.' }),
     roarAll: (x, k) => { const sk = S().get('rugido'); if (sk) S().act(sk, x); },
     sunBurst: (x) => { const sk = S().get('aliento_fuego'); if (sk) S().act(Object.assign({}, sk, { name: 'Sol naciente' }), x); },

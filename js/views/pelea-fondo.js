@@ -1148,6 +1148,15 @@
     "torre_hundida",
     "palacio_ahogado",
     "ojo_marea",
+    "puerta_jardin",
+    "aldea_dedal",
+    "pastizal_alto",
+    "huerta_titanes",
+    "estanque_rocio",
+    "lecho_titanes",
+    "hormiguero_rojo",
+    "nenufar_sapo",
+    "almohada_titan",
     "portal_espejo",
     "villa_azogue",
     "bosque_reves",
@@ -1197,6 +1206,9 @@
     "jefe-bastiron": "torre_hundida",
     "jefe-reina_ahogada": "palacio_ahogado",
     "jefe-thalvorn": "ojo_marea",
+    "jefe-reina_roja": "hormiguero_rojo",
+    "jefe-morgru": "nenufar_sapo",
+    "jefe-bramor": "almohada_titan",
     "jefe-narvex": "galeria_caras",
     "jefe-vitrea": "grieta_vidrio",
     "jefe-reina_reves": "trono_reves"
@@ -1217,6 +1229,8 @@
     // v3.190.0: el Reino de Nácar está todo bajo el agua (la campana, arriba, en la costa)
     ciudad_nacar: 'bubbles', bosque_kelp: 'bubbles', jardines_coral: 'bubbles', ruinas_hundidas: 'bubbles', fosa_tinta: 'bubbles',
     chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
+    // v3.190.0: el Jardín de los Titanes (semillas y polen flotando; burbujas en el estanque no: es de día y al aire)
+    puerta_jardin: 'leaves', aldea_dedal: 'leaves', pastizal_alto: 'leaves', huerta_titanes: 'leaves', lecho_titanes: 'leaves', almohada_titan: 'leaves',
     // v3.192.0: El Otro Lado (polvo de plata que brilla)
     portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
     mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',
