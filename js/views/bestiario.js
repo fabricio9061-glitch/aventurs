@@ -21,6 +21,11 @@
   };
 
   const view = { sel: null, tier: 0 };
+  // v3.197.0 (pedido de Anibal): los niveles van de a dos por página (1-2, 3-4...).
+  // view.tier guarda el primer nivel del par.
+  const pairOf = (t) => t - ((t - 1) % 2);
+  const inPair = (e, p) => pairOf(e.tier || 1) === p;
+  const pairName = (p, tiers) => (tiers.includes(p + 1) ? `${p}-${p + 1}` : `${p}`);
 
   function all() {
     return (A.Data.enemies || []).slice().sort((a, b) => ((a.tier || 1) - (b.tier || 1))
@@ -90,22 +95,29 @@
     if (payload && payload.enemyId) view.sel = payload.enemyId;
     if (!view.sel || !list.some((e) => e.id === view.sel)) view.sel = (list.find(known) || list[0] || {}).id;
     const sel = A.Data.getById('enemies', view.sel);
-    if (payload && payload.enemyId && sel) view.tier = sel.tier || 1;
+    if (payload && payload.enemyId && sel) view.tier = pairOf(sel.tier || 1);
     const tiers = [...new Set(list.map((e) => e.tier || 1))];
-    if (!view.tier || !tiers.includes(view.tier)) view.tier = (sel && sel.tier) || tiers[0];
+    const pairs = [...new Set(tiers.map(pairOf))];
+    if (view.tier) view.tier = pairOf(view.tier);
+    if (!view.tier || !pairs.includes(view.tier)) view.tier = pairOf((sel && sel.tier) || tiers[0]);
     const c = A.Bestiary.counts();
     const pct = c.total ? Math.round((c.known / c.total) * 100) : 0;
-    const page = list.filter((e) => (e.tier || 1) === view.tier);
-    const tabs = tiers.map((t) => {
-      const tl = list.filter((x) => (x.tier || 1) === t);
+    const page = list.filter((e) => inPair(e, view.tier));
+    const tabs = pairs.map((t) => {
+      const tl = list.filter((x) => inPair(x, t));
       const k = tl.filter(known).length;
       const cls = [t === view.tier ? 'is-on' : '', k === tl.length ? 'is-full' : '', k ? '' : 'is-dim'].filter(Boolean).join(' ');
-      return `<button class="bkb-tab ${cls}" data-bstv-tier="${t}" title="Nivel ${t}: ${k} de ${tl.length}">${t}</button>`;
+      return `<button class="bkb-tab ${cls}" data-bstv-tier="${t}" title="Nivel ${pairName(t, tiers)}: ${k} de ${tl.length}">${pairName(t, tiers)}</button>`;
     }).join('');
+    let lastTier = 0;
     const cards = page.map((e) => {
+      // un renglón con el nivel cuando empieza cada uno de los dos
+      const t = e.tier || 1;
+      const sub = t !== lastTier ? `<h4 class="bkb-sub">Nivel ${t} <small>${page.filter((x) => (x.tier || 1) === t && known(x)).length} de ${page.filter((x) => (x.tier || 1) === t).length}</small></h4>` : '';
+      lastTier = t;
       const k = known(e);
       const cls = ['bkb-c', k ? '' : 'is-unknown', e.category === 'boss' ? 'is-boss' : '', e.id === view.sel ? 'is-sel' : ''].filter(Boolean).join(' ');
-      return `<button class="${cls}" data-bstv="${esc(e.id)}" title="${esc(k ? e.name : 'Todavía no la viste')}">
+      return `${sub}<button class="${cls}" data-bstv="${esc(e.id)}" title="${esc(k ? e.name : 'Todavía no la viste')}">
           <span class="bkb-sp" data-bstv-sp="${esc(e.id)}"></span>
           <b>${k ? esc(e.name) : '???'}</b>
           ${k && A.Bestiary.isStudied(e.id) ? `<em title="La conocés a fondo">${ic('star', 14)}</em>` : ''}
@@ -118,7 +130,7 @@
             <h2>${ic('skulls', 26)}<span>Bestiario</span></h2>
             <span class="bkb-prog" title="${c.studied} conocidas a fondo"><b>${c.known}</b>/${c.total}<i style="--p:${pct}%"></i></span>
           </header>
-          <h3 class="bkb-lvl">Nivel ${view.tier} <small>${page.filter(known).length} de ${page.length} descubiertas</small></h3>
+          <h3 class="bkb-lvl">Niveles ${pairName(view.tier, tiers)} <small>${page.filter(known).length} de ${page.length} descubiertas</small></h3>
           <div class="bkb-grid">${cards}</div>
         </section>
         <section class="bkb-page bkb-right">
@@ -192,7 +204,7 @@
     overlay.querySelectorAll('[data-bstv-tier]').forEach((b) => {
       b.addEventListener('click', () => {
         view.tier = Number(b.dataset.bstvTier);
-        const first = all().filter((e) => (e.tier || 1) === view.tier);
+        const first = all().filter((e) => inPair(e, view.tier));
         view.sel = ((first.find(known) || first[0]) || {}).id;
         A.State.openModal('bestiary');
       });

@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.197.0
+
+- Pedido de Anibal: **el bestiario junta los niveles de a dos**. Cada pestaña es un par (1-2, 3-4... hasta 49-50), así hay la mitad de pestañas y cada página muestra las criaturas de los dos niveles, separadas con un renglón por nivel.
+
 ## 3.196.1
 
 - Pedido de Anibal: **arreglo del bestiario**. Con el tope en nivel 50, las pestañas de niveles del costado no entraban y se cortaban arriba y abajo. Ahora se achican para que se vean las 50.
