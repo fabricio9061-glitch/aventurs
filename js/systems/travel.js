@@ -148,11 +148,14 @@
     // 6. v3.208.0: guardianes. Para pasar hay que haberle ganado a alguno (el Cielo, el Infierno).
     //    Si ya estuviste en el lugar, queda abierto (las partidas avanzadas no pierden el camino).
     if (Array.isArray(conds.requiredDefeats) && conds.requiredDefeats.length > 0) {
-      const been = new Set((State().world && State().world.visited) || []).has(region.id);
+      const seen = new Set((State().world && State().world.visited) || []);
+      const killed = (id) => !!(A.Bestiary && ((A.Bestiary.entry(id) || {}).killed || 0) > 0);
+      // v3.209.0: también pasás si ya estuviste más adentro o si ya venciste al de más adentro (el Infierno)
+      const been = seen.has(region.id) || (conds.passIfVisited || []).some((id) => seen.has(id)) || (conds.passIfDefeated || []).some(killed);
       for (const eId of conds.requiredDefeats) {
         const e = A.Data.getById('enemies', eId);
         const name = e ? e.name : eId;
-        const won = been || !!(A.Bestiary && ((A.Bestiary.entry(eId) || {}).killed || 0) > 0);
+        const won = been || killed(eId);
         result.push({
           id: 'defeat:' + eId,
           label: `Vencer a ${name}`,

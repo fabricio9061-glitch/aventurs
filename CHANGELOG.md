@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.212.0
+
+- Pedido de Anibal: terminar el Infierno que dejó ChatGPT. **Los siete pecados ahora son jefes**, cada uno en su propio círculo, y hay que vencerlos en orden para bajar hasta Satanás.
+- El camino es: Río Estigia → II Lujuria → III Gula → Círculo de los Pecados → IV Avaricia → V Ira → Ciudad de Dite → VI Pereza → VII Envidia → VIII Soberbia → Trono de Satanás. Cada paso queda con cadenas hasta que vencés al pecado de antes. **Quien ya había llegado más abajo no pierde nada:** los caminos se abren solos.
+- Cada pecado tiene su escena de jefe, su fondo de pelea, su trofeo y un arma o armadura propia (Velo de la Lujuria, Cuchilla de la Gula, Coraza de la Avaricia, Hacha de la Ira, Manto de la Pereza, Daga de la Envidia, Espada de la Soberbia). Medidos con las 18 razas: entre 58 y 75% de victorias con 2 niveles más.
+- Los pecados ya no aparecen como enemigos comunes en los caminos. En su lugar hay criaturas nuevas del Infierno: el Condenado, el Demonio del círculo, la Furia y el Guardián de Dite, con su figura y su botín.
+- Las misiones que pedían matar varios pecados ahora piden uno.
+- Nuevo archivo [PENDIENTES.md](PENDIENTES.md): un prompt listo para que cualquier IA siga con lo que falta (el Espacio, íconos de poderes, el ángel, ventanas lentas).
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.211.0
 
 - Pedido de Anibal: que los ángeles se parezcan a los de verdad (los de la Biblia). Revisé los nueve coros: seis ya eran como tienen que ser (ángeles con alas y forma de persona) y quedan igual. **Cambian tres:**
