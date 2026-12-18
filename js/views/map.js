@@ -195,8 +195,26 @@
   }
 
   /** Posición y lado de la etiqueta de cada región. */
+  // v3.209.0: el acomodo de los lugares tarda (~100 ms) y se pedía varias veces cada vez que abrías
+  // o movías el mapa; ahora se calcula una vez y se reusa mientras no cambien los lugares.
+  let layoutMemo = null;
+  function layoutKey(regions) {
+    let k = `${regions.length}`;
+    for (const r of regions) k += `|${r.id}:${r.pos ? `${r.pos.x},${r.pos.y}` : ''}:${r.labelAt || ''}:${(r.connections || []).join(',')}`;
+    return k;
+  }
   function layout() {
     const regions = A.Data.regions;
+    const key = layoutKey(regions);
+    if (layoutMemo && layoutMemo.key === key) {
+      W = layoutMemo.W; H = layoutMemo.H; CENTER.x = layoutMemo.cx; CENTER.y = layoutMemo.cy;
+      return structuredClone(layoutMemo.pos);
+    }
+    const pos = layoutFresh(regions);
+    layoutMemo = { key, pos: structuredClone(pos), W, H, cx: CENTER.x, cy: CENTER.y };
+    return pos;
+  }
+  function layoutFresh(regions) {
     const pos = {};
     const seedById = {};
     for (const r of (A.Seed && A.Seed.regions) || []) seedById[r.id] = r;
@@ -559,6 +577,7 @@
     const hp = pos[here];
     const pinUrl = A.ItemSprites ? A.ItemSprites.iconUrl('pin') : '';
 
+    shown = { x: view.x, y: view.y, w: view.w, h: view.h }; gesture = false; clearTimeout(commitTimer); // v3.209.0
     return `
       <svg class="map2-svg" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa del reino">
         <defs>
@@ -987,7 +1006,42 @@
     const ny = nh > H ? (H-nh)/2 : Math.max(0, Math.min(H - nh, v.y));
     view = { x: nx, y: ny, w: nw, h: nh };
     const svg = mainEl && mainEl.querySelector('.map2-svg');
-    if (svg) svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    if (svg) paintView(svg);
+  }
+
+  // v3.209.0 (Anibal: "el juego va muy lento"): mientras arrastrás o usás la rueda, el dibujo ya hecho
+  // se corre y se agranda como una foto (no se vuelve a pintar el mapa entero en cada movimiento,
+  // que tardaba ~150 ms por paso); al soltar, se dibuja una sola vez en la vista nueva.
+  let shown = null; // la vista que tiene pintada el svg (su viewBox)
+  let gesture = false;
+  let commitTimer = null;
+  function commitView(svg) {
+    clearTimeout(commitTimer); commitTimer = null;
+    gesture = false;
+    svg = svg || (mainEl && mainEl.querySelector('.map2-svg'));
+    if (!svg) return;
+    svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
+    svg.classList.remove('is-moving');
+    svg.style.transform = '';
+    shown = { x: view.x, y: view.y, w: view.w, h: view.h };
+  }
+  function paintView(svg) {
+    if (!gesture || !shown) { commitView(svg); return; }
+    if (!svg.classList.contains('is-moving')) svg.classList.add('is-moving');
+    const rw = svg.clientWidth; const rh = svg.clientHeight;
+    if (!rw || !rh) { commitView(svg); return; }
+    const s = Math.min(rw / shown.w, rh / shown.h);
+    const k = shown.w / view.w;
+    const s2 = s * k;
+    const offX = (rw - shown.w * s) / 2; const offY = (rh - shown.h * s) / 2;
+    const tx = offX * (1 - k) + s2 * (shown.x - view.x);
+    const ty = offY * (1 - k) + s2 * (shown.y - view.y);
+    svg.style.transform = `translate(${tx.toFixed(2)}px, ${ty.toFixed(2)}px) scale(${k.toFixed(5)})`;
+  }
+  function startGesture() { gesture = true; }
+  function endGesture(delay) {
+    clearTimeout(commitTimer);
+    commitTimer = setTimeout(() => commitView(), delay || 0);
   }
 
   function zoomAt(factor, cx, cy) {
@@ -1003,7 +1057,11 @@
   }
 
   function svgPoint(svg, clientX, clientY) {
-    const rect = svg.getBoundingClientRect();
+    // v3.209.0: el recuadro sin el corrimiento del arrastre (ver paintView)
+    const box = svg.getBoundingClientRect();
+    const rect = svg.style.transform && svg.parentElement
+      ? (() => { const pr = svg.parentElement.getBoundingClientRect(); const l = pr.left + svg.parentElement.clientLeft; const t = pr.top + svg.parentElement.clientTop; return { left: l, top: t, width: svg.clientWidth || box.width, height: svg.clientHeight || box.height }; })()
+      : box;
     const scale = Math.max(view.w / rect.width, view.h / rect.height);
     const offX = (rect.width * scale - view.w) / 2;
     const offY = (rect.height * scale - view.h) / 2;
@@ -1079,7 +1137,9 @@
       svg.addEventListener('wheel', (e) => {
         e.preventDefault();
         const pt = svgPoint(svg, e.clientX, e.clientY);
+        startGesture();
         zoomAt(e.deltaY > 0 ? 1.12 : 0.89, pt.x, pt.y);
+        endGesture(180);
       }, { passive: false });
       svg.addEventListener('pointerdown', (e) => {
         drag = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false, id: e.pointerId };
@@ -1090,11 +1150,11 @@
         const dy = e.clientY - drag.y;
         // 12px de tolerancia: un clic con la mano temblorosa sigue siendo un clic
         if (!drag.moved && Math.hypot(dx, dy) < 12) return;
-        if (!drag.moved) { drag.moved = true; userMoved = true; try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
+        if (!drag.moved) { drag.moved = true; userMoved = true; startGesture(); try { svg.setPointerCapture(e.pointerId); } catch (err) {} }
         const pt = svgPoint(svg, e.clientX, e.clientY);
         setView({ x: drag.vx - dx * pt.scale, y: drag.vy - dy * pt.scale, w: view.w, h: view.h });
       });
-      const end = () => { setTimeout(() => { drag = null; }, 0); };
+      const end = () => { if (drag && drag.moved) endGesture(0); setTimeout(() => { drag = null; }, 0); };
       svg.addEventListener('pointerup', end);
       svg.addEventListener('pointercancel', end);
     }
@@ -1149,6 +1209,7 @@
       setTimeout(() => syncAspect(), 350);
     },
     unmount() {
+      clearTimeout(commitTimer); commitTimer = null; gesture = false; // v3.209.0
       if (escHandler) { document.removeEventListener('keydown', escHandler); escHandler = null; }
       if (offParty) { offParty(); offParty = null; }
       if (resizeHandler) { window.removeEventListener('resize', resizeHandler); resizeHandler = null; }
