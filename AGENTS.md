@@ -13,8 +13,8 @@ Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquie
 
 ### Cómo hablarle a Anibal
 - En español, con **voseo** (vos, tenés, fijate), **corto** y **paso a paso**.
-- Al terminar una versión: decile que ya está subida, que haga **Ctrl+F5** en un par de minutos,
-  que se fije el número de versión y que su hermano también actualice (Ctrl+F5), porque juegan en grupo
+- Al terminar una versión: decile que ya está subida, que **recargue la página (F5)** en un par de minutos,
+  que se fije el número de versión y que su hermano también recargue (F5), porque juegan en grupo
   y las dos copias tienen que ser iguales.
 
 ### Antes de tocar nada
@@ -59,8 +59,10 @@ Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquie
 2. Subí el número de versión (X.Y.Z) en los tres lugares:
    - `js/app.js` (el `console.log('[Aventurs] vX.Y.Z')`)
    - `js/views/shell.js` (la `version-pill`)
-   - `index.html`: el `?v=` de todos los css/js →
-     `sed -E "s#\?v=[0-9.]+#?v=NUEVA#g" index.html`
+   - `index.html`: **no** pongas el número de versión en los `?v=`. Corré `node tools/versionar.js`:
+     le pone a cada css/js una huella de su contenido, así el navegador solo baja lo que cambió
+     (v3.215.0). Si agregás un css/js nuevo, sumalo a `index.html` y corré lo mismo.
+     Con esto alcanza con F5; Ctrl+F5 vuelve a bajar todo (juego e imágenes) y hace la carga lenta.
 3. Agregá la sección arriba de todo en **`CHANGELOG.md`** (no en el README), en lenguaje de
    jugador, corto.
 4. **Si cambian reglas o mensajes del grupo** (cualquier cosa que tenga que ser igual en las dos

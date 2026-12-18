@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.215.0
+
+- Pedido de Anibal: "tarda un poco en cargar". **El juego carga mucho más rápido después de cada versión nueva.** Antes, cada versión obligaba al navegador a bajar de nuevo los 225 archivos del juego (unos 3 MB), aunque hubiera cambiado uno solo. Ahora cada archivo tiene su propia marca y solo se baja lo que cambió. En la prueba, abrir el juego después de una versión nueva bajó de casi 3 segundos a 0,2.
+- **Ya no hace falta Ctrl+F5: alcanza con F5.** Ctrl+F5 obliga a bajar todo otra vez, también los dibujos, y por eso los retratos y los íconos quedaban vacíos un rato.
+- **Mientras carga, en vez de la pantalla negra, sale "Aventurs, cargando el reino…"** con una barrita.
+- Para jugar en grupo, recarguen todos (F5).
+
 ## 3.214.0
 
 - Pedido de Anibal: volver a poner el **Editor** para poder ver todo.
