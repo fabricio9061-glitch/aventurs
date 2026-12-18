@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.222.0
+
+- Pedido de Anibal: los 51 poderes nuevos de los niveles 41, 45 y 49 tienen su propio dibujo en el libro de magia, el cinturón y la pelea (antes salía un libro genérico). Por ejemplo, el Agujero negro tiene su remolino con anillo de fuego y el Devorador de lunas, un lobo mordiendo la luna.
+
 ## 3.221.0
 
 - Pedido de Anibal: las ventanas de Grupo, Menú, Magia y Comercio abrían lentas.

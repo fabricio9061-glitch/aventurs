@@ -30,7 +30,10 @@
     noche_cerrada:19, toque_penumbra:0, eclipse_total:22, enredadera:17, balsamo_savia:28, raices_protectoras:5,
     bosque_despierto:24, espinas_bosque:2, savia_vital:4, furia_bosque:35, corazon_bosque:29,
     // v3.188.0: los poderes de los niveles 29, 33 y 37
-    sello_maestro:18, duelo_eterno:27, sello_absoluto:24, flecha_estelar:18, velo_plateado:20, luna_llena:33, dado_cargado:10, trebol_dorado:17, jugada_maestra:28, llama_ancestral:0, escamas_eternas:32, dragon_primordial:33, tormenta_sangre:22, sed_eterna:28, rey_sangre:1, filo_umbrio:27, manto_noche:1, noche_eterna:24, rayo_ionico:20, torreta_doble:26, tormenta_perfecta:19, rayo_psionico:0, gravedad_cero:16, nave_madre:10, lanza_infierno:18, pacto_abismo:31, juicio_llamas:3, escudo_celestial:7, luz_redentora:18, ascension:14, encoger_mayor:20, danza_estelar:33, sueno_eterno:16, raiz_ancestral:32, bosque_eterno:33, arbol_madre:14, yunque_viviente:7, ancestros_piedra:25, corazon_montana:28, carniceria:31, grito_sangriento:16, senor_guerra:23, reparacion_total:28, bateria_completa:18, aniquilacion:26, lanzar_monte:20, fuerza_titan:9, cataclismo:19, estampida_real:23, laberinto_eterno:19, senor_cuernos:12, garras_luna:8, manada_eterna:28, rey_lobo:23
+    sello_maestro:18, duelo_eterno:27, sello_absoluto:24, flecha_estelar:18, velo_plateado:20, luna_llena:33, dado_cargado:10, trebol_dorado:17, jugada_maestra:28, llama_ancestral:0, escamas_eternas:32, dragon_primordial:33, tormenta_sangre:22, sed_eterna:28, rey_sangre:1, filo_umbrio:27, manto_noche:1, noche_eterna:24, rayo_ionico:20, torreta_doble:26, tormenta_perfecta:19, rayo_psionico:0, gravedad_cero:16, nave_madre:10, lanza_infierno:18, pacto_abismo:31, juicio_llamas:3, escudo_celestial:7, luz_redentora:18, ascension:14, encoger_mayor:20, danza_estelar:33, sueno_eterno:16, raiz_ancestral:32, bosque_eterno:33, arbol_madre:14, yunque_viviente:7, ancestros_piedra:25, corazon_montana:28, carniceria:31, grito_sangriento:16, senor_guerra:23, reparacion_total:28, bateria_completa:18, aniquilacion:26, lanzar_monte:20, fuerza_titan:9, cataclismo:19, estampida_real:23, laberinto_eterno:19, senor_cuernos:12, garras_luna:8, manada_eterna:28, rey_lobo:23,
+    // v3.222.0: los poderes de los niveles 41, 45 y 49, con dibujo propio en css/glifos2.png (desde el 100).
+    // coro_celestial, reino_suenos y masacre ya tenían el suyo (los del 49 repiten id).
+    estocada_leyenda:100, estandarte_heroe:101, ultimo_duelo:102, flecha_aurora:103, bosque_plateado:104, lluvia_estrellas:105, moneda_trucada:106, herradura_plata:107, golpe_suerte:108, aliento_volcan:109, escamas_diamante:110, rey_dragones:111, rio_sangre:112, noche_sin_fin:113, banquete_sangre:114, daga_abismo:115, telarana_sombra:116, reina_sombras:117, canon_tesla:118, gran_automata:119, tormenta_electrica:120, onda_mental:121, agujero_negro:122, flota_estelar:123, tridente_infernal:124, contrato_eterno:125, trono_fuego:126, espada_luz:127, muralla_cielo:128, polvo_olvido:129, ronda_hadas:130, espinas_mundo:131, primavera_eterna:132, bosque_antiguo:133, martillo_runico:134, forja_dioses:135, raiz_montana:136, furia_ancestral:137, fin_guerra:138, nanobots:139, sobrecarga_total:140, singularidad:141, tirar_montana:142, sangre_gigantes:143, fin_mundo_golpe:144, estampida_mil:145, laberinto_mundo:146, toro_cielo:147, colmillos_eclipse:148, caceria_salvaje:149, devorador_lunas:150
   };
   // La pasiva de cada raza
   const PASSIVE = {
@@ -47,8 +50,15 @@
     return (d && BY_SCHOOL[d.school]) ?? 25;
   }
   const passiveTile = (raceId) => PASSIVE[raceId] ?? 29;
+  // Lámina 2 (css/glifos2.png, grilla de 8 por 8): los números desde el 100.
+  const SHEET2 = 'css/glifos2.png?v=3.222.0';
   function glyph(n, size, cls) {
     const w = size ? `width:${size}px;` : '';
+    if (n >= 100) {
+      const k = n - 100;
+      const pos = `${(k % 8) * 100 / 7}% ${Math.floor(k / 8) * 100 / 7}%`;
+      return `<i class="gr-glyph ${cls || ''}" aria-hidden="true" style="${w}background-image:url(${SHEET2});background-size:800% 800%;image-rendering:auto;background-position:${pos}"></i>`;
+    }
     return `<i class="gr-glyph ${cls || ''}" aria-hidden="true" style="${w}background-position:${n % 6 * 20}% ${Math.floor(n / 6) * 20}%"></i>`;
   }
   const html = (s, size) => glyph(tile(s), size, 'pw-glyph');
