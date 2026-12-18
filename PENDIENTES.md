@@ -27,8 +27,8 @@ Usan el ícono genérico de libro. Falta dibujarles su ícono (ver `PowerArt` / 
 ### 3. El ángel pierde contra todos los jefes altos
 Con `tools/jefes.js` el ángel saca 0% contra los jefes de nivel alto (también Bramor y los nórdicos). Hay que mejorar la raza respetando su estilo (cura y protege), sin bajar a los jefes.
 
-### 4. Ventanas lentas
-Menú, Grupo y Magia siguen lentas por la figura animada del personaje que se ve detrás. En la v3.209.0 se arregló para otras ventanas (lo de atrás queda quieto mientras hay una ventana abierta); falta aplicarlo a estas tres.
+### 4. Ventanas lentas: hecho en v3.221.0
+Lo lento era lo que se mueve adentro de la ventana (figura o ruedita) encima del fondo borroso. Se arregló en `css/rapido.css`.
 
 ### 5. Opcional
 Rehacer la figura de la Dominación (Cielo) con más alas y un cetro con rayos.

@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.221.0
+
+- Pedido de Anibal: las ventanas de Grupo, Menú, Magia y Comercio abrían lentas.
+- Ahora van fluidas: la figura que se ve adentro de la ventana queda quieta mientras está abierta, y mientras dice "Conectando…" el fondo se oscurece en vez de ponerse borroso.
+
 ## 3.220.0
 
 - Pedido de Anibal: revisión de misiones, botín y recompensas.
