@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.193.0
+
+- Pedido de Anibal: **el tope de nivel sube a 50** y **un mundo nórdico en dos partes**. Experiencia hasta el 50, y el herrero ahora mejora hasta **+9 (nivel 41), +10 (45) y +11 (49)**.
+- **Ginnungagap (niveles 41 a 45)**: el abismo de antes de la creación, con el hielo de un lado y el fuego del otro. Se llega desde el Mar de la Nada, al fondo del Vacío. Zonas: el **Ginnungagap**, **Niflheim**, **Muspelheim** y las **Raíces de Yggdrasil**. La base es **Hrafnvik**, el último puerto (Ragna la jarl, Eitri el herrero y Sölvi el skald). Jefes: **Hrimgar** el Jötun del Hielo Eterno (42), **Sinmara** la Guardiana de la Espada (44) y **Níðhöggr** el que Roe las Raíces (45).
+- **Asgard (niveles 46 a 50)**: se sube por el **Bifröst**. Zonas: **Asgard**, **Járnviðr** el bosque de hierro y el **Mar de Midgard**. La base es **Valhalla** (Brynja la valquiria, Hild la armera y Andvar el cocinero). Jefes: **Fenrir** el Lobo Desatado (47), **Jörmungandr** la Serpiente del Mundo (49) y **Surtr** la Espada de Fuego (50).
+- 21 criaturas nuevas, equipo épico de nivel 43 y 48 en los herreros, armas y armaduras legendarias de cada jefe, y 15 misiones (empiezan con la farera del Vacío). Figuras y fondos de pelea nuevos, todos en estilo B.
+- **El mapa es más grande**: los mundos se separaron del centro para que no quede todo pegado, y el norte antiguo tiene sus dos tierras propias a la derecha.
+- Jefes medidos con las 18 razas (2 niveles más que el jefe): quedaron entre 50% y 75% de victorias.
+
 ## 3.192.1
 
 - Pedido de Anibal: **arreglo del bestiario**. Las criaturas sin ver que solo tienen figura nueva (casi todas las de los niveles altos) mostraban una silueta genérica de fantasma, o la de otro bicho. Ahora la silueta sale de su propia figura, así se adivina qué es antes de verla.

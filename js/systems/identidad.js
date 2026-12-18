@@ -237,6 +237,19 @@
       say: '{E} infla el buche hasta ponerse redondo como la luna.' },
     bramor: { name: 'Se despierta', text: 'Con la mitad de la vida abre los ojos del todo: ruge (asusta a todos), pega 20% más y cada 4 turnos hace temblar el jardín.', mods: { dmg: 1.2, every: { n: 4, skill: 'terremoto' } }, start: 'roarAll',
       say: 'Los párpados de piedra de {e} se abren del todo. El jardín entero se queda callado.' },
+    // v3.193.0: el norte antiguo (Ginnungagap y Asgard)
+    hrimgar: { name: 'Invierno eterno', text: 'Con la mitad de la vida congela a todos (si no lo resisten), desde ahí pega 20% más al que está congelado y cada 4 turnos levanta una ventisca.', mods: { vsCold: 1.2, every: { n: 4, skill: 'ventisca' } }, start: 'freezeAll',
+      say: '{E} golpea el suelo con el hacha y el glaciar entero cruje.' },
+    sinmara: { name: 'La forja al rojo', text: 'Con la mitad de la vida aviva la forja: un látigo de llamas a todos (si no lo esquivan, se queman), pega 15% más y tocarla quema (3 de cada 10 veces).', mods: { dmg: 1.15, burnTouch: 0.3 }, start: 'fireAll',
+      say: '{E} sopla la fragua y el aire se pone blanco de calor.' },
+    nidhogg: { name: 'La raíz envenenada', text: 'Con la mitad de la vida escupe el veneno de la raíz: a todos los que no lo resisten los envenena, y desde ahí recupera un cuarto del daño que hace.', mods: { lifesteal: 0.25 }, start: 'rootVenom',
+      say: '{E} muerde la raíz hasta el fondo y le chorrea savia negra de la boca.' },
+    fenrir: { name: 'Sin cadenas', text: 'Con la mitad de la vida aúlla (asusta a todos), pega 20% más y cada 3 turnos barre con las garras.', mods: { dmg: 1.2, every: { n: 3, skill: 'barrido' } }, start: 'roarAll',
+      say: '{E} se sacude el último pedazo de cinta y aúlla. Se oye en los nueve mundos.' },
+    jormungandr: { name: 'Suelta la cola', text: 'Con la mitad de la vida suelta la cola y aprieta a todos (si no se zafan, quedan atrapados), y desde ahí cada 3 turnos levanta una ola.', mods: { dmg: 1.1, every: { n: 3, skill: 'ola' } }, start: 'coilAll',
+      say: '{E} suelta la cola. El mar del mundo se levanta como una pared.' },
+    surtr: { name: 'La espada del fin', text: 'Con la mitad de la vida levanta la espada de fuego: todos los que no la esquivan se queman, pega 20% más y 4 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.2, fireHit: 0.4 }, start: 'swordFire',
+      say: '{E} levanta la espada y el cielo entero se pone rojo.' },
     // v3.192.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
@@ -846,6 +859,10 @@
     blindAll: (x, k) => allSave(x, k, 'blind', 1, { name: 'Eclipse', save: 'agilidad', resist: 'Te acostumbrás rápido a la oscuridad.' }),
     // v3.190.0: el Jardín de los Titanes
     croak: (x, k) => allSave(x, k, 'poison', 3, { name: 'Croar del pantano', save: 'fuerza', resist: 'Aguantás la respiración hasta que pasa la nube.' }),
+    // v3.193.0: el norte antiguo
+    rootVenom: (x, k) => allSave(x, k, 'poison', 3, { name: 'La raíz envenenada', save: 'fuerza', resist: 'Te tapás la boca y el veneno no te entra.' }),
+    coilAll: (x, k) => allSave(x, k, 'grab', 2, { name: 'Suelta la cola', save: 'fuerza', resist: 'Te zafás de la cola antes de que apriete.' }),
+    swordFire: (x, k) => allSave(x, k, 'fire', 3, { name: 'La espada del fin', save: 'agilidad', resist: 'Te tirás al suelo y la llamarada pasa por arriba.' }),
     contract: (x, k) => allSave(x, k, 'noheal', 3, { name: 'Contrato', save: 'ingenio', resist: 'Rompés el pergamino antes de que lo firmes.' }),
     roarAll: (x, k) => { const sk = S().get('rugido'); if (sk) S().act(sk, x); },
     sunBurst: (x) => { const sk = S().get('aliento_fuego'); if (sk) S().act(Object.assign({}, sk, { name: 'Sol naciente' }), x); },

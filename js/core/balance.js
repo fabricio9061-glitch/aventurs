@@ -36,8 +36,9 @@
 
   // v3.11: el tope sube de 10 a 20 (para vos, tu mascota y las criaturas) · v3.12: hasta el 25 (el Cielo, el Espacio y el Infierno profundo)
   // v3.187.0: hasta el 40 (pedido de Anibal); las curvas de criaturas siguen igual de parejas del 26 al 40
-  const MAX_LEVEL = 40;
-  const MAX_TIER = 40;
+  // v3.193.0: hasta el 50 (pedido de Anibal: el mundo nórdico, Ginnungagap 41-45 y Asgard 46-50)
+  const MAX_LEVEL = 50;
+  const MAX_TIER = 50;
 
   // ---------- v2.4: rarezas ----------
   // value: cuánto vale un material (por la moneda base de su nivel)
@@ -179,7 +180,9 @@
     // v3.12: del 20 al 25 (el Cielo, el Espacio y el Infierno profundo), cada nivel pide un poco más
     XP_TABLE: [100, 210, 470, 850, 1300, 1850, 2900, 3700, 4500, 8500, 10500, 12800, 15400, 18300, 21500, 25000, 29000, 33500, 38500, 44000, 50500, 57500, 65500, 74500,
       // v3.187.0: del 25 al 40, unas 3 peleas más por nivel que el anterior (de ~98 a ~140)
-      82500, 91500, 101500, 112000, 123000, 134500, 147000, 160500, 174500, 189000, 204500, 221000, 238500, 256500, 275500],
+      82500, 91500, 101500, 112000, 123000, 134500, 147000, 160500, 174500, 189000, 204500, 221000, 238500, 256500, 275500,
+      // v3.193.0: del 40 al 50 (el mundo nórdico), cada nivel un poco más que el anterior
+      295000, 315500, 337000, 359500, 383000, 407500, 433000, 460000, 488500, 518000],
     /** v3.0: la tabla de antes (para pasar las partidas viejas sin perder lo avanzado). */
     XP_TABLE_V2: [45, 100, 250, 390, 580, 820, 1240, 1800, 1950],
     xpToNext(level) {

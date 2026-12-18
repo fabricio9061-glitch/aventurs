@@ -26,13 +26,15 @@
     void: ['umbral_vacio', 'faro_vacio', 'islas_deriva', 'jardin_ecos', 'mar_nada', 'corazon_vacio', 'nido_tejedora', 'fondo_nada', 'cuna_silencio'], // v3.184
     nacar: ['campana_nacar', 'ciudad_nacar', 'bosque_kelp', 'jardines_coral', 'ruinas_hundidas', 'fosa_tinta', 'chimeneas_hirvientes', 'torre_hundida', 'palacio_ahogado', 'ojo_marea'], // v3.190
     garden: ['puerta_jardin', 'aldea_dedal', 'pastizal_alto', 'huerta_titanes', 'estanque_rocio', 'lecho_titanes', 'hormiguero_rojo', 'nenufar_sapo', 'almohada_titan'], // v3.190
+    ginnunga: ['ginnungagap', 'hrafnvik', 'niflheim', 'muspelheim', 'raices_yggdrasil', 'glaciar_jotnar', 'forja_muspel', 'pozo_hvergelmir'], // v3.193
+    asgard: ['bifrost', 'valhalla', 'asgard', 'jarnvidr', 'mar_midgard', 'isla_lyngvi', 'abrazo_serpiente', 'campo_vigrid'], // v3.193
     mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', mirror: 'El Otro Lado',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', nacar: 'Reino de Nácar', garden: 'Jardín de los Titanes', ginnunga: 'Ginnungagap', asgard: 'Asgard', mirror: 'El Otro Lado',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'mirror'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'nacar', 'garden', 'ginnunga', 'asgard', 'mirror'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -179,8 +181,8 @@
         seen.add(key);
         const o = regions.find((x) => x.id === c);
         const len = Math.hypot(p.x - q.x, p.y - q.y);
-        if ((r.portal || (o && o.portal)) && len > 500) continue; // el salto de las grietas cruza el mar
-        if (len > 900) continue;
+        if ((r.portal || (o && o.portal)) && len > 600) continue; // v3.193.0: 600 (el mapa se separó un 20%) // el salto de las grietas cruza el mar
+        if (len > 1100) continue; // v3.193.0: antes 900 (el mapa se separó un 20%)
         roads.push([p, q]);
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
         const tc = ti[terr[c]];
@@ -279,14 +281,20 @@
     <linearGradient id="mt-garden" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#8ab858"/><stop offset="100%" stop-color="#5a8a3a"/>
     </linearGradient>
+    <linearGradient id="mt-ginnunga" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9ab8cc"/><stop offset="48%" stop-color="#5a6070"/><stop offset="100%" stop-color="#a8482a"/>
+    </linearGradient>
+    <linearGradient id="mt-asgard" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0dc98"/><stop offset="100%" stop-color="#c8a454"/>
+    </linearGradient>
     <linearGradient id="mt-mirror" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0%" stop-color="#9aa4b8"/><stop offset="50%" stop-color="#c8d0de"/><stop offset="100%" stop-color="#7a7e98"/>
     </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)', mirror: 'url(#mt-mirror)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', nacar: 'url(#mt-nacar)', garden: 'url(#mt-garden)', ginnunga: 'url(#mt-ginnunga)', asgard: 'url(#mt-asgard)', mirror: 'url(#mt-mirror)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a', mirror: '#e8eef8' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', nacar: '#e8e0f0', garden: '#3f6a2a', ginnunga: '#2a3040', asgard: '#8a6a2a', mirror: '#e8eef8' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -314,6 +322,18 @@
         if (r < 0.75) return `<path d="M ${f(x)} ${f(y + 10)} L ${f(x)} ${f(y - 6)}" stroke="#3f6a2a" stroke-width="2"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="5" fill="${rnd() < 0.5 ? '#f0e0f0' : '#f0c040'}" stroke="#a07040" stroke-width="1"/><circle cx="${f(x)}" cy="${f(y - 8)}" r="1.8" fill="#c08020"/>`;
         return `<ellipse cx="${f(x)}" cy="${f(y)}" rx="9" ry="4" fill="#4a8a3a" stroke="#2f5a20" stroke-width="1"/>`;
       }
+      case 'ginnunga': { // v3.193: escarcha de un lado, brasas del otro (el abismo de antes de todo)
+        const r = rnd();
+        if (r < 0.4) return `<path d="M ${f(x - 5)} ${f(y)} L ${f(x + 5)} ${f(y)} M ${f(x)} ${f(y - 5)} L ${f(x)} ${f(y + 5)} M ${f(x - 3.5)} ${f(y - 3.5)} L ${f(x + 3.5)} ${f(y + 3.5)} M ${f(x - 3.5)} ${f(y + 3.5)} L ${f(x + 3.5)} ${f(y - 3.5)}" stroke="#eaf6ff" stroke-width="1.3" opacity="0.8"/>`;
+        if (r < 0.75) return `<circle cx="${f(x)}" cy="${f(y)}" r="${rnd() < 0.4 ? 2.4 : 1.4}" fill="#ff8a3a" opacity="0.75"/>`;
+        return `<path d="M ${f(x - 10)} ${f(y + 6)} L ${f(x - 3)} ${f(y - 10)} L ${f(x + 2)} ${f(y - 2)} L ${f(x + 10)} ${f(y + 6)} Z" fill="#3a3e4a" stroke="#1e2028" stroke-width="1" opacity="0.8"/>`;
+      }
+      case 'asgard': { // v3.193: nubes doradas y piedras con runas
+        const r = rnd();
+        if (r < 0.45) return `<path d="M ${f(x - 12)} ${f(y)} q 4 -7 10 -3 q 5 -6 11 0 q 6 0 4 5 Z" fill="#fff8e0" stroke="#c8a454" stroke-width="1" opacity="0.8"/>`;
+        if (r < 0.8) return `<rect x="${f(x - 3)}" y="${f(y - 8)}" width="6" height="12" rx="2" fill="#b89a5a" stroke="#6a5020" stroke-width="1"/><path d="M ${f(x)} ${f(y - 5)} L ${f(x)} ${f(y + 1)} M ${f(x)} ${f(y - 4)} l 2 2" stroke="#4ac0e0" stroke-width="1"/>`;
+        return `<circle cx="${f(x)}" cy="${f(y)}" r="1.6" fill="#fff4b0" opacity="0.9"/>`;
+      }
       case 'mirror': return rnd() < 0.4 // v3.192: espejitos y árboles al revés
         ? `<path d="M ${f(x)} ${f(y - 12)} l 6 8 l -6 8 l -6 -8 Z" fill="rgba(245,248,255,0.55)" stroke="#6a7290" stroke-width="1.2"/>`
         : `<path d="M ${f(x)} ${f(y - 10)} l 0 12 M ${f(x)} ${f(y + 2)} l -6 6 M ${f(x)} ${f(y + 2)} l 6 6 M ${f(x)} ${f(y - 10)} l -5 -4 M ${f(x)} ${f(y - 10)} l 5 -4" fill="none" stroke="#5a6078" stroke-width="1.6" opacity="0.8"/>`;
@@ -326,7 +346,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14, mirror: 0.14 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, nacar: 0.16, garden: 0.14, ginnunga: 0.18, asgard: 0.12, mirror: 0.14 };
 
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):

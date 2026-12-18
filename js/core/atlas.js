@@ -65,6 +65,12 @@
     pastizal_alto:'day meadow wheat ferns', huerta_titanes:'sunrise forest bloom vines',
     estanque_rocio:'dawn lake island reeds', lecho_titanes:'mist hills titan bloom',
     hormiguero_rojo:'copper hills cave eggs', nenufar_sapo:'bog lake island reeds', almohada_titan:'sunset meadow titan bloom',
+    ginnungagap:'void abyss rift sparks', hrafnvik:'mist snow village lamps', niflheim:'ice snow glacier ribs',
+    muspelheim:'fire lava volcano sparks', raices_yggdrasil:'ghost forest roots runes', glaciar_jotnar:'ice snow castle throne',
+    forja_muspel:'copper lava forge chains', pozo_hvergelmir:'bog stone well roots',
+    bifrost:'sky clouds arch stairs', valhalla:'amber clouds temple banners', asgard:'amber clouds city pillars',
+    jarnvidr:'storm forest snags wisps', mar_midgard:'storm sea cliff rocks', isla_lyngvi:'moon lake island stones',
+    abrazo_serpiente:'storm sea vortex spikes', campo_vigrid:'blood lava gate ash',
     // v3.192.0: El Otro Lado
     portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
     ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',
