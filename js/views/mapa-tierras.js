@@ -449,7 +449,7 @@
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
   // se guarda en el navegador y la próxima vez sale enseguida (con otra versión del juego se rehace)
-  const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\d.]+)/)) || [])[1] || '';
+  const VER = ((document.currentScript && document.currentScript.src.match(/[?&]v=([\w.]+)/)) || [])[1] || '';
   const STORE = 'aventurs:map-lands';
   function stored(key) {
     try { const s = JSON.parse(localStorage.getItem(STORE) || 'null'); return s && s.key === key ? s.html : null; } catch (e) { return null; }

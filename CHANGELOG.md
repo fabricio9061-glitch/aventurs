@@ -2,11 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.215.0
+## 3.216.0
 
 - Pedido de Anibal: el mapa del Editor estaba desactualizado (el dibujo quedaba chico y los lugares se salían a la derecha y abajo). Tiene que funcionar como el mapa normal.
 - Ahora el Editor usa el mismo acomodo que el mapa del juego: mismo tamaño de papel, los mundos separados igual (Cielo, Espacio, Asgard, Infierno, Camelot…) y cada lugar en el mismo punto. Se ven todas las tierras, también las que no exploraste.
 - Arrastrar un lugar o poner una zona nueva sigue andando: lo que lo movés en el mapa se guarda en los datos y en el juego queda donde lo soltaste.
+
+## 3.215.0
+
+- Pedido de Anibal: "tarda un poco en cargar". **El juego carga mucho más rápido después de cada versión nueva.** Antes, cada versión obligaba al navegador a bajar de nuevo los 225 archivos del juego (unos 3 MB), aunque hubiera cambiado uno solo. Ahora cada archivo tiene su propia marca y solo se baja lo que cambió. En la prueba, abrir el juego después de una versión nueva bajó de casi 3 segundos a 0,2.
+- **Ya no hace falta Ctrl+F5: alcanza con F5.** Ctrl+F5 obliga a bajar todo otra vez, también los dibujos, y por eso los retratos y los íconos quedaban vacíos un rato.
+- **Mientras carga, en vez de la pantalla negra, sale "Aventurs, cargando el reino…"** con una barrita.
+- Para jugar en grupo, recarguen todos (F5).
 
 ## 3.214.0
 

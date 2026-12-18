@@ -15,7 +15,7 @@
   const { esc, clone, icon } = Ed.util;
 
   // v3.12: el mismo tamaño que el mapa del juego (con las Tierras Altas y los tres reinos)
-  // v3.215: el mismo acomodo que el mapa del juego (que separa los mundos y agranda el papel).
+  // v3.216: el mismo acomodo que el mapa del juego (que separa los mundos y agranda el papel).
   // Antes el editor dibujaba los lugares donde dicen los datos y el papel quedaba chico.
   const GM = (A.Views && A.Views.Map) || {};
   let W = GM.W || 4254;

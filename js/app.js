@@ -10,7 +10,7 @@
   'use strict';
 
   function boot() {
-    console.log('[Aventurs] v3.215.0');
+    console.log('[Aventurs] v3.216.0');
 
     // 1. Cargar contenido del juego (seeds + overrides del editor)
     A.Data.init();
@@ -47,6 +47,8 @@
   function enter() {
     const app = document.getElementById('app');
     if (!app) return;
+    const bootEl = app.querySelector('.boot-loading'); // v3.215.0: el cartel de "Cargando"
+    if (bootEl) bootEl.remove();
     if (A.Views.Shell && A.Views.Shell.unmount) A.Views.Shell.unmount();
     if (A.Views.Login && A.Views.Login.unmount) A.Views.Login.unmount();
     A.State.unload();
