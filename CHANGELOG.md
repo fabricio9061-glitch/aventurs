@@ -9,6 +9,8 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Tu kitsune mueve las colas y parpadea, en todas sus etapas de 1 a 9 colas. Con 9 colas el fuego azul de las puntas se mueve.
 - Tu kitsune muestra sus colas también fuera de la pelea.
 - Pedido de Anibal: el héroe alien tiene figura nueva, un alien gris con armadura de runas celestes y espada.
+- Pedido de Anibal: los guivernos tienen 2 patas, con las alas como brazos.
+- La Hidra jefe tiene ahora la figura grande de muchas cabezas, y la que se llamaba Hidra primordial pasa a llamarse Hidra joven, con tres cabezas y más chica.
 
 ## Versión 3.171.2 — Vender sin que se mueva la lista
 
