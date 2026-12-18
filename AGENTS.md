@@ -151,6 +151,15 @@ Nunca se probó de verdad entre dos compus distintas.
 
 ## 3. Lo que falta
 
+### Idea pendiente de Anibal — Los siete pecados del Infierno
+
+La v3.203.0 solo cambia el mapa. Esta propuesta queda para una futura versión.
+
+- Convertir en jefes a los siete pecados que ya existen (lujuria, gula, avaricia, ira, pereza, envidia y soberbia). Conservar sus identificadores, nombres y sprites. Darle a cada uno su propia guarida, estadísticas y habilidades de jefe.
+- Usar el Limbo como entrada y los círculos II a VIII para los siete desafíos. Mantener a Satanás en el noveno círculo, en el lago helado. Definir el orden de los pecados y su correspondencia con los rótulos del mapa antes de implementar.
+- Para pasar al círculo siguiente hay que vencer al jefe anterior. Mostrar cadenas y candados en las rutas bloqueadas. Guardar los desbloqueos por personaje de forma permanente, incluso cuando reaparezca el jefe para volver a conseguir botín.
+- Antes de activar los bloqueos, resolver cómo conservar el acceso de las partidas avanzadas y cómo registrar las victorias en grupo.
+
 ### Ofrecido a Anibal, esperando que elija (no empezar sin su ok)
 - **Antitrampa**: hoy se puede revivir o cambiar todo desde la consola (`window.Aventurs.State.player`).
   Opciones dadas: esconder de la consola, sellar el guardado, que el anfitrión mande.
