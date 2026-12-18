@@ -94,7 +94,15 @@
 .market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-mark { position: absolute; top: 3px; right: 3px; min-width: 0; }
 /* el precio en un solo renglón, oscuro y legible (lo de v3.171.1, ahora en una línea) */
 .market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-price { font-size: 12.5px; opacity: 1; }
-.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4) .ix-price .coin-price { gap: 5px; flex-wrap: nowrap; white-space: nowrap; }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-price { max-width: 100%; min-width: 0; }
+/* v3.181.1: con oro, plata y cobre el precio no entraba y se pisaba con la tarjeta de al lado:
+   ahora cada moneda queda entera y, si no entran las tres, bajan al renglón de abajo (centradas) */
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-price .coin-price {
+  display: flex; flex-wrap: wrap; justify-content: center; column-gap: 4px; row-gap: 0; white-space: normal; max-width: 100%;
+}
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-price .coin-amt { white-space: nowrap; }
+.market .is-buy .ix-list .ix-rows:is(.fit-3, .fit-4, .fit-5) .ix-row { min-width: 0; overflow: hidden; }
+.market .is-buy .ix-list .ix-rows { overflow-x: hidden; }
 /* recetas que ya podés hacer: borde verde; las que no: dibujo un poco apagado */
 .market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-recipe.is-ready { border-color: #6fae58; box-shadow: inset 0 0 0 1px #6fae58; }
 .market .craft3 .ix-list .ix-rows:is(.fit-2, .fit-3, .fit-4) .ix-recipe .ix-out { border: 0; background: radial-gradient(#f6e9cc, #ecdbb6); border-radius: 8px; }
