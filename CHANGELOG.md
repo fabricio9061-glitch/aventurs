@@ -12,6 +12,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Pedido de Anibal: los guivernos tienen 2 patas, con las alas como brazos.
 - La Hidra jefe tiene ahora la figura grande de muchas cabezas, y la que se llamaba Hidra primordial pasa a llamarse Hidra joven, con tres cabezas y más chica.
 
+## Versión 3.171.3 — Balrog más difícil
+
+- Pedido de Anibal: el Balrog era muy fácil. Ahora tiene más vida (145), más armadura (4), pega un poco más fuerte y apunta mejor, y cuando se enfurece con el Látigo de llamas también pega 15% más.
+- Medido: un héroe solo de su nivel le ganaba 9 de cada 10 veces (el orco) y ahora 1 de cada 2; dos héroes juntos de su nivel pasan de ganar 3 de cada 4 a 1 de cada 4. Con dos niveles más se le sigue ganando casi siempre.
+- Actualicen los dos (Ctrl+F5): cambian las reglas de la pelea en grupo.
+
 ## Versión 3.171.2 — Vender sin que se mueva la lista
 
 - Pedido de Anibal: al tocar la espiga dorada (o el último objeto de la lista) para venderla, la lista cambiaba de 3 a 2 columnas y el objeto se escapaba del mouse. Ahora la lista se queda quieta y se vende normal.
