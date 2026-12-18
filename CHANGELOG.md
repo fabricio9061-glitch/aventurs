@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.207.0
+
+- Pedido de Anibal: corregir lo que quedó mal en Asgard.
+- **El mapa ya no muestra lo que no exploraste.** Asgard, el Cielo y el Espacio mostraban todos sus lugares, jefes y criaturas aunque no hubieras llegado. Ahora salen con "?" hasta que los conocés, como el resto del mapa. El dibujo de Yggdrasil aparece cuando llegás a Yggdrasil.
+- **Cada lugar del mapa tiene su propio dibujito.** 53 lugares (el Vacío, Nácar, el Jardín, El Otro Lado, el norte y Camelot) tenían un ícono repetido.
+- **Los ocho jefes nuevos de Asgard, arreglados:** van del nivel 46 al 50 (antes llegaban al 55, más alto que el tope). Cada uno suelta su propio trofeo y su propia arma o armadura legendaria (antes soltaban cosas de otros jefes). Tienen su escena de jefe y su fondo de pelea, y quedaron medidos con las 18 razas.
+- **Ocho cacerías nuevas en Asgard**, una por jefe: las dan Brynja, Hild y Andvar en Valhalla y Ragna en Hrafnvik. Con los trofeos se pueden forjar sus piezas legendarias.
+- Arreglado un error que podía trabar el mapa al mirar Valhalla.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.206.0
 
 - Pedido de Anibal ("hay que equilibrar todo", con el tope en 50): **cada raza aprende tres poderes más, en el 41, el 45 y el 49**, con su propio estilo, como los del 29, 33 y 37. Los enseña su maestro, pagando. Son 54 en total: 36 hechizos y 18 técnicas.

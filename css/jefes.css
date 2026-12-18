@@ -1051,3 +1051,13 @@
 .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss .cb-sprite > .px-sprite {
   --px-size: var(--gb-size, 160px) !important;
 }
+
+/* v3.207.0: los ocho jefes nuevos de Asgard */
+.stage-ratatoskr .sc-leaf, .stage-freyr .sc-leaf { --drift: 90px; width: calc(10px * var(--s)); height: calc(6px * var(--s)); border-radius: 0 80% 0 80%; background: #7aa64a; }
+.stage-ratatoskr .sc-leaf:nth-child(3n) { background: #d08a3a; }
+.stage-freyr .sc-leaf:nth-child(3n) { background: #e0c050; }
+.stage-ratatoskr .sc-firefly, .stage-freyr .sc-firefly { background: #fff2a0; box-shadow: 0 0 10px 3px rgba(255, 230, 120, 0.5); }
+.stage-heimdall .sc-sparkle, .stage-rey_alfheim .sc-sparkle, .stage-reina_valquirias .sc-sparkle, .stage-tres_nornas .sc-sparkle, .stage-odin .sc-sparkle { background: #fff6d0; box-shadow: 0 0 8px 2px rgba(255, 230, 160, 0.55); }
+.stage-tres_nornas .sc-sparkle { background: #ffe080; }
+.stage-sindri .sc-dust, .stage-odin .sc-dust { background: rgba(200, 180, 150, 0.6); }
+.stage-reina_valquirias .sc-snow { background: #f4f6ff; }
