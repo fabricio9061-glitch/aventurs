@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.180.1 — Precios con tres monedas en la tienda
+
+- Pedido de Anibal: en la tienda (por ejemplo, Brunhild la herrera), los objetos que cuestan oro, plata y cobre tenían el precio cortado o pisado con la tarjeta de al lado, y la grilla se podía correr de costado. Ahora las monedas que no entran bajan al renglón de abajo y nada se sale de la tarjeta.
+
 ## Versión 3.180.0 — Cada poder con el mismo dibujo en todos lados
 
 - Pedido de Anibal: "los dibujos son diferentes". La barra de hechizos de la pelea y el libro de magia mostraban dibujos distintos para el mismo poder (por ejemplo, Señal orbital era un planeta en el libro y la nave en la pelea, y Abducción tenía el mismo rayo que Rayo de plasma).
