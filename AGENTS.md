@@ -45,7 +45,7 @@ Leé esto entero antes de tocar algo. Está separado en tres partes:
   nivel. Si una se pasa, se sube a las demás, no se baja a la fuerte (kitsune, unicornio).
   La mascota solo se revive con hierba de la vida.
 - **Jefes**: no bajarles la vida para compensar invocaciones más fuertes.
-- **Duelos**: la vida (mínimo 1) y el maná quedan como terminó el duelo.
+- **Duelos**: no quitan vida real: al terminar, la vida y el maná vuelven a como estaban antes del duelo (v3.175.0; antes, desde v3.84.0, quedaban como terminó).
 - **Plaza (mundo compartido) es con PeerJS.** No volver a proponer Firebase ni servidor propio salvo
   que él lo pida.
 - **Ideas rechazadas, no volver a proponerlas**: acampar, elegir camino, clima (ideas de viaje).

@@ -1857,8 +1857,8 @@
       const riv = j(dr.rivals);
       const with_ = dr.mates.length ? ` con ${j(dr.mates)}` : '';
       if (dr.draw) Object.assign(meta, { title: 'Empate', icon: 'swords', sub: `Nadie quedó en pie. Fue amistoso: quedan con 1 de vida y el maná que les quedó.` });
-      else if (dr.won) Object.assign(meta, { title: '¡Ganaste el duelo!', icon: 'trophy', sub: `${dr.mates.length ? `Junto${with_}, le ganaron` : 'Le ganaste'} a ${riv}. La vida y el maná quedan como terminó el duelo.` });
-      else Object.assign(meta, { title: 'Perdiste el duelo', icon: 'swords', sub: `${riv} ${dr.rivals.length > 1 ? 'ganaron' : 'ganó'} esta vez. Fue amistoso: quedás con la vida (al menos 1) y el maná que te quedó.` });
+      else if (dr.won) Object.assign(meta, { title: '¡Ganaste el duelo!', icon: 'trophy', sub: `${dr.mates.length ? `Junto${with_}, le ganaron` : 'Le ganaste'} a ${riv}. Fue amistoso: la vida y el maná vuelven a como estaban antes.` });
+      else Object.assign(meta, { title: 'Perdiste el duelo', icon: 'swords', sub: `${riv} ${dr.rivals.length > 1 ? 'ganaron' : 'ganó'} esta vez. Fue amistoso: la vida y el maná vuelven a como estaban antes.` });
       const rec = me() && me().duels;
       if (rec) meta.sub += ` Tus duelos: ${rec.won} ${rec.won === 1 ? 'ganado' : 'ganados'} y ${rec.lost} ${rec.lost === 1 ? 'perdido' : 'perdidos'}.`;
     }

@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.175.0 — Los duelos no quitan vida real
+
+- Pedido de Anibal: al terminar un duelo, cada uno vuelve a la vida y el maná que tenía antes de empezar. Pelear de amigos ya no te deja herido.
+- Lo que gastaste en el duelo (pociones, comida) sí se gasta, y lo malo que traías de antes vuelve, como hasta ahora.
+- En grupo, los dos tienen que actualizar (Ctrl+F5).
+
 ## Versión 3.174.0 — Tu héroe y tu mascota comen solos
 
 - Pedido de Anibal: cuando la panza baja de la mitad, tu personaje come solo lo que tenga en la mochila. Elige lo más barato primero, no desperdicia comida llenándose de más y nunca toca la comida mágica (ambrosía, huevo de fénix). En el diario queda qué comió.
