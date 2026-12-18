@@ -61,6 +61,8 @@
    */
   function enemyStrike(c, enemy, opts = {}) {
     const p = State().player;
+    // v3.179.0: Provocación (enano): con la provocación puesta, van contra vos (no contra la mascota ni el aliado)
+    if (!opts.forcePet && (p.effects || []).some((e) => e.type === 'buff' && e.mods && e.mods.taunt > 0)) opts = { ...opts, forcePlayer: true };
     // v3.11: si el héroe tiene un aliado invocado (el lobo), a veces la criatura lo ataca a él
     const ally = !opts.forcePlayer && !opts.forcePet ? alliesOf(c, p)[0] : null;
     if (ally && Math.random() < ALLY_TARGET_CHANCE) return strikeAlly(c, enemy, ally, opts);

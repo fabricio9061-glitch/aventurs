@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.179.0 — Técnicas con identidad: enano, orco, robot, goliat, minotauro y licántropo
+
+- Pedido de Anibal: tercera tanda. Las técnicas que eran "un golpe más fuerte" pasan a hacer algo propio de cada raza.
+- **Enano, Provocación** (antes Martillo de la montaña): por 2 rondas todos los enemigos te pegan a vos (no a tu mascota ni a tus compañeros), con más armadura, y el que te pega recibe el 25% del golpe.
+- **Orco, Golpe de sangre** (antes Golpe brutal): cuanto menos vida te queda, más pega (del 150% al 300%), y hace sangrar.
+- **Robot, Reparación** (antes Descarga de núcleo): recuperás el 15% de la vida y te sacás los estados malos. **Sobrecarga** (antes Protocolo de exterminio): un golpe calculado y todas tus otras técnicas quedan listas, con la energía llena.
+- **Goliat, Agarrar y lanzar** (antes Pisotón titánico): agarrás a tu blanco y lo tirás contra otro; el tuyo queda en el suelo.
+- **Minotauro, Encierro** (antes Furia del laberinto): tu blanco queda atrapado 3 turnos y le pegás con más precisión y daño.
+- **Licántropo, Forma de lobo** (antes Llamado de la manada): dos zarpazos ahora y 3 rondas con más daño y robo de vida.
+- Medido con `tools/jefes.js` (60 peleas por jefe, niveles 14 a 22): el enano sube un poco (era el más flojo); los demás quedan parecidos.
+- Cambian las reglas de pelea: el grupo en red pide que todos actualicen.
+
 ## Versión 3.178.0 — Poderes con identidad: elfo, mediano, dracónido, vampiro y elfo oscuro
 
 - Pedido de Anibal: segunda tanda de poderes que hacen algo propio de cada raza (el humano ya tenía los suyos: sellos y eco en el arma).

@@ -127,6 +127,9 @@
     const up = (heroes || []).filter((h) => h && h.hp > 0);
     if (!up.length) return null;
     if (up.length === 1) return up[0];
+    // v3.179.0: Provocación (enano): todos le pegan al que provoca
+    const taunt = up.find((h) => (h.effects || []).some((e) => e.type === 'buff' && e.mods && e.mods.taunt > 0));
+    if (taunt) return taunt;
     const hid = (h) => (A.State.hidOf ? A.State.hidOf(h) : h.name);
     // v3.42: aprovechan al que quedó tirado y siguen la marca de la líder
     const co = coordPick(c, x, up, hid);

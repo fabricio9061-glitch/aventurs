@@ -291,6 +291,8 @@ function schoolAI(G, p, c, alive) {
       if (T.double) v += (T.double.n || 2) * (T.double.mult || 1);
       if (T.sweep) v += n * (T.sweep.mult || 1);
       if (T.random) v += (T.random.hits || 2) * (T.random.mult || 1);
+      if (T.repair) v += 0.8; // v3.179.0: Reparación y Sobrecarga
+      if (T.resetOthers) v += 0.5;
       if (T.buff || T.foes || T.bleed || T.mark || (T.sweep && T.sweep.status) || (T.random && T.random.status) || (T.strike && T.strike.status)) v += 0.4;
       return v;
     };

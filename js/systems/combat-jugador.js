@@ -188,8 +188,26 @@
     addLog(c, 'player', { text: `${T.name}.`, fx: { kind: 'buff', target: 'player', label: T.name, icon: T.icon, tech: T.id }, say: { text: T.say, tone: 'crit' } });
     const target = getTarget();
     const statusOn = (e, st) => { if (st && e.hp > 0 && Math.random() < (st.chance || 1)) inflict(c, e, st.type, { turns: st.turns || 1, value: st.value || 1, source: T.id }); };
+    // v3.179.0: Reparación (robot): se cura una parte y se saca los estados malos
+    if (T.repair && p.hp > 0) {
+      const before = p.hp;
+      A.State.healHp(Math.max(1, Math.round(p.maxHp * (T.repair.pct || 0.2))));
+      const BAD = ['poison', 'bleed', 'fire', 'cold', 'curse', 'shock', 'blind', 'weak', 'shred', 'corrode', 'exposed', 'stagger'];
+      const n0 = (p.effects || []).length;
+      p.effects = (p.effects || []).filter((e) => !BAD.includes(e.type));
+      const cleaned = n0 - p.effects.length;
+      addLog(c, 'system', { text: `${T.name}: +${p.hp - before} de vida${cleaned ? ' y fuera los estados malos' : ''}.`, fx: { kind: 'heal', actor: 'player', target: 'player', amount: p.hp - before }, say: { text: `Tus sistemas se reparan solos: +${p.hp - before} de vida${cleaned ? ' y se limpian los errores' : ''}.`, tone: 'good' } });
+    }
+    // v3.179.0: Sobrecarga (robot): las demás técnicas quedan listas
+    if (T.resetOthers && c.techCd) {
+      for (const k of Object.keys(c.techCd)) if (k !== T.id) delete c.techCd[k];
+      if (A.Techniques.energyMax) c.energy = A.Techniques.energyMax(p);
+      addLog(c, 'system', { text: `${T.name}: tus otras técnicas quedan listas y la energía, llena.`, fx: { kind: 'note' } });
+    }
     if (T.strike && target) {
       let mult = T.strike.mult || 1;
+      // v3.179.0: Golpe de sangre (orco): cuanto menos vida te queda, más pega
+      if (T.strike.lowHp) mult += T.strike.lowHp * (1 - Math.max(0, p.hp) / Math.max(1, p.maxHp));
       const vs = T.strike.vsStatus;
       if (vs && (target.effects || []).some((e) => vs.types.includes(e.type))) mult = vs.mult;
       const r = playerStrike(c, p, target, { mult, prec: T.strike.prec || 0 });
