@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — v3.210.0: los siete pecados del Infierno
+   Aventurs — v3.212.0: los siete pecados del Infierno
    Pedido de Anibal (idea anotada en AGENTS.md): los siete pecados pasan a ser
    jefes, uno por círculo. Se entra por el Limbo (el Río Estigia) y se baja en
    espiral: para pasar al círculo siguiente hay que vencer al pecado del círculo
