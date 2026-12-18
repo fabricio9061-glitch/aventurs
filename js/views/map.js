@@ -108,31 +108,87 @@
   }
 
   /** v3.193.0: separa los lugares y aleja los mundos de afuera; ajusta el tamaño del papel. */
+  // v3.200.0 (Anibal: "quedó peor" con brazos largos; las uniones tienen que ser como las de
+  // Tierras Altas y Bajas, que comparten borde; "si son islas no deberían conectarse"):
+  // cada mundo se acerca al mundo del que sale hasta tocarlo, sin pisar a nadie. Las islas
+  // (ISLANDS) quedan sueltas en el mar, donde estaban.
+  const ISLANDS = new Set(['isla']);
+  const TOUCH = 285; // distancia entre dos lugares de tierras vecinas: las manchas se tocan y comparten borde
   function spreadOut(pos, regions) {
     const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};
+    const ids = Object.keys(pos);
+    const tOf = (id) => terr[id] || 'low';
+    const members = {};
+    for (const id of ids) (members[tOf(id)] || (members[tOf(id)] = [])).push(id);
+    // 1) todo se separa un poco del centro (más lugar entre los caminos)
     const cen = {};
-    for (const id of Object.keys(pos)) {
-      const t = terr[id] || 'low';
-      const c = cen[t] || (cen[t] = { x: 0, y: 0, n: 0 });
+    for (const id of ids) {
+      const c = cen[tOf(id)] || (cen[tOf(id)] = { x: 0, y: 0, n: 0 });
       c.x += pos[id].x; c.y += pos[id].y; c.n++;
     }
-    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
-    for (const id of Object.keys(pos)) {
-      const t = terr[id] || 'low';
-      const c = cen[t];
+    for (const id of ids) {
+      const t = tOf(id); const p = pos[id];
       let px = 0; let py = 0;
-      if (!CORE.has(t)) {
+      if (ISLANDS.has(t)) { // las islas, como antes: lejos de la costa
+        const c = cen[t];
         const dx = c.x / c.n - BASE.x; const dy = c.y / c.n - BASE.y; const L = Math.hypot(dx, dy) || 1;
         px = (dx / L) * PUSH + dx * FAR_PUSH; py = (dy / L) * PUSH + dy * FAR_PUSH;
       }
-      const p = pos[id];
       p.x = BASE.x + (p.x - BASE.x) * SPREAD + px;
       p.y = BASE.y + (p.y - BASE.y) * SPREAD + py;
-      x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
     }
+    // 2) cada mundo se pega al que lo lleva (de a uno, del centro hacia afuera)
+    const byId = {}; for (const r of regions) byId[r.id] = r;
+    const placed = new Set([...CORE, ...ISLANDS].filter((t) => members[t]));
+    const gap = (t, dx, dy) => {
+      let m = Infinity;
+      for (const id of members[t]) {
+        const x = pos[id].x + dx; const y = pos[id].y + dy;
+        for (const o of ids) {
+          const to = tOf(o); if (to === t || !placed.has(to)) continue;
+          const d = Math.hypot(pos[o].x - x, pos[o].y - y); if (d < m) m = d;
+        }
+      }
+      return m;
+    };
+    for (let guard = 0; guard < 40; guard++) {
+      let link = null;
+      for (const t of Object.keys(members)) {
+        if (placed.has(t)) continue;
+        for (const id of members[t]) {
+          for (const c of (byId[id] && byId[id].connections) || []) {
+            if (pos[c] && placed.has(tOf(c)) && !ISLANDS.has(tOf(c))) { link = { t, b: id, a: c }; break; }
+          }
+          if (link) break;
+        }
+        if (link) break;
+      }
+      if (!link) break;
+      const { t, a, b } = link;
+      const c = cen[t];
+      let dx = pos[b].x - pos[a].x; let dy = pos[b].y - pos[a].y;
+      let L = Math.hypot(dx, dy);
+      if (L < 1) { dx = c.x / c.n - BASE.x; dy = c.y / c.n - BASE.y; L = Math.hypot(dx, dy) || 1; }
+      // la tierra arranca pegada al lugar del que sale y se aleja de a poco hasta no pisar a nadie;
+      // si de frente choca con otro mundo, prueba girando un poco (gana la que queda más cerca)
+      let best = null;
+      for (const deg of [0, 20, -20, 40, -40, 60, -60]) {
+        const ang = Math.atan2(dy, dx) + (deg * Math.PI) / 180;
+        const ux = Math.cos(ang); const uy = Math.sin(ang);
+        for (let k = TOUCH; k < 4000 && (!best || k < best.k); k += 30) {
+          const ex = pos[a].x + ux * k - pos[b].x; const ey = pos[a].y + uy * k - pos[b].y;
+          if (gap(t, ex, ey) >= TOUCH - 5) { best = { k, ex, ey }; break; }
+        }
+      }
+      const mx = best.ex; const my = best.ey;
+      for (const id of members[t]) { pos[id].x += mx; pos[id].y += my; }
+      placed.add(t);
+    }
+    let x0 = Infinity; let y0 = Infinity; let x1 = -Infinity; let y1 = -Infinity;
+    for (const id of ids) { const p = pos[id]; x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y); }
     if (!(x1 >= x0)) return;
     const ox = MARGIN - x0; const oy = MARGIN - y0;
-    for (const id of Object.keys(pos)) { pos[id].x = Math.round(pos[id].x + ox); pos[id].y = Math.round(pos[id].y + oy); }
+    for (const id of ids) { pos[id].x = Math.round(pos[id].x + ox); pos[id].y = Math.round(pos[id].y + oy); }
     W = Math.round(x1 - x0 + 2 * MARGIN);
     H = Math.round(y1 - y0 + 2 * MARGIN);
     CENTER.x = Math.round(BASE.x + ox); CENTER.y = Math.round(BASE.y + oy);
