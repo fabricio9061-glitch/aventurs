@@ -20,7 +20,7 @@
     sky: ['puertas_cielo', 'arcangeles', 'principados', 'potestades', 'virtudes',
       'salones_luz', 'tronos', 'querubines', 'empireo', 'cuna_sol'],
     space: ['camino_estrellas', 'luna_rota', 'nave_nodriza', 'nucleo_colmena'],
-    hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas'],
+    hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas', 'circ_lujuria', 'circ_gula', 'circ_avaricia', 'circ_ira', 'circ_pereza', 'circ_envidia', 'circ_soberbia'], // v3.209.0: los siete círculos
     past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
     isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio'], // v3.81 (v3.83: la Bahía del Abismo es mar)
@@ -603,6 +603,10 @@
   const craterPins = {
     rio_estigia: [146, 178, 'b'], circulo_pecados: [1040, 175, 'b'],
     ciudad_dite: [884, 626, 'b'], trono_satanas: [642, 509, 'b'],
+    // v3.209.0: las guaridas de los siete pecados, una en cada círculo (II a VIII)
+    circ_lujuria: [555, 84, 'b'], circ_gula: [889, 88, 'b'], circ_avaricia: [1014, 366, 'b'],
+    circ_ira: [1046, 626, 'b'], circ_pereza: [607, 764, 't'], circ_envidia: [359, 576, 'b'],
+    circ_soberbia: [305, 386, 'b'],
   };
   const craterRoads = {
     'circulo_pecados|rio_estigia': 'M146 178 C430 91 676 32 1040 175',
@@ -613,8 +617,8 @@
     const ids = Object.keys(craterPins);
     if (!ids.every(id => pos[id])) return;
     const others = Object.entries(pos).filter(([id]) => !ids.includes(id));
-    const cx = Math.round(ids.reduce((s,id) => s + pos[id].x, 0) / 4);
-    const cy = Math.round(ids.reduce((s,id) => s + pos[id].y, 0) / 4);
+    const cx = Math.round(ids.reduce((s,id) => s + pos[id].x, 0) / ids.length);
+    const cy = Math.round(ids.reduce((s,id) => s + pos[id].y, 0) / ids.length);
     // Con mapas editados, buscar mar libre cerca del emplazamiento original.
     for (let radius = 0; radius <= 600; radius += 50) {
       for (let i = 0; i < (radius ? 16 : 1); i++) {
@@ -631,12 +635,12 @@
       }
     }
   }
-  // Nueve rótulos geográficos. Solo las cuatro fichas existentes son destinos.
+  // Nueve rótulos geográficos (v3.209.0: del II al VIII, la guarida de cada pecado).
   function craterArt({x,y}) {
     const circles = [
       [238,99,'I · Limbo'], [555,47,'II · Lujuria'], [889,51,'III · Gula'],
-      [1014,330,'IV · Avaricia'], [1046,589,'V · Ira'], [607,728,'VI · Herejía'],
-      [359,540,'VII · Violencia'], [305,350,'VIII · Fraude'], [642,433,'IX · Traición'],
+      [1014,330,'IV · Avaricia'], [1046,589,'V · Ira'], [607,728,'VI · Pereza'],
+      [359,540,'VII · Envidia'], [305,350,'VIII · Soberbia'], [642,433,'IX · Traición'],
     ];
     // El borde de las terrazas acompaña las curvas de los caminos.
     const rim = 'M180 242 C510 124 894 136 980 236 C1120 375 937 530 780 566 M780 566 Q576 611 439 557 M204 342 Q500 190 780 235 Q964 252 921 395 Q901 490 797 533';

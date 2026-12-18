@@ -162,6 +162,38 @@
       scene: () => el('sc-heaven') + many('sc-fall sc-feather', 10) + el('sc-cloudfloor'),
       back: () => el('bs-rays') + el('bs-halo'),
     },
+    // v3.209.0: los siete pecados, cada uno en su círculo (fondos del Infierno)
+    pecado_lujuria: {
+      l: 'Segundo círculo · el viento que no para', mode: 'float', pose: 'cape',
+      scene: () => el('sc-mist is-red') + many('sc-rise sc-ember', 12, { y: () => 100 }),
+    },
+    pecado_gula: {
+      l: 'Tercer círculo · nunca se llena', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-fall sc-dust', 16) + el('sc-mist is-green'),
+    },
+    pecado_avaricia: {
+      l: 'Cuarto círculo · todo el oro es poco', mode: 'feet', pose: 'throne',
+      scene: () => many('sc-twinkle sc-sparkle', 12, { y: (k) => 40 + Math.round(rnd(k, 3) * 50) }) + many('sc-rise sc-ember', 8, { y: () => 100 }),
+      back: () => el('bs-throne'),
+    },
+    pecado_ira: {
+      l: 'Quinto círculo · la laguna que hierve', mode: 'feet', pose: 'giant',
+      scene: () => many('sc-rise sc-ember', 24, { y: () => 100 }) + many('sc-fall sc-ash', 10),
+      back: () => el('bs-quake'),
+    },
+    pecado_pereza: {
+      l: 'Sexto círculo · la niebla que da sueño', mode: 'feet', pose: 'giant',
+      scene: () => el('sc-mist') + many('sc-fall sc-dust', 10),
+    },
+    pecado_envidia: {
+      l: 'Séptimo círculo · el muro de los ojos cosidos', mode: 'ghost', pose: 'cape',
+      scene: () => el('sc-mist is-green') + many('sc-twinkle sc-sparkle', 8, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),
+    },
+    pecado_soberbia: {
+      l: 'Octavo círculo · más alto que el cielo', mode: 'feet', pose: 'throne',
+      scene: () => el('sc-pillar is-l') + el('sc-pillar is-r') + many('sc-rise sc-ember', 16, { y: () => 100 }),
+      back: () => el('bs-throne'),
+    },
     satanas: {
       l: 'Desde su trono de huesos', mode: 'feet', pose: 'throne',
       scene: () => el('sc-hellgate') + el('sc-pillar is-l') + el('sc-pillar is-r') + many('sc-rise sc-ember', 20, { y: () => 100 }),
