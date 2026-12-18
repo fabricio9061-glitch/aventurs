@@ -132,6 +132,12 @@
       // v3.9: lo que deja al pegar (sangrado, veneno...)
       const procOf = (w) => (w && w.statusEffect && w.statusEffect.type ? `${Math.round((w.statusEffect.chance || 0) * 100)}% de ${(A.Combat && A.Combat.effectLabel ? A.Combat.effectLabel(w.statusEffect.type) : w.statusEffect.type).toLowerCase()}` : '');
       if (procOf(cand) || procOf(cur)) lines.push({ label: 'Al pegar', value: procOf(cand) || 'nada', diff: null, text: true });
+      // v3.196.0: lo especial del arma y la mejora del herrero también se comparan
+      const spec = (w) => (w && A.ItemFx && A.ItemFx.weaponSpecialLines ? A.ItemFx.weaponSpecialLines(w) : []).join(' · ');
+      if (spec(cand) || spec(cur)) lines.push({ label: 'Especial', value: spec(cand) || 'nada', diff: null, text: true });
+      const Of = A.Oficios;
+      const upC = Of && Of.levelOf ? Of.levelOf(p, cand.id) : 0, upE = Of && Of.levelOf && cur ? Of.levelOf(p, cur.id) : 0;
+      if (upC || upE) lines.push({ label: 'Mejora herrero', value: upC ? `+${upC}` : 'sin mejorar', diff: upC - upE });
       const type = B.classOf(p);
       // v3.47.0: el maná que da el arma también cuenta (si usás magia)
       const score = dDmg + (precC - precE) * 0.7 + dSp * (type === 'mage' ? 2 : 1) + (spdC - spdE) * 0.1 + (p.hasMagic ? (mC - mE) * 0.2 : 0);
@@ -147,6 +153,7 @@
       const spdC = speedWith(p, weaponNow, cand);
       const spdE = speedWith(p, weaponNow, cur);
       const lines = [{ label: 'Armadura', value: `+${cand.defense || 0}`, diff: d }];
+      let score2 = 0;
       if (cand.dodge || dd) lines.push({ label: 'Defensa', value: `${(cand.dodge || 0) >= 0 ? '+' : ''}${cand.dodge || 0}`, diff: dd });
       if (spdC !== spdE || (cand.weight || 0) > 4) lines.push({ label: 'Velocidad', value: `${spdC}`, diff: spdC - spdE });
       // v3.47.0: si usás magia, el maná de la armadura y que sea mágica (te protege de hechizos) también cuentan
@@ -157,7 +164,31 @@
         if (mC || mE) lines.push({ label: 'Maná máximo', value: `+${mC}`, diff: mC - mE });
         mag = (mC - mE) * 0.2 + ((cand.magic ? 1 : 0) - (cur && cur.magic ? 1 : 0)) * 0.5;
       }
-      const score = d + dd * 0.8 + (spdC - spdE) * 0.1 + mag;
+      // v3.196.0: Pedido de Anibal: que la comparación muestre todo lo que cambia (poder mágico,
+      // armadura mágica, resistencias, mejora del herrero), no solo armadura, defensa y maná
+      const asp = (a) => (A.Balance.armorSpellPower ? A.Balance.armorSpellPower(a) : 0);
+      const aspC = asp(cand), aspE = asp(cur);
+      if (aspC || aspE) {
+        if (p.hasMagic) { lines.push({ label: 'Poder mágico', value: `+${aspC}`, diff: aspC - aspE }); mag += (aspC - aspE) * (B.classOf(p) === 'mage' ? 2 : 1); }
+        else lines.push({ label: 'Poder mágico', value: `+${aspC} (no usás magia)`, diff: null, text: true });
+      }
+      const ward = Math.round((A.Balance.SPELL_WARD || 0) * 100);
+      if (ward && (cand.magic || (cur && cur.magic))) {
+        const wC = cand.magic ? ward : 0, wE = cur && cur.magic ? ward : 0;
+        lines.push({ label: 'Contra hechizos', value: wC ? `-${wC}%` : 'nada', diff: wC - wE, unit: '%' });
+      }
+      const RES = { fire: 'fuego', cold: 'frío', shock: 'rayos', poison: 'veneno', bleed: 'sangrado' };
+      const resOf = (a) => (a && Array.isArray(a.resist) ? a.resist.map((t) => RES[t] || t) : []);
+      const rC = resOf(cand), rE = resOf(cur);
+      if (rC.length || rE.length) {
+        const lost = rE.filter((t) => !rC.includes(t));
+        lines.push({ label: 'No te afecta', value: `${rC.length ? rC.join(', ') : 'nada'}${lost.length ? ` (perdés ${lost.join(', ')})` : ''}`, diff: null, text: true });
+        score2 += (rC.length - rE.length) * 0.5;
+      }
+      const O = A.Oficios;
+      const upC = O && O.levelOf ? O.levelOf(p, cand.id) : 0, upE = O && O.levelOf && cur ? O.levelOf(p, cur.id) : 0;
+      if (upC || upE) lines.push({ label: 'Mejora herrero', value: upC ? `+${upC}` : 'sin mejorar', diff: upC - upE });
+      const score = d + dd * 0.8 + (spdC - spdE) * 0.1 + mag + score2;
       return { verdict: id === curId ? 'equipped' : score > 0.2 ? 'better' : score < -0.2 ? 'worse' : 'same', lines, current: cur };
     }
     if (kind === 'accessory') {
@@ -225,7 +256,7 @@
     return `
       <div class="shop-cmp ${opts.compact ? 'is-compact' : ''}">
         <div class="shop-cmp-head"><span>${opts.title ? esc(opts.title) + ' · ' : ''}Comparado con ${mine ? `<b>${mine}</b>` : 'nada puesto'}</span>${num.length ? '<span>Esto</span><span>Cambio</span>' : verdictBadge(cmp.verdict)}</div>
-        ${num.map((l) => `<div class="shop-cmp-row"><span>${esc(l.label)}</span><span class="num">${esc(l.value)}</span><span>${l.diff == null ? '' : diffText(l.diff)}</span></div>`).join('')}
+        ${num.map((l) => `<div class="shop-cmp-row"><span>${esc(l.label)}</span><span class="num">${esc(l.value)}</span><span>${l.diff == null ? '' : diffText(l.diff, l.unit)}</span></div>`).join('')}
         ${pair ? `<div class="shop-cmp-pair"><div class="is-new"><small>Esto</small>${esc(txt[0].value)}</div><div><small>Lo tuyo</small>${esc(txt[1].value)}</div></div>`
     : txt.map((l) => `<div class="shop-cmp-row is-text"><span>${esc(l.label)}</span><span>${esc(l.value)}</span></div>`).join('')}
         ${cmp.note && cmp.verdict !== 'blocked' ? `<div class="shop-cmp-note">${esc(cmp.note)}</div>` : ''}
@@ -254,10 +285,10 @@
     return '';
   }
 
-  function diffText(d) {
+  function diffText(d, unit) {
     if (!d) return '';
     const n = Math.abs(d) % 1 ? Math.abs(d).toFixed(1) : Math.abs(d);
-    return `<span class="cmp-diff ${d > 0 ? 'is-up' : 'is-down'}">${d > 0 ? '+' : '-'}${n}</span>`;
+    return `<span class="cmp-diff ${d > 0 ? 'is-up' : 'is-down'}">${d > 0 ? '+' : '-'}${n}${unit || ''}</span>`;
   }
 
   // ============================================================
