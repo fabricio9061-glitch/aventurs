@@ -2,6 +2,23 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.210.0
+
+- Pedido de Anibal: terminar el Infierno que dejó ChatGPT. **Los siete pecados ahora son jefes**, cada uno en su propio círculo, y hay que vencerlos en orden para bajar hasta Satanás.
+- El camino es: Río Estigia → II Lujuria → III Gula → Círculo de los Pecados → IV Avaricia → V Ira → Ciudad de Dite → VI Pereza → VII Envidia → VIII Soberbia → Trono de Satanás. Cada paso queda con cadenas hasta que vencés al pecado de antes. **Quien ya había llegado más abajo no pierde nada:** los caminos se abren solos.
+- Cada pecado tiene su escena de jefe, su fondo de pelea, su trofeo y un arma o armadura propia (Velo de la Lujuria, Cuchilla de la Gula, Coraza de la Avaricia, Hacha de la Ira, Manto de la Pereza, Daga de la Envidia, Espada de la Soberbia). Medidos con las 18 razas: entre 58 y 75% de victorias con 2 niveles más.
+- Los pecados ya no aparecen como enemigos comunes en los caminos. En su lugar hay criaturas nuevas del Infierno: el Condenado, el Demonio del círculo, la Furia y el Guardián de Dite, con su figura y su botín.
+- Las misiones que pedían matar varios pecados ahora piden uno.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
+## 3.209.0
+
+- Pedido de Anibal: "optimizá el juego, que va muy lento". Medí la carga, el mapa, las peleas y las ventanas. Las peleas y la carga andaban bien; lo pesado era el mapa y las ventanas. **No cambia nada de cómo se ve ni de cómo se juega.**
+- **Arrastrar el mapa y la rueda del mouse van mucho más fluidos.** Antes el mapa entero (unas 5.000 piezas) se volvía a dibujar en cada movimiento del mouse. Ahora, mientras lo arrastrás, se corre como una foto, y se dibuja de nuevo una sola vez al soltar. En la prueba, el mismo arrastre bajó de casi 7 segundos a poco más de 1.
+- **Abrir el mapa tarda menos:** la ubicación de los lugares se calcula una sola vez, en lugar de varias veces cada vez que lo abrías.
+- **Las ventanas (mochila, bestiario, diario, reglas y otras) ya no se traban.** El fondo borroso de atrás se volvía a calcular en cada cuadro porque las figuras de atrás seguían moviéndose, y bajaba a unos 20 cuadros por segundo. Ahora, mientras hay una ventana abierta, lo de atrás queda quieto (igual no se ve, está borroso) y todo va a 60.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.208.0
 
 - Pedido de Anibal: terminar el Cielo. **Cada coro tiene su guardián.** Para pasar al coro siguiente tenés que vencer al guardián del coro donde estás: el Ángel en las Puertas, el Arcángel en Arcángeles, y así hasta el Serafín del Empíreo, que cuida la Cuna del Sol.
