@@ -669,6 +669,11 @@
       if (spell.lucky) addLog(c, 'system', { text: luckyHit ? `¡Salió cara! ${spell.name} pega el doble.` : 'Salió ceca: pega normal.', fx: { kind: 'note' }, say: { text: luckyHit ? 'La moneda gira en el aire y cae de cara: ¡doble!' : 'La moneda cae de ceca. Igual pega.', tone: luckyHit ? 'crit' : 'neutral' } });
       let landed = 0;
       let drained = 0;
+      // v3.177.0: Pacto de fuego (infernal): mientras dura, los hechizos de daño pegan más
+      const pactB = (p.effects || []).find((e) => e.type === 'buff' && e.spellMult > 1);
+      if (pactB) {
+        addLog(c, 'system', { text: `${pactB.name}: ${spell.name} pega x${pactB.spellMult}.`, fx: { kind: 'note' }, say: { text: `El fuego del pacto se suma a ${spell.name.toLowerCase()}.`, tone: 'crit' } });
+      }
       targets.forEach((t, i) => {
         const def = enemyStats(t).defense;
         // v3.11: el 20 llega siempre; el crítico de 19 (elfo, anillo) solo si llega a la defensa de esta criatura
@@ -714,7 +719,7 @@
         // v3.14: más daño contra lo que ya tiene un estado (Daga de sombra, Bobina de Tesla) o tu sello (Estocada sellada)
         const vsS = spell.vsStatus && (t.effects || []).some((e) => spell.vsStatus.types.includes(e.type));
         const vsM = spell.vsMarked && personalMark(c, p, t);
-        const dmgMult = (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1);
+        const dmgMult = (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1) * (pactB ? pactB.spellMult : 1);
         if (dmgMult !== 1) rawDmg = Math.max(1, Math.round(rawDmg * dmgMult));
         if (tcrit) rawDmg *= 2;
         rawDmg += flame; // v3.11: Llama interior, después del crítico

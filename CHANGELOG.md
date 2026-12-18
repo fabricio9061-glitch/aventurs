@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.177.0 — Poderes con identidad: gnomo, alienígena, infernal, ángel, hada y dríade
+
+- Pedido de Anibal: que los poderes de cada raza no se parezcan tanto. Primera tanda de seis razas: los poderes que eran "más dados con otro color" pasan a hacer algo que solo esa raza hace.
+- **Gnomo, Torreta tesla** (antes Bobina de Tesla): armás una torreta que pelea a tu lado y dispara sola 3 veces, a veces electriza. Los enemigos también le pueden pegar.
+- **Alienígena, Abducción** (antes Lanza de plasma): la nave se lleva a un enemigo 2 turnos (no pelea) y lo deja ionizado; a los jefes solo los marea. **Dominio mental** ahora además hace que el enemigo (si no es jefe) le pegue con todo a otro de su lado.
+- **Infernal, Pacto de fuego** (antes Llamarada del abismo): pagás el 8% de tu vida y por 2 turnos tus hechizos de daño pegan un 50% más. Es rápido.
+- **Ángel, Escudo de fe** (antes Rayo de justicia): una capa de luz sobre el más herido del grupo que se come los próximos 20 de daño (28 desde el nivel 17).
+- **Hada, Encoger** (antes Polvo de estrellas): el enemigo se achica y pega la mitad 2 turnos (los jefes, un cuarto menos). **Espejismo** (antes Rayo feérico): además del rayo, aparecen 3 copias tuyas que se comen los próximos golpes.
+- **Dríade, Raíces atrapadoras** (antes Espinas del bosque): atrapan, envenenan y le hacen perder el turno. **Árbol guardián** (antes Furia del bosque): un árbol pelea a tu lado y su savia cura al grupo.
+- Medido con `tools/jefes.js` (60 peleas por jefe, niveles 14 a 22): las seis razas quedan parecidas o un poco mejor que antes; las que andaban más flojas (alienígena, hada) suben un poco.
+- Los que ya tenían esos hechizos los conservan: cambia lo que hacen, no hace falta volver a aprenderlos.
+- Cambian las reglas de pelea: el grupo en red pide que todos actualicen.
+
 ## Versión 3.176.0 — Los duelos no quitan vida real
 
 - Pedido de Anibal: al terminar un duelo, cada uno vuelve a la vida y el maná que tenía antes de empezar. Pelear de amigos ya no te deja herido.
@@ -11,7 +24,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 - Pedido de Anibal: que los hechizos funcionen por recarga y que ninguno quede sin ella. Se queda el maná, y ahora todos esperan turnos.
 - Los 17 que no tenían recarga ahora se usan un turno sí y otro no (recarga 2): los de nacimiento de Humano, Elfo, Mediano, Gnomo, Alienígena, Infernal, Ángel, Vampiro, Hada y Dríade, y Chispa, Llama, Rayo helado, Misil arcano, Quemar, Estática y Nube venenosa. En el turno de espera, el arma o el Disparo mágico.
-- Para que los magos no pierdan fuerza, sus hechizos de nacimiento pegan un dado más: Descarga, Ascua infernal y Chispas de hada arrancan en 1d8 (hasta 3d10) y Rayo de plasma en 1d10 (hasta 4d8). Medido con el simulador y contra los jefes: quedan parejos con antes.
+- Para que esas razas no pierdan fuerza, sus hechizos de nacimiento pegan un dado más: Descarga, Ascua infernal y Chispas de hada arrancan en 1d8 (hasta 3d10) y Rayo de plasma en 1d10 (hasta 4d8). Medido con el simulador y contra los jefes: quedan parejos con antes.
 - Cambian las reglas de pelea: el grupo en red pide que todos actualicen.
 
 ## Versión 3.174.0 — Tu héroe y tu mascota comen solos

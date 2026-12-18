@@ -253,7 +253,7 @@ function playerAI(G) {
       if (s.vsStatus && weakest && (weakest.effects || []).some((e) => s.vsStatus.types.includes(e.type))) mult *= s.vsStatus.mult || 1.5;
       if (s.vsMarked && weakest && weakest.pmarks && Object.keys(weakest.pmarks).length) mult *= s.vsMarked;
       // y los que además curan, mejoran o duermen valen un poco más
-      if (s.partyBuff || s.partyHeal || s.sleep || s.buff) mult *= 1.2;
+      if (s.partyBuff || s.partyHeal || s.sleep || s.buff || s.abduct || s.shrink || s.mind) mult *= 1.2;
       const ev = (s.area ? each + others * (alive.length - 1) : each) * mult * (s.sure ? 1 : sHit + 0.05);
       if (!best || ev > best.ev) best = { s, ev };
     }
@@ -322,6 +322,10 @@ function schoolAI(G, p, c, alive) {
       if (bi && !bi.frenzy && !bi.pending && bi.charges < 2) { A.Combat.playerSpell(s.id); return true; }
     }
     if (s.sleep && alive.filter((e) => e.category !== 'boss').length >= 2) { A.Combat.playerSpell(s.id); return true; }
+    // v3.177.0: torreta y árbol (si no hay uno peleando), pacto de fuego, escudo de fe
+    if (s.summon && big && !(c.allies || []).some((x) => x.kind === s.summon.kind && x.hp > 0 && x.attacksLeft > 0)) { A.Combat.playerSpell(s.id); return true; }
+    if (s.firePact && big && p.hp > p.maxHp * 0.5 && !has(s.id)) { A.Combat.playerSpell(s.id); return true; }
+    if (s.ward && p.hp < p.maxHp * 0.8 && !has(s.id)) { A.Combat.playerSpell(s.id); return true; }
     if (s.hex && big && target && !(target.effects || []).some((e) => e.type === 'curse')) { A.Combat.playerSpell(s.id); return true; }
     if (s.seal && target && (target.category === 'strong' || target.category === 'boss') && !(target.pmarks && Object.keys(target.pmarks).length)) { A.Combat.playerSpell(s.id); return true; }
   }

@@ -346,6 +346,18 @@
         if (!tag) tag = 'bendicion';
       }
     }
+    // v3.177.0: Escudo de fe (ángel): una capa de luz que se come el daño hasta gastarse
+    if (!opts.tick && out > 0) {
+      const w = (p.effects || []).find((e) => e.type === 'buff' && e.ward > 0);
+      if (w) {
+        const n = Math.min(w.ward, out);
+        w.ward -= n;
+        out -= n;
+        absorbed += n;
+        if (w.ward <= 0) p.effects = p.effects.filter((e) => e !== w);
+        if (!tag) tag = 'bendicion'; // se ve como la luz del ángel
+      }
+    }
     // v3.11: el Instinto salvaje (orco) recuerda que te hirieron (golpes directos, no veneno ni espinas)
     if (!opts.tick && out > 0 && has(p, 'furia')) instinctState(c, p).hurt = true;
     if (has(p, 'determinacion') && !used[heroKey(p, 'determinacion')] && p.hp > 0 && p.hp - out <= 0) {

@@ -294,8 +294,11 @@
     const a = {
       aid: `a${c.allySeq}`, kind: spec.kind, species: spec.species, owner: k, ownerName: owner.name,
       name: spec.name, hp: spec.hp, maxHp: spec.hp, damage: spec.damage, attack: spec.attack, defense: spec.defense,
-      armor: 0, attacksLeft: spec.attacks, maxAttacks: spec.attacks, born: c.round, effects: [],
+      armor: spec.armor || 0, attacksLeft: spec.attacks, maxAttacks: spec.attacks, born: c.round, effects: [],
     };
+    if (spec.verb) a.verb = spec.verb; // v3.177.0: torreta ("dispara a"), árbol ("golpea a")
+    if (spec.bye) a.bye = spec.bye;
+    if (spec.status) a.status = spec.status;
     c.allies.push(a);
     c.initiative.push({ kind: 'ally', id: allyKey(a), aid: a.aid, hid: c.party ? hidOf(owner) : undefined, name: a.name, speed: spec.speed || 12, tieRoll: 0 });
     return a;
@@ -310,7 +313,7 @@
     allyStrike(c, a, target);
     a.attacksLeft -= 1;
     if (a.attacksLeft <= 0 && a.hp > 0 && !c.result) {
-      addLog(c, 'system', { text: `${a.name} se va.`, fx: { kind: 'death', target: allyKey(a) }, say: { text: `Cumplida su parte, ${lowerFirst(a.name)} aúlla una vez más y se pierde entre las sombras.`, tone: 'neutral' } });
+      addLog(c, 'system', { text: `${a.name} se va.`, fx: { kind: 'death', target: allyKey(a) }, say: { text: a.bye || `Cumplida su parte, ${lowerFirst(a.name)} aúlla una vez más y se pierde entre las sombras.`, tone: 'neutral' } }); // v3.177.0: la torreta y el árbol se despiden a su manera
     }
     State().persist();
     A.Bus.emit('combat:action', { actor: 'ally' });
@@ -328,7 +331,7 @@
     const n = A.Skills ? A.Skills.noun(target) : target.displayName;
     const base = { actor: a.name, target: target.displayName, roll: r.roll, bonus: a.attack, total: r.total, vs: es.defense, vsLabel: 'defensa', fx: { kind: 'attack', actor: allyKey(a), target: fxKey(target) } };
     if (!r.hit) {
-      addLog(c, 'pet', { ...base, text: r.fumble ? `${a.name} ataca a ${target.displayName} pero falla` : `${target.displayName} esquivó a ${a.name}`, result: r.fumble ? 'fumble' : 'evaded', say: { text: dodge ? dodge.say : `${a.name} salta sobre ${n}, pero no lo alcanza.`, tone: 'neutral' } });
+      addLog(c, 'pet', { ...base, text: r.fumble ? `${a.name} ataca a ${target.displayName} pero falla` : `${target.displayName} esquivó a ${a.name}`, result: r.fumble ? 'fumble' : 'evaded', say: { text: dodge ? dodge.say : a.verb ? `${a.name} ${a.verb} ${n}, pero no lo alcanza.` : `${a.name} salta sobre ${n}, pero no lo alcanza.`, tone: 'neutral' } });
       return { hit: false };
     }
     let raw = rollDamage(a.damage);
@@ -338,10 +341,12 @@
     dmg = soft.dmg;
     target.hp = Math.max(0, target.hp - dmg);
     addLog(c, 'pet', {
-      ...base, text: `${a.name} ${r.crit ? 'muerde CRÍTICO a' : 'muerde a'} ${target.displayName}`,
+      ...base, text: a.verb ? `${a.name} ${a.verb} ${target.displayName}${r.crit ? ' (CRÍTICO)' : ''}` : `${a.name} ${r.crit ? 'muerde CRÍTICO a' : 'muerde a'} ${target.displayName}`,
       damageDice: a.damage, rawDmg: raw, targetArmor: es.armor, dmg, hpAfter: target.hp, hpMax: target.maxHp, result: r.crit ? 'crit' : 'hit', softened: soft.skill,
-      say: { text: dmg > 0 ? `${a.name} ${r.crit ? 'se prende del cuello de' : 'muerde a'} ${n}: ${dmg} de daño.` : `${a.name} muerde a ${n}, pero no le hace nada.`, tone: r.crit ? 'crit' : 'good' },
+      say: { text: a.verb ? (dmg > 0 ? `${a.name} ${a.verb} ${n}: ${dmg} de daño${r.crit ? ', ¡crítico!' : '.'}` : `${a.name} ${a.verb} ${n}, pero no le hace nada.`) : dmg > 0 ? `${a.name} ${r.crit ? 'se prende del cuello de' : 'muerde a'} ${n}: ${dmg} de daño.` : `${a.name} muerde a ${n}, pero no le hace nada.`, tone: r.crit ? 'crit' : 'good' },
     });
+    // v3.177.0: la torreta tesla puede electrizar
+    if (target.hp > 0 && a.status && Math.random() < (a.status.chance || 0) && C.inflict) C.inflict(c, target, a.status.type, { turns: a.status.turns || 2, value: a.status.value || 1, source: a.kind });
     if (target.hp <= 0) enemyDown(c, target, 'pet');
     return { hit: true, crit: r.crit, dmg };
   }

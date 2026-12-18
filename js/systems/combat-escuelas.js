@@ -107,13 +107,42 @@
       const v = SC().val(spell.stagger.value, b);
       if (applyStatus(t, 'stagger', { turns: 2, value: v, source: spell.id })) addLog(c, 'system', { text: `${t.displayName} queda mareado (−${v} de precisión en su próximo ataque).`, fx: { kind: 'status', target: fxKey(t), effect: 'stagger' } });
     }
+    // v3.177.0: Abducción (alienígena): la nave se lo lleva unos turnos (a los jefes solo los marea)
+    if (spell.abduct) {
+      if (t.category === 'boss' || (A.Skills && A.Skills.immune(t, 'stun'))) {
+        const v = spell.abduct.bossStagger || 4;
+        applyStatus(t, 'stagger', { turns: 2, value: v, source: spell.id });
+        addLog(c, 'system', { text: `${t.displayName} es demasiado grande para la nave: queda mareado (−${v} de precisión).`, fx: { kind: 'status', target: fxKey(t), effect: 'stagger' } });
+      } else {
+        stunTarget(c, t, spell.abduct.turns || 2, spell);
+        addLog(c, 'system', { text: `La nave se lleva a ${t.displayName} por el aire.`, fx: { kind: 'note' }, say: { text: `Un rayo de luz levanta a ${noun} hasta la nave: no va a pelear por un rato.`, tone: 'good' } });
+      }
+    }
+    // v3.177.0: Dominio mental (alienígena): le pega con todo a otra criatura (a los jefes no se los controla)
+    if (spell.mind && t.hp > 0 && t.category !== 'boss') {
+      const other = hittableEnemies().filter((e) => e !== t && e.hp > 0);
+      const v = other.length ? other[Math.floor(Math.random() * other.length)] : null;
+      if (v) {
+        const raw = C.rollEnemyDamage(t);
+        const arm = C.enemyStats ? C.enemyStats(v).armor : v.armor || 0;
+        const dmg = Math.max(1, raw - arm);
+        v.hp = Math.max(0, v.hp - dmg);
+        const vn = A.Skills ? A.Skills.noun(v) : v.displayName;
+        addLog(c, 'system', { text: `${t.displayName}, controlado, ataca a ${v.displayName}: ${dmg} de daño.`, target: v.displayName, dmg, hpAfter: v.hp, hpMax: v.maxHp, fx: { kind: 'attack', actor: fxKey(t), target: fxKey(v) }, say: { text: `Le das la orden y ${noun} se da vuelta contra ${vn}: ${dmg} de daño.`, tone: 'good' } });
+        if (v.hp <= 0) enemyDown(c, v, 'spell');
+      }
+    }
+    // v3.177.0: Encoger (hada): pega la mitad unos turnos
+    if (spell.shrink && t.hp > 0 && applyStatus(t, 'shrunk', { turns: spell.shrink.turns || 2, value: 1, source: spell.id })) {
+      addLog(c, 'system', { text: `${t.displayName} se encoge: pega ${t.category === 'boss' ? 'un cuarto menos' : 'la mitad'} (${spell.shrink.turns || 2} turnos).`, fx: { kind: 'status', target: fxKey(t), effect: 'weak' }, say: { text: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${t.category === 'boss' ? 'se achica un poco' : 'se achica hasta quedar del tamaño de un gato'}: sus golpes ahora pegan ${t.category === 'boss' ? 'un cuarto menos' : 'la mitad'}.`, tone: 'good' } });
+    }
     if (spell.seal) {
       const dmg = SC().val(spell.seal.dmg, b);
       placePersonalMark(c, p, t, { prec: spell.seal.prec, dmg, turns: spell.seal.turns, label: 'sello' });
       addLog(c, 'system', { text: `${t.displayName} queda sellado: tus golpes con arma le pegan con +${spell.seal.prec} de precisión y +${dmg} de daño (${spell.seal.turns} turnos).`, fx: { kind: 'status', target: fxKey(t), effect: 'curse' }, say: { text: `El sello arcano se le clava a ${noun}: este duelo es tuyo.`, tone: 'good' } });
     }
   }
-  function isSchoolCast(spell) { return !!(spell && (spell.echo || spell.buff || spell.partyBuff || spell.partyHeal || spell.pact || spell.sleep || spell.hex)); }
+  function isSchoolCast(spell) { return !!(spell && (spell.echo || spell.buff || spell.partyBuff || spell.partyHeal || spell.pact || spell.sleep || spell.hex || spell.summon || spell.firePact || spell.ward)); }
   /** Una mejora de escuela sobre un héroe. Si ya tenía la misma (de otro ángel), no se suma: vale la más fuerte. */
   function schoolBuff(h, spell, cfg, b) {
     const mods = {};
@@ -139,7 +168,8 @@
     if (mods.regen) parts.push(`+${mods.regen} de vida por turno`);
     if (mods.lifesteal) parts.push(`el ${Math.round(mods.lifesteal * 100)}% del daño de tus golpes vuelve como vida`);
     if (mods.reflect) parts.push(`el que te pega recibe el ${Math.round(mods.reflect * 100)}% del golpe`);
-    if (mods.dodgeNext) parts.push('el próximo golpe que te apunten falla');
+    if (mods.dodgeNext > 1) parts.push(`${mods.dodgeNext} copias tuyas se comen los próximos golpes`);
+    else if (mods.dodgeNext) parts.push('el próximo golpe que te apunten falla');
     if (mods.advantage) parts.push('tirás dos dados y te quedás con el mejor');
     if (touch) parts.push('el que te toca se puede prender fuego');
     if (resist) parts.push('el fuego no te toca');
@@ -220,6 +250,43 @@
         addLog(c, 'player', { text: `Lanzaste ${spell.name}: ${t.displayName} queda maldito (−${amt} de precisión y defensa, ${spell.hex.turns || 3} turnos).`, fx: { kind: 'status', target: fxKey(t), effect: 'curse' }, say: { text: `Una sombra se le pega a ${noun}: pega peor y le pegás más fácil.`, tone: 'good' } });
         ok = true;
       }
+    }
+    // v3.177.0: invocaciones de escuela (Torreta tesla del gnomo, Árbol guardián de la dríade)
+    if (spell.summon) {
+      const S = spell.summon;
+      const lv = Math.max(1, p.level || 1);
+      const dice = SC().val(S.dice, b);
+      const flat = Math.floor(power * (S.powerPct != null ? S.powerPct : 1));
+      const a = C.summonAlly(c, p, {
+        kind: S.kind, species: S.species, name: S.name, hp: SC().val(S.hp, b), damage: flat ? `${dice}+${flat}` : dice,
+        attack: (playerStats().attack || 0) + (A.Balance.SPELL_HIT || 2), defense: 10 + Math.floor(lv / 2), armor: S.armor ? SC().val(S.armor, b) : 0,
+        attacks: S.attacks || 3, speed: S.speed || 12, verb: S.verb, bye: S.bye, status: S.status,
+      });
+      addLog(c, 'player', { text: `${ok || after ? 'Llega' : `Lanzaste ${spell.name}: llega`} ${a.name} (${a.hp} de vida, ${a.damage}, ${a.attacksLeft} ataques).`, fx: { kind: 'summon', actor: C.allyKey(a) }, say: { text: S.say || `${a.name} se pone a tu lado.`, tone: 'good' } });
+      ok = true;
+    }
+    // v3.177.0: Pacto de fuego (infernal): pagás vida y tu próximo hechizo de daño pega más
+    if (spell.firePact) {
+      const cost = Math.max(1, Math.round(p.maxHp * (spell.firePact.hpPct || 0.08)));
+      if (p.hp <= cost) why = `${spell.name}: te falta vida para pagar el pacto.`;
+      else {
+        A.State.damagePlayer(cost);
+        p.effects = (p.effects || []).filter((e) => !(e.type === 'buff' && e.source === spell.id));
+        const mult = spell.firePact.mult || 2;
+        p.effects.push({ type: 'buff', source: spell.id, name: spell.name, stat: 'damage', mods: {}, turns: spell.firePact.turns || 2, value: 1, fresh: true, school: true, spellMult: mult });
+        addLog(c, 'player', { text: `Lanzaste ${spell.name}: perdés ${cost} de vida y por ${spell.firePact.turns || 2} turnos tus hechizos de daño pegan x${mult}.`, dmg: cost, fx: { kind: 'buff', actor: 'player', target: 'player', label: spell.name, icon: 'fire' }, say: { text: `Le ofrecés tu sangre al fuego del abismo: por ${spell.firePact.turns || 2} turnos tus hechizos arden más.`, tone: 'crit' } });
+        ok = true;
+      }
+    }
+    // v3.177.0: Escudo de fe (ángel): al más herido del grupo (o a vos), una capa que se come el daño
+    if (spell.ward) {
+      const who = heroesOf(c).filter((h) => h.hp > 0).sort((x, y) => (x.hp / x.maxHp) - (y.hp / y.maxHp))[0] || p;
+      const amount = SC().val(spell.ward.amount, b) + Math.floor(power / 2);
+      who.effects = (who.effects || []).filter((e) => !(e.type === 'buff' && e.source === spell.id));
+      who.effects.push({ type: 'buff', source: spell.id, name: spell.name, stat: 'armor', mods: {}, turns: spell.ward.turns || 3, value: 1, fresh: true, school: true, ward: amount });
+      const whoTxt = who === p ? 'vos' : who.name;
+      addLog(c, 'player', { text: `${ok || after ? spell.name : `Lanzaste ${spell.name}`} sobre ${whoTxt}: se come los próximos ${amount} de daño (${spell.ward.turns || 3} turnos).`, fx: { kind: 'buff', actor: 'player', target: 'player', label: spell.name, icon: 'shield' }, say: { text: `Una capa de luz envuelve a ${whoTxt}: los próximos ${amount} de daño no pasan.`, tone: 'good' } });
+      ok = true;
     }
     if (spell.sleep) {
       const foes = hittableEnemies();

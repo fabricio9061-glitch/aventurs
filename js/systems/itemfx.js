@@ -159,6 +159,7 @@
       grab: { icon: 'lock', label: `Atrapado (no puede huir, −${k(2)} de precisión)` },
       corrode: { icon: 'poison', label: `Ácido (−${k(2)} de armadura)` },
       weak: { icon: 'fist', label: `Debilitado (−${k(2)} de daño)` }, // v3.108.0
+      shrunk: { icon: 'arrow-down', label: 'Encogido (pega menos)' }, // v3.177.0: Encoger (hada)
       shred: { icon: 'shield', label: `Armadura rota (−${k(2)} de armadura)` },
       rally: { icon: 'arrow-up', label: `Envalentonado (+${ef.value || 1} de precisión y daño)` },
       guard: { icon: 'shield', label: `En guardia (+${ef.value || 3} de defensa)` },
