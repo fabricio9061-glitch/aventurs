@@ -2,13 +2,23 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.184.0
+## 3.186.0
 
 - Pedido de Anibal: **un mundo nuevo, El Vacío** (nivel 21 a 25). Una nada antigua y con hambre que quiere borrar el reino. Se entra desde el Fin del Mundo o el Trono del Vacío.
 - Seis zonas: Umbral del Vacío, Islas a la Deriva, Jardín de los Ecos, Mar de la Nada y Corazón del Vacío, más el Faro de la Última Luz, el campamento de la resistencia en el borde (el vacío no tiene pueblos).
 - Once criaturas del vacío nuevas y tres jefes: **Nhalia, la Tejedora del Vacío** (22), **Ommoth, el Leviatán de la Nada** (24) y **El Primer Silencio** (25), cada uno con su guarida, su fase con media vida y sus trofeos (con recetas).
 - Seis misiones (empiezan con Seren en el Bastión del Alba, después de vencer al Devorador), tres personas en el Faro (farera, herrero y cartógrafo), armas y armaduras nuevas.
 - Todo con figuras y fondos de pelea en estilo B, y el Vacío tiene su propia tierra en el mapa.
+
+## 3.185.0
+
+- Pedido de Anibal: las recompensas de las misiones ahora son parejas para su nivel. Una misión común paga más o menos media pieza de equipo de su nivel; un jefe, una pieza entera.
+- Las de nivel alto (12 en adelante) y los jefes pagan bastante más monedas; las de nivel 1 a 7 que pagaban de más bajan un poco (por ejemplo, las perlas de Irena).
+- Ya no hay misiones que no den monedas o experiencia (polvo arcano, pesadillas, huargos, la bruja, dientes de lobo).
+- Morvaith, el lich, ahora paga como los demás jefes.
+- Pedido de Anibal: las misiones ya no dan pociones de premio: en su lugar pagan lo que valían en monedas.
+- Pedido de Anibal: los jefes siempre dan su experiencia entera, aunque ya tengas más nivel que ellos (antes casi no daban).
+- Hay que actualizar los dos (Ctrl+F5) para jugar en grupo.
 
 ## 3.183.4
 
