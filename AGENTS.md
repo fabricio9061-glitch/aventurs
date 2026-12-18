@@ -151,6 +151,8 @@ Nunca se probó de verdad entre dos compus distintas.
 
 ## 3. Lo que falta
 
+- **Cielo, pendiente para Claude.** [Diseño aprobado y caminos](docs/cielo/README.md). La Cuna del Sol se conecta únicamente con El Empíreo.
+
 ### Idea pendiente de Anibal — Los siete pecados del Infierno
 
 La v3.203.0 solo cambia el mapa. Esta propuesta queda para una futura versión.
