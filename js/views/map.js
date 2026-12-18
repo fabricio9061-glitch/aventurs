@@ -310,7 +310,7 @@
   /** Dónde va el nombre según el lado: { x, y, anchor, lvlY, box }. */
   function placeAt(p, side, lair, nameW, lvlW) {
     const fs = lair ? 12 : 14;
-    const R = lair ? 18 : 26;
+    const R = lair ? 23 : 26;
     const g = lair ? 6 : 8; // aire entre el anillo y el texto
     const d = R + g;
     const asc = fs * 0.78, desc = fs * 0.24;
@@ -437,12 +437,12 @@
       return `
         <g class="${cls}" data-region="${U().esc(r.id)}" transform="translate(${p.x} ${p.y})" tabindex="0" role="button" aria-label="${U().esc(isFog ? 'Zona sin explorar' : r.name)}">
           ${r.portal && !isFog ? `<g class="node-rift"><ellipse rx="20" ry="34"/><ellipse class="rift-in" rx="11" ry="25"/></g>` : ''}
-          <circle class="node-halo" r="${lair ? 24 : 34}"/>
-          <circle class="node-ring" r="${lair ? 18 : 26}"/>
-          <circle class="node-disc" r="${lair ? 15 : 22}"/>
-          ${isFog ? `<text class="node-q" y="${lair ? 6 : 8}" text-anchor="middle">?</text>` : lair && A.Sprites ? `<image href="${A.Sprites.dataUrl(r.boss)}" x="-13" y="-13" width="26" height="26" class="node-img"/>` : `<image href="${iconUrl}" x="-22" y="-22" width="44" height="44" class="node-img node-landscape"/>`}
-          ${lair && !isFog && A.ItemSprites ? `<g class="node-crown" transform="translate(${lockUrl ? -13 : 13} -14)"><circle r="8"/><image href="${A.ItemSprites.iconUrl('crown')}" x="-6" y="-6" width="12" height="12"/></g>` : ''}
-          ${lockUrl ? `<g class="node-lock" transform="translate(${lair ? 13 : 17} ${lair ? -13 : -17})"><circle r="${lair ? 8 : 10}"/><image href="${lockUrl}" x="${lair ? -6 : -8}" y="${lair ? -6 : -8}" width="${lair ? 12 : 16}" height="${lair ? 12 : 16}"/></g>` : ''}
+          <circle class="node-halo" r="${lair ? 30 : 34}"/>
+          <circle class="node-ring" r="${lair ? 23 : 26}"/>
+          <circle class="node-disc" r="${lair ? 20 : 22}"/>
+          ${isFog ? `<text class="node-q" y="${lair ? 6 : 8}" text-anchor="middle">?</text>` : lair && A.Sprites ? (roundFig(A.Sprites.dataUrl(r.boss), 20) || `<image href="${A.Sprites.dataUrl(r.boss)}" x="-17" y="-17" width="34" height="34" class="node-img"/>`) : `<image href="${iconUrl}" x="-22" y="-22" width="44" height="44" class="node-img node-landscape"/>`}
+          ${lair && !isFog && A.ItemSprites ? `<g class="node-crown" transform="translate(${lockUrl ? -17 : 17} -18)"><circle r="8"/><image href="${A.ItemSprites.iconUrl('crown')}" x="-6" y="-6" width="12" height="12"/></g>` : ''}
+          ${lockUrl ? `<g class="node-lock" transform="translate(${lair ? 17 : 17} ${lair ? -17 : -17})"><circle r="${lair ? 8 : 10}"/><image href="${lockUrl}" x="${lair ? -6 : -8}" y="${lair ? -6 : -8}" width="${lair ? 12 : 16}" height="${lair ? 12 : 16}"/></g>` : ''}
           ${r.id === masterReg && A.ItemSprites ? `<g class="node-master" transform="translate(-19 19)"><title>${U().esc(`Acá vive ${mw.fem ? 'tu maestra' : 'tu maestro'}`)}</title><circle r="13"/><image href="${A.ItemSprites.iconUrl(mw.school.kind === 'discipline' ? 'swords' : 'book')}" x="-9" y="-9" width="18" height="18"/></g>` : ''}
           ${isFog ? '' : questBadge(r.id, lair)}
           ${isFog ? '' : `<text class="node-label" x="${(lab.x - p.x).toFixed(1)}" y="${(lab.y - p.y).toFixed(1)}" text-anchor="${lab.anchor}">${U().esc(r.name)}</text>`}
@@ -458,6 +458,8 @@
     return `
       <svg class="map2-svg" viewBox="${view.x} ${view.y} ${view.w} ${view.h}" preserveAspectRatio="xMidYMid meet" aria-label="Mapa del reino">
         <defs>
+          <clipPath id="mp-clip-20"><circle r="20"/></clipPath>
+          <clipPath id="mp-clip-15"><circle r="15"/></clipPath>
           <radialGradient id="mp-paper" cx="50%" cy="45%" r="75%">
             <stop offset="0%" stop-color="#f3e3bd"/>
             <stop offset="70%" stop-color="#e6cf9c"/>
@@ -521,10 +523,19 @@
       return `
       <g class="map-ally ${spot.moving ? 'is-moving' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
         <circle class="map-ally-ring" r="17"/>
-        ${url && url.includes('figuras-b/') ? `<svg x="-15" y="-15" width="30" height="30" viewBox="44 10 104 104"><image href="${url}" width="192" height="192"/></svg>` : url ? `<image href="${url}" x="-14" y="-16" width="28" height="28"/>` : ''}
+        ${url && url.includes('figuras-b/') ? roundFig(url, 15) : url ? `<image href="${url}" x="-14" y="-16" width="28" height="28"/>` : ''}
         <text class="map-ally-name" y="${31 + (i % 2) * 11}" text-anchor="middle">${U().esc(spot.m.name || 'Compañero')}</text>
       </g>`;
     }).join('');
+  }
+
+  /** v3.183.2: figura en estilo B recortada para llenar una ficha redonda de radio r (pedido de Anibal). */
+  function roundFig(url, r) {
+    const m = /figuras-b\/([^.?]+)\.png/.exec(url || '');
+    if (!m) return '';
+    const c = (A.FigurasB && A.FigurasB.crop && A.FigurasB.crop[m[1]]) || [6, 6, 180];
+    const d = (r * 2).toFixed(1);
+    return `<g clip-path="url(#mp-clip-${r})"><svg x="${-r}" y="${-r}" width="${d}" height="${d}" viewBox="${c[0]} ${c[1]} ${c[2]} ${c[2]}"><image href="${url}" width="192" height="192" class="node-img"/></svg></g>`;
   }
 
   /** Líneas de los compañeros para la ficha de una zona. */
@@ -566,7 +577,7 @@
     if (m.talk) parts.push(`${m.talk} ${m.talk === 1 ? 'te pide' : 'te piden'} hablar`);
     if (m.offer) parts.push(`${m.offer} ${m.offer === 1 ? 'misión nueva' : 'misiones nuevas'}`);
     const sym = m.kind === 'offer' ? '!' : '?';
-    const d = lair ? 19 : 25;
+    const d = lair ? 23 : 25;
     return `<g class="node-quest is-${m.kind}" transform="translate(${-d} ${-d})"><title>${U().esc('Misiones: ' + parts.join(', '))}</title><g class="node-quest-bob"><circle r="15"/><text y="7" text-anchor="middle">${sym}</text></g></g>`;
   }
 
