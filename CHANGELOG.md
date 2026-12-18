@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.209.0
+
+- Pedido de Anibal: "optimizá el juego, que va muy lento". Medí la carga, el mapa, las peleas y las ventanas. Las peleas y la carga andaban bien; lo pesado era el mapa y las ventanas. **No cambia nada de cómo se ve ni de cómo se juega.**
+- **Arrastrar el mapa y la rueda del mouse van mucho más fluidos.** Antes el mapa entero (unas 5.000 piezas) se volvía a dibujar en cada movimiento del mouse. Ahora, mientras lo arrastrás, se corre como una foto, y se dibuja de nuevo una sola vez al soltar. En la prueba, el mismo arrastre bajó de casi 7 segundos a poco más de 1.
+- **Abrir el mapa tarda menos:** la ubicación de los lugares se calcula una sola vez, en lugar de varias veces cada vez que lo abrías.
+- **Las ventanas (mochila, bestiario, diario, reglas y otras) ya no se traban.** El fondo borroso de atrás se volvía a calcular en cada cuadro porque las figuras de atrás seguían moviéndose, y bajaba a unos 20 cuadros por segundo. Ahora, mientras hay una ventana abierta, lo de atrás queda quieto (igual no se ve, está borroso) y todo va a 60.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.208.0
 
 - Pedido de Anibal: terminar el Cielo. **Cada coro tiene su guardián.** Para pasar al coro siguiente tenés que vencer al guardián del coro donde estás: el Ángel en las Puertas, el Arcángel en Arcángeles, y así hasta el Serafín del Empíreo, que cuida la Cuna del Sol.

@@ -1,0 +1,17 @@
+/* v3.209.0 — Pedido de Anibal: "optimiza el juego que va muy lento".
+   Nada de esto cambia cómo se ve: solo evita trabajo de más del navegador. */
+
+/* Mapa: mientras arrastrás o usás la rueda, el dibujo se corre como una foto
+   (lo maneja paintView en js/views/map.js); al soltar se pinta una vez. */
+.map2-svg { transform-origin: 0 0; }
+.map2-svg.is-moving { overflow: visible; will-change: transform; }
+
+/* Ventanas: el fondo se ve borroso detrás de la ventana. Si las figuras de atrás
+   siguen moviéndose (respiran, parpadean), el navegador rehace el borroso en cada
+   cuadro y todo baja a ~20 cuadros por segundo. Atrás de una ventana abierta,
+   las animaciones esperan quietas hasta que la cerrás. */
+:has(> .modal-overlay) > .game-shell *,
+:has(> .modal-overlay) > .game-shell *::before,
+:has(> .modal-overlay) > .game-shell *::after {
+  animation-play-state: paused !important;
+}
