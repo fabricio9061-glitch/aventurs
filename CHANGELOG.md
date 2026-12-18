@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.173.4 — Las pociones se ven de menor a mayor
+
+- Pedido de Anibal: las pociones de curación y de maná ahora se distinguen por nivel a simple vista. La menor es un tubito finito, la normal un frasco redondo chico, la mayor un frasco grande con lacre, correa y etiqueta, la suprema un frasco de cristal con filigrana de plata y una gema de tapón, y la divina sigue con alas doradas.
+- Además van creciendo de tamaño: la menor es la más chica y la divina la más grande.
+
 ## Versión 3.173.3 — Objetos sin fondos ni rayitas
 
 - Pedido de Anibal: se sacaron los restos de fondo que quedaban en algunos objetos (el cuadrado gris de la poción divina, el brillo claro alrededor de la perla purificadora y otros parecidos) y las rayitas que se veían debajo de algunos. Todos son PNG sin fondo.
