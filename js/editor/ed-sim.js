@@ -238,7 +238,7 @@
    */
   function calibration() {
     if (calib) return calib;
-    // v3.213: con 385 criaturas, probar todas (120 peleas cada una) tardaba
+    // v3.214: con 385 criaturas, probar todas (120 peleas cada una) tardaba
     // ~45 s al abrir una ficha. Ahora se prueban hasta 24 por tipo, repartidas
     // por nivel, con 40 peleas, y se guarda en la compu hasta que cambie el juego.
     const all = ((A.Seed && A.Seed.enemies) || A.Data.enemies).filter((e) => !e.miniBoss); // v3.11.1: la mini jefa no cuenta

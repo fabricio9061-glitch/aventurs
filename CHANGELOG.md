@@ -2,6 +2,27 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.214.0
+
+- Pedido de Anibal: volver a poner el **Editor** para poder ver todo.
+- Vuelve el botón **Editor** (con el lápiz) en la barra de arriba, al lado de Bestiario, y en la pantalla de personajes. Como antes, solo lo ve la cuenta del dueño.
+- Es el mismo editor que se había sacado en la 3.101, con todo lo que se sumó desde entonces: 227 lugares, 401 criaturas, 71 habitantes, 18 razas, 200 misiones, 687 objetos, 264 armas, 137 armaduras, 261 recetas y 198 hechizos. El mapa del editor ya muestra el mundo entero (Cielo, Infierno, Espacio, nórdico, Camelot…).
+- Abrir una criatura tardaba unos 45 segundos (la prueba de combate medía las 400 criaturas). Ahora mide unas pocas de cada tipo y lo guarda: la primera vez tarda unos 4 segundos y después abre al toque.
+
+## 3.213.0
+
+- Pedido de Anibal: terminar el Espacio que dejó ChatGPT. **Los 28 lugares que tenían candado ya se pueden jugar.**
+- Desde la Luna Rota salen cinco sectores, y cada uno termina en la guarida de su jefe:
+  - **La Infestación** (nivel 22-23): una estación abandonada llena de parásitos. Jefa: **la Reina del Enjambre** (23), en el Nido parasitario.
+  - **Marte** (22-24): colonias, canales y minas de los marcianos verdes. Jefe: **el Emperador marciano** (24), en el Trono de Marte.
+  - **La Cacería** (23-24): el planeta donde cazan los cazadores de estrellas. Jefe: **el Cazador Primordial** (24), en el Templo del Cazador.
+  - **La Colmena** (23-25): ahora a la Nave Nodriza se llega por el Puerto orbital y la Torre de enlace, o por el Campo de drones y los Criaderos. Jefa: la Mente Colmena, como antes.
+  - **La Anomalía** (24-25): un rincón donde la realidad se rompe. Jefe: **El que mira desde afuera** (25), en el Ojo del Universo.
+- 12 criaturas nuevas con su figura y su botín: Parásito estelar, Astronauta infectado, Acechador de conductos, Felino de cristal, Bestia alfa, Eco distorsionado, Fragmento errante, Explorador marciano, Soldado marciano, Gusano rojo, Minero mutante y Guardia imperial. Las criaturas del Espacio que ya había también aparecen en los sectores.
+- Cada jefe nuevo tiene su escena, su fondo de pelea, su trofeo y un arma o armadura propia. Medidos con las 18 razas: entre 58 y 70% de victorias con 2 niveles más.
+- El mapa del Espacio ya no tiene candados: los lugares se ven con "?" hasta que los explorás, como en el resto del mapa.
+- Para jugar en grupo, actualicen todos (Ctrl+F5).
+
 ## 3.212.0
 
 - Pedido de Anibal: terminar el Infierno que dejó ChatGPT. **Los siete pecados ahora son jefes**, cada uno en su propio círculo, y hay que vencerlos en orden para bajar hasta Satanás.

@@ -1061,3 +1061,27 @@
 .stage-tres_nornas .sc-sparkle { background: #ffe080; }
 .stage-sindri .sc-dust, .stage-odin .sc-dust { background: rgba(200, 180, 150, 0.6); }
 .stage-reina_valquirias .sc-snow { background: #f4f6ff; }
+
+/* v3.213.0: jefes de los sectores del Espacio */
+.stage-reina_enjambre .sc-egg {
+  left: var(--x); top: var(--y);
+  width: calc(16px * var(--s)); height: calc(22px * var(--s));
+  border-radius: 50% 50% 46% 46%;
+  background: radial-gradient(ellipse at 40% 35%, #e8ffb0, #80b040 60%, #3a5020);
+  box-shadow: 0 0 10px rgba(160, 230, 90, 0.4);
+  animation: sc-egg 2.2s ease-in-out infinite;
+  animation-delay: calc(var(--t, 0ms) - var(--k) * 0.5s);
+}
+.stage-emperador_marciano .sc-planet {
+  left: 6%; top: 8%; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f0a060, #b04a20 60%, #501a08);
+  box-shadow: 0 0 30px rgba(240, 120, 60, 0.35);
+}
+.stage-ojo_universo .sc-vortex {
+  left: 50%; top: 40%; width: 900px; height: 900px; translate: -50% -50%; border-radius: 50%;
+  background: repeating-conic-gradient(rgba(190, 90, 255, 0.12) 0 8deg, transparent 8deg 30deg);
+  -webkit-mask-image: radial-gradient(circle, transparent 0 8%, #000 20%, transparent 60%);
+  mask-image: radial-gradient(circle, transparent 0 8%, #000 20%, transparent 60%);
+  animation: sc-spin 40s linear infinite;
+}
+.stage-ojo_universo .sc-constellation { display: none; }
