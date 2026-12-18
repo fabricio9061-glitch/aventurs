@@ -385,6 +385,17 @@ h1, h2, h3,
   color: var(--gold-bright);
 }
 .cc-brand .px-sprite { display: block; }
+.cc-editor-btn {
+  padding: 7px 14px;
+  border-radius: 8px;
+  border: 1px solid #6e5634;
+  background: rgba(0, 0, 0, 0.25);
+  color: var(--night-text-muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cc-editor-btn:hover { color: var(--gold-bright); border-color: var(--gold); }
 
 .cc-main {
   width: 100%;

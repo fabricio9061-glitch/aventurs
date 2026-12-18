@@ -69,7 +69,7 @@
       ${owner ? `
         <label class="lg-label" for="lg-key">Llave del dueño</label>
         <input id="lg-key" class="lg-input is-key" data-lg="key" autocomplete="off" spellcheck="false" value="${esc(form.key)}" placeholder="AVT-XXXX-XXXX-XXXX">
-        <p class="lg-hint">${icon('key', 16)}<span>Este usuario es el del dueño del juego. Se crea una sola vez por compu, con la llave.</span></p>` : ''}
+        <p class="lg-hint">${icon('key', 16)}<span>Este usuario es el del dueño del juego (el único que ve el Editor). Se crea una sola vez por compu, con la llave.</span></p>` : ''}
       ${legacy && first ? `
         <label class="lg-check is-legacy"><input type="checkbox" data-lg="takeLegacy" ${form.takeLegacy ? 'checked' : ''}>
           <span class="lg-legacy-hero">${heroImg(legacy.raceId, 32)}</span>
