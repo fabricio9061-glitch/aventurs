@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — v3.191: El Otro Lado (el mundo espejo)
+   Aventurs — v3.192: El Otro Lado (el mundo espejo)
    Pedido de Anibal: un mundo entero para los niveles 31 a 35.
    Del otro lado del Lago Espejo hay un reino igual al nuestro, pero
    al revés: árboles con las raíces para arriba, un Pueblo Inicial
@@ -20,7 +20,7 @@
   'use strict';
   const S = A.Seed = A.Seed || {};
   const B = A.Balance;
-  const SRC = 'v391';
+  const SRC = 'v392';
 
   // ---------- ayudas ----------
   const NO_FIGHT = { minEnemies: 0, maxEnemies: 0, allowMixed: false, spawnWeights: { weak: 0, normal: 0, strong: 0, boss: 0 } };

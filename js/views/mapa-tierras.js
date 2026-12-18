@@ -25,7 +25,7 @@
     isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio'], // v3.81 (v3.83: la Bahía del Abismo es mar)
     void: ['umbral_vacio', 'faro_vacio', 'islas_deriva', 'jardin_ecos', 'mar_nada', 'corazon_vacio', 'nido_tejedora', 'fondo_nada', 'cuna_silencio'], // v3.184
     nacar: ['campana_nacar', 'ciudad_nacar', 'bosque_kelp', 'jardines_coral', 'ruinas_hundidas', 'fosa_tinta', 'chimeneas_hirvientes', 'torre_hundida', 'palacio_ahogado', 'ojo_marea'], // v3.190
-    mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.191
+    mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.192
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
@@ -304,7 +304,7 @@
       case 'nacar': return rnd() < 0.35 // v3.190: corales y burbujas bajo el mar
         ? `<path d="M ${f(x)} ${f(y + 10)} l 0 -10 l -6 -6 M ${f(x)} ${f(y)} l 6 -8 M ${f(x + 3)} ${f(y - 4)} l 5 1" fill="none" stroke="#f08a7a" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>`
         : `<circle cx="${f(x)}" cy="${f(y)}" r="${rnd() < 0.3 ? 2.6 : 1.5}" fill="none" stroke="#d8f0ff" stroke-width="1" opacity="0.7"/>`;
-      case 'mirror': return rnd() < 0.4 // v3.191: espejitos y árboles al revés
+      case 'mirror': return rnd() < 0.4 // v3.192: espejitos y árboles al revés
         ? `<path d="M ${f(x)} ${f(y - 12)} l 6 8 l -6 8 l -6 -8 Z" fill="rgba(245,248,255,0.55)" stroke="#6a7290" stroke-width="1.2"/>`
         : `<path d="M ${f(x)} ${f(y - 10)} l 0 12 M ${f(x)} ${f(y + 2)} l -6 6 M ${f(x)} ${f(y + 2)} l 6 6 M ${f(x)} ${f(y - 10)} l -5 -4 M ${f(x)} ${f(y - 10)} l 5 -4" fill="none" stroke="#5a6078" stroke-width="1.6" opacity="0.8"/>`;
       case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;

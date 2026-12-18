@@ -230,7 +230,7 @@
       say: '{E} abre la boca y sale la canción más linda que escuchaste en tu vida. Se te cierran los ojos.' },
     thalvorn: { name: 'La marea sube', text: 'Con la mitad de la vida se vuelve tinta: a todos los que no lo resisten los deja casi ciegos, recupera un cuarto del daño que hace, pega 15% más y cada 3 turnos levanta una ola.', mods: { dmg: 1.15, lifesteal: 0.25, every: { n: 3, skill: 'ola' } }, start: 'blindAll',
       say: 'El agua alrededor de {e} se pone negra de golpe. Ya no ves ni tus manos.' },
-    // v3.191.0: El Otro Lado
+    // v3.192.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
     vitrea: { name: 'Mar congelado', text: 'Con la mitad de la vida congela todo alrededor: a todos les entra el frío (el que no lo resiste queda helado), y desde ahí pega 10% más y recupera un cuarto del daño que hace.', mods: { dmg: 1.1, lifesteal: 0.25 }, start: 'freezeAll',
@@ -828,7 +828,7 @@
   const START = {
     fireAll: (x, k) => allSave(x, k, 'fire', 3, { name: 'Látigo de llamas', save: 'agilidad', resist: 'Te agachás y el látigo pasa por arriba.' }),
     grabAll: (x, k) => allSave(x, k, 'grab', 2, { name: 'Abrazo del abismo', save: 'fuerza', resist: 'Cortás el tentáculo antes de que te apriete.' }),
-    charmAllMirror: (x, k) => allSave(x, k, 'stun', 1, { name: 'Mil caras', save: 'ingenio', resist: 'Te das cuenta de que esa cara no es la tuya.', look: 'encantar' }), // v3.191.0
+    charmAllMirror: (x, k) => allSave(x, k, 'stun', 1, { name: 'Mil caras', save: 'ingenio', resist: 'Te das cuenta de que esa cara no es la tuya.', look: 'encantar' }), // v3.192.0
     abyssAll: (x, k) => allSave(x, k, 'curse', 3, { name: 'Despierta', save: 'ingenio', resist: 'Cerrás los ojos a tiempo.', look: 'vision_abismo' }),
     webAll: (x, k) => {
       allSave(x, k, 'grab', 2, { name: 'Capullo', save: 'agilidad', resist: 'Te tirás a un costado y la red cae al lado.', look: 'telarana' });

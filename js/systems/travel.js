@@ -600,7 +600,7 @@
       { itemId: 'mat_cristal_atomico', weight: 5, qty: [1, 1], msg: 'Una piedra azul que zumba, en el fondo de una huella gigante.' },
       { itemId: 'hierba_vida', weight: 30, qty: [1, 2], msg: 'Hierbas que acá crecen del tamaño de un árbol.' },
     ],
-    // v3.191.0: El Otro Lado (regiones con paisaje: 'espejo')
+    // v3.192.0: El Otro Lado (regiones con paisaje: 'espejo')
     espejo: [
       { itemId: 'mat_azogue', weight: 35, qty: [1, 2], msg: 'Un charquito de plata en el camino. No se moja: rueda.' },
       { itemId: 'mat_lagrima_espejo', weight: 5, qty: [1, 1], msg: 'Una gota de vidrio perfecta, sola, arriba de una piedra.' },
@@ -930,7 +930,7 @@
         { text: 'Los árboles se mueven a lo lejos, como si algo enorme caminara entre ellos.', icon: '' },
         { text: 'Una luz azul se prende un momento en el mar, y se apaga.', icon: '' },
       ],
-      // v3.191.0: El Otro Lado
+      // v3.192.0: El Otro Lado
       espejo: [
         { text: 'Tu sombra se queda quieta un segundo después de que frenás.', icon: '' },
         { text: 'Un cartel dice "ODANIREP" y tardás un rato en darte cuenta de que dice al revés.', icon: '' },

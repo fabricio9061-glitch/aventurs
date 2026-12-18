@@ -208,7 +208,7 @@
       l: 'La tinta despierta', mode: 'feet', pose: 'giant',
       scene: () => el('sc-vortex') + many('sc-drain', 10) + many('sc-rise sc-bubble', 12, { y: () => 100 }),
     },
-    // v3.191.0: los tres del Otro Lado (el fondo ya es el dibujo de su guarida)
+    // v3.192.0: los tres del Otro Lado (el fondo ya es el dibujo de su guarida)
     narvex: {
       l: 'Se lleva tu cara de recuerdo', mode: 'float', pose: 'cape',
       scene: () => el('sc-candles is-l') + el('sc-candles is-r') + many('sc-fall sc-dust', 10) + many('sc-twinkle sc-sparkle', 8, { y: (k) => 8 + Math.round(rnd(k, 3) * 40) }),

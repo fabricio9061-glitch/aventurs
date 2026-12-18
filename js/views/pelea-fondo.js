@@ -1217,7 +1217,7 @@
     // v3.190.0: el Reino de Nácar está todo bajo el agua (la campana, arriba, en la costa)
     ciudad_nacar: 'bubbles', bosque_kelp: 'bubbles', jardines_coral: 'bubbles', ruinas_hundidas: 'bubbles', fosa_tinta: 'bubbles',
     chimeneas_hirvientes: 'bubbles', torre_hundida: 'bubbles', palacio_ahogado: 'bubbles', ojo_marea: 'bubbles',
-    // v3.191.0: El Otro Lado (polvo de plata que brilla)
+    // v3.192.0: El Otro Lado (polvo de plata que brilla)
     portal_espejo: 'stars', villa_azogue: 'stars', bosque_reves: 'stars', ciudad_reves: 'dust', laberinto_espejos: 'stars',
     mar_vidrio: 'stars', jardines_reina: 'stars', galeria_caras: 'dust', grieta_vidrio: 'stars', trono_reves: 'stars',
   };
