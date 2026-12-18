@@ -19,7 +19,7 @@
       'picos_dragon', 'grieta_futuro'],
     sky: ['puertas_cielo', 'arcangeles', 'principados', 'potestades', 'virtudes',
       'salones_luz', 'tronos', 'querubines', 'empireo', 'cuna_sol'],
-    space: ['camino_estrellas', 'luna_rota', 'nave_nodriza', 'nucleo_colmena'],
+    space: ['camino_estrellas', 'luna_rota', 'nave_nodriza', 'nucleo_colmena', 'estacion_abandonada', 'hangar_ruinas', 'conductos_ventilacion', 'laboratorio_contaminado', 'camara_huevos', 'nido_parasitario', 'planeta_caceria', 'selva_cristal', 'barranco_huesos', 'cementerio_trofeos', 'altar_sangre', 'templo_cazador', 'puerto_orbital', 'campo_drones', 'torre_enlace', 'criaderos', 'observatorio_abandonado', 'estacion_cuarentena', 'senal_perdida', 'eclipse_perpetuo', 'fragmento_realidad', 'ojo_del_universo', 'orbita_marte', 'colonia_ares', 'canales_marte', 'minas_fobos', 'ciudad_marciana', 'trono_marte'],
     hell: ['rio_estigia', 'circulo_pecados', 'ciudad_dite', 'trono_satanas', 'circ_lujuria', 'circ_gula', 'circ_avaricia', 'circ_ira', 'circ_pereza', 'circ_envidia', 'circ_soberbia'], // v3.209.0: los siete círculos
     past: ['campamento_ambar', 'selva_helechos', 'pantano_brea', 'valle_volcanes', 'nido_tirano'],
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
@@ -510,6 +510,17 @@
   const spacePins = {
     camino_estrellas: [904, 987, 'b'], luna_rota: [1010, 805, 'b'],
     nave_nodriza: [1010, 406, 'b'], nucleo_colmena: [1010, 225, 't'],
+    // v3.213.0: los 28 lugares de los cinco sectores (centros de los marcadores del dibujo)
+    estacion_abandonada: [470, 929, 'b'], hangar_ruinas: [218, 813, 'b'], conductos_ventilacion: [568, 707, 'b'],
+    laboratorio_contaminado: [326, 550, 'b'], camara_huevos: [543, 461, 'b'], nido_parasitario: [332, 323, 'b'],
+    planeta_caceria: [1582, 844, 'b'], selva_cristal: [1884, 774, 'b'], barranco_huesos: [1511, 635, 'b'],
+    cementerio_trofeos: [1854, 491, 'b'], altar_sangre: [1536, 466, 'b'], templo_cazador: [1659, 312, 'b'],
+    puerto_orbital: [866, 637, 'b'], campo_drones: [1193, 641, 'b'], torre_enlace: [817, 458, 'b'],
+    criaderos: [1251, 436, 'b'], observatorio_abandonado: [1104, 1073, 'b'], estacion_cuarentena: [930, 1325, 'b'],
+    senal_perdida: [1413, 1147, 'b'], eclipse_perpetuo: [1245, 1434, 'b'], fragmento_realidad: [1517, 1375, 'b'],
+    ojo_del_universo: [1766, 1224, 'b'], orbita_marte: [615, 1164, 'b'], colonia_ares: [340, 1265, 'b'],
+    canales_marte: [574, 1417, 'b'], minas_fobos: [242, 1455, 'b'], ciudad_marciana: [411, 1540, 'b'],
+    trono_marte: [568, 1622, 'b'],
   };
   function placeSpace(pos, regions, W, H) {
     const ids = Object.keys(spacePins);
@@ -668,7 +679,7 @@
     used.forEach((t, i) => {
       if (t === 'space' && pos.camino_estrellas?.atlas) {
         const {x,y,width,height} = pos.camino_estrellas.atlas;
-        titles.push(`<image href="assets/mapa/espacio.svg?v=3.205.0" x="${x}" y="${y}" width="${width}" height="${height}" pointer-events="none" aria-label="El Espacio. Los puntos con candado todavía no están disponibles."/>`);
+        titles.push(`<image href="assets/mapa/espacio.svg?v=3.213.0" x="${x}" y="${y}" width="${width}" height="${height}" pointer-events="none" aria-label="El Espacio"/>`);
         return;
       }
       const d = M.loops[i].map(loopD).join(' ');

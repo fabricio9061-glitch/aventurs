@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — v3.211.0: el Espacio entero
+   Aventurs — v3.213.0: el Espacio entero
    Pedido de Anibal: terminar el Espacio que dejó dibujado ChatGPT
    (docs/espacio/README.md). Los 28 lugares con candado pasan a ser jugables.
 
@@ -19,7 +19,7 @@
   'use strict';
   const S = A.Seed = A.Seed || {};
   const B = A.Balance;
-  const SRC = 'v3211';
+  const SRC = 'v3213';
 
   function stats(tier, cat, prof) {
     const s = B.enemyStats(tier, cat, prof || {});
@@ -44,13 +44,13 @@
     ['estacion_abandonada', 'Estación abandonada', [22, 22], ['luna_rota', 'hangar_ruinas', 'conductos_ventilacion'], 'Una estación de investigación a la deriva. Las luces de emergencia todavía titilan y en las paredes hay arañazos de adentro para afuera.'],
     ['hangar_ruinas', 'Hangar en ruinas', [22, 23], ['estacion_abandonada', 'laboratorio_contaminado'], 'Naves de carga partidas al medio. Algo hizo nido entre los motores y no le gusta que lo despierten.'],
     ['conductos_ventilacion', 'Conductos de ventilación', [22, 23], ['estacion_abandonada', 'laboratorio_contaminado'], 'Túneles de metal donde hay que ir agachado. Se oye algo que se arrastra justo del otro lado de la chapa.'],
-    ['laboratorio_contaminado', 'Laboratorio contaminado', [23, 23], ['hangar_ruinas', 'conductos_ventilacion', 'camara_huevos'], 'Frascos rotos, un líquido verde que se mueve solo y una pizarra que dice "NO ABRIR" con letras temblorosas.'],
+    ['laboratorio_contaminado', 'Laboratorio contaminado', [22, 23], ['hangar_ruinas', 'conductos_ventilacion', 'camara_huevos'], 'Frascos rotos, un líquido verde que se mueve solo y una pizarra que dice "NO ABRIR" con letras temblorosas.'],
     ['camara_huevos', 'Cámara de huevos', [23, 23], ['laboratorio_contaminado', 'nido_parasitario'], 'Cientos de huevos pegados al techo, tibios y transparentes. Adentro, algo se da vuelta cuando pasás.'],
     // La Colmena
     ['puerto_orbital', 'Puerto orbital', [23, 24], ['luna_rota', 'torre_enlace'], 'Un muelle para naves grises. Los alienígenas descargan cajas que zumban y no miran a los costados.'],
     ['campo_drones', 'Campo de drones', [23, 24], ['luna_rota', 'criaderos'], 'Miles de drones flotando en fila, quietos, esperando una orden. Si uno te ve, te ven todos.'],
     ['torre_enlace', 'Torre de enlace', [24, 24], ['puerto_orbital', 'nave_nodriza'], 'Una antena del tamaño de una montaña. Por acá habla la Colmena con todos sus hijos, y el zumbido se te mete en la cabeza.'],
-    ['criaderos', 'Criaderos', [24, 24], ['campo_drones', 'nave_nodriza'], 'Tanques llenos de larvas que crecen a la vista. Los soldados de la colmena cuidan cada uno como si fuera un tesoro.'],
+    ['criaderos', 'Criaderos', [23, 24], ['campo_drones', 'nave_nodriza'], 'Tanques llenos de larvas que crecen a la vista. Los soldados de la colmena cuidan cada uno como si fuera un tesoro.'],
     // La Cacería
     ['planeta_caceria', 'Planeta de la Cacería', [23, 23], ['luna_rota', 'selva_cristal', 'barranco_huesos'], 'Un planeta salvaje que alguien usa de coto de caza. Hay trampas escondidas y huellas que no son de animales.'],
     ['selva_cristal', 'Selva de cristal', [23, 24], ['planeta_caceria', 'cementerio_trofeos'], 'Árboles de cristal que suenan como campanas con el viento. Entre los reflejos, algo con muchos colmillos te sigue.'],
@@ -61,8 +61,8 @@
     ['observatorio_abandonado', 'Observatorio abandonado', [24, 24], ['luna_rota', 'estacion_cuarentena', 'senal_perdida'], 'Un telescopio gigante apuntando a un lugar del cielo donde no hay nada. Los que miraban por él se fueron sin cerrar la puerta.'],
     ['estacion_cuarentena', 'Estación de cuarentena', [24, 25], ['observatorio_abandonado', 'eclipse_perpetuo'], 'Puertas selladas desde afuera y carteles de peligro. Adentro, los relojes marcan horas distintas.'],
     ['senal_perdida', 'Señal perdida', [24, 25], ['observatorio_abandonado', 'fragmento_realidad'], 'Una baliza repite un mensaje de auxilio... con tu voz, y con cosas que todavía no dijiste.'],
-    ['eclipse_perpetuo', 'Eclipse perpetuo', [25, 25], ['estacion_cuarentena', 'fragmento_realidad'], 'Un sol tapado para siempre por una luna que no está. Las sombras van para el lado equivocado.'],
-    ['fragmento_realidad', 'Fragmento de realidad', [25, 25], ['eclipse_perpetuo', 'senal_perdida', 'ojo_del_universo'], 'Un pedazo de mundo flotando suelto: medio bosque, media ciudad, medio mar, todo pegado sin sentido.'],
+    ['eclipse_perpetuo', 'Eclipse perpetuo', [24, 25], ['estacion_cuarentena', 'fragmento_realidad'], 'Un sol tapado para siempre por una luna que no está. Las sombras van para el lado equivocado.'],
+    ['fragmento_realidad', 'Fragmento de realidad', [24, 25], ['eclipse_perpetuo', 'senal_perdida', 'ojo_del_universo'], 'Un pedazo de mundo flotando suelto: medio bosque, media ciudad, medio mar, todo pegado sin sentido.'],
     // Marte
     ['orbita_marte', 'Órbita de Marte', [22, 23], ['luna_rota', 'colonia_ares', 'canales_marte'], 'Satélites rojos con antenas de cobre dan vueltas al planeta. Los marcianos vigilan quién llega.'],
     ['colonia_ares', 'Colonia Ares', [22, 23], ['orbita_marte', 'minas_fobos'], 'Cúpulas de vidrio sobre la arena roja. Los soldados marcianos patrullan con armas que hacen "piu".'],
@@ -138,7 +138,7 @@
   ];
   // criaturas que ya existían y ahora también viven en los sectores
   const MORE = {
-    dron: ['campo_drones', 'puerto_orbital', 'orbita_marte'], gris: ['puerto_orbital', 'torre_enlace'], comandante_gris: ['torre_enlace'],
+    dron: ['campo_drones', 'puerto_orbital', 'orbita_marte'], gris: ['puerto_orbital', 'torre_enlace'], comandante_gris: ['torre_enlace', 'puerto_orbital'],
     robot_centinela: ['campo_drones'], larva_colmena: ['criaderos', 'laboratorio_contaminado', 'camara_huevos'], soldado_colmena: ['criaderos'],
     cazador_estelar: ['planeta_caceria', 'cementerio_trofeos', 'altar_sangre'], medusa_estelar: ['selva_cristal', 'observatorio_abandonado'], gusano_lunar: ['barranco_huesos'],
   };
@@ -150,7 +150,7 @@
   // ---------- los jefes ----------
   const BOSSES = [
     D({ id: 'reina_enjambre', name: 'Reina del Enjambre', tier: 23, lair: 'nido_parasitario', hp: 1.1, dmg: 1.0, family: ['beast', 'insect', 'alien'], tags: ['acid'], speed: 11,
-      skills: ['llamar_crias', 'acido', 'infectar', 'piel_gruesa', 'enfurecer'], summons: { id: 'parasito_estelar', count: 2, lift: 2 },
+      skills: ['invocar', 'acido', 'infectar', 'piel_gruesa', 'enfurecer'], summons: { id: 'parasito_estelar', count: 1 },
       description: 'Una madre enorme con un saco de huevos que late detrás. Cada parásito de la estación salió de ella, y quiere más.',
       trophy: ['mat_corona_enjambre', 'Corona del Enjambre', 'La cresta de la reina, dura como el acero y todavía tibia.', { t: '#3a4030', c: '#a0e060', r: '#202818' }],
       uniq: W({ id: 'aguijon_reina', name: 'Aguijón de la Reina', damage: '7d6+10', weight: 2, tier: 23, rarity: 'legendary', value: gp(23, 'legendary'), description: 'El aguijón de la Reina del Enjambre montado como estoque. Lo que pincha se llena de ácido.', statusEffect: { type: 'poison', chance: 0.3, turns: 3, value: 7 }, tint: { m: '#3a4030', c: '#a0e060', g: '#608030' } }) }),
@@ -159,12 +159,12 @@
       description: 'El primero de los cazadores de estrellas. Lleva la máscara de su primera presa y cuenta los trofeos de mil mundos.',
       trophy: ['mat_mascara_primordial', 'Máscara del Cazador Primordial', 'Una máscara de hueso con tres cortes. El que la usa no puede dejar de buscar presas.', { t: '#c0b090', c: '#f0e0b0', r: '#605040' }],
       uniq: W({ id: 'lanza_cazador', name: 'Lanza del Cazador Primordial', damage: '7d10+4', weight: 5, tier: 24, rarity: 'legendary', value: gp(24, 'legendary'), precision: 2, description: 'Una lanza que se alarga y se achica sola. Nunca falla dos veces seguidas. +2 de precisión.', tint: { m: '#605040', c: '#f0e0b0', g: '#c04020' } }) }),
-    D({ id: 'emperador_marciano', name: 'Emperador marciano', tier: 24, lair: 'trono_marte', hp: 1.0, dmg: 1.0, family: ['humanoid', 'alien'], tags: ['martian', 'leader'], speed: 11,
-      skills: ['invocar', 'disparo', 'campo_fuerza', 'lider', 'enfurecer'], summons: { id: 'soldado_marciano', count: 1, lift: 2 },
+    D({ id: 'emperador_marciano', name: 'Emperador marciano', tier: 24, lair: 'trono_marte', hp: 0.9, dmg: 0.9, family: ['humanoid', 'alien'], tags: ['martian', 'leader'], speed: 11,
+      skills: ['disparo', 'campo_fuerza', 'barrido', 'guardia', 'enfurecer'],
       description: 'El señor de Marte, con capa roja, corona alta y un cetro que dispara rayos. Hace siglos que no pierde una guerra.',
       trophy: ['mat_cetro_marte', 'Cetro de Marte', 'El cetro del emperador. Todavía zumba con un rayo guardado.', { t: '#c09030', c: '#ff5030', r: '#604010' }],
       uniq: R({ id: 'armadura_marciana', name: 'Armadura imperial de Marte', defense: 15, dodge: 2, weight: 7, tier: 24, rarity: 'legendary', value: gp(24, 'legendary', 'armor'), description: 'La armadura dorada del emperador. Los rayos rebotan y vuelven por donde vinieron.' }) }),
-    D({ id: 'ojo_universo', name: 'El que mira desde afuera', tier: 25, lair: 'ojo_del_universo', hp: 1.0, dmg: 1.0, family: ['aberration', 'alien'], tags: ['magic'], speed: 12,
+    D({ id: 'ojo_universo', name: 'El que mira desde afuera', tier: 25, lair: 'ojo_del_universo', hp: 1.4, dmg: 1.25, family: ['aberration', 'alien'], tags: ['magic'], speed: 12,
       skills: ['mirada', 'mente_arcana', 'rayo_desintegrador', 'miedo', 'enfurecer'],
       description: 'Un ojo del tamaño de un mundo, al borde de todo. Estaba antes que las estrellas y piensa seguir después.',
       trophy: ['mat_pupila_universo', 'Pupila del Universo', 'Un pedazo de la pupila del que mira desde afuera. Adentro se ven estrellas que todavía no nacieron.', { t: '#201030', c: '#c060ff', r: '#100818' }],
