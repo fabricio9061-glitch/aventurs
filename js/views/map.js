@@ -31,7 +31,7 @@
   const SPREAD = 1.2;
   const PUSH = 260;
   const FAR_PUSH = 0.18; // ...y un poco más cuanto más lejos está (así dos mundos del mismo lado se separan entre sí)
-  const MARGIN = 200;
+  const MARGIN = 295;
   const CORE = new Set(['low', 'high', 'sea']); // las tierras del medio no se corren
   const BASE = { x: 2127, y: 1364 }; // el Pueblo Inicial en las posiciones de los datos
   let W = 4254;
@@ -113,7 +113,7 @@
   // cada mundo se acerca al mundo del que sale hasta tocarlo, sin pisar a nadie. Las islas
   // (ISLANDS) quedan sueltas en el mar, donde estaban.
   const islands = () => (A.MapLands && A.MapLands.ISLANDS) || new Set(['isla']);
-  const SEA_GAP = 470; // v3.201.0: entre una isla y la costa queda mar (las manchas no se tocan)
+  const SEA_GAP = 560; // v3.201.0: entre una isla y la costa queda mar (las manchas no se tocan)
   const TOUCH = 285; // distancia entre dos lugares de tierras vecinas: las manchas se tocan y comparten borde
   function spreadOut(pos, regions) {
     const terr = A.MapLands && A.MapLands.territories ? A.MapLands.territories(regions) : {};

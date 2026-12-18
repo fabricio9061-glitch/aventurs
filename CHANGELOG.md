@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.202.0
+
+- El mapa del mundo tiene costas más irregulares, bahías y pasos de tierra más anchos. Isla Calavera, el Pasado, el Futuro y el Otro Lado siguen separados por mar. Se conservan los destinos y caminos de viaje.
+
 ## 3.201.0
 
 - Pedido de Anibal: **algunos mundos son islas** y no se pegan al continente. Anibal eligió los que se entran por portal: **el Pasado**, **el Futuro** y **El Otro Lado** (además de Isla Calavera) ahora quedan sueltos en el mar, con agua alrededor. Los demás mundos siguen pegados al continente.

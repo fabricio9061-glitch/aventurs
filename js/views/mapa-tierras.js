@@ -136,14 +136,14 @@
         if (other[0] === pts[0][0]) break;
         pts.push(other);
       }
-      if (pts.length >= 6) loops.push(pts.map((p) => [p[1], p[2]]));
+      if (pts.length >= 12) loops.push(pts.map((p) => [p[1], p[2]]));
     }
     return loops;
   }
 
   /** Camino SVG suave y cerrado por los puntos de una vuelta. */
   function loopD(pts) {
-    const q = pts.filter((_, i) => i % 2 === 0);
+    const q = pts;
     const n = q.length;
     if (n < 3) return '';
     const m = (i) => [(q[i % n][0] + q[(i + 1) % n][0]) / 2, (q[i % n][1] + q[(i + 1) % n][1]) / 2];
@@ -155,9 +155,9 @@
     return `${d} Z`;
   }
 
-  const G = 22; // tamaño de la grilla
-  const RAD = { node: 165, road: 82, seaNode: 215, seaRoad: 120 };
-  const AMP = 42; // cuánto ondulan las orillas
+  const G = 19; // tamaño de la grilla
+  const RAD = { node: 167, road: 133, seaNode: 215, seaRoad: 120 };
+  const AMP = 92; // cuánto ondulan las orillas
   const FAR = 300;
 
   /** Calcula las tierras: campo de cada una, contornos y lugares para el nombre y los dibujitos. */
@@ -168,15 +168,13 @@
     const T = used.length;
     // lo que forma cada tierra: sus lugares y la mitad de cada camino que sale de ellos
     const feats = used.map(() => []);
-    const nodes = [];
-    const roads = [];
+
     const seen = new Set();
     for (const r of regions) {
       const p = pos[r.id]; if (!p) continue;
       const t = ti[terr[r.id]];
       const sea = terr[r.id] === 'sea';
       feats[t].push({ x: p.x, y: p.y, rad: sea ? RAD.seaNode : RAD.node });
-      nodes.push(p);
       for (const c of r.connections || []) {
         const q = pos[c]; if (!q) continue;
         const key = [r.id, c].sort().join('|');
@@ -187,14 +185,14 @@
         // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
         // hay un paso de tierra (v3.200.0: cortito, porque map.js pega cada mundo al suyo); adentro de una tierra, los caminos largos no.
         const cross = terr[r.id] !== terr[c] && !ISLANDS.has(terr[r.id]) && !ISLANDS.has(terr[c]); // v3.200.0: a las islas no se llega por tierra
+        if (terr[r.id] !== terr[c] && (ISLANDS.has(terr[r.id]) || ISLANDS.has(terr[c]))) continue;
         if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
         if (len > (cross ? 700 : 1100)) continue; // v3.200.0: un paso largo entre tierras se veía como un brazo; los mundos ya se tocan
-        roads.push([p, q]);
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
         const tc = ti[terr[c]];
         const seaC = terr[c] === 'sea';
-        feats[t].push({ ax: p.x, ay: p.y, bx: mx, by: my, rad: sea ? RAD.seaRoad : RAD.road });
-        feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : RAD.road });
+        feats[t].push({ ax: p.x, ay: p.y, bx: mx, by: my, rad: sea ? RAD.seaRoad : cross ? (len > 480 ? 62 : 166) : RAD.road });
+        feats[tc].push({ ax: mx, ay: my, bx: q.x, by: q.y, rad: seaC ? RAD.seaRoad : cross ? (len > 480 ? 62 : 166) : RAD.road });
       }
     }
     for (const l of feats) {
@@ -204,34 +202,76 @@
       }
     }
     const nx = Math.ceil(W / G) + 1; const ny = Math.ceil(H / G) + 1;
+    // Relieve compartido por los reinos vecinos. Las tres escalas forman
+    // penínsulas, caletas y pequeñas irregularidades sobre la misma costa.
+    const relief = makeNoise(395);
     const noises = used.map((t, i) => makeNoise(4001 + i * 97));
     const D = used.map(() => new Float32Array(nx * ny));
+    const terrain = new Float32Array(nx * ny);
     const nodeD = new Float32Array(nx * ny);
     const roadD = new Float32Array(nx * ny);
-    for (let j = 0; j < ny; j++) {
-      for (let i = 0; i < nx; i++) {
-        const x = i * G; const y = j * G; const k = j * nx + i;
-        for (let t = 0; t < T; t++) {
-          let best = FAR; // más lejos que esto da lo mismo (es mar)
-          for (const f of feats[t]) {
-            const ox = x < f.x0 ? f.x0 - x : x > f.x1 ? x - f.x1 : 0;
-            const oy = y < f.y0 ? f.y0 - y : y > f.y1 ? y - f.y1 : 0;
-            if (ox - f.rad >= best || oy - f.rad >= best) continue; // ni se acerca: no hace falta medir
-            const d = (f.ax != null ? segDist(x, y, f.ax, f.ay, f.bx, f.by) : Math.hypot(x - f.x, y - f.y)) - f.rad;
-            if (d < best) best = d;
+    // Cada lugar solo afecta a su vecindad. Las distancias de caminos
+    // y pueblos se reutilizan para dejar libres los rótulos.
+    nodeD.fill(FAR);
+    roadD.fill(FAR);
+    for (let t = 0; t < T; t++) {
+      const field = D[t];
+      field.fill(FAR);
+      for (const f of feats[t]) {
+        const reach = FAR + f.rad;
+        const left = Math.max(1, Math.floor((f.x0 - reach) / G));
+        const right = Math.min(nx - 2, Math.ceil((f.x1 + reach) / G));
+        const top = Math.max(1, Math.floor((f.y0 - reach) / G));
+        const bottom = Math.min(ny - 2, Math.ceil((f.y1 + reach) / G));
+        const distances = f.ax != null ? roadD : nodeD;
+        for (let j = top; j <= bottom; j++) {
+          for (let i = left; i <= right; i++) {
+            const x = i * G, y = j * G, k = j * nx + i;
+            const d = f.ax != null ? segDist(x, y, f.ax, f.ay, f.bx, f.by) : Math.hypot(x - f.x, y - f.y);
+            if (d < distances[k]) distances[k] = d;
+            if (d - f.rad < field[k]) field[k] = d - f.rad;
           }
-          D[t][k] = best + AMP * noises[t](x, y);
         }
-        let nd = FAR;
-        for (const p of nodes) { if (Math.abs(x - p.x) >= nd || Math.abs(y - p.y) >= nd) continue; const d = Math.hypot(x - p.x, y - p.y); if (d < nd) nd = d; }
-        nodeD[k] = nd;
-        let rd = FAR;
-        for (const [p, q] of roads) {
-          if (Math.min(p.x, q.x) - x >= rd || x - Math.max(p.x, q.x) >= rd || Math.min(p.y, q.y) - y >= rd || y - Math.max(p.y, q.y) >= rd) continue;
-          const d = segDist(x, y, p.x, p.y, q.x, q.y); if (d < rd) rd = d;
+      }
+    }
+    for (let j = 1; j < ny - 1; j++) {
+      for (let i = 1; i < nx - 1; i++) {
+        const x = i * G, y = j * G;
+        terrain[j * nx + i] = AMP * relief(x * .72, y * .72)
+          + 49 * relief(x * 2.4, y * 2.4) + 29 * relief(x * 6, y * 6);
+      }
+    }
+    // Promediar el campo de distancias antes de recortar. Así los pueblos
+    // y cruces no dejan una sucesión de círculos sobre la orilla.
+    const tmp = new Float32Array(nx * ny);
+    for (let t = 0; t < T; t++) {
+      const field = D[t];
+      const radius = 5;
+      for (let y = 1; y < ny - 1; y++) {
+        for (let x = 1; x < nx - 1; x++) {
+          const k = y * nx + x;
+          let sum = 0;
+          for (let d = -radius; d <= radius; d++) {
+            sum += field[y * nx + Math.max(1, Math.min(nx - 2, x + d))];
+          }
+          tmp[k] = sum / (2 * radius + 1);
         }
-        roadD[k] = rd;
-        if (i === 0 || j === 0 || i === nx - 1 || j === ny - 1) for (let t = 0; t < T; t++) D[t][k] = 1e9; // nada toca el borde
+      }
+      for (let y = 1; y < ny - 1; y++) {
+        for (let x = 1; x < nx - 1; x++) {
+          const k = y * nx + x;
+          if (field[k] > 145) continue;
+          let sum = 0;
+          for (let d = -radius; d <= radius; d++) {
+            sum += tmp[Math.max(1, Math.min(ny - 2, y + d)) * nx + x];
+          }
+          const base = sum / (2 * radius + 1) - 28;
+          const detail = noises[t](x * G * 3, y * G * 3) * 24;
+          const rough = base + terrain[k] + detail;
+          // Mantener tierra en los pasos y evitar que la costa invada otra isla.
+          const blend = Math.min(1, nodeD[k] / 105);
+          field[k] += blend * Math.max(-70, Math.min(67, rough - field[k]));
+        }
       }
     }
     // campo de cada tierra: positivo adentro (cerca de lo suyo y más cerca de lo suyo que de lo ajeno)
@@ -245,7 +285,11 @@
         for (let u = 0; u < T; u++) if (u !== t && D[u][k] < other) other = D[u][k];
         const v = Math.min((other - D[t][k]) / 2, -D[t][k]);
         F[t][k] = v;
-        if (t !== seaI && v > c) c = v;
+        // Una frontera entre dos tierras es interior, nunca una costa.
+        if (t !== seaI) {
+          const land = -D[t][k];
+          c = Math.max(c, seaI == null ? land : Math.min(land, (D[seaI][k] + land) / 2));
+        }
       }
       coast[k] = c;
     }
@@ -429,6 +473,7 @@
       <g class="map-tierras">
         <rect width="${W}" height="${H}" fill="url(#mt-ocean)"/>
         <g class="mt-waves">${waves.join('')}</g>
+        <path fill="none" stroke="#d4ebd8" opacity=".28" stroke-width="83" stroke-linejoin="round" d="${coastD}"/>
         <path class="mt-glow" d="${coastD}"/>
         ${fills.join('')}
         ${decos.join('')}
