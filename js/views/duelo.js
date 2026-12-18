@@ -53,7 +53,7 @@
     return `
       <section class="dl-box">
         ${head}
-        <p class="dl-lead">Elegí de qué lado va cada uno. Es amistoso: nadie muere (el que cae queda con 1 de vida), y la vida y el maná quedan como terminó el duelo. Las mascotas miran desde afuera.</p>
+        <p class="dl-lead">Elegí de qué lado va cada uno. Es amistoso: nadie muere ni pierde vida: al terminar, la vida y el maná vuelven a como estaban antes. Las mascotas miran desde afuera.</p>
         <ul class="dl-list">${list.map(row).join('')}</ul>
         <div class="dl-foot">
           <span class="dl-vs ${ok ? '' : 'is-bad'}">${ok ? `<b class="is-t1">${n1}</b> contra <b class="is-t2">${n2}</b>` : 'Tiene que haber alguien en cada lado'}</span>
