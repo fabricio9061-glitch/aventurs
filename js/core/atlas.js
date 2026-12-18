@@ -57,7 +57,11 @@
     umbral_vacio:'void clouds cliff stars', faro_vacio:'void clouds spire lights',
     islas_deriva:'void clouds island floating', jardin_ecos:'ghost heath ruin wisps',
     mar_nada:'void sea island eyes', corazon_vacio:'void space rift eclipse',
-    nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse'
+    nido_tejedora:'void stone cave webs', fondo_nada:'void abyss ribs eyes', cuna_silencio:'void clouds throne eclipse',
+    // v3.191.0: El Otro Lado
+    portal_espejo:'dream lake shrine runes', villa_azogue:'moon lake village lights', bosque_reves:'dusk forest snags eyes',
+    ciudad_reves:'mist heath village chimney', laberinto_espejos:'ice snow crystals runes', mar_vidrio:'ice sea island eyes',
+    jardines_reina:'dusk heath pillars flag', galeria_caras:'ghost stone pillars eyes', grieta_vidrio:'ice stone cave crystals', trono_reves:'dusk clouds castle spire'
   };
   // Cénit, horizonte, sombra, suelo, vegetación, reflejo, luz, agua.
   const palettes={

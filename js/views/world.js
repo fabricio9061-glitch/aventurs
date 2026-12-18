@@ -929,6 +929,7 @@
       sky: 'Cielo', space: 'Espacio', // v3.12
       jungle: 'Selva prehistórica', machine: 'Ciudad de las máquinas', factory: 'Fábrica', portal: 'Grieta del tiempo', // v3.38
       isla: 'Isla de los gigantes', // v3.81
+      espejo: 'El Otro Lado', // v3.191
     };
     return map[b] || b;
   }

@@ -24,12 +24,13 @@
     future: ['refugio_resistencia', 'ciudad_ruinas', 'fabrica_infinita', 'torre_datos', 'nucleo_omega'],
     isla: ['aldea_muralla', 'selva_colosal', 'cienaga_huesos', 'crater_luminoso', 'costa_titanes', 'cumbre_simio'], // v3.81 (v3.83: la Bahía del Abismo es mar)
     void: ['umbral_vacio', 'faro_vacio', 'islas_deriva', 'jardin_ecos', 'mar_nada', 'corazon_vacio', 'nido_tejedora', 'fondo_nada', 'cuna_silencio'], // v3.184
+    mirror: ['villa_azogue', 'bosque_reves', 'ciudad_reves', 'laberinto_espejos', 'mar_vidrio', 'jardines_reina', 'galeria_caras', 'grieta_vidrio', 'trono_reves'], // v3.191
   };
   const NAMES = {
     low: 'Tierras Bajas', high: 'Tierras Altas', sea: 'Mar del Sur', sky: 'El Cielo',
-    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío',
+    space: 'El Espacio', hell: 'El Infierno', past: 'El Pasado', future: 'El Futuro', isla: 'Isla Calavera', void: 'El Vacío', mirror: 'El Otro Lado',
   };
-  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void'];
+  const ORDER = ['sea', 'low', 'high', 'sky', 'space', 'hell', 'past', 'future', 'isla', 'void', 'mirror'];
   const OF = {};
   for (const t of Object.keys(TERR)) for (const id of TERR[t]) OF[id] = t;
 
@@ -269,12 +270,15 @@
     </linearGradient>
     <radialGradient id="mt-void" cx="0.5" cy="0.5" r="0.7">
       <stop offset="0%" stop-color="#05030a"/><stop offset="100%" stop-color="#2a1a42"/>
-    </radialGradient>`;
+    </radialGradient>
+    <linearGradient id="mt-mirror" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#9aa4b8"/><stop offset="50%" stop-color="#c8d0de"/><stop offset="100%" stop-color="#7a7e98"/>
+    </linearGradient>`;
   const FILL = {
     low: '#ecdcae', high: '#d9bf8d', sea: '#6e9799', sky: 'url(#mt-sky)', space: 'url(#mt-space)',
-    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)',
+    hell: 'url(#mt-hell)', past: 'url(#mt-past)', future: 'url(#mt-future)', isla: 'url(#mt-isla)', void: 'url(#mt-void)', mirror: 'url(#mt-mirror)',
   };
-  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0' };
+  const BAND = { low: '#c9b27a', high: '#a8875a', sea: '#4e7779', sky: '#a9c9dc', space: '#7466b0', hell: '#d0703c', past: '#4d7a2c', future: '#7d8aa3', isla: '#2f4426', void: '#8a5ad0', mirror: '#e8eef8' };
 
   /** Dibujitos de cada tierra, en x,y. */
   function art(t, x, y, rnd) {
@@ -293,6 +297,9 @@
       case 'void': return rnd() < 0.3 // v3.184: grietas violetas en la nada
         ? `<path d="M ${f(x - 14)} ${f(y + 6)} l 8 -6 l 4 4 l 9 -10" fill="none" stroke="#a070e0" stroke-width="2" opacity="0.8"/>`
         : `<circle class="mt-star" cx="${f(x)}" cy="${f(y)}" r="${rnd() < 0.2 ? 1.8 : 1}" style="fill:#c8a8ff"/>`;
+      case 'mirror': return rnd() < 0.4 // v3.191: espejitos y árboles al revés
+        ? `<path d="M ${f(x)} ${f(y - 12)} l 6 8 l -6 8 l -6 -8 Z" fill="rgba(245,248,255,0.55)" stroke="#6a7290" stroke-width="1.2"/>`
+        : `<path d="M ${f(x)} ${f(y - 10)} l 0 12 M ${f(x)} ${f(y + 2)} l -6 6 M ${f(x)} ${f(y + 2)} l 6 6 M ${f(x)} ${f(y - 10)} l -5 -4 M ${f(x)} ${f(y - 10)} l 5 -4" fill="none" stroke="#5a6078" stroke-width="1.6" opacity="0.8"/>`;
       case 'sea': return `<path class="mt-wave" d="M ${f(x - 20)} ${f(y)} q 10 -8 20 0 t 20 0"/>`;
       case 'high': return rnd() < 0.5
         ? `<path class="mt-peak" d="M ${f(x - 18)} ${f(y + 10)} L ${f(x)} ${f(y - 14)} L ${f(x + 18)} ${f(y + 10)}"/><path class="mt-snow" d="M ${f(x - 6)} ${f(y - 6)} L ${f(x)} ${f(y - 14)} L ${f(x + 6)} ${f(y - 6)}"/>`
@@ -302,7 +309,7 @@
         : `<path class="mt-hill" d="M ${f(x - 14)} ${f(y + 5)} q 14 -14 28 0"/>`;
     }
   }
-  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2 };
+  const DENSITY = { low: 0.035, high: 0.05, sea: 0.05, sky: 0.08, space: 0.22, hell: 0.1, past: 0.12, future: 0.09, isla: 0.12, void: 0.2, mirror: 0.14 };
 
   let cache = { key: '', html: '' };
   // v3.122.0: el dibujo de las tierras tarda en calcularse (se trababa al abrir el mapa la primera vez):
