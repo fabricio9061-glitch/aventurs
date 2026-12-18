@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## Versión 3.181.0 — Etiqueta "Fuerte" que se lee
+
+- Pedido de Anibal: "casi no se ve el tag de fuerte". En la ventana de "Apareció…" la etiqueta de dificultad tenía letra marrón oscura sobre el fondo oscuro.
+- Ahora las etiquetas Débil, Normal, Fuerte, Jefe y Mini jefe tienen fondo lleno de color (verde, marrón, naranja, rojo y violeta) con letra clara.
+
 ## Versión 3.180.0 — Cada poder con el mismo dibujo en todos lados
 
 - Pedido de Anibal: "los dibujos son diferentes". La barra de hechizos de la pelea y el libro de magia mostraban dibujos distintos para el mismo poder (por ejemplo, Señal orbital era un planeta en el libro y la nave en la pelea, y Abducción tenía el mismo rayo que Rayo de plasma).
