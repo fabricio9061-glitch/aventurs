@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.224.0
+
+- Pedido de Anibal: los niveles de jefes y criaturas no tenían sentido (Dios en el 25, al lado de un dinosaurio). Ahora el nivel sale de qué tan peligroso es cada uno en su mito:
+  - **1-20** bestias y monstruos del reino. **20-30** Isla Calavera, Camelot, Nácar, el Kraken (20) y la Kitsune de nueve colas (30).
+  - **31-40** El Otro Lado, el **Espacio y Marte (33-37)**, los Titanes, el Balrog (36) y la Tarrasca (40).
+  - **41-50** los nórdicos, el **Infierno (41-49, Satanás 49)**, el **Cielo (43-50)**, el **Vacío (46-50)**, el Leviatán (44) y Aurelion Sol (45). En el **50**: **Dios**, **Cthulhu**, el **Devorador de Mundos**, el Primer Silencio y el que mira desde afuera.
+- Al subir de nivel, cada criatura sube vida y daño con la misma curva del juego, y el equipo de esos jefes sube con ellos.
+- Esas zonas y guaridas ahora piden su nivel para entrar, así nadie llega por error.
+- La historia sigue el orden de los niveles: después de Brasanegra vas a Nácar, El Otro Lado, la Mente Colmena, los Titanes, Ginnungagap, Satanás, Asgard, el Devorador y, al final, Dios.
+- Las misiones de esos jefes piden su nivel nuevo y pagan como tal. Las pruebas de escuela del 25 ahora mandan a Camelot o Isla Calavera.
+
 ## 3.223.0
 
 - Pedido de Anibal: el ángel perdía siempre contra los jefes altos.
