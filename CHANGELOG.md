@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.184.0
+## 3.185.0
 
 - Pedido de Anibal: las recompensas de las misiones ahora son parejas para su nivel. Una misión común paga más o menos media pieza de equipo de su nivel; un jefe, una pieza entera.
 - Las de nivel alto (12 en adelante) y los jefes pagan bastante más monedas; las de nivel 1 a 7 que pagaban de más bajan un poco (por ejemplo, las perlas de Irena).
