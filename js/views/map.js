@@ -234,7 +234,8 @@
 
   // El mapa nórdico anuncia sus habitantes sin marcar visitas ni
   // descubrimientos en el bestiario. El botín aún requiere conocerlos.
-  const northGuide = new Set(['bifrost', 'valhalla', 'puertas_valhalla', 'pozo_wyrd',
+  const northGuide = new Set(['copa_eterna', 'santuario_vanir', 'palacio_luz', 'gran_forja_enana', 'camara_destino', 'torre_vigilante', 'salon_caidos', 'trono_dioses',
+    'bifrost', 'valhalla', 'puertas_valhalla', 'pozo_wyrd',
     'vanaheim', 'yggdrasil', 'alfheim', 'nidavellir']);
 
   function knowledge() {

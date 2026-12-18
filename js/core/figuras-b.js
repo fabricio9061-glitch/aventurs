@@ -102,7 +102,8 @@ window.Aventurs.FigurasB = {
   },
   // Los dragones se ven más grandes en la pelea (pedido de Anibal).
   big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
-  ids: new Set([
+  ids: new Set(['ratatoskr', 'freyr', 'rey_alfheim', 'sindri', 'tres_nornas', 'heimdall', 'reina_valquirias', 'odin',
+    
     'cuervo', 'murcielago', 'rata', 'buho', 'arana', 'gato', 'zorro', 'perro_salvaje', 'serpiente',
     'halcon', 'kobold', 'rata_gigante', 'esqueleto', 'goblin', 'tsunagor', 'jabali', 'zombi', 'slime',
     'tortuga', 'aguila', 'escorpion', 'bandido', 'fantasma', 'diablillo', 'arpia', 'hobgoblin', 'necrofago',

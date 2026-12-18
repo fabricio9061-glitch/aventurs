@@ -4,6 +4,8 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 ## 3.202.0
 
+- Ocho caminos nuevos llevan a las guaridas de Ratatöskr, Freyr, el Rey de los elfos, Sindri, las tres Nornas, Heimdall, la Reina de las Valquirias y Odín. Buscá sus coronas en el mapa de Asgard.
+
 - El Jardín de los Titanes, el Cielo, el Espacio, el Vacío y el Infierno son ahora cinco islas independientes. Las otras cuatro islas siguen separadas. El mapa tiene costas irregulares, bahías y pasos de tierra más anchos. Un estrecho separa Ginnungagap de las Tierras Altas y mantiene su unión con Asgard. Todos los caminos de viaje se mantienen.
 - Yggdrasil, el Pozo de Wyrd, Vanaheim, Alfheim, Nidavellir y las Puertas de Valhalla ya se pueden explorar. El mapa muestra qué criaturas los habitan y cuáles rondan el Puente Bifröst. El salón de Valhalla sigue siendo seguro. Para jugar en grupo, actualicen todos.
 
