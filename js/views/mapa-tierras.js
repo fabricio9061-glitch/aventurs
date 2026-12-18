@@ -182,8 +182,11 @@
         seen.add(key);
         const o = regions.find((x) => x.id === c);
         const len = Math.hypot(p.x - q.x, p.y - q.y);
-        if ((r.portal || (o && o.portal)) && len > 600) continue; // v3.193.0: 600 (el mapa se separó un 20%) // el salto de las grietas cruza el mar
-        if (len > 1100) continue; // v3.193.0: antes 900 (el mapa se separó un 20%)
+        // v3.199.0 (Anibal: uniones naturales, como Tierras Altas y Bajas): entre dos tierras distintas
+        // siempre hay un paso de tierra, aunque sea largo; adentro de una tierra, los caminos largos no.
+        const cross = terr[r.id] !== terr[c];
+        if (!cross && (r.portal || (o && o.portal)) && len > 600) continue;
+        if (!cross && len > 1100) continue;
         roads.push([p, q]);
         const mx = (p.x + q.x) / 2; const my = (p.y + q.y) / 2;
         const tc = ti[terr[c]];

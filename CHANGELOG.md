@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.199.0
+
+- Pedido de Anibal: **uniones más naturales en el mapa**, como la de las Tierras Altas con las Tierras Bajas. Antes varios mundos (el Jardín de los Titanes, el Pasado, el Futuro, El Otro Lado, el Ginnungagap) quedaban sueltos en el mar, unidos con una rayita. Ahora todo mundo que sale de otro se une con un paso de tierra.
+- **El Otro Lado** se movió abajo del centro, para que su paso desde el Lago Espejo no cruce el Infierno.
+
 ## 3.198.0
 
 - Pedido de Anibal: **un reino nuevo, Camelot**, la ciudad del rey Arturo y la Mesa Redonda. Es para los **niveles 20 a 30**.
