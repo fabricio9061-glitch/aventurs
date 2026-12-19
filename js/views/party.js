@@ -200,7 +200,7 @@
         <header class="modal-header">
           <h2 class="modal-title">${icon('party', 26)}<span>Jugar en grupo</span></h2>
           ${headExtra}
-          <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>
         <div class="modal-body">${body}</div>
       </div>`;

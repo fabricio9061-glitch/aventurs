@@ -99,7 +99,7 @@
       <header><h2 id="iv-title">Inventario</h2>
         <input type="search" maxlength="80" placeholder="Buscar objeto…" aria-label="Buscar objeto">
         <select aria-label="Ordenar objetos"><option value="original">Orden original</option><option value="name">Nombre</option><option value="rare">Rareza</option><option value="level">Nivel</option></select>
-        <button data-modal-close aria-label="Cerrar inventario">×</button>
+        <button class="x-close" data-modal-close aria-label="Cerrar inventario" title="Cerrar (Esc)">×</button>
       </header>
       <div class="iv-stage">${content(initial()).html}</div>
       <div class="iv-status" role="status"></div>

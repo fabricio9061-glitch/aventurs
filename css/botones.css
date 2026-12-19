@@ -1,0 +1,57 @@
+/* v3.246.0: un solo botón de Cerrar para todas las ventanas
+   (Anibal: "de todas las pantallas no pueden haber botones diferentes",
+   "lo digo por el botón de cerrar más que nada").
+   Todas las X llevan la clase .x-close: círculo de cuero oscuro con borde dorado,
+   igual que los botones redondos de arriba de las escenas. Va último en index.html
+   para pisar los estilos viejos de cada ventana (solo el aspecto, no dónde está). */
+
+.x-close,
+.modal .x-close,
+.iv-panel header > .x-close,
+.bkb .bstv-x.x-close,
+.note2 .note2-x.x-close,
+.cbt-h .cbt-x.x-close {
+  flex: none !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-sizing: border-box !important;
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  padding: 0 0 2px !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(232, 196, 110, 0.7) !important;
+  background: radial-gradient(circle at 50% 35%, #3d3022, #221a12) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 236, 190, 0.12) !important;
+  color: #f0dcae !important;
+  font: 400 22px/1 Arial, Helvetica, sans-serif !important;
+  text-shadow: none !important;
+  letter-spacing: 0 !important;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s;
+}
+
+.x-close:hover,
+.modal .x-close:hover,
+.iv-panel header > .x-close:not(:disabled):hover,
+.bkb .bstv-x.x-close:hover,
+.note2 .note2-x.x-close:hover,
+.cbt-h .cbt-x.x-close:hover {
+  background: radial-gradient(circle at 50% 35%, #574330, #2e2318) !important;
+  border-color: #ffdf8a !important;
+  color: #fff3cf !important;
+}
+
+.x-close:active { transform: scale(0.94); }
+
+.x-close:focus-visible {
+  outline: 2px solid #ffdf8a !important;
+  outline-offset: 2px !important;
+}
+
+/* el inventario, el cinturón y los avisos la tenían en la fila: a la derecha de todo */
+.iv-panel header > .x-close,
+.cbt-h .cbt-x.x-close,
+.note2 .note2-x.x-close { margin-left: auto !important; }

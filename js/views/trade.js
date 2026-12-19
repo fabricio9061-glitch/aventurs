@@ -129,7 +129,7 @@
       <div class="modal tr-modal" role="dialog" aria-modal="true" aria-label="Intercambiar">
         <header class="modal-header">
           <h2 class="modal-title">${icon('trade', 26)}<span>${open ? `Intercambio con ${esc(T.withName)}` : 'Intercambiar'}</span></h2>
-          <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>
         <div class="modal-body">${open ? table(T) : pickPartner()}</div>
       </div>`;

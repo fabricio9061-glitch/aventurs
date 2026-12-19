@@ -512,7 +512,7 @@
             <div class="item-modal-name">${esc(data.name)} ${verdict && IC ? IC.verdictBadge(verdict) : ''}</div>
             <div class="item-modal-chips">${chips.map((c) => (c.startsWith('<span class="rarity-tag') ? c : `<span class="item2-chip${c === esc(statsLine) && statsLine ? ' is-stats' : ''}">${c}</span>`)).join('')}</div>
           </div>
-          <button class="modal-close item2-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close item2-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>
         <div class="item2-body">
         ${data.description ? `<p class="item-modal-desc">${esc(data.description)}</p>` : ''}
@@ -826,7 +826,7 @@
     const pct = A.Balance && A.Balance.hitChance ? Math.round(A.Balance.hitChance(atk, dc) * 100) : null;
     const left = `
       <section class="cbk-page cbk-left">
-        <header class="cbk-head"><h2 class="cbk-name">${esc(e.name)}</h2><button class="modal-close" data-modal-close aria-label="Cerrar">×</button></header>
+        <header class="cbk-head"><h2 class="cbk-name">${esc(e.name)}</h2><button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button></header>
         <div class="cbk-chips"><span class="pill pill-tier">Nivel ${e.tier}</span><span class="pill">${categoryLabel(e.category, e)}</span>${rar ? `<span class="rarity-tag rarity-${rar}">${esc(A.Tame.rarityLabel(e))}</span>` : ''}</div>
         <div class="cbk-art" ${bgUrl ? `style="background-image:url('${bgUrl}')"` : ''}>${A.Sprites ? A.Sprites.html(e, { size: 176 }) : ''}</div>
         ${creatureWhere(e)}
@@ -1495,7 +1495,7 @@
       <div class="modal ${opts.cls || ''}" role="dialog" aria-modal="true" aria-label="${A.Utils.escapeHtml(title)}">
         ${opts.noHeader ? '' : `<header class="modal-header">
           <h2 class="modal-title">${A.Utils.escapeHtml(title)}</h2>
-          <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>`}
         <div class="modal-body">${bodyHtml}</div>
       </div>

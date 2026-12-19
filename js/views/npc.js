@@ -1196,7 +1196,7 @@
             <small>Tu dinero</small>${A.Currency.walletHtml(17)}
             <span>${U().icon('bag',16)} Mochila <b>${A.State.inventoryUsedSlots()}/${A.State.inventoryCapacity()}</b></span>
           </div>
-          <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>
         ${tabs.length > 1 ? `
           <nav class="npc2-tabs" role="tablist">
