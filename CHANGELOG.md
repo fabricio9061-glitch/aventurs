@@ -10,6 +10,10 @@ Anibal: "No me gusta que el juego me premie por hacer las cosas mal al explorar"
 - Se cambiaron los textos de las 27 opciones que antes premiaban al fallar (el pan duro del campamento, la miel de la colmena, el "premio consuelo" de la carrera, "te pagan igual" en la caravana, el cofre que se abría aunque fallaras, etc.), para que cuenten lo que pasa de verdad.
 - Golpear la tapa del cofre y fallar ya no te da +2: no te das cuenta de nada y elegís de nuevo sin bonus.
 
+## 3.247.1
+
+- Arreglo, Anibal: "en Casi aparecen 4 objetos de los cuales no tengo ninguno". En la forja, "Casi" mostraba las recetas de un solo material aunque no tuvieras nada de ese material. Ahora solo salen las que te faltan por un material y ya tenés algo para hacerlas.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
