@@ -9,8 +9,8 @@ Anibal: "creo que tendríamos que regular la precisión y la defensa" y "la idea
 - **Precisión y defensa parejas.** Antes cada número crecía a su ritmo: tu precisión llegaba a +52 y la defensa de las criaturas a 58, y con buen equipo casi nadie te pegaba. Ahora todos (vos, tu mascota, las criaturas y los jefes) suben 1 de precisión y 1 de defensa cada 2 niveles.
 - **El equipo suma, pero con tope**: arma, armadura, accesorio, forja y mascota suman hasta +4 de precisión y +4 de defensa; las pociones y pergaminos de mejora, hasta +2 más mientras duran. Ningún equipo te hace intocable.
 - Contra alguien de tu nivel: le pegás a un jefe 40-70% de las veces (según tu equipo) y él a vos 50-80%. A una criatura normal, 50-80%, y ella a vos 40-70%.
-- **Jefes difíciles de verdad**: se midieron contra un héroe de su mismo nivel con 3 pociones, accesorio, forja al tope y mascota. Antes le ganaba 80% de las veces; ahora, 62%. Cada jefe se afinó por separado (a ninguno se le bajó la vida). La Hidra, con sus siete cabezas, muerde más seguido pero cada mordida saca menos.
-- Las criaturas comunes pegan más seguido y cada golpe saca un poco menos; en total cuestan parecido a antes.
+- **Jefes difíciles de verdad**: se midieron contra un héroe de su mismo nivel con 3 pociones, accesorio, forja al tope y mascota. Antes le ganaba 80% de las veces; ahora, 57%. Cada jefe se afinó por separado moviendo su precisión, su defensa o su vida: a ninguno se le bajó la vida ni el daño.
+- Las criaturas comunes pegan más seguido y con el mismo daño; para que las peleas no se alarguen tienen un poco menos de vida. Sin equipo cuestan más que antes; con tus cosas, poco.
 - Al subir de nivel ahora dice "+1 precisión, +1 defensa" cada 2 niveles. La ayuda de "¿Qué es cada uno?" explica los topes.
 
 ## 3.251.0

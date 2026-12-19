@@ -54,6 +54,6 @@ Un solo "bono de nivel" para todos = **la mitad del nivel** (nv10: +5, nv40: +20
 
 ## Cómo quedó (medido)
 
-- Jefes contra un héroe de su nivel con todo (`node tools/jefes-todo.js`, 6 razas, 3 pociones, accesorio, forja al tope, grifo): **62% de victorias**, 70 de 72 entre 50% y 75% (antes 80%). Con 2 niveles más: 87% (antes 96%). Quedan afuera Ent Anciano (34%) y Cthulhu (79%).
-- Criaturas (2 de tu nivel a la vez, 1 poción): 68-97% de victorias, parecido a la v3.251.0. Su daño y su vida se corrigieron a medias para que peguen más seguido sin volverse imposibles.
-- Los jefes se afinan en `FIX` de `seed-precision.js` (dmg baja el daño a los que quedaban muy difíciles, hp sube la vida a los fáciles). A ningún jefe se le baja la vida.
+- Jefes contra un héroe de su nivel con todo (`node tools/jefes-todo.js`, 6 razas, 3 pociones, accesorio, forja al tope, grifo): **57% de victorias**, 69 de 72 entre 50% y 75% (antes 80%). Quedan abajo Rey Goblin (20%), Ent Anciano (6%) y Kraken (32%).
+- Criaturas (2 de tu nivel a la vez): sin nada (1 poción) 53-88%; con todo 97-100%. El daño no se toca (Anibal); la vida baja a medias porque les pegás menos seguido.
+- Los jefes se afinan en `FIX` de `seed-precision.js` (atk y def bajan precisión y defensa a los muy difíciles; hp y dmg suben vida y daño a los fáciles). A ningún jefe se le baja la vida ni el daño.
