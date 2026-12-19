@@ -228,14 +228,16 @@
     const other = r.byHid ? (r.byHid === myHid() ? null : r.by) : chooserName(res);
     const who = r.byHid ? (other ? `Lo intenta ${other}, el más hábil · ` : 'Lo intentás vos, el más hábil · ') : other ? `${other} · ` : '';
     // la ayuda ya está sumada en r.mod: se muestra aparte (dado + bonus + ayuda)
-    const base = r.help ? r.mod - r.help : r.mod;
-    const sum = `${base > 0 ? ` + ${base}` : base < 0 ? ` - ${-base}` : ''}${r.help ? ` + ${r.help} de ayuda` : ''}`;
+    const base = r.mod - (r.help || 0) - (r.skill || 0);
+    // v3.243.0: lo que sumó (o restó) la prueba
+    const sk = r.skill ? (r.skill > 0 ? ` + ${r.skill} de la prueba` : ` - ${-r.skill} de la prueba`) : '';
+    const sum = `${base > 0 ? ` + ${base}` : base < 0 ? ` - ${-base}` : ''}${r.help ? ` + ${r.help} de ayuda` : ''}${sk}`;
     const verdict = r.d === 20 ? '¡Veinte natural!' : r.d === 1 ? 'Uno natural...'
       : r.success ? (r.help ? '¡Lo lograron entre todos!' : other ? '¡Lo logró!' : '¡Lo lograste!')
         : (r.help ? 'Ni entre todos alcanzó.' : 'No alcanzó.');
     return `
       <div class="scene-roll ${r.success ? 'is-ok' : 'is-fail'}">
-        <span class="scene-die">${A.ItemSprites ? A.ItemSprites.dcBadge(r.d, { size: 56, title: 'Lo que salió en el dado' }) : r.d}</span>
+        <span class="scene-die">${A.Dado ? A.Dado.html(r.d, { size: 58, ok: r.success }) : A.ItemSprites ? A.ItemSprites.dcBadge(r.d, { size: 56, title: 'Lo que salió en el dado' }) : r.d}</span>
         <span class="scene-roll-text">
           <span class="scene-roll-math">${U().esc(who)}${U().esc(st.label)}: ${r.d}${U().esc(sum)} = <b>${r.total}</b> contra ${r.dc}${r.lucky ? (other ? ' (suerte: volvió a tirar el 1)' : ' (suerte: volviste a tirar el 1)') : ''}</span>
           <span class="scene-roll-verdict">${verdict}</span>
@@ -272,13 +274,14 @@
         ${rollHtml(res)}
         ${res.roll && res.roll.feat ? `<div class="scene-feat">${U().icon('up', 18)}<span>¡Hazaña! Lo ${res.roll.byHid && res.roll.byHid !== myHid() ? `logró ${U().esc(res.roll.by)}` : 'lograste'} contra todo pronóstico: +1 para siempre en ${U().esc((A.Explore.STATS[res.check.stat] || {}).label || '')}.</span></div>` : ''}
         ${text ? `<p class="scene-outcome">${U().esc(text)}</p>` : ''}
+        ${A.EscenaViva ? A.EscenaViva.resultExtras(sc, res) : ''}
         ${res.studied && res.studied.length ? `<p class="scene-studied">${U().icon('skulls', 16)}<span>Al bestiario: ${U().esc(res.studied.join(', '))} (ya conocés sus habilidades y su botín).</span></p>` : ''}
         ${res.group ? groupChipsHtml(res.group) : `
         ${res.chips && res.chips.length && other ? `<div class="scene-for">Para ${U().esc(other)}:</div>` : ''}
         ${U().chips(res.chips)}`}
         <div class="scene-actions">
           ${res.next ? `<span class="scene-next-note">Paso ${(sc.stepNo || 1) + 1} de ${Math.max(sc.stepsMax || 1, (sc.stepNo || 1) + 1)}</span>` : ''}
-          <button class="btn-primary scene-next ${res.fight ? 'is-fight' : ''} ${res.next ? 'is-chain' : ''}" data-scene-next>${btn}</button>
+          ${(A.EscenaViva && A.EscenaViva.rachaActions(sc, res)) || `<button class="btn-primary scene-next ${res.fight ? 'is-fight' : ''} ${res.next ? 'is-chain' : ''}" data-scene-next>${btn}</button>`}
         </div>
       </div>
     `;
@@ -295,24 +298,28 @@
     const u = U();
     const done = sc.stage === 'result' && sc.result;
     const count = sc.enemies?.length || (!done && sc.foes?.length) || 0;
-    const bg = A.ArenaBg?.url(biome, sc.regionId);
+    const bg = A.EscenaViva ? A.EscenaViva.bgUrl(sc, biome) : A.ArenaBg?.url(biome, sc.regionId);
     return `<div class="modal scene-modal encounter is-${sc.kind} ${sc.party ? 'is-party' : ''}" role="dialog" aria-modal="true" aria-label="${u.esc(sc.title)}">
       <div class="enc-head">
         ${u.icon(sc.party ? 'party' : count ? 'paw' : sc.stepsMax > 1 ? 'compass' : 'scroll', 26)}
         <h2>${u.esc(sc.title)}${sc.stepTitle ? ' · ' + u.esc(sc.stepTitle) : ''}</h2>
         ${region ? `<span class="enc-place">${u.biomeIcon(region,20)}${u.esc(region.name)}</span>` : ''}
+        ${A.Pruebas ? `<button type="button" class="scene-pruebas ${A.Pruebas.enabled() ? 'is-on' : ''}" data-pruebas-toggle title="${A.Pruebas.enabled() ? 'Pruebas antes del dado: prendidas (tocá para apagarlas)' : 'Pruebas antes del dado: apagadas (tocá para prenderlas)'}">${u.icon('dice', 20)}</button>` : ''}
         <span class="scene-voice">${u.voiceToggle?.(20) || ''}</span>
       </div>
       <div class="enc-layout">
         <div class="enc-story">
-          <div class="enc-stage ${count === 1 ? 'solo' : !count ? 'enc-location' : ''}">
+          <div class="enc-stage is-viva ${count === 1 ? 'solo' : !count ? 'enc-location' : ''} ${sc.secret ? 'is-secret' : ''} ${done && sc.result.mimic ? 'is-mimic' : ''}">
             ${bg ? `<img alt="" class="enc-land" src="${u.esc(bg)}">` : ''}
-            ${count ? enemiesRow(sc, true) : `<span class="enc-emblem">${u.icon(sc.icon || 'scroll', 60)}</span>`}
+            ${A.EscenaViva ? A.EscenaViva.heroesHtml(sc) : ''}
+            <span class="ev-thing">${count ? enemiesRow(sc, true) : `<span class="enc-emblem">${u.icon(sc.icon || 'scroll', 60)}</span>`}</span>
+            ${A.EscenaViva ? A.EscenaViva.stageDie(sc) : ''}
           </div>
           <p>${u.esc(sc.text)}</p>
           ${voteBar(sc)}${done ? '' : lowHpHtml()}
         </div>
         <div class="enc-actions">
+          ${A.EscenaViva ? A.EscenaViva.rachaBar(sc) : ''}
           ${chainHtml(sc)}
           <h3>${done ? (sc.result.roll ? 'Resultado de la tirada' : 'Resultado') : '¿Qué hacés?'}</h3>
           ${done ? resultHtml(sc) : optionsHtml(sc)}
@@ -382,7 +389,20 @@
         if (ev && ev.detail > 1) return; // el segundo click de un doble click
         overlay.querySelectorAll('[data-scene-opt]').forEach((x) => { x.disabled = true; });
         const ref = b.dataset.sceneOpt;
-        A.Explore.choose(/^\d+$/.test(ref) ? Number(ref) : ref);
+        const key = /^\d+$/.test(ref) ? Number(ref) : ref;
+        // v3.243.0: la tirada se juega: primero la prueba, y lo que saca se suma al dado
+        const idx = A.Explore.optionIndex(sc, key);
+        const opt = idx >= 0 ? sc.options[idx] : null;
+        const host = overlay.querySelector('.enc-actions');
+        if (A.Pruebas && host && A.Pruebas.wants(opt)) {
+          A.Pruebas.run(host, opt).then((skill) => {
+            const r = A.Explore.choose(key, { skill });
+            // si no se pudo elegir (la escena cambió), se vuelve a dibujar como está
+            if (r == null && A.Explore.current()) A.State.openModal('event', A.Explore.current());
+          });
+          return;
+        }
+        A.Explore.choose(key);
       });
     });
     // v3.1: si el compañero no vota, a los 20 segundos se puede decidir sin esperar
@@ -398,10 +418,22 @@
         if (o) A.Explore.choose(o.key || idx, { force: true });
       });
     }
+    // v3.243.0: el dado rueda y cae, y lo que ganaste vuela a la mochila
+    if (sc && sc.stage === 'result' && sc.result) {
+      const rk = `${sc.regionId}|${sc.title}|${sc.stepNo || 1}|${sc.result.label}|${sc.result.text}`;
+      if (A.Dado) A.Dado.play(overlay, rk);
+      if (A.EscenaViva) A.EscenaViva.fly(overlay, sc);
+    }
+    const tog = overlay.querySelector('[data-pruebas-toggle]');
+    if (tog) tog.addEventListener('click', () => { A.Pruebas.setEnabled(!A.Pruebas.enabled()); A.State.openModal('event', sc); });
+    const more = overlay.querySelector('[data-scene-more]');
+    if (more) more.addEventListener('click', () => { if (more.disabled) return; more.disabled = true; A.Explore.proceed({ more: true }); });
+    const cash = overlay.querySelector('[data-scene-cash]');
+    if (cash) cash.addEventListener('click', () => { if (cash.disabled) return; cash.disabled = true; A.Explore.proceed({ cash: true }); });
     const next = overlay.querySelector('[data-scene-next]');
     if (next) {
       next.addEventListener('click', () => { if (next.disabled) return; next.disabled = true; A.Explore.proceed(); });
-      setTimeout(() => { try { next.focus({ preventScroll: true }); } catch (e) {} }, 50);
+      setTimeout(() => { try { (more || next).focus({ preventScroll: true }); } catch (e) {} }, 50);
     }
   }
 

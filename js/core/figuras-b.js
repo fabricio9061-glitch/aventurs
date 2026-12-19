@@ -105,7 +105,7 @@ window.Aventurs.FigurasB = {
   },
   // Los dragones se ven más grandes en la pelea (pedido de Anibal).
   big: new Set(['dragon_joven', 'dragon_anciano', 'alamuerte', 'guiverno', 'hidra', 'dragon_tormenta', 'dragon_rojo', 'ysera', 'aurelion_sol', 'dragon_esmeralda', 'guiverno_ancestral']),
-  ids: new Set(['condenado_circulo', 'demonio_circulo', 'furia_infernal', 'guardian_dite', 'parasito_estelar', 'astronauta_infectado', 'acechador_conductos', 'felino_cristal', 'bestia_alfa', 'eco_distorsionado', 'fragmento_errante', 'explorador_marciano', 'soldado_marciano', 'gusano_rojo', 'minero_mutante', 'guardia_imperial', 'reina_enjambre', 'cazador_primordial', 'ojo_universo', 'emperador_marciano',
+  ids: new Set(['mimico', 'mimico_hierro', 'mimico_dorado', 'mimico_abismal', 'condenado_circulo', 'demonio_circulo', 'furia_infernal', 'guardian_dite', 'parasito_estelar', 'astronauta_infectado', 'acechador_conductos', 'felino_cristal', 'bestia_alfa', 'eco_distorsionado', 'fragmento_errante', 'explorador_marciano', 'soldado_marciano', 'gusano_rojo', 'minero_mutante', 'guardia_imperial', 'reina_enjambre', 'cazador_primordial', 'ojo_universo', 'emperador_marciano',
     'ratatoskr', 'freyr', 'rey_alfheim', 'sindri', 'tres_nornas', 'heimdall', 'reina_valquirias', 'odin',
     
     'cuervo', 'murcielago', 'rata', 'buho', 'arana', 'gato', 'zorro', 'perro_salvaje', 'serpiente',

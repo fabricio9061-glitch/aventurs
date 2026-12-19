@@ -188,6 +188,7 @@
             </button>` : ''}
         </section>
 
+        ${isCombatRegion && A.EscenaViva ? `<div class="zone-extra">${A.EscenaViva.zoneRachaHtml(region)}${A.EscenaViva.secretsHtml(region)}</div>` : ''}
         ${zoneTabs(region, npcs, enemies, isCombatRegion, todo)}
       </section>
     `;
@@ -1138,6 +1139,13 @@
       } else {
         lastNote = null;
       }
+      render();
+      return;
+    }
+    // v3.243.0: volver de la expedición con lo que juntaste
+    if (action === 'racha-cash') {
+      const got = A.Racha ? A.Racha.cashIn() : null;
+      if (got && got.chips && got.chips.length) { lastNote = { icon: 'bag', text: `Volviste de la expedición (${got.steps} ${got.steps === 1 ? 'paso' : 'pasos'}) con todo lo que juntaste.`, chips: got.chips }; sayNote(lastNote); }
       render();
       return;
     }

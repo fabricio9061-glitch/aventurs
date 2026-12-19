@@ -1716,7 +1716,22 @@
   }
   if (A.Bus) A.Bus.on('player:leveled', () => jingle('level'));
 
-  A.Sound = { supported, isOn, setOn, toggle, volume, setVolume, button, refreshButtons, fight, jingle, unlock,
+  // v3.243.0: sonidos de las escenas al explorar (dado, premio, pista, prueba)
+  function scene(kind) {
+    if (!ready()) return;
+    const t = ctx.currentTime + 0.03;
+    if (kind === 'dice') dice(t);
+    else if (kind === 'ok') arp(t, [72, 76, 79], { type: 'triangle', g: 0.07, step: 0.07, dur: 0.35 });
+    else if (kind === 'fail') fumble(t);
+    else if (kind === 'coin') { tone(t, 0.12, { type: 'square', f: mtof(88), g: 0.04, lp: 5000 }); tone(t + 0.07, 0.3, { type: 'square', f: mtof(93), g: 0.04, lp: 5000, send: 0.3 }); }
+    else if (kind === 'clue') arp(t, [69, 74, 78, 81], { type: 'sine', g: 0.08, step: 0.11, dur: 0.6 });
+    else if (kind === 'tick') tone(t, 0.05, { type: 'square', f: mtof(84), g: 0.03, lp: 4000 });
+    else if (kind === 'good') tone(t, 0.18, { type: 'triangle', f: mtof(81), g: 0.07, send: 0.2 });
+    else if (kind === 'bad') tone(t, 0.2, { type: 'sawtooth', f: mtof(45), g: 0.05, lp: 900 });
+    else if (kind === 'mimic') { grumble(t); thud(t + 0.05, 120, 0.3); }
+  }
+
+  A.Sound = { supported, isOn, setOn, toggle, volume, setVolume, button, refreshButtons, fight, jingle, unlock, scene,
     _tap: () => { const d = ctx.createMediaStreamDestination(); master.connect(d); return d.stream; },
     _test: {
       profileOf,

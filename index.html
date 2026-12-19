@@ -73,6 +73,7 @@
   <link rel="stylesheet" href="css/aventura.css?v=57f70d78cb">
   <link rel="stylesheet" href="css/taller.css?v=64a3a28af7">
   <link rel="stylesheet" href="css/encuentro.css?v=a063f22e16">
+  <link rel="stylesheet" href="css/exploracion-viva.css?v=e36edf95b6">
   <link rel="stylesheet" href="css/nueva-aventura.css?v=ebec3b1fa6">
   <link rel="stylesheet" href="css/ficha-objeto.css?v=0fc973e03f">
   <link rel="stylesheet" href="css/npc-orden.css?v=312ad4e1c4">
@@ -101,7 +102,7 @@
   <script src="js/core/razas-arte.js?v=0414d3022c"></script>
   <script src="js/core/npc-arte.js?v=639a6dbf47"></script>
   <script src="js/core/sprites-limpieza.js?v=1c197ee915"></script>
-  <script src="js/core/figuras-b.js?v=0a936dbd20"></script>
+  <script src="js/core/figuras-b.js?v=eb6896fa78"></script>
   <script src="js/core/sprites.js?v=fbb6f6df42"></script>
   <script src="js/core/sprites-kaiju.js?v=b12ed6a986"></script>
   <script src="js/core/item-arte.js?v=8a76a1137b"></script>
@@ -164,6 +165,7 @@
   <script src="js/data/seed-jefes-ajuste.js?v=b7b03336b9"></script>
   <script src="js/data/seed-trofeos.js?v=be121e837f"></script>
   <script src="js/data/seed-tope40.js?v=b925ba06e1"></script>
+  <script src="js/data/seed-mimicos.js?v=594cf5bd30"></script>
 
   <!-- Data loader y helpers automáticos -->
   <script src="js/core/data.js?v=18df0b8ab2"></script>
@@ -172,7 +174,7 @@
   <script src="js/core/state.js?v=4f452b1536"></script>
   <script src="js/core/ui-recover.js?v=39523780f8"></script>
   <script src="js/core/time.js?v=49bc5e4aa4"></script>
-  <script src="js/core/sonido.js?v=7e38cc9633"></script>
+  <script src="js/core/sonido.js?v=0b6322c91f"></script>
   <script src="js/core/voice.js?v=b93f89d4e6"></script>
   <script src="js/core/survival.js?v=a63248023f"></script>
 
@@ -189,7 +191,7 @@
   <script src="js/systems/persp.js?v=ae667f06fe"></script>
   <script src="js/systems/skills.js?v=9d7e17826a"></script>
   <script src="js/systems/identidad.js?v=b137f5b6b0"></script>
-  <script src="js/systems/firmas-criaturas.js?v=0c04faa473"></script>
+  <script src="js/systems/firmas-criaturas.js?v=bd8d4cc5db"></script>
   <script src="js/systems/firmas-mundos.js?v=8d4645bf91"></script>
   <script src="js/systems/tactics.js?v=55a6207568"></script>
   <script src="js/systems/combat.js?v=57cb15e792"></script>
@@ -205,7 +207,10 @@
   <script src="js/systems/travel.js?v=6ac367caae"></script>
   <script src="js/systems/gente.js?v=79dd26e85d"></script>
   <script src="js/systems/tame.js?v=22f0088b30"></script>
-  <script src="js/systems/explore.js?v=700841764b"></script>
+  <script src="js/systems/explore.js?v=e97439d76d"></script>
+  <script src="js/systems/racha.js?v=2ead364f3f"></script>
+  <script src="js/systems/secretos.js?v=0a149c5a05"></script>
+  <script src="js/systems/mimicos.js?v=34d19a9e57"></script>
   <script src="js/systems/quests.js?v=162507e5b7"></script>
   <script src="js/systems/bestiary.js?v=6d1de6e3c2"></script>
   <script src="js/systems/crafting.js?v=d7c198cb9a"></script>
@@ -219,19 +224,19 @@
   <!-- v3.0: jugar en grupo (conexión directa entre navegadores) -->
   <script src="js/vendor/peerjs.min.js?v=b76a78b06c"></script>
   <script src="js/net/link.js?v=7cb7a8ad23"></script>
-  <script src="js/net/party.js?v=3fca9b202a"></script>
+  <script src="js/net/party.js?v=c8fad1b4cf"></script>
   <script src="js/net/trade.js?v=d1d812f5aa"></script>
   <script src="js/net/plaza.js?v=0fbd040b88"></script>
 
   <!-- Views -->
   <script src="js/views/ui-kit.js?v=2b2cf61fa8"></script>
-  <script src="js/views/shell.js?v=8b0de9d015"></script>
+  <script src="js/views/shell.js?v=354af7c421"></script>
   <script src="js/views/character.js?v=3905279fc6"></script>
   <script src="js/views/escenas.js?v=f005b737f2"></script>
   <script src="js/views/escenas-lugares.js?v=3b200a0da1"></script>
   <script src="js/views/pelea-fondo.js?v=3e6d9affc1"></script>
   <script src="js/views/exploracion.js?v=06abdb54d7"></script>
-  <script src="js/views/world.js?v=8fc47d4072"></script>
+  <script src="js/views/world.js?v=b82d7737dc"></script>
   <script src="js/views/inventory.js?v=af4d6d57f5"></script>
   <script src="js/views/magic.js?v=b7558fcc35"></script>
   <script src="js/views/chronicles.js?v=f623db2e77"></script>
@@ -254,7 +259,10 @@
   <script src="js/views/map.js?v=9b0b7cab5d"></script>
   <script src="js/views/modals.js?v=e677a24109"></script>
   <script src="js/views/cinturon.js?v=83b60cfe27"></script>
-  <script src="js/views/event.js?v=e7d01df6e4"></script>
+  <script src="js/views/event.js?v=7d0e3b47ed"></script>
+  <script src="js/views/dado.js?v=69fd11f739"></script>
+  <script src="js/views/pruebas.js?v=01e7e3c074"></script>
+  <script src="js/views/escena-viva.js?v=1ac71ddf87"></script>
   <script src="js/views/npc.js?v=878dfc3a61"></script>
   <script src="js/views/journal.js?v=c037a86ac8"></script>
   <script src="js/views/bestiario.js?v=034211fd71"></script>
@@ -275,6 +283,6 @@
 
 
   <!-- Bootstrap -->
-  <script src="js/app.js?v=66113ded60"></script>
+  <script src="js/app.js?v=90f6646d04"></script>
 </body>
 </html>
