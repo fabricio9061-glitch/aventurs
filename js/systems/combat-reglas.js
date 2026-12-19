@@ -34,7 +34,7 @@
     const fx = B().statusMods(pet);
     const sk = A.Skills ? A.Skills.statMods(pet, null) : { attack: 0, defense: 0, armor: 0 };
     return {
-      // v3.253.0: acotadas, como una criatura normal de su nivel (la rareza suma un poco)
+      // v3.255.0: acotadas, como una criatura normal de su nivel (la rareza suma un poco)
       attack: B().Acotada.petAttack(pet.level || 1, ((B().Pet.RARITY[pet.rarity] || {}).attack) || 0) - fx.attackPenalty + sk.attack,
       defense: B().Acotada.petDefense(pet.level || 1, pet.speed) - fx.defensePenalty + sk.defense,
       armor: Math.max(0, (pet.armor || 0) - (fx.armorPenalty || 0) + sk.armor),

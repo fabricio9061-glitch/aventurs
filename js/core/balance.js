@@ -279,7 +279,7 @@
       p.hp = p.maxHp;
       p.mana = p.maxMana;
       const parts = [`+${g.maxHp} vida`];
-      // v3.253.0: precisión y defensa acotadas: suben 1 cada 2 niveles (Acotada.bono)
+      // v3.255.0: precisión y defensa acotadas: suben 1 cada 2 niveles (Acotada.bono)
       if (Acotada.bono(p.level) > Acotada.bono(p.level - 1)) parts.push('+1 precisión', '+1 defensa');
       if (g.damage) parts.push(`+${g.damage} daño`);
       if (g.maxMana) parts.push(`+${g.maxMana} maná`);
@@ -537,7 +537,7 @@
     return armor && armor.magic ? SPELL_WARD : 0;
   }
 
-  // ---------- v3.253.0: precisión y defensa acotadas ----------
+  // ---------- v3.255.0: precisión y defensa acotadas ----------
   // Pedido de Anibal ("hay que regular la precisión y la defensa"). Antes cada número crecía a su ritmo
   // (la precisión del héroe ~1,3 por nivel, su defensa ~0,7, la de las criaturas ~0,6) y el buen equipo
   // sumaba +8 de defensa: vos pegabas 75-95% y ellos 15-60%. Ahora todos suman la mitad del nivel,
@@ -604,7 +604,7 @@
       fit,
       mods,
       forge: fg,
-      // v3.253.0: precisión y defensa acotadas (Acotada): nivel/2 + raza + equipo con tope, así nadie queda intocable
+      // v3.255.0: precisión y defensa acotadas (Acotada): nivel/2 + raza + equipo con tope, así nadie queda intocable
       attack: Acotada.heroAttack(p, { gear: fit.atk + weaponPrec + acc('precision') + (bond.precision || 0) + ex.precision, temp: bm.precision, minus: fx.attackPenalty }),
       defense: Acotada.heroDefense(p, { gear: (armor && armor.dodge ? armor.dodge : 0) + acc('defense') + (bond.defense || 0) + ex.defense, temp: bm.defense, minus: pen('dodge') + fx.defensePenalty }),
       // v2.5: el ácido de las criaturas te baja la armadura

@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Jefes contra un héroe con todo (v3.253.0)
+   Aventurs — Jefes contra un héroe con todo (v3.255.0)
 
    Anibal: "las simulaciones con pociones, mascotas y todo eso, porque si no arrojan datos erróneos".
    Cada jefe contra 6 razas con 3 pociones de su nivel, el mejor accesorio de su nivel,

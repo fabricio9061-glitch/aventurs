@@ -1,4 +1,4 @@
-# Precisión y defensa acotadas (v3.253.0)
+# Precisión y defensa acotadas (v3.255.0)
 
 Aprobado por Anibal. Código: `A.Balance.Acotada` en `js/core/balance.js` (héroe y mascotas) y `js/data/seed-precision.js` (criaturas y jefes).
 
