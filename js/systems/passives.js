@@ -79,7 +79,7 @@
     dardo: { bonus: [1, 2, 3, 4, 5], prec: [0, 0, 1, 1, 2], rounds: 2 },
     espinas: { dmg: 1, every: 6 },         // Corteza espinosa (dríade): el que te pega de cerca se lastima
   };
-  // v3.235.0: Pedido de Anibal (equilibrar razas): con el tope 40 (= 50 viejo) las pasivas dejaban de crecer en el 17.
+  // vRAZAS: Pedido de Anibal (equilibrar razas): con el tope 40 (= 50 viejo) las pasivas dejaban de crecer en el 17.
   // Ahora hay un tramo cada 4 niveles hasta el 50 viejo (13 tramos). Los números de daño, cura o defensa siguen
   // creciendo con el mismo paso promedio que traían del 1 al 17; lo demás (porcentajes, usos, cuántos golpes) queda igual.
   const GROW = {
@@ -709,7 +709,7 @@
     fairyDust,
     // v3.3
     wolfRegen,
-    // v3.9 (dossier de razas) · v3.235.0: afuera se sigue viendo el tramo de 0 a 4; bandAll llega al 12
+    // v3.9 (dossier de razas) · vRAZAS: afuera se sigue viendo el tramo de 0 a 4; bandAll llega al 12
     band: band5, bandAll: band,
     frenzyOn, frenzyDamage, bloodCharge, bloodTurn, bloodInfo, startFrenzy,
     lunarTurn, lunarHealed, beastOn, beastDamage, lunarInfo,

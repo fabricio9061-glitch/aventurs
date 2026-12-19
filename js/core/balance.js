@@ -443,7 +443,7 @@
     }
     if (magicW) { out.blocked = true; out.note = `Es un arma mágica: solo la usan ${magicRacesTxt()}.`; return out; }
     if (type === 'warrior') {
-      out.dmg = 2 + Math.floor((lvl - 1) / 3); // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
+      out.dmg = 1 + Math.floor((lvl - 1) / 5); // vRAZAS: con 2 + 1 cada 3 niveles los guerreros ganaban 95% contra los jefes (los demás 30-67%) // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
       if (heavy) out.atk = 1;
       out.note = `Maestría con armas: +${out.dmg} de daño${out.atk ? ' y +1 de precisión' : ''}.`;
     }

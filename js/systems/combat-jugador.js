@@ -239,11 +239,16 @@
         }
       }
     }
+    // vRAZAS: Pedido de Anibal (equilibrar razas): en las técnicas de varios golpes, cada golpe repetido al mismo
+    // enemigo pega menos (contra un jefe solo, cinco golpes enteros lo bajaban en un turno). A distintos enemigos, igual.
+    const seen = new Map();
+    const repMult = (e) => { const n = seen.get(e) || 0; seen.set(e, n + 1); return A.Techniques.REPEAT[Math.min(n, A.Techniques.REPEAT.length - 1)]; };
+    if (T.strike && target) seen.set(target, 1);
     if (T.double) {
       for (let i = 0; i < (T.double.n || 2) && !c.result; i++) {
         const t = getTarget();
         if (!t) break;
-        playerStrike(c, p, t, { mult: T.double.mult || 1 });
+        playerStrike(c, p, t, { mult: (T.double.mult || 1) * repMult(t) });
       }
     }
     if (T.sweep) {
@@ -258,7 +263,7 @@
         const foes = hittableEnemies();
         if (!foes.length) break;
         const e = pickOne(foes);
-        const r = playerStrike(c, p, e, { mult: T.random.mult || 1 });
+        const r = playerStrike(c, p, e, { mult: (T.random.mult || 1) * repMult(e) });
         if (r && r.hit) statusOn(e, T.random.status);
       }
     }
