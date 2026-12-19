@@ -10,6 +10,14 @@ Anibal: "No me gusta que el juego me premie por hacer las cosas mal al explorar"
 - Se cambiaron los textos de las 27 opciones que antes premiaban al fallar (el pan duro del campamento, la miel de la colmena, el "premio consuelo" de la carrera, "te pagan igual" en la caravana, el cofre que se abría aunque fallaras, etc.), para que cuenten lo que pasa de verdad.
 - Golpear la tapa del cofre y fallar ya no te da +2: no te das cuenta de nada y elegís de nuevo sin bonus.
 
+## 3.248.0
+- Pedido de Anibal: la aguja da más tiempo (va y vuelve tres veces) y es más difícil según el golpe. Un ataque normal es Fácil. Ataque fuerte, técnicas, hechizos o apuntar a un punto vital o a las piernas es Medio. Si sumás dos de esas cosas, o es un hechizo de área, es Difícil: la aguja va más rápido y el dorado es más chico.
+- Pedido de Anibal, que el juego no premie hacerlo mal: el roce (frenar en el rojo o no frenar) ahora pega 40% menos en vez de 20%.
+- Pedido de Anibal: las criaturas ya no muestran en su tarjeta lo que van a hacer en su próximo turno.
+- El dorado y el verde cambian de lugar y de tamaño cada vez (más grandes o más chicos), y el rojo es lo que queda.
+- Apuntar al punto vital ahora dice "−3 · +35%" (−3 al dado para acertar, +35% de daño), y al pasar el mouse lo explica.
+- En grupo: actualicen los dos (F5).
+
 ## 3.247.1
 
 - Arreglo, Anibal: "en Casi aparecen 4 objetos de los cuales no tengo ninguno". En la forja, "Casi" mostraba las recetas de un solo material aunque no tuvieras nada de ese material. Ahora solo salen las que te faltan por un material y ya tenés algo para hacerlas.
