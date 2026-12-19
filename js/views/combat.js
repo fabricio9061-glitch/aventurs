@@ -551,14 +551,9 @@
 
   function headerHtml(c, frozen, snap) {
     return `
-      <header class="cb-header" data-sec="header">
-        <div class="cb-title">
-          ${icon('swords', 32, 'cb-title-icon')}
-          <span class="cb-title-text">Combate</span>
-          <span class="cb-round">Ronda ${c.round}</span>
-          ${fallenChip(c, snap)}
-        </div>
-        ${turnQueueHtml(c, frozen, snap)}
+      <header class="cb-header has-turnbar" data-sec="header">
+        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid }) : turnQueueHtml(c, frozen, snap)}
+        ${fallenChip(c, snap)}
       </header>`;
   }
 
