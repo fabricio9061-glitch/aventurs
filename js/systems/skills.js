@@ -1539,6 +1539,7 @@
       kind: 'skill', id: sk.id, name: sk.name || 'Habilidad', act: sk.act,
       what: breath ? 'toma aire' : (INTENT_KIND[sk.act] || 'habilidad'),
       hurts: breath ? 0 : (INTENT_HURTS[sk.act] || 0), melee: ['strike', 'multi', 'sweep'].includes(sk.act) && !sk.ranged,
+      resist: sk.act === 'debuff' && !sk.dispel && sk.status !== 'dispel' && sk.status !== 'manaburn', // v3.245.0: el anillo también sirve para resistirla
       big: !!o.big,
     };
   }

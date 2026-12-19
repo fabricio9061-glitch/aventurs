@@ -366,6 +366,10 @@
       addLog(c, 'system', { text: 'Suerte: sacaste un 1 y el dado se vuelve a tirar.', fx: { kind: 'passive', passive: 'suerte' } });
       roll = A.Utils.dice(20);
     }
+    // v3.245.0: el anillo también sirve para resistir: justo = resistís seguro; cerca = el mejor de dos dados
+    const gq = C.guardSave ? C.guardSave(c, enemy, p) : null;
+    if (gq === 'good') roll = Math.max(roll, A.Utils.dice(20));
+    else if (gq === 'perfect') roll = Math.max(roll, 1 + Math.round(20 * saveChance(enemy, opts.dcMod)));
     // necesitás sacar "need" o más: con 40% de que funcione, 9 o más (12 de 20 caras = 60% de resistir)
     const need = 1 + Math.round(20 * saveChance(enemy, opts.dcMod));
     const mod = 0;
@@ -433,6 +437,7 @@
   function hurtPet(c, enemy, dmg, opts = {}) {
     const pet = State().player.pet;
     if (!pet || pet.health <= 0) return 0;
+    if (C.guardCut && dmg > 0) dmg = C.guardCut(c, enemy, State().player, dmg, { pet: true }); // v3.245.0: en un ataque a todos, al cubrirte cubrís también a tu mascota
     const got = Math.max(0, Math.min(pet.health, dmg));
     pet.health -= got;
     addLog(c, 'enemy', {

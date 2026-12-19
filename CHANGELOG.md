@@ -11,6 +11,12 @@ Anibal: "hay que optimizar los botones" (el final de una escena de exploración)
 - En las opciones, "Ingenio +12" queda en una sola línea (Anibal: "no me gustó que se vaya el +12 para abajo"): la columna de la tirada es un poco más ancha.
 - Lo que suma cada escena a la bolsa ya viene con el multiplicador de la expedición, así que da igual que la cuenta de arriba.
 
+## 3.245.0
+- Pedido de Anibal: se saca el anillo para cubrirse a tiempo, porque era muy fácil parar los golpes y casi nunca te pegaban. Las criaturas vuelven a pegar como antes.
+- Siguen la aguja, lo que va a hacer cada criatura, la acción Cubrirse (te pegan la mitad hasta tu próximo turno) y los puntos débiles.
+- La aguja ahora también sale cuando usás técnicas y hechizos de daño, también los de área: si parás en el dorado pegan más fuerte a todos.
+- En grupo: actualicen los dos (F5).
+
 ## 3.244.0
 
 - Pedido de Anibal: **explorar ya no es solo tocar un botón.**
