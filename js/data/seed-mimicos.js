@@ -42,7 +42,7 @@
       text: 'En medio del paso hay un cofre cerrado, limpio, como si alguien lo hubiera dejado ahí recién. No hay huellas alrededor.',
       options: [
         { label: 'Abrirlo de una', ok: { text: 'La tapa se levanta sin esfuerzo. Adentro hay monedas y algo que brilla.', coins: 5, loot: 1 } },
-        { label: 'Forzar la cerradura con cuidado', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'La cerradura cede con un clic. Adentro, bien acomodado, hay un buen botín.', coins: 6, loot: 2, xp: 0.25 }, fail: { text: 'La cerradura te pellizca los dedos, pero al final se abre.', coins: 4, loot: 1, hurt: 0.08 } },
+        { label: 'Forzar la cerradura con cuidado', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'La cerradura cede con un clic. Adentro, bien acomodado, hay un buen botín.', coins: 6, loot: 2, xp: 0.25 }, fail: { text: 'La cerradura te pellizca los dedos y se traba para siempre. El cofre no se abre.', hurt: 0.08 } },
         { label: 'Dejarlo donde está', ok: { text: 'Un cofre limpio en medio de la nada no te convence. Seguís de largo.' } },
       ],
     });

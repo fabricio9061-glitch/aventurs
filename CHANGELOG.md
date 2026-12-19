@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.249.0
+
+Anibal: "No me gusta que el juego me premie por hacer las cosas mal al explorar".
+
+- Si una tirada de exploración sale mal, ya no da nada bueno: ni monedas, ni XP, ni objetos, ni comida, ni curarse. Lo malo (heridas, perder tiempo, la pelea) sigue igual. Lo controla `noReward()` en `js/systems/explore.js`, así que vale también para las escenas que se agreguen después.
+- Se cambiaron los textos de las 27 opciones que antes premiaban al fallar (el pan duro del campamento, la miel de la colmena, el "premio consuelo" de la carrera, "te pagan igual" en la caravana, el cofre que se abría aunque fallaras, etc.), para que cuenten lo que pasa de verdad.
+- Golpear la tapa del cofre y fallar ya no te da +2: no te das cuenta de nada y elegís de nuevo sin bonus.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.

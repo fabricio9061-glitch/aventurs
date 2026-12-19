@@ -263,7 +263,7 @@
     const btn = res.fight
       ? `${U().icon('swords', 22)}<span>${res.fight.surprise ? '¡Atacar primero!' : res.fight.ambush ? (sc.party ? '¡A defenderse!' : '¡Defenderte!') : '¡A pelear!'}</span>`
       : res.tame ? `${U().icon('paw', 22)}<span>${other ? 'Seguir' : 'Acercarte'}</span>`
-        : res.again ? `${U().icon('eye', 22)}<span>Decidir qué hacer (+2)</span>`
+        : res.again ? `${U().icon('eye', 22)}<span>Decidir qué hacer${res.againBonus ? ` (+${res.againBonus})` : ''}</span>`
           : res.next ? `${U().icon('compass', 22)}<span>Seguir la historia${res.nextBonus ? ` (+${res.nextBonus})` : ''}</span>` : `<span>${sc.stepsMax > 1 ? 'Terminar' : 'Seguir'}</span>`;
     // v3.3: las escenas de grupo ya vienen en plural: no se pasan a tercera persona
     const text = other && A.Persp && !res.plural ? A.Persp.third(res.text, other) : res.text;

@@ -53,7 +53,7 @@
       }
       return roll && roll.success
         ? { text: 'Suena a madera y nada más. Es un cofre común: ya podés abrirlo tranquilo.', study: true }
-        : { text: 'El golpe no suena a nada raro. Parece un cofre común.', study: true };
+        : { text: 'Le pegás mal a la tapa y no te das cuenta de nada. No sabés si es un cofre común o no.', study: true, studyBonus: 0 };
     }
     if (!sc.mimic || !opens(opt)) return null;
     if (roll && roll.success && opt.check && opt.check.stat === 'ingenio') {
