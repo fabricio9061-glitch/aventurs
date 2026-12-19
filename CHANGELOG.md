@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.251.0
+
+Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
+
+- **Los jefes y las criaturas apuntan mejor.** Tu defensa subía más rápido por nivel que la precisión de ellos, y cuanto más alto el nivel, más fallaban. Con buen equipo, un jefe te pegaba 1 de cada 5 golpes (la Hidra contra defensa 25: 20%).
+- Ahora, contra un héroe de su nivel con equipo común, un jefe pega ~60% de las veces, una criatura fuerte ~55%, una normal ~50% y una débil ~45%. Con buen equipo te pegan menos, así que la defensa sigue sirviendo. El daño de cada golpe no cambia.
+- La Hidra pasa de +8 a +11 de precisión: contra tu defensa 25 te pega 35% (antes 20%), y más cuando te estudia.
+- Las peleas son más difíciles: contra jefes, con 2 niveles más, se gana 52% en promedio (antes 68%).
+
 ## 3.250.0
 
 Pedido de Anibal: "mejora el sistema de turnos".
