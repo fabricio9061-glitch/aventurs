@@ -79,6 +79,22 @@
     dardo: { bonus: [1, 2, 3, 4, 5], prec: [0, 0, 1, 1, 2], rounds: 2 },
     espinas: { dmg: 1, every: 6 },         // Corteza espinosa (dríade): el que te pega de cerca se lastima
   };
+  // v3.235.0: Pedido de Anibal (equilibrar razas): con el tope 40 (= 50 viejo) las pasivas dejaban de crecer en el 17.
+  // Ahora hay un tramo cada 4 niveles hasta el 50 viejo (13 tramos). Los números de daño, cura o defensa siguen
+  // creciendo con el mismo paso promedio que traían del 1 al 17; lo demás (porcentajes, usos, cuántos golpes) queda igual.
+  const GROW = {
+    gigante: ['afterCrit'], certero: ['afterCrit'], roca: ['cut'], instinto: ['base', 'hurt'], nucleo: ['main', 'arc'],
+    metal: ['armor'], colmillos: ['frenzyDmg'], embestida: ['first', 'stagger'], hada: ['stagger', 'expose'],
+    llama: ['single', 'area'], orbital: ['others'], lobo: ['dmg', 'regen', 'cap'], sombras: ['poisonDmg', 'always'], dardo: ['bonus'],
+  };
+  const BANDS = 13;
+  for (const k of Object.keys(TUNE)) for (const f of Object.keys(TUNE[k])) {
+    const a = TUNE[k][f];
+    if (!Array.isArray(a) || a.length !== 5) continue;
+    const grow = (GROW[k] || []).includes(f) && typeof a[0] === 'number';
+    const slope = grow ? (a[4] - a[0]) / 4 : 0;
+    for (let b = 5; b < BANDS; b++) a.push(grow ? Math.round(a[4] + slope * (b - 4)) : a[4]);
+  }
   // v3.3: los estados malos que cuenta el Cazador de sombras
   const BAD_FX = ['poison', 'fire', 'bleed', 'blind', 'cold', 'curse', 'stun', 'shock', 'sleep'];
   const pctTxt = (x) => `${Math.round(x * 100)}%`;
@@ -191,7 +207,9 @@
   // v3.3
   /** v3.9: tramos de nivel del dossier de razas (v3.11: cinco, hasta el 20) */
   /** Tramo de nivel: 1-4 · 5-8 · 9-12 · 13-16 · 17-20 (v3.11: el tope subió a 20). */
-  function band(p) { const l = lvl(p); return Math.max(0, Math.min(4, Math.floor((l - 1) / 4))); }
+  function band(p) { const l = lvl(p); return Math.max(0, Math.min(BANDS - 1, Math.floor((l - 1) / 4))); }
+  /** El tramo de 0 a 4 (17+) para las escuelas y técnicas, que traen sus números en 5 tramos. */
+  function band5(p) { return Math.min(4, band(p)); }
   function shadowAmount(p) { return TUNE.sombras.mode === 'gradual' ? TUNE.sombras.bonusBand[band(p)] : TUNE.sombras.bonus + step(p, TUNE.sombras.every); }
   function shadowPoisonChance(p) { return TUNE.sombras.mode === 'gradual' ? TUNE.sombras.poison[band(p)] : TUNE.sombras.poisonOld; }
   function thornsAmount(p) { return TUNE.espinas.dmg + step(p, TUNE.espinas.every); }
@@ -691,8 +709,8 @@
     fairyDust,
     // v3.3
     wolfRegen,
-    // v3.9 (dossier de razas)
-    band,
+    // v3.9 (dossier de razas) · v3.235.0: afuera se sigue viendo el tramo de 0 a 4; bandAll llega al 12
+    band: band5, bandAll: band,
     frenzyOn, frenzyDamage, bloodCharge, bloodTurn, bloodInfo, startFrenzy,
     lunarTurn, lunarHealed, beastOn, beastDamage, lunarInfo,
     markOf, placeMark, consumeMark,
