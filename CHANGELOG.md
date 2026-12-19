@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.252.0
+- Pedido de Anibal: se saca la aguja ("no es fiel a D&D"). Atacar, las técnicas y los hechizos vuelven a ser con dados nomás, como antes.
+- Pedido de Anibal: se saca Apuntar (costado, cabeza, patas): siempre pegás el golpe de siempre.
+- Pedido de Anibal: se saca el botón Cubrirse de la pelea.
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
