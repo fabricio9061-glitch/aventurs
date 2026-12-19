@@ -1303,12 +1303,7 @@
             hint: tame.chance != null ? `${tame.chance}% de lograrlo` : 'no se puede',
             attrs: `data-tame-instance-id="${esc(tame.instanceId || '')}"`,
           }) : ''}
-          ${btn('cover', icon('shield', 32), 'Cubrirse', {
-            disabled: off,
-            title: 'Gastás el turno en cubrirte: hasta tu próximo turno, los golpes te pegan la mitad',
-            hint: 'Mitad de daño',
-            hint2: 'Hasta tu turno',
-          })}
+          ${'' /* v3.252.0, pedido de Anibal: se saca el botón Cubrirse */}
           ${c.duel ? btn('flee', icon('flag', 32) || icon('boot', 32), 'Rendirse', {
             disabled: off,
             cls: 'is-yield',
