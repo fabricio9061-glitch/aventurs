@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.230.0
+
+- Pedido de Anibal: el Demonio mayor es más fuerte que el Balrog. Pasa del nivel 11 al **38** (el Balrog queda en 36), con su vida, su daño, su Círculo de Invocación y su misión del 38.
+- Para no dejar sin jefes las misiones de nivel bajo, el **Kraken** vuelve al nivel **11** (es un animal enorme, no un dios). Del 1 al 20 queda un jefe cada uno o dos niveles.
+
 ## 3.229.0
 
 - Pedido de Anibal: los objetos nuevos no tenían dibujo. Ahora los 316 que faltaban tienen el suyo: armas, armaduras, materiales, trofeos y comida del Vacío, Nácar, el Jardín de los Titanes, El Otro Lado, el norte (Ginnungagap y Asgard), Camelot, el Infierno y el Espacio.

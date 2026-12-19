@@ -6,9 +6,10 @@
    lado de un dinosaurio. Ahora el nivel sale de qué tan peligroso es cada
    uno en su mito:
      1-20  bestias y monstruos (mundo base)
-     20-30 tierras perdidas (Isla Calavera, Camelot, Nácar), el Kraken y la Kitsune
+     20-30 tierras perdidas (Isla Calavera, Camelot, Nácar) y la Kitsune (el Kraken, un animal enorme, queda en 11 para no dejar sin jefes del 7 al 12)
      31-40 mitos: El Otro Lado, el Espacio y Marte, los Titanes,
-           el Balrog (un espíritu de fuego, de la misma raza que los magos) y la Tarrasca
+           el Balrog (un espíritu de fuego, de la misma raza que los magos),
+           el Demonio mayor (38: Anibal lo quiere arriba del Balrog) y la Tarrasca
      41-50 dioses y lo que los mata: los nórdicos (igual que antes), el Infierno,
            el Cielo, el Vacío, el Leviatán (solo Dios lo vence), Aurelion Sol
            (forja estrellas), y en el 50 Dios, Cthulhu, el Devorador de Mundos,
@@ -34,7 +35,7 @@
 
   // id: [nivel de antes, nivel nuevo]
   const CRIATURAS = {
-    balrog: [10,36], kraken: [10,20], tarrasca: [10,40], leviatan: [7,44], kyubi: [7,30], cthulhu: [10,50],
+    demonio_mayor: [11,38], balrog: [10,36], kraken: [10,11], tarrasca: [10,40], leviatan: [7,44], kyubi: [7,30], cthulhu: [10,50],
     devorador: [20,50], angel_coro: [21,43], arcangel: [22,44], principado: [22,44], potestad: [23,45],
     virtud: [23,46], dominacion: [24,46], trono: [24,47], querubin: [25,48], serafin: [25,49],
     gris: [21,33], dron: [21,33], medusa_estelar: [22,34], larva_colmena: [22,34], cazador_estelar: [22,34],
@@ -56,8 +57,8 @@
 
   // zonas: [nivel nuevo desde, hasta]
   const ZONAS = {
-    santuario_nueve_colas: [30,30], fosa_leviatan: [44,44], grieta_balrog: [36,36], cima_dragon: [45,45],
-    remolino_kraken: [20,20], altar_cthulhu: [50,50], cubil_tarrasca: [40,40], trono_vacio: [50,50],
+    circulo_infernal: [38,38], santuario_nueve_colas: [30,30], fosa_leviatan: [44,44], grieta_balrog: [36,36], cima_dragon: [45,45],
+    remolino_kraken: [11,11], altar_cthulhu: [50,50], cubil_tarrasca: [40,40], trono_vacio: [50,50],
     puertas_cielo: [43,44], salones_luz: [44,46], empireo: [46,49], camino_estrellas: [33,34],
     luna_rota: [33,36], nave_nodriza: [35,37], rio_estigia: [41,42], circulo_pecados: [42,44],
     ciudad_dite: [44,45], cuna_sol: [50,50], nucleo_colmena: [37,37], trono_satanas: [49,49],
@@ -78,7 +79,7 @@
 
   // equipo propio de los jefes que se movieron (y la tienda del Faro): [de, a]
   const EQUIPO = {
-    lamento_helado: [10, 20], hoja_estrellas: [19, 45],
+    lamento_helado: [10, 11], hoja_estrellas: [19, 45],
     cetro_vacio: [20, 50], coraza_ancestral: [20, 50], fin_del_mundo: [20, 50], manto_vacio: [20, 50],
     arco_nhalia: [22, 47], manto_nhalia: [22, 47], arpon_ommoth: [24, 49], piel_ommoth: [24, 49],
     hoja_silencio: [25, 50], manto_silencio: [25, 50],
@@ -119,7 +120,7 @@
     cthulhu: { dmg: 0.45, armor: -10 }, devorador: { dmg: 0.75, summonHp: 0.35 }, dios: { dmg: 0.75, armor: -4, summonHp: 0.2 },
     primer_silencio: { dmg: 0.9 }, ojo_universo: { dmg: 0.92 }, satanas: { dmg: 0.9 }, ommoth: { dmg: 0.92 },
     mente_colmena: { dmg: 0.9 }, pecado_avaricia: { dmg: 0.9 },
-    balrog: { hp: 1.1 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
+    balrog: { hp: 1.1 }, demonio_mayor: { hp: 1.15 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
   };
   for (const e of S.enemies || []) {
     const a = AJUSTE[e.id];
