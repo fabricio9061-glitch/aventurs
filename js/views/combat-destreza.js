@@ -62,7 +62,11 @@
   }
 
   // ---------- D. Dónde pegar ----------
+  // v3.252.0, pedido de Anibal: "quitar el sistema de apuntado y dejar solo la barra".
+  // Apagado: siempre se pega al costado (el golpe de siempre) y no se muestran los botones.
+  const AIM_ON = false;
   function currentAim() {
+    if (!AIM_ON) return 'lado';
     const c = A.State.combat;
     if (!c || c.id !== aimCombat) { aimCombat = c ? c.id : null; aimSel = 'lado'; }
     return aimSel;
@@ -70,7 +74,7 @@
   function setAim(id) { currentAim(); if (A.Destreza && A.Destreza.AIM[id]) aimSel = id; }
   /** La columnita de dónde pegar (va adentro de la barra, al lado de Atacar). */
   function aimHtml(target, off) {
-    if (!target || !A.Combat.aimsFor) return '';
+    if (!AIM_ON || !target || !A.Combat.aimsFor) return '';
     const sel = currentAim();
     const keys = ['Q', 'W', 'E'];
     const ics = { lado: 'shield', vital: 'target', freno: 'boot' };

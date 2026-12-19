@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.252.0
+- Pedido de Anibal: se saca Apuntar (costado, cabeza, patas). Ahora el ataque es solo la aguja: parás en el dorado y pegás más fuerte.
+- La aguja sigue siendo Fácil en el ataque normal, Medio en el golpe fuerte, técnicas y hechizos, y Difícil en los hechizos de área.
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
