@@ -139,7 +139,7 @@
   A.Seed.spells = (A.Seed.spells || []).concat(SPELLS);
 
   // ---- Técnicas (las razas que pelean con energía) ----
-  const pct = (m) => `${Math.round(m * 100)}%`;
+  const pct = (m) => `${Math.round(A.Balance.techMult(m) * 100)}%`; // v3.236.0: con el ajuste de las técnicas
   const prone = (chance) => ({ type: 'prone', chance, turns: 1 });
   const T = (o) => Object.assign({ ai: 'always' }, o);
   A.Seed.techAlto = {

@@ -81,7 +81,7 @@
   const ZAP = [2, 3, 4, 5, 6];
   const PREY = [1, 2, 2, 3, 3];
   const HUNT = [2, 2, 3, 3, 4];
-  const pct = (x) => `${Math.round(x * 100)}%`;
+  const pct = (x) => `${Math.round(A.Balance.techMult(x) * 100)}%`; // v3.236.0: con el ajuste de las técnicas
   const DISC = {
     enano: [
       { id: 'muralla_piedra', rank: 5, name: 'Muralla de piedra', icon: 'shield', cd: 4, ai: 'always',
@@ -278,11 +278,11 @@
   // ---------- v3.64.0: energía de los guerreros (como el maná de los demás) ----------
   // Cada pelea arranca llena; vuelve un poco al empezar cada turno tuyo. Las disciplinas la gastan
   // (lo mismo que su espera), así en las peleas largas el guerrero también se cansa.
-  const ENERGY = { base: 8, perLevels: 8, regen: 1, regenEvery: 99 }; // vRAZAS: perLevels 4 -> 8 (con 20 de energía en el 40 tiraban 4 técnicas grandes de entrada y ganaban 95% contra los jefes)
+  const ENERGY = { base: 8, perLevels: 8, regen: 1, regenEvery: 99, start: 0.5 }; // v3.236.0: perLevels 4 -> 8 (con 20 de energía en el 40 tiraban 4 técnicas grandes de entrada y ganaban 95% contra los jefes)
   function energyMax(p) { const l = A.Balance.Tope.effLevel(p); return ENERGY.base + Math.floor(l / ENERGY.perLevels); }
   function energyRegen(p) { const l = A.Balance.Tope.effLevel(p); return ENERGY.regen + Math.floor((l - 1) / ENERGY.regenEvery); }
   function hasEnergy(p) { return !!(p && A.Balance && A.Balance.classOf(p) === 'warrior'); }
-  function energyOf(c, p) { if (!c || !hasEnergy(p)) return 0; return c.energy == null ? energyMax(p) : c.energy; }
+  function energyOf(c, p) { if (!c || !hasEnergy(p)) return 0; return c.energy == null ? Math.ceil(energyMax(p) * (ENERGY.start || 1)) : c.energy; } // v3.236.0: arrancás con la mitad
   function costOf(t) { return t ? (t.cost != null ? t.cost : t.cd || 0) : 0; }
   function spendEnergy(c, p, n) { c.energy = Math.max(0, energyOf(c, p) - n); }
   /** Al empezar tu turno (lo llama combat-turnos). Devuelve lo que recuperaste. */
@@ -306,7 +306,7 @@
   function waitOf(c, id) { return c && c.techCd ? (c.techCd[id] || 0) : 0; }
   function setWait(c, t) { if (!c.techCd) c.techCd = {}; c.techCd[t.id] = t.cd; }
   /** Para la pantalla: { id, name, icon, text, rank, cd, wait, ready } */
-  // vRAZAS: los golpes repetidos al mismo enemigo en una técnica (el primero entero, después 70%, 50% y 35%)
+  // v3.236.0: los golpes repetidos al mismo enemigo en una técnica (el primero entero, después 70%, 50% y 35%)
   const REPEAT = [1, 0.7, 0.5, 0.35];
   const REPEAT_TXT = ' Al mismo enemigo, cada golpe repetido pega menos (70%, 50% y después 35%).';
   function techText(t, b) { return t.text(b) + (t.double || t.random ? REPEAT_TXT : ''); }

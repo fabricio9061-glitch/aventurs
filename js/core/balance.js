@@ -427,6 +427,12 @@
    *   híbrido: las comunes, sin ventajas (su magia sale de pegar)
    *   mago: solo las de mago; le suman poder mágico
    */
+  /** v3.236.0: Pedido de Anibal (equilibrar razas): lo que una técnica de guerrero pega de más sobre un golpe normal
+   *  queda en el 40% (un golpe al 200% pasa a 140%; al 100% o menos no cambia). Los textos muestran el número nuevo. */
+  const TECH_EXTRA = 0.4;
+  const HYBRID_EVERY = 6; // v3.236.0: media maestría de los híbridos (+1, y +1 cada 6 niveles)
+  function techMult(m) { m = +m || 1; return m > 1 ? Math.round((1 + (m - 1) * TECH_EXTRA) * 100) / 100 : m; }
+
   function weaponFit(p, weapon) {
     const type = classOf(p);
     const lvl = Tope.effLevel(p); // v3.232.0
@@ -443,9 +449,14 @@
     }
     if (magicW) { out.blocked = true; out.note = `Es un arma mágica: solo la usan ${magicRacesTxt()}.`; return out; }
     if (type === 'warrior') {
-      out.dmg = 1 + Math.floor((lvl - 1) / 5); // vRAZAS: con 2 + 1 cada 3 niveles los guerreros ganaban 95% contra los jefes (los demás 30-67%) // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
+      out.dmg = 1 + Math.floor((lvl - 1) / 5); // v3.236.0: con 2 + 1 cada 3 niveles los guerreros ganaban 95% contra los jefes (los demás 30-67%) // v3.62.0: más maestría (antes 1 + 1 cada 4 niveles): reemplaza al Golpe fuerte
       if (heavy) out.atk = 1;
       out.note = `Maestría con armas: +${out.dmg} de daño${out.atk ? ' y +1 de precisión' : ''}.`;
+    } else if (type === 'hybrid') {
+      // v3.236.0: Pedido de Anibal (equilibrar razas): los híbridos pelean con arma y magia, y contra los jefes
+      // quedaban 20 puntos abajo. Ahora tienen media maestría: algo de daño extra con las armas comunes.
+      out.dmg = 1 + Math.floor((lvl - 1) / HYBRID_EVERY);
+      out.note = `Arma y magia: +${out.dmg} de daño con el arma.`;
     }
     return out;
   }
@@ -971,6 +982,7 @@
 
   A.Balance = {
     Tope,
+    techMult, TECH_EXTRA,
     get MAX_LEVEL() { return maxLevel(); }, // v3.232.0: 40 desde que se renumera el contenido
     PARTY,
     BOSS,

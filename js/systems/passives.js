@@ -36,8 +36,8 @@
     // (hasta v3.10) blindaje 1 (2 desde nv 6): v3.11 lo saca (el dossier pide no sumar dos pasivas).
     // v3.11: armadura por tramo (medido: desde el nivel 9 quedaba 8 a 11 puntos abajo de los otros guerreros)
     metal: { armor: [0, 0, 1, 2, 3], shield: [0, 0], shieldLevel: 6 },
-    determinacion: { keep: 0.2 },         // Determinación: con cuánta vida quedás (parte de la máxima; 0 = con 1)
-    sangre: { chance: 0.33 },              // Sangre de dragón: chance de prender fuego al pegar
+    determinacion: { keep: 0.35 }, // v3.236.0: 35% (era 20%)         // Determinación: con cuánta vida quedás (parte de la máxima; 0 = con 1)
+    sangre: { chance: 0.4 }, // v3.236.0: 40% (era uno de cada 3)              // Sangre de dragón: chance de prender fuego al pegar
     // v3.0
     // v3.9 (dossier de razas): Sed de sangre — Frenesí vampírico. Robo de vida por tramo de nivel
     // (1-4 · 5-8 · 9-10); 3 golpes de arma que hacen daño = Frenesí en tus 2 turnos siguientes.
@@ -50,7 +50,7 @@
     embestida: { first: [4, 5, 6, 7, 8], stagger: [1, 2, 2, 3, 3], prec: [2, 2, 2, 3, 3] },
     // Polvo de hada: al empezar, una criatura (no jefe) se duerme. v3.11 (dossier): además, una vez por ronda,
     // tu hechizo de daño marea a su blanco (menos precisión en su próximo ataque; en nv 9, también menos defensa)
-    hada: { turns: 1, stagger: [1, 2, 2, 3, 3], expose: [0, 0, 1, 1, 2] },
+    hada: { turns: 1, stagger: [1, 2, 2, 3, 3], expose: [0, 0, 1, 1, 2], vs: [4, 5, 6, 8, 9] }, // v3.236.0: vs = tus hechizos le pegan más a lo que está mareado o dormido
     // v3.11 (dossier): Bendición divina: al empezar cada ronda, una luz protege al más herido del grupo
     bendicion: { absorb: [1, 2, 3, 4, 5], uses: [2, 3, 3, 4, 4] },
     // v3.223.0: Luz que juzga: lo que frena la luz del ángel (Bendición y escudos de luz) le pega al que golpeó.
@@ -62,7 +62,7 @@
     // v3.11 (dossier): Apoyo orbital (alienígena; el id sigue siendo "mente_expansiva"): la nave nodriza bombardea
     // con tu hechizo de daño: tu blanco (dado) y cada una de las demás (fijo). Después espera 3 turnos tuyos.
     // v3.25.1: además suma una parte de tu poder mágico (crece con el nivel y con tu arma de mago): mitad al blanco, un tercio a las demás
-    orbital: { main: ['1d3', '1d6', '1d8', '1d10', '2d6'], others: [1, 2, 2, 3, 3], wait: 3, powMain: 0.5, powOthers: 1 / 3 }, // (medido: con 1d4 en el nivel 1 ganaba 15 puntos más)
+    orbital: { main: ['1d3', '1d6', '1d8', '1d10', '2d6', '2d8', '3d6', '3d8', '4d6', '4d8', '5d6', '5d8', '6d6'], others: [1, 2, 2, 3, 3], wait: [3, 3, 3, 3, 2], powMain: [0.5, 0.5, 0.75, 0.75, 1], powOthers: 1 / 3 }, // v3.236.0: desde el 17 espera 2 (era 3), todo tu poder al blanco (era la mitad) y el dado sigue creciendo // (medido: con 1d4 en el nivel 1 ganaba 15 puntos más)
     // v3.3: razas nuevas
     // v3.9 (dossier): Sangre lunar (licántropo): 2 turnos en forma bestial y 1 normal, y así.
     // En forma bestial: +daño con arma y vida al empezar el turno, con un tope por pelea (no se cura toda).
@@ -77,14 +77,14 @@
     sombras: { mode: 'actual', poison: [0.3, 0.4, 0.5, 0.5, 0.5], bonusBand: [1, 2, 3, 4, 5], bonus: 3, every: 4, poisonOld: 0.6, poisonDmg: [1, 1, 2, 2, 3], always: [0, 1, 1, 2, 2] },
     // v3.9 (dossier): Dardo arcano (humano) marca al blanco: tu próximo golpe con arma que le acierta hace más daño
     dardo: { bonus: [1, 2, 3, 4, 5], prec: [0, 0, 1, 1, 2], rounds: 2 },
-    espinas: { dmg: 1, every: 6 },         // Corteza espinosa (dríade): el que te pega de cerca se lastima
+    espinas: { dmg: 1, every: 6, from: 17, perLevels: 1 }, // v3.236.0: desde el 17, +1 por nivel (con el tope 40 ya no servía contra los jefes)         // Corteza espinosa (dríade): el que te pega de cerca se lastima
   };
-  // vRAZAS: Pedido de Anibal (equilibrar razas): con el tope 40 (= 50 viejo) las pasivas dejaban de crecer en el 17.
+  // v3.236.0: Pedido de Anibal (equilibrar razas): con el tope 40 (= 50 viejo) las pasivas dejaban de crecer en el 17.
   // Ahora hay un tramo cada 4 niveles hasta el 50 viejo (13 tramos). Los números de daño, cura o defensa siguen
   // creciendo con el mismo paso promedio que traían del 1 al 17; lo demás (porcentajes, usos, cuántos golpes) queda igual.
   const GROW = {
-    gigante: ['afterCrit'], certero: ['afterCrit'], roca: ['cut'], instinto: ['base', 'hurt'], nucleo: ['main', 'arc'],
-    metal: ['armor'], colmillos: ['frenzyDmg'], embestida: ['first', 'stagger'], hada: ['stagger', 'expose'],
+    gigante: ['afterCrit'], certero: ['afterCrit'], roca: ['cut'], instinto: ['base', 'hurt'],
+    colmillos: ['frenzyDmg'], embestida: ['first', 'stagger'], hada: ['stagger', 'expose', 'vs'],
     llama: ['single', 'area'], orbital: ['others'], lobo: ['dmg', 'regen', 'cap'], sombras: ['poisonDmg', 'always'], dardo: ['bonus'],
   };
   const BANDS = 13;
@@ -124,7 +124,7 @@
     },
     sangre_dragon: {
       name: 'Sangre de dragón', icon: 'fire',
-      text: () => `Tus golpes prenden fuego al enemigo ${oneIn(TUNE.sangre.chance).replace(/^uno/, 'una')} veces. El fuego no te hace nada.`,
+      text: () => `Tus golpes prenden fuego al enemigo ${freqTxt(TUNE.sangre.chance)}. El fuego no te hace nada.`,
     },
     piel_roca: {
       name: 'Piel de roca', icon: 'shield',
@@ -159,7 +159,7 @@
     },
     mente_expansiva: { // v3.11: Apoyo orbital (el id sigue siendo "mente_expansiva")
       name: 'Apoyo orbital', icon: 'signal',
-      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}${T.powMain ? ' + la mitad de tu poder mágico' : ''}) y a cada una de las demás criaturas (${T.others[b]}${T.powOthers ? ' + un tercio de tu poder mágico' : ''}). Después tarda ${NUM[T.wait] || T.wait} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que las otras razas con armas mágicas.`; },
+      text: (p) => { const b = band(p); const T = TUNE.orbital; return `Tu nave nodriza te cuida desde el cielo: cuando lanzás un hechizo de daño, bombardea a tu blanco (${T.main[b]}${{ 1: ' + tu poder mágico', 0.75: ' + tres cuartos de tu poder mágico', 0.5: ' + la mitad de tu poder mágico' }[T.powMain[b]] || ''}) y a cada una de las demás criaturas (${T.others[b]}${T.powOthers ? ' + un tercio de tu poder mágico' : ''}). Después tarda ${NUM[T.wait[b]] || T.wait[b]} turnos tuyos en volver a disparar. Además recuperás un poco más de maná que las otras razas con armas mágicas.`; },
     },
     llama_interior: {
       name: 'Llama interior', icon: 'fireball',
@@ -180,7 +180,7 @@
     },
     polvo_hada: {
       name: 'Polvo de hada', icon: 'stars',
-      text: (p) => { const b = band(p); const T = TUNE.hada; return `Al empezar cada pelea, una de las criaturas (nunca un jefe) se queda dormida y pierde su primer turno. Además, una vez por ronda, tu hechizo de daño marea a su blanco: −${T.stagger[b]} de precisión en su próximo ataque${T.expose[b] ? ` y −${T.expose[b]} de defensa hasta su turno` : ''}.`; },
+      text: (p) => { const b = band(p); const T = TUNE.hada; return `Al empezar cada pelea, una de las criaturas (nunca un jefe) se queda dormida y pierde su primer turno. Además, una vez por ronda, tu hechizo de daño marea a su blanco: −${T.stagger[b]} de precisión en su próximo ataque${T.expose[b] ? ` y −${T.expose[b]} de defensa hasta su turno` : ''}. Tus hechizos le hacen +${T.vs[b]} a las criaturas mareadas o dormidas (también a los jefes).`; },
     },
     // v3.3: razas nuevas
     sangre_lobo: { // v3.9: Sangre lunar (antes Sangre de lobo)
@@ -212,7 +212,7 @@
   function band5(p) { return Math.min(4, band(p)); }
   function shadowAmount(p) { return TUNE.sombras.mode === 'gradual' ? TUNE.sombras.bonusBand[band(p)] : TUNE.sombras.bonus + step(p, TUNE.sombras.every); }
   function shadowPoisonChance(p) { return TUNE.sombras.mode === 'gradual' ? TUNE.sombras.poison[band(p)] : TUNE.sombras.poisonOld; }
-  function thornsAmount(p) { return TUNE.espinas.dmg + step(p, TUNE.espinas.every); }
+  function thornsAmount(p) { const T = TUNE.espinas; return T.dmg + step(p, T.every) + Math.floor(Math.max(0, lvl(p) - (T.from || 99)) / (T.perLevels || 1)); }
 
   // ---------- Consultas ----------
   function raceOf(p) {
@@ -611,17 +611,18 @@
     if (!c || !has(p, 'mente_expansiva')) return null;
     const s = orbitalState(c, p);
     if (s.wait > 0) return null;
-    s.wait = TUNE.orbital.wait;
+    s.wait = TUNE.orbital.wait[band(p)];
     s.shots += 1;
     const b = band(p);
-    const add = orbitalPower(power);
+    const add = orbitalPower(power, p);
     return { main: TUNE.orbital.main[b], mainAdd: add.main, others: TUNE.orbital.others[b] + add.others };
   }
   /** v3.25.1: lo que suma tu poder mágico a la nave ({ main, others }). */
-  function orbitalPower(power) {
+  function orbitalPower(power, p) {
     const T = TUNE.orbital;
     const pow = Math.max(0, power || 0);
-    return { main: Math.floor(pow * (T.powMain || 0)), others: Math.floor(pow * (T.powOthers || 0)) };
+    const pm = Array.isArray(T.powMain) ? T.powMain[p ? band(p) : 4] : T.powMain;
+    return { main: Math.floor(pow * (pm || 0)), others: Math.floor(pow * (T.powOthers || 0)) };
   }
   /** Al empezar tu turno, la nave se recarga un poco. */
   function orbitalTurn(c, p) { if (c && has(p, 'mente_expansiva')) { const s = orbitalState(c, p); if (s.wait > 0) s.wait -= 1; } }
@@ -678,6 +679,13 @@
     return { stagger: TUNE.hada.stagger[b], expose: TUNE.hada.expose[b] };
   }
 
+  /** v3.236.0: Polvo de hada: daño extra de tus hechizos contra lo que está mareado o dormido. */
+  const FAIRY_FX = ['stagger', 'sleep'];
+  function fairyVs(p, target) {
+    if (!has(p, 'polvo_hada') || !target) return 0;
+    return (target.effects || []).some((e) => FAIRY_FX.includes(e.type) && (e.turns == null || e.turns > 0)) ? TUNE.hada.vs[band(p)] : 0;
+  }
+
   A.Passives = {
     TUNE,
     LIST,
@@ -709,7 +717,7 @@
     fairyDust,
     // v3.3
     wolfRegen,
-    // v3.9 (dossier de razas) · vRAZAS: afuera se sigue viendo el tramo de 0 a 4; bandAll llega al 12
+    // v3.9 (dossier de razas) · v3.236.0: afuera se sigue viendo el tramo de 0 a 4; bandAll llega al 12
     band: band5, bandAll: band,
     frenzyOn, frenzyDamage, bloodCharge, bloodTurn, bloodInfo, startFrenzy,
     lunarTurn, lunarHealed, beastOn, beastDamage, lunarInfo,
@@ -725,7 +733,7 @@
     rushBonus, rushStagger, rushPrec,
     orbitalFire, orbitalTurn, orbitalInfo, orbitalPower,
     blessRound, blessOn, blessLeft,
-    fairyHex,
+    fairyHex, fairyVs,
     ingenioUse, ingenioExtraLeft, baseCost,
   };
 })(window.Aventurs);
