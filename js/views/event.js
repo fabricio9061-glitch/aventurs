@@ -229,7 +229,7 @@
     const who = r.byHid ? (other ? `Lo intenta ${other}, el más hábil · ` : 'Lo intentás vos, el más hábil · ') : other ? `${other} · ` : '';
     // la ayuda ya está sumada en r.mod: se muestra aparte (dado + bonus + ayuda)
     const base = r.mod - (r.help || 0) - (r.skill || 0);
-    // v3.243.0: lo que sumó (o restó) la prueba
+    // v3.244.0: lo que sumó (o restó) la prueba
     const sk = r.skill ? (r.skill > 0 ? ` + ${r.skill} de la prueba` : ` - ${-r.skill} de la prueba`) : '';
     const sum = `${base > 0 ? ` + ${base}` : base < 0 ? ` - ${-base}` : ''}${r.help ? ` + ${r.help} de ayuda` : ''}${sk}`;
     const verdict = r.d === 20 ? '¡Veinte natural!' : r.d === 1 ? 'Uno natural...'
@@ -390,7 +390,7 @@
         overlay.querySelectorAll('[data-scene-opt]').forEach((x) => { x.disabled = true; });
         const ref = b.dataset.sceneOpt;
         const key = /^\d+$/.test(ref) ? Number(ref) : ref;
-        // v3.243.0: la tirada se juega: primero la prueba, y lo que saca se suma al dado
+        // v3.244.0: la tirada se juega: primero la prueba, y lo que saca se suma al dado
         const idx = A.Explore.optionIndex(sc, key);
         const opt = idx >= 0 ? sc.options[idx] : null;
         const host = overlay.querySelector('.enc-actions');
@@ -418,7 +418,7 @@
         if (o) A.Explore.choose(o.key || idx, { force: true });
       });
     }
-    // v3.243.0: el dado rueda y cae, y lo que ganaste vuela a la mochila
+    // v3.244.0: el dado rueda y cae, y lo que ganaste vuela a la mochila
     if (sc && sc.stage === 'result' && sc.result) {
       const rk = `${sc.regionId}|${sc.title}|${sc.stepNo || 1}|${sc.result.label}|${sc.result.text}`;
       if (A.Dado) A.Dado.play(overlay, rk);

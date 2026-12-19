@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Mímicos: cofres que muerden (v3.243.0)
+   Aventurs — Mímicos: cofres que muerden (v3.244.0)
 
    Pedido de Anibal. Al explorar, algunos cofres son mímicos:
      - "Un cofre solo" (seed-mimicos.js): 35% de que sea uno;

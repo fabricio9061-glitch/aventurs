@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Escena viva (v3.243.0)
+   Aventurs — Escena viva (v3.244.0)
 
    La escena de explorar pasa sobre el fondo de la zona: tu héroe está
    ahí, lo que encontraste también, el dado rueda y cae, y lo que ganás

@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Expedición: seguir explorando o volver (v3.243.0)
+   Aventurs — Expedición: seguir explorando o volver (v3.244.0)
 
    Pedido de Anibal: que explorar no sea solo tocar un botón.
    Explorar seguido en la misma zona arma una expedición:

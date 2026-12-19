@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.243.0
+## 3.244.0
 
 - Pedido de Anibal: **explorar ya no es solo tocar un botón.**
 - **La tirada se juega**: antes del dado hacés una prueba corta según lo que elegiste, y suma hasta +4 (o resta si te pasás):

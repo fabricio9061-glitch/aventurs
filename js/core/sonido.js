@@ -1716,7 +1716,7 @@
   }
   if (A.Bus) A.Bus.on('player:leveled', () => jingle('level'));
 
-  // v3.243.0: sonidos de las escenas al explorar (dado, premio, pista, prueba)
+  // v3.244.0: sonidos de las escenas al explorar (dado, premio, pista, prueba)
   function scene(kind) {
     if (!ready()) return;
     const t = ctx.currentTime + 0.03;

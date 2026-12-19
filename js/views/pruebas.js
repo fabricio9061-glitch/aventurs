@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — La tirada se juega (v3.243.0)
+   Aventurs — La tirada se juega (v3.244.0)
 
    Antes del dado de una escena hacés una prueba corta según lo que
    elegiste. Lo que sacás se suma a la tirada (de −2 a +4):

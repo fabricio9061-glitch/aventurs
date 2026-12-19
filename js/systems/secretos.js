@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Secretos de cada zona (v3.243.0)
+   Aventurs — Secretos de cada zona (v3.244.0)
 
    Pedido de Anibal: que explorar tenga para qué.
    Cada zona de peligro esconde tres cosas: un tesoro, una guarida

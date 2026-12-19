@@ -196,7 +196,7 @@
     ala_sol: { kind: 'active', name: 'Ala de sol', icon: 'sun', cd: 4, act: 'strike', onHit: { type: 'fire', save: 'agilidad', turns: 2 }, fail: 'Te prendés fuego.', resist: 'Te apagás a tiempo.', text: 'Te pega con un ala que quema como el sol: si no lo resistís, te prendés fuego por 2 turnos.', hit: ['{E} te pega con un ala ardiente: {d} de daño.'], miss: ['{E} lo intenta, pero no te alcanza.'], own: ['{P} pega a {e} con un ala ardiente: {d} de daño.'] },
     pinza_titan: { kind: 'active', name: 'Pinza titánica', icon: 'lock', cd: 4, act: 'strike', mult: 1.2, onHit: { type: 'shred', save: 'agilidad', turns: 2 }, fail: 'Te rompe la armadura (−2).', resist: 'La armadura aguanta.', text: 'Te agarra con una pinza del tamaño de una puerta: más daño, si no lo resistís, te rompe la armadura (−2) por 2 turnos.', hit: ['{E} te agarra con su pinza enorme: {d} de daño.'], miss: ['{E} lo intenta, pero no te alcanza.'], own: ['{P} agarra a {e} con su pinza: {d} de daño.'] },
     isla: { kind: 'active', name: 'Ser una isla', icon: 'shield', cd: 6, act: 'guard', value: 5, turns: 2, text: 'Se queda quieta como una isla: +5 de defensa por 2 turnos, y ataca igual.' },
-    // v3.243.0: los mímicos (pedido de Anibal), cada uno con lo suyo
+    // v3.244.0: los mímicos (pedido de Anibal), cada uno con lo suyo
     tapa_dientes: { kind: 'active', name: 'Tapa con dientes', icon: 'lock', cd: 4, act: 'strike', mult: 1.2, onHit: { type: 'grab', save: 'fuerza', turns: 2 }, fail: 'Quedás atrapado entre la tapa y la caja.', resist: 'Sacás la mano a tiempo.', text: 'Se abre de golpe y cierra la tapa sobre vos: más daño, si no lo resistís, quedás atrapado (−2 de precisión) por 2 turnos.', hit: ['{E} se abre de golpe y te cierra la tapa encima: {d} de daño.'], miss: ['{E} cierra la tapa en el aire.'], own: ['{P} le cierra la tapa encima a {e}: {d} de daño.'] },
     cerrojo_hierro: { kind: 'active', name: 'Echar el cerrojo', icon: 'shield', cd: 4, act: 'guard', value: 6, turns: 1, text: 'Se cierra con cerrojo y aguanta como una caja fuerte: +6 de defensa hasta su próximo turno, y muerde igual.' },
     brillo_codicia: { kind: 'active', name: 'Brillo de codicia', icon: 'coin', cd: 5, act: 'debuff', save: 'ingenio', status: 'stun', turns: 1, text: 'Abre apenas la tapa y deja ver oro: si no lo resistís, te quedás mirándolo y perdés tu próximo turno.', use: ['{E} abre apenas la tapa: adentro brilla un montón de oro.'], fail: 'No podés dejar de mirar el oro: perdés tu próximo turno.', resist: 'Sabés que es una trampa.' },
@@ -420,7 +420,7 @@
     cangrejo_titan: 'pinza_titan',
     tortuga_isla: 'isla',
     cria_abismo: 'mordida_cria',
-    // v3.243.0: los mímicos
+    // v3.244.0: los mímicos
     mimico: 'tapa_dientes',
     mimico_hierro: 'cerrojo_hierro',
     mimico_dorado: 'brillo_codicia',

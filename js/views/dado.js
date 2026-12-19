@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — El dado de las escenas (v3.243.0)
+   Aventurs — El dado de las escenas (v3.244.0)
 
    Anibal: "el dado está feo". Un D20 limpio: una cara, un solo número
    grande, sin números chiquitos pintados debajo. Rueda, rebota y cae

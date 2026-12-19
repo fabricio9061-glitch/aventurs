@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Seed: mímicos (v3.243.0)
+   Aventurs — Seed: mímicos (v3.244.0)
 
    Pedido de Anibal: "estaría bueno agregar mímicos".
    Cofres que en realidad son criaturas. No aparecen solos en la zona:
