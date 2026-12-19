@@ -31,7 +31,10 @@
     'potestad', 'virtud', 'dominacion', 'mente_colmena',
     'ysera',
   ]);
-  const PROPER = new Set(['brightwing', 'alamuerte', 'dios', 'satanas', 'ysera', 'volibear', 'aurelion_sol']);
+  const PROPER = new Set(['brightwing', 'alamuerte', 'dios', 'satanas', 'ysera', 'volibear', 'aurelion_sol',
+    'cthulhu', 'ratatoskr', 'freyr', 'sindri', 'heimdall', 'odin']); // v3.236.0: "Odín levanta la lanza", no "El odín"
+  // v3.236.0: los jefes con nombre y apodo ("Thalvorn, la Marea Negra") también son nombre propio
+  const properId = (id) => { if (PROPER.has(id)) return true; const d = A.Data && A.Data.getById ? A.Data.getById('enemies', id) : null; return !!(d && d.category === 'boss' && /, /.test(d.name || '')); };
   // v3.0: femeninas que empiezan con "a" tónica llevan "el"/"un" (el hada, un hada), pero siguen siendo "la" de pronombre
   const ART_EL = new Set(['hada_traviesa']);
   function artOf(id) { return FEM.has(id) && !ART_EL.has(id) ? 'la' : 'el'; }
@@ -39,7 +42,7 @@
   function enemyNoun(inst) {
     if (!inst) return 'el enemigo';
     const name = inst.displayName || inst.name || 'enemigo';
-    if (PROPER.has(inst.id) || inst.pvpHid) return name; // v3.51: un rival en un duelo, por su nombre
+    if (properId(inst.id) || inst.pvpHid) return name; // v3.51: un rival en un duelo, por su nombre
     const lower = name.charAt(0).toLowerCase() + name.slice(1);
     if (/^(el|la|los|las) /i.test(name)) return lower; // v3.12: "El Devorador de Mundos", "La Mente Colmena" (ya traen su artículo)
     let art = artOf(inst.id);
@@ -260,7 +263,7 @@
       const id = inst.id;
       const data = A.Data.getById('enemies', id);
       const base = inst.elite ? inst.name : (data && data.name) || inst.name || inst.displayName || 'enemigo';
-      if (PROPER.has(id)) return n > 1 ? `${NUM[n] || n} ${base}` : base;
+      if (properId(id) || (n === 1 && /^(El|La|Los|Las) /.test(base))) return n > 1 ? `${NUM[n] || n} ${base}` : base;
       const lower = base.charAt(0).toLowerCase() + base.slice(1);
       if (n > 1) return `${NUM[n] || n} ${pluralName(lower)}`;
       return `${FEM.has(id) && !ART_EL.has(id) ? 'una' : 'un'} ${lower}`;
@@ -509,5 +512,5 @@
 
   function isFem(id) { return FEM.has(id); }
 
-  A.Narrator = { say, enemyNoun, petNoun, coinsInWords, groupPhrase, contract, passiveSuffix, guardSuffix, isFem, isProper: (id) => PROPER.has(id), SOFT: SOFT_SUFFIX };
+  A.Narrator = { say, enemyNoun, petNoun, coinsInWords, groupPhrase, contract, passiveSuffix, guardSuffix, isFem, isProper: (id) => properId(id), SOFT: SOFT_SUFFIX };
 })(window.Aventurs);

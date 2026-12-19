@@ -90,6 +90,10 @@ El detalle de carpetas y archivos está en [README.md](README.md). Lo más impor
   NPC, jefes...). Las misiones mantienen ids viejos y el orden de `chapter`.
 - `js/systems/` las reglas. La pelea está partida en `combat*.js`, que comparten funciones en
   `A._pelea`. `tactics.js` + `identidad.js` = cómo piensa y qué trucos tiene cada criatura.
+  Cada criatura tiene **algo propio** (v3.237.0, pedido de Anibal: "que cada criatura y jefe sea única"): las viejas en
+  `firmas-criaturas.js`, las de los mundos nuevos en `firmas-mundos.js` (con `REMAP` para sacar lo que no les va y
+  `TWIST` para que dos habilidades no hagan lo mismo), y cada jefe su truco a media vida en `PHASE` de `identidad.js`.
+  Si sumás una criatura o un jefe, dale lo suyo ahí y no copies la habilidad propia de otra.
 - `js/net/` `link.js` (conexión), `party.js` (grupo), `plaza.js` (mundo compartido), `trade.js`
   (intercambio). `js/vendor/peerjs.min.js`.
 - `js/views/` las pantallas (pelea, mapa, NPC como libro, ficha, grupo/campamento, efectos).

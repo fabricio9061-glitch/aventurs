@@ -591,6 +591,11 @@
     lengua: (e) => R.beam(e.me, e.target, '#ff8fb0', 8),
     doble: (e) => R.ghost(e.me, 1, 26),
     barrido: (e) => e.foes.forEach((k) => R.slash(k, '#e8dcc0', 1, true)),
+    // v3.236.0: los barridos sin cola
+    tajo_circular: (e) => e.foes.forEach((k) => R.slash(k, '#e8dcc0', 1, true)),
+    latigo_llamas: (e) => e.foes.forEach((k) => R.slash(k, '#ff7a2a', 1, true)),
+    barrido_pinzas: (e) => e.foes.forEach((k) => R.slash(k, '#d8a070', 1, true)),
+    giro_torreta: (e) => e.foes.forEach((k) => R.slash(k, '#c8d0d8', 1, true)),
     tres_cabezas: (e) => R.drip(e.target || e.foes[0], COL.blood, 6),
     ocho_tentaculos: (e) => e.foes.forEach((k) => R.sprout(k, SVG.tentacle, '#8a3a6a', 3)),
     // alientos y temblores (desde quien la usa a los de enfrente)
