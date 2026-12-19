@@ -153,3 +153,22 @@
   filter: drop-shadow(0 0 2px #000) drop-shadow(0 2px 2px #000);
 }
 
+
+/* v3.253.0 (pedido de Anibal): la barra va encima del escenario, sin quitarle alto al campo */
+.combat-view.cb.is-arena > .cb-header.has-turnbar {
+  grid-area: stage;
+  align-self: start;
+  justify-self: stretch;
+  z-index: 30;
+  margin: 8px 10px 0;
+  padding: 0;
+  pointer-events: none;
+}
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-it,
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-round,
+.combat-view.cb.is-arena > .cb-header.has-turnbar .cb-fallen { pointer-events: auto; }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .turn-bar { flex: 0 1 auto; max-width: 100%; }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-it .tb-frame,
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-sep { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-sep { color: #f6e3b4; text-shadow: 0 1px 2px #000; border-left-color: rgba(246, 227, 180, 0.8); }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .is-later { opacity: 0.85; filter: saturate(0.6) brightness(0.85); }

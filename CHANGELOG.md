@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.253.0
+
+Anibal: "puede ser que hayas achicado el campo para poner lo de las rondas? lo hubieras puesto por encima".
+
+- La **barra de turnos** ahora va **encima del escenario**, arriba a la izquierda, y ya no le quita lugar. El campo de pelea vuelve a ser alto (un poco más que antes de la barra).
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
