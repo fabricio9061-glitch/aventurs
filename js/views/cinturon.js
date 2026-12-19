@@ -185,7 +185,7 @@
   // ---------- usar ----------
   function use(kind, id, on) {
     A.State.closeModal();
-    if (kind === 'spell') A.Combat.playerSpell(id, on);
+    if (kind === 'spell') { if (A.DexUI) A.DexUI.castSpell(id, on); else A.Combat.playerSpell(id, on); } // v3.245.0: con la aguja
     else A.Combat.playerUseItem(id, on);
   }
   /** Con el blanco marcado en la ficha (o el primero que se pueda). */

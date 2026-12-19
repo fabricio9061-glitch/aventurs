@@ -15,8 +15,8 @@
   const AUTO = 2400;      // si no frenás, queda un golpe normal
   const GOLD = 0.065;     // mitad del ancho del dorado (de 0 a 1)
   const GREEN = 0.25;     // mitad del ancho del verde
-  const PERFECT_MS = 120; // anillo: tan cerca del final para la parada perfecta
-  const GOOD_MS = 300;
+  const PERFECT_MS = 140; // anillo: tan cerca del final para la parada perfecta
+  const GOOD_MS = 330;
 
   let aimSel = 'lado';
   let aimCombat = null;
@@ -134,59 +134,85 @@
   function busy() { return !!(bar && !bar.done); }
 
   // ---------- B. Cubrirse a tiempo ----------
+  // v3.245.0: primero espera a que termine de verse lo anterior (dados y golpes), después avisa
+  // "se prepara" (WINDUP) y recién ahí se cierra el anillo. Siempre responde: apretó o se le pasó.
+  const WINDUP = 650;
+  function revealing(c) {
+    const t = now();
+    return (c.log || []).some((e) => e && e._at != null && e._at > t - 250);
+  }
+  function foeCard(c, inc) { return document.querySelector(`.combat-view .cb-unit[data-fx-key="enemy:${inc.enemy}"]`); }
+
   function showRing(c, inc) {
     hideRing();
     const sp = heroSpriteEl(c);
     const row = rowEl();
     const foe = (c.enemies || []).find((e) => e.instanceId === inc.enemy);
-    const area = inc.hids.length > 1;
     const el = document.createElement('div');
-    el.className = 'dx-ring-wrap';
+    el.className = 'dx-ring-wrap is-windup';
     el.innerHTML = '<i class="dx-ring-glow"></i><i class="dx-ring-goal"></i><i class="dx-ring"></i>';
     document.body.appendChild(el);
     if (sp) placeOver(el, sp, 6);
     el.style.setProperty('--ms', `${inc.ms}ms`);
     let prompt = null;
+    const who = esc(foe ? foe.displayName : 'La criatura');
+    const what = inc.name && inc.name !== 'Ataque' ? esc(inc.name) : '';
+    const head = inc.resist ? `¡${who} te va a tirar ${what || 'algo'}!`
+      : inc.area ? `¡${who} va a atacar a todos${what ? `: ${what}` : ''}!`
+      : `¡${who} se prepara para atacarte${what ? `: ${what}` : ''}!`;
+    const tips = inc.resist ? '<em>Justo:</em> la resistís seguro · <em>Cerca:</em> el mejor de dos dados · <em>Antes o tarde:</em> como siempre'
+      : `<em>Justo:</em> parada${inc.melee ? ' y contragolpe' : ''} −50%${inc.area ? ' (y cubrís a tu mascota)' : ''} · <em>Cerca:</em> −25% · <em>Antes o tarde:</em> daño entero`;
     if (row) {
       prompt = document.createElement('div');
-      prompt.className = 'dx-guard';
-      const who = esc(foe ? foe.displayName : 'La criatura');
-      const what = inc.name && inc.name !== 'Ataque' ? `: ${esc(inc.name)}` : '';
+      prompt.className = `dx-guard is-windup${inc.resist ? ' is-resist' : ''}${inc.area ? ' is-area' : ''}`;
       prompt.innerHTML = `
-        <span class="dx-guard-ic">${icon('shield', 34)}</span>
+        <span class="dx-guard-ic">${icon(inc.resist ? 'spark' : 'shield', 34)}</span>
         <div class="dx-guard-txt">
-          <b>¡${who} ${area ? 'ataca a todos' : 'te ataca'}${what}!</b>
-          <span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando el anillo rojo toque el dorado</span>
+          <b>${head}</b>
+          <span class="dx-guard-now">Preparate… apretá <kbd>ESPACIO</kbd> cuando el anillo rojo toque el dorado</span>
           <div class="dx-guard-meter" style="--ms:${inc.ms}ms"><i></i><u></u></div>
-          <small><em>Justo:</em> parada${inc.melee ? ' y contragolpe' : ''} −50% · <em>Cerca:</em> −25% · <em>Antes o tarde:</em> daño entero</small>
+          <small>${tips}</small>
         </div>`;
       document.body.appendChild(prompt);
       placeOver(prompt, row, 0);
       prompt.addEventListener('pointerdown', (ev) => { ev.preventDefault(); pressRing(); });
     }
+    const card = foeCard(c, inc);
+    if (card) card.classList.add('dx-winding');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
-    ring = { id: inc.id, el, prompt, t0: now(), ms: inc.ms, pressed: false };
-    requestAnimationFrame(() => { el.classList.add('is-closing'); if (prompt) prompt.classList.add('is-closing'); });
-    ring.timer = setTimeout(() => { if (ring && ring.id === inc.id && !ring.pressed) { flash('Muy tarde', 'is-red', sp); hideRing(); } }, inc.ms + GOOD_MS);
+    ring = { id: inc.id, el, prompt, card, t0: 0, ms: inc.ms, pressed: false, live: false };
+    const r = ring;
+    r.go = setTimeout(() => {
+      if (ring !== r) return;
+      r.live = true;
+      r.t0 = now();
+      el.classList.remove('is-windup'); el.classList.add('is-closing');
+      if (prompt) { prompt.classList.remove('is-windup'); prompt.classList.add('is-closing'); const n = prompt.querySelector('.dx-guard-now'); if (n) n.innerHTML = '¡Ahora! Apretá <kbd>ESPACIO</kbd> cuando el anillo rojo toque el dorado'; }
+      r.timer = setTimeout(() => { if (ring === r && !r.pressed) { r.pressed = true; flash('Muy tarde', 'is-red', sp); answer(r.id, 'miss'); hideRing(); } }, inc.ms + GOOD_MS);
+    }, WINDUP);
   }
   function hideRing() {
     if (!ring) return;
     clearTimeout(ring.timer);
+    clearTimeout(ring.go);
     ring.el.remove();
     if (ring.prompt) ring.prompt.remove();
+    if (ring.card) ring.card.classList.remove('dx-winding');
     ring = null;
   }
+  function answer(id, q) { if (A.Combat.playerGuard) A.Combat.playerGuard(q, id); }
   function pressRing() {
-    if (!ring || ring.pressed) return;
+    if (!ring || ring.pressed || !ring.live) return; // mientras "se prepara", apretar no cuenta
     ring.pressed = true;
     const off = now() - ring.t0 - ring.ms;
     const q = Math.abs(off) <= PERFECT_MS ? 'perfect' : Math.abs(off) <= GOOD_MS ? 'good' : 'miss';
     const c = A.State.combat;
     const sp = c ? heroSpriteEl(c) : null;
-    flash(q === 'perfect' ? '¡Parada perfecta!' : q === 'good' ? '¡Cubierto!' : off < 0 ? 'Muy pronto' : 'Muy tarde', q === 'miss' ? 'is-red' : 'is-gold', sp);
+    const res = c && c.incoming && c.incoming.resist;
+    flash(q === 'perfect' ? (res ? '¡Resistís!' : '¡Parada perfecta!') : q === 'good' ? (res ? '¡A tiempo!' : '¡Cubierto!') : off < 0 ? 'Muy pronto' : 'Muy tarde', q === 'miss' ? 'is-red' : 'is-gold', sp);
     ring.el.classList.add(`is-${q}`);
     const id = ring.id;
-    if (A.Combat.playerGuard) A.Combat.playerGuard(q, id);
+    answer(id, q);
     setTimeout(() => { if (ring && ring.id === id) hideRing(); }, 260);
   }
 
@@ -195,11 +221,13 @@
     const c = A.State.combat;
     const inc = c && !c.result ? c.incoming : null;
     if (!inc || !document.querySelector('.combat-view')) { if (ring && (!inc || ring.id !== (inc && inc.id))) hideRing(); return; }
+    if (ring && ring.id !== inc.id) hideRing();
     if (inc.id === seen) return;
+    if (!(inc.hids || []).includes(localHid())) { seen = inc.id; return; }
+    if (inc.q && inc.q[localHid()]) { seen = inc.id; return; }
+    if (c.party && (c.fledHids || []).includes(localHid())) { seen = inc.id; answer(inc.id, 'miss'); return; }
+    if (revealing(c)) return; // primero que se vea lo que pasó antes
     seen = inc.id;
-    if (!(inc.hids || []).includes(localHid())) return;
-    if (inc.q && inc.q[localHid()]) return;
-    if (c.party && (c.fledHids || []).includes(localHid())) return;
     showRing(c, inc);
   }
 
@@ -241,5 +269,23 @@
     if (bar) { cancelAnimationFrame(bar.raf); bar.el.remove(); bar = null; }
   }
 
-  A.DexUI = { strike, busy, aimHtml, currentAim, setAim, attach, detach };
+  // v3.245.0: las técnicas y los hechizos de daño también pasan por la aguja
+  function techHurts(techId) {
+    const p = A.State.player;
+    const T = techId ? (A.Techniques && A.Techniques.get ? A.Techniques.get(techId) : null) : (A.Techniques && A.Techniques.of && p ? A.Techniques.of(p) : null);
+    return !!(T && (T.strike || T.sweep || T.splash || T.random || T.hits || T.multi || T.mult));
+  }
+  function spellHurts(id) { const sp = A.Data.getById('spells', id); return !!(sp && sp.damage && !sp.heal); }
+  function useTech(techId) {
+    if (busy()) return;
+    if (!techHurts(techId)) { A.Combat.playerTechnique(techId); return; }
+    strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }));
+  }
+  function castSpell(id, on) {
+    if (busy()) return;
+    if (!spellHurts(id)) { A.Combat.playerSpell(id, on); return; }
+    strike((t) => A.Combat.playerSpell(id, on, { timing: t }));
+  }
+
+  A.DexUI = { useTech, castSpell, strike, busy, aimHtml, currentAim, setAim, attach, detach };
 })(window.Aventurs);

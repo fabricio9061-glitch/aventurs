@@ -91,12 +91,14 @@
     return { ...t, used: A.Techniques.used(c, p) };
   }
   // v3.73.0: lo que se anota durante la técnica lleva su id (un solo efecto: el propio)
-  function playerTechnique(techId) {
+  function playerTechnique(techId, x) {
     const p0 = State().player;
     const T0 = techId || (A.Techniques && A.Techniques.of && p0 ? (A.Techniques.of(p0) || {}).id : null);
     const prev = C.signCtx;
+    const prevDx = C.dexCtx;
     C.signCtx = { tech: T0 };
-    try { return playerTechniqueRaw(techId); } finally { C.signCtx = prev; }
+    C.dexCtx = x && typeof x === 'object' ? x : null; // v3.245.0: la aguja y dónde pegás también en las técnicas
+    try { return playerTechniqueRaw(techId); } finally { C.signCtx = prev; C.dexCtx = prevDx; }
   }
   function playerTechniqueRaw(techId) {
     const c = State().combat;
@@ -335,7 +337,8 @@
     // v3.13: los sellos y marcas de escuela que son tuyos (Sello de duelo, Rastro de presa)
     const pmark = personalMark(c, p, target);
     // v3.243.0: dónde pegás (puntos débiles) y cuándo frenaste la aguja (golpe a tiempo)
-    const dx = !opts.counter && C.strikeMods ? C.strikeMods(c, p, target, opts) : null;
+    const dxo = opts.aim || opts.timing ? opts : (C.dexCtx || {}); // v3.245.0: las técnicas traen la aguja por contexto
+    const dx = !opts.counter && C.strikeMods ? C.strikeMods(c, p, target, dxo) : null;
     const r = attackRoll(st.attack + (mark ? mark.prec : 0) + (opts.prec || 0) + rushP + (pmark ? pmark.prec : 0) + (dx ? dx.prec : 0), es.defense, playerRollOpts(p));
     const weaponName = st.weapon ? st.weapon.name : 'puños';
     if (r.lucky) addLog(c, 'system', { text: 'Suerte: sacaste un 1 y el dado se vuelve a tirar.', fx: { kind: 'passive', passive: 'suerte' } });
@@ -590,10 +593,12 @@
   }
 
   // v3.69.0: todo lo que se anota mientras se lanza un hechizo lleva su id (para dibujar su efecto propio)
-  function playerSpell(spellId, on) {
+  function playerSpell(spellId, on, x) {
     const prev = C.signCtx;
+    const prevDx = C.dexCtx;
     C.signCtx = { spell: spellId };
-    try { return playerSpellRaw(spellId, on); } finally { C.signCtx = prev; }
+    C.dexCtx = x && typeof x === 'object' ? x : null; // v3.245.0: la aguja también en los hechizos de daño
+    try { return playerSpellRaw(spellId, on); } finally { C.signCtx = prev; C.dexCtx = prevDx; }
   }
   function playerSpellRaw(spellId, on) {
     const c = State().combat;
@@ -771,6 +776,10 @@
         const vsM = spell.vsMarked && personalMark(c, p, t);
         const dmgMult = (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1) * (pactB ? pactB.spellMult : 1);
         if (dmgMult !== 1) rawDmg = Math.max(1, Math.round(rawDmg * dmgMult));
+        // v3.245.0: la aguja (golpe a tiempo) también en los hechizos de daño, a cada blanco del área
+        const tm = C.dexCtx && A.Destreza && A.Destreza.TIMING[C.dexCtx.timing] ? A.Destreza.TIMING[C.dexCtx.timing] : null;
+        let timedN = 0;
+        if (tm && tm.mult !== 1) { const b0 = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * tm.mult)); timedN = rawDmg - b0; }
         if (tcrit) rawDmg *= 2;
         rawDmg += flame; // v3.11: Llama interior, después del crítico
         const sfocus = B().focusBonus ? B().focusBonus(p, c, 'spell') : 0; // v3.63.0: Concentración (magos) y Ritmo (híbridos)
@@ -793,7 +802,7 @@
           actor: p.name, target: t.displayName, actorIcon: '',
           rawDmg, targetArmor: armor, dmg: finalDmg, hpAfter: t.hp, hpMax: t.maxHp,
           damageDice: power ? `${tDice}+${power}` : tDice,
-          extras: flame || det || sfocus ? [flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null, sfocus ? { label: A.Balance.classOf(p) === 'mage' ? 'concentración' : 'ritmo', n: sfocus } : null].filter(Boolean) : undefined,
+          extras: flame || det || sfocus || timedN ? [timedN ? { label: tm.label, n: timedN } : null, flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null, sfocus ? { label: A.Balance.classOf(p) === 'mage' ? 'concentración' : 'ritmo', n: sfocus } : null].filter(Boolean) : undefined,
           spell: spell.name, ...roll, result: tcrit ? 'crit' : 'hit',
           fx: { kind: 'spell', actor: 'player', target: fxKey(t), element: spellElement(spell), icon: '', crit: tcrit, chain: i > 0 },
           spellId: spell.id,
