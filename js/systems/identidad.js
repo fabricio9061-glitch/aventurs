@@ -554,6 +554,27 @@
     return false;
   }
 
+  /** v3.243.0: si en su próximo turno suelta lo que cargó o le toca su truco de jefe: { id, name, act }. */
+  function forecast(c, x) {
+    if (x._windup) {
+      const w = x._windup;
+      if (w.wait > 1) return null;
+      const sk = S().get(w.id);
+      return sk ? { id: w.id, name: sk.name, act: sk.act } : null;
+    }
+    const ev = mods(x).every;
+    if (ev && x._phaseTurn != null) {
+      const t = (x._turns || 0) + 1 - x._phaseTurn;
+      if (t > 0 && t % ev.n === 0) {
+        const ph = phaseOf(x);
+        const sk = ev.skill ? S().get(ev.skill) : null;
+        if (sk && !ev.start) return { id: sk.id, name: sk.name, act: sk.act };
+        return { id: null, name: (ph && ph.name) || 'Su truco', act: 'special' };
+      }
+    }
+    return null;
+  }
+
   /** Eligió una habilidad: ¿la hace ya o la carga? Devuelve 'windup' si este turno ataca normal. */
   function beforeSkill(sk, x, k) {
     if (sk.act === 'breath' && has(x, 'toma_aire') && !x._windup) {
@@ -1169,7 +1190,7 @@
     FAMILY, PHASE, TWEAKS, install, ids,
     statMods, dmgMult, flatDmg, petAtk, petDmg, armorCut, lifesteal, regen, shieldMult,
     dodge, soften, onIllusion,
-    sleeping, wake, turnStart, beforeSkill, plainAttack, afterSkill,
+    sleeping, wake, turnStart, forecast, beforeSkill, plainAttack, afterSkill,
     afterHit, afterHitLate, afterDebuff, stoneGaze, areaDebuff, afterArea, dcBonus,
     onStrikeHit, onHurt, revive, reviveSay, onDown, creatureTurn, halfLife,
   };

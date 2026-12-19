@@ -1,0 +1,177 @@
+/* v3.243.0 — Destreza en las peleas: lo que anuncia cada criatura, dónde pegar,
+   la aguja del golpe a tiempo y el anillo de cubrirse a tiempo (js/views/combat-destreza.js).
+   La aguja y el aviso se ponen justo encima de la barra de botones (que mientras tanto no se usa).
+   Mismo marco que la barra: madera oscura, borde de bronce y bisel adentro. */
+
+/* ---------- C. Lo que va a hacer: una cinta adentro de su tarjeta ---------- */
+.combat-view .cb-intent {
+  position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: 18px; margin-top: 4px;
+  padding: 0 7px 0 5px; border-radius: 4px; font-size: 10.5px; line-height: 18px; white-space: nowrap; overflow: hidden;
+  color: #f4e6c8; border: 1px solid #6b5338;
+  background: linear-gradient(180deg, rgba(255,255,255,.07), transparent 55%), #2a1f16;
+  box-shadow: inset 0 -2px 0 rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.4);
+}
+.combat-view .cb-intent::before { content: 'Va a'; flex: none; font: 700 8px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; opacity: .7; }
+.combat-view .cb-intent.is-empty { visibility: hidden; }
+.combat-view .cb-intent b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #ffe3a6; }
+.combat-view .cb-intent i { flex: none; font-style: normal; color: #d9c7a6; opacity: .9; }
+.combat-view .cb-intent i::before { content: '·'; margin-right: 4px; opacity: .7; }
+.combat-view .cb-intent .px-sprite, .combat-view .cb-intent svg, .combat-view .cb-intent img { flex: none; width: 12px; height: 12px; filter: drop-shadow(0 1px 0 #000); }
+.combat-view .cb-intent.is-hurt { border-color: #b4483c; background: linear-gradient(180deg, rgba(255,150,120,.14), transparent 60%), #3d1612; }
+.combat-view .cb-intent.is-area { border-color: #e0843a; background: linear-gradient(180deg, rgba(255,190,110,.16), transparent 60%), #43200b; }
+.combat-view .cb-intent.is-heal { border-color: #5aa86a; background: linear-gradient(180deg, rgba(160,255,170,.12), transparent 60%), #15301d; }
+.combat-view .cb-intent.is-other { border-color: #8570aa; background: linear-gradient(180deg, rgba(210,180,255,.12), transparent 60%), #251c33; }
+.combat-view .cb-intent.is-big { animation: dx-warn 1.1s ease-in-out infinite alternate; }
+@keyframes dx-warn { from { box-shadow: 0 0 0 #ff8a3c00; } to { box-shadow: 0 0 9px #ff8a3ccc; } }
+.combat-view .cb-arena:is(.units-5, .units-6, .units-7, .units-8, .units-9) .cb-intent i,
+.combat-view .cb-arena:is(.units-7, .units-8, .units-9) .cb-intent::before { display: none; }
+
+/* Cubierto (acción Cubrirse) */
+.combat-view .cb-badge.is-cover { background: linear-gradient(#2c5677, #1d3b52); color: #e2f3ff; border: 1px solid #77b4da; }
+
+/* ---------- D. Dónde pegar: columnita al lado de Atacar ---------- */
+.combat-view .dx-aimsel {
+  flex: 0 0 auto; position: relative; display: flex; flex-direction: column; justify-content: center; gap: 3px;
+  width: 128px; padding: 13px 4px 4px; border-radius: 8px; border: 1px solid #5c4a35;
+  background: linear-gradient(180deg, #1c1712, #14100c); box-shadow: inset 0 0 0 1px #0c0907, inset 0 2px 6px #0008;
+}
+.combat-view .dx-aim-title {
+  position: absolute; top: 1px; left: 0; right: 0; text-align: center;
+  font: 700 8.5px/12px var(--font-display); letter-spacing: .16em; text-transform: uppercase; color: #c9a368;
+}
+.combat-view .dx-aim {
+  --tone: 205, 180, 140;
+  position: relative; display: grid; grid-template-columns: 18px 1fr auto; grid-template-rows: auto auto; column-gap: 5px;
+  align-items: center; text-align: left; padding: 2px 5px 2px 4px; min-height: 0; border-radius: 5px; cursor: pointer;
+  border: 1px solid #4e4438; color: #f1e3c6;
+  background: radial-gradient(ellipse at 15% 50%, rgba(var(--tone), .13), transparent 70%), #231e18;
+  box-shadow: inset 0 -2px #120e0a;
+  transition: border-color .12s, filter .12s, box-shadow .12s;
+}
+.combat-view .dx-aim.is-vital { --tone: 255, 120, 90; }
+.combat-view .dx-aim.is-freno { --tone: 120, 200, 240; }
+.combat-view .dx-aim-ic { grid-row: 1 / 3; display: grid; place-items: center; width: 18px; height: 18px; }
+.combat-view .dx-aim-ic img, .combat-view .dx-aim-ic svg, .combat-view .dx-aim-ic .px-sprite { width: 16px; height: 16px; filter: drop-shadow(0 1px 0 #000); }
+.combat-view .dx-aim b { font-size: 11px; line-height: 1.15; color: #ffe4ae; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-view .dx-aim small { grid-column: 2; font-size: 8.8px; line-height: 1.15; color: #cdbfa9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combat-view .dx-aim kbd { grid-column: 3; grid-row: 1 / 3; padding: 0 3px; border: 1px solid #6b5a42; border-radius: 3px; background: #100e1c; color: #ffdf97; font: 700 8.5px/1.35 var(--font); opacity: .8; }
+.combat-view .dx-aim:hover:not(:disabled) { border-color: #ffe9a8; filter: brightness(1.15); }
+.combat-view .dx-aim.is-on {
+  border-color: rgb(var(--tone));
+  background: radial-gradient(ellipse at 20% 50%, rgba(var(--tone), .38), rgba(var(--tone), .08) 75%), #2d241b;
+  box-shadow: inset 0 -2px rgba(var(--tone), .55), 0 0 8px rgba(var(--tone), .35);
+}
+.combat-view .dx-aim.is-on.is-lado { --tone: 235, 189, 101; }
+.combat-view .dx-aim.is-on b { color: #fff4d6; }
+.combat-view .dx-aim.is-on kbd { opacity: 1; border-color: rgb(var(--tone)); }
+@media (max-width: 980px) {
+  .combat-view .dx-aimsel { width: 100px; gap: 2px; padding-top: 4px; }
+  .combat-view .dx-aim-title, .combat-view .dx-aim small, .combat-view .dx-aim kbd { display: none; }
+}
+
+/* ---------- Marco común: la aguja y el aviso van en el lugar de la barra ---------- */
+.dx-bar-wrap, .dx-guard {
+  position: fixed; z-index: 80; box-sizing: border-box; user-select: none; cursor: pointer;
+  border: 1px solid #c79a4e; border-radius: 12px;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 214, 140, .10), transparent 60%),
+    linear-gradient(125deg, #3a2f22, #221b14 48%, #2f261c);
+  box-shadow: inset 0 0 0 3px #18140f, inset 0 0 0 4px #6a5a44, 0 6px 22px #000b;
+  animation: dx-in .16s ease-out;
+}
+@keyframes dx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.dx-bar-wrap kbd, .dx-guard kbd {
+  padding: 0 6px; border: 1px solid #a98345; border-radius: 4px; background: linear-gradient(#24202e, #100e1c);
+  color: #ffdf97; font: 700 11px/1.6 var(--font); box-shadow: 0 2px 0 #000;
+}
+
+/* ---------- A. La aguja ---------- */
+.dx-bar-wrap { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 6px; padding: 8px 22px 6px; }
+.dx-panel-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: #e9dcc2; }
+.dx-panel-head b { font: 700 14px/1 var(--font-display); letter-spacing: .08em; text-transform: uppercase; color: #f5ca7a; }
+.dx-panel-head span { opacity: .9; }
+.dx-panel-head img, .dx-panel-head svg, .dx-panel-head .px-sprite { width: 18px; height: 18px; }
+.dx-rail { display: flex; align-items: center; width: min(620px, 94%); }
+.dx-cap { flex: none; width: 14px; height: 14px; transform: rotate(45deg); background: linear-gradient(135deg, #ffe9a6, #b8862f 60%, #6b4a18); border: 1px solid #2a1a08; box-shadow: 0 0 6px #ffd77a66; }
+.dx-cap.is-l { margin-right: -7px; z-index: 1; }
+.dx-cap.is-r { margin-left: -7px; z-index: 1; }
+.dx-bar {
+  position: relative; flex: 1; height: 30px; border-radius: 4px; overflow: visible;
+  border: 2px solid #d8b169; box-shadow: inset 0 0 0 1px #2a1a08, inset 0 6px 10px rgba(0,0,0,.45), 0 0 0 2px #1a120a;
+  background: linear-gradient(180deg, #a3332b, #6d1b17 60%, #521411);
+}
+.dx-bar .dx-z { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+.dx-bar .dx-z.is-green { width: var(--green); background: linear-gradient(180deg, #5f9e46, #33692a 60%, #26511f); box-shadow: inset 1px 0 #0006, inset -1px 0 #0006; }
+.dx-bar .dx-z.is-gold {
+  width: var(--gold); background: linear-gradient(180deg, #fff2b5, #f0c14a 45%, #b8862f);
+  box-shadow: 0 0 12px #ffd34d, inset 0 0 0 1px #fff6c766;
+  animation: dx-shine 1.2s ease-in-out infinite alternate;
+}
+@keyframes dx-shine { from { filter: brightness(1); } to { filter: brightness(1.25); } }
+.dx-bar .dx-ticks {
+  position: absolute; inset: 0; pointer-events: none; border-radius: 3px;
+  background: repeating-linear-gradient(90deg, transparent 0 calc(10% - 1px), rgba(0,0,0,.35) calc(10% - 1px) 10%),
+              linear-gradient(180deg, rgba(255,255,255,.22), transparent 45%);
+}
+.dx-bar .dx-needle { position: absolute; top: -9px; bottom: -9px; left: 0; width: 0; z-index: 2; }
+.dx-bar .dx-needle::before, .dx-bar .dx-needle::after {
+  content: ''; position: absolute; left: -7px; border: 7px solid transparent;
+}
+.dx-bar .dx-needle::before { top: -2px; border-top: 9px solid #fff1c4; filter: drop-shadow(0 1px 1px #000); }
+.dx-bar .dx-needle::after { bottom: -2px; border-bottom: 9px solid #fff1c4; filter: drop-shadow(0 -1px 1px #000); }
+.dx-bar .dx-needle i { position: absolute; top: 6px; bottom: 6px; left: -2px; width: 4px; border-radius: 2px; background: #fff; box-shadow: 0 0 8px #fff, 0 0 2px #000; }
+.dx-bar-legend { position: relative; width: min(590px, 88%); height: 13px; font: 700 9.5px/13px var(--font-display); letter-spacing: .06em; text-transform: uppercase; color: #c7b597; }
+.dx-bar-legend span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+.dx-bar-legend .is-gold { color: #ffd76a; text-shadow: 0 0 6px #ffb3007a; }
+.dx-bar-wrap.is-stopped .dx-needle i { box-shadow: 0 0 16px #fff, 0 0 4px #000; }
+.dx-bar-wrap.is-stopped.is-gold { border-color: #ffd34d; box-shadow: inset 0 0 0 3px #18140f, inset 0 0 0 4px #b8862f, 0 0 26px #ffd34d99; }
+.dx-bar-wrap.is-stopped.is-red { border-color: #c4533f; }
+
+/* ---------- B. Cubrirse a tiempo: el aviso y el anillo ---------- */
+.dx-guard {
+  display: flex; align-items: center; justify-content: center; gap: 16px; padding: 8px 24px;
+  border-color: #d0624a;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 120, 90, .16), transparent 60%),
+    linear-gradient(125deg, #3e1c16, #22130e 50%, #36190f);
+  box-shadow: inset 0 0 0 3px #150c09, inset 0 0 0 4px #7a3a2c, 0 6px 22px #000b;
+}
+.dx-guard-ic { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #5a2c22, #241109 70%); border: 2px solid #c79a4e; box-shadow: 0 0 12px #ff6a4a55, inset 0 0 6px #000; }
+.dx-guard-ic img, .dx-guard-ic svg, .dx-guard-ic .px-sprite { width: 34px; height: 34px; filter: drop-shadow(0 2px 1px #000); }
+.dx-guard-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; }
+.dx-guard b { font: 700 15px/1.2 var(--font-display); letter-spacing: .04em; color: #ffc7a8; text-shadow: 0 1px 0 #000; }
+.dx-guard span { font-size: 12.5px; color: #f5e6c6; }
+.dx-guard small { font-size: 10.5px; color: #d6bfae; }
+.dx-guard small em { font-style: normal; color: #ffd98f; font-weight: 700; }
+/* reloj: se llena hasta la marca dorada al mismo tiempo que se cierra el anillo */
+.dx-guard-meter { position: relative; width: min(420px, 100%); height: 8px; border-radius: 4px; background: #160b08; border: 1px solid #6a3528; overflow: visible; }
+.dx-guard-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: linear-gradient(90deg, #7a2017, #ff5a3c); }
+.dx-guard.is-closing .dx-guard-meter i { width: 78%; transition: width var(--ms, 1100ms) linear; }
+.dx-guard-meter u { position: absolute; left: 78%; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ffd76a; box-shadow: 0 0 8px #ffd76a; }
+.dx-guard.is-closing { animation: dx-in .16s ease-out, dx-pulse .5s .16s ease-in-out infinite alternate; }
+@keyframes dx-pulse { from { border-color: #d0624a; } to { border-color: #ffb08a; } }
+
+.dx-ring-wrap { position: fixed; z-index: 79; pointer-events: none; }
+.dx-ring-wrap i { position: absolute; left: 50%; top: 50%; width: min(100%, 150px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); }
+.dx-ring-glow { background: radial-gradient(circle, transparent 55%, rgba(255, 215, 106, .18) 66%, transparent 72%); }
+.dx-ring-goal { border: 3px solid #ffd76a; box-shadow: 0 0 10px #ffd76a99, inset 0 0 10px #ffd76a55;
+  -webkit-mask: repeating-conic-gradient(#000 0 22deg, transparent 22deg 30deg); mask: repeating-conic-gradient(#000 0 22deg, transparent 22deg 30deg); }
+.dx-ring { border: 5px solid #ff5a3c; box-shadow: 0 0 14px #ff5a3cbb, inset 0 0 10px #ff5a3c77; transform: translate(-50%, -50%) scale(1.7) !important; opacity: .2; }
+.dx-ring-wrap.is-closing .dx-ring { transition: transform var(--ms, 1100ms) linear, opacity var(--ms, 1100ms) linear; transform: translate(-50%, -50%) scale(1) !important; opacity: 1; }
+.dx-ring-wrap.is-perfect .dx-ring-goal { -webkit-mask: none; mask: none; border-color: #fff2b0; box-shadow: 0 0 26px #ffd76a, inset 0 0 16px #ffd76a; }
+.dx-ring-wrap.is-good .dx-ring-goal { -webkit-mask: none; mask: none; }
+.dx-ring-wrap.is-miss .dx-ring { border-color: #777; box-shadow: none; }
+
+/* ---------- El cartelito que salta (¡Certero!, ¡Parada perfecta!, Muy tarde) ---------- */
+.dx-flash {
+  position: fixed; z-index: 81; pointer-events: none; transform: translate(-50%, -100%); white-space: nowrap;
+  font: 700 24px/1 var(--font-display); letter-spacing: .04em; color: #ffe7a0;
+  text-shadow: 0 2px 0 #3a2208, 0 0 2px #000, 0 0 14px #ffb300aa;
+  animation: dx-up .9s ease-out forwards;
+}
+.dx-flash.is-red { color: #ffb0a0; text-shadow: 0 2px 0 #3a0c08, 0 0 2px #000, 0 0 12px #ff3a2088; }
+@keyframes dx-up { from { opacity: 0; margin-top: 8px; transform: translate(-50%, -100%) scale(.8); } 18% { opacity: 1; transform: translate(-50%, -100%) scale(1.08); } to { opacity: 0; margin-top: -28px; transform: translate(-50%, -100%) scale(1); } }
+
+/* La cuenta del golpe: lo que restó el roce */
+.dice-pill.is-extra.is-minus { color: #ffb4a4; }

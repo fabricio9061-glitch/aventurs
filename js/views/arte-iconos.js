@@ -170,7 +170,7 @@
     }
     return `<img class="battle-icon" alt="" aria-hidden="true" width="${size}" height="${size}" src="${cache.get(key)}">`;
   }
-  const actions={spell:'book violet',item:'vial rose',flee:'boot jade',power:'slash ember',techs:'book ember',technique:'slash ice',tame:'paw gold'};
+  const actions={spell:'book violet',item:'vial rose',flee:'boot jade',cover:'shield ice',power:'slash ember',techs:'book ember',technique:'slash ice',tame:'paw gold'};
   const skills={heart:'heart rose',stars:'star violet',fire:'fire ember',cold:'ice ice',ice:'ice ice',storm:'bolt ice',spark:'bolt gold',paw:'paw gold',coins:'coin gold',shield:'shield ice',heal:'heal jade',poison:'skull jade',skull:'skull shadow',skulls:'skull shadow',moon:'moon ice',sun:'star gold',spell:'book violet',bleed:'slash rose',swords:'slash ice',breath:'fire ice'};
   const spells=[
     [/venen|cienaga/,'skull jade'],[/curacion|aliento$|regenerar|balsamo|purificar|savia|manos_luz/,'heal jade'],

@@ -1444,43 +1444,103 @@
     tickCds(x);
     rechargePassives(x, k); // v3.46.4
     x._prevAct = x._lastAct; x._lastAct = 'attack'; // v3.46.4: para no encadenar hechizos sin daño
+    // v3.243.0: lo que anunció (se ve arriba de su tarjeta) es lo que hace, si todavía puede
+    const it = x._intent || null;
+    x._intent = null;
     // v3.95.0: lo que tenía cargado (Toma aire, Roca del cielo) o lo que le toca por su truco de jefe
     if (A.Ident && A.Ident.turnStart(c, x, k)) return true;
     const heads = has(x, 'tres_cabezas');
-    let actives = activesOf(x);
-    // v3.46.1: si tu defensa es muy alta y no tiene con qué bajarla, intenta romperte la guardia
-    if (A.Tactics && A.Tactics.wantsBreaker && A.Tactics.wantsBreaker(c, x, actives)) actives = actives.concat([get('romper_guardia')]);
-    let opts = actives.filter((sk) => ready(x, sk)).map((sk) => ({ sk, w: weightOf(sk, x, k) })).filter((o) => o.w > 0);
-    // v3.15: las que piensan usan cada cosa en su momento (js/systems/tactics.js)
-    if (A.Tactics) opts = A.Tactics.adjust(x, opts, k);
-    if (!opts.length) return heads ? headsAttack(x, k) : false;
-    // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
-    const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
-    if (planned && ACTS[planned.act]) {
-      markUsed(x, planned);
-      if (A.Ident && A.Ident.beforeSkill(planned, x, k) === 'windup') return heads ? headsAttack(x, k) : false;
-      withSign(planned.id, () => ACTS[planned.act](planned, x, k));
-      if (A.Ident) A.Ident.afterSkill(planned, x, k);
-      return true;
+    let ch = null;
+    if (it && it.kind === 'attack') ch = { attack: true };
+    else if (it && it.id) {
+      const o = optionsOf(c, x, k, false).find((q) => q.sk.id === it.id);
+      if (o) { ch = { sk: o.sk, planned: !!it.planned }; if (it.healWho !== undefined) x._healWho = it.healWho; }
     }
-    // v3.46.4: sin dado: si tiene algo listo que sirva ahora, usa lo que más conviene (el peso más alto).
-    // El ataque normal queda para cuando todo está enfriándose.
-    const urgent = opts.filter((o) => o.urgent);
-    const big = x.elite || x.category === 'strong' || x.category === 'boss';
-    const openers = x._turns === 1 ? opts.filter((o) => o.sk.first && (big || o.sk.act === 'rally')) : [];
-    const pool = openers.length ? openers : urgent.length ? urgent : opts;
-    const top = Math.max(...pool.map((o) => o.w));
-    if (top < 0.8) return heads ? headsAttack(x, k) : false; // nada que valga más que un golpe normal
-    const best = pool.filter((o) => o.w >= top * 0.9);
-    const sk = best[Math.floor(Math.random() * best.length)].sk;
+    if (!ch) ch = choose(c, x, k, false);
+    if (ch.attack) return heads ? headsAttack(x, k) : false;
+    const sk = ch.sk;
     markUsed(x, sk);
-    x._lastAct = sk.act;
+    if (!ch.planned) x._lastAct = sk.act;
     const fn = ACTS[sk.act];
     if (!fn) return false;
     if (A.Ident && A.Ident.beforeSkill(sk, x, k) === 'windup') return heads ? headsAttack(x, k) : false; // v3.95.0: toma aire
     withSign(sk.id, () => fn(sk, x, k));
     if (A.Ident) A.Ident.afterSkill(sk, x, k);
     return true;
+  }
+
+  /** v3.243.0: lo que tiene listo y le sirve ahora (dry: para anunciar su próximo turno, con las esperas que bajan uno). */
+  function optionsOf(c, x, k, dry) {
+    let actives = activesOf(x);
+    // v3.46.1: si tu defensa es muy alta y no tiene con qué bajarla, intenta romperte la guardia
+    if (A.Tactics && A.Tactics.wantsBreaker && A.Tactics.wantsBreaker(c, x, actives)) actives = actives.concat([get('romper_guardia')]);
+    const ok = dry ? (sk) => readySoon(x, sk) : (sk) => ready(x, sk);
+    let opts = actives.filter((sk) => sk && ok(sk)).map((sk) => ({ sk, w: weightOf(sk, x, k) })).filter((o) => o.w > 0);
+    // v3.15: las que piensan usan cada cosa en su momento (js/systems/tactics.js)
+    if (A.Tactics) opts = A.Tactics.adjust(x, opts, k);
+    return opts;
+  }
+  function readySoon(x, sk) {
+    if (sk.once && x._used && x._used[sk.id]) return false;
+    if (sk.max && x._uses && (x._uses[sk.id] || 0) >= sk.max) return false;
+    return !(x._cds && x._cds[sk.id] > 1);
+  }
+
+  /** Elige qué hace: { attack } o { sk, planned }. */
+  function choose(c, x, k, dry) {
+    const opts = optionsOf(c, x, k, dry);
+    if (!opts.length) return { attack: true };
+    // v3.46.1: lo que no tiene que dejar pasar (curarse a tiempo, llamar a sus crías, bajarte la defensa) va primero, sin dado
+    const planned = A.Tactics && A.Tactics.plan ? A.Tactics.plan(c, x, opts, k) : null;
+    if (planned && ACTS[planned.act]) return { sk: planned, planned: true };
+    // v3.46.4: sin dado: si tiene algo listo que sirva ahora, usa lo que más conviene (el peso más alto).
+    // El ataque normal queda para cuando todo está enfriándose.
+    const urgent = opts.filter((o) => o.urgent);
+    const big = x.elite || x.category === 'strong' || x.category === 'boss';
+    const turnN = (x._turns || 0) + (dry ? 1 : 0);
+    const openers = turnN === 1 ? opts.filter((o) => o.sk.first && (big || o.sk.act === 'rally')) : [];
+    const pool = openers.length ? openers : urgent.length ? urgent : opts;
+    const top = Math.max(...pool.map((o) => o.w));
+    if (top < 0.8) return { attack: true }; // nada que valga más que un golpe normal
+    const best = pool.filter((o) => o.w >= top * 0.9);
+    return { sk: best[Math.floor(Math.random() * best.length)].sk };
+  }
+
+  // v3.243.0: qué va a hacer en su próximo turno (para mostrarlo y para que lo cumpla)
+  const INTENT_KIND = {
+    strike: 'golpe', multi: 'varios golpes', sweep: 'golpe', breath: 'a todos', quake: 'a todos', bolt: 'hechizo', solar: 'a todos',
+    debuff: 'te debilita', heal: 'se cura', healAlly: 'cura a otro', guard: 'se cubre', rally: 'se potencia', vigor: 'se potencia', summon: 'llama ayuda',
+  };
+  const INTENT_HURTS = { strike: 1, multi: 1, sweep: 1, breath: 2, quake: 2, bolt: 1, solar: 2 }; // 1: a uno · 2: a todos
+  function forecast(c, x) {
+    const k = kit();
+    if (!k || !x || x.hp <= 0) return null;
+    const heads = has(x, 'tres_cabezas');
+    const id = A.Ident && A.Ident.forecast ? A.Ident.forecast(c, x) : null;
+    if (id) return describeIntent(x, get(id.id) || { id: id.id, name: id.name, act: id.act }, { big: true, fixed: true });
+    const keep = x._healWho;
+    const prev = x._prevAct;
+    x._prevAct = x._lastAct; // en su próximo turno, lo último que hizo es esto
+    let ch; let healWho;
+    try { ch = choose(c, x, k, true); } finally { healWho = x._healWho; x._healWho = keep; x._prevAct = prev; }
+    if (ch.attack) return describeIntent(x, null, { heads });
+    const out = describeIntent(x, ch.sk, {});
+    out.planned = !!ch.planned;
+    if (ch.sk.act === 'healAlly') out.healWho = healWho;
+    return out;
+  }
+  function describeIntent(x, sk, o) {
+    if (!sk) {
+      const nh = o.heads ? (LIB.tres_cabezas.hits + (x._extraHeads || 0)) : 0;
+      return { kind: 'attack', name: nh ? `Ataca con ${nh} cabezas` : 'Ataque', what: String(x.damage || '1d3').replace(/\s+/g, ''), hurts: 1, melee: true };
+    }
+    const breath = sk.act === 'breath' && has(x, 'toma_aire') && !x._windup;
+    return {
+      kind: 'skill', id: sk.id, name: sk.name || 'Habilidad', act: sk.act,
+      what: breath ? 'toma aire' : (INTENT_KIND[sk.act] || 'habilidad'),
+      hurts: breath ? 0 : (INTENT_HURTS[sk.act] || 0), melee: ['strike', 'multi', 'sweep'].includes(sk.act) && !sk.ranged,
+      big: !!o.big,
+    };
   }
 
   // ============================================================
@@ -1949,7 +2009,7 @@
     tailsOf, growTails, TAILS_MAX,
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
-    enemyTurn, petTurn,
+    enemyTurn, petTurn, forecast, // v3.243.0: forecast
     // v3.95.0: para identidad.js (usar una habilidad ya, sin dado, y cuánto aguanta un escudo)
     act: (sk, x) => { const k = kit(); if (sk && k && ACTS[sk.act] && x && x.hp > 0) withSign(sk.id, () => ACTS[sk.act](sk, x, k)); },
     shieldOf,

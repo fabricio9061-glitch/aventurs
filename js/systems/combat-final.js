@@ -492,6 +492,10 @@
     aliveEnemies,
     playerAttack,
     playerPowerAttack,
+    // v3.243.0: destreza (js/systems/combat-destreza.js)
+    playerCover: (...a) => A.Destreza.playerCover(...a),
+    playerGuard: (...a) => A.Destreza.playerGuard(...a),
+    aimsFor: (e) => A.Destreza.aimsFor(e),
     playerTechnique, techniqueInfo, // v3.10
     disciplineInfo, // v3.13
     powerInfo,
