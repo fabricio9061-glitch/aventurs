@@ -18,7 +18,9 @@
     { name: 'Medio', sweep: 1300, gold: 0.06, green: 0.19 },
     { name: 'Difícil', sweep: 1050, gold: 0.045, green: 0.15 },
   ];
-  const PASSES = 3;       // idas y vueltas antes de que se frene sola (y quede un roce)
+  const PASSES = 3;
+  // v3.252.0, pedido de Anibal: "quitá la aguja porque no es fiel a D&D". Apagada: el golpe sale normal, sin barra.
+  const BAR_ON = false;       // idas y vueltas antes de que se frene sola (y quede un roce)
   const PERFECT_MS = 140; // anillo: tan cerca del final para la parada perfecta
   const GOOD_MS = 330;
 
@@ -93,7 +95,7 @@
    *  lvl 0 fácil, 1 medio, 2 difícil (según lo complicado del golpe). */
   function strike(done, lvl) {
     const row = rowEl();
-    if (!row || bar) { done('green'); return; }
+    if (!BAR_ON || !row || bar) { done('green'); return; }
     const T = TIERS[Math.max(0, Math.min(TIERS.length - 1, lvl | 0))];
     // el tamaño también cambia cada vez: dorado y verde entre 70% y 130% de lo normal (el rojo es lo que sobra)
     const vary = () => 0.7 + Math.random() * 0.6;
