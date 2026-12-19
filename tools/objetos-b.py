@@ -9,7 +9,7 @@ Cada celda (192 px en una imagen de 768) se pasa por rembg (isnet-general-use),
 se recorta al dibujo, se centra en un cuadro de 96x96 (lado mayor al 90%)
 y se guarda en assets/objetos-b/<id>.png con 128 colores.
 Un id vacío ("-") salta esa celda.
---suave (v3.226.0): bordes suaves y todos los colores (no pixelado), --tam=128 cambia el tamaño.
+--suave (v3.229.0): bordes suaves y todos los colores (no pixelado), --tam=128 cambia el tamaño.
 """
 import sys, os, io
 from PIL import Image
@@ -141,7 +141,7 @@ def cortar(grid, ids, ses, remove, alfa, fino):
 
 
 def suave(cell, a, iid):
-    """v3.226.0: recorte sin pixelado. Los colores del borde se estiran hacia afuera
+    """v3.229.0: recorte sin pixelado. Los colores del borde se estiran hacia afuera
     (así el borde suave no mezcla gris del fondo) y la máscara se difumina apenas."""
     px = np.array(cell.convert('RGB'))
     _, (iy, ix) = ndimage.distance_transform_edt(~a, return_indices=True)

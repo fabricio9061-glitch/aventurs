@@ -2,11 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.228.0
+## 3.229.0
 
 - Pedido de Anibal: los objetos nuevos no tenían dibujo. Ahora los 316 que faltaban tienen el suyo: armas, armaduras, materiales, trofeos y comida del Vacío, Nácar, el Jardín de los Titanes, El Otro Lado, el norte (Ginnungagap y Asgard), Camelot, el Infierno y el Espacio.
 - Los dibujos nuevos tienen bordes suaves, no se ven pixelados y no tienen fondo ni halo gris alrededor.
 - Ningún dibujo de objeto se ve pixelado en ninguna ventana (antes algunas ventanas los mostraban con cuadraditos).
+
+## 3.228.0
+
+- Pedido de Anibal: al ver el mapa entero ya no quedan franjas oscuras ni la línea dorada a los costados. El mar sigue hasta el borde del recuadro.
 
 ## 3.227.0
 

@@ -1,4 +1,4 @@
-/* v3.228.0 — Los dibujos de objetos nunca se ven pixelados (pedido de Anibal: "nada se debe ver pixelado").
+/* v3.229.0 — Los dibujos de objetos nunca se ven pixelados (pedido de Anibal: "nada se debe ver pixelado").
    Varias ventanas ponían image-rendering:pixelated a todo; acá se lo saca a los objetos. */
 .obj-b img,
 img[src*="assets/objetos-b/"] { image-rendering: auto !important; }
