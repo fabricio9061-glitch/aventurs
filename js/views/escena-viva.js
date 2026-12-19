@@ -80,23 +80,47 @@
       const c = res.clue;
       bits.push(`<div class="ev-secret is-clue">${U().icon(c.icon || 'eye', 18)}<span><b>Pista ${c.n} de ${c.need}</b> · ${U().esc(c.name)}: ${U().esc(c.text)}${c.n >= c.need ? ' <b>La próxima vez que explores acá, lo encontrás.</b>' : ''}</span></div>`);
     }
-    if (res.racha && res.racha.added > 0 && res.racha.step >= 1) {
-      bits.push(`<div class="ev-racha-add">${U().icon('bag', 15)}<span>A la bolsa de la expedición: +${U().esc(money(res.racha.added))}. Si volvés ahora te llevás ${U().esc(money(res.racha.coins))}${res.racha.xp ? ` y ${res.racha.xp} XP` : ''}.</span></div>`);
+    // v3.245.0: si abajo están los botones de la expedición, la bolsa se ve en "Volver con el botín"
+    if (res.racha && res.racha.added > 0 && res.racha.step >= 1 && !endButtons(sc, res)) {
+      bits.push(`<div class="ev-racha-add">${U().icon('bag', 15)}<span>A la bolsa de la expedición: +${U().esc(money(res.racha.added))}${res.racha.addedXp ? ` y +${res.racha.addedXp} XP` : ''}. Te lo llevás cuando vuelvas.</span></div>`);
     }
     return bits.join('');
   }
 
-  /** Los botones del final cuando hay expedición: seguir explorando o volver con el botín. */
-  function rachaActions(sc, res) {
-    if (!A.Racha || res.fight || res.tame || res.again || res.next) return '';
+  function endButtons(sc, res) {
+    if (!A.Racha || !res || res.fight || res.tame || res.again || res.next) return false;
     const r = A.Racha.of(me());
-    if (!r || r.regionId !== sc.regionId) return '';
+    return !!(r && r.regionId === sc.regionId);
+  }
+
+  /** v3.245.0: título arriba de lo que ya te dieron (para que no se mezcle con la bolsa). */
+  function chipsLabel(sc, res, chips) {
+    return endButtons(sc, res) && chips ? `<div class="ev-got-row"><span class="ev-got">Ya es tuyo</span>${chips}</div>` : chips;
+  }
+
+  /** Los botones del final cuando hay expedición: tres iguales, cada uno con lo que hace abajo.
+   *  v3.245.0 (Anibal: "hay que optimizar los botones"). */
+  function rachaActions(sc, res) {
+    if (!endButtons(sc, res)) return '';
+    const r = A.Racha.of(me());
     const v = A.Racha.value(r);
     const can = A.Explore.canExplore ? A.Explore.canExplore() : true;
-    return `
-      <button class="btn-primary scene-next is-more" data-scene-more ${can ? '' : 'disabled'}>${U().icon('compass', 20)}<span>Seguir explorando</span></button>
-      <button class="btn-secondary scene-next is-cash" data-scene-cash ${v.coins || v.xp ? '' : 'disabled'}>${U().icon('bag', 20)}<span>Volver con el botín${v.coins ? ` (${U().esc(money(v.coins))})` : ''}</span></button>
-      <button class="btn-mini scene-close" data-scene-next title="Cerrar y quedarte en la zona (la bolsa se guarda)">Cerrar</button>`;
+    const nextMult = String(Math.round((1 + A.Racha.STEP_BONUS * r.steps) * 10) / 10).replace('.', ',');
+    const add = res.racha && (res.racha.added || res.racha.addedXp)
+      ? `<em>+${res.racha.added ? U().esc(money(res.racha.added)) : ''}${res.racha.added && res.racha.addedXp ? ' · ' : ''}${res.racha.addedXp ? `${res.racha.addedXp} XP` : ''} esta vez</em>` : '';
+    const loot = v.coins || v.xp
+      ? `<span class="ev-btn-xp">${[v.coins ? U().esc(money(v.coins)) : '', v.xp ? `${v.xp} XP` : ''].filter(Boolean).join(' · ')}</span>`
+      : 'La bolsa está vacía';
+    const btn = (cls, data, icon, title, sub, dis) => `
+      <button type="button" class="ev-btn ${cls === 'is-more' ? 'btn-primary' : 'btn-secondary'} ${cls}" ${data} ${dis ? 'disabled' : ''}>
+        ${U().icon(icon, 26)}
+        <span class="ev-btn-text"><b>${title}</b><small>${sub}</small></span>
+      </button>`;
+    return `<div class="ev-end">
+      ${btn('is-more', 'data-scene-more', 'compass', 'Seguir explorando', can ? `Paso ${r.steps + 1} · la bolsa pasa a ×${nextMult}` : 'Ahora no podés explorar', !can)}
+      ${btn('is-cash', 'data-scene-cash', 'bag', 'Volver con el botín', `${loot}${add}`, !(v.coins || v.xp))}
+      ${btn('is-stay', 'data-scene-next', 'map', 'Quedarte acá', 'La bolsa se guarda', false)}
+    </div>`;
   }
 
   // ---------- Lo que ganaste vuela a la mochila ----------
@@ -162,5 +186,5 @@
       </div>`;
   }
 
-  A.EscenaViva = { bgUrl, heroesHtml, stageDie, rachaBar, resultExtras, rachaActions, fly, secretsHtml, zoneRachaHtml, BG_OF };
+  A.EscenaViva = { chipsLabel, endButtons, bgUrl, heroesHtml, stageDie, rachaBar, resultExtras, rachaActions, fly, secretsHtml, zoneRachaHtml, BG_OF };
 })(window.Aventurs);
