@@ -59,6 +59,8 @@
       const sk = it.act === 'multi' && Sk.get ? Sk.get(it.id) : null;
       return sk && sk.hits > 1 ? sk.hits : 1;
     }
+    // v3.254.0: A.Skills.headsOf (Hidra 7, Hidra joven 3); antes, tres_cabezas + _extraHeads
+    if (Sk.headsOf) return Math.max(1, Sk.headsOf(e) || 1);
     const heads = Sk.has(e, 'tres_cabezas') && Sk.LIB && Sk.LIB.tres_cabezas;
     return heads ? Math.max(1, (heads.hits || 1) + (e._extraHeads || 0)) : 1;
   }
