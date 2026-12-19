@@ -278,7 +278,7 @@
         ${res.studied && res.studied.length ? `<p class="scene-studied">${U().icon('skulls', 16)}<span>Al bestiario: ${U().esc(res.studied.join(', '))} (ya conocés sus habilidades y su botín).</span></p>` : ''}
         ${res.group ? groupChipsHtml(res.group) : `
         ${res.chips && res.chips.length && other ? `<div class="scene-for">Para ${U().esc(other)}:</div>` : ''}
-        ${U().chips(res.chips)}`}
+        ${!other && A.EscenaViva && A.EscenaViva.chipsLabel ? A.EscenaViva.chipsLabel(sc, res, U().chips(res.chips)) : U().chips(res.chips)}`}
         <div class="scene-actions">
           ${res.next ? `<span class="scene-next-note">Paso ${(sc.stepNo || 1) + 1} de ${Math.max(sc.stepsMax || 1, (sc.stepNo || 1) + 1)}</span>` : ''}
           ${(A.EscenaViva && A.EscenaViva.rachaActions(sc, res)) || `<button class="btn-primary scene-next ${res.fight ? 'is-fight' : ''} ${res.next ? 'is-chain' : ''}" data-scene-next>${btn}</button>`}
