@@ -24,7 +24,7 @@
   'use strict';
 
   // v2.5: también lo que te dejan las criaturas (derribado, miedo, atrapado, ácido, maldición, aturdido)
-  const BAD = ['bleed', 'poison', 'fire', 'cold', 'shock', 'blind', 'silence', 'prone', 'fear', 'grab', 'corrode', 'weak', 'shred', 'curse', 'stun'];
+  const BAD = ['bleed', 'poison', 'fire', 'cold', 'shock', 'blind', 'silence', 'prone', 'fear', 'grab', 'corrode', 'weak', 'shred', 'curse', 'stun', 'charm', 'slow', 'petrify', 'wet']; // v3.234.0: los estados nuevos también se limpian
   const COMBAT_ONLY = ['buff', 'escape', 'damage', 'stun', 'curse', 'survivor'];
   const WORD = { poison: 'el veneno', fire: 'el fuego', cold: 'el frío', shock: 'los rayos', bleed: 'el sangrado', blind: 'la ceguera', silence: 'el silencio', prone: 'caer al suelo', fear: 'el miedo', grab: 'quedar atrapado', corrode: 'el ácido', weak: 'la debilidad', shred: 'la armadura rota', curse: 'las maldiciones', stun: 'quedar aturdido' };
   const ELEMENT_WORD = { fire: 'de fuego', cold: 'de hielo', shock: 'eléctrico', poison: 'venenoso' };

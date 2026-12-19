@@ -602,6 +602,8 @@
       // v3.11: desequilibrado (Embestida, Polvo de hada): -N de precisión hasta su próximo ataque; expuesto: -N de defensa
       if (ef.type === 'stagger') out.attackPenalty += v;
       if (ef.type === 'exposed') out.defensePenalty += v;
+      // v3.234.0: petrificándote: el cuerpo se endurece (−2 de defensa) hasta que quedás de piedra
+      if (ef.type === 'petrify' && !ef.stone) out.defensePenalty += k(2);
     }
     return out;
   }

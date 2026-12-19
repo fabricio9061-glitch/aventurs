@@ -8,7 +8,7 @@
     + 'invisible item leaf-jade lock mana moon-ice moon-shadow noheal poison power precision prone rally reflect regen scroll shield-ember '
     + 'shield-gold shield-ice shield-violet shock shot shred silence skull-jade slash-ember slash-gold slash-ice slash-rose slash-shadow '
     + 'sleep speed spell staff stagger star-gold star-rose star-violet stun sun tails-rose tame technique techs torch vigor vortex-shadow '
-    + 'vortex-violet weak yield').split(' '));
+    + 'vortex-violet weak yield charm slow petrify wet').split(' '));
   const V = '3.165.0';
   // dibujo viejo ("forma color") -> ícono B
   const SPEC = {
@@ -22,7 +22,7 @@
   const FX = {
     fire: 'fire', burn: 'fire', poison: 'poison', bleed: 'bleed', cold: 'cold', freeze: 'cold', shock: 'shock', blind: 'blind',
     stun: 'stun', silence: 'silence', curse: 'curse', sleep: 'sleep', noheal: 'noheal', prone: 'prone', fear: 'fear', grab: 'grab',
-    corrode: 'corrode', weak: 'weak', shred: 'shred', rally: 'rally', guard: 'guard', vigor: 'vigor', stagger: 'stagger', exposed: 'exposed',
+    corrode: 'corrode', weak: 'weak', shred: 'shred', rally: 'rally', guard: 'guard', vigor: 'vigor', stagger: 'stagger', exposed: 'exposed', charm: 'charm', slow: 'slow', petrify: 'petrify', wet: 'wet', // v3.234.0
     fury: 'power',
   };
   const BUFF = {

@@ -23,7 +23,10 @@
     aurelion_sol: { hp: 1.1, dmg: 1.05 },
     tejedora_vacio: { hp: 1.3, dmg: 1.1 },
     // muy difíciles (con dos niveles más se ganaban 45% o menos)
-    ent_anciano: { dmg: 0.6, armor: -2 },
+    // v3.234.0: con los efectos de guarida quedaban abajo de 50%
+    reina_arana: { dmg: 0.9 },
+    fenix_ancestral: { dmg: 0.9 },
+    ent_anciano: { dmg: 0.55, armor: -2 }, // v3.234.0: 0.6 -> 0.55 (con las raíces de la guarida quedaba en 43%)
     lich: { dmg: 0.85 },
     gorrak: { dmg: 0.9 },
     tsunagor: { dmg: 0.88, armor: -1 },
