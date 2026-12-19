@@ -37,7 +37,8 @@
   };
   // jefes sueltos con su guarida: [ahora, nuevo]
   const SOLOS = {
-    balrog: ['grieta_balrog', 31, 29], demonio_mayor: ['circulo_infernal', 32, 30], tarrasca: ['cubil_tarrasca', 33, 31],
+    // v3.235.0 (pedido de Anibal): el Balrog y la Kitsune bajan al 10-20, al lado del Volcán y del Bosque de los Susurros
+    balrog: ['grieta_balrog', 31, 14], kyubi: ['santuario_nueve_colas', 27, 12], demonio_mayor: ['circulo_infernal', 32, 30], tarrasca: ['cubil_tarrasca', 33, 31],
     leviatan: ['fosa_leviatan', 36, 32], aurelion_sol: ['cima_dragon', 37, 33],
   };
 
@@ -231,7 +232,7 @@
   // ---------- Fuerza ----------
   // Medido con tools/jefes.js (18 razas, héroe con 2 niveles más). Con el tope 40 cada nivel vale más,
   // y muchos quedaban arriba del 75%: pegan un poco más (a ninguno se le baja la vida).
-  const FUERZA = {emperador_marciano: 1.07, pecado_gula: 1.11, tarrasca: 1.16, heimdall: 1.16, ommoth: 1.06, freyr: 1.32, gorrak: 1.08, bastiron: 1.28, reina_reves: 1.47, leviatan: 1.14, morgru: 1.08, rey_alfheim: 1.32, reina_valquirias: 1.12, caballero_verde: 1.22, tsunagor: 1.14, reina_ahogada: 1.13, kyubi: 1.12, bramor: 1.31, hrimgar: 1.12, sindri: 1.31, titan: 1.39, pecado_lujuria: 1.06, narvex: 1.12, pecado_pereza: 1.37, sinmara: 1.06, ratatoskr: 1.21, tres_nornas: 1.32};
+  const FUERZA = {balrog: 0.7, emperador_marciano: 1.07, pecado_gula: 1.11, tarrasca: 1.16, heimdall: 1.16, ommoth: 1.06, freyr: 1.32, gorrak: 1.08, bastiron: 1.28, reina_reves: 1.47, leviatan: 1.14, morgru: 1.08, rey_alfheim: 1.32, reina_valquirias: 1.12, caballero_verde: 1.22, tsunagor: 1.14, reina_ahogada: 1.13, kyubi: 1.12, bramor: 1.31, hrimgar: 1.12, sindri: 1.31, titan: 1.39, pecado_lujuria: 1.06, narvex: 1.12, pecado_pereza: 1.37, sinmara: 1.06, ratatoskr: 1.21, tres_nornas: 1.32};
   for (const e of ens) {
     const k = FUERZA[e.id];
     if (k && e.damage && !e._fuerza) { e.damage = B.damageToNotation(B.avgOf(e.damage) * k); e._fuerza = k; }

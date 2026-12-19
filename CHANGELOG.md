@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.235.0
+
+- Pedido de Anibal: el Balrog y la Kitsune bajan al tramo del 10 al 20. La Kitsune queda en el **12** (su santuario sale del Bosque de los Susurros) y el Balrog en el **14** (su grieta sale del Volcán). Sus misiones, sus guaridas, la Masamune y el Talismán de las nueve colas bajan con ellos.
+- El Demonio mayor sigue arriba del Balrog (nivel 30) y se queda con la Armadura del vacío.
+- Medidos con las 18 razas y 2 niveles más: Kitsune 54% y Balrog 60% (al Balrog se le bajó el daño para su nivel nuevo, no la vida).
+- Del 11 al 15 ahora hay 6 jefes y del 26 al 30 quedan 12.
+
 ## 3.234.0
 
 - Pedido de Anibal (ideas sacadas de D&D): **efectos de guarida**. En la pelea con 10 jefes, la guarida hace algo cada 3 rondas y avisa una ronda antes. Cada héroe tira para resistir: si resiste, recibe la mitad del daño o se libra del estado.
