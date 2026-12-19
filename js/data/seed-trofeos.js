@@ -50,12 +50,12 @@
       tint: { a: '#7a5aa0', g: '#9a3ae0' }, description: 'Su corazón seco, envuelto en seda. El veneno no te toca y esquivás mejor (+2 de defensa).' }),
     ACC({ id: 'jf_amuleto_ent', name: 'Amuleto del Corazón del Ent', tier: 7, rarity: 'epic', value: gp(7, 'epic'), acc: { regen: 2, heal: 0.3 },
       tint: { a: '#6a8a3a', g: '#a0e060' }, description: 'Late despacio, como un tambor. +2 de vida al empezar tu turno y las curas te curan un 30% más.' }),
-    ACC({ id: 'jf_talisman_leviatan', name: 'Talismán del Leviatán', tier: 8, rarity: 'epic', value: gp(8, 'epic'), acc: { armor: 2, thorns: 0.2 },
-      tint: { a: '#2a6a8a', g: '#7ae0ff' }, description: 'Una escama del Leviatán, dura como un escudo. +2 de armadura y parte del daño que te hacen vuelve al que te pegó.' }),
-    ACC({ id: 'jf_talisman_kyubi', name: 'Talismán de las nueve colas', tier: 8, rarity: 'epic', value: gp(8, 'epic'), acc: { crit: 2, speed: 2 },
-      tint: { a: '#e0a040', g: '#ff7ab0' }, description: 'Nueve pelos de cola trenzados. Más rápido (+2) y críticos más seguidos.' }),
-    ACC({ id: 'jf_amuleto_cthulhu', name: "Amuleto del Ojo de R'lyeh", tier: 11, rarity: 'legendary', value: gp(11, 'legendary'), acc: { lifesteal: 0.25, damage: 2 },
-      tint: { a: '#2a4a4a', g: '#40e0a0' }, description: 'El ojo te mira aunque lo tengas colgado. +2 de daño y parte de lo que pegás vuelve como vida.' }),
+    ACC({ id: 'jf_talisman_leviatan', name: 'Talismán del Leviatán', tier: 8, rarity: 'legendary', value: gp(8, 'legendary'), acc: { armor: 5, thorns: 0.3 },
+      tint: { a: '#2a6a8a', g: '#7ae0ff' }, description: 'Una escama del Leviatán, dura como un escudo. +5 de armadura y parte del daño que te hacen vuelve al que te pegó.' }),
+    ACC({ id: 'jf_talisman_kyubi', name: 'Talismán de las nueve colas', tier: 8, rarity: 'legendary', value: gp(8, 'legendary'), acc: { crit: 3, speed: 3 },
+      tint: { a: '#e0a040', g: '#ff7ab0' }, description: 'Nueve pelos de cola trenzados. Más rápido (+3) y críticos más seguidos.' }),
+    ACC({ id: 'jf_amuleto_cthulhu', name: "Amuleto del Ojo de R'lyeh", tier: 11, rarity: 'legendary', value: gp(11, 'legendary'), acc: { lifesteal: 0.3, damage: 5 },
+      tint: { a: '#2a4a4a', g: '#40e0a0' }, description: 'El ojo te mira aunque lo tengas colgado. +5 de daño y parte de lo que pegás vuelve como vida.' }),
     ACC({ id: 'jf_colgante_hidra', name: 'Colgante de la Hidra', tier: 15, rarity: 'legendary', value: gp(15, 'legendary'), acc: { double: 0.2, regen: 3, immune: ['poison'] },
       tint: { a: '#3a7a4a', g: '#b0f060' }, description: 'Su corazón todavía hace crecer cabezas. A veces pegás dos veces, +3 de vida por turno y el veneno no te toca.' }),
   ];
@@ -87,6 +87,16 @@
     ['cthulhu', 'jf_amuleto_cthulhu', 3, [['idolo_rlyeh', 1], ['mat_esencia_sombra', 1]]],
     ['hidra', 'jf_colgante_hidra', 3, [['mat_colmillo_hidra', 2], ['mat_escama_ancestral', 1]]],
   ];
+
+  // v3.229.0: lo nuevo de un jefe va con su nivel (la Kitsune, el Leviatán y Cthulhu subieron al 30, 44 y 50
+  // en v3.224.0 y sus talismanes seguían del 8 al 11). Si el jefe está muy arriba, el objeto sube a su nivel y precio.
+  for (const [bid, iid] of NEW) {
+    const boss = (S.enemies || []).find((e) => e.id === bid), it = byId[iid];
+    const src = [].concat(S.weapons || [], S.items || []).find((x) => x.id === iid);
+    if (!boss || !src || !(boss.tier > (src.tier || 0) + 3)) continue;
+    src.tier = it.tier = boss.tier;
+    src.value = it.value = gp(boss.tier, src.rarity);
+  }
 
   const recipes = [];
   const bosses = (S.enemies || []).filter((e) => e.category === 'boss');
