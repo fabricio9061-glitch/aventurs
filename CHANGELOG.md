@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.254.0
+
+Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3 cabezas, están mal las pasivas".
+
+- **La Hidra tiene siete cabezas.** Su pasiva ahora es **Siete cabezas**: en cada turno muerden las siete, una tras otra (en grupo, cada una elige a quién). Cada mordida pega menos que antes, porque son más.
+- Su truco a media vida ya no le suma cabezas (antes le crecían hasta 5). Ahora se llama **Cabezas que rebrotan**: siguen siendo siete, pero los cuellos cortados vuelven a brotar más fuertes y cada mordida pega un tercio más. Con un cuarto de la vida rebrotan otra vez, salvo que esté en llamas.
+- **La Hidra joven tiene tres cabezas.** Cambia Doble ataque por **Tres cabezas**: muerde con las tres en cada turno.
+- La pelea queda igual de difícil: contra la Hidra, con 2 niveles más, se gana 56% (antes 59%). Contra la Hidra joven, de tu nivel, 85% (antes 90%).
+- Los textos del Lago de la Hidra, la misión del colmillo y el Corazón de la Hidra ahora dicen siete.
+
 ## 3.253.0
 
 Anibal: "puede ser que hayas achicado el campo para poner lo de las rondas? lo hubieras puesto por encima".

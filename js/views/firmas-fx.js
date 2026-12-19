@@ -600,6 +600,7 @@
     barrido_pinzas: (e) => e.foes.forEach((k) => R.slash(k, '#d8a070', 1, true)),
     giro_torreta: (e) => e.foes.forEach((k) => R.slash(k, '#c8d0d8', 1, true)),
     tres_cabezas: (e) => R.drip(e.target || e.foes[0], COL.blood, 6),
+    siete_cabezas: (e) => R.drip(e.target || e.foes[0], COL.blood, 6), // v3.254.0: la Hidra jefe
     ocho_tentaculos: (e) => e.foes.forEach((k) => R.sprout(k, SVG.tentacle, '#8a3a6a', 3)),
     // alientos y temblores (desde quien la usa a los de enfrente)
     aliento_fuego: (e) => R.stream(e.me, e.foes, SVG.flame, COL.fire, 14),
@@ -685,7 +686,7 @@
   // estas ya tienen dibujo propio en habilidades-fx.js (A.SkillFx): no se repiten
   const HAS_OWN = ['ceniza_ardiente','bramido_triple','remedo','escamas_brillo','polvo_sueno', 'bostezo', 'calambre', 'chillido', 'telarana', 'encantar', 'mirada', 'miedo', 'rugido', 'telepatia', 'maldicion', 'maldicion_sangre', 'vision_abismo', 'antimagia', 'oscuridad', 'nube_tinta', 'tierra_ojos', 'destello', 'abduccion'];
   // golpes: se dibujan cuando el golpe entra (en la tarjeta que lo recibe)
-  const ON_HIT = new Set(['mordida', 'zarpazo', 'infectar', 'colmillos_veneno', 'picadura', 'hoja_envenenada', 'picotazo', 'picada', 'embestida', 'derribo', 'aturdir', 'cabezazo', 'agarre', 'acido', 'drenar', 'beber_sangre', 'disparo', 'paralizar', 'herida_maldita', 'romper_guardia', 'lengua', 'tres_cabezas', 'tragar']);
+  const ON_HIT = new Set(['mordida', 'zarpazo', 'infectar', 'colmillos_veneno', 'picadura', 'hoja_envenenada', 'picotazo', 'picada', 'embestida', 'derribo', 'aturdir', 'cabezazo', 'agarre', 'acido', 'drenar', 'beber_sangre', 'disparo', 'paralizar', 'herida_maldita', 'romper_guardia', 'lengua', 'tres_cabezas', 'siete_cabezas', 'tragar']);
 
   for(const [id,skill] of Object.entries(A.Skills?.LIB||{})){
     if(skill.act==='strike'||skill.act==='multi') ON_HIT.add(id);

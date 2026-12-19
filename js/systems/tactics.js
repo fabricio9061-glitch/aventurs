@@ -363,7 +363,7 @@
     const name = info.toPet ? 'pet' : 'hero';
     if (!info.hit) {
       const before = Math.min(STUDY[n], m.miss[key] || 0);
-      // una vez por ronda (la hidra con tres cabezas no aprende tres veces más rápido)
+      // una vez por ronda (la hidra con siete cabezas no aprende tres veces más rápido)
       const rd = c ? c.round : 0;
       m.seen = m.seen || {};
       if (m.seen[key] === rd) return;
