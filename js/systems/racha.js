@@ -88,7 +88,7 @@
       r.trail = (r.trail || []).concat([{ t: (sc.stepTitle || sc.title || '').slice(0, 24), ok: res.success !== false && !res.mimic }]).slice(-6);
     }
     const r = of(me());
-    res.racha = r ? { step: r.steps, coins: value(r).coins, xp: value(r).xp, added: coins, danger: danger(r), mult: mult(r) } : null;
+    res.racha = r ? { step: r.steps, coins: value(r).coins, xp: value(r).xp, added: r ? Math.round(coins * mult(r)) : coins, addedXp: r ? Math.round(xp * mult(r)) : xp, danger: danger(r), mult: mult(r) } : null;
   }
 
   /** Volver con el botín: cada héroe cobra su bolsa. opts.one: solo el héroe en contexto. */

@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.246.0
+
+Anibal: "hay que optimizar los botones" (el final de una escena de exploración).
+
+- Al final de una escena con expedición hay tres botones iguales, cada uno con lo que hace abajo: **Seguir explorando** (en qué paso vas a estar y cuánto va a valer la bolsa), **Volver con el botín** (lo que tiene la bolsa, monedas y XP, y lo que sumó esta escena) y **Quedarte acá** (la bolsa se guarda). Antes "Cerrar" era un botoncito y no decía qué hacía.
+- Lo que la escena ya te dio va con el título "Ya es tuyo", separado de la bolsa. Antes se veía "+87 XP" al lado de "te llevás 58 XP" y parecía que los números no cuadraban: son dos cosas distintas (lo de la escena ya lo tenés, lo de la bolsa es aparte y lo cobrás al volver).
+- En las opciones, "Ingenio +12" queda en una sola línea (Anibal: "no me gustó que se vaya el +12 para abajo"): la columna de la tirada es un poco más ancha.
+- Lo que suma cada escena a la bolsa ya viene con el multiplicador de la expedición, así que da igual que la cuenta de arriba.
+
 ## 3.245.0
 - Pedido de Anibal: se saca el anillo para cubrirse a tiempo, porque era muy fácil parar los golpes y casi nunca te pegaban. Las criaturas vuelven a pegar como antes.
 - Siguen la aguja, lo que va a hacer cada criatura, la acción Cubrirse (te pegan la mitad hasta tu próximo turno) y los puntos débiles.
