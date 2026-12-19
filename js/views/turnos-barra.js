@@ -1,4 +1,4 @@
-// Aventurs · barra de turnos de la pelea (v3.249.0, pedido de Anibal: "mejora el sistema de turnos").
+// Aventurs · barra de turnos de la pelea (v3.250.0, pedido de Anibal: "mejora el sistema de turnos").
 // Arriba de la pelea: la ronda en su chapa y las caritas en el orden en que juegan.
 // El que le toca va primero y más grande; después los que faltan en esta ronda, una marca de la
 // ronda que viene y los que ya jugaron (vuelven a jugar en la próxima).
