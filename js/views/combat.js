@@ -768,7 +768,9 @@
       const ch = A.ItemFx ? A.ItemFx.chip(ef) : { icon: ef.type, label: A.Combat.effectLabel ? A.Combat.effectLabel(ef.type) : ef.type, cls: ef.type };
       // v3.16: color según lo que hace (daño, control o mejora), qué hace en el título y aviso cuando le queda 1 turno
       const kind = FX_KIND[ef.type] || (ef.type === 'buff' ? 'is-good' : 'is-bad');
-      const what = FX_WHAT[ef.type] ? ` (${FX_WHAT[ef.type]})` : '';
+      // v3.256.0: las mejoras dicen qué suben (antes solo el nombre, "Fuerza")
+      const bx = ef.type === 'buff' && A.ItemFx && A.ItemFx.buffExplain ? A.ItemFx.buffExplain(ef) : '';
+      const what = FX_WHAT[ef.type] ? ` (${FX_WHAT[ef.type]})` : bx ? ` (${bx})` : '';
       const ending = ef.turns === 1 ? ' is-ending' : '';
       const left = ef.turns === 1 ? 'último turno' : `${ef.turns} turnos más`;
       // v3.22.4: cargas acumuladas (x2, x3)

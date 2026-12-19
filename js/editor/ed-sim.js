@@ -74,7 +74,7 @@
 
   // ---------- una pelea ----------
 
-  // v3.11: lo que hacen los jefes también cuenta en la prueba (invocar, los tentáculos del Kraken, las tres cabezas)
+  // v3.11: lo que hacen los jefes también cuenta en la prueba (invocar, los tentáculos del Kraken, las cabezas de las hidras)
   function bossTricks(es) {
     const add = [];
     for (const e of es) {
@@ -83,7 +83,8 @@
         for (let i = 0; i < 8; i++) { const t = instanceOf(A.Data.getById('enemies', 'tentaculo_kraken') || {}); if (t && t.maxHp) { t.hp = t.maxHp; t.guard = e; add.push(t); } }
         e.hidden = true;
       }
-      if (ids.includes('tres_cabezas')) e.heads = 3;
+      // v3.254.0: la Hidra tiene siete cabezas y la Hidra joven tres
+      for (const hid of ['siete_cabezas', 'tres_cabezas']) if (ids.includes(hid)) { const hs = SK().get(hid) || {}; e.heads = hs.hits || 3; e.headMult = hs.mult || 0.6; break; }
       // v3.11: lo que más pesa de los jefes en una pelea larga (como en el juego: skills.js y combat.js)
       if (ids.includes('curarse')) e.selfHeal = { amount: 0.25, uses: 2, cd: 0 };
       if (ids.includes('venenoso')) e.venom = true;
@@ -125,7 +126,6 @@
       .sort((a, b) => (b.speed - a.speed) || (b.tie - a.tie));
     let powerCd = 0;
     let poison = 0, burn = 0; // v3.11: turnos de veneno (1 por turno) y de fuego (2 por turno) que le quedan al aventurero
-    const headMult = ((SK().get && SK().get('tres_cabezas')) || {}).mult || 0.6;
     for (let round = 1; round <= 40; round++) {
       // el jefe llama a los suyos en su segunda ronda (y pelean desde la siguiente)
       if (round === 2) for (const e of es.slice()) if (e.summon && e.hp > 0) { for (const s of summonNow(e)) { es.push(s); actors.push({ k: 'e', i: es.length - 1, speed: s.speed || 10, tie: 0 }); } }
@@ -177,7 +177,7 @@
             if (!crit && r + (e.attack || 0) + (em.attack || 0) < st.defense) continue;
             const bonus = SK().bonusDamage ? SK().bonusDamage(e).mult : 1; // colas del kitsune, emboscada
             const fury = SK().damageMult ? SK().damageMult(e) : 1; // Furia (criaturas)
-            let raw = roll(e.damage || 1) * (e.heads ? headMult : 1) * (e.dmgMult || 1) * bonus * fury;
+            let raw = roll(e.damage || 1) * (e.heads ? e.headMult : 1) * (e.dmgMult || 1) * bonus * fury;
             if (crit) raw *= 2;
             hp -= Math.max(1, Math.round(raw) - (st.armor || 0));
             if (e.venom && Math.random() < 0.35) poison = Math.max(poison, 3);

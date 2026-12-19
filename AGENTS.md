@@ -45,6 +45,7 @@ Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquie
   nivel. Si una se pasa, se sube a las demás, no se baja a la fuerte (kitsune, unicornio).
   La mascota solo se revive con hierba de la vida.
 - **Jefes**: no bajarles la vida para compensar invocaciones más fuertes.
+- **Precisión y defensa acotadas** (v3.255.0): todos suman la mitad del nivel; el equipo suma hasta +4 y las mejoras temporales hasta +2 (`A.Balance.Acotada`). Criaturas: precisión nivel/2 + 2/3/4/5 y defensa nivel/2 + 10/11/12/13 (débil/normal/fuerte/jefe), puestas en `js/data/seed-precision.js`. No sumar precisión ni defensa por fuera de esa regla. Detalle en [docs/precision-acotada.md](docs/precision-acotada.md).
 - **Duelos**: no quitan vida real: al terminar, la vida y el maná vuelven a como estaban antes del duelo (v3.176.0; antes, desde v3.84.0, quedaban como terminó).
 - **Plaza (mundo compartido) es con PeerJS.** No volver a proponer Firebase ni servidor propio salvo
   que él lo pida.
@@ -118,7 +119,7 @@ Un mundo tiene varias zonas, una aldea/base con NPC (herrero, posada), 7-11 misi
 ### Sumar un jefe
 - Escena en `js/views/jefes-escena.js` (+ su css), fondo en `js/views/pelea-fondo.js` (`BOSS`).
 - Poder especial a media vida y equipo legendario propio.
-- **Medilo**: `node tools/jefes.js --jefes=<id> --razas=<las 18>`. Meta: **50-75% de victorias** con el héroe 2 niveles arriba. Ajustá hp/dmg del jefe en su seed, no le bajes la vida por las invocaciones: si la invocación es muy fuerte, bajale la vida a la invocación.
+- **Medilo con todo** (v3.255.0, pedido de Anibal: "con pociones, mascotas y todo eso"): `node tools/jefes-todo.js --jefes=<id>`. Meta: **50-75% de victorias** con el héroe **del mismo nivel** con 3 pociones, accesorio, forja al tope y mascota. Se afina en `FIX` de `js/data/seed-precision.js`. (`tools/jefes.js` mide sin nada, como antes.) Ajustá hp/dmg del jefe en su seed, no le bajes la vida por las invocaciones: si la invocación es muy fuerte, bajale la vida a la invocación.
 
 ### Sumar criaturas
 - En el seed del mundo, con su zona y nivel. Cada criatura necesita su figura (ver arte).
