@@ -261,7 +261,7 @@
       defeatText: '{E} recoge su espada. Donde cayó la hoja ya brota el trigo.', description: 'El señor de la cosecha pelea con una espada que obedece hasta el menor gesto.',
       drops: [{ itemId: 'mat_espiga_freyr', chance: 1, kind: 'own' }, { itemId: 'mat_manzana_idun', chance: 0.6, kind: 'related' }, { itemId: 'espada_freyr', chance: 0.25, kind: 'unique' }] }),
     D({ id: 'rey_alfheim', name: 'Rey de los elfos', tier: 48, category: 'boss', family: ['humanoid', 'legendary'], tags: ['norse'], biome: ['sky'], speed: 15, regions: ['palacio_luz'], spawn: BOSS_SPAWN, autoLoot: false,
-      ...stats(48, 'boss', { hp: 0.7, dmg: 0.8 }), skills: ['hechizo', 'juicio', 'vista_aguda', 'escudo_fe', 'enfurecer'],
+      ...stats(48, 'boss', { hp: 0.7, dmg: 1.05 }), skills: ['hechizo', 'juicio', 'vista_aguda', 'escudo_fe', 'enfurecer'],
       defeatText: '{E} baja el cetro y todos los reflejos se apagan juntos.', description: 'El soberano de Alfheim concentra en su cetro la luz de las torres.',
       drops: [{ itemId: 'mat_luz_alfheim', chance: 1, kind: 'own' }, { itemId: 'mat_hilo_dorado', chance: 0.6, kind: 'related' }, { itemId: 'baculo_alfheim', chance: 0.25, kind: 'unique' }] }),
     D({ id: 'sindri', name: 'Sindri', tier: 49, category: 'boss', family: ['humanoid', 'legendary'], tags: ['norse'], biome: ['cave'], speed: 10, regions: ['gran_forja_enana'], spawn: BOSS_SPAWN, autoLoot: false,

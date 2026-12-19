@@ -2,6 +2,40 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.237.0
+
+- Pedido de Anibal: **cada criatura y cada jefe tiene algo suyo**, que va con lo que es. Se revisaron las 401 una por una.
+- **131 criaturas de los mundos nuevos** (el Vacío, Nácar, el Jardín, El Otro Lado, el Norte, Camelot, los círculos del Infierno y Marte) no tenían nada propio. Ahora cada una tiene su habilidad. Por ejemplo, el Lobo de hierro tiene pelaje de metal, el Draugr te maldice y no te deja curarte, la Doncella del lago cura a los suyos, el Gato de Palug pega más al que sangra y el Fragmento errante se parte y esquiva.
+- **19 jefes que tenían el mismo "Enfurecer"** ahora sacan su propio truco con la mitad de la vida:
+
+  | Jefe | Su truco |
+  |---|---|
+  | Pereza | Te deja lento a vos y a todos, cada 3 turnos |
+  | Gula | Se cura con lo que muerde, pero queda pesada |
+  | Avaricia | El escudo de oro vuelve entero y más fuerte |
+  | Envidia | Te saca las mejoras y se las queda |
+  | Lujuria | Encanta a todos (no le podés pegar) |
+  | Ira | Pega mucho más, no se cubre y contesta golpes |
+  | Soberbia | Se saca de encima todo lo malo en cada turno |
+  | Ratatöskr | Corre por el árbol y esquiva |
+  | Freyr | Llama a su jabalí de oro y se cura de a poco |
+  | Rey de los elfos | Flechas de luz que atraviesan la armadura |
+  | Sindri | Se forja la armadura y te abolla la tuya |
+  | Las Nornas | Ven venir tus golpes y cortan tu hilo |
+  | Heimdall | Sopla el cuerno y llegan einherjar |
+  | Reina de las Valquirias | Los suyos que caen se levantan una vez |
+  | Odín | Llama a sus cuervos y su lanza casi no falla |
+  | Reina del Enjambre | Pone huevos de larva |
+  | Cazador Primordial | Se vuelve casi invisible |
+  | Emperador marciano | Ordena que todos los suyos ataquen juntos |
+  | El que mira desde afuera | Te saca las mejoras y te mira de piedra |
+
+- **Jefes que hacían lo mismo**, ahora distintos: Mordred llama a sus soldados (antes era igual a Fenrir), Bastirón contesta golpes desde su torre (antes era igual a la Tarrasca), Vitrea te vuelve cristal, Thalvorn te empapa, la Reina Ahogada te encanta y el Caballero Verde, cuando cae, levanta su cabeza y vuelve.
+- **Cosas que no encajaban**: los dioses del norte ya no tienen poderes de ángel ("Escudo de fe", "Juicio"): Odín tiene el Ojo de Mímir y sus runas, Heimdall nunca duerme y el Rey de los elfos brilla con la luz de Álfheim. Sindri, el enano herrero, ya no pisotea como un gigante: pega con su martillo. Los que no tienen cola ya no hacen "Coletazo": barren con el arma, con el látigo (Balrog), con las pinzas o con la torreta.
+- **Unas 200 habilidades viejas que hacían lo mismo con otro nombre** (por ejemplo, 8 que solo te encandilaban o 19 escudos iguales) ahora suman algo suyo. El balde del grumete te empapa, el polen de la dríade te hace estornudar (pegás más flojo) y el escudo del caballero del abismo da miedo.
+- Odín, Freyr, Sindri, Heimdall, Ratatöskr y los jefes con apodo ("Thalvorn, la Marea Negra") ahora se nombran bien en la pelea: dice "Odín levanta la lanza" y ya no "El odín".
+- Medidos con las 18 razas y 2 niveles más: todos los jefes que cambiaron quedan entre 50% y 75% de victorias. Al Rey de los elfos se le subió el daño porque perdió los poderes de ángel. A ningún jefe se le bajó la vida: cuando sus invocaciones eran muy fuertes, se les bajó la vida a las invocaciones.
+
 ## 3.235.0
 
 - Pedido de Anibal: el Balrog y la Kitsune bajan al tramo del 10 al 20. La Kitsune queda en el **12** (su santuario sale del Bosque de los Susurros) y el Balrog en el **14** (su grieta sale del Volcán). Sus misiones, sus guaridas, la Masamune y el Talismán de las nueve colas bajan con ellos.

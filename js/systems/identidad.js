@@ -224,12 +224,12 @@
     primer_silencio: { name: 'Silencio absoluto', text: 'Con la mitad de la vida apaga el sonido: a todos les muestra la nada (el que no lo resiste queda maldito), pega 20% más y cada 3 turnos corta la magia.', mods: { dmg: 1.2, every: { n: 3, skill: 'antimagia' } }, start: 'abyssAll',
       say: 'Todo se queda callado. Ni tu respiración se oye. {E} levanta los brazos.' },
     // v3.190.0: el Reino de Nácar
-    bastiron: { name: 'Fortaleza cerrada', text: 'Con la mitad de la vida se mete entero en su torre: +5 de defensa por 3 turnos y recupera un sexto de la vida. Después sale con 10% más de daño.', mods: { dmg: 1.1 }, start: 'shellUp',
+    bastiron: { name: 'Fortaleza cerrada', text: 'Con la mitad de la vida se mete entero en su torre: +5 de defensa por 3 turnos y recupera un sexto de la vida. Desde ahí, la mitad de los golpes que le das los contesta con una pinza desde la ventana.', mods: { counter: 0.5, counterSay: 'Una pinza sale por la ventana de la torre y te contesta el golpe: {d} de daño.' }, start: 'shellUp',
       say: '{E} mete las patas adentro de la torre y cierra la puerta. Se oye cómo se acomoda.' },
-    reina_ahogada: { name: 'Canto de la ahogada', text: 'Con la mitad de la vida canta: a todos los que no lo resisten los duerme, pega 15% más y cada 3 turnos vuelve a encantar a alguien.', mods: { dmg: 1.15, every: { n: 3, skill: 'encantar' } }, start: 'sleepAll',
+    reina_ahogada: { name: 'Canto de la ahogada', text: 'Con la mitad de la vida canta: a todos los que no lo resisten los encanta (no le pueden pegar a ella por 2 turnos), pega 25% más y cada 3 turnos vuelve a encantar a alguien.', mods: { dmg: 1.25, every: { n: 3, skill: 'encantar' } }, start: 'charmAll',
       say: '{E} abre la boca y sale la canción más linda que escuchaste en tu vida. Se te cierran los ojos.' },
-    thalvorn: { name: 'La marea sube', text: 'Con la mitad de la vida se vuelve tinta: a todos los que no lo resisten los deja casi ciegos, recupera un cuarto del daño que hace, pega 15% más y cada 3 turnos levanta una ola.', mods: { dmg: 1.15, lifesteal: 0.25, every: { n: 3, skill: 'ola' } }, start: 'blindAll',
-      say: 'El agua alrededor de {e} se pone negra de golpe. Ya no ves ni tus manos.' },
+    thalvorn: { name: 'La marea sube', text: 'Con la mitad de la vida sube el agua negra: a todos los que no lo resisten los empapa (el rayo y el frío les pegan más), recupera un cuarto del daño que hace, pega 15% más y cada 3 turnos levanta una ola.', mods: { dmg: 1.15, lifesteal: 0.25, every: { n: 3, skill: 'ola' } }, start: 'soakAll',
+      say: 'El agua alrededor de {e} se pone negra y sube de golpe hasta la cintura.' },
     // v3.190.0: el Jardín de los Titanes
     reina_roja: { name: '¡A la reina!', text: 'Con la mitad de la vida llama a dos hijas aunque ya tenga alguna al lado, y desde ahí pega 10% más y cada 4 turnos escupe ácido.', mods: { dmg: 1.1, every: { n: 4, skill: 'acido' } }, start: 'hiveCall',
       say: '{E} levanta las antenas y chilla: de todos los túneles se oyen patitas.' },
@@ -251,25 +251,67 @@
     surtr: { name: 'La espada del fin', text: 'Con la mitad de la vida levanta la espada de fuego: todos los que no la esquivan se queman, pega 20% más y 4 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.2, fireHit: 0.4 }, start: 'swordFire',
       say: '{E} levanta la espada y el cielo entero se pone rojo.' },
     // v3.198.0: el Reino de Camelot
-    caballero_verde: { name: 'Se vuelve a poner la cabeza', text: 'Con la mitad de la vida levanta su cabeza del piso y se la vuelve a poner: ruge (asusta a todos) y desde ahí recupera un cuarto del daño que hace.', mods: { lifesteal: 0.25 }, start: 'roarAll',
-      say: '{E} levanta su propia cabeza del pasto, se la acomoda y se ríe.' },
+    caballero_verde: { name: 'El juego de la cabeza', text: 'Con la mitad de la vida se ríe y te ofrece el cuello: ruge (asusta a todos), y la primera vez que cae levanta su cabeza del pasto, se la vuelve a poner y sigue con un sexto de la vida.', mods: { revive: 0.15 }, start: 'roarAll',
+      say: '{E} se ríe a carcajadas y se señala el cuello: "Dale, otra vez".' },
     dragon_vortigern: { name: 'Despierta del todo', text: 'Con la mitad de la vida escupe fuego a todos (si no lo esquivan, se queman), pega 15% más y 3 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.15, fireHit: 0.3 }, start: 'vortigernFire',
       say: '{E} abre las alas y la caverna entera se pone roja.' },
     morgana: { name: 'Hechizo de Ávalon', text: 'Con la mitad de la vida maldice a todos (el que no lo resiste no se puede curar por 3 turnos), pega 10% más y cada 3 turnos tira una maldición.', mods: { dmg: 1.1, every: { n: 3, skill: 'maldicion' } }, start: 'avalonCurse',
       say: '{E} levanta el báculo y la niebla de Ávalon entra por las ventanas.' },
-    mordred: { name: 'La corona robada', text: 'Con la mitad de la vida se acomoda la corona: ruge (asusta a todos), pega 20% más y cada 3 turnos barre con la espada.', mods: { dmg: 1.2, every: { n: 3, skill: 'barrido' } }, start: 'roarAll',
+    mordred: { name: 'La corona robada', text: 'Con la mitad de la vida se acomoda la corona y llama a dos de sus soldados; desde ahí pega 15% más y cada 3 turnos barre con la espada.', mods: { dmg: 1.15, every: { n: 3, skill: 'tajo_circular' } }, start: 'mordredArmy',
       say: '{E} se acomoda la corona sobre el yelmo. "El rey soy yo."' },
     // v3.192.0: El Otro Lado
     narvex: { name: 'Mil caras', text: 'Con la mitad de la vida se pone todas las máscaras: a todos los encanta (el que no lo resiste pierde su próximo turno), pega 10% más y cada 3 turnos te imita la voz y corta la magia.', mods: { dmg: 1.1, every: { n: 3, skill: 'remedo' } }, start: 'charmAllMirror',
       say: '{E} se saca la cara lisa y se pone una máscara... la tuya.' },
-    vitrea: { name: 'Mar congelado', text: 'Con la mitad de la vida congela todo alrededor: a todos les entra el frío (el que no lo resiste queda helado), y desde ahí pega 10% más y recupera un cuarto del daño que hace.', mods: { dmg: 1.1, lifesteal: 0.25 }, start: 'freezeAll',
-      say: '{E} se enrosca y el aire se llena de escarcha. Se te pegan las pestañas.' },
+    vitrea: { name: 'Mar de cristal', text: 'Con la mitad de la vida vuelve cristal todo alrededor: a todos los que no lo resisten los empieza a petrificar (si no se lo sacan, quedan de cristal un turno), y desde ahí pega 10% más y recupera un cuarto del daño que hace.', mods: { dmg: 1.1, lifesteal: 0.25 }, start: 'petrifyAll',
+      say: '{E} se enrosca y el aire se llena de escarcha de cristal. Se te ponen duras las piernas.' },
     reina_reves: { name: 'Mil espejos', text: 'Con la mitad de la vida se rompe su vestido en mil espejos: a todos los encandila (el que no lo resiste casi no acierta), pega 15% más y cada 3 turnos tira un destello.', mods: { dmg: 1.15, every: { n: 3, skill: 'destello' } }, start: 'blindAll',
       say: 'El vestido de {E} estalla en mil espejitos que giran a tu alrededor. En todos estás vos.' },
     gorrak: { name: 'Golpes en el pecho', text: 'Con la mitad de la vida se golpea el pecho: la primera vez que lo voltean se queda en pie con 1 de vida.', mods: { lastStand: true },
       say: '{E} se golpea el pecho como un tambor de guerra.' },
     tsunagor: { name: 'Marea atómica', text: 'Con la mitad de la vida se le prenden las espinas: pega 10% más y cada 3 turnos suelta su aliento atómico.', mods: { dmg: 1.1, every: { n: 3, skill: 'aliento_atomico' } },
       say: 'Las espinas del lomo de {e} se prenden de azul, una tras otra.' },
+    // v3.236.0: los que todavía tenían la Furia de todos (pedido de Anibal: cada jefe con lo suyo)
+    // ---- Los siete pecados ----
+    pecado_pereza: { name: 'Pesadez', text: 'Con la mitad de la vida bosteza y todo se vuelve lento: a todos los que no lo resisten los deja lentos (juegan últimos) por 3 turnos. Desde ahí se queda tirado: +2 de defensa, pega 25% más y cada 3 turnos vuelve a bostezar.', mods: { def: 2, dmg: 1.25, every: { n: 3, start: 'slowAll' } }, start: 'slowAll',
+      say: '{E} estira los brazos y bosteza tan largo que a todos se les cierran los ojos.' },
+    pecado_gula: { name: 'Atracón', text: 'Con la mitad de la vida se da un atracón: recupera un sexto de la vida y desde ahí se cura un tercio de todo lo que muerde, pero queda tan pesada que es un poco más fácil de golpear (−1 de defensa).', mods: { lifesteal: 0.33, def: -1 }, start: 'gorge',
+      say: '{E} abre la boca más de lo que se puede abrir una boca y empieza a tragar.' },
+    pecado_avaricia: { name: 'Tesoro intocable', text: 'Con la mitad de la vida se vuelve a cubrir de oro: el escudo de monedas se rearma entero y desde ahí aguanta la mitad más.', mods: { shieldMult: 1.5 }, start: 'shieldFull',
+      say: '{E} abraza su tesoro y las monedas le trepan por el cuerpo hasta taparlo entero.' },
+    pecado_envidia: { name: 'Lo tuyo es mío', text: 'Con la mitad de la vida te mira con odio: te saca todas las mejoras (pociones, guardia, ánimo) y se las queda: +1 de precisión y daño por cada una. Desde ahí pega 10% más.', mods: { dmg: 1.1 }, start: 'envyAll',
+      say: '{E} te mira de arriba abajo. "Eso que tenés... lo quiero."' },
+    pecado_lujuria: { name: 'Abrazo', text: 'Con la mitad de la vida suelta su perfume: a todos los que no lo resisten los encanta (no le pueden pegar a ella por 2 turnos), y desde ahí pega 10% más y recupera dos quintos del daño que hace.', mods: { lifesteal: 0.4, dmg: 1.1 }, start: 'charmAll',
+      say: '{E} abre los brazos y el aire se pone dulce y pesado.' },
+    pecado_ira: { name: 'Ira ciega', text: 'Con la mitad de la vida pierde la cabeza: pega 35% más pero deja de cubrirse (−3 de defensa), y 3 de cada 10 golpes que le das los contesta en el acto.', mods: { dmg: 1.35, def: -3, counter: 0.3, counterSay: '{E} te devuelve el golpe sin pensar: {d} de daño.' },
+      say: '{E} grita hasta quedarse sin voz y se tira encima tuyo sin cuidarse.' },
+    pecado_soberbia: { name: 'Nadie está a mi altura', text: 'Con la mitad de la vida se niega a caer: al empezar cada turno se saca de encima todo lo malo (fuego, veneno, miedo...) y pega 15% más.', mods: { dmg: 1.15, cleanse: true },
+      say: '{E} se endereza, se sacude el polvo de las alas y te mira desde arriba.' },
+    // ---- Asgard ----
+    ratatoskr: { name: 'Sube y baja el tronco', text: 'Con la mitad de la vida corre por todo el árbol: pega 10% más, 3 de cada 10 golpes o hechizos le pasan de largo, y cada 3 turnos baja gritando chismes (chillido a todos).', mods: { dmg: 1.1, dodge: 0.3, dodgeSay: '{E} ya no está ahí: se ríe desde otra rama.', every: { n: 3, skill: 'chillido' } },
+      say: '{E} sale disparada tronco arriba y tronco abajo, gritando chismes de todos los mundos.' },
+    freyr: { name: 'Gullinbursti', text: 'Con la mitad de la vida silba y llega su jabalí de cerdas de oro a pelear con él; desde ahí pega 25% más y recupera un poco de vida cada turno (si no está en llamas).', mods: { dmg: 1.25, regen: 0.015, regenSay: 'El verano de {e} le cierra las heridas: recupera {n} de vida.' }, start: 'boar',
+      say: '{E} silba y llega corriendo un jabalí que brilla como el sol.' },
+    rey_alfheim: { name: 'Arqueros de luz', text: 'Con la mitad de la vida tensa su arco de luz: pega 30% más y cada 2 turnos te tira una flecha de Álfheim que atraviesa la armadura y puede encandilar.', mods: { dmg: 1.3, every: { n: 2, skill: 'flecha_alfheim' } },
+      say: '{E} saca un arco hecho de luz de la mañana.' },
+    sindri: { name: 'Forja de los enanos', text: 'Con la mitad de la vida se martilla la armadura en la fragua: +3 de defensa el resto de la pelea, y desde ahí pega 10% más y 4 de cada 10 golpes te abollan la armadura (−2).', mods: { shredHit: 0.4, dmg: 1.1 }, start: 'forge',
+      say: '{E} mete el martillo en la fragua y se martilla la armadura en caliente.' },
+    tres_nornas: { name: 'El hilo se corta', text: 'Con la mitad de la vida ven venir tus golpes (1 de cada 5 les pasa de largo) y cada 4 turnos cortan un hilo: un hechizo que, si no lo resistís, pega fuerte y te maldice.', mods: { dodge: 0.2, dodgeSay: 'Las Nornas ya sabían que ibas a hacer eso: el golpe pasa de largo.', every: { n: 4, skill: 'hilo_cortado' } },
+      say: 'Las tres Nornas levantan las tijeras al mismo tiempo. Una de ellas ya tiene tu hilo en la mano.' },
+    heimdall: { name: 'Gjallarhorn', text: 'Con la mitad de la vida sopla su cuerno: llegan dos einherjar a pelear y todos los suyos se animan (+1 de precisión y daño). Nada se le escapa: +2 de precisión.', mods: { atk: 2 }, start: 'horn',
+      say: '{E} se lleva el cuerno a la boca y el sonido llega hasta el último de los nueve mundos.' },
+    reina_valquirias: { name: 'Elige a los caídos', text: 'Con la mitad de la vida llama a una valquiria, y desde ahí cada uno de los suyos que cae se levanta una vez con un cuarto de la vida.', mods: { raiseFallen: 0.25 }, start: 'valkyrie',
+      say: '{E} levanta la lanza: "Nadie de los míos se queda en el suelo hoy".' },
+    odin: { name: 'Gungnir y los cuervos', text: 'Con la mitad de la vida llama a Huginn y Muninn, y desde ahí su lanza casi no falla (+4 de precisión), pega 20% más y atraviesa un tercio de tu armadura.', mods: { atk: 4, pierce: 0.33, dmg: 1.2 }, start: 'ravens',
+      say: '{E} levanta a Gungnir y dos cuervos bajan a posarse en sus hombros.' },
+    // ---- Marte ----
+    reina_enjambre: { name: 'Puesta', text: 'Con la mitad de la vida empieza a poner huevos: cada 4 turnos nace una larva de la colmena.', mods: { every: { n: 4, start: 'layEgg' } },
+      say: '{E} se hincha y empieza a poner huevos que laten.' },
+    cazador_primordial: { name: 'Camuflaje', text: 'Con la mitad de la vida se vuelve casi invisible: +6 de defensa por 2 turnos, y desde ahí pega 10% más y sus armas atraviesan la mitad de tu armadura.', mods: { pierce: 0.5, dmg: 1.1 }, start: 'cloak',
+      say: 'El aire alrededor de {e} se dobla y casi deja de verse.' },
+    emperador_marciano: { name: 'Orden imperial', text: 'Con la mitad de la vida llama a un guardia imperial, y cada 4 turnos da una orden: todos los suyos atacan juntos sin esperar su turno.', mods: { every: { n: 4, start: 'command' } }, start: 'guardCall',
+      say: '{E} levanta el cetro: "¡Guardia, a mí!".' },
+    ojo_universo: { name: 'Lo ve todo', text: 'Con la mitad de la vida te mira por dentro: te saca todas las mejoras, y cada 3 turnos te clava la mirada de piedra.', mods: { every: { n: 3, skill: 'mirada' } }, start: 'dispelAll',
+      say: 'El ojo se abre del todo. Sentís que te mira por dentro, hasta lo que todavía no pensaste.' },
   };
 
   // Habilidades que solo usan las fases (no están en ninguna criatura)
@@ -287,6 +329,21 @@
       bolt: { element: 'shock', status: null, use: '{E} dispara el rayo cargado.', fail: 'El rayo te atraviesa entero: {d} de daño.' },
     },
   };
+
+  // v3.236.0
+  Object.assign(PHASE_SKILLS, {
+    flecha_alfheim: {
+      kind: 'active', name: 'Flecha de Álfheim', icon: 'sun', act: 'strike', cd: 0, mult: 1.6, pierce: true, hidden: true,
+      onHit: { type: 'blind', save: 'agilidad', turns: 1 }, fail: 'La luz de la flecha te encandila.', resist: 'Cerrás los ojos a tiempo.',
+      text: 'Una flecha de luz que atraviesa la armadura.',
+      hit: ['La flecha de luz de {e} te atraviesa la armadura: {d} de daño.'], miss: ['La flecha de {e} pasa silbando a tu lado.'],
+    },
+    hilo_cortado: {
+      kind: 'active', name: 'Hilo cortado', icon: 'skull', act: 'bolt', cd: 0, mult: 1.4, save: 'ingenio', hidden: true,
+      text: 'Las Nornas cortan un hilo de tu destino.',
+      bolt: { element: 'arcane', status: 'curse', turns: 3, use: 'Una de las Nornas cierra las tijeras. Se oye un hilo que se corta.', fail: 'Sentís que algo de tu destino se corta: {d} de daño.' },
+    },
+  });
 
   // ----- Armar la biblioteca -----
   function install() {
@@ -317,6 +374,21 @@
     return out;
   }
 
+  // v3.236.0: pasivas "de datos" (firmas-mundos.js): stat, when, vs, hitStatus, touch, regen, dodge, perAlly, hurtDmg...
+  function gp(x) {
+    if (!x) return [];
+    if (x.instanceId && x._gp) return x._gp;
+    const L = S().LIB;
+    const out = S().idsOf(x).filter((id) => { const sk = L[id]; return sk && sk.kind === 'passive' && (sk.stat || sk.vs || sk.hitStatus || sk.touch || sk.regen || sk.dodge || sk.perAlly || sk.hurtDmg || sk.hurtStat || sk.allyDownHeal); }).map((id) => Object.assign({ id }, L[id]));
+    if (x.instanceId) Object.defineProperty(x, '_gp', { value: out, enumerable: false, configurable: true, writable: true });
+    return out;
+  }
+  const hpOf = (v) => (v ? (v.species && !v.instanceId ? v.health : v.hp) : 0);
+  const maxOf = (v) => (v ? (v.species && !v.instanceId ? v.maxHealth : v.maxHp) : 0);
+  const isHurt = (v) => maxOf(v) > 0 && hpOf(v) <= maxOf(v) / 2;
+  const hasType = (v, t) => (Array.isArray(t) ? t : [t]).some((ty) => (ty === 'hurt' ? isHurt(v) : !!effOf(v, ty)));
+  const curSkill = () => { const ctx = C().signCtx; return ctx && ctx.skill ? S().LIB[ctx.skill] : null; };
+
   const phaseOf = (x) => (x && x._phased ? PHASE[x.id] || null : null);
   const mods = (x) => { const ph = phaseOf(x); return (ph && ph.mods) || {}; };
   const has = (x, id) => S().has(x, id);
@@ -341,6 +413,14 @@
     if (inst._pounce && inst._pounce === inst._turns) out.attack += 2;
     const m = mods(inst);
     if (m.def) out.defense += m.def;
+    if (m.atk) out.attack += m.atk; // v3.236.0
+    for (const sk of gp(inst)) {
+      const ok = !sk.when || (sk.when === 'hurt' && isHurt(inst)) || (sk.when === 'healthy' && !isHurt(inst)) || (sk.when === 'allies' && others.length > 0) || (sk.when === 'alone' && !others.length);
+      if (sk.stat && ok) { out.attack += sk.stat.attack || 0; out.defense += sk.stat.defense || 0; out.armor += sk.stat.armor || 0; }
+      if (sk.hurtStat && isHurt(inst)) { out.attack += sk.hurtStat.attack || 0; out.defense += sk.hurtStat.defense || 0; out.armor += sk.hurtStat.armor || 0; }
+      if (sk.perAlly) { out.defense += (sk.perAlly.defense || 0) * others.length; out.attack += (sk.perAlly.attack || 0) * others.length; }
+      if (sk.vs && sk.vs.attack && p && hasType(p, sk.vs.type)) out.attack += sk.vs.attack;
+    }
     if (m.hive) out.attack += others.length;
     return out;
   }
@@ -360,7 +440,11 @@
       if (mm.execute && max > 0 && hp <= max / 2) m *= mm.execute;
       if (mm.vsCold && effOf(v, 'cold')) m *= mm.vsCold;
       if (sleeping(v)) m *= 1.5;
+      for (const sk of gp(x)) if (sk.vs && sk.vs.dmg && hasType(v, sk.vs.type)) m *= sk.vs.dmg; // v3.236.0
+      const cs = curSkill();
+      if (cs && cs.vsMult && (cs.vsMult.type === 'selfhurt' ? isHurt(x) : hasType(v, cs.vsMult.type))) m *= cs.vsMult.mult;
     }
+    for (const sk of gp(x)) if (sk.hurtDmg && isHurt(x)) m *= sk.hurtDmg;
     return m;
   }
   function flatDmg(x) {
@@ -389,10 +473,12 @@
     let ls = Math.max(base, m);
     const v = C()._victim;
     if (has(x, 'sed_sangre') && v && effOf(v, 'bleed')) ls = Math.max(ls, 0.5);
+    if (v) for (const sk of gp(x)) if (sk.vs && sk.vs.lifesteal && hasType(v, sk.vs.type)) ls = Math.max(ls, sk.vs.lifesteal); // v3.236.0
     return ls;
   }
   function regen(x) {
-    const r = mods(x).regen;
+    let r = mods(x).regen;
+    if (!r && x && !isPet(x)) { const g = gp(x).find((sk) => sk.regen); if (g) r = g.regen; } // v3.236.0
     if (!r || x.hp <= 0) return 0;
     if (effOf(x, 'fire')) return -1;
     return Math.max(1, Math.round(x.maxHp * r));
@@ -403,11 +489,17 @@
   // Esquivar y frenar (cuando lo golpeás)
   // ============================================================
   function dodge(target, r, blow) {
-    const d = mods(target).dodge;
+    let d = mods(target).dodge;
+    if (!d && target && !isPet(target)) { // v3.236.0: pasivas que esquivan (el Fragmento errante)
+      const g = gp(target).find((sk) => sk.dodge);
+      if (g && !r.crit && Math.random() < g.dodge) return { skill: g.id || 'partirse', say: `${cap(blow)} pasa entre los pedazos de ${S().noun(target)}.`, name: g.name };
+      return null;
+    }
     if (!d || r.crit || Math.random() >= d) return null;
     const n = S().noun(target);
     const ph = PHASE[target.id];
-    return { skill: `fase_${target.id}`, say: `${cap(blow)} le da a un espejo: ${n} se ríe desde otro lado.`, name: ph ? ph.name : '' };
+    const own = ph && ph.mods && ph.mods.dodgeSay; // v3.236.0: cada uno esquiva a su manera
+    return { skill: `fase_${target.id}`, say: own ? S().fill(own, target) : `${cap(blow)} le da a un espejo: ${n} se ríe desde otro lado.`, name: ph ? ph.name : '' };
   }
   function soften(target, dmg) {
     if (!target || !mods(target).halfWhileAllies) return dmg;
@@ -455,6 +547,7 @@
       if (ready.length && A.Tactics.rescue(c, x, ready, k)) return false;
     }
     if (ev && x._phaseTurn != null && (x._turns - x._phaseTurn) > 0 && (x._turns - x._phaseTurn) % ev.n === 0) {
+      if (ev.start && START[ev.start]) { START[ev.start](x, k, c); return true; } // v3.236.0
       const sk = S().get(ev.skill);
       if (sk) { S().act(sk, x); afterSkill(sk, x, k); return true; }
     }
@@ -491,9 +584,44 @@
 
   /** Después de usar una habilidad (Se recalienta). */
   function afterSkill(sk, x, k) {
+    if (sk && sk.self && x.hp > 0) selfAfter(sk, x, k); // v3.236.0
     if (x.hp > 0 && has(x, 'sobrecalentado') && sk.act !== 'guard') {
       k.status(x, 'exposed', { turns: 1, value: 2, source: 'sobrecalentado', say: say(x, '{E} echa humo: queda más fácil de golpear.', 'good') });
     }
+  }
+
+  /** v3.236.0: lo que le queda a ella (o a todos los suyos) después de usar la habilidad. */
+  function selfAfter(sk, x, k) {
+    const f = sk.self;
+    if (f.type === 'foe') { // un estado para vos (con tirada), después de cubrirse o de animar a los suyos
+      const one = () => {
+        const p = A.State.player;
+        if (!heroUp(p) || k.immune(p, f.status)) return;
+        if (f.save && k.save(x, f.save, { label: sk.name, resist: '', fail: '' })) return;
+        k.status(p, f.status, { turns: f.turns || 2, value: S().valueFor(f.status, x.tier), source: x.id, look: sk.id });
+      };
+      if (sk.act === 'rally' && k.forEachHero) k.forEachHero(one); else one();
+      return;
+    }
+    const who = f.all ? k.alive().filter((e) => e.hp > 0 && (!f.others || e !== x)) : [x];
+    if (!who.length) return;
+    if (f.type === 'heal') { who.forEach((e) => { if (e.hp < e.maxHp) k.healEnemy(e, Math.max(1, Math.round(e.maxHp * f.value)), { say: `${sk.name}: {E} recupera {n} de vida.`, skill: sk.id }); }); return; }
+    if (f.type === 'cleanse') {
+      const bad = (x.effects || []).filter((e) => CLEANSE.includes(e.type));
+      if (bad.length) { x.effects = x.effects.filter((e) => !CLEANSE.includes(e.type)); k.log('enemy', { text: `${x.displayName} se saca de encima lo malo.`, fx: { kind: 'note', actor: k.fxKey(x), skill: sk.id }, say: say(x, '{E} se sacude y se le pasa todo lo malo.') }); }
+      return;
+    }
+    if (f.type === 'exposed') {
+      k.status(x, 'exposed', { turns: f.turns || 1, value: f.value || 2, source: sk.id, say: say(x, 'Después de eso, {e} queda abierta.', 'good') });
+      return;
+    }
+    who.forEach((e) => A.Balance.stackEffect(e, f.type, f.turns || 2, f.value || 1, sk.id));
+    const what = f.type === 'guard' ? `+${f.value || 1} de defensa` : `+${f.value || 1} de precisión y daño`;
+    k.log('enemy', {
+      text: who.length > 1 ? `Los suyos ganan ${what}.` : `${x.displayName} gana ${what}.`,
+      fx: { kind: 'status', target: k.fxKey(who[0]), effect: f.type, skill: sk.id },
+      say: say(x, who.length > 1 ? `Los de {e} se animan (${what}).` : `{E} queda con ${what}.`),
+    });
   }
 
   // ============================================================
@@ -512,6 +640,7 @@
   function afterHit(sk, x, k, victim, info) {
     const p = A.State.player;
     const toYou = victim === p;
+    C()._pre = { wet: !!effOf(victim, 'wet') }; // v3.236.0: para "si ya estabas empapado"
     const valueFor = S().valueFor;
     switch (sk.extra) {
       case 'paralyze': {
@@ -548,6 +677,7 @@
   /** Lo que se suma después de que el golpe y su estado se resolvieron. */
   function afterHitLate(sk, x, k, victim) {
     const p = A.State.player;
+    if (sk.onHit2) secondHit(sk, x, k, victim); // v3.236.0
     switch (sk.extra) {
       case 'dazed': if (x.hp > 0) k.status(x, 'exposed', { turns: 1, value: 2, source: sk.id, say: say(x, '{E} se queda mareada por el cabezazo.', 'good') }); break;
       case 'infect': if (victim === p && effOf(p, 'poison') && !effOf(p, 'noheal')) k.status(p, 'noheal', { turns: 2, value: 1, source: x.id, look: sk.id }); break;
@@ -558,6 +688,25 @@
     }
   }
 
+  /** v3.236.0: el segundo estado de las habilidades de firmas-mundos.js. */
+  function secondHit(sk, x, k, victim) {
+    const o = sk.onHit2;
+    const p = A.State.player;
+    const up = victim === p ? p.hp > 0 : victim && victim.health > 0;
+    if (!up) return;
+    const pre = C()._pre || {};
+    if (o.chance === 'ifwet' && !pre.wet) return;
+    if (o.chance === 'ifstun' && !effOf(victim, 'stun')) return;
+    if (typeof o.chance === 'number' && Math.random() >= o.chance) return;
+    const value = S().valueFor(o.type, x.tier);
+    if (victim === p && o.save) {
+      if (k.immune(p, o.type)) return;
+      if (k.save(x, o.save, { label: sk.name, resist: '', fail: '' })) return;
+    }
+    k.status(victim, o.type, { turns: o.turns || 2, value, source: x.id, look: sk.id });
+  }
+
+  const THEN = { thenWeak: 'weak', thenFear: 'fear', thenSilence: 'silence', thenSlow: 'slow', thenExposed: 'exposed', thenPoison: 'poison', thenFire: 'fire', thenCurse: 'curse', thenWet: 'wet', thenCharm: 'charm', thenBlind: 'blind' };
   /** Hechizo sin daño (debuff) a uno: lo que se suma. ok = lo resististe. */
   function afterDebuff(sk, x, k, ok) {
     const p = A.State.player;
@@ -596,6 +745,16 @@
           k.log('enemy', { text: `${x.displayName} te vacía ${n} de maná.`, fx: { kind: 'note', actor: k.fxKey(x), skill: sk.id }, say: say(x, `La voz te deja la cabeza vacía: perdés ${n} de maná.`) });
         }
         break;
+      // v3.236.0: un segundo estado si no lo resististe
+      case 'thenWeak': case 'thenFear': case 'thenSilence': case 'thenSlow': case 'thenExposed':
+      case 'thenPoison': case 'thenFire': case 'thenCurse': case 'thenWet': case 'thenCharm': case 'thenBlind': {
+        const type = THEN[sk.extra];
+        if (!ok && heroUp(p)) k.status(p, type, { turns: type === 'silence' ? 1 : 2, value: S().valueFor(type, x.tier), source: x.id, look: sk.id });
+        break;
+      }
+      case 'sleepSlow':
+        if (!ok) { putToSleep(p); k.status(p, 'slow', { turns: 2, value: 1, source: x.id, look: sk.id }); }
+        break;
       case 'bloodFeed':
         if (!ok && x.hp > 0) k.healEnemy(x, Math.max(1, Math.round(x.maxHp * 0.04)), { say: '{E} se alimenta de tu sangre maldita: recupera {n} de vida.', skill: sk.id });
         break;
@@ -624,6 +783,7 @@
       else {
         const ok = k.save(x, sk.save, { label: sk.name, dcMod: (sk.dcMod || 0) + dcBonus(x), resist: sk.resist, fail: sk.fail, look: sk.id });
         if (!ok) { k.status(p, sk.status, { turns: sk.turns, value, source: x.id, quiet: !!sk.fail, look: sk.id }); if (sk.extra === 'sleep') putToSleep(p); }
+        if (sk.extra && sk.extra !== 'sleep') afterDebuff(sk, x, k, ok); // v3.236.0
       }
       const pet = heroPet();
       if (pet && Math.random() < 0.5) { k.status(pet, sk.status, { turns: sk.turns, value, source: x.id, look: sk.id }); if (sk.extra === 'sleep') putToSleep(pet); }
@@ -670,9 +830,11 @@
     const up = victim === p ? p.hp > 0 : victim.health > 0;
     wake(c, victim);
     if (!up) return;
+    for (const sk of gp(enemy)) if (sk.hitStatus && Math.random() < sk.hitStatus.chance) k.status(victim, sk.hitStatus.type, { turns: sk.hitStatus.turns || 2, value: S().valueFor(sk.hitStatus.type, enemy.tier), source: enemy.id, say: say(enemy, `${sk.name}: el golpe de {e} te deja algo encima.`) }); // v3.236.0
     if (has(enemy, 'frio_tumba') && Math.random() < 0.2) k.status(victim, 'cold', { turns: 1, value: 1, source: 'frio_tumba', say: say(enemy, 'El golpe de {e} trae un frío de tumba.') });
     const m = mods(enemy);
     if (m.fireHit && Math.random() < m.fireHit) k.status(victim, 'fire', { turns: 2, value: S().valueFor('fire', enemy.tier), source: enemy.id });
+    if (m.shredHit && Math.random() < m.shredHit) k.status(victim, 'shred', { turns: 2, value: 2, source: enemy.id, say: say(enemy, 'El martillo de {e} te abolla la armadura.') }); // v3.236.0
     if (m.chain && !info.chained) {
       const heroes = (k.heroes ? k.heroes() : [p]).filter((h) => h !== p && h.hp > 0);
       const pet = heroPet();
@@ -701,6 +863,17 @@
       shieldBreak(id, t, k, victim, byPet);
     }
     if (t.hp <= 0) return;
+    // v3.236.0: tocarla deja algo (pelos que pican, piel venenosa, caparazón de brasa)
+    if (!opts.spell && victim && (victim === p ? p.hp > 0 : victim.health > 0)) {
+      for (const sk of gp(t)) if (sk.touch && Math.random() < sk.touch.chance) k.status(victim, sk.touch.type, { turns: sk.touch.turns || 2, value: S().valueFor(sk.touch.type, t.tier), source: t.id, say: say(t, byPet ? `${sk.name}: ${S().noun(victim)} lo sufre al tocar a {e}.` : `${sk.name}: te arrepentís de haber tocado a {e}.`) });
+    }
+    // v3.236.0: los que te contestan el golpe (Ira ciega, la torre de Bastirón)
+    const tm = mods(t);
+    if (tm.counter && !opts.spell && !byPet && heroUp(p) && Math.random() < tm.counter) {
+      const n = Math.max(1, k.rollDamage(t, { mult: 0.5 }) - (k.playerStats().armor || 0));
+      k.hurtPlayer(t, n, { say: S().fill(tm.counterSay || '{E} te contesta el golpe: {d} de daño.', t) });
+      if (t.hp <= 0) return;
+    }
     if (opts.crit && has(t, 'caparazon') && !effOf(t, 'prone')) {
       k.status(t, 'prone', { turns: 1, value: 3, source: 'caparazon', say: say(t, 'El crítico da vuelta a {e}: queda patas arriba.', 'good') });
     }
@@ -757,6 +930,17 @@
       inst.effects = [];
       return `fase_${inst.id}`;
     }
+    // v3.236.0: la Reina de las Valquirias levanta a los suyos una vez
+    if (inst.category !== 'boss' && !inst._raised) {
+      const c = A.State.combat;
+      const queen = c && (c.enemies || []).find((e) => e !== inst && e.hp > 0 && mods(e).raiseFallen);
+      if (queen) {
+        inst._raised = true;
+        inst.hp = Math.max(1, Math.round(inst.maxHp * mods(queen).raiseFallen));
+        inst.effects = [];
+        return 'valhalla';
+      }
+    }
     if (has(inst, 'no_descansa') && !inst.summoned && !inst._lastCrit && inst.category !== 'boss') {
       if (effOf(inst, 'fire')) return false;
       const frac = 0.25 / Math.pow(2, inst._rose || 0);
@@ -771,6 +955,8 @@
   function reviveSay(id, inst) {
     if (id === 'no_descansa') return S().fill(FAMILY_LIB.no_descansa.reviveSay, inst, { n: inst.hp });
     if (id === 'fase_lich') return S().fill('La filacteria brilla y {e} se vuelve a levantar con {n} de vida. "Te lo dije".', inst, { n: inst.hp });
+    if (id === 'fase_caballero_verde') return S().fill('{E} levanta su cabeza del pasto, se la vuelve a poner y sigue con {n} de vida. "Me toca a mí".', inst, { n: inst.hp });
+    if (id === 'valhalla') return S().fill('Una luz baja del cielo y {e} se vuelve a levantar con {n} de vida: la valquiria no la deja caer.', inst, { n: inst.hp });
     return '';
   }
 
@@ -788,6 +974,7 @@
       mad.forEach((e) => { e._swarm = (e._swarm || 0) + 1; });
       if (mad.length) k.log('enemy', { text: 'El enjambre se altera.', fx: { kind: 'note', actor: k.fxKey(mad[0]), skill: 'enjambre' }, say: { text: 'Las que quedan zumban más fuerte: el enjambre se altera.', tone: 'bad' } });
     }
+    left.forEach((e) => { const g = gp(e).find((sk) => sk.allyDownHeal); if (g && e.hp < e.maxHp) k.healEnemy(e, Math.max(1, Math.round(e.maxHp * g.allyDownHeal)), { say: `${g.name}: {E} jura por ${S().noun(t)} y recupera {n} de vida.`, skill: g.id }); }); // v3.236.0
     left.filter((e) => has(e, 'gloton') && e.hp < e.maxHp).forEach((e) => k.healEnemy(e, Math.max(1, Math.round(e.maxHp / 5)), { say: `{E} agarra a ${S().noun(t)} y se lo come: recupera {n} de vida.`, skill: 'gloton' }));
   }
 
@@ -813,8 +1000,15 @@
       x.hp = Math.max(1, x.hp - n);
       k.log('enemy', { text: `${x.displayName} pierde ${n} de vida (Pacto infernal).`, fx: { kind: 'tick', target: k.fxKey(x), amount: n, effect: 'fire', skill: `fase_${x.id}` }, say: say(x, `La sangre de {e} sigue ardiendo: pierde ${n} de vida.`, 'good') });
     }
+    if (m.cleanse) { // v3.236.0: la Soberbia no acepta nada encima
+      const bad = (x.effects || []).filter((e) => CLEANSE.includes(e.type));
+      if (bad.length) {
+        x.effects = x.effects.filter((e) => !CLEANSE.includes(e.type));
+        k.log('enemy', { text: `${x.displayName} se saca de encima lo malo.`, fx: { kind: 'note', actor: k.fxKey(x), skill: `fase_${x.id}` }, say: say(x, '{E} se sacude con desprecio: no acepta nada encima.') });
+      }
+    }
     const r = regen(x);
-    if (r > 0 && x.hp < x.maxHp) k.healEnemy(x, r, { say: 'Las raíces de {e} le suben savia: recupera {n} de vida.', skill: `fase_${x.id}` });
+    if (r > 0 && x.hp < x.maxHp) k.healEnemy(x, r, { say: m.regenSay || 'Las raíces de {e} le suben savia: recupera {n} de vida.', skill: `fase_${x.id}` });
   }
 
   // ============================================================
@@ -841,6 +1035,31 @@
     // Brasanegra: con la mitad de la vida se le caen las placas (lo contaba la furia)
     if (S().has(x, 'placas_adamantita')) k.log('system', { text: `A ${x.displayName} se le parte la coraza de basalto.`, say: { text: `A ${S().noun(x)} se le parte la coraza de basalto: ahora los golpes le entran enteros.`, tone: 'good' } });
     return true;
+  }
+
+  const CLEANSE = ['bleed', 'poison', 'fire', 'cold', 'shock', 'blind', 'silence', 'prone', 'fear', 'grab', 'corrode', 'weak', 'shred', 'curse', 'stun', 'charm', 'slow', 'petrify', 'wet', 'exposed', 'noheal'];
+  const DISPELLABLE = ['buff', 'rally', 'guard', 'fury'];
+  /** v3.236.0: llama a uno o más de los suyos (a la altura del jefe menos gap). */
+  function call(x, k, id, count, gap, hp) {
+    for (let i = 0; i < count; i++) {
+      const g = k.summon(x, id, { lift: gap, hp: hp || 1 });
+      if (g) k.log('enemy', { text: `${x.displayName} invoca a ${g.displayName}.`, fx: { kind: 'summon', actor: k.fxKey(x), target: k.fxKey(g) } });
+    }
+  }
+  /** v3.236.0: le saca las mejoras a cada héroe; devuelve cuántas sacó. */
+  function stripAll(x, k) {
+    let n = 0;
+    const one = () => {
+      const p = A.State.player;
+      if (!heroUp(p) || !p.effects) return;
+      const gone = p.effects.filter((e) => DISPELLABLE.includes(e.type));
+      if (!gone.length) return;
+      p.effects = p.effects.filter((e) => !DISPELLABLE.includes(e.type));
+      n += gone.length;
+      k.log('enemy', { text: 'Se te van todas las mejoras.', fx: { kind: 'status', target: 'player', effect: 'dispel', src: `fase_${x.id}` }, say: say(x, 'Se te van todas las mejoras.') });
+    };
+    if (k.forEachHero) k.forEachHero(one); else one();
+    return n;
   }
 
   function allSave(x, k, status, turns, sk) {
@@ -897,6 +1116,47 @@
     },
     hiveCall: (x) => { const sk = S().get('invocar_dos'); if (sk) S().act(sk, x); },
     shieldFull: (x) => { x._shield = S().shieldOf ? S().shieldOf(x) : x._shield; },
+    // v3.236.0
+    slowAll: (x, k) => allSave(x, k, 'slow', 3, { name: 'Pesadez', save: 'fuerza', resist: 'Te sacudís el sueño y seguís a tu ritmo.' }),
+    charmAll: (x, k) => allSave(x, k, 'charm', 2, { name: 'Encanto', save: 'ingenio', resist: 'Te mordés el labio y no te dejás llevar.', look: 'encantar' }),
+    soakAll: (x, k) => allSave(x, k, 'wet', 3, { name: 'La marea sube', save: 'fuerza', resist: 'Te trepás a una roca antes de que suba el agua.' }),
+    petrifyAll: (x, k) => allSave(x, k, 'petrify', 2, { name: 'Mar de cristal', save: 'ingenio', resist: 'Te movés rápido y el cristal no te agarra.', look: 'mirada' }),
+    gorge: (x, k) => k.healEnemy(x, Math.round(x.maxHp / 6), { say: '{E} se traga todo lo que tiene cerca: recupera {n} de vida.' }),
+    envyAll: (x, k) => {
+      const n = stripAll(x, k);
+      if (n > 0) {
+        A.Balance.stackEffect(x, 'rally', 99, n, `fase_${x.id}`);
+        k.log('enemy', { text: `${x.displayName} se queda con tus mejoras (+${n} de precisión y daño).`, fx: { kind: 'status', target: k.fxKey(x), effect: 'rally', skill: `fase_${x.id}` }, say: say(x, '{E} se pone encima lo que era tuyo y sonríe.') });
+      }
+    },
+    dispelAll: (x, k) => { stripAll(x, k); },
+    boar: (x, k) => call(x, k, 'jabali_rey', 1, 6, 0.7),
+    horn: (x, k) => {
+      call(x, k, 'einherjar', 2, 6, 0.45);
+      k.alive().forEach((e) => A.Balance.stackEffect(e, 'rally', 3, 1, `fase_${x.id}`));
+    },
+    valkyrie: (x, k) => call(x, k, 'valquiria_caida', 1, 6, 0.6),
+    ravens: (x, k) => call(x, k, 'cuervo_runico', 2, 8, 0.5),
+    mordredArmy: (x, k) => call(x, k, 'soldado_mordred', 2, 8, 0.35),
+    guardCall: (x, k) => call(x, k, 'guardia_imperial', 1, 6, 0.6),
+    layEgg: (x, k) => {
+      const g = k.summon(x, 'larva_colmena', { lift: 8, hp: 0.3 });
+      if (g) k.log('enemy', { text: `Nace ${g.displayName}.`, fx: { kind: 'summon', actor: k.fxKey(x), target: k.fxKey(g) }, say: say(x, 'Se rompe un huevo de {e} y sale una larva babeando.') });
+    },
+    command: (x, k) => {
+      const troops = k.alive().filter((e) => e !== x && e.hp > 0);
+      k.log('enemy', { text: `${x.displayName} da una orden.`, fx: { kind: 'note', actor: k.fxKey(x), skill: `fase_${x.id}` }, say: say(x, troops.length ? '{E} baja el cetro: "¡Ahora!". Todos los suyos atacan juntos.' : '{E} baja el cetro, pero no le queda nadie que obedezca.') });
+      troops.forEach((e) => { if (A.State.player.hp > 0) k.strike(e, { skill: `fase_${x.id}` }); });
+      if (!troops.length && A.State.player.hp > 0) k.strike(x, { skill: `fase_${x.id}` });
+    },
+    cloak: (x, k) => {
+      A.Balance.stackEffect(x, 'guard', 2, 6, `fase_${x.id}`);
+      k.log('enemy', { text: `${x.displayName} se camufla (+6 de defensa).`, fx: { kind: 'status', target: k.fxKey(x), effect: 'guard', skill: `fase_${x.id}` }, say: say(x, 'Apenas ves dónde está {e}: solo un brillo que se mueve.') });
+    },
+    forge: (x, k) => {
+      A.Balance.stackEffect(x, 'guard', 999, 3, `fase_${x.id}`);
+      k.log('enemy', { text: `${x.displayName} se endurece la armadura (+3 de defensa).`, fx: { kind: 'status', target: k.fxKey(x), effect: 'guard', skill: `fase_${x.id}` }, say: say(x, 'La armadura de {e} sale de la fragua roja y humeando.') });
+    },
     devour: (x, k, c) => {
       const mine = (c.enemies || []).filter((e) => e !== x && e.hp > 0);
       let got = 0;
