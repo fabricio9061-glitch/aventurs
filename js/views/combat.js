@@ -1035,7 +1035,7 @@
     const fx = mods(e);
     // v2.5: envalentonado (+daño) o con miedo (-daño): se suma al dado ("2d4+1" -> "2d4+2")
     const dmgTxt = withFlat(String(e.damage || '1d3').replace(/\s+/g, ''), -(fx.damagePenalty || 0));
-    const intent = !dead && !o.arm ? intentHtml(e, dmgTxt) : '';
+    const intent = ''; // v3.248.0, pedido de Anibal: no mostrar lo que va a hacer la criatura en su próximo turno
     return unitCard({
       intent,
       kind: `${e.submerged ? 'enemy is-submerged' : 'enemy'}${o.arm ? ' is-arm' : ''}${o.lair ? ' is-lair-boss' : ''}${A.BossStage ? A.BossStage.unitCls(A.State.combat, e) : ''}`,

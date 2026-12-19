@@ -91,8 +91,12 @@
     const row = rowEl();
     if (!row || bar) { done('green'); return; }
     const T = TIERS[Math.max(0, Math.min(TIERS.length - 1, lvl | 0))];
-    const edge = T.green + 0.03;
-    const z = { gold: T.gold, green: T.green, mid: edge + Math.random() * (1 - edge * 2) };
+    // el tamaño también cambia cada vez: dorado y verde entre 70% y 130% de lo normal (el rojo es lo que sobra)
+    const vary = () => 0.7 + Math.random() * 0.6;
+    const gold = T.gold * vary();
+    const green = Math.max(gold + 0.04, T.green * vary());
+    const edge = green + 0.03;
+    const z = { gold, green, mid: edge + Math.random() * (1 - edge * 2) };
     const AUTO = T.sweep * PASSES;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const el = document.createElement('div');
@@ -111,9 +115,9 @@
         <span class="dx-cap is-r"></span>
       </div>
       <div class="dx-bar-legend">
-        ${leftRed >= 14 ? `<span style="left:${leftRed / 2}%">Roce −20%</span>` : ''}
+        ${leftRed >= 14 ? `<span style="left:${leftRed / 2}%">Roce −40%</span>` : ''}
         <span class="is-gold" style="left:${mid}%">¡Certero! +25%</span>
-        ${rightRed >= 14 ? `<span style="left:${100 - rightRed / 2}%">Roce −20%</span>` : ''}
+        ${rightRed >= 14 ? `<span style="left:${100 - rightRed / 2}%">Roce −40%</span>` : ''}
       </div>`;
     document.body.appendChild(el);
     placeOver(el, row, 0);

@@ -72,7 +72,7 @@
   const TIMING = {
     gold: { mult: 1.25, label: '¡certero!' },
     green: { mult: 1, label: '' },
-    red: { mult: 0.8, label: 'roce' },
+    red: { mult: 0.6, label: 'roce' },
   };
 
   /** Lo que suman dónde pegás y cuándo frenaste la aguja: { prec, mult, parts }. */
