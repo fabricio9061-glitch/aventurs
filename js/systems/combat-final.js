@@ -521,7 +521,7 @@
     heroesOf,
     dropHero,
     isPlayerTurn,
-    // v3.256.0: la mascota juega después de su dueño y él le da la orden
+    // v3.257.0: la mascota juega después de su dueño y él le da la orden
     isPetTurn: (...a) => C.isPetTurn(...a),
     petCommand: (...a) => C.petCommand(...a),
     petOrderInfo: (...a) => C.petOrderInfo(...a),

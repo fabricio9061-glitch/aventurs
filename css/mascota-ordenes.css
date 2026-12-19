@@ -1,4 +1,4 @@
-/* v3.256.0: órdenes a la mascota. Después de tu héroe aparecen los botones de tu mascota
+/* v3.257.0: órdenes a la mascota. Después de tu héroe aparecen los botones de tu mascota
    y, a la derecha, el botón grande "Terminar turno" (si no le das orden, se defiende). */
 .combat-view.cb .cb-actions.cb-pet-orders {
   grid-template-columns: minmax(190px, 285px) minmax(0, max-content) auto;

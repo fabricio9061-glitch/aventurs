@@ -166,7 +166,7 @@
     const hid = c.party ? hidOf(owner) : undefined;
     const has = c.initiative.some((a) => a.kind === 'pet' && (!c.party || a.hid === hid));
     if (has) return;
-    // v3.256.0: vuelve justo detrás de su dueño (si su dueño ya jugó esta ronda, juega en la próxima)
+    // v3.257.0: vuelve justo detrás de su dueño (si su dueño ya jugó esta ronda, juega en la próxima)
     const entry = { kind: 'pet', id: c.party ? `pet:${hid}` : 'pet', hid, name: owner.pet.name, speed: owner.pet.speed || 10, tieRoll: 0 };
     const oi = c.initiative.findIndex((a) => a.kind === 'player' && (!c.party || a.hid === hid));
     if (oi < 0) { c.initiative.push(entry); return; }
@@ -174,7 +174,7 @@
     if (oi + 1 <= c.currentActorIdx) c.currentActorIdx += 1;
   }
   /**
-   * v3.256.0 (pedido de Anibal): la mascota no tiene turno propio: juega justo después de su dueño,
+   * v3.257.0 (pedido de Anibal): la mascota no tiene turno propio: juega justo después de su dueño,
    * que le da la orden. Acomoda el orden para que cada mascota quede detrás de su héroe.
    */
   function gluePets(init) {
@@ -441,7 +441,7 @@
       }
     }
     initiative.sort((a, b) => (b.speed - a.speed) || (b.tieRoll - a.tieRoll));
-    gluePets(initiative); // v3.256.0
+    gluePets(initiative); // v3.257.0
 
     const combat = {
       id: `cb${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,

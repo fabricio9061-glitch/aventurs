@@ -57,7 +57,7 @@ function createGame() {
   }
   const A = sandbox.Aventurs;
   A.Data.init();
-  if (A._pelea) A._pelea.petBrain = (c, pet) => petAI({ A }, c, pet); // v3.256.0: la mascota espera órdenes
+  if (A._pelea) A._pelea.petBrain = (c, pet) => petAI({ A }, c, pet); // v3.257.0: la mascota espera órdenes
   function drain(limit = 100000) {
     let n = 0;
     while (queue.length && n < limit) { queue.shift()(); n++; }
@@ -268,7 +268,7 @@ function playerAI(G) {
 }
 
 /**
- * v3.256.0: la orden que le daría una persona a su mascota.
+ * v3.257.0: la orden que le daría una persona a su mascota.
  *  - MASCOTA_IA=vieja: como jugaba sola antes (a veces una habilidad al azar, si no ataca).
  *  - MASCOTA_IA=defender: nunca le da órdenes (solo se defiende).
  *  - Por defecto: usa una habilidad lista (curar o cubrirse solo con poca vida); si no, ataca.

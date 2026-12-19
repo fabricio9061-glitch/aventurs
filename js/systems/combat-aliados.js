@@ -192,7 +192,7 @@
   }
 
   /**
-   * v3.256.0 (pedido de Anibal): la mascota ya no ataca sola. Juega justo después de su dueño y él
+   * v3.257.0 (pedido de Anibal): la mascota ya no ataca sola. Juega justo después de su dueño y él
    * elige qué hace (Atacar o una de sus habilidades). Si toca "Terminar turno", solo se defiende:
    * hasta su próximo turno cuesta más pegarle (DEFEND de defensa).
    * Los simuladores ponen C.petBrain para que la mascota decida sin esperar a nadie.

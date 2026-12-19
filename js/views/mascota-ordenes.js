@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Órdenes a la mascota (v3.256.0, pedido de Anibal)
+   Aventurs — Órdenes a la mascota (v3.257.0, pedido de Anibal)
    La mascota ya no ataca sola ni tiene turno propio: juega justo
    después de su dueño. Cuando termina el héroe aparecen sus botones:
    Atacar, sus habilidades y "Terminar turno" (solo se defiende).

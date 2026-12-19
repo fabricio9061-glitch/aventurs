@@ -1877,7 +1877,7 @@
   const PET_ACTS = ['strike', 'multi', 'breath', 'quake', 'bolt', 'debuff', 'heal', 'guard', 'rally'];
 
   /**
-   * v3.256.0: la mascota ya no juega sola: su dueño le da la orden (estilo compañero del explorador).
+   * v3.257.0: la mascota ya no juega sola: su dueño le da la orden (estilo compañero del explorador).
    * petTick corre una vez al empezar el turno de la mascota (recargas y escudos).
    */
   function petTick(pet) {
@@ -2052,7 +2052,7 @@
     tailsOf, growTails, TAILS_MAX,
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
-    enemyTurn, petTurn, petTick, petOrders, petUse, forecast, // v3.256.0: petTick/petOrders/petUse
+    enemyTurn, petTurn, petTick, petOrders, petUse, forecast, // v3.257.0: petTick/petOrders/petUse
      // v3.243.0: forecast
     // v3.95.0: para identidad.js (usar una habilidad ya, sin dado, y cuánto aguanta un escudo)
     act: (sk, x) => { const k = kit(); if (sk && k && ACTS[sk.act] && x && x.hp > 0) withSign(sk.id, () => ACTS[sk.act](sk, x, k)); },
