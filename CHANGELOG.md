@@ -5,7 +5,9 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 ## 3.230.0
 
 - Pedido de Anibal: el Demonio mayor es más fuerte que el Balrog. Pasa del nivel 11 al **38** (el Balrog queda en 36), con su vida, su daño, su Círculo de Invocación y su misión del 38.
-- Para no dejar sin jefes las misiones de nivel bajo, el **Kraken** vuelve al nivel **11** (es un animal enorme, no un dios). Del 1 al 20 queda un jefe cada uno o dos niveles.
+- Pedido de Anibal: que los jefes queden bien repartidos y no falten para las misiones de nivel bajo. Ahora hay un jefe casi en cada nivel del 3 al 50:
+  - El **Kraken** vuelve al **11** (es un animal enorme, no un dios).
+  - Movidas chicas para tapar huecos: Archimago 7, Lich 8, Señor vampiro 10, Hidra 13, Rey de la Escarcha 15, Volibear 17, Titán 21, Caballero Verde 23, Kitsune 31, Reina del Enjambre 33 y Pecado de la lujuria 41. Sus misiones y guaridas cambian igual.
 
 ## 3.229.0
 
