@@ -594,10 +594,8 @@
             <feComposite in2="SourceGraphic" operator="in"/>
           </filter>
         </defs>
-        <rect x="-400" y="-400" width="${W + 800}" height="${H + 800}" fill="#191625"/>
         ${A.MapLands ? A.MapLands.html(pos, A.Data.regions, W, H, known) : `<rect width="${W}" height="${H}" fill="url(#mp-paper)"/>`}
-        <rect width="${W}" height="${H}" filter="url(#mp-grain)" opacity="0.9"/>
-        <rect class="map-frame" x="8" y="8" width="${W - 16}" height="${H - 16}" rx="6"/>
+        <rect x="-3000" y="-3000" width="${W + 6000}" height="${H + 6000}" filter="url(#mp-grain)" opacity="0.9"/>
         <g class="map-decor">${decorHtml}</g>
         <g class="map-roads">${roads.join('')}</g>
         <g class="map-nodes">${nodes}</g>

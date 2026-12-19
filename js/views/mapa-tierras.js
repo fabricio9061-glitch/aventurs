@@ -339,8 +339,11 @@
     return out;
   }
 
+  // v3.228.0 (Anibal: "sacá esas líneas de los laterales del mapa"): el mar sigue más allá del borde,
+  // así al ver todo el mapa no quedan franjas oscuras a los costados.
+  const SEA_PAD = 20000;
   const DEFS = `
-    <linearGradient id="mt-ocean" x1="0" y1="0" x2="0" y2="1">
+    <linearGradient id="mt-ocean" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="__H__">
       <stop offset="0%" stop-color="#a9c3bf"/><stop offset="100%" stop-color="#7fa2a3"/>
     </linearGradient>
     <linearGradient id="mt-sky" x1="0" y1="0" x2="0" y2="1">
@@ -734,9 +737,9 @@
     }
     const coastD = M.coast.map(loopD).join(' ');
     const out = `
-      <defs>${DEFS}${clips.join('')}</defs>
+      <defs>${DEFS.replace('__H__', H)}${clips.join('')}</defs>
       <g class="map-tierras">
-        <rect width="${W}" height="${H}" fill="url(#mt-ocean)"/>
+        <rect x="${-SEA_PAD}" y="${-SEA_PAD}" width="${W + 2 * SEA_PAD}" height="${H + 2 * SEA_PAD}" fill="url(#mt-ocean)"/>
         <g class="mt-waves">${waves.join('')}</g>
         <path fill="none" stroke="#d4ebd8" opacity=".28" stroke-width="83" stroke-linejoin="round" d="${coastD}"/>
         <path class="mt-glow" d="${coastD}"/>

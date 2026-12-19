@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.228.0
+
+- Pedido de Anibal: al ver el mapa entero ya no quedan franjas oscuras ni la línea dorada a los costados. El mar sigue hasta el borde del recuadro.
+
 ## 3.227.0
 
 - Pedido de Anibal: no se veía ninguna animación del Escudo de fe de Dios. El escudo sí se dibujaba, pero si Dios llamaba a un ángel justo cuando le pegabas, las tarjetas se corrían y el escudo quedaba en el lugar viejo (encima del ángel). Ahora los efectos siguen a la criatura aunque se corra.
