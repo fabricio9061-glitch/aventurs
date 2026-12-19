@@ -61,8 +61,8 @@
     const b = bodyOf(e);
     return [
       { id: 'lado', name: b.lado, hint: 'Normal', title: `${b.lado}: el golpe de siempre.` },
-      { id: 'vital', name: b.vital, hint: 'Difícil · +35%', title: `${b.vital}: cuesta más acertar (−3), pero pega 35% más.` },
-      { id: 'freno', name: b.freno, hint: `−20% · ${FX_SHORT[b.fx]}`, title: `${b.freno}: pega 20% menos, pero ${FX_WORD[b.fx]} un turno.` },
+      { id: 'vital', name: b.vital, hint: '−3 · +35%', title: `${b.vital}: el dado para acertar tiene −3, pero si pega hace 35% más. La aguja es más difícil.` },
+      { id: 'freno', name: b.freno, hint: `−20% · ${FX_SHORT[b.fx]}`, title: `${b.freno}: pega 20% menos, pero ${FX_WORD[b.fx]} un turno. La aguja es más difícil.` },
     ];
   }
 
@@ -72,7 +72,7 @@
   const TIMING = {
     gold: { mult: 1.25, label: '¡certero!' },
     green: { mult: 1, label: '' },
-    red: { mult: 0.8, label: 'roce' },
+    red: { mult: 0.6, label: 'roce' },
   };
 
   /** Lo que suman dónde pegás y cuándo frenaste la aguja: { prec, mult, parts }. */
