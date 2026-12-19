@@ -42,7 +42,7 @@
     return {known:r.kind==='passive'?'Se activa automáticamente':r.kind==='spell'?'Aprendido':'Aprendida',
       learn:(r.kind==='spell'?'Aprendelo con ':'Aprendela con ')+tutor+fee,trial:'Pedile la prueba a '+tutor,doing:'Prueba en curso',
       ready:'Prueba superada · Volvé con '+tutor,
-      level:'Nivel '+r.rank+(r.paid?fee:' · Requiere una prueba')}[r.state]||'';
+      level:'Nivel '+A.Schools.levelOf(r.rank)+(r.paid?fee:' · Requiere una prueba')}[r.state]||'';
   }
   function detail(p,r,fem,active,resource) {
     const s=r.data,spell=r.kind==='spell',passive=r.kind==='passive',birth=r.kind==='birth';
@@ -54,7 +54,7 @@
     const summary=spell?whatItDoes(s):'';
     return `<article class="gr-detail" ${active?'':'hidden'}>
       <div class="gr-sky">${glyph(r.tile)}</div>
-      <small>${esc(family)}${r.rank===1?' · De nacimiento':r.rank?' · Nv. '+r.rank:''}</small>
+      <small>${esc(family)}${r.rank===1?' · De nacimiento':r.rank?' · Nv. '+A.Schools.levelOf(r.rank):''}</small>
       <h3>${esc(r.name)}</h3>
       ${summary&&summary!=='Efecto'?'<strong>'+esc(summary)+'</strong>':''}
       ${chips?'<div class="gr-chips">'+chips+'</div>':''}
@@ -100,7 +100,7 @@
        <section class="gr-index">
         <div class="gr-title"><b>${magic?'Hechizos':'Técnicas'}</b><span>${known} de ${rows.length} aprendid${magic?'os':'as'}</span></div>
         <div class="gr-grid">${powers.map((r,i)=>`<button type="button" class="gr-choice ${r.kind==='passive'?'gr-passive':rows.length===7&&i===6?'gr-last':''} ${r.state==='known'?'':'gr-locked'}" aria-pressed="${i===active}" data-gr="${i}" title="${esc(status(r,fem))}">
-          ${glyph(r.tile)}<span>${esc(r.name)}</span><small>${r.kind==='passive'?'Pasiva racial':r.state==='known'?'✓ '+(r.rank>1?'Nv. '+r.rank:r.rank?'Inicial':'Aprendido'):r.state==='level'?'Nv. '+r.rank:r.state==='learn'?'Aprender':r.state==='ready'?'Volver':'Prueba'}</small></button>`).join('')}</div>
+          ${glyph(r.tile)}<span>${esc(r.name)}</span><small>${r.kind==='passive'?'Pasiva racial':r.state==='known'?'✓ '+(r.rank>1?'Nv. '+A.Schools.levelOf(r.rank):r.rank?'Inicial':'Aprendido'):r.state==='level'?'Nv. '+A.Schools.levelOf(r.rank):r.state==='learn'?'Aprender':r.state==='ready'?'Volver':'Prueba'}</small></button>`).join('')}</div>
         ${sc?.about?'<p class="gr-about">'+esc(sc.about)+'</p>':''}
        </section>
        <section class="gr-page" aria-live="polite">${powers.map((r,i)=>detail(p,r,fem,i===active,current)).join('')}</section>

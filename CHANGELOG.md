@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.232.0
+
+- Pedido de Anibal: bajar el tope de nivel de 50 a **40** y acomodar todo de nuevo. Del 1 al 20 no cambia nada; del 21 para arriba cada 3 niveles viejos son 2 nuevos (26 pasa a 24, 35 a 30, 41 a 34, 45 a 37, 50 a 40).
+- Cambia el número en todo: el bestiario, el mapa (zonas y avisos de "Antes del nivel..."), las misiones, el equipo, los objetos, los hechizos, las recetas y los textos. Dios, Cthulhu, el Devorador, Odín y Surtr quedan en el 40.
+- Nada pierde fuerza: un héroe del 40 tiene la vida, el daño y el poder que tenía uno del 50, y una criatura del 40 es la del 50 de antes. Del 21 para arriba cada nivel da más (lo de 1 o 2 niveles viejos) y la experiencia total para llegar al tope es la misma.
+- Pedido de Anibal: no se borra ninguna magia. Los poderes de escuela de los niveles 29, 33, 37, 41, 45 y 49 ahora se abren en el 26, 29, 31, 34, 37 y 39. El herrero llega a +11 en el 39.
+- Para que no queden casi todos los jefes arriba: el Espacio y Marte bajan al 24-27 (Reina del Enjambre 24, Cazador 25, Emperador 26, Mente Colmena 27) y el Infierno al 27-32, un pecado por nivel, con Satanás en el 37.
+- Las partidas guardadas pasan solas: un héroe del 46 queda en el 37 con todo lo que ganó (si su nivel nuevo junta niveles viejos que todavía no tenía, se los da). Las mascotas igual.
+- Medido con las 18 razas y 2 niveles más: Reina del Enjambre 73%, Mente Colmena 67%, pecados 62-73%, Balrog 73%, Demonio mayor 72%, Satanás 74%; en el 40, Dios 43%, Cthulhu 49% y el Devorador 50%. El Balrog, el Demonio mayor y Satanás pegan un poco más (con 2 niveles nuevos el héroe gana más que antes); a nadie se le bajó la vida.
+- Para jugar en grupo hay que tener los dos esta versión.
+
 ## 3.231.0
 
 - Pedido de Anibal: que todas las recetas tengan sentido después de los niveles nuevos. Se revisaron las 261 recetas y todo el botín.

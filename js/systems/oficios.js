@@ -48,12 +48,12 @@
 
   /** Hasta qué + te deja llegar el herrero con tu nivel: +1 desde el 5, +2 desde el 9... +5 desde el 21. */
   function capFor(level) {
-    const L = level || 1;
+    const T = A.Balance && A.Balance.Tope; const L = T ? Math.ceil(T.lvOld(level || 1)) : (level || 1); // v3.232.0: tope 40, cuenta en la escala vieja
     if (L >= 29) return Math.min(MAX, 5 + Math.floor((L - 25) / 4)); // v3.187.0: +6 en el 29, +7 en el 33, +8 en el 37 · v3.193.0: +9 en el 41, +10 en el 45, +11 en el 49
     return Math.max(0, Math.min(5, Math.floor((L - 1) / 4)));
   }
   /** v3.187.0: desde qué nivel se puede llegar a cada + (para la guía del herrero). */
-  function levelFor(plus) { return plus <= 5 ? 1 + plus * 4 : 25 + (plus - 5) * 4; }
+  function levelFor(plus) { const top = (A.Balance && A.Balance.MAX_LEVEL) || 50; for (let L = 1; L <= top; L++) if (capFor(L) >= plus) return L; return top; }
 
   /** Lo que suman el arma y la armadura mejoradas que tenés puestas. */
   function gearBonus(p) {

@@ -29,6 +29,8 @@
   /** v3.14: los que enseña el maestro pagando; los demás (9, 17, 25) se ganan con una prueba. */
   const PAID = [5, 13, 21, 29, 33, 37, 41, 45, 49]; // v3.188.0: los de 29, 33 y 37 también los enseña pagando
   const isPaid = (rank) => PAID.includes(rank);
+  /** v3.232.0: los rangos (5, 9... 49) siguen siendo los nombres de cada poder (r41 en el seed); el nivel en que se abre es el nuevo (41 -> 34). */
+  const levelOf = (rank) => (A.Balance && A.Balance.Tope && A.Balance.Tope.on ? A.Balance.Tope.lvNew(rank) : rank);
   /** La prueba de cada nivel (la de 9 es la de la v3.13). */
   function trialOf(sc, rank) { return !sc ? null : rank === 9 ? sc.trial : rank === 17 ? sc.trial17 : rank === 25 ? sc.trial25 : null; }
 
@@ -77,7 +79,7 @@
   function regionName(id) { const r = id ? A.Data.getById('regions', id) : null; return r ? r.name : ''; }
   function priceOf(rank) {
     const B = A.Balance;
-    return B && B.Economy && B.Economy.spellPrice ? B.Economy.spellPrice({ tier: rank }) : rank * 40;
+    return B && B.Economy && B.Economy.spellPrice ? B.Economy.spellPrice({ tier: levelOf(rank) }) : rank * 40;
   }
   function questStatus(id) { return A.Quests && A.Quests.status ? A.Quests.status(id) : 'hidden'; }
 
@@ -113,7 +115,7 @@
       if (!pw) continue;
       let state = 'known';
       if (!knows(p, id)) {
-        if ((p.level || 1) < rank) state = 'level';
+        if ((p.level || 1) < levelOf(rank)) state = 'level';
         else if (isPaid(rank)) state = 'learn';
         else {
           const qs = questStatus(trialOf(sc, rank));
@@ -146,7 +148,7 @@
     const rank = RANKS.find((r) => sc[`r${r}`] === id);
     if (!rank) return { ok: false, why: 'No lo enseña.' };
     if (!isPaid(rank)) return { ok: false, why: 'Ese se aprende pasando la prueba del maestro.' };
-    if ((p.level || 1) < rank) return { ok: false, why: `Necesitás nivel ${rank}.`, level: rank };
+    if ((p.level || 1) < levelOf(rank)) return { ok: false, why: `Necesitás nivel ${levelOf(rank)}.`, level: levelOf(rank) };
     const price = priceOf(rank);
     if (A.Currency && !A.Currency.canPay(price)) return { ok: false, why: `Cuesta ${price} cobre.`, price, money: true };
     return { ok: true, why: '', price };
@@ -247,15 +249,16 @@
   function onLeveled(ev) {
     const p = A.State && A.State.player;
     const lv = ev && ev.newLevel;
-    if (!p || !RANKS.includes(lv)) return;
+    const rank = RANKS.find((r) => levelOf(r) === lv);
+    if (!p || !rank) return;
     const sc = forPlayer(p);
     if (!sc) return;
-    const id = sc[`r${lv}`];
+    const id = sc[`r${rank}`];
     if (!id || knows(p, id)) return;
     const master = A.Data.getById('npcs', sc.master);
     const pw = powerOf(id, p.raceId);
     if (!master || !pw) return;
-    const how = isPaid(lv) ? `te puede enseñar ${pw.data.name}` : `te tiene una prueba para enseñarte ${pw.data.name}`;
+    const how = isPaid(rank) ? `te puede enseñar ${pw.data.name}` : `te tiene una prueba para enseñarte ${pw.data.name}`;
     const text = `${sc.name}: ${master.name}, en ${regionName(master.region)}, ${how}.`;
     A.State.addChronicle({ type: 'system', text });
     toast(text);
@@ -300,5 +303,5 @@
     });
   }
 
-  A.Schools = { RANKS, PAID, isPaid, trialOf, list, of, forPlayer, isMaster, masterOf, whereMaster, band, val, diceOf, chainOf, powerOf, knows, powers, nextStep, canLearnAt, teach, learnAt, priceOf, migrateMagic, isOwnMagic };
+  A.Schools = { RANKS, PAID, isPaid, levelOf, trialOf, list, of, forPlayer, isMaster, masterOf, whereMaster, band, val, diceOf, chainOf, powerOf, knows, powers, nextStep, canLearnAt, teach, learnAt, priceOf, migrateMagic, isOwnMagic };
 })(window.Aventurs);

@@ -212,7 +212,21 @@
     _loadOverrides() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : {};
+        const o = raw ? JSON.parse(raw) : {};
+        // v3.232.0: el tope bajó de 50 a 40. Los cambios del editor guardados con los niveles viejos pasan a los nuevos (una vez).
+        const T = A.Balance && A.Balance.Tope;
+        if (raw && T && T.on && !o._tope40) {
+          const nv = (L) => (typeof L === 'number' ? T.lvNew(L) : L);
+          for (const key of COLLECTIONS) for (const e of o[key] || []) {
+            if (!e) continue;
+            if (Array.isArray(e.tier)) e.tier = e.tier.map(nv); else if (typeof e.tier === 'number') e.tier = nv(e.tier);
+            if (typeof e.minLevel === 'number') e.minLevel = nv(e.minLevel);
+            if (e.unlockConditions && typeof e.unlockConditions.minLevel === 'number') e.unlockConditions.minLevel = nv(e.unlockConditions.minLevel);
+          }
+          o._tope40 = true;
+          Data.saveOverrides(o);
+        }
+        return o;
       } catch (err) {
         console.warn('[Data] Overrides corruptos, ignorados:', err);
         return {};

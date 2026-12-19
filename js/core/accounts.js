@@ -187,13 +187,16 @@
     return k ? slotKey(k, slot(k)) : LEGACY_SAVE;
   }
 
+  /** v3.232.0: una partida vieja (sin pasar al tope 40) muestra ya su nivel nuevo. */
+  function lvShown(p) { const T = A.Balance && A.Balance.Tope; const L = p.level || 1; return T && T.on && (p.schemaVersion || 0) < 24 ? T.lvNew(L) : L; }
+
   function summaryAt(storeKey) {
     try {
       const raw = localStorage.getItem(storeKey);
       if (!raw) return null;
       const d = JSON.parse(raw) || {};
       const p = d.player;
-      return p ? { name: p.name, raceId: p.raceId, level: p.level || 1, dead: !!p.dead, savedAt: d.savedAt || 0 } : null;
+      return p ? { name: p.name, raceId: p.raceId, level: lvShown(p), dead: !!p.dead, savedAt: d.savedAt || 0 } : null;
     } catch (e) { return null; }
   }
 
@@ -247,7 +250,7 @@
       const raw = localStorage.getItem(saveKey(key));
       if (!raw) return null;
       const p = (JSON.parse(raw) || {}).player;
-      return p ? { name: p.name, raceId: p.raceId, level: p.level } : null;
+      return p ? { name: p.name, raceId: p.raceId, level: lvShown(p) } : null;
     } catch (e) { return null; }
   }
 
@@ -257,7 +260,7 @@
       const raw = localStorage.getItem(LEGACY_SAVE);
       if (!raw) return null;
       const p = (JSON.parse(raw) || {}).player;
-      return p ? { name: p.name, raceId: p.raceId, level: p.level } : null;
+      return p ? { name: p.name, raceId: p.raceId, level: lvShown(p) } : null;
     } catch (e) { return null; }
   }
 

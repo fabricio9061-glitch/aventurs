@@ -91,7 +91,7 @@
     if (!spell) return 0;
     // v1.8.0: precio acorde a la economía (ver Balance.Economy.spellPrice)
     if (A.Balance) return A.Balance.Economy.spellPrice(spell);
-    return Math.max(50, (spell.tier || 1) * 100);
+    return Math.max(50, A.Balance.Tope.lvOld(spell.tier || 1) * 100); // v3.232.0: escala vieja
   }
 
   function learnSpell(npcId, spellId) {

@@ -88,7 +88,7 @@ function setLevel(G, p, level) {
   // v3.13: lo de su escuela (con el maestro en el 5 y la prueba en el 9). SIN_ESCUELAS=1 para medir sin.
   if (A.Schools && process.env.SIN_ESCUELAS !== '1') {
     const sc = A.Schools.forPlayer(p);
-    if (sc) for (const rank of A.Schools.RANKS) if (level >= rank) A.Schools.teach(p, sc[`r${rank}`], 'sim');
+    if (sc) for (const rank of A.Schools.RANKS) if (level >= (A.Schools.levelOf ? A.Schools.levelOf(rank) : rank)) A.Schools.teach(p, sc[`r${rank}`], 'sim');
   }
 }
 
