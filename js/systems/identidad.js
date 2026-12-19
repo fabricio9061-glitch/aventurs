@@ -166,8 +166,8 @@
       say: '{E} se deshace en una nube de murciélagos y vuelve a armarse con los colmillos afuera: tiene hambre.' },
     demonio_mayor: { name: 'Pacto infernal', text: 'Con la mitad de la vida quema su propia sangre: pierde un poco de vida cada turno, pero pega 45% más.', mods: { dmg: 1.45, burnSelf: 0.03 },
       say: '{E} se clava las garras en el pecho y su sangre se prende fuego: va a pegar con todo lo que le queda.' },
-    hidra: { name: 'Más cabezas', text: 'Con la mitad de la vida le crece una cuarta cabeza, y con un cuarto, una quinta (si no está en llamas). Cada cabeza muerde en cada turno.', mods: { heads: 1 },
-      say: 'Del cuello cortado de {e} brota una cabeza nueva. ¡Ahora son cuatro!' },
+    hidra: { name: 'Cabezas que rebrotan', text: 'Tiene siete cabezas. Con la mitad de la vida, cada cuello cortado le vuelve a brotar más fuerte: sus mordidas pegan un tercio más, y con un cuarto de la vida, otro tercio (si no está en llamas).', mods: { headUp: 1 },
+      say: 'Los cuellos cortados de {e} vuelven a brotar, más gruesos y con más dientes. ¡Las siete cabezas muerden más fuerte!' },
     balrog: { name: 'Látigo de llamas', text: 'Con la mitad de la vida azota con fuego a todos (si no lo resisten, se prenden) y desde ahí pega 15% más y 6 de cada 10 golpes te prenden fuego.', mods: { fireHit: 0.6, dmg: 1.15 }, start: 'fireAll',
       say: '{E} desenrolla un látigo de llamas y lo hace restallar sobre todos.' },
     kraken: { name: 'Abrazo del abismo', text: 'Con la mitad de la vida intenta atrapar a todos con sus tentáculos y desde ahí pega 15% más.', mods: { dmg: 1.15 }, start: 'grabAll',
@@ -909,10 +909,10 @@
       const type = has(t, 'cuerpo_fuego') ? 'fire' : has(t, 'cuerpo_hielo') ? 'cold' : 'shock';
       k.status(victim, type, { turns: 1, value: S().valueFor(type === 'shock' ? 'curse' : type, t.tier), source: 'inestable', say: say(t, 'El crítico hace estallar a {e}: te salpica su elemento.') });
     }
-    // Hidra: la quinta cabeza con un cuarto de la vida (si no está en llamas)
+    // Hidra: con un cuarto de la vida las cabezas rebrotan otra vez (si no está en llamas)
     if (t.id === 'hidra' && t._phased && !t._head5 && t.hp <= t.maxHp / 4 && !effOf(t, 'fire')) {
-      t._head5 = true; t._extraHeads = (t._extraHeads || 0) + 1;
-      note(t, `A ${t.displayName} le crece otra cabeza.`, 'Le brota otra cabeza a {e}. ¡El fuego la hubiera cerrado!', `fase_${t.id}`);
+      t._head5 = true; t._headUp = (t._headUp || 0) + 1;
+      note(t, `A ${t.displayName} le rebrotan las cabezas otra vez.`, 'Las siete cabezas de {e} vuelven a brotar, todavía más fuertes. ¡El fuego las hubiera cerrado!', `fase_${t.id}`);
     }
   }
 
@@ -1050,7 +1050,7 @@
       fx: { kind: 'status', target: k.fxKey(x), effect: 'rally', skill: `fase_${x.id}` },
       say: say(x, ph.say),
     });
-    if (ph.mods && ph.mods.heads) x._extraHeads = (x._extraHeads || 0) + ph.mods.heads;
+    if (ph.mods && ph.mods.headUp) x._headUp = (x._headUp || 0) + ph.mods.headUp; // v3.254.0: siempre son siete; lo que crece es la mordida
     if (ph.windup) x._windup = { id: ph.windup, mult: 1, wait: ph.windupTurns || 1 };
     if (ph.start && START[ph.start]) START[ph.start](x, k, c);
     // Brasanegra: con la mitad de la vida se le caen las placas (lo contaba la furia)

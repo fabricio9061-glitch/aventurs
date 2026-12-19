@@ -13,6 +13,27 @@ Anibal: "creo que tendríamos que regular la precisión y la defensa" y "la idea
 - Las criaturas comunes pegan más seguido y con el mismo daño; para que las peleas no se alarguen tienen un poco menos de vida. Sin equipo cuestan más que antes; con tus cosas, poco.
 - Al subir de nivel ahora dice "+1 precisión, +1 defensa" cada 2 niveles. La ayuda de "¿Qué es cada uno?" explica los topes.
 
+## 3.254.0
+
+Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3 cabezas, están mal las pasivas".
+
+- **La Hidra tiene siete cabezas.** Su pasiva ahora es **Siete cabezas**: en cada turno muerden las siete, una tras otra (en grupo, cada una elige a quién). Cada mordida pega menos que antes, porque son más.
+- Su truco a media vida ya no le suma cabezas (antes le crecían hasta 5). Ahora se llama **Cabezas que rebrotan**: siguen siendo siete, pero los cuellos cortados vuelven a brotar más fuertes y cada mordida pega un tercio más. Con un cuarto de la vida rebrotan otra vez, salvo que esté en llamas.
+- **La Hidra joven tiene tres cabezas.** Cambia Doble ataque por **Tres cabezas**: muerde con las tres en cada turno.
+- La pelea queda igual de difícil: contra la Hidra, con 2 niveles más, se gana 56% (antes 59%). Contra la Hidra joven, de tu nivel, 85% (antes 90%).
+- Los textos del Lago de la Hidra, la misión del colmillo y el Corazón de la Hidra ahora dicen siete.
+
+## 3.253.0
+
+Anibal: "puede ser que hayas achicado el campo para poner lo de las rondas? lo hubieras puesto por encima".
+
+- La **barra de turnos** ahora va **encima del escenario**, arriba a la izquierda, y ya no le quita lugar. El campo de pelea vuelve a ser alto (un poco más que antes de la barra).
+- Anibal: "cada ataque debería salir en la ronda". Si una criatura ataca varias veces en su turno (las cabezas de la Hidra, o una habilidad de varios golpes como las Tres mordidas), en la barra sale **una carita por cada ataque**, con su número (1, 2, 3...).
+## 3.252.0
+- Pedido de Anibal: se saca la aguja ("no es fiel a D&D"). Atacar, las técnicas y los hechizos vuelven a ser con dados nomás, como antes.
+- Pedido de Anibal: se saca Apuntar (costado, cabeza, patas): siempre pegás el golpe de siempre.
+- Pedido de Anibal: se saca el botón Cubrirse de la pelea.
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
