@@ -35,7 +35,7 @@
     const sk = A.Skills ? A.Skills.statMods(pet, null) : { attack: 0, defense: 0, armor: 0 };
     return {
       attack: (pet.attack != null ? pet.attack : B().Pet.attack(pet.level || 1)) - fx.attackPenalty + sk.attack,
-      defense: 8 + (pet.dodge || 0) - fx.defensePenalty + sk.defense,
+      defense: 8 + (pet.dodge || 0) - fx.defensePenalty + sk.defense + (pet._defending ? (C.PET_DEFEND || 4) : 0), // v3.256.0: se defiende si no le diste orden
       armor: Math.max(0, (pet.armor || 0) - (fx.armorPenalty || 0) + sk.armor),
     };
   }

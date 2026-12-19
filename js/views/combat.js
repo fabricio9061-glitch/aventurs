@@ -1140,9 +1140,9 @@
     else if (c && c.party && me() && me().hp <= 0) txt = 'Caíste: tus compañeros siguen peleando. Si ganan, te levantan (y con una hierba de la vida, ya mismo). Si pierden todos, se tira el dado de rescate.';
     else if (allyTurn && cur.kind === 'player' && c.duel && A.Duelo && A.Duelo.isRival(c, cur.hid)) txt = `Turno de ${esc(cur.name)} (rival): está eligiendo qué hacer…`; // v3.51
     else if (allyTurn && cur.kind === 'player') txt = `Turno de ${esc(cur.name)}: le toca elegir qué hacer…`;
-    else if (allyTurn && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, la mascota de ${esc(owner ? owner.name : 'tu compañero')}…`;
+    else if (allyTurn && cur.kind === 'pet') txt = `${esc(owner ? owner.name : 'Tu compañero')} le está dando una orden a ${esc(cur.name)}, su mascota…`; // v3.256.0
     else if (cur && cur.kind === 'player') txt = busy ? 'Ya casi es tu turno…' : 'Tu turno.';
-    else if (cur && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, tu mascota…`;
+    else if (cur && cur.kind === 'pet') txt = busy ? `Ya casi le toca a ${esc(cur.name)}, tu mascota…` : `Turno de ${esc(cur.name)}, tu mascota.`;
     else if (cur && cur.kind === 'ally') txt = `Turno de ${esc(cur.name)}…`;
     else if (cur && cur.kind === 'enemy') {
       const inst = c.enemies.find((e) => e.instanceId === cur.id);
@@ -1201,6 +1201,8 @@
       // v3.10: después de huir en grupo, elegís: seguir mirando o volver a tus cosas (la pelea sigue sin vos)
       return `<section class="cb-actions is-waiting is-fled" data-sec="actions"><div class="cb-turn-line">${icon('boot', 18)} ${waitingText(c, busy)}</div><div class="cb-action-row cb-fled-row"><button class="btn-ghost" data-fled-watch>${icon('eye', 16)}<span>Seguir mirando</span></button><button class="btn-primary" data-fled-leave>${icon('boot', 16)}<span>Volver a ${esc(placeName())}</span></button></div></section>`;
     }
+    // v3.256.0: cuando termina tu héroe, los botones de tu mascota (ella no juega sola)
+    if (A.PetOrdersUI && A.PetOrdersUI.isMine(c)) return A.PetOrdersUI.html(c, !busy);
     const p = A.State.player;
     const spells = A.Combat.availableSpells();
     const items = A.Combat.availableItems();
@@ -2013,6 +2015,7 @@
     const aimEl = ev.target.closest ? ev.target.closest('[data-dx-aim]') : null;
     if (aimEl && mainEl.contains(aimEl)) { if (!aimEl.disabled && A.DexUI) { A.DexUI.setAim(aimEl.dataset.dxAim); render(); } return; }
     if (A.DexUI && A.DexUI.busy()) return; // la aguja está corriendo
+    if (A.PetOrdersUI && A.PetOrdersUI.onClick(ev, mainEl)) return; // v3.256.0: órdenes a la mascota
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
       if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);

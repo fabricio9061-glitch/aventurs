@@ -191,20 +191,75 @@
     return alive.slice().sort((a, b) => a.hp - b.hp)[0];
   }
 
+  /**
+   * v3.256.0 (pedido de Anibal): la mascota ya no ataca sola. Juega justo después de su dueño y él
+   * elige qué hace (Atacar o una de sus habilidades). Si toca "Terminar turno", solo se defiende:
+   * hasta su próximo turno cuesta más pegarle (DEFEND de defensa).
+   * Los simuladores ponen C.petBrain para que la mascota decida sin esperar a nadie.
+   */
+  const DEFEND = 4;
+  function isPetTurn(c, hid) {
+    if (!c || !c.initiative || c.result) return false;
+    const cur = c.initiative[c.currentActorIdx];
+    if (!cur || cur.kind !== 'pet') return false;
+    return !c.party || cur.hid === (hid != null ? hid : C.ctxHid());
+  }
+  /** Lo que se le puede ordenar ahora (para los botones). */
+  function petOrderInfo() {
+    const c = State().combat;
+    const p = State().player;
+    const pet = p && p.pet;
+    if (!c || !pet) return null;
+    const target = petTarget();
+    const hungry = pet.food != null && pet.food <= 0;
+    return {
+      pet, target, hungry, defend: DEFEND,
+      orders: A.Skills && A.Skills.petOrders ? A.Skills.petOrders(pet, target) : [],
+    };
+  }
+  /** Al empezar el turno de la mascota (una vez): recargas y se le termina el "defenderse" anterior. */
+  function petTurnStart(pet) {
+    if (!pet) return;
+    pet._defending = false;
+    if (A.Skills && A.Skills.petTick) A.Skills.petTick(pet);
+  }
+  /** Le toca a la mascota: los simuladores deciden solos; en el juego se espera la orden del dueño. */
   function executePetAction() {
     const c = State().combat;
     if (!c || c.result) return;
     const pet = State().player.pet;
     if (!pet || pet.health <= 0) { nextActor(); return; }
+    if (!petTarget()) { nextActor(); return; }
+    if (typeof C.petBrain === 'function') C.petBrain(c, pet);
+  }
+  /**
+   * La orden del dueño. order: 'attack' | 'defend' | id de una habilidad de la mascota.
+   * Devuelve { ok, error }.
+   */
+  function petCommand(order, targetId) {
+    const c = State().combat;
+    if (!c || c.result) return { ok: false, error: 'No hay pelea.' };
+    if (!isPetTurn(c)) return { ok: false, error: 'No es el turno de tu mascota.' };
+    const pet = State().player.pet;
+    if (!pet || pet.health <= 0) { nextActor(); return { ok: false, error: 'Tu mascota no puede pelear.' }; }
+    if (targetId) C.setTarget(targetId);
     const target = petTarget();
-    if (!target) { nextActor(); return; }
-    // v2.5: a veces usa una habilidad de su especie (mordida, aliento, telaraña...)
-    const usedSkill = A.Skills ? A.Skills.petTurn(c, pet, target) : false;
-    if (!usedSkill) petStrike(c, pet, target, {});
+    const PN = A.Narrator && A.Narrator.petNoun ? A.Narrator.petNoun(pet) : pet.name;
+    const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    if (order === 'defend' || !target) {
+      pet._defending = true;
+      addLog(c, 'pet', { text: `${pet.name} se defiende.`, fx: { kind: 'status', target: 'pet', effect: 'guard' }, say: { text: `${cap(PN)} se queda a tu lado y se defiende: hasta su próximo turno cuesta más pegarle.`, tone: 'neutral' } });
+    } else if (order === 'attack') {
+      petStrike(c, pet, target, {});
+    } else {
+      const used = A.Skills && A.Skills.petUse ? A.Skills.petUse(c, pet, target, order) : false;
+      if (!used) return { ok: false, error: 'Esa habilidad no está lista.' };
+    }
     State().persist();
     A.Bus.emit('combat:action', { actor: 'pet' });
-    if (checkEnd()) return;
+    if (checkEnd()) return { ok: true };
     nextActor();
+    return { ok: true };
   }
 
   /** Daño de un golpe de la mascota (con hambre pega la mitad; Furia de su especie). */
@@ -380,5 +435,5 @@
   }
 
 
-  Object.assign(C, { othersStanding, leaveFight, everyoneFlees, canFlee, playerFlee, keepTurnAfterItem, afterPlayerAction, petKnockedOut, petTarget, executePetAction, rollPetDamage, petStrike, allyKey, allyOwnerKey, alliesOf, summonAlly, executeAllyAction, lowerFirst, allyStrike, strikeAlly, ALLY_TARGET_CHANCE });
+  Object.assign(C, { othersStanding, leaveFight, everyoneFlees, canFlee, playerFlee, keepTurnAfterItem, afterPlayerAction, petKnockedOut, petTarget, executePetAction, petCommand, petOrderInfo, petTurnStart, isPetTurn, PET_DEFEND: DEFEND, rollPetDamage, petStrike, allyKey, allyOwnerKey, alliesOf, summonAlly, executeAllyAction, lowerFirst, allyStrike, strikeAlly, ALLY_TARGET_CHANCE });
 })(window.Aventurs);

@@ -1,0 +1,37 @@
+/* v3.256.0: órdenes a la mascota. Después de tu héroe aparecen los botones de tu mascota
+   y, a la derecha, el botón grande "Terminar turno" (si no le das orden, se defiende). */
+.combat-view.cb .cb-actions.cb-pet-orders {
+  grid-template-columns: minmax(190px, 285px) minmax(0, max-content) auto;
+}
+.combat-view.cb .cb-pet-orders .cb-action-row { border-color: #6f9a63; }
+.combat-view.cb .cb-pet-orders .cb-turn-line { border-left-color: #7fb46e; }
+.combat-view.cb .cb-pet-orders .cb-turn-line > strong { color: #b8e39f; }
+.combat-view.cb .cb-pet-orders .cb-turn-line small { display: block; margin-top: 3px; color: #c7bfb7; font-size: 10.5px; }
+.combat-view.cb .cb-pet-btn { --tone: 120, 190, 100; }
+.combat-view.cb .cb-pet-btn.is-primary {
+  border-color: #a9d68f; background: radial-gradient(ellipse at 50% 42%, #44622f, #2b3326 85%);
+  box-shadow: inset 0 -3px #557a3d, inset 0 0 0 2px #1d2a17;
+}
+.combat-view.cb .cb-pet-btn.is-power { --tone: 150, 210, 120; }
+
+/* El botón grande con forma de flecha */
+.combat-view.cb .cb-pet-end {
+  position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  gap: 4px; min-width: 190px; min-height: 76px; padding: 10px 46px 10px 18px;
+  border: 2px solid #c9e7b4; border-radius: 6px 0 0 6px;
+  background: linear-gradient(180deg, #8fc77a, #5e9a4c); color: #13200e; cursor: pointer;
+  clip-path: polygon(0 0, calc(100% - 30px) 0, 100% 50%, calc(100% - 30px) 100%, 0 100%);
+  box-shadow: inset 0 -4px #3f6d31; text-align: left;
+}
+.combat-view.cb .cb-pet-end-text { font: 700 19px/1.1 var(--font-display); letter-spacing: .02em; }
+.combat-view.cb .cb-pet-end-hint {
+  display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 4px;
+  background: #1b2a15d9; color: #dff3cf; font-size: 11px;
+}
+.combat-view.cb .cb-pet-end:hover:not(:disabled), .combat-view.cb .cb-pet-end:focus-visible { filter: brightness(1.12); }
+.combat-view.cb .cb-pet-end:active:not(:disabled) { transform: translateY(1px); }
+.combat-view.cb .cb-pet-end:disabled { opacity: .55; filter: grayscale(.6); cursor: not-allowed; }
+@media (max-width: 980px) {
+  .combat-view.cb .cb-actions.cb-pet-orders { grid-template-columns: minmax(0, 1fr); }
+  .combat-view.cb .cb-pet-end { justify-self: center; }
+}

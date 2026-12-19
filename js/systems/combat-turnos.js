@@ -95,6 +95,7 @@
       c.round += 1;
       c.currentActorIdx = 0;
       slowToBack(c); // v3.234.0: los lentos juegan últimos
+      if (C.gluePets) C.gluePets(c.initiative); // v3.256.0: la mascota sigue pegada a su dueño
       addTurnHeader(c, c.round);
       if (A.GuaridaFx) { A.GuaridaFx.round(c); if (checkEnd()) return; } // v3.234.0: efectos de guarida
       State().persist();
@@ -166,6 +167,7 @@
           if (C.uncover) C.uncover(c, entity); // v3.243.0: Cubrirse dura hasta tu próximo turno
           playerTurnPassives(c, entity);
         } else if (cur.kind !== 'ally') {
+          if (cur.kind === 'pet' && C.petTurnStart) C.petTurnStart(entity); // v3.256.0: recargas y fin del "defenderse"
           creatureTurnPassives(c, cur.kind, entity); // v2.5: Regeneración
         }
         return startOfTurn(c, cur.kind, entity);
@@ -194,6 +196,7 @@
       if (wait > 0) { const id = c.incoming.id; later(c, () => C.incomingRun(c, id), wait); }
       else later(c, run, ENEMY_DELAY);
     }
+    // v3.256.0: la mascota espera la orden de su dueño (los simuladores deciden solos, ver C.petBrain)
     else if (cur.kind === 'pet') later(c, () => A.State.withHero(owner || State().player, () => executePetAction()), PET_DELAY);
     else if (cur.kind === 'ally') later(c, () => A.State.withHero(owner || State().player, () => executeAllyAction(entity)), PET_DELAY);
     // Jugador: espera input (en grupo, el del compañero llega por la red)

@@ -521,6 +521,10 @@
     heroesOf,
     dropHero,
     isPlayerTurn,
+    // v3.256.0: la mascota juega después de su dueño y él le da la orden
+    isPetTurn: (...a) => C.isPetTurn(...a),
+    petCommand: (...a) => C.petCommand(...a),
+    petOrderInfo: (...a) => C.petOrderInfo(...a),
     // v3.2: pociones y curación para la mascota y los compañeros
     allyTargets,
     // v3.3: las criaturas preparadas para el grupo (para mostrarlas antes de pelear)

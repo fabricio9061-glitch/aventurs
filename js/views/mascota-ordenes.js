@@ -1,0 +1,92 @@
+/* ============================================================
+   Aventurs — Órdenes a la mascota (v3.256.0, pedido de Anibal)
+   La mascota ya no ataca sola ni tiene turno propio: juega justo
+   después de su dueño. Cuando termina el héroe aparecen sus botones:
+   Atacar, sus habilidades y "Terminar turno" (solo se defiende).
+   Las reglas están en js/systems/combat-aliados.js (petCommand).
+   ============================================================ */
+
+(function (A) {
+  'use strict';
+
+  function esc(s) { return A.Utils.escapeHtml(String(s == null ? '' : s)); }
+  function icon(name, size) { return A.ItemSprites && A.ItemSprites.icon ? A.ItemSprites.icon(name, { size }) : ''; }
+  function localHid() { const me = A.State.me ? A.State.me() : A.State.player; return A.State.hidOf ? A.State.hidOf(me) : 'me'; }
+
+  /** ¿Le toca a tu mascota (la de este jugador)? */
+  function isMine(c) {
+    if (!c || !c.initiative || c.result) return false;
+    const cur = c.initiative[c.currentActorIdx];
+    if (!cur || cur.kind !== 'pet') return false;
+    return !c.party || cur.hid === localHid();
+  }
+
+  /** La barra de botones de la mascota (va en lugar de la del héroe). */
+  function html(c, ready) {
+    const info = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+    if (!info) return '';
+    const pet = info.pet;
+    const t = info.target;
+    const off = !ready;
+    let keyN = 0;
+    const btn = (order, iconHtml, label, opts = {}) => { keyN += 1; return `
+      <button type="button" class="combat-action-btn cb-btn cb-pet-btn ${opts.cls || ''}" data-pet-order="${esc(order)}" data-key="${keyN}" ${opts.disabled ? 'disabled' : ''} title="${esc(opts.title || label)} (tecla ${keyN})">
+        <span class="cb-key" aria-hidden="true">${keyN}</span>
+        <span class="cb-btn-icon">${iconHtml}</span>
+        <span class="cb-btn-text">
+          <span class="combat-action-label">${esc(label)}</span>
+          <span class="cb-btn-hint">${opts.hint || '&nbsp;'}</span>
+        </span>
+      </button>`; };
+
+    let hit = null;
+    if (t && A.Combat.petStats && A.Combat.enemyStats && A.Balance.hitChance) {
+      hit = A.Balance.hitChance(A.Combat.petStats(pet).attack, A.Combat.enemyStats(t).defense);
+    }
+    const buttons = [];
+    buttons.push(btn('attack', icon('paw', 32), 'Atacar', {
+      cls: 'is-primary', disabled: off || !t,
+      title: t ? `${pet.name} ataca a ${t.displayName}${info.hungry ? ' (con hambre pega la mitad)' : ''}` : 'No hay a quién atacar',
+      hint: hit != null ? `Acierto ${Math.round(hit * 100)}%` : `Daño ${esc(pet.damage || '')}`,
+    }));
+    for (const o of info.orders) {
+      buttons.push(btn(o.id, icon(o.icon || 'paw', 32), o.name, {
+        cls: o.ready ? 'is-power' : '', disabled: off || !o.ready,
+        title: o.text ? `${o.name}: ${o.text}` : o.name,
+        hint: o.ready ? (o.cd ? `Recarga: ${o.cd} turnos` : 'Lista') : esc(o.why),
+      }));
+    }
+    const end = `
+      <button type="button" class="cb-pet-end" data-pet-order="defend" ${off ? 'disabled' : ''} title="Tu mascota no hace nada más que defenderse: +${info.defend} de defensa hasta su próximo turno">
+        <span class="cb-pet-end-text">Terminar turno</span>
+        <span class="cb-pet-end-hint">${icon('shield', 16)} Se defiende (+${info.defend} DEF)</span>
+      </button>`;
+    const line = ready
+      ? `<strong>Turno de ${esc(pet.name)}</strong><span class="cb-aim-name">Elegí qué hace${t ? ` contra ${esc(t.displayName)}` : ''}</span><small>${info.hungry ? 'Tiene hambre: pega la mitad y no usa sus habilidades. ' : ''}Si terminás el turno sin darle una orden, se defiende.</small>`
+      : `Turno de ${esc(pet.name)}…`;
+    return `
+      <section class="cb-actions cb-pet-orders ${ready ? 'is-your-turn' : 'is-waiting'}" data-sec="actions">
+        <div class="cb-turn-line">${line}</div>
+        <div class="combat-action-row cb-action-row">${buttons.join('')}</div>
+        ${end}
+      </section>`;
+  }
+
+  let sentFor = null;
+  /** Clic en un botón de la mascota. Devuelve true si lo atendió. */
+  function onClick(ev, mainEl) {
+    const el = ev.target.closest ? ev.target.closest('[data-pet-order]') : null;
+    if (!el || !mainEl.contains(el)) return false;
+    if (el.disabled) return true;
+    const c = A.State.combat;
+    if (!isMine(c)) return true;
+    const key = `${c.round}:${c.currentActorIdx}`;
+    if (sentFor === key && c.party) return true; // en grupo: no mandar dos órdenes mientras llega la respuesta
+    sentFor = key;
+    const r = A.Combat.petCommand(el.dataset.petOrder);
+    if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }
+    return true;
+  }
+
+  A.PetOrdersUI = { isMine, html, onClick };
+})(window.Aventurs);
