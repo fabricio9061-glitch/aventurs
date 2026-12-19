@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.227.0
+
+- Pedido de Anibal: no se veía ninguna animación del Escudo de fe de Dios. El escudo sí se dibujaba, pero si Dios llamaba a un ángel justo cuando le pegabas, las tarjetas se corrían y el escudo quedaba en el lugar viejo (encima del ángel). Ahora los efectos siguen a la criatura aunque se corra.
+- Se revisaron todas las pasivas de las criaturas en peleas contra las 400 criaturas. Las que salían en la crónica pero no se veían en la escena ahora tienen su dibujo: Enjambre, Marea, Toma aire, Martirio, Muda de piel, No descansa, Precio de sangre, Travesura y Glotón.
+- El poder de cada jefe a media vida (Gloria de Dios, Abrazo del abismo del Kraken y los otros 51) tiene su dibujo según el jefe: fuego, hielo, agua, luz, sombra, raíces, rayos, coronas...
+- Las pasivas que sumaban en silencio ahora se ven cuando ayudan: Olfato de bestia, Rastreo, Carroñero, Mole, Un solo ojo, Ojos de la noche, Formación, Entre la bruma y Raíces.
+
 ## 3.225.0
 
 - Pedido de Anibal: en la ficha de los lugares (a la derecha del mapa) y en los viajes, el diario y los encuentros, muchos lugares nuevos mostraban el dibujo genérico del camino con el cartel.

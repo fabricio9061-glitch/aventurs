@@ -717,7 +717,7 @@
         e.foes = e.foes || foesOf(e.me);
         e.friends = e.friends || friendsOf(e.me);
         if (!e.target && e.foes.length) e.target = e.foes[0];
-        // v3.226.0: lo que se dibuja sobre una tarjeta la sigue si se corre
+        // v3.227.0: lo que se dibuja sobre una tarjeta la sigue si se corre
         // (antes, si un jefe llamaba ayuda justo al pegarle, el escudo quedaba en el lugar viejo)
         const made = [];
         const spawn0 = k.spawn;

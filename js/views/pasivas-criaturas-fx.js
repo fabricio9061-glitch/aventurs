@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Dibujo para las pasivas de criaturas que no tenían (v3.226.0)
+   Aventurs — Dibujo para las pasivas de criaturas que no tenían (v3.227.0)
    Pedido de Anibal: "no vi ninguna animación de esa pasiva, hay que
    revisar todas las pasivas". Se revisaron todas las pasivas de las
    criaturas en peleas simuladas contra las 400 criaturas. Estas salían
