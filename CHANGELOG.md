@@ -2,6 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.233.0
+
+- Pedido de Anibal: los jefes estaban mal repartidos (23 entre el 36 y el 40). Ahora hay unos 14 por cada tramo de 5 niveles:
+
+  | Niveles | Antes | Ahora |
+  |---|---|---|
+  | 21-25 | 9 | 14 |
+  | 26-30 | 13 | 14 |
+  | 31-35 | 10 | 14 |
+  | 36-40 | 23 | 13 |
+
+- Se movió cada mundo entero, con sus zonas, criaturas, equipo, materiales y misiones: Camelot 20-25, Nácar 22-25, Espacio 22-25, El Otro Lado 26-29, Infierno 26-30 (Satanás 36), Jardín de los Titanes 30-32, Ginnungagap 32-34 y Asgard 34-40, el Vacío 33-40. El Balrog queda en el 29, el Demonio mayor en el 30, la Tarrasca en el 31, el Leviatán en el 32 y Aurelion Sol en el 33.
+- Del 1 al 20 no cambió nada, y en el 40 siguen los siete dioses.
+- Medidos los 48 jefes del 21 al 39 con las 18 razas y 2 niveles más: todos quedan entre 58% y 76% de victorias. Con el tope 40 cada nivel vale más, así que 27 jefes que se ganaban muy fácil pegan un poco más fuerte. A ninguno se le bajó la vida.
+
 ## 3.232.0
 
 - Pedido de Anibal: bajar el tope de nivel de 50 a **40** y acomodar todo de nuevo. Del 1 al 20 no cambia nada; del 21 para arriba cada 3 niveles viejos son 2 nuevos (26 pasa a 24, 35 a 30, 41 a 34, 45 a 37, 50 a 40).
