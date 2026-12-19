@@ -115,7 +115,7 @@
   // ------------------------------------------------------------
   const GUARD_MS = 1100;       // lo que tarda el anillo en cerrarse
   const GRACE_SOLO = 160;      // un poquito más, por si apretaste justo al final
-  const GRACE_PARTY = 520;     // en grupo, lo que tarda el aviso en ir y volver
+  const GRACE_PARTY = 800;     // en grupo, lo que tarda el aviso en ir y volver
   const GUARD = { perfect: 0.5, good: 0.75 };
   let pending = null;          // { id, run }
 
@@ -175,7 +175,7 @@
       else if (q === 'good') parts.push('Te cubrís a tiempo.');
       if (covered) parts.push('Estabas cubierto.');
       addLog(c, 'system', {
-        text: `${parts.join(' ')} El golpe pega ${Math.round((1 - m) * 100)}% menos.`,
+        text: `${c.party ? `${p.name}: ` : ''}${parts.join(' ')} El golpe pega ${Math.round((1 - m) * 100)}% menos.`, // en grupo, de quién es
         fx: { kind: 'buff', target: fxKey(p) || 'player', label: q === 'perfect' ? '¡Parada!' : 'Cubierto', icon: 'shield' },
       });
     }
@@ -189,7 +189,7 @@
     const hid = hidOf(p);
     if (inc.q[hid] !== 'perfect' || inc.back[hid] || enemy.hp <= 0 || p.hp <= 0 || c.result) return;
     inc.back[hid] = true;
-    addLog(c, 'system', { text: 'Contragolpe.', fx: { kind: 'buff', target: 'player', label: 'Contragolpe', icon: 'swords' }, say: { text: 'Le parás el golpe y aprovechás el hueco para devolvérselo.', tone: 'good' } });
+    addLog(c, 'system', { text: c.party ? `Contragolpe de ${p.name}.` : 'Contragolpe.', fx: { kind: 'buff', target: 'player', label: 'Contragolpe', icon: 'swords' }, say: { text: 'Le parás el golpe y aprovechás el hueco para devolvérselo.', tone: 'good' } });
     C.playerStrike(c, p, enemy, { counter: true, mult: 0.5 });
   }
 
