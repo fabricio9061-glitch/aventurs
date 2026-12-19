@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.248.0
+
+Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
+
+- **Los jefes y las criaturas apuntan mejor.** Tu defensa subía más rápido por nivel que la precisión de ellos, y cuanto más alto el nivel, más fallaban. Con buen equipo, un jefe te pegaba 1 de cada 5 golpes (la Hidra contra defensa 25: 20%).
+- Ahora, contra un héroe de su nivel con equipo común, un jefe pega ~60% de las veces, una criatura fuerte ~55%, una normal ~50% y una débil ~45%. Con buen equipo te pegan menos, así que la defensa sigue sirviendo. El daño de cada golpe no cambia.
+- La Hidra pasa de +8 a +11 de precisión: contra tu defensa 25 te pega 35% (antes 20%), y más cuando te estudia.
+- Las peleas son un poco más difíciles: contra jefes, con 2 niveles más, se gana algo menos que antes.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
