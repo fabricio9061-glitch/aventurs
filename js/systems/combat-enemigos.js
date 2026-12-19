@@ -389,6 +389,11 @@
         fx: { kind: 'note', actor: fxKey(enemy), target: 'player' }, say: { text: 'No te ve: el golpe pasa de largo y no te hace nada.', tone: 'good' } });
       return 0;
     }
+    // v3.234.0: empapado: el rayo pega la mitad más y el fuego la mitad
+    if (dmg > 0 && (p.effects || []).some((e) => e.type === 'wet')) {
+      if (opts.element === 'shock') dmg = Math.round(dmg * 1.5);
+      else if (opts.element === 'fire') dmg = Math.max(1, Math.round(dmg / 2));
+    }
     const ab = shieldPlayer(c, p, sturdyCut(p, Math.max(0, dmg), false)); // v3.13: Fortaleza ancestral
     A.State.damagePlayer(ab.dmg);
     if (ab.dmg > 0 && A.Ident) A.Ident.wake(c, p); // v3.95.0: el golpe te despierta

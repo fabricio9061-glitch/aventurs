@@ -94,7 +94,9 @@
     if (!cur) {
       c.round += 1;
       c.currentActorIdx = 0;
+      slowToBack(c); // v3.234.0: los lentos juegan últimos
       addTurnHeader(c, c.round);
+      if (A.GuaridaFx) { A.GuaridaFx.round(c); if (checkEnd()) return; } // v3.234.0: efectos de guarida
       State().persist();
       A.Bus.emit('combat:turn', { round: c.round });
       later(c, () => advanceIfNotPlayer(), 350);
@@ -185,6 +187,22 @@
     else if (cur.kind === 'pet') later(c, () => A.State.withHero(owner || State().player, () => executePetAction()), PET_DELAY);
     else if (cur.kind === 'ally') later(c, () => A.State.withHero(owner || State().player, () => executeAllyAction(entity)), PET_DELAY);
     // Jugador: espera input (en grupo, el del compañero llega por la red)
+  }
+
+  /** v3.234.0: Lento: al empezar la ronda, los que están lentos pasan al final del orden (sin cambiar el resto). */
+  function entityOfEntry(c, cur) {
+    if (cur.kind === 'enemy') return c.enemies.find((e) => e.instanceId === cur.id) || null;
+    if (cur.kind === 'ally') return (c.allies || []).find((a) => a.aid === cur.aid) || null;
+    const h = heroOfEntry(c, cur);
+    return cur.kind === 'pet' ? (h ? h.pet : null) : h;
+  }
+  function slowToBack(c) {
+    if (!c.initiative || c.initiative.length < 2) return;
+    const isSlow = (cur) => { const x = entityOfEntry(c, cur); return !!(x && (x.effects || []).some((e) => e.type === 'slow')); };
+    const fast = c.initiative.filter((cur) => !isSlow(cur));
+    if (fast.length === c.initiative.length) return;
+    const slow = c.initiative.filter((cur) => isSlow(cur));
+    c.initiative = fast.concat(slow);
   }
 
   /** Pasivas que actúan al empezar tu turno (en silencio: solo el número flotante). */
@@ -463,10 +481,20 @@
     }
   }
 
+  /** v3.234.0: ¿el héroe está encantado por esta criatura? (por especie: la que lo encantó y las iguales) */
+  function charmedBy(p, e) {
+    return !!(p && e && (p.effects || []).some((ef) => ef.type === 'charm' && ef.source === e.id));
+  }
   function getTarget() {
     const c = State().combat;
     if (!c) return null;
     let t = c.enemies.find((e) => e.instanceId === c.targetInstanceId && e.hp > 0 && !e.submerged);
+    // v3.234.0: encantado: si hay otra a la que pegarle, el blanco pasa a esa
+    const p = State().player;
+    if (t && charmedBy(p, t)) {
+      const other = c.enemies.find((e) => e.hp > 0 && !e.submerged && !charmedBy(p, e));
+      if (other) { t = other; c.targetInstanceId = other.instanceId; }
+    }
     if (!t) {
       t = c.enemies.find((e) => e.hp > 0 && !e.submerged);
       if (t) c.targetInstanceId = t.instanceId;
@@ -483,5 +511,5 @@
   function hittableEnemies() { return aliveEnemies().filter((e) => !e.submerged); }
 
 
-  Object.assign(C, { addTurnHeader, blessingRound, checkEnd, advanceIfNotPlayer, playerTurnPassives, creatureTurnPassives, cap1, maybeDive, surfaceIfNoTargets, tailPassive, enemyDown, bossOpening, surfaceIfFree, nextActor, assignLabels, setTarget, getTarget, aliveEnemies, hittableEnemies, TENTACLES });
+  Object.assign(C, { charmedBy, addTurnHeader, blessingRound, checkEnd, advanceIfNotPlayer, playerTurnPassives, creatureTurnPassives, cap1, maybeDive, surfaceIfNoTargets, tailPassive, enemyDown, bossOpening, surfaceIfFree, nextActor, assignLabels, setTarget, getTarget, aliveEnemies, hittableEnemies, TENTACLES });
 })(window.Aventurs);

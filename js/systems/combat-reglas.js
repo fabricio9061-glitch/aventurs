@@ -148,6 +148,8 @@
    * (Invencible, Amuleto del superviviente, Pergamino de resurrección).
    */
   function shieldPlayer(c, p, dmg, opts = {}) {
+    // v3.234.0: de piedra, los golpes le llegan a la mitad
+    if (dmg > 0 && ((p && p.effects) || []).some((e) => e.type === 'petrify' && e.stone)) dmg = Math.max(1, Math.ceil(dmg / 2));
     const ab = P() ? P().absorbHit(c, p, dmg, opts) : { dmg, passive: null };
     const gd = A.ItemFx ? A.ItemFx.guard(c, p, ab.dmg) : { dmg: ab.dmg, tag: null };
     // v3.11: cuánto sacó la Piel de roca y cuánto frenó la Bendición divina (para contarlo)
@@ -261,6 +263,7 @@
       // v3.11
       stagger: 'desequilibrado', exposed: 'expuesto',
       noheal: 'herida maldita', // v3.15
+      charm: 'encantado', slow: 'lento', petrify: 'petrificándote', wet: 'empapado', // v3.234.0
     })[type] || type;
   }
 
@@ -281,7 +284,7 @@
    * v2.5: aplica un estado y lo cuenta. Si es inmune, cuenta por qué.
    * opts.quiet: sin frase (ya la dijo la tirada) · opts.say: frase propia.
    */
-  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', weak: '−2 de daño', shred: '−2 de armadura', cold: '−2 de defensa y −1 de precisión', exposed: 'menos defensa' };
+  const EFFECT_MEANS = { prone: '−3 de defensa', blind: '−4 de precisión', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión', stun: 'pierde su próximo turno', corrode: '−2 de armadura', weak: '−2 de daño', shred: '−2 de armadura', cold: '−2 de defensa y −1 de precisión', exposed: 'menos defensa', charm: 'no puede atacar al que lo encantó', slow: 'juega último en la ronda', petrify: '−2 de defensa; si no se le va, queda de piedra un turno', wet: 'el rayo le pega más y el fuego menos' };
   function inflict(c, victim, type, opts = {}) {
     if (!victim || !c) return false;
     if (applyStatus(victim, type, opts)) {
@@ -387,6 +390,11 @@
     const parts = [];
     let stunned = false;
     let stunLook = null; // v3.52
+    // v3.234.0: petrificándote: si al empezar tu turno todavía lo tenés, quedás de piedra (perdés este turno;
+    // hasta tu próximo turno los golpes te llegan a la mitad)
+    let stoned = false;
+    const pet0 = entity.effects.find((e) => e.type === 'petrify');
+    if (pet0 && !pet0.stone) { pet0.stone = true; pet0.turns = 2; stoned = true; }
     for (const ef of entity.effects) {
       // v2.4: las mejoras (pociones, pergaminos) se descuentan después de cada acción tuya
       if (ef.type === 'buff') continue;
@@ -427,6 +435,10 @@
         // v2.5: el fénix puede renacer acá también
         if (entity.hp <= 0 && enemyDown(c, entity, 'tick')) return { skip: true };
       }
+    }
+    if (stoned) {
+      addLog(c, 'system', { text: kind === 'player' ? 'Quedaste de piedra y perdés el turno.' : `${name} queda de piedra y pierde el turno.`, fx: { kind: 'stun', target: kind === 'player' ? 'player' : kind === 'pet' ? 'pet' : fxKey(entity), src: 'mirada' }, say: { text: kind === 'player' ? 'Tu cuerpo termina de volverse piedra: perdés este turno, pero hasta el próximo los golpes te llegan a la mitad.' : '', tone: kind === 'player' ? 'bad' : 'good' } });
+      return { skip: true };
     }
     if (stunned) {
       addLog(c, 'system', { text: kind === 'player' ? 'Estás aturdido y perdés el turno.' : `${name} está aturdido y pierde el turno.`, fx: { kind: 'stun', target: kind === 'player' ? 'player' : kind === 'pet' ? 'pet' : fxKey(entity), src: stunLook || undefined } });
