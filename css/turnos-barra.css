@@ -172,3 +172,23 @@
 .combat-view.cb.is-arena > .cb-header.has-turnbar .tb-sep { filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7)); }
 .combat-view.cb.is-arena > .cb-header.has-turnbar .tb-sep { color: #f6e3b4; text-shadow: 0 1px 2px #000; border-left-color: rgba(246, 227, 180, 0.8); }
 .combat-view.cb.is-arena > .cb-header.has-turnbar .is-later { opacity: 0.85; filter: saturate(0.6) brightness(0.85); }
+
+/* v3.253.0: cada ataque de una criatura que pega varias veces (Hidra...) sale en la barra con su número */
+.turn-bar .tb-hit {
+  position: absolute;
+  left: -3px;
+  bottom: -2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 3px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font: 700 11px/1 var(--font-body, sans-serif);
+  color: #1b140d;
+  background: #f6e3b4;
+  border: 1px solid #5a1d14;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+  transform: none;
+}
+.turn-bar .tb-it.is-active .tb-hit { left: 2px; bottom: 4px; }

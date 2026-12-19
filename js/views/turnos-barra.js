@@ -47,15 +47,41 @@
     return { hp: Math.max(0, hp || 0), max: Math.max(1, max || 1), html };
   }
 
+  /** v3.253.0 (pedido de Anibal: "cada ataque debería salir en la ronda"): cuántos ataques hace en su turno.
+   *  Las cabezas de la Hidra (y las que se le suman) y las habilidades de varios golpes salen una por una. */
+  function hitsOf(c, a) {
+    const Sk = A.Skills;
+    if (!Sk || a.kind !== 'enemy') return 1;
+    const e = (c.enemies || []).find((x) => x.instanceId === a.id);
+    if (!e) return 1;
+    const it = e._intent;
+    if (it && it.kind === 'skill') {
+      const sk = it.act === 'multi' && Sk.get ? Sk.get(it.id) : null;
+      return sk && sk.hits > 1 ? sk.hits : 1;
+    }
+    const heads = Sk.has(e, 'tres_cabezas') && Sk.LIB && Sk.LIB.tres_cabezas;
+    return heads ? Math.max(1, (heads.hits || 1) + (e._extraHeads || 0)) : 1;
+  }
+
+  /** Uno por cada ataque: el primero lleva lo de la opción (le toca), los demás van al lado numerados. */
+  function items(c, a, idx, h, opts) {
+    const n = hitsOf(c, a);
+    if (n <= 1) return item(c, a, idx, h, opts);
+    let out = '';
+    for (let k = 0; k < n; k++) out += item(c, a, idx, h, Object.assign({}, opts, { active: opts.active && k === 0, hit: k + 1, hits: n }));
+    return out;
+  }
+
   function item(c, a, idx, h, opts) {
     const mine = a.kind === 'player' && (!c.party || a.hid === h.localHid());
     const side = a.kind === 'enemy' ? 'is-enemy' : a.kind === 'player' ? 'is-hero' : 'is-pet';
     const ally = c.party && a.kind !== 'enemy' && a.hid !== h.localHid();
     const it = info(c, a, h);
     const cls = ['tb-it', side, mine ? 'is-mine' : '', ally ? 'is-ally' : '', opts.active ? 'is-active' : '', opts.later ? 'is-later' : ''].filter(Boolean).join(' ');
-    const title = `${a.name}${opts.active ? ': le toca' : ''} · ${it.hp}/${it.max} de vida`;
+    const title = `${a.name}${opts.hits ? ` (ataque ${opts.hit} de ${opts.hits})` : ''}${opts.active ? ': le toca' : ''} · ${it.hp}/${it.max} de vida`;
     return `<span class="${cls}" title="${esc(title)}">
       <span class="tb-frame">${face(it.html, 1.35)}</span>
+      ${opts.hits ? `<span class="tb-hit">${opts.hit}</span>` : ''}
       ${opts.active ? `<span class="tb-point"></span>` : ''}
     </span>`;
   }
@@ -68,10 +94,10 @@
     const idxs = c.initiative.map((_, i) => i).filter(alive);
     const now = idxs.filter((i) => i >= cur);
     const later = idxs.filter((i) => i < cur);
-    let row = now.map((i) => item(c, c.initiative[i], i, h, { active: i === cur })).join('');
+    let row = now.map((i) => items(c, c.initiative[i], i, h, { active: i === cur })).join('');
     if (later.length || now.length) {
       row += `<span class="tb-sep" title="Ronda ${c.round + 1}"><b>${c.round + 1}</b></span>`;
-      row += [...later, ...now].map((i) => item(c, c.initiative[i], i, h, { later: true })).join('');
+      row += [...later, ...now].map((i) => items(c, c.initiative[i], i, h, { later: true })).join('');
     }
     return `<div class="turn-bar">
       <span class="tb-round" title="Ronda ${c.round}"><small>RONDA</small><b>${c.round}</b></span>
