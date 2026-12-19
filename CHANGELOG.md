@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.245.0
+## 3.246.0
 
 Anibal: "hay que optimizar los botones" (el final de una escena de exploración).
 

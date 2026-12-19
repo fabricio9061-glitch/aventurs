@@ -146,7 +146,7 @@
 .encounter .scene-result .scene-next.is-cash:disabled{opacity:.45}
 .encounter .scene-result .scene-close{background:#2a1a0e;color:#e9d6b0;border:1px solid #6b4a2a}
 
-/* ---------- v3.245.0: el final de la escena (lo tuyo arriba, tres botones iguales abajo) ---------- */
+/* ---------- v3.246.0: el final de la escena (lo tuyo arriba, tres botones iguales abajo) ---------- */
 .encounter .scene-result .ev-got-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
 .encounter .scene-result .ev-got{font:700 12px sans-serif;letter-spacing:.04em;text-transform:uppercase;color:#cdb48a}
 .encounter .scene-result .ev-got-row>*:not(.ev-got){margin:0}
@@ -161,7 +161,7 @@
 .encounter .scene-result .ev-btn.is-cash{background:linear-gradient(#5a3a1f,#3a2414);color:#ffe8ba;border:1px solid #c99a4c}
 .encounter .scene-result .ev-btn.is-stay{background:#2a1a0e;color:#e9d6b0;border:1px solid #6b4a2a}
 .encounter .scene-result .ev-btn:disabled{opacity:.45}
-/* v3.245.0: "Ingenio +12" en una sola línea (Anibal: no me gustó que se vaya el +12 para abajo) */
+/* v3.246.0: "Ingenio +12" en una sola línea (Anibal: no me gustó que se vaya el +12 para abajo) */
 .modal.encounter .scene-opt .ui-check>span{white-space:nowrap}
 .modal.encounter .scene-opt .ui-check{gap:6px;padding:6px 8px}
 .modal.scene-modal.encounter .scene-opt{grid-template-columns:minmax(0,1fr) 196px}

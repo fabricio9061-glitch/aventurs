@@ -80,7 +80,7 @@
       const c = res.clue;
       bits.push(`<div class="ev-secret is-clue">${U().icon(c.icon || 'eye', 18)}<span><b>Pista ${c.n} de ${c.need}</b> · ${U().esc(c.name)}: ${U().esc(c.text)}${c.n >= c.need ? ' <b>La próxima vez que explores acá, lo encontrás.</b>' : ''}</span></div>`);
     }
-    // v3.245.0: si abajo están los botones de la expedición, la bolsa se ve en "Volver con el botín"
+    // v3.246.0: si abajo están los botones de la expedición, la bolsa se ve en "Volver con el botín"
     if (res.racha && res.racha.added > 0 && res.racha.step >= 1 && !endButtons(sc, res)) {
       bits.push(`<div class="ev-racha-add">${U().icon('bag', 15)}<span>A la bolsa de la expedición: +${U().esc(money(res.racha.added))}${res.racha.addedXp ? ` y +${res.racha.addedXp} XP` : ''}. Te lo llevás cuando vuelvas.</span></div>`);
     }
@@ -93,13 +93,13 @@
     return !!(r && r.regionId === sc.regionId);
   }
 
-  /** v3.245.0: título arriba de lo que ya te dieron (para que no se mezcle con la bolsa). */
+  /** v3.246.0: título arriba de lo que ya te dieron (para que no se mezcle con la bolsa). */
   function chipsLabel(sc, res, chips) {
     return endButtons(sc, res) && chips ? `<div class="ev-got-row"><span class="ev-got">Ya es tuyo</span>${chips}</div>` : chips;
   }
 
   /** Los botones del final cuando hay expedición: tres iguales, cada uno con lo que hace abajo.
-   *  v3.245.0 (Anibal: "hay que optimizar los botones"). */
+   *  v3.246.0 (Anibal: "hay que optimizar los botones"). */
   function rachaActions(sc, res) {
     if (!endButtons(sc, res)) return '';
     const r = A.Racha.of(me());
