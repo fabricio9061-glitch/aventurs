@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.247.0
+
+- Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
+
 ## 3.244.0
 
 - Pedido de Anibal: **explorar ya no es solo tocar un botón.**

@@ -160,7 +160,7 @@
       <div class="modal journal" role="dialog" aria-modal="true" aria-label="Diario de viaje">
         <header class="modal-header">
           <h2 class="modal-title">${U().icon('book', 24)}<span>Diario de viaje</span></h2>
-          <button class="modal-close" data-modal-close aria-label="Cerrar">×</button>
+          <button class="modal-close x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
         </header>
         <nav class="npc2-tabs journal-tabs">
           <button class="npc2-tab ${tab === 'quests' ? 'is-active' : ''}" data-journal-tab="quests">${U().icon('quest', 18)}<span class="tab-label">Misiones</span>${nActive ? `<span class="tab-count num">${nActive}</span>` : ''}</button>

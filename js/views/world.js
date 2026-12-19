@@ -165,7 +165,7 @@
           <div class="note2 is-toast" role="status">
             ${icon(lastNote.icon || 'tent', 28)}
             <div class="note2-main"><p>${esc(lastNote.text)}</p>${A.UI ? A.UI.chips(lastNote.chips) : ''}</div>
-            <button class="note2-x" data-note-close aria-label="Cerrar">×</button>
+            <button class="note2-x x-close" data-note-close aria-label="Cerrar" title="Cerrar">×</button>
           </div>` : ''}
 
         ${lairSt ? lairBlock(lairSt) : ''}

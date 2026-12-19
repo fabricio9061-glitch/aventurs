@@ -139,7 +139,7 @@
   function render(kind, payload) {
     const list = kind === 'item' ? items() : spells();
     if (!list.length) {
-      return `<div class="modal cbelt is-empty"><div class="cbt-bar"><div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b><span class="dim">${kind === 'item' ? 'No tenés pociones, comida ni pergaminos a mano.' : 'No conocés hechizos todavía.'}</span><button type="button" class="cbt-x" data-modal-close>Cerrar <kbd>Esc</kbd></button></div></div></div>`;
+      return `<div class="modal cbelt is-empty"><div class="cbt-bar"><div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b><span class="dim">${kind === 'item' ? 'No tenés pociones, comida ni pergaminos a mano.' : 'No conocés hechizos todavía.'}</span><button type="button" class="cbt-x x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button></div></div></div>`;
     }
     const want = payload.sel || lastSel[kind];
     const sel = list.find((x) => x.id === want) || list.find((x) => !x.off) || list[0];
@@ -166,7 +166,7 @@
       <div class="modal cbelt" role="dialog" aria-label="${kind === 'item' ? 'Usar objeto' : 'Lanzar hechizo'}">
         <div class="cbt-bar">
           <div class="cbt-left">
-            <div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b>${head}<button type="button" class="cbt-x" data-modal-close>Cerrar <kbd>Esc</kbd></button></div>
+            <div class="cbt-h"><b>${kind === 'item' ? 'Objetos' : 'Hechizos'}</b>${head}<button type="button" class="cbt-x x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button></div>
             <div class="cbt-secs">${secs}</div>
           </div>
           <div class="cbt-tip ${sel.off ? 'is-off' : ''}">

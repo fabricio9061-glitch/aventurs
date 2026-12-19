@@ -134,7 +134,7 @@
           <div class="bkb-grid">${cards}</div>
         </section>
         <section class="bkb-page bkb-right">
-          <button class="bstv-x" data-modal-close aria-label="Cerrar">×</button>
+          <button class="bstv-x x-close" data-modal-close aria-label="Cerrar" title="Cerrar (Esc)">×</button>
           <div class="bstv-side">${side(sel)}</div>
         </section>
         <nav class="bkb-tabs">${tabs}</nav>
