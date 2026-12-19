@@ -224,7 +224,7 @@
     primer_silencio: { name: 'Silencio absoluto', text: 'Con la mitad de la vida apaga el sonido: a todos les muestra la nada (el que no lo resiste queda maldito), pega 20% más y cada 3 turnos corta la magia.', mods: { dmg: 1.2, every: { n: 3, skill: 'antimagia' } }, start: 'abyssAll',
       say: 'Todo se queda callado. Ni tu respiración se oye. {E} levanta los brazos.' },
     // v3.190.0: el Reino de Nácar
-    bastiron: { name: 'Fortaleza cerrada', text: 'Con la mitad de la vida se mete entero en su torre: +5 de defensa por 3 turnos y recupera un sexto de la vida. Desde ahí, la mitad de los golpes que le das los contesta con una pinza desde la ventana.', mods: { counter: 0.5, counterSay: 'Una pinza sale por la ventana de la torre y te contesta el golpe: {d} de daño.' }, start: 'shellUp',
+    bastiron: { name: 'Fortaleza cerrada', text: 'Con la mitad de la vida se mete entero en su torre: +5 de defensa por 3 turnos y recupera un sexto de la vida. Desde ahí pega 10% más, y 6 de cada 10 golpes que le das los contesta con una pinza desde la ventana.', mods: { dmg: 1.1, counter: 0.6, counterSay: 'Una pinza sale por la ventana de la torre y te contesta el golpe: {d} de daño.' }, start: 'shellUp',
       say: '{E} mete las patas adentro de la torre y cierra la puerta. Se oye cómo se acomoda.' },
     reina_ahogada: { name: 'Canto de la ahogada', text: 'Con la mitad de la vida canta: a todos los que no lo resisten los encanta (no le pueden pegar a ella por 2 turnos), pega 25% más y cada 3 turnos vuelve a encantar a alguien.', mods: { dmg: 1.25, every: { n: 3, skill: 'encantar' } }, start: 'charmAll',
       say: '{E} abre la boca y sale la canción más linda que escuchaste en tu vida. Se te cierran los ojos.' },
@@ -251,7 +251,7 @@
     surtr: { name: 'La espada del fin', text: 'Con la mitad de la vida levanta la espada de fuego: todos los que no la esquivan se queman, pega 20% más y 4 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.2, fireHit: 0.4 }, start: 'swordFire',
       say: '{E} levanta la espada y el cielo entero se pone rojo.' },
     // v3.198.0: el Reino de Camelot
-    caballero_verde: { name: 'El juego de la cabeza', text: 'Con la mitad de la vida se ríe y te ofrece el cuello: ruge (asusta a todos), y la primera vez que cae levanta su cabeza del pasto, se la vuelve a poner y sigue con un sexto de la vida.', mods: { revive: 0.15 }, start: 'roarAll',
+    caballero_verde: { name: 'El juego de la cabeza', text: 'Con la mitad de la vida se ríe y te ofrece el cuello: la primera vez que cae levanta su cabeza del pasto, se la vuelve a poner y sigue con un décimo de la vida.', mods: { revive: 0.1 },
       say: '{E} se ríe a carcajadas y se señala el cuello: "Dale, otra vez".' },
     dragon_vortigern: { name: 'Despierta del todo', text: 'Con la mitad de la vida escupe fuego a todos (si no lo esquivan, se queman), pega 15% más y 3 de cada 10 golpes te prenden fuego.', mods: { dmg: 1.15, fireHit: 0.3 }, start: 'vortigernFire',
       say: '{E} abre las alas y la caverna entera se pone roja.' },

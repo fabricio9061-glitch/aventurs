@@ -578,7 +578,6 @@
     tunel_rojo: { on2: ['prone', null, 1, 0.4], text: 'Sale de abajo de la arena roja: te traga a medias (atrapado) si no lo resistís, y a veces te tira al suelo.' },
     raices_cielo: { on2: null, self: { type: 'heal', value: 0.05 }, text: 'Sus raíces bajan desde arriba y te levantan: si no lo resistís, quedás atrapado, y el árbol se alimenta (recupera un poco de vida).' },
     chispas_muspel: { self: F('blind', 'agilidad', 1), t: 'Las chispas a veces te llegan a los ojos (encandilado).' },
-    latigo_llamas: { self: F('fire', 'agilidad', 2), t: 'El que no lo esquiva se prende fuego.' },
     barrido_pinzas: { self: F('shred', 'agilidad', 2), t: 'Si no lo resistís, te rompe la armadura.' },
     giro_torreta: { self: F('exposed', 'agilidad', 2), t: 'Si no lo resistís, quedás expuesto.' },
   };
