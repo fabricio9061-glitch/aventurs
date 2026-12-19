@@ -59,7 +59,7 @@
   // Acciones del jugador
   // ============================================================
 
-  function playerAttack() { doPlayerAttack(false); }
+  function playerAttack(o) { doPlayerAttack(false, o); } // v3.243.0: o = { aim, timing } (dónde pegás y la aguja)
 
   /** v2.1.1: Golpe fuerte (guerreros): doble daño. v3.61.0: gasta furia (guerreros x2, híbridos x1,5). */
   function powerInfo() {
@@ -287,13 +287,14 @@
     if (!c.result) afterPlayerAction();
   }
 
-  function playerPowerAttack() {
+  function playerPowerAttack(o) {
     const info = powerInfo();
     if (!info || !info.ready) return;
-    doPlayerAttack(true);
+    doPlayerAttack(true, o);
   }
 
-  function doPlayerAttack(power) {
+  function doPlayerAttack(power, o) {
+    o = o && typeof o === 'object' ? o : {};
     const c = State().combat;
     if (!c || c.result || !isPlayerTurn(c)) return;
     const target = getTarget();
@@ -301,14 +302,14 @@
     const p = State().player;
     const pw = power ? (B().warriorPower ? B().warriorPower(p) : null) : null;
     if (pw) c.fury = Math.max(0, furyOf(c, p) - pw.cost); // v3.61.0: gasta furia
-    playerStrike(c, p, target, { pw });
+    playerStrike(c, p, target, { pw, aim: o.aim, timing: o.timing });
     // v2.4: Guantes del doble golpe: a veces pegás otra vez
     const dbl = A.Accessories ? A.Accessories.bonus(p, 'double') : 0;
     if (dbl > 0 && p.hp > 0 && Math.random() < dbl) {
       const t2 = getTarget();
       if (t2) {
         addLog(c, 'system', { text: '¡Doble golpe!', fx: { kind: 'buff', target: 'player', label: 'Doble golpe', icon: 'swords' }, say: { text: 'Tu brazo es más rápido que su guardia: ¡pegás otra vez!', tone: 'crit' } });
-        playerStrike(c, p, t2, {});
+        playerStrike(c, p, t2, { aim: o.aim });
       }
     }
     afterPlayerAction();
@@ -333,7 +334,9 @@
     const rushP = P() && P().rushPrec ? P().rushPrec(c, p, target) : 0;
     // v3.13: los sellos y marcas de escuela que son tuyos (Sello de duelo, Rastro de presa)
     const pmark = personalMark(c, p, target);
-    const r = attackRoll(st.attack + (mark ? mark.prec : 0) + (opts.prec || 0) + rushP + (pmark ? pmark.prec : 0), es.defense, playerRollOpts(p));
+    // v3.243.0: dónde pegás (puntos débiles) y cuándo frenaste la aguja (golpe a tiempo)
+    const dx = !opts.counter && C.strikeMods ? C.strikeMods(c, p, target, opts) : null;
+    const r = attackRoll(st.attack + (mark ? mark.prec : 0) + (opts.prec || 0) + rushP + (pmark ? pmark.prec : 0) + (dx ? dx.prec : 0), es.defense, playerRollOpts(p));
     const weaponName = st.weapon ? st.weapon.name : 'puños';
     if (r.lucky) addLog(c, 'system', { text: 'Suerte: sacaste un 1 y el dado se vuelve a tirar.', fx: { kind: 'passive', passive: 'suerte' } });
     // v2.5: Escurridizo (el primero) y Etéreo (1 de cada 4) hacen fallar un golpe que pegaba.
@@ -368,6 +371,13 @@
     rawDmg += shadow;
     if (pw) rawDmg *= pw.mult;
     if (opts.mult) rawDmg = Math.max(1, Math.round(rawDmg * opts.mult)); // v3.10: técnicas (barrido, cornada)
+    const dxExtras = [];
+    if (dx && (dx.aimMult !== 1 || dx.timeMult !== 1)) {
+      const was = rawDmg;
+      if (dx.aimMult !== 1) { const b = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dx.aimMult)); const pt = C.aimName ? C.aimName(target, dx.aim) : dx.aim; if (rawDmg !== b) dxExtras.push({ label: pt, n: rawDmg - b }); }
+      if (dx.timeMult !== 1) { const b = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dx.timeMult)); if (rawDmg !== b) dxExtras.push({ label: A.Destreza.TIMING[dx.timing].label, n: rawDmg - b }); }
+      if (rawDmg === was) dxExtras.length = 0;
+    }
     if (r.crit) rawDmg = Math.round(rawDmg * (P() ? P().critMult(p) : 2));
     // v3.9: después del crítico (no se duplican): Frenesí vampírico, forma bestial y la marca del Dardo arcano
     const frenzy = P() && P().frenzyDamage ? P().frenzyDamage(c, p) : 0;
@@ -379,7 +389,7 @@
     const instinct = !opts.counter && P() && P().instinctBonus ? P().instinctBonus(c, p) : null;
     const rush = P() && P().rushBonus ? P().rushBonus(c, p, target) : 0;
     const core = P() && P().coreHit ? P().coreHit(c, p) : null;
-    const extras = [];
+    const extras = dxExtras.slice();
     if (frenzy) extras.push({ label: 'Frenesí', n: frenzy });
     if (beast) extras.push({ label: 'bestia', n: beast });
     if (markDmg) extras.push({ label: 'marca', n: markDmg });
@@ -499,6 +509,7 @@
     }
     // v3.95.0: lo que le pasa al que golpeás (escudos que se rompen, caparazón, inestable...)
     if (A.Ident) A.Ident.onHurt(c, target, { who: 'player', crit: r.crit });
+    if (dx && C.afterAimHit) C.afterAimHit(c, p, target, dx.aim, finalDmg); // v3.243.0: le pegaste en lo que la frena
     // v2.5: tocar a ciertas criaturas duele (Cuerpo de fuego, de hielo, Espinas)
     hitReactions(c, target, 'player');
     if (target.hp <= 0) enemyDown(c, target, 'player');

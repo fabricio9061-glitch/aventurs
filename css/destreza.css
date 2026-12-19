@@ -1,0 +1,94 @@
+/* v3.243.0 — Destreza en las peleas: lo que anuncia cada criatura, dónde pegar,
+   la aguja del golpe a tiempo y el anillo de cubrirse a tiempo (js/views/combat-destreza.js).
+   La aguja y el aviso se ponen justo encima de la barra de botones (que mientras tanto no se usa). */
+
+/* C. Lo que va a hacer: una línea adentro de su tarjeta */
+.combat-view .cb-intent {
+  display: flex; align-items: center; gap: 4px; min-width: 0; height: 17px; margin-top: 3px;
+  padding: 0 6px; border-radius: 4px; font-size: 10.5px; line-height: 17px; white-space: nowrap;
+  color: #f4e6c8; background: #2a1f16; border: 1px solid #6b5338; overflow: hidden;
+}
+.combat-view .cb-intent.is-empty { visibility: hidden; }
+.combat-view .cb-intent b { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #ffe3a6; }
+.combat-view .cb-intent i { flex: none; font-style: normal; color: #d9c7a6; opacity: .9; }
+.combat-view .cb-intent i::before { content: '·'; margin-right: 4px; opacity: .7; }
+.combat-view .cb-intent .px-sprite, .combat-view .cb-intent svg, .combat-view .cb-intent img { flex: none; width: 12px; height: 12px; }
+.combat-view .cb-intent.is-hurt { background: #3a1714; border-color: #a5443a; }
+.combat-view .cb-intent.is-area { background: #3d1d0c; border-color: #d0752e; }
+.combat-view .cb-intent.is-heal { background: #15301d; border-color: #4f9a5f; }
+.combat-view .cb-intent.is-other { background: #251c33; border-color: #75609a; }
+.combat-view .cb-intent.is-big { box-shadow: 0 0 6px #ff8a3c88; }
+
+/* Cubierto (acción Cubrirse) */
+.combat-view .cb-badge.is-cover { background: #1f3b52; color: #d7efff; border: 1px solid #5d9cc4; }
+
+/* D. Dónde pegar: columnita al lado de Atacar */
+.combat-view .dx-aimsel { flex: 0 0 auto; display: flex; flex-direction: column; justify-content: center; gap: 3px; width: 118px; }
+.combat-view .dx-aim {
+  position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 5px;
+  align-items: center; text-align: left; padding: 2px 6px; min-height: 0; border-radius: 6px; cursor: pointer;
+  border: 1px solid #5f554b; background: #231e18; color: #f1e3c6;
+}
+.combat-view .dx-aim kbd { grid-row: 1 / 3; padding: 0 3px; border: 1px solid #756044; border-radius: 3px; background: #100e1c; color: #ffdf97; font: 700 9px/1.3 var(--font); }
+.combat-view .dx-aim b { font-size: 11px; line-height: 1.15; color: #ffe4ae; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-view .dx-aim small { font-size: 9px; line-height: 1.1; color: #cdbfa9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.combat-view .dx-aim:hover:not(:disabled) { border-color: #ffe9a8; filter: brightness(1.12); }
+.combat-view .dx-aim.is-on { border-color: #ebbd65; background: radial-gradient(ellipse at 30% 50%, #6b4a26, #2d251d 90%); box-shadow: inset 0 0 0 1px #38201c, 0 0 7px #ebbd6555; }
+.combat-view .dx-aim.is-on.is-vital { border-color: #ff8a6a; }
+.combat-view .dx-aim.is-on.is-freno { border-color: #7fc5e8; }
+@media (max-width: 980px) {
+  .combat-view .dx-aimsel { width: 96px; gap: 2px; }
+  .combat-view .dx-aim small { display: none; }
+}
+
+/* A. La aguja (ocupa el lugar de la barra de botones) */
+.dx-bar-wrap {
+  position: fixed; z-index: 80; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  padding: 8px 18px; border: 1px solid #ebbd65; border-radius: 12px; cursor: pointer; user-select: none;
+  background: linear-gradient(125deg, #3a2f22, #221b14 48%, #2f261c); box-shadow: inset 0 0 0 3px #18140f, 0 6px 20px #000a;
+}
+.dx-bar-tip { font-size: 13px; color: #f5e6c6; }
+.dx-bar-tip kbd, .dx-guard kbd { padding: 0 5px; border: 1px solid #a98345; border-radius: 4px; background: #100e1c; color: #ffdf97; font: 700 11px/1.5 var(--font); }
+.dx-bar { position: relative; width: min(560px, 92%); height: 26px; border-radius: 6px; overflow: hidden; border: 2px solid #f3d38a; background: #7a2525; }
+.dx-bar .dx-z { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+.dx-bar .dx-z.is-green { width: var(--green); background: #3f7a35; }
+.dx-bar .dx-z.is-gold { width: var(--gold); background: linear-gradient(#ffe07a, #d9a92e); box-shadow: 0 0 10px #ffd34d; }
+.dx-bar .dx-needle { position: absolute; top: -2px; bottom: -2px; left: 0; width: 5px; margin-left: -2px; background: #fff; box-shadow: 0 0 8px #fff, 0 0 2px #000; }
+.dx-bar-legend { display: flex; justify-content: space-between; width: min(560px, 92%); font-size: 10px; color: #cdbfa9; }
+.dx-bar-legend .is-gold { color: #ffd76a; font-weight: 700; }
+.dx-bar-wrap.is-stopped .dx-needle { box-shadow: 0 0 14px #fff, 0 0 4px #000; }
+.dx-bar-wrap.is-stopped.is-gold { border-color: #ffd34d; box-shadow: inset 0 0 0 3px #18140f, 0 0 22px #ffd34d88; }
+.dx-bar-wrap.is-stopped.is-red { border-color: #c4533f; }
+
+/* B. Cubrirse a tiempo: el aviso (en el lugar de la barra) y el anillo alrededor del héroe */
+.dx-guard {
+  position: fixed; z-index: 80; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px;
+  padding: 8px 18px; border: 1px solid #d0624a; border-radius: 12px; cursor: pointer; user-select: none; text-align: center;
+  background: linear-gradient(125deg, #3b1d18, #22140f 50%, #331a14); box-shadow: inset 0 0 0 3px #150c09, 0 6px 20px #000a;
+  animation: dx-pulse .5s ease-in-out infinite alternate;
+}
+.dx-guard b { font: 700 15px/1.3 var(--font-display); color: #ffc7a8; }
+.dx-guard span { font-size: 13px; color: #f5e6c6; }
+.dx-guard small { font-size: 10.5px; color: #d6bfae; }
+@keyframes dx-pulse { from { border-color: #d0624a; } to { border-color: #ffb08a; } }
+.dx-ring-wrap { position: fixed; z-index: 79; pointer-events: none; display: grid; place-items: center; }
+.dx-ring-wrap i { position: absolute; left: 50%; top: 50%; width: min(100%, 170px); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); }
+.dx-ring-goal { border: 4px dashed #ffd76a; box-shadow: 0 0 10px #ffd76a77; }
+.dx-ring { border: 5px solid #ff5a3c; box-shadow: 0 0 12px #ff5a3caa; transform: translate(-50%, -50%) scale(1.9) !important; opacity: .25; }
+.dx-ring-wrap.is-closing .dx-ring { transition: transform var(--ms, 1100ms) linear, opacity var(--ms, 1100ms) linear; transform: translate(-50%, -50%) scale(1) !important; opacity: 1; }
+.dx-ring-wrap.is-perfect .dx-ring-goal { border-style: solid; border-color: #fff2b0; box-shadow: 0 0 24px #ffd76a; }
+.dx-ring-wrap.is-miss .dx-ring { border-color: #777; }
+
+/* El cartelito que salta (¡Certero!, ¡Parada perfecta!, Muy tarde) */
+.dx-flash {
+  position: fixed; z-index: 81; pointer-events: none; transform: translate(-50%, -100%); white-space: nowrap;
+  font: 700 22px/1 var(--font-display); color: #ffe7a0; text-shadow: 0 2px 0 #000, 0 0 10px #000;
+  animation: dx-up .9s ease-out forwards;
+}
+.dx-flash.is-red { color: #ff9b86; }
+@keyframes dx-up { from { opacity: 0; margin-top: 6px; } 15% { opacity: 1; } to { opacity: 0; margin-top: -26px; } }
+
+/* La cuenta del golpe: lo que restó el roce */
+.dice-pill.is-extra.is-minus { color: #ffb4a4; }
+/* con muchas tarjetas (angostas), solo el nombre: el resto está al pasar por encima */
+.combat-view .cb-arena:is(.units-5, .units-6, .units-7, .units-8, .units-9) .cb-intent i { display: none; }

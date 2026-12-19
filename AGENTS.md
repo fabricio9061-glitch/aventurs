@@ -94,6 +94,7 @@ El detalle de carpetas y archivos está en [README.md](README.md). Lo más impor
   `firmas-criaturas.js`, las de los mundos nuevos en `firmas-mundos.js` (con `REMAP` para sacar lo que no les va y
   `TWIST` para que dos habilidades no hagan lo mismo), y cada jefe su truco a media vida en `PHASE` de `identidad.js`.
   Si sumás una criatura o un jefe, dale lo suyo ahí y no copies la habilidad propia de otra.
+  **Destreza** (v3.243.0, pedido de Anibal: "que la pelea no sea solo tocar un botón"): `js/systems/combat-destreza.js` (reglas) y `js/views/combat-destreza.js` + `css/destreza.css` (lo que se ve). Golpe a tiempo (aguja al atacar), cubrirse a tiempo (anillo cuando una criatura te ataca), lo que va a hacer cada criatura (`e._intent`, lo calcula `A.Skills.forecast` y `enemyTurn` lo cumple) con la acción Cubrirse, y puntos débiles (`BODY` por familia). Sin apretar nada todo queda como antes, así los simuladores miden igual. Si sumás una familia nueva, dale sus puntos en `BODY`.
 - `js/net/` `link.js` (conexión), `party.js` (grupo), `plaza.js` (mundo compartido), `trade.js`
   (intercambio). `js/vendor/peerjs.min.js`.
 - `js/views/` las pantallas (pelea, mapa, NPC como libro, ficha, grupo/campamento, efectos).

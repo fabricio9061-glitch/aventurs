@@ -163,6 +163,7 @@
             }
           }
           c.itemsTurn = 0;
+          if (C.uncover) C.uncover(c, entity); // v3.243.0: Cubrirse dura hasta tu próximo turno
           playerTurnPassives(c, entity);
         } else if (cur.kind !== 'ally') {
           creatureTurnPassives(c, cur.kind, entity); // v2.5: Regeneración
@@ -170,6 +171,8 @@
         return startOfTurn(c, cur.kind, entity);
       });
       if (checkEnd()) return;
+      if (st.skip && cur.kind === 'enemy' && C.dropIntent) C.dropIntent(entity); // v3.243.0: aturdida: se le corta el plan
+      if (C.refreshIntents) C.refreshIntents(c); // v3.243.0: cada criatura anuncia lo que va a hacer
       if (st.skip) {
         A.Bus.emit('combat:action', { actor: cur.kind });
         nextActor();
@@ -183,7 +186,14 @@
     A.Bus.emit('combat:turn', { actor: cur.kind, round: c.round, hid: cur.hid });
 
     // Pausas pensadas para que se vea el dado y el golpe de cada uno
-    if (cur.kind === 'enemy') later(c, () => A.State.withHero(pickTargetHero(c, entity), () => executeEnemyAction(entity)), ENEMY_DELAY);
+    if (cur.kind === 'enemy') {
+      // v3.243.0: si te va a pegar, el anillo se cierra sobre el héroe (Cubrirse a tiempo) y se espera un poco más
+      const tgt = pickTargetHero(c, entity);
+      const run = () => A.State.withHero(tgt, () => executeEnemyAction(entity));
+      const wait = C.incomingStart ? C.incomingStart(c, entity, tgt, run) : 0;
+      if (wait > 0) { const id = c.incoming.id; later(c, () => C.incomingRun(c, id), wait); }
+      else later(c, run, ENEMY_DELAY);
+    }
     else if (cur.kind === 'pet') later(c, () => A.State.withHero(owner || State().player, () => executePetAction()), PET_DELAY);
     else if (cur.kind === 'ally') later(c, () => A.State.withHero(owner || State().player, () => executeAllyAction(entity)), PET_DELAY);
     // Jugador: espera input (en grupo, el del compañero llega por la red)
