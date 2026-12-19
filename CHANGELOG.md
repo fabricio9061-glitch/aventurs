@@ -12,6 +12,11 @@ Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de t
 - En grupo, cada uno le da las órdenes a su propia mascota. **Los dos tienen que recargar (F5).**
 - Equilibrio medido con las 60 mascotas en los niveles 6, 12 y 20: con un jugador que usa sus habilidades, se gana entre 1 y 3 puntos más que antes en promedio (cada mascota entre −8 y +11). Si nunca le das órdenes, igual ayuda: protege y le pegan a ella.
 
+## 3.252.0
+- Pedido de Anibal: se saca la aguja ("no es fiel a D&D"). Atacar, las técnicas y los hechizos vuelven a ser con dados nomás, como antes.
+- Pedido de Anibal: se saca Apuntar (costado, cabeza, patas): siempre pegás el golpe de siempre.
+- Pedido de Anibal: se saca el botón Cubrirse de la pelea.
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
