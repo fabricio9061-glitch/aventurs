@@ -49,6 +49,7 @@
     aliento_sueno: { land: 'sleep', stun: 'Dormido' },
     sueno_compartido: { land: 'dustsleep', c: '#f4d8ff', stun: 'Dormido' },
     reino_suenos: { land: 'dustsleep', c: '#f4d8ff', stun: 'Dormido' },
+    reino_suenos_alto: { land: 'dustsleep', c: '#f4d8ff', stun: 'Dormido' },
     calambre: { fly: 'zap', c: '#fff36a', land: 'zap', stun: 'Acalambrado' },
     chillido: { fly: 'wave', c: '#ffe08a', land: 'ring', stun: 'Aturdido' },
     telarana: { fly: 'web', c: '#f2f2ea', land: 'web' },

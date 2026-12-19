@@ -280,6 +280,21 @@
       setTimeout(() => toast('La magia ahora es solo la de tu raza: lo que habías aprendido de los sabios te lo devolvieron.'), 1400);
       A.State.persist();
     }
+    // v3.240.0: el Coro celestial (ángel) y el Reino de los sueños (hada) del 49 tenían el mismo id
+    // que los del 21/25 y los pisaban: el que los sabía usaba el del 49. Ahora son dos poderes; para
+    // que nadie pierda lo que tenía, al que sabía el viejo se le da también el nuevo (una sola vez).
+    if (!p.poderesAltoV3240) {
+      p.poderesAltoV3240 = 1;
+      const got = [];
+      for (const [oldId, newId] of [['coro_celestial', 'coro_celestial_alto'], ['reino_suenos', 'reino_suenos_alto']]) {
+        if ((p.spells || []).includes(oldId) && !(p.spells || []).includes(newId) && A.Data.getById('spells', newId)) { p.spells.push(newId); got.push(A.Data.getById('spells', newId).name); }
+      }
+      if (got.length) {
+        A.State.addChronicle({ type: 'system', text: `Cambios de la versión 3.240: ${got.join(' y ')} ahora ${got.length === 1 ? 'es dos poderes' : 'son dos poderes cada uno'}. Te quedás con los dos.` });
+        setTimeout(() => toast(`${got.join(' y ')}: ahora tenés el del nivel 49 y el de antes.`), 1600);
+      }
+      A.State.persist();
+    }
     if (p.schoolNotice || (p.level || 1) < 5) return;
     const step = nextStep(p);
     p.schoolNotice = 1;
@@ -298,6 +313,7 @@
       if (!p) return;
       p.schoolNotice = 1;
       p.magicV314 = 1;
+      p.poderesAltoV3240 = 1;
       const sc = forPlayer(p); // v3.14: el ángel y la dríade nacen sabiendo curarse
       if (sc && sc.heal && A.Data.getById('spells', sc.heal) && !(p.spells || []).includes(sc.heal)) (p.spells = p.spells || []).push(sc.heal);
     });
