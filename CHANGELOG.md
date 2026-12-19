@@ -2,12 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.241.0
+## 3.242.0
 
 - Pedido de Anibal: **el ángel vuelve a ganar como antes.** Desde la 3.240.0 ya no tenía el Coro celestial del 49 desde el nivel 21, y contra los jefes ganaba 57% en vez de 67%.
 - El **Coro celestial** (el del 21) ahora pega 6d8 a cada enemigo (antes 4d8) y además cura a tu grupo (4d8 y 3 de vida por turno durante 2 turnos).
 - Medido con el ángel 2 niveles arriba contra los 72 jefes: gana 70%.
 - Para jugar en grupo, actualicen todos (F5).
+
+## 3.241.0
+
+- **La Pereza ahora se mueve**: levanta las alas, respira con la panza y mueve la punta de la cola (antes solo parpadeaba y casi no se notaba).
 
 ## 3.240.0
 
