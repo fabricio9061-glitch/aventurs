@@ -499,12 +499,14 @@
       { itemId: 'mat_belladona',    weight: 25, qty: [1, 1], msg: 'Bayas negras que más vale no comer.' },
       { itemId: 'hierba_silvestre', weight: 25, qty: [1, 2], msg: 'Hierbas que crecen en la sombra.' },
       { itemId: 'mat_piel_lobo',    weight: 15, qty: [1, 1], msg: 'Un mechón de pelo de lobo enganchado en una rama.' },
+      { itemId: 'mat_mandragora',   weight: 5,  qty: [1, 1], minTier: 6, msg: 'Una raíz con forma de hombrecito. Grita cuando la arrancás.' }, // v3.229: no salía en ningún lado
     ],
     dream: [
       { itemId: 'polvo_hada',       weight: 40, qty: [1, 2], msg: 'Polvo brillante que cae de las hojas.' },
       { itemId: 'flor_sueno',       weight: 30, qty: [1, 1], msg: 'Una flor pálida que se abre al verte.' },
       { itemId: 'cristal_mana',     weight: 15, qty: [1, 1], msg: 'Un cristal que zumba como una abeja.' },
       { itemId: 'hierba_silvestre', weight: 15, qty: [1, 2], msg: 'Hierbas con rocío que no se seca.' },
+      { itemId: 'mat_flor_mana',    weight: 15, qty: [1, 1], msg: 'Pétalos azules que brillan donde la magia respira.' }, // v3.229
     ],
     grove: [
       { itemId: 'mat_hierba_curativa', weight: 50, qty: [1, 2], msg: 'Hierba curativa que los druidas dejan crecer.' },
@@ -555,6 +557,7 @@
       { itemId: 'piel_anfibio',    weight: 25, qty: [1, 1], msg: 'Una rana enorme dejó su piel.' },
       { itemId: 'hierba_silvestre', weight: 20, qty: [1, 2], msg: 'Hierbas medicinales del pantano.' },
       { itemId: 'pocion_curacion_menor', weight: 10, qty: [1, 1], msg: 'Una poción olvidada en el barro.' },
+      { itemId: 'mat_loto_negro',   weight: 6,  qty: [1, 1], minTier: 9, msg: 'Un loto negro flotando en agua que nadie tomaría.' }, // v3.229
     ],
     coast: [
       { itemId: 'concha_iridiscente', weight: 50, qty: [1, 3], msg: 'Conchas que cambian de color al sol.' },
@@ -574,6 +577,7 @@
       { itemId: 'mineral_hierro',   weight: 20, qty: [1, 2], msg: 'Una veta de hierro en la pared.' },
       { itemId: 'obsidiana',        weight: 15, qty: [1, 1], msg: 'Vidrio negro y liso brilla en la pared de la cueva.' },
       { itemId: 'moneda_antigua',   weight: 15, qty: [1, 1], msg: 'Una moneda en una grieta. ¿Quién la dejó?' },
+      { itemId: 'mat_hongo_azul',   weight: 15, qty: [1, 2], minTier: 5, msg: 'Hongos azules que brillan en la oscuridad.' }, // v3.229
     ],
     crypt: [
       { itemId: 'moneda_antigua',          weight: 35, qty: [1, 2], msg: 'Monedas oxidadas entre los nichos.' },
@@ -592,6 +596,7 @@
       { itemId: 'fragmento_lava',   weight: 30, qty: [1, 1], msg: 'Lava endurecida, todavía tibia.' },
       { itemId: 'gema_ignea',       weight: 15, qty: [1, 1], msg: '¡Una gema ígnea brillando entre la piedra!' },
       { itemId: 'mineral_hierro',   weight: 15, qty: [1, 1], msg: 'Hierro fundido en formas raras.' },
+      { itemId: 'mat_hierro_infernal', weight: 12, qty: [1, 1], minTier: 20, msg: 'Un trozo de hierro al rojo que subió por una grieta. Viene de muy abajo.' }, // v3.229: el crepúsculo y el eterno (23-25) lo piden
     ],
     hell: [
       { itemId: 'fragmento_lava',  weight: 35, qty: [1, 2], msg: 'El suelo escupe trozos de roca caliente.' },
@@ -658,6 +663,7 @@
       { itemId: 'polvo_arcano',    weight: 35, qty: [1, 3], msg: 'Polvo plateado flotando sin caer.' },
       { itemId: 'fragmento_runa',  weight: 15, qty: [1, 1], msg: 'Una runa fresca grabada en piedra reciente.' },
       { itemId: 'gema_ignea',      weight: 10, qty: [1, 1], msg: 'Una gema con magia residual.' },
+      { itemId: 'mat_flor_mana',    weight: 10, qty: [1, 1], minTier: 5, msg: 'Una flor de maná creció entre las piedras gastadas.' }, // v3.229
     ],
     lair: [
       { itemId: 'mat_escama_kobold', weight: 30, qty: [1, 3], msg: 'Escamas dispersas en el suelo.' },

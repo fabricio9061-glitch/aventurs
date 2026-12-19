@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.231.0
+
+- Pedido de Anibal: que todas las recetas tengan sentido después de los niveles nuevos. Se revisaron las 261 recetas y todo el botín.
+- Nueve materiales no salían en ningún lado y dejaban 18 recetas imposibles. Ahora sí: cobre y carbón los venden los herreros del Puerto y de Piedrahonda; el hilo, la tabernera del Pueblo y el buhonero de la Aldea de los Faroles; el corazón lo suelta el troll; la mandrágora, la bruja (y aparece en el Bosque de los Susurros); el diamante, el gólem; el hongo azul sale en las cuevas, la flor de maná en el Bosque de los Sueños y las torres, y el loto negro en las ciénagas del 13 para arriba.
+- La plata solo caía en el Cielo (nivel 45) y la pedían recetas del 4 al 9: ahora la vende Grimbold en Piedrahonda. El acero lo vende Druss en el Puerto.
+- El equipo del crepúsculo y eterno (23 y 25) pedía hierro infernal, que ahora es del Infierno (41+). Ahora también lo suelta Alamuerte y aparece en los volcanes del 20 para arriba.
+- Lo único de cada jefe va con su nivel: Masamune y la Armadura del vacío quedan del 36 (Balrog y Demonio Mayor), el Bastón del vacío del 38, la Armadura de adamantina del 40 (Tarrasca), Gungnir del 20 y la Armadura de mithril del 19. Suben de daño y defensa como el resto del equipo de ese nivel.
+- Los talismanes de la Kitsune, el Leviatán y Cthulhu quedan del nivel de su jefe y pegan más fuerte (+3 de velocidad, +5 de armadura, +5 de daño).
+- Los jefes bajos ya no sueltan lo de los altos: el dragón anciano deja la Masamune y el titán la adamantina.
+- La boticaria de Velmora ya no vende la Espada rúnica del 43.
+
 ## 3.230.0
 
 - Pedido de Anibal: el Demonio mayor es más fuerte que el Balrog. Pasa del nivel 11 al **38** (el Balrog queda en 36), con su vida, su daño, su Círculo de Invocación y su misión del 38.
