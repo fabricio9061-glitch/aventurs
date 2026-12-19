@@ -2,6 +2,31 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.234.0
+
+- Pedido de Anibal (ideas sacadas de D&D): **efectos de guarida**. En la pelea con 10 jefes, la guarida hace algo cada 3 rondas y avisa una ronda antes. Cada héroe tira para resistir: si resiste, recibe la mitad del daño o se libra del estado.
+
+  | Jefe | Lo que hace su guarida |
+  |---|---|
+  | Rey Goblin | Se cae chatarra del techo: daño a todos |
+  | Reina Araña | Baja una telaraña: un héroe queda lento |
+  | Ent Anciano | Salen raíces: agarran a un héroe |
+  | Lich | Frío de tumba: las curas sirven la mitad |
+  | Señor vampiro | Nube de murciélagos: sangrado |
+  | Kraken | Sube el agua: todos empapados |
+  | Fénix Ancestral | El suelo arde: quemadura |
+  | Rey de la Escarcha | Ventisca: todos lentos |
+  | Reina de las Sombras | Se apagan las luces: ceguera |
+  | Balrog | Salpica lava: daño de fuego a todos |
+
+- **Cuatro estados nuevos**, con su dibujo:
+  - **Encantado**: no podés atacar al que te encantó, pero sí curarte, tomar pociones o pegarle a otro. Lo hace "Encantar" (sirenas, la kitsune, Morgana...), que antes te hacía perder el turno.
+  - **Lento**: jugás último en la ronda.
+  - **Petrificándote**: la Mirada de piedra ahora va en dos pasos. Primero te endurecés (−2 de defensa) y, si no te lo sacás antes de tu turno, quedás de piedra: perdés ese turno, pero hasta el próximo los golpes te llegan a la mitad.
+  - **Empapado**: el rayo te pega la mitad más y el fuego la mitad.
+  - Las pociones y pergaminos que limpian todo lo malo también sacan estos.
+- Medidos con las 18 razas y 2 niveles más. La Reina Araña, el Fénix y el Ent pegan un poco menos para que la guarida no los vuelva muy difíciles. A ninguno se le bajó la vida.
+
 ## 3.233.0
 
 - Pedido de Anibal: los jefes estaban mal repartidos (23 entre el 36 y el 40). Ahora hay unos 14 por cada tramo de 5 niveles:

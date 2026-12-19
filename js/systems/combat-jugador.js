@@ -314,6 +314,11 @@
    * opts.pw: golpe fuerte del guerrero · opts.counter: contraataque.
    */
   function playerStrike(c, p, target, opts = {}) {
+    // v3.234.0: encantado: no te animás a pegarle al que te encantó
+    if (C.charmedBy && C.charmedBy(p, target)) {
+      addLog(c, 'player', { text: `Estás encantado: no atacás a ${target.displayName}.`, fx: { kind: 'note', actor: 'player' }, say: { text: `Levantás el arma, pero no te animás a pegarle a ${A.Skills ? A.Skills.noun(target) : target.displayName}: estás encantado.`, tone: 'bad' } });
+      return { hit: false, crit: false, dmg: 0, charmed: true };
+    }
     const pw = opts.pw || null;
     const st = playerStats();
     const es = enemyStats(target);
@@ -674,6 +679,11 @@
       }
     } else if (spell.damage) {
       let targets = spell.area ? hittableEnemies() : [getTarget()].filter(Boolean);
+      // v3.234.0: encantado: el hechizo a uno no sale contra el que te encantó (los de área sí le llegan)
+      if (!spell.area && C.charmedBy && targets[0] && C.charmedBy(p, targets[0])) {
+        addLog(c, 'player', { text: `Estás encantado: no le lanzás nada a ${targets[0].displayName}.`, fx: { kind: 'note', actor: 'player' } });
+        targets = [];
+      }
       // v3.13: los de cadena (Tormenta conductora) empiezan por tu blanco
       if (spell.area && (spell.chain || spell.maxTargets)) { const mt = getTarget(); if (mt && targets.includes(mt)) targets = [mt].concat(targets.filter((e) => e !== mt)); }
       // v3.23.4: algunos de área le pegan solo a unos pocos (tu blanco primero)

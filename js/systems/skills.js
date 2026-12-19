@@ -344,10 +344,11 @@
       fail: 'La telaraña te envuelve: quedás atrapado.', resist: 'Esquivás la red de un salto.',
     },
     encantar: {
-      kind: 'active', name: 'Encantar', icon: 'heart', act: 'debuff', cd: 5, save: 'ingenio', status: 'stun', turns: 1,
-      text: 'Te encanta con la voz: si no lo resistís, perdés tu próximo turno.',
+      // v3.234.0: encantado (antes te aturdía): no la podés atacar, pero sí curarte, tomar pociones o pegarle a otra
+      kind: 'active', name: 'Encantar', icon: 'heart', act: 'debuff', cd: 5, save: 'ingenio', status: 'charm', turns: 2,
+      text: 'Te encanta con la voz: si no lo resistís, en tu próximo turno no la podés atacar (sí curarte o pegarle a otra).',
       use: ['{E} te mira a los ojos y te habla con una voz dulce.'],
-      fail: 'Te quedás embobado y perdés el próximo turno.', resist: 'Sacudís la cabeza y rompés el encanto.',
+      fail: 'Te quedás embobado: no te animás a hacerle daño.', resist: 'Sacudís la cabeza y rompés el encanto.',
     },
     polvo_sueno: {
       kind: 'active', name: 'Polvo de sueño', icon: 'stars', act: 'debuff', cd: 5, save: 'ingenio', status: 'stun', turns: 1,
@@ -356,10 +357,11 @@
       fail: 'Te pesan los párpados: perdés el próximo turno.', resist: 'Contenés la respiración y el polvo no te hace nada.',
     },
     mirada: {
-      kind: 'active', name: 'Mirada de piedra', icon: 'eye', act: 'debuff', cd: 5, save: 'ingenio', dcMod: 1, status: 'stun', turns: 1,
-      text: 'Su mirada te paraliza: si no lo resistís (más difícil), perdés tu próximo turno.',
+      // v3.234.0: petrificándote en dos pasos (antes te aturdía de una): primero te endurece y, si no te lo sacás, quedás de piedra
+      kind: 'active', name: 'Mirada de piedra', icon: 'eye', act: 'debuff', cd: 5, save: 'ingenio', dcMod: 1, status: 'petrify', turns: 2,
+      text: 'Su mirada te empieza a volver piedra (−2 de defensa): si no te lo sacás antes de tu turno, quedás de piedra un turno (no jugás, pero te pegan la mitad).',
       use: ['{E} te clava la mirada.'],
-      fail: 'Tu cuerpo se pone duro como piedra: perdés el próximo turno.', resist: 'Desviás la vista a tiempo.',
+      fail: 'Se te endurece la piel: te estás volviendo piedra.', resist: 'Desviás la vista a tiempo.',
     },
     miedo: {
       kind: 'active', name: 'Aterrar', icon: 'warning', act: 'debuff', cd: 4, save: 'ingenio', status: 'fear', turns: 3,

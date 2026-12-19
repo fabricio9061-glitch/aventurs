@@ -710,7 +710,7 @@
   // v3.16: qué clase de efecto es (para el color de la burbuja) y qué hace
   const FX_KIND = {
     bleed: 'is-dot', poison: 'is-dot', fire: 'is-dot', corrode: 'is-bad', weak: 'is-bad', shred: 'is-bad', noheal: 'is-bad', curse: 'is-bad', cold: 'is-bad', blind: 'is-bad',
-    stun: 'is-ctrl', sleep: 'is-ctrl', fear: 'is-ctrl', grab: 'is-ctrl', prone: 'is-ctrl', silence: 'is-ctrl', shock: 'is-ctrl', stagger: 'is-ctrl', exposed: 'is-bad',
+    stun: 'is-ctrl', sleep: 'is-ctrl', fear: 'is-ctrl', grab: 'is-ctrl', prone: 'is-ctrl', silence: 'is-ctrl', shock: 'is-ctrl', stagger: 'is-ctrl', exposed: 'is-bad', charm: 'is-ctrl', slow: 'is-ctrl', petrify: 'is-ctrl', wet: 'is-bad',
     buff: 'is-good', rally: 'is-good', guard: 'is-good', fury: 'is-good', vigor: 'is-good',
   };
   const FX_WHAT = {
@@ -720,6 +720,7 @@
     vigor: 'tiene más vida máxima; al terminar, esa vida de más se va',
     prone: '−3 de defensa: es más fácil pegarle', fear: '−2 de precisión y −1 de daño', grab: '−2 de precisión',
     corrode: '−2 de armadura', weak: '−2 de daño', shred: '−2 de armadura', guard: 'más defensa: cuesta más pegarle', exposed: 'menos defensa',
+    charm: 'no puede atacar al que lo encantó (sí curarse o pegarle a otro)', slow: 'juega último en la ronda', petrify: '−2 de defensa; al empezar su turno queda de piedra (pierde el turno, le pegan la mitad)', wet: 'el rayo le pega la mitad más y el fuego la mitad',
   };
   // v3.44.4: lo que cambia, escrito en la chapita (así se ve sin pasar el mouse)
   const FX_TAG = { prone: '−3 DEF', blind: '−4 PREC', fear: '−2 PREC', grab: '−2 PREC', corrode: '−2 ARM', shred: '−2 ARM', weak: '−2 DAÑO', cold: '−2 DEF' };
@@ -742,6 +743,11 @@
     if (ef.type === 'noheal') t = 'MEDIA CURA';
     if (ef.type === 'silence') t = 'SIN MAGIA';
     if (ef.type === 'stun') t = 'PIERDE TURNO';
+    // v3.234.0
+    if (ef.type === 'charm') t = 'NO ATACA';
+    if (ef.type === 'slow') t = 'ÚLTIMO';
+    if (ef.type === 'petrify') t = ef.stone ? 'DE PIEDRA' : '−2 DEF';
+    if (ef.type === 'wet') t = 'MOJADO';
     // v3.119.0: el número va pegado a su palabra (si no entra, corta entre "−2 PREC" y "−2 DEF")
     return t ? `<i class="cb-fx-tag">${t.replace(/([−+]\d+) /g, '$1\u00a0')}</i>` : '';
   }
