@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.241.0
+
+- **La Pereza ahora se mueve**: levanta las alas, respira con la panza y mueve la punta de la cola (antes solo parpadeaba y casi no se notaba).
+
 ## 3.240.0
 
 - Pedido de Anibal: **tres poderes del nivel alto se llamaban por dentro igual que uno viejo** y el juego los mezclaba: el **Coro celestial** del ángel y el **Reino de los sueños** del hada (los del 49) y la **Masacre** del orco (la del 41).
