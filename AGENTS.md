@@ -183,7 +183,7 @@ Ya están: cada pecado es jefe en su círculo y abre el siguiente (`js/data/seed
 - **Prueba real de la Plaza** (mundo compartido) entre dos compus distintas: solo se probó simulado.
 - **~55 íconos viejos** sin dibujo nuevo (grupo, tilde, reloj de arena, huella, candado, flechas...).
   Se dibujan con `tools/iconos-pintar.py` si Anibal los marca.
-- **Igualar razas una por una** (respetando el estilo de cada una), con `tools/equilibrio.js`.
+- **Razas igualadas contra jefes en v3.236.0** (62-77% con 2 niveles más, contra los 72 jefes). Para seguir afinando: `tools/jefes.js --razas=<las 18>`. Las pasivas crecen hasta el 50 viejo (`GROW` en `passives.js`, 13 tramos; afuera `Passives.band` sigue de 0 a 4 para escuelas y técnicas). Las técnicas de guerrero pasan por `A.Balance.techMult` (lo de más sobre un golpe normal queda en el 40%) y los golpes repetidos al mismo enemigo bajan (`Techniques.REPEAT`).
 - Receta barata del Elixir de vida (`r39_elixir_vida`, mandrágora + vendaje) sigue igual aunque el
   elixir ahora vale mucho más: preguntarle si la sube.
 - El morado de la interfaz quedó solo para magia, maldición, épicos y jefes; si aparece morado en

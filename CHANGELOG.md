@@ -2,6 +2,33 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.236.0
+
+- Pedido de Anibal: equilibrar las 18 razas y revisar sus pasivas y ataques. Medido con cada raza contra los 72 jefes, 2 niveles arriba (la meta es ganar 50-75%):
+
+  | Razas | Antes | Ahora |
+  |---|---|---|
+  | Enano, orco, robot, goliat, minotauro, licántropo | 94-97% | 72-77% |
+  | Humano, elfo, mediano, dracónido, vampiro, elfo oscuro | 47-54% | 62-70% |
+  | Alienígena | 27% | 62% |
+  | Hada | 39% | 62% |
+  | Gnomo, infernal, ángel, dríade | 60-67% | 63-70% |
+
+- **Pasivas**: casi todas dejaban de crecer en el nivel 17 y el juego ahora llega al 40. Ahora siguen creciendo hasta el tope (daño, cura y defensa; los porcentajes quedan igual).
+- **Guerreros**: sus técnicas de varios golpes los hacían ganar en un turno.
+  - Cada golpe repetido al mismo enemigo en una técnica pega menos (70%, 50% y después 35%). A enemigos distintos, igual.
+  - Lo que una técnica pega de más sobre un golpe normal queda en el 40% (un golpe al 200% pasa a 140%). Los textos ya muestran el número nuevo.
+  - Arrancan cada pelea con la mitad de la energía, y la energía máxima crece más despacio.
+  - Un poco menos de maestría con armas y de vida por nivel.
+- **Híbridos** (humano, elfo, mediano, dracónido, vampiro, elfo oscuro): media maestría, +1 de daño con el arma y +1 cada 6 niveles.
+- **Humano**: Determinación te deja en pie con el 35% de la vida (era 20%).
+- **Dracónido**: Sangre de dragón prende fuego el 40% de las veces (era uno de cada 3).
+- **Alienígena**: la nave nodriza dispara cada 2 turnos desde el nivel 17 (eran 3), suma más de tu poder mágico y su dado sigue creciendo. Un poco más de vida por nivel.
+- **Hada**: tus hechizos le pegan más a lo que está mareado o dormido, también a los jefes. Un poco más de vida.
+- **Dríade**: desde el nivel 17 las espinas suman +1 por nivel (contra los jefes altos ya no hacían nada).
+- Contra grupos, guerreros, híbridos y magos siguen parejos.
+- Para jugar en grupo hay que tener los dos esta versión.
+
 ## 3.235.0
 
 - Pedido de Anibal: el Balrog y la Kitsune bajan al tramo del 10 al 20. La Kitsune queda en el **12** (su santuario sale del Bosque de los Susurros) y el Balrog en el **14** (su grieta sale del Volcán). Sus misiones, sus guaridas, la Masamune y el Talismán de las nueve colas bajan con ellos.
