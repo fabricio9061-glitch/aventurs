@@ -10,6 +10,9 @@ Pedido de Anibal: "mejora el sistema de turnos".
 - Después del número de la ronda siguiente siguen, más apagados, los que juegan en esa ronda, así ves quién viene aunque se termine la ronda.
 - Al pasar el mouse por una carita dice quién es y cuánta vida le queda.
 - Pedido de Anibal: el **Kraken bajo el agua** ya no tiene esa franja azul con línea encima: la parte de abajo se pierde en el mar de a poco. Revisé las demás criaturas que se hunden (calamares, cocodrilo titán, crías del abismo...) y no tenían la línea.
+## 3.247.1
+
+- Arreglo, Anibal: "en Casi aparecen 4 objetos de los cuales no tengo ninguno". En la forja, "Casi" mostraba las recetas de un solo material aunque no tuvieras nada de ese material. Ahora solo salen las que te faltan por un material y ya tenés algo para hacerlas.
 
 ## 3.247.0
 
