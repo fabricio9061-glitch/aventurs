@@ -6,9 +6,10 @@
    lado de un dinosaurio. Ahora el nivel sale de qué tan peligroso es cada
    uno en su mito:
      1-20  bestias y monstruos (mundo base)
-     20-30 tierras perdidas (Isla Calavera, Camelot, Nácar), el Kraken y la Kitsune
+     20-30 tierras perdidas (Isla Calavera, Camelot, Nácar) y la Kitsune (el Kraken, un animal enorme, queda en 11 para no dejar sin jefes del 7 al 12)
      31-40 mitos: El Otro Lado, el Espacio y Marte, los Titanes,
-           el Balrog (un espíritu de fuego, de la misma raza que los magos) y la Tarrasca
+           el Balrog (un espíritu de fuego, de la misma raza que los magos),
+           el Demonio mayor (38: Anibal lo quiere arriba del Balrog) y la Tarrasca
      41-50 dioses y lo que los mata: los nórdicos (igual que antes), el Infierno,
            el Cielo, el Vacío, el Leviatán (solo Dios lo vence), Aurelion Sol
            (forja estrellas), y en el 50 Dios, Cthulhu, el Devorador de Mundos,
@@ -34,13 +35,16 @@
 
   // id: [nivel de antes, nivel nuevo]
   const CRIATURAS = {
-    balrog: [10,36], kraken: [10,20], tarrasca: [10,40], leviatan: [7,44], kyubi: [7,30], cthulhu: [10,50],
+    // v3.230.0 "repartí bien": un jefe cada uno o dos niveles, sin huecos (movidas de 1 o 2 niveles dentro de su banda)
+    archimago: [9,7], lich: [9,8], senor_vampiro: [9,10], hidra: [14,13], rey_escarcha: [14,15], volibear: [18,17], titan: [19,21],
+    caballero_verde: [22,23],
+    demonio_mayor: [11,38], balrog: [10,36], kraken: [10,11], tarrasca: [10,40], leviatan: [7,44], kyubi: [7,31], cthulhu: [10,50],
     devorador: [20,50], angel_coro: [21,43], arcangel: [22,44], principado: [22,44], potestad: [23,45],
     virtud: [23,46], dominacion: [24,46], trono: [24,47], querubin: [25,48], serafin: [25,49],
     gris: [21,33], dron: [21,33], medusa_estelar: [22,34], larva_colmena: [22,34], cazador_estelar: [22,34],
     soldado_colmena: [23,35], gusano_lunar: [23,35], robot_centinela: [24,36], comandante_gris: [24,36],
     cancerbero: [21,41], barquero: [21,41], pecado_pereza: [24,45], pecado_gula: [22,42],
-    pecado_avaricia: [23,43], pecado_envidia: [24,45], pecado_lujuria: [22,42], pecado_ira: [23,44],
+    pecado_avaricia: [23,43], pecado_envidia: [24,45], pecado_lujuria: [22,41], pecado_ira: [23,44],
     pecado_soberbia: [25,47], dios: [25,50], satanas: [25,49], mente_colmena: [25,37],
     aurelion_sol: [19,45], larva_vacio: [21,46], acechador_umbral: [21,46], medusa_vacio: [22,47],
     gargola_hueca: [22,47], flor_olvido: [22,47], caballero_vaciado: [23,48], raya_vacio: [23,48],
@@ -50,21 +54,23 @@
     astronauta_infectado: [22,34], acechador_conductos: [23,35], felino_cristal: [23,35],
     bestia_alfa: [24,36], eco_distorsionado: [24,36], fragmento_errante: [25,37],
     explorador_marciano: [22,34], soldado_marciano: [23,35], gusano_rojo: [23,35], minero_mutante: [23,35],
-    guardia_imperial: [24,36], reina_enjambre: [23,35], cazador_primordial: [24,36],
+    guardia_imperial: [24,36], reina_enjambre: [23,33], cazador_primordial: [24,36],
     emperador_marciano: [24,36], ojo_universo: [25,50],
   };
 
   // zonas: [nivel nuevo desde, hasta]
   const ZONAS = {
-    santuario_nueve_colas: [30,30], fosa_leviatan: [44,44], grieta_balrog: [36,36], cima_dragon: [45,45],
-    remolino_kraken: [20,20], altar_cthulhu: [50,50], cubil_tarrasca: [40,40], trono_vacio: [50,50],
+    torre_archimago: [7,7], cripta_lich: [8,8], castillo_velmora: [10,10], lago_hidra: [13,13], trono_escarcha: [15,15],
+    cumbre_tormenta: [17,17], monte_titan: [21,21], capilla_verde: [23,23],
+    circulo_infernal: [38,38], santuario_nueve_colas: [31,31], fosa_leviatan: [44,44], grieta_balrog: [36,36], cima_dragon: [45,45],
+    remolino_kraken: [11,11], altar_cthulhu: [50,50], cubil_tarrasca: [40,40], trono_vacio: [50,50],
     puertas_cielo: [43,44], salones_luz: [44,46], empireo: [46,49], camino_estrellas: [33,34],
     luna_rota: [33,36], nave_nodriza: [35,37], rio_estigia: [41,42], circulo_pecados: [42,44],
     ciudad_dite: [44,45], cuna_sol: [50,50], nucleo_colmena: [37,37], trono_satanas: [49,49],
     umbral_vacio: [46,47], faro_vacio: [46,46], islas_deriva: [47,48], jardin_ecos: [47,48],
     mar_nada: [48,49], corazon_vacio: [49,50], nido_tejedora: [47,47], fondo_nada: [49,49],
     cuna_silencio: [50,50], arcangeles: [43,44], principados: [44,44], potestades: [44,45],
-    virtudes: [45,46], tronos: [46,47], querubines: [47,48], circ_lujuria: [42,42], circ_gula: [42,42],
+    virtudes: [45,46], tronos: [46,47], querubines: [47,48], circ_lujuria: [41,41], circ_gula: [42,42],
     circ_avaricia: [43,43], circ_ira: [44,44], circ_pereza: [45,45], circ_envidia: [45,45],
     circ_soberbia: [47,47], estacion_abandonada: [34,34], hangar_ruinas: [34,35],
     conductos_ventilacion: [34,35], laboratorio_contaminado: [34,35], camara_huevos: [35,35],
@@ -73,12 +79,12 @@
     altar_sangre: [36,36], observatorio_abandonado: [36,36], estacion_cuarentena: [36,37],
     senal_perdida: [36,37], eclipse_perpetuo: [36,37], fragmento_realidad: [36,37], orbita_marte: [34,35],
     colonia_ares: [34,35], canales_marte: [35,35], minas_fobos: [35,36], ciudad_marciana: [36,36],
-    nido_parasitario: [35,35], templo_cazador: [36,36], ojo_del_universo: [50,50], trono_marte: [36,36],
+    nido_parasitario: [33,33], templo_cazador: [36,36], ojo_del_universo: [50,50], trono_marte: [36,36],
   };
 
   // equipo propio de los jefes que se movieron (y la tienda del Faro): [de, a]
   const EQUIPO = {
-    lamento_helado: [10, 20], hoja_estrellas: [19, 45],
+    lamento_helado: [10, 11], hoja_estrellas: [19, 45],
     cetro_vacio: [20, 50], coraza_ancestral: [20, 50], fin_del_mundo: [20, 50], manto_vacio: [20, 50],
     arco_nhalia: [22, 47], manto_nhalia: [22, 47], arpon_ommoth: [24, 49], piel_ommoth: [24, 49],
     hoja_silencio: [25, 50], manto_silencio: [25, 50],
@@ -119,7 +125,8 @@
     cthulhu: { dmg: 0.45, armor: -10 }, devorador: { dmg: 0.75, summonHp: 0.35 }, dios: { dmg: 0.75, armor: -4, summonHp: 0.2 },
     primer_silencio: { dmg: 0.9 }, ojo_universo: { dmg: 0.92 }, satanas: { dmg: 0.9 }, ommoth: { dmg: 0.92 },
     mente_colmena: { dmg: 0.9 }, pecado_avaricia: { dmg: 0.9 },
-    balrog: { hp: 1.1 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
+    archimago: { hp: 1.1 }, lich: { hp: 1.1 }, kyubi: { hp: 1.15 }, titan: { hp: 1.05 }, reina_enjambre: { dmg: 0.9 },
+    balrog: { hp: 1.1 }, demonio_mayor: { hp: 1.15 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
   };
   for (const e of S.enemies || []) {
     const a = AJUSTE[e.id];
@@ -268,13 +275,30 @@
     q._amenaza = from;
     return true;
   };
+  // los pocos que bajaron (1 o 2 niveles, para repartir): la misión baja lo mismo
+  const lower = (q, by) => {
+    const from = q.minLevel || 1, lvl = Math.max(1, from - by);
+    if (q.reward) {
+      if (q.reward.xp) q.reward.xp = round(q.reward.xp * XPN(lvl) / XPN(from));
+      if (q.reward.coins) q.reward.coins = round(q.reward.coins * GP(lvl) / GP(from));
+    }
+    q.minLevel = lvl;
+    q.text = nivel(q.text, lvl);
+    q.offer = nivel(q.offer, lvl);
+    q._amenaza = from;
+  };
   for (const q of S.quests || []) {
-    let lvl = 0;
+    let lvl = 0, down = 0;
     for (const o of q.objectives || []) {
-      for (const id of [].concat(o.enemy || [])) if (moved[id]) lvl = Math.max(lvl, tierOf[id]);
-      if (o.region && ZONAS[o.region]) lvl = Math.max(lvl, zoneOf[o.region][0]);
+      for (const id of [].concat(o.enemy || [])) {
+        if (!moved[id]) continue;
+        if (moved[id][1] < moved[id][0]) down = Math.max(down, moved[id][0] - moved[id][1]);
+        else lvl = Math.max(lvl, tierOf[id]);
+      }
+      if (o.region && ZONAS[o.region] && !(moved[ZONAS[o.region]] )) lvl = Math.max(lvl, zoneOf[o.region][0]);
     }
     if (lvl) raise(q, lvl);
+    else if (down && !q.school) lower(q, down);
   }
   // las que vienen después de una que subió, no pueden pedir menos nivel (ej.: las estrellas del Vacío)
   for (let pass = 0; pass < 4; pass++) {
