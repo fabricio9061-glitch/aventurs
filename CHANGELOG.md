@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.249.0
+
+Pedido de Anibal: "mejora el sistema de turnos".
+
+- **Barra de turnos nueva arriba de la pelea.** A la izquierda, la chapa con el número de **ronda**. Al lado, las caritas en el orden en que juegan: el que le toca va primero, más grande, con aro dorado y una flechita. Los enemigos van en ficha roja inclinada y los tuyos (héroe, mascota, invocados) en círculo.
+- Después del número de la ronda siguiente siguen, más apagados, los que juegan en esa ronda, así ves quién viene aunque se termine la ronda.
+- Al pasar el mouse por una carita dice quién es y cuánta vida le queda.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.

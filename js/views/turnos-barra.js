@@ -52,17 +52,15 @@
     const side = a.kind === 'enemy' ? 'is-enemy' : a.kind === 'player' ? 'is-hero' : 'is-pet';
     const ally = c.party && a.kind !== 'enemy' && a.hid !== h.localHid();
     const it = info(c, a, h);
-    const pct = Math.round(100 * Math.min(1, it.hp / it.max));
-    const cls = ['tb-it', side, mine ? 'is-mine' : '', ally ? 'is-ally' : '', opts.active ? 'is-active' : '', opts.next ? 'is-next' : ''].filter(Boolean).join(' ');
+    const cls = ['tb-it', side, mine ? 'is-mine' : '', ally ? 'is-ally' : '', opts.active ? 'is-active' : '', opts.later ? 'is-later' : ''].filter(Boolean).join(' ');
     const title = `${a.name}${opts.active ? ': le toca' : ''} · ${it.hp}/${it.max} de vida`;
     return `<span class="${cls}" title="${esc(title)}">
       <span class="tb-frame">${face(it.html, 1.35)}</span>
-      <span class="tb-hp"><i style="width:${pct}%"></i></span>
-      ${opts.active ? `<span class="tb-name">${esc(a.name)}</span><span class="tb-point"></span>` : ''}
+      ${opts.active ? `<span class="tb-point"></span>` : ''}
     </span>`;
   }
 
-  /** La barra entera. variant: A, B, C o D (los bocetos; queda la que elija Anibal). */
+  /** La barra entera (boceto A, elegido por Anibal: enemigos en ficha, los nuestros en círculo). */
   function html(c, frozen, snap, h) {
     if (!c || !c.initiative || !c.initiative.length) return '';
     const cur = frozen ? -1 : c.currentActorIdx;
@@ -70,24 +68,16 @@
     const idxs = c.initiative.map((_, i) => i).filter(alive);
     const now = idxs.filter((i) => i >= cur);
     const later = idxs.filter((i) => i < cur);
-    const v = TurnBar.variant || 'A';
-    let row = '';
-    if (v === 'D') {
-      // D: el orden fijo de la ronda; los que ya jugaron quedan apagados
-      row = idxs.map((i) => (i < cur ? item(c, c.initiative[i], i, h, {}).replace('tb-it', 'tb-it is-done') : item(c, c.initiative[i], i, h, { active: i === cur, next: i === now[1] }))).join('');
-    } else {
-      row = now.map((i, k) => item(c, c.initiative[i], i, h, { active: i === cur, next: k === 1 })).join('');
-      if (later.length || now.length) {
-        row += `<span class="tb-sep" title="Ronda ${c.round + 1}"><b>${c.round + 1}</b></span>`;
-        row += [...later, ...now].map((i) => item(c, c.initiative[i], i, h, {}).replace('tb-it', 'tb-it is-later')).join('');
-      }
+    let row = now.map((i) => item(c, c.initiative[i], i, h, { active: i === cur })).join('');
+    if (later.length || now.length) {
+      row += `<span class="tb-sep" title="Ronda ${c.round + 1}"><b>${c.round + 1}</b></span>`;
+      row += [...later, ...now].map((i) => item(c, c.initiative[i], i, h, { later: true })).join('');
     }
-    return `<div class="turn-bar tb-${v}">
+    return `<div class="turn-bar">
       <span class="tb-round" title="Ronda ${c.round}"><small>RONDA</small><b>${c.round}</b></span>
       <div class="tb-row">${row}</div>
     </div>`;
   }
 
-  const TurnBar = { html, variant: 'A' };
-  A.TurnBar = TurnBar;
+  A.TurnBar = { html };
 })();
