@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.239.0
+
+- **Los 7 pecados vuelven a moverse.** Desde que se agrandaron sus figuras (3.225.0) estaban quietos. Ahora los siete parpadean de nuevo, a Ira le titila el fuego y Soberbia mueve las alas, todo dibujado al tamaño grande nuevo: sin pixelado ni bordes.
+
 ## 3.237.0
 
 - Pedido de Anibal: **cada criatura y cada jefe tiene algo suyo**, que va con lo que es. Se revisaron las 401 una por una.

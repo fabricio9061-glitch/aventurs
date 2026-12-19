@@ -4911,7 +4911,7 @@
       // Movimiento: <id>-b.png en px-f1, alterna con la base. Ojos cerrados: <id>-e.png en px-f2, encima.
       const parts = anim.split(' ');
       const mv = parts.find(p => p !== 'eyes');
-      const q = '.png?v=' + A.FigurasB.v + '"';
+      const q = '.png?v=' + ((A.FigurasB.animV && A.FigurasB.animV[id]) || A.FigurasB.v) + '"';
       out = out.replace('class="px-sprite px-b', 'class="px-sprite px-b ' + parts.map(p => 'px-b-' + p).join(' '));
       if (mv) out = out.replace(/(<img class="px-f1"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-b' + q);
       if (parts.includes('eyes')) out = out.replace(/(<img class="px-f2"[^>]*?) src="[^"]*"/, '$1 src="assets/figuras-b/' + id + '-e' + q);
