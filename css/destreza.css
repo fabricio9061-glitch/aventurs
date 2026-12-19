@@ -100,7 +100,7 @@
   border: 2px solid #d8b169; box-shadow: inset 0 0 0 1px #2a1a08, inset 0 6px 10px rgba(0,0,0,.45), 0 0 0 2px #1a120a;
   background: linear-gradient(180deg, #a3332b, #6d1b17 60%, #521411);
 }
-.dx-bar .dx-z { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); }
+.dx-bar .dx-z { position: absolute; top: 0; bottom: 0; left: var(--mid, 50%); transform: translateX(-50%); }
 .dx-bar .dx-z.is-green { width: var(--green); background: linear-gradient(180deg, #5f9e46, #33692a 60%, #26511f); box-shadow: inset 1px 0 #0006, inset -1px 0 #0006; }
 .dx-bar .dx-z.is-gold {
   width: var(--gold); background: linear-gradient(180deg, #fff2b5, #f0c14a 45%, #b8862f);
@@ -189,3 +189,9 @@
 /* la criatura que se prepara: su tarjeta brilla en rojo */
 .combat-view .cb-unit.dx-winding .cb-plate { box-shadow: 0 0 0 2px #ff6a4a, 0 0 16px #ff6a4acc; animation: dx-wind .35s ease-in-out infinite alternate; }
 @keyframes dx-wind { from { filter: brightness(1); } to { filter: brightness(1.12); } }
+
+/* v3.248.0: dificultad de la aguja */
+.dx-tier { font: 700 10px/16px var(--font-display); letter-spacing: .08em; text-transform: uppercase; font-style: normal; padding: 0 7px; border-radius: 8px; margin-right: 4px; }
+.dx-tier.is-t0 { background: #2f5a26; color: #cfeec0; }
+.dx-tier.is-t1 { background: #6b5320; color: #ffe39a; }
+.dx-tier.is-t2 { background: #6e2a20; color: #ffc2b3; }

@@ -11,10 +11,14 @@
 (function (A) {
   'use strict';
 
-  const SWEEP = 1200;     // ms de un lado al otro y vuelta
-  const AUTO = 2400;      // si no frenás, queda un golpe normal
-  const GOLD = 0.065;     // mitad del ancho del dorado (de 0 a 1)
-  const GREEN = 0.25;     // mitad del ancho del verde
+  // v3.248.0, pedido de Anibal: más tiempo, más difícil según el golpe, si no frenás es un roce
+  // y el dorado cambia de lugar cada vez. sweep: ms de ida y vuelta; gold/green: mitad del ancho (0 a 1).
+  const TIERS = [
+    { name: 'Fácil', sweep: 1600, gold: 0.08, green: 0.24 },
+    { name: 'Medio', sweep: 1300, gold: 0.06, green: 0.19 },
+    { name: 'Difícil', sweep: 1050, gold: 0.045, green: 0.15 },
+  ];
+  const PASSES = 3;       // idas y vueltas antes de que se frene sola (y quede un roce)
   const PERFECT_MS = 140; // anillo: tan cerca del final para la parada perfecta
   const GOOD_MS = 330;
 
@@ -78,22 +82,28 @@
   }
 
   // ---------- A. Golpe a tiempo ----------
-  function posAt(t) { const ph = (t % SWEEP) / SWEEP; return ph < 0.5 ? ph * 2 : 2 - ph * 2; }
-  function zoneOf(pos) { const d = Math.abs(pos - 0.5); return d <= GOLD ? 'gold' : d <= GREEN ? 'green' : 'red'; }
+  function posAt(t, sweep) { const ph = (t % sweep) / sweep; return ph < 0.5 ? ph * 2 : 2 - ph * 2; }
+  function zoneOf(pos, z) { const d = Math.abs(pos - z.mid); return d <= z.gold ? 'gold' : d <= z.green ? 'green' : 'red'; }
 
-  /** Muestra la aguja; cuando la frenás (o se cansa), llama done(timing). */
-  function strike(done) {
+  /** Muestra la aguja; cuando la frenás (o se cansa), llama done(timing).
+   *  lvl 0 fácil, 1 medio, 2 difícil (según lo complicado del golpe). */
+  function strike(done, lvl) {
     const row = rowEl();
     if (!row || bar) { done('green'); return; }
+    const T = TIERS[Math.max(0, Math.min(TIERS.length - 1, lvl | 0))];
+    const edge = T.green + 0.03;
+    const z = { gold: T.gold, green: T.green, mid: edge + Math.random() * (1 - edge * 2) };
+    const AUTO = T.sweep * PASSES;
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const el = document.createElement('div');
     el.className = 'dx-bar-wrap';
-    const g = GOLD * 100, gr = GREEN * 100;
+    const g = z.gold * 100, gr = z.green * 100, mid = z.mid * 100;
+    const leftRed = mid - gr, rightRed = 100 - mid - gr;
     el.innerHTML = `
-      <div class="dx-panel-head">${icon('swords', 18)}<b>Golpe a tiempo</b><span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando la aguja pase por el dorado</span></div>
+      <div class="dx-panel-head">${icon('swords', 18)}<b>Golpe a tiempo</b><em class="dx-tier is-t${TIERS.indexOf(T)}">${T.name}</em><span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando la aguja pase por el dorado. Si no frenás, es un roce.</span></div>
       <div class="dx-rail">
         <span class="dx-cap is-l"></span>
-        <div class="dx-bar" style="--gold:${g * 2}%;--green:${gr * 2}%">
+        <div class="dx-bar" style="--gold:${g * 2}%;--green:${gr * 2}%;--mid:${mid}%">
           <i class="dx-z is-green"></i><i class="dx-z is-gold"></i>
           <i class="dx-ticks"></i>
           <span class="dx-needle"><i></i></span>
@@ -101,9 +111,9 @@
         <span class="dx-cap is-r"></span>
       </div>
       <div class="dx-bar-legend">
-        <span style="left:${(50 - gr) / 2}%">Roce −20%</span><span style="left:${50 - (gr + g) / 2}%">Normal</span>
-        <span class="is-gold" style="left:50%">¡Certero! +25%</span>
-        <span style="left:${50 + (gr + g) / 2}%">Normal</span><span style="left:${100 - (50 - gr) / 2}%">Roce −20%</span>
+        ${leftRed >= 14 ? `<span style="left:${leftRed / 2}%">Roce −20%</span>` : ''}
+        <span class="is-gold" style="left:${mid}%">¡Certero! +25%</span>
+        ${rightRed >= 14 ? `<span style="left:${100 - rightRed / 2}%">Roce −20%</span>` : ''}
       </div>`;
     document.body.appendChild(el);
     placeOver(el, row, 0);
@@ -120,17 +130,19 @@
       else if (zone === 'red') flash('Roce', 'is-red');
       done(zone);
     };
-    bar.stop = () => finish(zoneOf(posAt(now() - bar.t0)));
+    bar.stop = () => finish(zoneOf(posAt(now() - bar.t0, T.sweep), z));
     el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); bar && bar.stop(); });
     const tick = () => {
       if (!bar || bar.done) return;
       const t = now() - bar.t0;
-      if (t >= AUTO) { needle.style.left = '50%'; finish('green'); return; }
-      needle.style.left = `${(posAt(t) * 100).toFixed(2)}%`;
+      if (t >= AUTO) { finish('red'); return; }
+      needle.style.left = `${(posAt(t, T.sweep) * 100).toFixed(2)}%`;
       bar.raf = requestAnimationFrame(tick);
     };
     bar.raf = requestAnimationFrame(tick);
   }
+  /** Qué tan difícil es la aguja para un ataque: fuerte y apuntar a un punto débil suman. */
+  function attackLevel(power) { return (power ? 1 : 0) + (currentAim() !== 'lado' ? 1 : 0); }
   function busy() { return !!(bar && !bar.done); }
 
   // ---------- B. Cubrirse a tiempo ----------
@@ -273,19 +285,20 @@
   function techHurts(techId) {
     const p = A.State.player;
     const T = techId ? (A.Techniques && A.Techniques.get ? A.Techniques.get(techId) : null) : (A.Techniques && A.Techniques.of && p ? A.Techniques.of(p) : null);
-    return !!(T && (T.strike || T.sweep || T.splash || T.random || T.hits || T.multi || T.mult));
+    return !!(T && (T.strike || T.area || T.sweep || T.splash || T.random || T.hits || T.multi || T.mult));
   }
   function spellHurts(id) { const sp = A.Data.getById('spells', id); return !!(sp && sp.damage && !sp.heal); }
   function useTech(techId) {
     if (busy()) return;
     if (!techHurts(techId)) { A.Combat.playerTechnique(techId); return; }
-    strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }));
+    strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }), 1 + (currentAim() !== 'lado' ? 1 : 0));
   }
   function castSpell(id, on) {
     if (busy()) return;
     if (!spellHurts(id)) { A.Combat.playerSpell(id, on); return; }
-    strike((t) => A.Combat.playerSpell(id, on, { timing: t }));
+    const sp = A.Data.getById('spells', id);
+    strike((t) => A.Combat.playerSpell(id, on, { timing: t }), sp && sp.area ? 2 : 1);
   }
 
-  A.DexUI = { useTech, castSpell, strike, busy, aimHtml, currentAim, setAim, attach, detach };
+  A.DexUI = { useTech, castSpell, strike, attackLevel, busy, aimHtml, currentAim, setAim, attach, detach };
 })(window.Aventurs);

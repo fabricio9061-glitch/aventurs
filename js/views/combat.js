@@ -515,7 +515,7 @@
       const o = { aim: A.DexUI ? A.DexUI.currentAim() : 'lado', timing };
       if (power) { if (A.Combat.playerPowerAttack) A.Combat.playerPowerAttack(o); } else A.Combat.playerAttack(o);
     };
-    if (A.DexUI) A.DexUI.strike(go); else go('green');
+    if (A.DexUI) A.DexUI.strike(go, A.DexUI.attackLevel(power)); else go('green');
   }
 
   // ============================================================

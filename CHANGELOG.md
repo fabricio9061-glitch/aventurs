@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.248.0
+- Pedido de Anibal: la aguja da más tiempo (va y vuelve tres veces) y es más difícil según el golpe. Un ataque normal es Fácil. Ataque fuerte, técnicas, hechizos o apuntar a un punto vital o a las piernas es Medio. Si sumás dos de esas cosas, o es un hechizo de área, es Difícil: la aguja va más rápido y el dorado es más chico.
+- Si no frenás la aguja, es un roce (−20%).
+- El dorado y el verde cambian de lugar cada vez.
+- Apuntar al punto vital ahora dice "−3 · +35%" (−3 al dado para acertar, +35% de daño), y al pasar el mouse lo explica.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
