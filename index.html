@@ -35,7 +35,7 @@
   <link rel="stylesheet" href="css/intercambio.css?v=9c1eff8f61">
   <link rel="stylesheet" href="css/inicio.css?v=b2c9b2cc54">
   <link rel="stylesheet" href="css/eventos.css?v=9b31fc0935">
-  <link rel="stylesheet" href="css/kraken.css?v=117fb0f94d">
+  <link rel="stylesheet" href="css/kraken.css?v=40b0023f6d">
   <link rel="stylesheet" href="css/jefes.css?v=7135cfe896">
   <link rel="stylesheet" href="css/escenas-b.css?v=d54df501a2">
   <link rel="stylesheet" href="css/pelea-fondo.css?v=c91d62f865">
@@ -79,8 +79,9 @@
   <link rel="stylesheet" href="css/npc-orden.css?v=312ad4e1c4">
   <link rel="stylesheet" href="css/rapido.css?v=2ea62b00ea">
   <link rel="stylesheet" href="css/objetos-suaves.css?v=b52b11f9e8">
-  <link rel="stylesheet" href="css/destreza.css?v=2de64dc06d">
+  <link rel="stylesheet" href="css/destreza.css?v=db7a6a84ec">
   <link rel="stylesheet" href="css/botones.css?v=bbaa6e4d46">
+  <link rel="stylesheet" href="css/turnos-barra.css?v=ae12b97e04">
 </head>
 <body>
   <div id="app"><div class="boot-loading" role="status" aria-live="polite"><!-- v3.215.0: se ve mientras baja el juego (antes la pantalla quedaba negra) -->
@@ -142,8 +143,8 @@
   <script src="js/data/seed-recipes.js?v=9a296817f6"></script>
   <script src="js/data/seed-npcs.js?v=604a2abbda"></script>
   <script src="js/data/seed-bags.js?v=4aef60cb24"></script>
-  <script src="js/data/seed-events.js?v=a01f7bb16a"></script>
-  <script src="js/data/seed-cadenas.js?v=b5c5ded2fc"></script>
+  <script src="js/data/seed-events.js?v=629ce55d56"></script>
+  <script src="js/data/seed-cadenas.js?v=8b8b064017"></script>
   <script src="js/data/seed-quests.js?v=e96d1e1311"></script>
   <script src="js/data/seed-escuelas.js?v=8c8f59deab"></script>
   <script src="js/data/seed-poderes-40.js?v=54cca9c7f7"></script>
@@ -167,8 +168,8 @@
   <script src="js/data/seed-jefes-ajuste.js?v=b7b03336b9"></script>
   <script src="js/data/seed-trofeos.js?v=be121e837f"></script>
   <script src="js/data/seed-tope40.js?v=b925ba06e1"></script>
-  <script src="js/data/seed-mimicos.js?v=0445598501"></script>
-  <script src="js/data/seed-precision.js?v=d3fbd09405"></script>
+  <script src="js/data/seed-mimicos.js?v=bfc54c305b"></script>
+  <script src="js/data/seed-precision.js?v=f6e99ece36"></script>
 
   <!-- Data loader y helpers automáticos -->
   <script src="js/core/data.js?v=18df0b8ab2"></script>
@@ -204,17 +205,17 @@
   <script src="js/systems/combat-escuelas.js?v=0c1abe8f6b"></script>
   <script src="js/systems/combat-aliados.js?v=97a42afef0"></script>
   <script src="js/systems/combat-enemigos.js?v=99d6f1c800"></script>
-  <script src="js/systems/combat-destreza.js?v=d2755aace1"></script>
+  <script src="js/systems/combat-destreza.js?v=50a1516fdc"></script>
   <script src="js/systems/combat-final.js?v=f327e9212b"></script>
   <script src="js/systems/guaridas-fx.js?v=149a264d8c"></script>
   <script src="js/systems/combat-duelo.js?v=8f27d79779"></script>
   <script src="js/systems/travel.js?v=6ac367caae"></script>
   <script src="js/systems/gente.js?v=79dd26e85d"></script>
   <script src="js/systems/tame.js?v=22f0088b30"></script>
-  <script src="js/systems/explore.js?v=18e09b245c"></script>
+  <script src="js/systems/explore.js?v=e935088846"></script>
   <script src="js/systems/racha.js?v=6030361e0a"></script>
   <script src="js/systems/secretos.js?v=ff64536516"></script>
-  <script src="js/systems/mimicos.js?v=b02154a733"></script>
+  <script src="js/systems/mimicos.js?v=575f3bfc9b"></script>
   <script src="js/systems/quests.js?v=162507e5b7"></script>
   <script src="js/systems/bestiary.js?v=6d1de6e3c2"></script>
   <script src="js/systems/crafting.js?v=d7c198cb9a"></script>
@@ -228,13 +229,13 @@
   <!-- v3.0: jugar en grupo (conexión directa entre navegadores) -->
   <script src="js/vendor/peerjs.min.js?v=b76a78b06c"></script>
   <script src="js/net/link.js?v=7cb7a8ad23"></script>
-  <script src="js/net/party.js?v=4509d1a943"></script>
+  <script src="js/net/party.js?v=6bc2a5a8e6"></script>
   <script src="js/net/trade.js?v=d1d812f5aa"></script>
   <script src="js/net/plaza.js?v=0fbd040b88"></script>
 
   <!-- Views -->
   <script src="js/views/ui-kit.js?v=2b2cf61fa8"></script>
-  <script src="js/views/shell.js?v=11942ed9d5"></script>
+  <script src="js/views/shell.js?v=090d427258"></script>
   <script src="js/views/character.js?v=3905279fc6"></script>
   <script src="js/views/escenas.js?v=f005b737f2"></script>
   <script src="js/views/escenas-lugares.js?v=3b200a0da1"></script>
@@ -250,7 +251,7 @@
   <script src="js/views/arte-iconos.js?v=df112609b5"></script>
   <script src="js/views/iconos-b.js?v=e8d38dbdab"></script>
   <script src="js/views/chapitas-cabeza.js?v=34ddf5c07a"></script>
-  <script src="js/views/combat-destreza.js?v=39060618a9"></script>
+  <script src="js/views/combat-destreza.js?v=30b5d00e59"></script>
   <script src="js/views/combat-fx.js?v=fdf18478ba"></script>
   <script src="js/views/pasivas-fx.js?v=bac781c9eb"></script>
   <script src="js/views/habilidades-fx.js?v=3f4089c090"></script>
@@ -258,17 +259,18 @@
   <script src="js/views/pasivas-criaturas-fx.js?v=faff493200"></script>
   <script src="js/views/efectos-b.js?v=d53f158162"></script>
   <script src="js/views/jefes-escena.js?v=2c82a8d7ce"></script>
-  <script src="js/views/combat.js?v=ac20d3ed00"></script>
+  <script src="js/views/turnos-barra.js?v=f08ddd2704"></script>
+  <script src="js/views/combat.js?v=bf8e3b2c6b"></script>
   <script src="js/views/mapa-tierras.js?v=018eafd298"></script>
   <script src="js/views/rutas.js?v=4d55f0946e"></script>
   <script src="js/views/map.js?v=9b0b7cab5d"></script>
   <script src="js/views/modals.js?v=0e120aeb98"></script>
   <script src="js/views/cinturon.js?v=2ed7f1e849"></script>
-  <script src="js/views/event.js?v=0c987057cf"></script>
+  <script src="js/views/event.js?v=b76ac1c58a"></script>
   <script src="js/views/dado.js?v=eb28fa9268"></script>
   <script src="js/views/pruebas.js?v=1d71a3503f"></script>
   <script src="js/views/escena-viva.js?v=f6880cc960"></script>
-  <script src="js/views/npc.js?v=997af82bdc"></script>
+  <script src="js/views/npc.js?v=e17e3af17a"></script>
   <script src="js/views/journal.js?v=1e34a9996d"></script>
   <script src="js/views/bestiario.js?v=5de2d249da"></script>
   <script src="js/views/party.js?v=2c956fb95b"></script>
@@ -288,6 +290,6 @@
 
 
   <!-- Bootstrap -->
-  <script src="js/app.js?v=976ef5c6ba"></script>
+  <script src="js/app.js?v=a86b8ae6b4"></script>
 </body>
 </html>

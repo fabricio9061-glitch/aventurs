@@ -44,7 +44,7 @@
       title: 'El fondo del cofre',
       text: 'Con el cofre vacío, golpeás la madera del fondo y suena hueca. Hay algo más abajo, y una segunda cerradura, más chiquita.',
       options: [
-        { label: 'Abrir el fondo falso con cuidado', check: { stat: 'ingenio', dc: 13 }, ok: { text: 'La cerradura cede con un clic suave. Abajo hay una bolsa de cuero con monedas de otra época y un papel doblado.', coins: 3, items: [['moneda_antigua', 1, 2]], xp: 0.4 }, fail: { text: 'La madera se astilla y lo que había abajo se rompe en pedazos. Se salvan unas monedas.', coins: 1 } },
+        { label: 'Abrir el fondo falso con cuidado', check: { stat: 'ingenio', dc: 13 }, ok: { text: 'La cerradura cede con un clic suave. Abajo hay una bolsa de cuero con monedas de otra época y un papel doblado.', coins: 3, items: [['moneda_antigua', 1, 2]], xp: 0.4 }, fail: { text: 'La madera se astilla y lo que había abajo se rompe en pedazos. No se salva nada.' } },
         { label: 'Romperlo de un golpe', check: { stat: 'fuerza', dc: 12 }, ok: { text: 'El fondo salta en astillas. Entre los restos hay una bolsita intacta.', coins: 3, loot: 1 }, fail: { text: 'El golpe rebota y te deja la muñeca dolorida.', hurt: 0.08 } },
         { label: 'Con lo que hay alcanza', ok: { text: 'Cerrás el cofre y lo volvés a tapar. Que lo encuentre otro.' } },
       ],
@@ -160,7 +160,7 @@
       title: 'El viajero agradecido',
       text: 'Con la pierna vendada, el viajero se anima a hablar. Fue explorador del reino durante treinta años. "Te puedo enseñar algo, si me ayudás a llegar al camino."',
       options: [
-        { label: 'Acompañarlo y escucharlo', check: { stat: 'ingenio', dc: 14 }, ok: { text: 'Todo el camino te cuenta trucos de viejo explorador. Cuando se despide, ya no mirás el monte igual.', train: 'any', xp: 0.4, time: 1 }, fail: { text: 'Habla tanto y tan rápido que no retenés casi nada. Al menos llegó sano.', xp: 0.2, time: 1 } },
+        { label: 'Acompañarlo y escucharlo', check: { stat: 'ingenio', dc: 14 }, ok: { text: 'Todo el camino te cuenta trucos de viejo explorador. Cuando se despide, ya no mirás el monte igual.', train: 'any', xp: 0.4, time: 1 }, fail: { text: 'Habla tanto y tan rápido que no retenés casi nada. Al menos llegó sano.', time: 1 } },
         { label: 'Prestarle el hombro y nada más', ok: { text: 'Lo dejás en el camino real. Te paga lo que puede.', coins: 2, time: 1 } },
       ],
     },
@@ -222,7 +222,7 @@
       title: 'Un mapa en una botella',
       text: 'Entre unas piedras hay una botella con el corcho lacrado. Adentro se ve un papel enrollado con una X roja.',
       options: [
-        { label: 'Leer el mapa', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'El dibujo es torpe, pero reconocés el río y una roca partida. La X no está lejos.', next: 'roca' }, fail: { text: 'El papel se deshace al abrirlo. Solo queda la X, sin nada alrededor.', xp: 0.1 } },
+        { label: 'Leer el mapa', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'El dibujo es torpe, pero reconocés el río y una roca partida. La X no está lejos.', next: 'roca' }, fail: { text: 'El papel se deshace al abrirlo. Solo queda la X, sin nada alrededor.' } },
         { label: 'Romper la botella y venderla', ok: { text: 'El vidrio es lindo. Algo te van a dar.', coins: 1 } },
       ],
       steps: {
@@ -249,7 +249,7 @@
       title: 'Un chico perdido',
       text: 'Una mujer corre por el sendero gritando un nombre. Su hijo salió a juntar leña y no volvió. Ya es casi de noche.',
       options: [
-        { label: 'Buscar su rastro', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'Encontrás pisadas chiquitas que se meten en el monte.', next: 'rastro' }, fail: { text: 'Das vueltas sin encontrar nada. Por suerte, el chico aparece solo un rato después, asustado pero entero.', xp: 0.2, time: 1 } },
+        { label: 'Buscar su rastro', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'Encontrás pisadas chiquitas que se meten en el monte.', next: 'rastro' }, fail: { text: 'Das vueltas sin encontrar nada. Por suerte, el chico aparece solo un rato después, asustado pero entero.', time: 1 } },
         { label: 'Prometerle avisar si lo ves', ok: { text: 'Le prometés estar atento y seguís. No te sale de la cabeza en todo el día.' } },
       ],
       steps: {
@@ -309,7 +309,7 @@
           title: 'La cima de la torre',
           text: 'Arriba de todo hay un telescopio de bronce apuntando a un lugar del cielo, y un muñeco de madera con túnica de mago sentado al lado. Del mago, ni rastro.',
           options: [
-            { label: 'Mirar por el telescopio', check: { stat: 'ingenio', dc: 14 }, ok: { text: 'Ves el mundo entero desde arriba: caminos, ríos, lugares que no conocías. Cuando bajás la vista, entendés el mapa como nunca.', train: 'ingenio', xp: 0.8 }, fail: { text: 'Ves estrellas, muchas estrellas. Lindas, pero no te dicen nada.', xp: 0.3 } },
+            { label: 'Mirar por el telescopio', check: { stat: 'ingenio', dc: 14 }, ok: { text: 'Ves el mundo entero desde arriba: caminos, ríos, lugares que no conocías. Cuando bajás la vista, entendés el mapa como nunca.', train: 'ingenio', xp: 0.8 }, fail: { text: 'Ves estrellas, muchas estrellas. Lindas, pero no te dicen nada.' } },
             { label: 'Revisar la túnica del muñeco', check: { stat: 'agilidad', dc: 12 }, ok: { text: 'En los bolsillos hay un pergamino y una bolsa de monedas. El muñeco gira la cabeza para mirarte, pero ya te fuiste.', coins: 4, items: [['pergamino_escape', 1, 1]], xp: 0.5 }, fail: { text: 'El muñeco te agarra la muñeca. No era un muñeco.', fight: { ambush: true } } },
           ],
         },
@@ -344,7 +344,7 @@
           title: 'Tercera prueba: cabeza',
           text: 'La última piedra tiene una boca tallada que habla: "Tengo ciudades sin casas, ríos sin agua y bosques sin árboles. ¿Qué soy?"',
           options: [
-            { label: 'Responder: "Un mapa"', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'La piedra sonríe. Las tres piedras se encienden a la vez y una luz te atraviesa. Salís del círculo distinto, como prometía.', train: 'any', xp: 1 }, fail: { text: 'Lo decís, pero dudás al final. La piedra se ríe y el círculo se apaga. Algo aprendiste igual.', xp: 0.5 } },
+            { label: 'Responder: "Un mapa"', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'La piedra sonríe. Las tres piedras se encienden a la vez y una luz te atraviesa. Salís del círculo distinto, como prometía.', train: 'any', xp: 1 }, fail: { text: 'Lo decís, pero dudás al final. La piedra se ríe y el círculo se apaga.' } },
             { label: 'Responder: "Un sueño"', ok: { text: 'La piedra suspira. "Lindo, pero no." El círculo se apaga despacio.', xp: 0.3 } },
           ],
         },
@@ -410,7 +410,7 @@
       text: 'Un pozo redondo baja hacia la oscuridad. Si tirás una piedra, tarda mucho en sonar. En el borde hay una cadena oxidada que baja.',
       options: [
         { label: 'Bajar por la cadena', check: { stat: 'fuerza', dc: 12 }, ok: { text: 'Bajás mano a mano. A mitad de camino hay una puerta en la pared del pozo.', next: 'puerta' }, fail: { text: 'La cadena se suelta un tramo y quedás colgando. Subís como podés.', hurt: 0.1 } },
-        { label: 'Tirar una antorcha para ver', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'La antorcha ilumina una puerta a mitad del pozo y huesos en el fondo. Ya sabés a dónde ir y qué evitar.', next: 'puerta', bonus: 2 }, fail: { text: 'La antorcha se apaga en el aire. No ves nada.', xp: 0.1 } },
+        { label: 'Tirar una antorcha para ver', check: { stat: 'ingenio', dc: 11 }, ok: { text: 'La antorcha ilumina una puerta a mitad del pozo y huesos en el fondo. Ya sabés a dónde ir y qué evitar.', next: 'puerta', bonus: 2 }, fail: { text: 'La antorcha se apaga en el aire. No ves nada.' } },
       ],
       steps: {
         puerta: {
@@ -425,7 +425,7 @@
           title: 'El altar del fondo',
           text: 'Sobre el altar hay una copa de piedra con agua que no se evapora nunca. Al lado, una inscripción: "Bebe quien no teme".',
           options: [
-            { label: 'Beber', check: { stat: 'suerte', dc: 12 }, ok: { text: 'El agua está helada y te llena de fuerza. Algo cambia en tus brazos.', train: 'fuerza', heal: 0.3, xp: 0.5 }, fail: { text: 'El agua quema como fuego frío. Te deja temblando un buen rato.', hurt: 0.15, xp: 0.3 } },
+            { label: 'Beber', check: { stat: 'suerte', dc: 12 }, ok: { text: 'El agua está helada y te llena de fuerza. Algo cambia en tus brazos.', train: 'fuerza', heal: 0.3, xp: 0.5 }, fail: { text: 'El agua quema como fuego frío. Te deja temblando un buen rato.', hurt: 0.15 } },
             { label: 'Llevarte la copa', check: { stat: 'fuerza', dc: 13 }, ok: { text: 'La copa sale del altar con un crujido. Pesa, pero vale lo que pesa.', items: [['reliquia_olvidada', 1, 1]], xp: 0.4 }, fail: { text: 'El altar no la suelta y algo se despierta en el fondo del pozo.', fight: {} } },
           ],
         },
@@ -455,7 +455,7 @@
           text: 'Llegan al pozo sin perder un carro. La jefa cuenta las monedas y te las da sin regatear. "Si querés, seguí con nosotros: siempre hace falta alguien como vos."',
           options: [
             { label: 'Cobrar y despedirte', ok: { text: 'Te vas con la bolsa llena y la cantimplora también.', coins: 5, food: 2, xp: 0.6 } },
-            { label: 'Pedir que te enseñen a leer el desierto', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'Los guías te enseñan a orientarte con el sol y las piedras. Te pagan un poco menos, pero vale más.', coins: 3, train: 'ingenio', xp: 0.5, time: 1 }, fail: { text: 'Te explican, pero entre el calor y el cansancio no te queda nada. Te pagan igual.', coins: 4 } },
+            { label: 'Pedir que te enseñen a leer el desierto', check: { stat: 'ingenio', dc: 12 }, ok: { text: 'Los guías te enseñan a orientarte con el sol y las piedras. Te pagan un poco menos, pero vale más.', coins: 3, train: 'ingenio', xp: 0.5, time: 1 }, fail: { text: 'Te explican, pero entre el calor y el cansancio no te queda nada. Se encogen de hombros y siguen viaje.', time: 1 } },
           ],
         },
       },
@@ -485,7 +485,7 @@
           title: 'El puente nuevo',
           text: 'Con la soga atada, arman un puente de tablas que se mueve con el viento. Ahora hay que cruzarlo.',
           options: [
-            { label: 'Cruzar de a uno, despacio', check: { stat: 'agilidad', dc: 12, together: true }, ok: { text: 'Cruzan todos. Del otro lado, un viajero que esperaba les da las gracias y unas monedas. Hacer algo así entre todos les enseña cosas que solos no aprenderían.', coins: 3, xp: 0.6, train: 'any' }, fail: { text: 'Una tabla cede bajo alguno. Llegan, pero con un susto y un tobillo torcido.', hurt: 0.1, xp: 0.3 } },
+            { label: 'Cruzar de a uno, despacio', check: { stat: 'agilidad', dc: 12, together: true }, ok: { text: 'Cruzan todos. Del otro lado, un viajero que esperaba les da las gracias y unas monedas. Hacer algo así entre todos les enseña cosas que solos no aprenderían.', coins: 3, xp: 0.6, train: 'any' }, fail: { text: 'Una tabla cede bajo alguno. Llegan, pero con un susto y un tobillo torcido.', hurt: 0.1 } },
             { label: 'Cobrarles a los que quieran cruzar', check: { stat: 'ingenio', dc: 12, best: true }, ok: { text: 'Se quedan un rato cobrando peaje. Hay mucha gente esperando.', coins: 5, xp: 0.3, time: 1 }, fail: { text: 'Nadie quiere pagar por un puente así. Cruzan y siguen.', time: 1 } },
           ],
         },
@@ -521,7 +521,7 @@
           title: 'Última pregunta',
           text: '"Uno de ustedes tiene que tirar esta lanza y darle al centro de la luna que tallé en esa pared." Está lejísimos.',
           options: [
-            { label: 'Que tire el de mejor puntería', check: { stat: 'punteria', dc: 14, best: true }, ok: { text: 'La lanza vuela y se clava en el centro. El portal se abre y el guardián se aparta: adentro hay un tesoro de otra época. Todos salen sabiendo más que cuando entraron.', coins: 6, loot: 2, xp: 0.8, train: 'any' }, fail: { text: 'La lanza pega en el borde. El guardián suspira: "Casi." Les deja llevarse algo igual.', coins: 3, xp: 0.4 } },
+            { label: 'Que tire el de mejor puntería', check: { stat: 'punteria', dc: 14, best: true }, ok: { text: 'La lanza vuela y se clava en el centro. El portal se abre y el guardián se aparta: adentro hay un tesoro de otra época. Todos salen sabiendo más que cuando entraron.', coins: 6, loot: 2, xp: 0.8, train: 'any' }, fail: { text: 'La lanza pega en el borde. El guardián suspira: "Casi." Y les cierra el paso al tesoro.' } },
           ],
         },
       },
@@ -554,7 +554,7 @@
           title: 'Última prueba: la carrera',
           text: 'Una carrera de postas alrededor de la plaza. Cada uno corre un tramo.',
           options: [
-            { label: 'Correr con todo', check: { stat: 'agilidad', dc: 13, together: true }, ok: { text: '¡Ganan el torneo! Les dan una bolsa de monedas, un jamón y una corona de flores a cada uno. Y aprenden un par de trucos de los otros competidores.', coins: 5, items: [['carne_seca', 1, 2]], xp: 0.7, train: 'any' }, fail: { text: 'Llegan segundos por un pelo. Igual les dan un premio consuelo y mucha comida.', coins: 2, food: 2, xp: 0.4 } },
+            { label: 'Correr con todo', check: { stat: 'agilidad', dc: 13, together: true }, ok: { text: '¡Ganan el torneo! Les dan una bolsa de monedas, un jamón y una corona de flores a cada uno. Y aprenden un par de trucos de los otros competidores.', coins: 5, items: [['carne_seca', 1, 2]], xp: 0.7, train: 'any' }, fail: { text: 'Llegan segundos por un pelo. El premio es para el que ganó y ustedes vuelven con las piernas muertas.', time: 1 } },
           ],
         },
       },
@@ -580,7 +580,7 @@
           title: 'La bodega inundada',
           text: 'Entre los barriles flotan cajones sellados. El casco cruje cada vez más fuerte.',
           options: [
-            { label: 'Sacar cajones haciendo cadena', check: { stat: 'fuerza', dc: 13, together: true }, ok: { text: 'Se pasan los cajones de mano en mano hasta la orilla. Justo cuando sale el último, el barco se parte en dos.', coins: 4, loot: 2, xp: 0.6 }, fail: { text: 'El barco se mueve y un barril aplasta a alguno contra la pared. Salen con lo poco que agarraron.', hurt: 0.15, coins: 2 } },
+            { label: 'Sacar cajones haciendo cadena', check: { stat: 'fuerza', dc: 13, together: true }, ok: { text: 'Se pasan los cajones de mano en mano hasta la orilla. Justo cuando sale el último, el barco se parte en dos.', coins: 4, loot: 2, xp: 0.6 }, fail: { text: 'El barco se mueve y un barril aplasta a alguno contra la pared. Salen con las manos vacías.', hurt: 0.15 } },
             { label: 'Ver qué se mueve entre los barriles', check: { stat: 'ingenio', dc: 12, best: true }, ok: { text: 'Lo ven antes de que los vea.', fight: { surprise: true } }, fail: { text: 'Sale del agua de golpe.', fight: { ambush: true } } },
           ],
         },

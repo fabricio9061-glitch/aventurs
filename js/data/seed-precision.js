@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Precisión de jefes y criaturas (v3.248.0)
+   Aventurs — Precisión de jefes y criaturas (v3.251.0)
 
    Pedido de Anibal: "la hidra casi no me golpeó, yo tengo defensa 25".
    La defensa del héroe sube ~1 por nivel y la precisión de los jefes

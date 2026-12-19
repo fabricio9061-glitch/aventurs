@@ -2,14 +2,42 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.248.0
+## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
 
 - **Los jefes y las criaturas apuntan mejor.** Tu defensa subía más rápido por nivel que la precisión de ellos, y cuanto más alto el nivel, más fallaban. Con buen equipo, un jefe te pegaba 1 de cada 5 golpes (la Hidra contra defensa 25: 20%).
 - Ahora, contra un héroe de su nivel con equipo común, un jefe pega ~60% de las veces, una criatura fuerte ~55%, una normal ~50% y una débil ~45%. Con buen equipo te pegan menos, así que la defensa sigue sirviendo. El daño de cada golpe no cambia.
 - La Hidra pasa de +8 a +11 de precisión: contra tu defensa 25 te pega 35% (antes 20%), y más cuando te estudia.
-- Las peleas son un poco más difíciles: contra jefes, con 2 niveles más, se gana algo menos que antes.
+- Las peleas son más difíciles: contra jefes, con 2 niveles más, se gana 52% en promedio (antes 68%).
+
+## 3.250.0
+
+Pedido de Anibal: "mejora el sistema de turnos".
+
+- **Barra de turnos nueva arriba de la pelea.** A la izquierda, la chapa con el número de **ronda**. Al lado, las caritas en el orden en que juegan: el que le toca va primero, más grande, con aro dorado y una flechita. Los enemigos van en ficha roja inclinada y los tuyos (héroe, mascota, invocados) en círculo.
+- Después del número de la ronda siguiente siguen, más apagados, los que juegan en esa ronda, así ves quién viene aunque se termine la ronda.
+- Al pasar el mouse por una carita dice quién es y cuánta vida le queda.
+- Pedido de Anibal: el **Kraken bajo el agua** ya no tiene esa franja azul con línea encima: la parte de abajo se pierde en el mar de a poco. Revisé las demás criaturas que se hunden (calamares, cocodrilo titán, crías del abismo...) y no tenían la línea.
+## 3.249.0
+
+Anibal: "No me gusta que el juego me premie por hacer las cosas mal al explorar".
+
+- Si una tirada de exploración sale mal, ya no da nada bueno: ni monedas, ni XP, ni objetos, ni comida, ni curarse. Lo malo (heridas, perder tiempo, la pelea) sigue igual. Lo controla `noReward()` en `js/systems/explore.js`, así que vale también para las escenas que se agreguen después.
+- Se cambiaron los textos de las 27 opciones que antes premiaban al fallar (el pan duro del campamento, la miel de la colmena, el "premio consuelo" de la carrera, "te pagan igual" en la caravana, el cofre que se abría aunque fallaras, etc.), para que cuenten lo que pasa de verdad.
+- Golpear la tapa del cofre y fallar ya no te da +2: no te das cuenta de nada y elegís de nuevo sin bonus.
+
+## 3.248.0
+- Pedido de Anibal: la aguja da más tiempo (va y vuelve tres veces) y es más difícil según el golpe. Un ataque normal es Fácil. Ataque fuerte, técnicas, hechizos o apuntar a un punto vital o a las piernas es Medio. Si sumás dos de esas cosas, o es un hechizo de área, es Difícil: la aguja va más rápido y el dorado es más chico.
+- Pedido de Anibal, que el juego no premie hacerlo mal: el roce (frenar en el rojo o no frenar) ahora pega 40% menos en vez de 20%.
+- Pedido de Anibal: las criaturas ya no muestran en su tarjeta lo que van a hacer en su próximo turno.
+- El dorado y el verde cambian de lugar y de tamaño cada vez (más grandes o más chicos), y el rojo es lo que queda.
+- Apuntar al punto vital ahora dice "−3 · +35%" (−3 al dado para acertar, +35% de daño), y al pasar el mouse lo explica.
+- En grupo: actualicen los dos (F5).
+
+## 3.247.1
+
+- Arreglo, Anibal: "en Casi aparecen 4 objetos de los cuales no tengo ninguno". En la forja, "Casi" mostraba las recetas de un solo material aunque no tuvieras nada de ese material. Ahora solo salen las que te faltan por un material y ya tenés algo para hacerlas.
 
 ## 3.247.0
 

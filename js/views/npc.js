@@ -908,6 +908,13 @@
       </div>`;
   }
 
+  /** "Casi": te falta un solo material y ya tenés algo de la receta. v3.247.1: antes una receta de un
+   *  solo material contaba aunque no tuvieras nada (salían en "Casi" cosas sin ningún material). */
+  function isNear(r) {
+    const ings = r.ingredients || [];
+    const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
+    return missing === 1 && ings.some((ing) => haveOf(ing.itemId) > 0);
+  }
   /** Un renglón del taller, como en un libro de recetas: materiales → lo que sale. */
   function recipeRow(r, g, picked, tab, inspect, npc) {
     const away = !workshopsOf(npc).includes(r.workshop);
@@ -917,7 +924,7 @@
     const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
     const v = gearVerdict(r.result);
     const boss = r.boss ? (A.Data.getById('enemies', r.boss) || {}).name : '';
-    const cats = [g.w, away ? 'away' : 'here', ok ? 'ready' : '', !ok && !away && missing === 1 ? 'near' : ''].filter(Boolean).join(' ');
+    const cats = [g.w, away ? 'away' : 'here', ok ? 'ready' : '', !ok && !away && isNear(r) ? 'near' : ''].filter(Boolean).join(' ');
     const slots = ings.map((ing) => {
       const d = U().itemData(ing.itemId) || { name: ing.itemId };
       const have = haveOf(ing.itemId);
@@ -951,7 +958,7 @@
       : '';
     if (!all.length) return `<div class="craft2">${lead}<p class="npc2-note">No hay recetas.</p></div>`;
     const ready = all.filter((x) => isHere(x) && inspect(x.r.id).ok);
-    const near = all.filter((x) => isHere(x) && !inspect(x.r.id).ok && (x.r.ingredients || []).filter((ing) => haveOf(ing.itemId) < ing.qty).length === 1);
+    const near = all.filter((x) => isHere(x) && !inspect(x.r.id).ok && isNear(x.r));
     const rows = all.map((x) => recipeRow(x.r, x.g, picked, tab, inspect, npc)).join('');
     const nHere = all.filter(isHere).length;
     const who = npc.name.split(' ')[0];
