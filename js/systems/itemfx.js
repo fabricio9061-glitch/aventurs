@@ -218,6 +218,24 @@
     return ef.cleanse ? `Te limpia de todo mal, y ${line}` : cap(line);
   }
 
+  /** v3.256.0: qué hace una mejora que ya está puesta (para el cartelito al tocar la chapita). */
+  function buffExplain(ef) {
+    if (!ef || ef.type !== 'buff') return '';
+    const mods = ef.mods && Object.keys(ef.mods).length ? ef.mods : modsOf(ef);
+    const parts = [];
+    for (const k of Object.keys(mods)) {
+      const v = mods[k];
+      if (k === 'resist') { const ts = (v || []).map((x) => WORD[x] || x); if (ts.length) parts.push(`${joinY(ts)} no te afecta`); continue; }
+      if (FLAGS.includes(k)) { if (v) parts.push(buffPart(ef, k, v)); continue; }
+      if (!Number(v)) continue;
+      const t = buffPart(ef, k === 'dodge' ? 'defense' : k, v);
+      if (t) parts.push(t);
+    }
+    if (ef.spellMult) parts.push(`tus hechizos pegan ${pctTxt(ef.spellMult - 1)} más`);
+    if (ef.ward) parts.push(`un escudo que para ${ef.ward} de daño`);
+    return cap(joinY(parts));
+  }
+
   /** Lo que hace un objeto, en líneas cortas (para la ficha, la tienda y el combate). */
   function describe(item) {
     if (!item) return [];
@@ -800,6 +818,7 @@
     tickBuffs,
     immunityOf,
     chip,
+    buffExplain,
     describe,
     summary,
     combatOnly,
