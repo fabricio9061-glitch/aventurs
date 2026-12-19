@@ -950,7 +950,9 @@
       let bestCh = -1;
       for (const h of ids.filter((x) => sc.votes[x] === best[0])) {
         const hero = A.State.heroById(h);
-        const ch = opt && opt.check ? A.State.withHero(hero, () => chanceOf(opt.check, sc.tier, hero, sc.bonus || 0)) : 1;
+        // v3.244.0: cuenta también lo que sacó cada uno en la prueba
+        const sk = sc.skills && typeof sc.skills[h] === 'number' ? sc.skills[h] : 0;
+        const ch = opt && opt.check ? A.State.withHero(hero, () => chanceOf(opt.check, sc.tier, hero, (sc.bonus || 0) + sk)) : 1;
         if (ch > bestCh + 1e-9) { bestCh = ch; winner = h; }
       }
     } else {
@@ -1151,6 +1153,7 @@
     sc.result = null;
     sc.votes = {};
     sc.votedAt = {};
+    sc.skills = {}; // v3.244.0: cada paso tiene su propia prueba
     tagPartyOptions(sc);
     A.State.openModal('event', sc);
     A.State.persist();
@@ -1172,6 +1175,7 @@
       // v3.10: los votos eran por número de opción; al sacar "observar" quedaban apuntando a otra (se votaba sola)
       sc.votes = {};
       sc.votedAt = {};
+      sc.skills = {}; // v3.244.0: la prueba se vuelve a jugar
       sc.bonus = (sc.bonus || 0) + 2;
       sc.text = `${sc.text.replace(/\s*Ya sabés por dónde ir\.$/, '')} Ya sabés por dónde ir.`;
       tagPartyOptions(sc);

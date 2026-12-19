@@ -34,7 +34,10 @@
   function heroesHtml(sc) {
     if (!A.Sprites || !A.Sprites.heroFor) return '';
     const mine = me();
-    const all = sc.party && A.Explore.groupHeroes ? A.Explore.groupHeroes() : [mine];
+    // en grupo: los que votan la escena (en la compu del invitado groupHeroes() es solo él)
+    const all = sc.party && Array.isArray(sc.voters) && A.State.heroById
+      ? sc.voters.map((hid) => A.State.heroById(hid)).filter(Boolean)
+      : sc.party && A.Explore.groupHeroes ? A.Explore.groupHeroes() : [mine];
     const others = all.filter((h) => h && h !== mine).slice(0, 3);
     return `<span class="ev-heroes">
       ${others.map((h) => `<span class="ev-hero is-ally" title="${U().esc(h.name || '')}">${A.Sprites.heroFor(h, { size: 84 })}</span>`).join('')}

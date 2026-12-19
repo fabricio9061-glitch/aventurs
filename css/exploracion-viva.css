@@ -48,7 +48,7 @@
 .enc-stage.is-secret .enc-emblem{box-shadow:var(--av-stitch),0 0 26px #ffd36ecc;border-color:#ffe39a}
 .enc-stage.is-mimic .ev-thing{animation:ev-shake .45s .9s 3 both}
 @keyframes ev-shake{25%{transform:translateX(-6px) rotate(-3deg)}75%{transform:translateX(6px) rotate(3deg)}}
-.ev-stage-die{position:absolute;left:46%;top:5%;transform:translateX(-50%);z-index:4;pointer-events:none}
+.ev-stage-die{position:absolute;left:5%;top:5%;z-index:4;pointer-events:none}
 .ev-fly{position:absolute;z-index:6;pointer-events:none;display:grid;place-items:center;filter:drop-shadow(0 2px 4px #000c);animation:ev-fly 1.25s cubic-bezier(.5,-.3,.6,1) forwards}
 @keyframes ev-fly{
   0%{transform:translate(0,0) scale(.4);opacity:0}
