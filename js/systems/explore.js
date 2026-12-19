@@ -1036,6 +1036,8 @@
     outcome = outcome || { text: '' };
     // v3.244.0: el cofre era un mímico (o se descubrió a tiempo que no lo era)
     if (A.Mimicos && A.Mimicos.outcome) outcome = A.Mimicos.outcome(sc, opt, outcome, rollRes) || outcome;
+    // v3.248.0: Anibal: "no me gusta que el juego me premie por hacer las cosas mal". Si la tirada sale mal, no hay premio.
+    if (rollRes && !rollRes.success) outcome = noReward(outcome);
     // v3.3: lo que cuesta una opción se paga justo lo que decía el botón (antes variaba un poco)
     const needs = opt.needs || {};
     if (needs.coins && typeof outcome.coins === 'number' && outcome.coins < 0 && !outcome.coinsFlat) {
@@ -1102,6 +1104,7 @@
       tame: !!outcome.tame,
       // v3.1: observar sale bien: se vuelve a elegir (sin "observar" y con +2)
       again: !!(outcome.study && !fight),
+      againBonus: outcome.study && !fight ? (outcome.studyBonus != null ? outcome.studyBonus : 2) : 0, // v3.248.0: observar mal no suma
       // v3.23: la historia sigue en otro paso (y lo que suma a la próxima tirada)
       next: !fight && outcome.next && sc.steps && sc.steps[outcome.next] ? outcome.next : null,
       nextBonus: outcome.bonus || 0,
@@ -1134,6 +1137,20 @@
     // Volver a dibujar el modal con el resultado
     A.State.openModal('event', sc);
     return sc.result;
+  }
+
+  /** v3.248.0: lo malo de una tirada que salió mal se queda; lo bueno (monedas, XP, objetos, comida, curarse) no. */
+  function noReward(out) {
+    if (!out) return out;
+    const o = { ...out };
+    if (typeof o.coins === 'number' && o.coins > 0) delete o.coins;
+    if (typeof o.xp === 'number' && o.xp > 0) delete o.xp;
+    if (typeof o.food === 'number' && o.food > 0) delete o.food;
+    if (typeof o.mana === 'number' && o.mana > 0) delete o.mana;
+    delete o.items; delete o.loot; delete o.heal; delete o.healFlat; delete o.train; delete o.tame;
+    if (o.bonus > 0) delete o.bonus;
+    if (o.study) o.studyBonus = 0;
+    return o;
   }
 
   /** v3.23: pasar al paso siguiente de una escena en cadena. */
@@ -1176,8 +1193,9 @@
       sc.votes = {};
       sc.votedAt = {};
       sc.skills = {}; // v3.244.0: la prueba se vuelve a jugar
-      sc.bonus = (sc.bonus || 0) + 2;
-      sc.text = `${sc.text.replace(/\s*Ya sabés por dónde ir\.$/, '')} Ya sabés por dónde ir.`;
+      const plus = res.againBonus != null ? res.againBonus : 2;
+      sc.bonus = (sc.bonus || 0) + plus;
+      if (plus > 0) sc.text = `${sc.text.replace(/\s*Ya sabés por dónde ir\.$/, '')} Ya sabés por dónde ir.`;
       tagPartyOptions(sc);
       A.State.openModal('event', sc);
       return;

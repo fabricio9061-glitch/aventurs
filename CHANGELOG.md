@@ -10,6 +10,14 @@ Pedido de Anibal: "mejora el sistema de turnos".
 - Después del número de la ronda siguiente siguen, más apagados, los que juegan en esa ronda, así ves quién viene aunque se termine la ronda.
 - Al pasar el mouse por una carita dice quién es y cuánta vida le queda.
 - Pedido de Anibal: el **Kraken bajo el agua** ya no tiene esa franja azul con línea encima: la parte de abajo se pierde en el mar de a poco. Revisé las demás criaturas que se hunden (calamares, cocodrilo titán, crías del abismo...) y no tenían la línea.
+## 3.249.0
+
+Anibal: "No me gusta que el juego me premie por hacer las cosas mal al explorar".
+
+- Si una tirada de exploración sale mal, ya no da nada bueno: ni monedas, ni XP, ni objetos, ni comida, ni curarse. Lo malo (heridas, perder tiempo, la pelea) sigue igual. Lo controla `noReward()` en `js/systems/explore.js`, así que vale también para las escenas que se agreguen después.
+- Se cambiaron los textos de las 27 opciones que antes premiaban al fallar (el pan duro del campamento, la miel de la colmena, el "premio consuelo" de la carrera, "te pagan igual" en la caravana, el cofre que se abría aunque fallaras, etc.), para que cuenten lo que pasa de verdad.
+- Golpear la tapa del cofre y fallar ya no te da +2: no te das cuenta de nada y elegís de nuevo sin bonus.
+
 ## 3.248.0
 - Pedido de Anibal: la aguja da más tiempo (va y vuelve tres veces) y es más difícil según el golpe. Un ataque normal es Fácil. Ataque fuerte, técnicas, hechizos o apuntar a un punto vital o a las piernas es Medio. Si sumás dos de esas cosas, o es un hechizo de área, es Difícil: la aguja va más rápido y el dorado es más chico.
 - Pedido de Anibal, que el juego no premie hacerlo mal: el roce (frenar en el rojo o no frenar) ahora pega 40% menos en vez de 20%.
