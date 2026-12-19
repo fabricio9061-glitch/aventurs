@@ -546,9 +546,9 @@
 
         <h3>Tus números</h3>
         <ul class="rules-list">
-          <li><b>Precisión</b>: sirve para acertar. Se suma al dado de 20, y el total tiene que llegar a la <b>dificultad</b> de la criatura (el número que ves sobre el dado en cada una). Con precisión +3 contra dificultad 10, acertás sacando 7 o más.</li>
+          <li><b>Precisión</b>: sirve para acertar. Se suma al dado de 20, y el total tiene que llegar a la <b>dificultad</b> de la criatura (el número que ves sobre el dado en cada una). Con precisión +3 contra dificultad 10, acertás sacando 7 o más. Sube 1 cada 2 niveles; el equipo (arma, accesorio, forja, mascota) suma hasta +4 y las pociones de mejora hasta +2 más.</li>
           <li><b>Daño</b>: la vida que sacás cuando acertás. "1d4" quiere decir un dado de 4 caras: de 1 a 4. "1d6+2" es un dado de 6 más 2: de 3 a 8. Lo da tu arma. A eso se le resta la armadura del enemigo.</li>
-          <li><b>Defensa</b>: lo mismo, pero al revés. Es lo que el enemigo tiene que alcanzar con su dado para pegarte. Sube con la esquiva.</li>
+          <li><b>Defensa</b>: lo mismo, pero al revés. Es lo que el enemigo tiene que alcanzar con su dado para pegarte. Sube 1 cada 2 niveles; la armadura, el accesorio, la forja y la mascota suman hasta +4, y las pociones de mejora hasta +2 más. Ningún equipo te hace intocable.</li>
           <li><b>Armadura</b>: se resta de cada golpe que recibís.</li>
           <li><b>Velocidad</b>: el más rápido pega primero, y te ayuda a huir. El arma y la armadura pesan: lo que pasen de 4 entre las dos te lo restan de velocidad.</li>
           <li><b>Magia</b>: lo que suman tus hechizos al daño (o a la curación). Los hechizos de daño tiran el dado como un arma, con +2 a tu precisión: pueden fallar y, con 20, hacen el doble. Algunos no fallan nunca, y los más fuertes tienen espera (se usan cada tantos turnos).</li>
