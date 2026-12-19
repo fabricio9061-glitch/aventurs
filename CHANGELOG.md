@@ -10,6 +10,10 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Apuntar al punto vital ahora dice "−3 · +35%" (−3 al dado para acertar, +35% de daño), y al pasar el mouse lo explica.
 - En grupo: actualicen los dos (F5).
 
+## 3.247.1
+
+- Arreglo, Anibal: "en Casi aparecen 4 objetos de los cuales no tengo ninguno". En la forja, "Casi" mostraba las recetas de un solo material aunque no tuvieras nada de ese material. Ahora solo salen las que te faltan por un material y ya tenés algo para hacerlas.
+
 ## 3.247.0
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
