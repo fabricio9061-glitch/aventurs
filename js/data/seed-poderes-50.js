@@ -15,6 +15,10 @@
   A.Seed = A.Seed || {};
   const S = (race, rank, o) => Object.assign({ icon: '', _source: 'v3203', racial: race, schoolRank: rank, tier: rank }, o);
 
+  // v3.240.0: el Coro celestial del ángel, el Reino de los sueños del hada y la Masacre del orco
+  // repetían el id de su poder del 21/25. Los hechizos pisaban al viejo (el del 21/25 pasaba a ser
+  // el del 49) y la técnica del orco quedaba afuera. Ahora tienen id propio (*_alto); a quien ya
+  // sabía el viejo se le da también el nuevo (migración en schools.js, onLoaded).
   const SPELLS = [
     // ---- Humano: marcas y duelo ----
     S('humano', 41, { id: 'estocada_leyenda', name: 'Estocada de leyenda', iconName: 'target', damage: '11d8', manaCost: 22, school: 'arcane', sure: true, cooldown: 3, vsMarked: 2,
@@ -110,7 +114,7 @@
     S('angel', 45, { id: 'muralla_cielo', name: 'Muralla del cielo', iconName: 'shield', manaCost: 20, school: 'holy', cooldown: 5,
       ward: { amount: [60, 60, 60, 60, 60], turns: 3 }, partyBuff: { turns: 3, stat: 'armor', mods: { armor: 5 } },
       description: 'Una muralla de luz frena 60 de daño por 3 turnos, y todo tu grupo tiene +5 de armadura.' }),
-    S('angel', 49, { id: 'coro_celestial', name: 'Coro celestial', iconName: 'sun', damage: '8d8', manaCost: 44, school: 'holy', area: true, cooldown: 6,
+    S('angel', 49, { id: 'coro_celestial_alto', name: 'Coro celestial', iconName: 'sun', damage: '8d8', manaCost: 44, school: 'holy', area: true, cooldown: 6,
       partyHeal: { dice: '8d8', regen: 6, turns: 3, cleanse: true },
       description: 'Canta todo el cielo: 8d8 a cada enemigo, y tu grupo se cura (8d8), se saca los estados malos y recupera 6 de vida por turno durante 3 turnos.' }),
     // ---- Hada: engaños y sueños ----
@@ -120,7 +124,7 @@
     S('hada', 45, { id: 'ronda_hadas', name: 'Ronda de hadas', iconName: 'blind', damage: '8d6', manaCost: 32, school: 'light', area: true, cooldown: 4,
       stagger: { value: 5 }, statusEffect: { type: 'blind', chance: 0.6, turns: 2, value: 1 },
       description: 'Todas las hadas bailan alrededor: 8d6 a cada enemigo, desequilibrados (-5 de precisión) y pueden quedar ciegos (60%).' }),
-    S('hada', 49, { id: 'reino_suenos', name: 'Reino de los sueños', iconName: 'moon', damage: '8d8', manaCost: 44, school: 'light', area: true, cooldown: 6,
+    S('hada', 49, { id: 'reino_suenos_alto', name: 'Reino de los sueños', iconName: 'moon', damage: '8d8', manaCost: 44, school: 'light', area: true, cooldown: 6,
       sleep: { chance: 0.9, bossStagger: 6 },
       description: 'Los llevás a todos al reino de los sueños: 8d8 a cada enemigo y casi todos se duermen (90%). Los jefes no, pero quedan desequilibrados.' }),
     // ---- Dríade: raíces y bosque ----
@@ -158,7 +162,7 @@
         say: 'Echás raíces en la piedra: nada te mueve.' }),
     ],
     orco: [
-      T({ id: 'masacre', rank: 41, name: 'Masacre', icon: 'swords', cd: 5,
+      T({ id: 'masacre_alto', rank: 41, name: 'Masacre', icon: 'swords', cd: 5,
         random: { hits: 6, mult: 0.95 },
         text: () => `Seis golpes a enemigos al azar, cada uno con su tirada y el ${pct(0.95)} del daño.`,
         say: 'Ya no pensás: solo pegás.' }),

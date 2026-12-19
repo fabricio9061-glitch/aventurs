@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.240.0
+
+- Pedido de Anibal: **tres poderes del nivel alto se llamaban por dentro igual que uno viejo** y el juego los mezclaba: el **Coro celestial** del ángel y el **Reino de los sueños** del hada (los del 49) y la **Masacre** del orco (la del 41).
+  - En el ángel y el hada, el del 49 pisaba al viejo: el que aprendías en el 21 o el 25 ya era el fuerte del 49. La Masacre del 41 del orco directamente no existía.
+- Ahora cada uno es un poder aparte: el del 21/25 vuelve a ser el de siempre y el del 49 lo enseña el maestro en su nivel. El orco ya puede aprender la Masacre del 41.
+- **Nadie pierde nada:** si tu personaje ya sabía el Coro celestial o el Reino de los sueños, al entrar te quedás con los dos (el de antes y el del 49).
+- Para jugar en grupo, actualicen todos (F5).
+
 ## 3.239.0
 
 - **Los 7 pecados vuelven a moverse.** Desde que se agrandaron sus figuras (3.225.0) estaban quietos. Ahora los siete parpadean de nuevo, a Ira le titila el fuego y Soberbia mueve las alas, todo dibujado al tamaño grande nuevo: sin pixelado ni bordes.
