@@ -791,6 +791,9 @@
   }
 
   function buildScene(region) {
+    // v3.244.0: con 3 pistas juntas, el secreto de la zona aparece (una sola vez)
+    const secret = A.Secretos && A.Secretos.sceneFor ? A.Secretos.sceneFor(region) : null;
+    if (secret) return secret;
     // 1) Sucesos cargados a mano en el editor (los del juego base ya son escenas)
     if (region._source === 'editor' && (!region._patched || region._patched.includes('events')) && Array.isArray(region.events)) {
       for (const ev of region.events) {
@@ -812,6 +815,8 @@
       const ev = weightedPick(pool);
       remember(ev.id);
       const sc = eventScene(region, ev);
+      // v3.244.0: algunos cofres son mímicos (js/systems/mimicos.js)
+      if (A.Mimicos && A.Mimicos.prepare) A.Mimicos.prepare(sc, region);
       // v3.3: en grupo, si la escena puede terminar en pelea, se sabe de antemano contra qué
       if (inGroup() && hasEnemies && sceneCanFight(sc)) {
         const foes = A.Encounter.generate(region.id);
@@ -848,8 +853,11 @@
         A.Bus.emit('explore:done', { regionId: region.id });
       });
     }
+    // v3.244.0: si venías de una expedición en otra zona, se cobra antes
+    if (A.Racha && A.Racha.beforeExplore) A.Racha.beforeExplore(region);
     const scene = buildScene(region);
     if (!scene) return { ok: false };
+    if (A.Racha && A.Racha.onScene) A.Racha.onScene(scene, region);
     ensureKeys(scene);
     noteSeen(scene);
     if (inGroup()) {
@@ -942,7 +950,9 @@
       let bestCh = -1;
       for (const h of ids.filter((x) => sc.votes[x] === best[0])) {
         const hero = A.State.heroById(h);
-        const ch = opt && opt.check ? A.State.withHero(hero, () => chanceOf(opt.check, sc.tier, hero, sc.bonus || 0)) : 1;
+        // v3.244.0: cuenta también lo que sacó cada uno en la prueba
+        const sk = sc.skills && typeof sc.skills[h] === 'number' ? sc.skills[h] : 0;
+        const ch = opt && opt.check ? A.State.withHero(hero, () => chanceOf(opt.check, sc.tier, hero, (sc.bonus || 0) + sk)) : 1;
         if (ch > bestCh + 1e-9) { bestCh = ch; winner = h; }
       }
     } else {
@@ -958,7 +968,8 @@
     }
     const idx = sc.votes[winner];
     let res = null;
-    A.State.withHero(A.State.heroById(winner), () => { res = doChoose(idx, sc); });
+    const skill = sc.skills && typeof sc.skills[winner] === 'number' ? sc.skills[winner] : 0;
+    A.State.withHero(A.State.heroById(winner), () => { res = doChoose(idx, sc, { skill }); });
     if (sc.result) {
       sc.result.vote = {
         agreed,
@@ -986,6 +997,8 @@
     if (voters.length > 1) {
       const me = A.State.hidOf(player());
       sc.votes = Object.assign({}, sc.votes || {}, { [me]: idx });
+      // v3.244.0: lo que sacó cada uno en la prueba (la usa el que termina haciéndolo)
+      if (opts && typeof opts.skill === 'number') sc.skills = Object.assign({}, sc.skills || {}, { [me]: skillOf(opts.skill) });
       sc.votedAt = Object.assign({}, sc.votedAt || {}, { [me]: Date.now() });
       const all = voters.every((h) => sc.votes[A.State.hidOf(h)] != null);
       if (!all && !(opts && opts.force)) {
@@ -995,10 +1008,13 @@
       }
       return resolveVotes(sc, voters);
     }
-    return doChoose(idx, sc);
+    return doChoose(idx, sc, { skill: opts && typeof opts.skill === 'number' ? skillOf(opts.skill) : 0 });
   }
 
-  function doChoose(idx, sc) {
+  /** v3.244.0: lo que suma la prueba de la tirada (de −2 a +4). */
+  function skillOf(n) { return Math.max(-2, Math.min(4, Math.round(Number(n) || 0))); }
+
+  function doChoose(idx, sc, how = {}) {
     const opt = sc.options[idx];
     if (!opt) return null;
     const region = A.Data.getById('regions', sc.regionId) || regionNow();
@@ -1009,12 +1025,17 @@
     if (opt.check) {
       // v3.3: en grupo, algunas tiradas las hace el más hábil (best) o se ayudan entre todos (together: +1 por compañero)
       const pr = partyRoll(opt.check, sc, p);
-      rollRes = pr.roller === p ? roll(opt.check, sc.tier, p, pr.extra) : A.State.withHero(pr.roller, () => roll(opt.check, sc.tier, pr.roller, pr.extra));
+      // v3.244.0: la prueba suma (o resta) a la tirada
+      const skill = how && how.skill ? how.skill : 0;
+      rollRes = pr.roller === p ? roll(opt.check, sc.tier, p, pr.extra + skill) : A.State.withHero(pr.roller, () => roll(opt.check, sc.tier, pr.roller, pr.extra + skill));
+      if (skill) rollRes.skill = skill;
       if (pr.best) { rollRes.by = pr.roller.name; rollRes.byHid = A.State.hidOf(pr.roller); }
       if (pr.help) rollRes.help = pr.help;
       outcome = rollRes.success ? opt.ok : (opt.fail || { text: 'No sale como esperabas.' });
     }
     outcome = outcome || { text: '' };
+    // v3.244.0: el cofre era un mímico (o se descubrió a tiempo que no lo era)
+    if (A.Mimicos && A.Mimicos.outcome) outcome = A.Mimicos.outcome(sc, opt, outcome, rollRes) || outcome;
     // v3.3: lo que cuesta una opción se paga justo lo que decía el botón (antes variaba un poco)
     const needs = opt.needs || {};
     if (needs.coins && typeof outcome.coins === 'number' && outcome.coins < 0 && !outcome.coinsFlat) {
@@ -1045,14 +1066,21 @@
     // Pelea: los enemigos de la escena, o unos nuevos de la zona
     let fight = null;
     if (outcome.fight) {
-      const enemies = (sc.enemies && sc.enemies.length) ? sc.enemies : (sc.foes && sc.foes.length ? sc.foes : A.Encounter.generate(region.id));
+      const enemies = outcome.fight.mimic && A.Mimicos ? A.Mimicos.group(sc, region)
+        : (sc.enemies && sc.enemies.length) ? sc.enemies : (sc.foes && sc.foes.length ? sc.foes : A.Encounter.generate(region.id));
       if (enemies && enemies.length) {
+        if (outcome.fight.mimic) sc.enemies = enemies; // v3.244.0: en la escena se ve el mímico en vez del cofre
         fight = { enemies, surprise: !!outcome.fight.surprise, ambush: !!outcome.fight.ambush };
         // v2.5: heridos por la sorpresa, lo que te hicieron antes de empezar, envalentonados
         if (outcome.fight.wound) fight.wound = outcome.fight.wound;
         if (outcome.fight.opening) fight.opening = outcome.fight.opening;
         if (outcome.fight.rally) fight.rally = true;
         if (outcome.fight.guard) fight.guard = true;
+        // v3.244.0: la guarida escondida (secretos): el que manda es élite
+        if (outcome.fight.elite && A.Encounter.makeElite) {
+          const lead = leaderOf(enemies);
+          if (lead && !lead.elite && lead.category !== 'boss') A.Encounter.makeElite(lead);
+        }
       }
     }
 
@@ -1079,7 +1107,11 @@
       nextBonus: outcome.bonus || 0,
       plural: !!sc.plural, // v3.3: texto en plural: no se pasa a tercera persona
       studied: studied.map((id) => { const d = A.Data.getById('enemies', id); return d ? d.name : id; }),
+      mimic: !!(outcome.fight && outcome.fight.mimic),
     };
+    // v3.244.0: pistas de los secretos de la zona y lo que junta la expedición
+    if (A.Secretos && A.Secretos.afterResult) A.Secretos.afterResult(sc, sc.result, region);
+    if (A.Racha && A.Racha.afterResult) A.Racha.afterResult(sc, sc.result, region);
 
     // Crónica: una sola línea por escena
     const chipLine = chips.map(chipText).filter(Boolean).join(', ');
@@ -1121,13 +1153,14 @@
     sc.result = null;
     sc.votes = {};
     sc.votedAt = {};
+    sc.skills = {}; // v3.244.0: cada paso tiene su propia prueba
     tagPartyOptions(sc);
     A.State.openModal('event', sc);
     A.State.persist();
   }
 
   /** Cerrar el resultado: si hay pelea, empieza; si había que domar, abre la doma. */
-  function proceed() {
+  function proceed(opts = {}) {
     const sc = current();
     if (!sc) { A.State.closeModal(); return; }
     // v3.22.2: "Seguir" de dos compañeros (o un doble click): el segundo llega cuando ya se volvió a elegir
@@ -1142,6 +1175,7 @@
       // v3.10: los votos eran por número de opción; al sacar "observar" quedaban apuntando a otra (se votaba sola)
       sc.votes = {};
       sc.votedAt = {};
+      sc.skills = {}; // v3.244.0: la prueba se vuelve a jugar
       sc.bonus = (sc.bonus || 0) + 2;
       sc.text = `${sc.text.replace(/\s*Ya sabés por dónde ir\.$/, '')} Ya sabés por dónde ir.`;
       tagPartyOptions(sc);
@@ -1155,6 +1189,12 @@
     }
     A.State.closeModal();
     if (!res) return;
+    // v3.244.0: la expedición: volver con el botín o seguir explorando
+    if (!res.fight && !res.tame) {
+      if (opts && opts.cash && A.Racha) A.Racha.cashIn();
+      else if (opts && opts.more) explore();
+      return;
+    }
     if (res.fight) {
       const f = res.fight;
       const opening = (f.opening || []).slice();
@@ -1396,5 +1436,7 @@
     partyRoll, // v3.3: quién tira en grupo (best / together)
     chainDepth, // v3.23: pasos de una escena en cadena
     TRAIN_CAP, // v3.23: tope de puntos de explorar ganados por número
+    // v3.244.0: para las expediciones, los secretos y los mímicos
+    applyOutcome, applyGroupOutcome, groupHeroes, inGroup, coinUnit, xpUnit, chipText, SHEET, skillOf,
   };
 })(window.Aventurs);

@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.244.0
+
+- Pedido de Anibal: **explorar ya no es solo tocar un botón.**
+- **La tirada se juega**: antes del dado hacés una prueba corta según lo que elegiste, y suma hasta +4 (o resta si te pasás):
+  - Fuerza: mantené Espacio y soltá en el dorado. Agilidad: apretá las flechas que se iluminan. Ingenio: girá los discos hasta formar el símbolo. Puntería: tres tiros a un blanco que se mueve. Suerte: elegí el vaso con el trébol. Huir: apretá Espacio lo más rápido que puedas.
+  - Se apaga y se prende con el botón del dado arriba de la escena.
+- **Escena viva**: la escena pasa sobre el fondo de la zona, con tu héroe ahí parado. **Dado nuevo**: más limpio, con un solo número grande; rueda, rebota y cae. Lo que ganás vuela a la mochila, con sonido.
+- **Expedición**: si seguís explorando la misma zona, cada escena que sale bien guarda monedas y experiencia en una bolsa, que vale +10% por cada paso. Más adentro hay más criaturas élite. Elegís "Seguir explorando" o "Volver con el botín". Si perdés una pelea, se pierde la mitad. Si te vas de la zona o descansás, se cobra solo.
+- **Secretos de cada zona**: cada zona esconde un tesoro, alguien perdido y (donde hay criaturas) una guarida. Al salir bien de una tirada a veces encontrás una pista; con 3 pistas aparece la escena del secreto, una sola vez y con premio grande. En la zona se ve cuántos encontraste.
+- **Mímicos**: algunos cofres muerden. Hay cuatro (Mímico, Mímico de hierro, Mímico dorado y Mímico abismal), cada uno con su habilidad propia, y una escena nueva: "Un cofre solo". En todo cofre podés "Golpear la tapa antes de abrir" para descubrirlo.
+- Para jugar en grupo, actualicen todos (F5).
+
 ## 3.243.0
 
 - Pedido de Anibal: **las peleas ya no son solo tocar un botón.** Se sumaron las cuatro ideas de los bocetos:
