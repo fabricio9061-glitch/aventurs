@@ -87,7 +87,7 @@
   function whatOf(p, pw) {
     if (!pw) return '';
     const b = band(p);
-    if (pw.kind === 'tech' || pw.kind === 'birth') return pw.data.text ? pw.data.text(b) : '';
+    if (pw.kind === 'tech' || pw.kind === 'birth') return pw.data.text ? (A.Techniques.techText ? A.Techniques.techText(pw.data, b) : pw.data.text(b)) : '';
     return pw.data.description || '';
   }
 

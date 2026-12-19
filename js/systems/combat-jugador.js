@@ -210,7 +210,7 @@
       if (T.strike.lowHp) mult += T.strike.lowHp * (1 - Math.max(0, p.hp) / Math.max(1, p.maxHp));
       const vs = T.strike.vsStatus;
       if (vs && (target.effects || []).some((e) => vs.types.includes(e.type))) mult = vs.mult;
-      const r = playerStrike(c, p, target, { mult, prec: T.strike.prec || 0 });
+      const r = playerStrike(c, p, target, { mult: B().techMult(mult), prec: T.strike.prec || 0 });
       const hit = !!(r && r.hit);
       if (hit && target.hp > 0 && T.bleed) inflict(c, target, 'bleed', { turns: T.bleed.turns || 3, value: T.bleed.value(b), source: T.id });
       if (hit && target.hp > 0 && T.mark) {
@@ -219,12 +219,12 @@
       }
       if (T.cleave) {
         const other = hittableEnemies().find((e) => e !== target && e.hp > 0);
-        if (other) playerStrike(c, p, other, { mult: T.cleave.mult });
+        if (other) playerStrike(c, p, other, { mult: B().techMult(T.cleave.mult) });
       }
       if (T.splash) { // a los demás (no a tu blanco)
         for (const e of hittableEnemies()) {
           if (e === target || e.hp <= 0) continue;
-          const r2 = playerStrike(c, p, e, { mult: T.splash.mult || 0.5 });
+          const r2 = playerStrike(c, p, e, { mult: B().techMult(T.splash.mult || 0.5) });
           if (r2 && r2.hit) statusOn(e, T.splash.status);
         }
       }
@@ -234,22 +234,27 @@
         if (foes.length) {
           const next = pickOne(foes);
           addLog(c, 'system', { text: `Saltás sobre ${next.displayName}.`, fx: { kind: 'note' }, say: { text: `Tu presa cae y ya estás saltando sobre ${A.Skills ? A.Skills.noun(next) : next.displayName}.`, tone: 'crit' } });
-          const r2 = playerStrike(c, p, next, { mult: T.chase.mult });
+          const r2 = playerStrike(c, p, next, { mult: B().techMult(T.chase.mult) });
           if (r2 && r2.hit && next.hp > 0 && T.bleed) inflict(c, next, 'bleed', { turns: T.bleed.turns || 3, value: T.bleed.value(b), source: T.id });
         }
       }
     }
+    // v3.236.0: Pedido de Anibal (equilibrar razas): en las técnicas de varios golpes, cada golpe repetido al mismo
+    // enemigo pega menos (contra un jefe solo, cinco golpes enteros lo bajaban en un turno). A distintos enemigos, igual.
+    const seen = new Map();
+    const repMult = (e) => { const n = seen.get(e) || 0; seen.set(e, n + 1); return A.Techniques.REPEAT[Math.min(n, A.Techniques.REPEAT.length - 1)]; };
+    if (T.strike && target) seen.set(target, 1);
     if (T.double) {
       for (let i = 0; i < (T.double.n || 2) && !c.result; i++) {
         const t = getTarget();
         if (!t) break;
-        playerStrike(c, p, t, { mult: T.double.mult || 1 });
+        playerStrike(c, p, t, { mult: B().techMult(T.double.mult || 1) * repMult(t) });
       }
     }
     if (T.sweep) {
       for (const e of hittableEnemies()) {
         if (e.hp <= 0) continue;
-        const r = playerStrike(c, p, e, { mult: T.sweep.mult || 1 });
+        const r = playerStrike(c, p, e, { mult: B().techMult(T.sweep.mult || 1) });
         if (r && r.hit) statusOn(e, T.sweep.status);
       }
     }
@@ -258,7 +263,7 @@
         const foes = hittableEnemies();
         if (!foes.length) break;
         const e = pickOne(foes);
-        const r = playerStrike(c, p, e, { mult: T.random.mult || 1 });
+        const r = playerStrike(c, p, e, { mult: B().techMult(T.random.mult || 1) * repMult(e) });
         if (r && r.hit) statusOn(e, T.random.status);
       }
     }
@@ -749,6 +754,7 @@
         // v3.3: Cazador de sombras también con hechizos
         const shadowS = P() && P().shadowBonusVs ? P().shadowBonusVs(p, t) : 0;
         rawDmg += shadowS;
+        rawDmg += P() && P().fairyVs ? P().fairyVs(p, t) : 0; // v3.236.0: Polvo de hada contra lo mareado o dormido
         // v3.14: más daño contra lo que ya tiene un estado (Daga de sombra, Bobina de Tesla) o tu sello (Estocada sellada)
         const vsS = spell.vsStatus && (t.effects || []).some((e) => spell.vsStatus.types.includes(e.type));
         const vsM = spell.vsMarked && personalMark(c, p, t);
