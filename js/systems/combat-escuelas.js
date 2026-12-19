@@ -258,7 +258,7 @@
     // v3.177.0: invocaciones de escuela (Torreta tesla del gnomo, Árbol guardián de la dríade)
     if (spell.summon) {
       const S = spell.summon;
-      const lv = Math.max(1, p.level || 1);
+      const lv = A.Balance.Tope.effLevel(p); // v3.232.0
       const dice = SC().val(S.dice, b);
       const flat = Math.floor(power * (S.powerPct != null ? S.powerPct : 1));
       const a = C.summonAlly(c, p, {

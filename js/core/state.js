@@ -374,12 +374,49 @@
         p.schemaVersion = 23;
         dirty = true;
       }
+      // v3.232.0: el tope baja de 50 a 40. Del 21 para arriba cada nivel nuevo junta 1 o 2 viejos
+      // (46 -> 37). Se conserva todo lo ganado; si el nivel nuevo junta niveles viejos que todavía no
+      // tenías, se dan ahora (nadie pierde nada) y la experiencia queda donde estaba.
+      if ((p.schemaVersion || 0) < 24) {
+        const T24 = A.Balance && A.Balance.Tope;
+        if (T24 && T24.on) {
+          const oldL = Math.max(1, p.level || 1);
+          if (oldL > 20) {
+            const nl = T24.lvNew(oldL);
+            const race24 = A.Data.getById('races', p.raceId);
+            const add = { maxHp: 0, precision: 0, dodge: 0, damage: 0, maxMana: 0 };
+            T24.on = false;
+            try {
+              for (let L = oldL + 1; L <= 50 && T24.lvNew(L) === nl; L++) {
+                const g = A.Progression.gainsForLevel(L, p.hasMagic, race24 ? race24.combatType : 'hybrid', race24);
+                for (const k of Object.keys(add)) add[k] += g[k] || 0;
+              }
+            } finally { T24.on = true; }
+            p.maxHp = (p.maxHp || 1) + add.maxHp;
+            p.stats = p.stats || {};
+            p.stats.precision = (p.stats.precision || 0) + add.precision;
+            p.stats.dodge = (p.stats.dodge || 0) + add.dodge;
+            p.stats.damage = (p.stats.damage || 0) + add.damage;
+            if (p.hasMagic) p.maxMana = (p.maxMana || 0) + add.maxMana;
+            p.level = nl;
+            p.xp = Math.max(p.xp || 0, A.Progression.xpForLevel(nl));
+            State.addChronicle({ type: 'note', text: `Cambios de la versión 3.232: el nivel máximo ahora es el 40. Tu nivel ${oldL} pasa a ser el ${nl}, con todo lo que ganaste.` });
+          }
+          if (p.pet && (p.pet.level || 1) > 20) {
+            p.pet.level = T24.lvNew(p.pet.level);
+            if (A.Balance.Pet && A.Balance.Pet.xpToNext) p.pet.xpNeeded = A.Balance.Pet.xpToNext(p.pet.level);
+            p.pet.xp = Math.min(p.pet.xp || 0, Math.max(0, (p.pet.xpNeeded || 1) - 1));
+          }
+        }
+        p.schemaVersion = 24;
+        dirty = true;
+      }
       // v3.66.0: cada raza con su vida por nivel. Si cambia la de tu raza, el que ya subió recibe
       // (o devuelve) la diferencia por cada nivel. p.hpLvl = la que se le aplicó hasta ahora.
       if (A.Balance && A.Balance.profileOf) {
         const pr = A.Balance.profileOf(p);
         const before = p.hpLvl != null ? p.hpLvl : ((A.Balance.TUNE.hpPerLevel || {})[pr.style] || 6);
-        const diff = (pr.hpLevel - before) * Math.max(0, (p.level || 1) - 1);
+        const diff = (pr.hpLevel - before) * Math.max(0, Math.round(A.Balance.Tope.effLevel(p)) - 1); // v3.232.0
         if (diff) {
           p.maxHp = Math.max(1, (p.maxHp || 1) + diff);
           p.hp = Math.max(1, Math.min(p.maxHp, (p.hp || 1) + Math.max(0, diff)));
@@ -574,7 +611,7 @@
         spells: hasMagic ? [((A.Data.getById('races', raceId) || {}).startSpell) || 'chispa'] : [],
         travelSteps: 0,
         hpLvl: A.Balance && A.Balance.profileOf ? A.Balance.profileOf({ raceId }).hpLevel : undefined, // v3.66.0
-        schemaVersion: 23,
+        schemaVersion: 24,
       };
       // v3.3: el maná que da el arma de inicio (la varita: +2)
       if (A.Accessories && A.Accessories.applyGearMana) {

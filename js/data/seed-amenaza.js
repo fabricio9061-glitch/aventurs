@@ -7,10 +7,14 @@
    uno en su mito:
      1-20  bestias y monstruos (mundo base)
      20-30 tierras perdidas (Isla Calavera, Camelot, Nácar) y la Kitsune (el Kraken, un animal enorme, queda en 11 para no dejar sin jefes del 7 al 12)
-     31-40 mitos: El Otro Lado, el Espacio y Marte, los Titanes,
+     v3.232.0 (había 31 jefes en el 41-50): el Espacio y Marte bajan al 26-30 y el Infierno al 31-39
+     (31, 32, 33, 35, 36, 38 y 39: un pecado por nivel con el tope 40), con Satanás en el 45.
+     Todos estos números son de la escala vieja (1-50): seed-tope40.js los pasa al tope 40
+     (26-30 -> 24-27, pecados -> 27 a 33, Satanás -> 37, 50 -> 40).
+     31-40 mitos: El Otro Lado, el Infierno, los Titanes,
            el Balrog (un espíritu de fuego, de la misma raza que los magos),
            el Demonio mayor (38: Anibal lo quiere arriba del Balrog) y la Tarrasca
-     41-50 dioses y lo que los mata: los nórdicos (igual que antes), el Infierno,
+     41-50 dioses y lo que los mata: los nórdicos (igual que antes), Satanás,
            el Cielo, el Vacío, el Leviatán (solo Dios lo vence), Aurelion Sol
            (forja estrellas), y en el 50 Dios, Cthulhu, el Devorador de Mundos,
            el Primer Silencio y el que mira desde afuera.
@@ -31,7 +35,7 @@
   'use strict';
   const S = A.Seed = A.Seed || {};
   const B = A.Balance;
-  const SRC = 'v3224';
+  const SRC = 'v3232';
 
   // id: [nivel de antes, nivel nuevo]
   const CRIATURAS = {
@@ -41,21 +45,21 @@
     demonio_mayor: [11,38], balrog: [10,36], kraken: [10,11], tarrasca: [10,40], leviatan: [7,44], kyubi: [7,31], cthulhu: [10,50],
     devorador: [20,50], angel_coro: [21,43], arcangel: [22,44], principado: [22,44], potestad: [23,45],
     virtud: [23,46], dominacion: [24,46], trono: [24,47], querubin: [25,48], serafin: [25,49],
-    gris: [21,33], dron: [21,33], medusa_estelar: [22,34], larva_colmena: [22,34], cazador_estelar: [22,34],
-    soldado_colmena: [23,35], gusano_lunar: [23,35], robot_centinela: [24,36], comandante_gris: [24,36],
-    cancerbero: [21,41], barquero: [21,41], pecado_pereza: [24,45], pecado_gula: [22,42],
-    pecado_avaricia: [23,43], pecado_envidia: [24,45], pecado_lujuria: [22,41], pecado_ira: [23,44],
-    pecado_soberbia: [25,47], dios: [25,50], satanas: [25,49], mente_colmena: [25,37],
+    gris: [21,26], dron: [21,26], medusa_estelar: [22,27], larva_colmena: [22,27], cazador_estelar: [22,27],
+    soldado_colmena: [23,28], gusano_lunar: [23,28], robot_centinela: [24,29], comandante_gris: [24,29],
+    cancerbero: [21,31], barquero: [21,31], pecado_pereza: [24,36], pecado_gula: [22,32],
+    pecado_avaricia: [23,33], pecado_envidia: [24,38], pecado_lujuria: [22,31], pecado_ira: [23,35],
+    pecado_soberbia: [25,39], dios: [25,50], satanas: [25,45], mente_colmena: [25,30],
     aurelion_sol: [19,45], larva_vacio: [21,46], acechador_umbral: [21,46], medusa_vacio: [22,47],
     gargola_hueca: [22,47], flor_olvido: [22,47], caballero_vaciado: [23,48], raya_vacio: [23,48],
     cria_ommoth: [23,48], ojo_errante: [24,49], coloso_vacio: [25,50], hijo_silencio: [24,49],
-    tejedora_vacio: [22,47], ommoth: [24,49], primer_silencio: [25,50], condenado_circulo: [22,42],
-    demonio_circulo: [24,44], furia_infernal: [23,43], guardian_dite: [25,45], parasito_estelar: [22,34],
-    astronauta_infectado: [22,34], acechador_conductos: [23,35], felino_cristal: [23,35],
-    bestia_alfa: [24,36], eco_distorsionado: [24,36], fragmento_errante: [25,37],
-    explorador_marciano: [22,34], soldado_marciano: [23,35], gusano_rojo: [23,35], minero_mutante: [23,35],
-    guardia_imperial: [24,36], reina_enjambre: [23,33], cazador_primordial: [24,36],
-    emperador_marciano: [24,36], ojo_universo: [25,50],
+    tejedora_vacio: [22,47], ommoth: [24,49], primer_silencio: [25,50], condenado_circulo: [22,32],
+    demonio_circulo: [24,34], furia_infernal: [23,33], guardian_dite: [25,35], parasito_estelar: [22,27],
+    astronauta_infectado: [22,27], acechador_conductos: [23,28], felino_cristal: [23,28],
+    bestia_alfa: [24,29], eco_distorsionado: [24,29], fragmento_errante: [25,30],
+    explorador_marciano: [22,27], soldado_marciano: [23,28], gusano_rojo: [23,28], minero_mutante: [23,28],
+    guardia_imperial: [24,29], reina_enjambre: [23,26], cazador_primordial: [24,28],
+    emperador_marciano: [24,29], ojo_universo: [25,50],
   };
 
   // zonas: [nivel nuevo desde, hasta]
@@ -64,22 +68,22 @@
     cumbre_tormenta: [17,17], monte_titan: [21,21], capilla_verde: [23,23],
     circulo_infernal: [38,38], santuario_nueve_colas: [31,31], fosa_leviatan: [44,44], grieta_balrog: [36,36], cima_dragon: [45,45],
     remolino_kraken: [11,11], altar_cthulhu: [50,50], cubil_tarrasca: [40,40], trono_vacio: [50,50],
-    puertas_cielo: [43,44], salones_luz: [44,46], empireo: [46,49], camino_estrellas: [33,34],
-    luna_rota: [33,36], nave_nodriza: [35,37], rio_estigia: [41,42], circulo_pecados: [42,44],
-    ciudad_dite: [44,45], cuna_sol: [50,50], nucleo_colmena: [37,37], trono_satanas: [49,49],
+    puertas_cielo: [43,44], salones_luz: [44,46], empireo: [46,49], camino_estrellas: [26,27],
+    luna_rota: [26,29], nave_nodriza: [28,30], rio_estigia: [31,32], circulo_pecados: [32,34],
+    ciudad_dite: [34,35], cuna_sol: [50,50], nucleo_colmena: [30,30], trono_satanas: [45,45],
     umbral_vacio: [46,47], faro_vacio: [46,46], islas_deriva: [47,48], jardin_ecos: [47,48],
     mar_nada: [48,49], corazon_vacio: [49,50], nido_tejedora: [47,47], fondo_nada: [49,49],
     cuna_silencio: [50,50], arcangeles: [43,44], principados: [44,44], potestades: [44,45],
-    virtudes: [45,46], tronos: [46,47], querubines: [47,48], circ_lujuria: [41,41], circ_gula: [42,42],
-    circ_avaricia: [43,43], circ_ira: [44,44], circ_pereza: [45,45], circ_envidia: [45,45],
-    circ_soberbia: [47,47], estacion_abandonada: [34,34], hangar_ruinas: [34,35],
-    conductos_ventilacion: [34,35], laboratorio_contaminado: [34,35], camara_huevos: [35,35],
-    puerto_orbital: [35,36], campo_drones: [35,36], torre_enlace: [36,36], criaderos: [35,36],
-    planeta_caceria: [35,35], selva_cristal: [35,36], barranco_huesos: [35,36], cementerio_trofeos: [36,36],
-    altar_sangre: [36,36], observatorio_abandonado: [36,36], estacion_cuarentena: [36,37],
-    senal_perdida: [36,37], eclipse_perpetuo: [36,37], fragmento_realidad: [36,37], orbita_marte: [34,35],
-    colonia_ares: [34,35], canales_marte: [35,35], minas_fobos: [35,36], ciudad_marciana: [36,36],
-    nido_parasitario: [33,33], templo_cazador: [36,36], ojo_del_universo: [50,50], trono_marte: [36,36],
+    virtudes: [45,46], tronos: [46,47], querubines: [47,48], circ_lujuria: [31,31], circ_gula: [32,32],
+    circ_avaricia: [33,33], circ_ira: [35,35], circ_pereza: [36,36], circ_envidia: [38,38],
+    circ_soberbia: [39,39], estacion_abandonada: [27,27], hangar_ruinas: [27,28],
+    conductos_ventilacion: [27,28], laboratorio_contaminado: [27,28], camara_huevos: [28,28],
+    puerto_orbital: [28,29], campo_drones: [28,29], torre_enlace: [29,29], criaderos: [28,29],
+    planeta_caceria: [28,28], selva_cristal: [28,29], barranco_huesos: [28,29], cementerio_trofeos: [29,29],
+    altar_sangre: [29,29], observatorio_abandonado: [29,29], estacion_cuarentena: [29,30],
+    senal_perdida: [29,30], eclipse_perpetuo: [29,30], fragmento_realidad: [29,30], orbita_marte: [27,28],
+    colonia_ares: [27,28], canales_marte: [28,28], minas_fobos: [28,29], ciudad_marciana: [29,29],
+    nido_parasitario: [26,26], templo_cazador: [28,28], ojo_del_universo: [50,50], trono_marte: [29,29],
   };
 
   // equipo propio de los jefes que se movieron (y la tienda del Faro): [de, a]
@@ -88,11 +92,11 @@
     cetro_vacio: [20, 50], coraza_ancestral: [20, 50], fin_del_mundo: [20, 50], manto_vacio: [20, 50],
     arco_nhalia: [22, 47], manto_nhalia: [22, 47], arpon_ommoth: [24, 49], piel_ommoth: [24, 49],
     hoja_silencio: [25, 50], manto_silencio: [25, 50],
-    cuchilla_gula: [22, 42], velo_lujuria: [22, 42], coraza_avaricia: [23, 43], hacha_ira: [23, 44],
-    manto_pereza: [24, 45], daga_envidia: [24, 45], espada_soberbia: [25, 47],
-    coraza_infernal: [25, 49], tridente_infernal: [25, 49], crematoria: [25, 50], manto_sol: [25, 50],
-    aguijon_reina: [23, 35], armadura_marciana: [24, 36], lanza_cazador: [24, 36],
-    baston_colmena: [25, 37], traje_estelar: [25, 37], manto_estrellas: [25, 50],
+    cuchilla_gula: [22, 32], velo_lujuria: [22, 31], coraza_avaricia: [23, 33], hacha_ira: [23, 35],
+    manto_pereza: [24, 36], daga_envidia: [24, 38], espada_soberbia: [25, 39],
+    coraza_infernal: [25, 45], tridente_infernal: [25, 45], crematoria: [25, 50], manto_sol: [25, 50],
+    aguijon_reina: [23, 26], armadura_marciana: [24, 29], lanza_cazador: [24, 28],
+    baston_colmena: [25, 30], traje_estelar: [25, 30], manto_estrellas: [25, 50],
     arco_faro: [23, 48], baston_faro: [23, 48], cuero_raya: [23, 48], daga_olvido: [23, 48],
     espada_umbral: [23, 48], hacha_hueca: [23, 48], lanza_raya: [23, 48], manto_faro: [23, 48],
     martillo_coloso: [23, 48], placa_hueca: [23, 48],
@@ -123,10 +127,10 @@
   // hp/dmg multiplican, armor suma, summonHp es la vida de lo que invoca, y a ningún jefe se le baja la vida.
   const AJUSTE = {
     cthulhu: { dmg: 0.45, armor: -10 }, devorador: { dmg: 0.75, summonHp: 0.35 }, dios: { dmg: 0.75, armor: -4, summonHp: 0.2 },
-    primer_silencio: { dmg: 0.9 }, ojo_universo: { dmg: 0.92 }, satanas: { dmg: 0.9 }, ommoth: { dmg: 0.92 },
+    primer_silencio: { dmg: 0.9 }, ojo_universo: { dmg: 0.92 }, satanas: { dmg: 1.0 }, ommoth: { dmg: 0.92 },
     mente_colmena: { dmg: 0.9 }, pecado_avaricia: { dmg: 0.9 },
     archimago: { hp: 1.1 }, lich: { hp: 1.1 }, kyubi: { hp: 1.15 }, titan: { hp: 1.05 }, reina_enjambre: { dmg: 0.9 },
-    balrog: { hp: 1.1 }, demonio_mayor: { hp: 1.15 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
+    balrog: { hp: 1.1, dmg: 1.22 }, demonio_mayor: { hp: 1.15, dmg: 1.1 }, tarrasca: { hp: 1.1 }, leviatan: { hp: 1.1 },
   };
   for (const e of S.enemies || []) {
     const a = AJUSTE[e.id];
@@ -183,8 +187,9 @@
 
   // ---------- La historia sigue el orden de los niveles ----------
   // Antes: Brasanegra (20) -> Devorador, Satanás, Colmena, Dios (todos 25) -> Nácar (30) ... Asgard (50).
+  // v3.232.0: la Colmena (30) va entre Nácar y El Otro Lado; Satanás (45) después de Ginnungagap.
   // Ahora el Devorador y Dios quedan al final: con el Devorador cae el último que tapaba la puerta de arriba.
-  const CHAIN = ['mq8_sombra', 'mq11a_nacar', 'mq11b_reves', 'mq10c_colmena', 'mq11c_titanes', 'mq11d_ginnungagap',
+  const CHAIN = ['mq8_sombra', 'mq11a_nacar', 'mq10c_colmena', 'mq11b_reves', 'mq11c_titanes', 'mq11d_ginnungagap',
     'mq10b_satanas', 'mq11e_asgard', 'mq10a_devorador', 'mq10d_dios'];
   CHAIN.forEach((id, i) => {
     const q = find(id);
@@ -197,8 +202,8 @@
     mq8_sombra: { done: 'Las grietas de lava de Brasanegra se apagan una por una. La sombra que cubría el reino se disipa y tu nombre se va a cantar en todas las tabernas. Pero Seren no festeja: "Brasanegra no era el peor. Era el que tapaba la puerta. Del otro lado se oye algo que se come mundos enteros, y hoy te tragaría de un bocado. Primero hacete fuerte."' },
     mq11a_nacar: { offer: 'Mientras la puerta de Brasanegra sigue cerrada, del fondo del Mar del Sur sube una marea negra que no es de agua.' },
     mq10c_colmena: {
-      offer: 'Antes de que vayas al Roble, Seren mira para arriba: desde las estrellas baja una voz que piensa por miles. El camino de las estrellas lleva a la Mente Colmena.',
-      done: 'Las luces de la nave se apagan una por una. Ya no se escuchan las voces. Ahora sí: Sylveth te espera en el Santuario del Roble.',
+      offer: 'Antes de seguir a tu reflejo, Seren mira para arriba: desde las estrellas baja una voz que piensa por miles. El camino de las estrellas lleva a la Mente Colmena.',
+      done: 'Las luces de la nave se apagan una por una. Ya no se escuchan las voces. Pero tu reflejo sigue atrasado: andá a ver a Brenna, la tabernera de Piedrahonda.',
     },
     mq10b_satanas: {
       offer: 'Al soltar la raíz, Nidhogg dejó ver lo que roía: debajo del árbol del mundo arde el Infierno. El camino de abajo baja por los nueve círculos hasta el trono de Satanás.',

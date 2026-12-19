@@ -40,6 +40,22 @@
   const MAX_LEVEL = 50;
   const MAX_TIER = 50;
 
+  // ---------- v3.232.0: tope 40 ----------
+  // Pedido de Anibal: el tope baja de 50 a 40. Del 1 al 20 nada cambia; del 21 al 50 cada 3 niveles viejos
+  // pasan a ser 2 (lvNew). Todo el contenido (criaturas, zonas, equipo, magias, misiones) se renumera al
+  // final de la carga (js/data/seed-tope40.js, que llama a Tope.enable()). Desde ahí, los niveles que se
+  // ven y se comparan son los nuevos, pero las fórmulas (vida y daño de criaturas, precios, XP, maná, poder)
+  // usan el nivel "viejo" equivalente (lvOld), así un héroe del 40 es igual de fuerte que uno del 50 de antes
+  // y cada criatura sigue igual de fuerte para su nivel. Mientras cargan los seeds, todo sigue en números viejos.
+  const Tope = {
+    on: false, MAX: 40,
+    lvNew(L) { L = Math.round(L || 1); return L <= 20 ? L : 20 + Math.round((L - 20) * 2 / 3); },
+    lvOld(L) { L = L || 1; return !Tope.on || L <= 20 ? L : 20 + (L - 20) * 1.5; },
+    /** Nivel de fórmula del jugador (en números viejos). */
+    effLevel(p) { return Tope.lvOld(Math.max(1, (p && p.level) || 1)); },
+  };
+  const maxLevel = () => (Tope.on ? Tope.MAX : MAX_LEVEL);
+
   // ---------- v2.4: rarezas ----------
   // value: cuánto vale un material (por la moneda base de su nivel)
   // drop: con qué probabilidad lo suelta una criatura normal
@@ -61,7 +77,7 @@
     boss:   { hp: 2.6,  dmg: 1.25, atk: 2, def: 1,  coin: 6.0, xp: 6.0, label: 'Jefe' },
   };
 
-  function clampTier(t) { return Math.max(1, Math.min(MAX_TIER, Math.round(t || 1))); }
+  function clampTier(t) { return Tope.lvOld(Math.max(1, Math.min(Tope.on ? Tope.MAX : MAX_TIER, Math.round(t || 1)))); } // v3.232.0: en números viejos
   function cat(c) { return CATEGORY[c] || CATEGORY.normal; }
 
   // ---------- Curva de enemigos (categoría normal) ----------
@@ -161,7 +177,7 @@
 
   // ---------- Progresión del jugador ----------
   const Progression = {
-    MAX_LEVEL,
+    get MAX_LEVEL() { return maxLevel(); }, // v3.232.0
 
     /** XP que da un enemigo al morir. */
     xpForEnemy(enemy) {
@@ -186,8 +202,16 @@
     /** v3.0: la tabla de antes (para pasar las partidas viejas sin perder lo avanzado). */
     XP_TABLE_V2: [45, 100, 250, 390, 580, 820, 1240, 1800, 1950],
     xpToNext(level) {
+      if (Tope.on) return Progression.xpNew(level);
       const L = Math.max(1, Math.min(MAX_LEVEL - 1, level));
       return Progression.XP_TABLE[L - 1];
+    },
+    /** v3.232.0: con tope 40, del 21 para arriba cada nivel pide la XP de 1,5 niveles viejos (la total al tope es la misma). */
+    xpNew(level) {
+      const L = Math.max(1, Math.min(Tope.MAX - 1, Math.round(level || 1)));
+      const T = Progression.XP_TABLE;
+      const cum = (x) => { let s = 0; const n = Math.floor(x); for (let l = 1; l < n; l++) s += T[l - 1]; return s + (x - n) * (T[n - 1] || 0); };
+      return Math.round(cum(Tope.lvOld(L + 1)) - cum(Tope.lvOld(L)));
     },
 
     /**
@@ -198,7 +222,7 @@
     LEVEL_GAP: { above: 0.1, aboveMax: 3, below: [1, 0.75, 0.45, 0.2, 0.1] },
     levelGapMult(level, tier) {
       const g = Progression.LEVEL_GAP;
-      const d = clampTier(tier) - Math.max(1, level || 1);
+      const d = Math.max(1, Math.round(tier || 1)) - Math.max(1, level || 1); // en niveles que se ven (v3.232.0)
       if (d >= 0) return 1 + g.above * Math.min(g.aboveMax, d);
       const i = Math.min(g.below.length - 1, -d);
       return g.below[i];
@@ -207,7 +231,7 @@
     /** XP total acumulada necesaria para llegar a nivel L. */
     xpForLevel(level) {
       let total = 0;
-      for (let l = 1; l < Math.min(level, MAX_LEVEL + 1); l++) total += Progression.xpToNext(l);
+      for (let l = 1; l < Math.min(level, maxLevel() + 1); l++) total += Progression.xpToNext(l);
       return total;
     },
 
@@ -217,6 +241,19 @@
      * así que compensan con más vida; los magos con más maná).
      */
     gainsForLevel(newLevel, hasMagic, combatType, race) {
+      // v3.232.0: con tope 40, un nivel nuevo del 21 para arriba da lo de los niveles viejos que junta (1 o 2)
+      if (Tope.on && newLevel > 20) {
+        const out = { maxHp: 0, precision: 0, dodge: 0, damage: 0, maxMana: 0 };
+        Tope.on = false;
+        try {
+          for (let L = 21; L <= MAX_LEVEL; L++) {
+            if (Tope.lvNew(L) !== newLevel) continue;
+            const g = Progression.gainsForLevel(L, hasMagic, combatType, race);
+            for (const k of Object.keys(out)) out[k] += g[k] || 0;
+          }
+        } finally { Tope.on = true; }
+        return out;
+      }
       // v3.65.0: la vida y el maná por nivel son de cada raza (profileOf); sin raza, los de su estilo
       const pr = profileOf(race || { combatType: combatType || 'hybrid', bonuses: {} });
       return {
@@ -230,7 +267,7 @@
 
     /** Aplica UN nivel al jugador. Devuelve texto con las mejoras. */
     applyLevelUp(p) {
-      if (!p || p.level >= MAX_LEVEL) return null;
+      if (!p || p.level >= maxLevel()) return null;
       p.level += 1;
       const race = A.Data && A.Data.getById ? A.Data.getById('races', p.raceId) : null;
       const g = Progression.gainsForLevel(p.level, p.hasMagic, race ? race.combatType : 'hybrid', race);
@@ -257,7 +294,7 @@
      */
     checkLevelUp(p) {
       const out = [];
-      while (p && p.level < MAX_LEVEL && (p.xp || 0) >= Progression.xpForLevel(p.level + 1)) {
+      while (p && p.level < maxLevel() && (p.xp || 0) >= Progression.xpForLevel(p.level + 1)) {
         const text = Progression.applyLevelUp(p);
         out.push({ level: p.level, text });
       }
@@ -266,7 +303,7 @@
 
     /** Nivel mínimo recomendado para entrar a una región de cierto tier. */
     minLevelForTier(tierMin) {
-      return Math.max(1, Math.min(MAX_LEVEL, tierMin || 1));
+      return Math.max(1, Math.min(maxLevel(), tierMin || 1));
     },
   };
 
@@ -341,7 +378,7 @@
     const per = f[t] || 0;
     if (!per || !c || !(c.round > 0)) return 0;
     if (t === 'mage' && kind !== 'spell') return 0;
-    const lvl = Math.max(1, (p && p.level) || 1);
+    const lvl = Tope.effLevel(p); // v3.232.0
     return Math.max(0, c.round - (f.from || 3)) * per * Math.floor((lvl + 3) / (f.lvlEvery || 8)); // nada hasta el nivel 5; ×1 del 5 al 12, ×2 del 13 al 20, ×3 desde el 21
   }
 
@@ -356,11 +393,11 @@
     // v3.61.0: el disparo mágico del mago (su arma) también le devuelve maná
     if (p && p.hasMagic && classOf(p) === 'mage') {
       const every = Balance_TUNE.hybridManaEvery;
-      return (Balance_TUNE.mageManaOnHit || 0) + (every > 0 ? Math.floor((Math.max(1, p.level || 1) - 1) / every) : 0);
+      return (Balance_TUNE.mageManaOnHit || 0) + (every > 0 ? Math.floor((Tope.effLevel(p) - 1) / every) : 0);
     }
     if (!(p && p.hasMagic && classOf(p) === 'hybrid')) return 0;
     const every = Balance_TUNE.hybridManaEvery;
-    return Balance_TUNE.hybridManaOnHit + (every > 0 ? Math.floor((Math.max(1, p.level || 1) - 1) / every) : 0);
+    return Balance_TUNE.hybridManaOnHit + (every > 0 ? Math.floor((Tope.effLevel(p) - 1) / every) : 0);
   }
 
   /**
@@ -382,7 +419,7 @@
   function isMageWeapon(w) { return !!(w && w.magic); }
   /** Poder mágico que le suma un arma de mago a los hechizos del mago. */
   // v3.9: algunas armas de mago suman poder extra (la varita rúnica)
-  function mageWeaponPower(w) { return isMageWeapon(w) ? 1 + Math.floor((w.tier || 1) / 4) + (w.spellBonus || 0) : 0; }
+  function mageWeaponPower(w) { return isMageWeapon(w) ? 1 + Math.floor(Tope.lvOld(w.tier || 1) / 4) + (w.spellBonus || 0) : 0; }
 
   /**
    * Cómo le queda un arma a cada clase: { type, atk, dmg, spell, note, blocked }.
@@ -392,7 +429,7 @@
    */
   function weaponFit(p, weapon) {
     const type = classOf(p);
-    const lvl = Math.max(1, (p && p.level) || 1);
+    const lvl = Tope.effLevel(p); // v3.232.0
     const w = weapon ? weapon.weight || 0 : 0;
     const heavy = w >= 4;
     const magicW = isMageWeapon(weapon);
@@ -437,7 +474,7 @@
   /** Poder mágico: los magos lo tienen más alto y crece más rápido; su arma de mago suma (v3.4: solo ellos la usan). */
   function spellPowerOf(p, weapon) {
     const type = classOf(p);
-    const lvl = Math.max(1, (p && p.level) || 1);
+    const lvl = Tope.effLevel(p); // v3.232.0
     // v3.183.0: Pedido de Anibal: las armaduras mágicas (túnicas, mantos) también suman poder mágico
     const armor = p && p.equipment && p.equipment.armor && A.Data ? A.Data.getById('armors', p.equipment.armor) : null;
     if (type === 'mage') return Math.floor(lvl / 2) + mageWeaponPower(weapon) + armorSpellPower(armor);
@@ -445,7 +482,7 @@
     return 0;
   }
   /** v3.183.0: poder mágico de una armadura mágica: +1, y +1 más cada 8 tiers (tier 8, 16 y 24). */
-  function armorSpellPower(a) { return a && a.magic ? (a.spellPower != null ? a.spellPower : 1 + Math.floor((a.tier || 1) / 8)) : 0; }
+  function armorSpellPower(a) { return a && a.magic ? (a.spellPower != null ? a.spellPower : 1 + Math.floor(Tope.lvOld(a.tier || 1) / 8)) : 0; }
 
   /**
    * v2.1: recuperación de maná. Solo los magos recuperan solos:
@@ -461,9 +498,9 @@
     const base = (race && race.manaRegen) || (type === 'mage' ? { turn: 1, win: 0.2 } : { turn: 0, win: 0 });
     // v2.2.1: con más nivel vuelve más maná por turno (+1 desde nivel 5, +2 desde nivel 9)
     const every = Balance_TUNE.mageRegenEvery;
-    const lvl = Math.min(Math.max(1, p.level || 1), base.upTo || Balance_TUNE.mageRegenUpTo || 99); // v3.12: deja de crecer en el 16 (el infernal, en el 20)
+    const lvl = Math.min(Tope.effLevel(p), base.upTo || Balance_TUNE.mageRegenUpTo || 99); // v3.12: deja de crecer en el 16 (el infernal, en el 20)
     const extra = every > 0 && (base.turn || 0) > 0 ? Math.floor((lvl - 1) / every) * (base.step || 1) : 0;
-    const high = (p.level || 1) >= (Balance_TUNE.mageWinFrom || 99);
+    const high = Tope.effLevel(p) >= (Balance_TUNE.mageWinFrom || 99);
     const win = high ? Math.max(Math.min(base.win || 0, 0.1), (base.win || 0) * (Balance_TUNE.mageWinHigh || 1)) : (base.win || 0); // (nunca menos del 10%)
     return { turn: (base.turn || 0) + extra, win };
   }
@@ -724,11 +761,11 @@
   // ---------- Mascota ----------
   const Pet = {
     /** Vida de la mascota según su nivel (antes del perfil de especie). */
-    hp(level) { return Math.round(16 + 6 * (Math.max(1, level) - 1)); },
+    hp(level) { return Math.round(16 + 6 * (Tope.lvOld(Math.max(1, level)) - 1)); }, // v3.232.0: en números viejos
     /** Daño promedio por golpe según nivel. */
-    dmg(level) { return 2.2 + 0.6 * (Math.max(1, level) - 1); },
-    attack(level) { return Math.max(1, level); },
-    armor(level) { return Math.floor((Math.max(1, level) - 1) / 3); },
+    dmg(level) { return 2.2 + 0.6 * (Tope.lvOld(Math.max(1, level)) - 1); },
+    attack(level) { return Math.max(1, Math.floor(Tope.lvOld(level || 1))); },
+    armor(level) { return Math.floor((Tope.lvOld(Math.max(1, level)) - 1) / 3); },
     /** XP para que la mascota suba de nivel (recibe la mitad de la XP del jugador). */
     xpToNext(level) { return Math.round(Progression.xpToNext(level) / 2); },
     MAX_FOOD: 18, // v3.30.0: si una criatura no tiene tamaño, aguanta como una mediana (antes todas tenían 10)
@@ -931,6 +968,8 @@
   };
 
   A.Balance = {
+    Tope,
+    get MAX_LEVEL() { return maxLevel(); }, // v3.232.0: 40 desde que se renumera el contenido
     PARTY,
     BOSS,
     PET_BOSS,
@@ -938,7 +977,6 @@
     NOHEAL_CUT,
     partyScale,
     partyShare,
-    MAX_LEVEL,
     CATEGORY,
     ELITE,
     RARITY,

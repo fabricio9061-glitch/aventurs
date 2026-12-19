@@ -1136,7 +1136,7 @@
   /** v3.12: cuánto aguanta el escudo de fe / campo de fuerza / escudo de monedas (por nivel y categoría). */
   function shieldOf(x) {
     const k = ({ weak: 0.5, normal: 0.75, strong: 1, boss: 1.5 })[x.category] || 0.75;
-    return Math.round((x.tier || 1) * k * (A.Ident ? A.Ident.shieldMult(x) : 1)); // v3.95.0: Gloria (Dios) lo duplica
+    return Math.round(A.Balance.Tope.lvOld(x.tier || 1) * k * (A.Ident ? A.Ident.shieldMult(x) : 1)); // v3.95.0: Gloria (Dios) lo duplica
   }
 
   /**
@@ -1202,7 +1202,7 @@
       if (pm.burnTouch) out.burn = Math.max(out.burn, pm.burnTouch);
     }
     if (has(target, 'cuerpo_hielo')) out.chill = 0.2;
-    if (has(target, 'espinas')) out.thorns = Math.max(1, Math.floor(t / 4));
+    if (has(target, 'espinas')) out.thorns = Math.max(1, Math.floor(A.Balance.Tope.lvOld(t) / 4)); // v3.232.0
     return out;
   }
 
@@ -1234,7 +1234,7 @@
   // ============================================================
 
   function saveDC(enemy, dcMod) {
-    const t = (enemy && enemy.tier) || 1;
+    const t = A.Balance.Tope.lvOld((enemy && enemy.tier) || 1); // v3.232.0: escala vieja
     let dc = 10 + Math.floor(t / 2);
     if (enemy && enemy.category === 'boss') dc += 2;
     if (enemy && enemy.elite) dc += 1;
@@ -1243,7 +1243,7 @@
 
   /** Valor de un estado según el tier (veneno 1..4 por turno, maldición 1..3). */
   function valueFor(type, tier, plus) {
-    const t = tier || 1;
+    const t = A.Balance && A.Balance.Tope ? A.Balance.Tope.lvOld(tier || 1) : (tier || 1); // v3.232.0: tope 40, cuenta en la escala vieja
     if (type === 'bleed' || type === 'poison' || type === 'fire') return 1 + Math.floor((t - 1) / 4) + (plus || 0);
     if (type === 'curse') return 1 + Math.floor(t / 5);
     if (type === 'exposed') return 2 + Math.floor(t / 10); // v3.46.1: −2 de defensa (−3 desde el nivel 10)

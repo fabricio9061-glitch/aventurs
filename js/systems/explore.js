@@ -86,7 +86,7 @@
   function statMod(stat, p, check, opts = {}) {
     p = p || player();
     if (!p) return 0;
-    const half = Math.floor((p.level || 1) / 2);
+    const half = Math.floor(A.Balance.Tope.effLevel(p) / 2); // v3.232.0
     const type = classOf(p);
     const st = p.stats || {};
     let mod = 0;
@@ -141,7 +141,7 @@
   function dcFor(check, tier) {
     if (!check) return 0;
     if (check.noTier) return check.dc || 10;
-    return (check.dc || 10) + Math.floor(((tier || 1) - 1) / 2);
+    return (check.dc || 10) + Math.floor((A.Balance.Tope.lvOld(tier || 1) - 1) / 2); // v3.232.0: escala vieja
   }
 
   /** Probabilidad (0..1) de pasar la tirada. El 20 siempre sale bien y el 1 siempre mal.

@@ -279,8 +279,8 @@
   // Cada pelea arranca llena; vuelve un poco al empezar cada turno tuyo. Las disciplinas la gastan
   // (lo mismo que su espera), así en las peleas largas el guerrero también se cansa.
   const ENERGY = { base: 8, perLevels: 4, regen: 1, regenEvery: 99 };
-  function energyMax(p) { const l = Math.max(1, (p && p.level) || 1); return ENERGY.base + Math.floor(l / ENERGY.perLevels); }
-  function energyRegen(p) { const l = Math.max(1, (p && p.level) || 1); return ENERGY.regen + Math.floor((l - 1) / ENERGY.regenEvery); }
+  function energyMax(p) { const l = A.Balance.Tope.effLevel(p); return ENERGY.base + Math.floor(l / ENERGY.perLevels); }
+  function energyRegen(p) { const l = A.Balance.Tope.effLevel(p); return ENERGY.regen + Math.floor((l - 1) / ENERGY.regenEvery); }
   function hasEnergy(p) { return !!(p && A.Balance && A.Balance.classOf(p) === 'warrior'); }
   function energyOf(c, p) { if (!c || !hasEnergy(p)) return 0; return c.energy == null ? energyMax(p) : c.energy; }
   function costOf(t) { return t ? (t.cost != null ? t.cost : t.cd || 0) : 0; }

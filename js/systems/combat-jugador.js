@@ -123,7 +123,7 @@
       // v3.11 (dossier): el Aullido de manada además llama a un lobo que pelea a tu lado unas rondas
       if (T.wolf) {
         const W = T.wolf;
-        const lv = Math.max(1, p.level || 1);
+        const lv = A.Balance.Tope.effLevel(p); // v3.232.0: nivel de fórmula
         const wolf = summonAlly(c, p, { kind: 'wolf', species: 'lobo', name: 'Lobo de la manada', hp: W.hp[b], damage: W.dmg[b], attack: W.prec + Math.floor(lv / 3), defense: W.def + Math.floor(lv / 2), attacks: W.attacks[b], speed: 12 });
         addLog(c, 'system', { text: `La manada responde: llega un lobo (${wolf.hp} de vida, ${wolf.damage}, ${wolf.attacksLeft} ataques).`, fx: { kind: 'summon', actor: allyKey(wolf) }, say: { text: `La manada responde al aullido: un lobo sale de entre las sombras y se pone a tu lado. Va a atacar ${wolf.attacksLeft} veces, desde la próxima ronda.`, tone: 'good' } });
       }

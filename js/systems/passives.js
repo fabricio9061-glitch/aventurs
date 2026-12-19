@@ -87,7 +87,7 @@
   /** v3.3: "una de cada 4 veces" si es exacto; si no, "el 40% de las veces". */
   const freqTxt = (x) => (x > 0 && Math.abs(1 / x - Math.round(1 / x)) < 0.01 ? `una de cada ${Math.round(1 / x)} veces` : `el ${pctTxt(x)} de las veces`);
 
-  const lvl = (p) => Math.max(1, (p && p.level) || 1);
+  const lvl = (p) => A.Balance.Tope.effLevel(p); // v3.232.0: nivel de fórmula (números viejos)
   const step = (p, every) => Math.floor((lvl(p) - 1) / every);
 
   // ---------- Textos (el {n} se completa según el nivel) ----------
@@ -229,7 +229,7 @@
   function precisionBonus(p) {
     if (has(p, 'ojo_certero')) return TUNE.certero.prec;
     // v3.1: el Goliat afina la puntería con los años
-    if (has(p, 'golpe_gigante') && TUNE.gigante.prec && Math.max(1, (p && p.level) || 1) >= TUNE.gigante.precLevel) return TUNE.gigante.prec;
+    if (has(p, 'golpe_gigante') && TUNE.gigante.prec && lvl(p) >= TUNE.gigante.precLevel) return TUNE.gigante.prec;
     return 0;
   }
   /** v2.2.1: armadura extra (Cuerpo de metal). */
@@ -239,7 +239,7 @@
     return Array.isArray(a) ? (a[band(p)] || 0) : (a || 0); // v3.11: por tramo (en los niveles altos, chapa más gruesa)
   }
   /** v3.1: blindaje del Robot al empezar cada pelea. */
-  function shieldOf(p) { return Math.max(1, (p && p.level) || 1) >= TUNE.metal.shieldLevel ? TUNE.metal.shield[1] : TUNE.metal.shield[0]; }
+  function shieldOf(p) { return lvl(p) >= TUNE.metal.shieldLevel ? TUNE.metal.shield[1] : TUNE.metal.shield[0]; }
   /** (hasta v3.10) blindaje que quedaba en la pelea: v3.11 ya no hay blindaje. */
   function shieldLeft() { return 0; }
   /** v3.1: lo que se usa una vez por pelea es de cada héroe (en grupo no se comparte). */

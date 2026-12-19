@@ -808,7 +808,7 @@
     const ic = (r, n) => (A.PowerArt && (r.kind === 'spell' || A.PowerArt.has(r.data.id)) ? A.PowerArt.html(r.data, n) : r.kind === 'spell' && A.ItemSprites ? A.ItemSprites.spellIcon(r.data, { size: n }) : U().icon(r.data.icon || 'swords', n));
     const objOf = (r) => { const q = r.trial && A.Quests ? A.Quests.get(r.trial) : null; return q && q.objectives && q.objectives[0] ? (q.objectives[0].text || '') : ''; };
     const items = rows.map((r) => {
-      const rankTxt = r.rank === 1 ? 'De nacimiento' : `Nivel ${r.rank}`;
+      const rankTxt = r.rank === 1 ? 'De nacimiento' : `Nivel ${A.Schools.levelOf(r.rank)}`;
       let meta = '';
       if (r.kind === 'spell') {
         const cost = A.Passives && A.Passives.spellCost ? A.Passives.spellCost(p, r.data) : r.data.manaCost;
@@ -825,7 +825,7 @@
         if (!canPay) state = 'money';
         action = `<span class="pk-price">${U().price(r.price, 18)}</span><button class="btn-primary" data-school-learn="${U().esc(r.id)}" ${canPay ? '' : 'disabled'}>${canPay ? 'Aprender' : 'No te alcanza'}</button>`;
         stateText = '';
-      } else if (r.state === 'level') { action = `<span class="pk-done is-off">${U().icon('lock', 16)} Se abre en el nivel ${r.rank} (tenés ${p.level || 1})</span>`; stateText = `Nivel ${r.rank}`; }
+      } else if (r.state === 'level') { action = `<span class="pk-done is-off">${U().icon('lock', 16)} Se abre en el nivel ${A.Schools.levelOf(r.rank)} (tenés ${p.level || 1})</span>`; stateText = `Nivel ${A.Schools.levelOf(r.rank)}`; }
       else if (r.state === 'trial') { action = `<button class="btn-primary" data-npc2-tab="talk">Pedir la prueba</button>`; stateText = 'Prueba'; }
       else if (r.state === 'doing') { action = `<span class="pk-done">${U().icon('hourglass', 16)} Prueba en curso</span>`; stateText = 'En curso'; }
       else if (r.state === 'ready') { action = `<button class="btn-primary" data-npc2-tab="talk">Entregar la prueba</button>`; stateText = '¡Lista!'; }

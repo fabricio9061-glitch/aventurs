@@ -213,7 +213,7 @@
   function maxFoodFor(p) {
     const d = dietOf(p);
     const base = d.stomach || 20;
-    const lvl = Math.max(1, (p && p.level) || 1);
+    const lvl = A.Balance && A.Balance.Tope ? A.Balance.Tope.effLevel(p) : Math.max(1, (p && p.level) || 1); // v3.232.0
     return base + Math.floor((lvl - 1) / STOMACH_PER_LEVELS);
   }
   /** Pone la comida máxima que le toca (al cargar, al subir de nivel). Devuelve cuánto creció. */

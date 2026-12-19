@@ -51,7 +51,8 @@
     if (spell.fromScroll && (p.level || 1) < (spell.tier || 1)) return { ok: false, why: `Necesitás nivel ${spell.tier} para aprenderlo.`, level: spell.tier };
     // v3.13: los de escuela los enseña tu maestro (nivel 5) o su prueba (nivel 9)
     if (spell.schoolRank) {
-      if ((p.level || 1) < spell.schoolRank) return { ok: false, why: `Necesitás nivel ${spell.schoolRank} para aprenderlo.`, level: spell.schoolRank };
+      const need = A.Schools && A.Schools.levelOf ? A.Schools.levelOf(spell.schoolRank) : spell.schoolRank; // v3.232.0
+      if ((p.level || 1) < need) return { ok: false, why: `Necesitás nivel ${need} para aprenderlo.`, level: need };
       return { ok: false, why: 'Lo enseña el maestro de tu escuela.', school: true };
     }
     return { ok: true, why: '' };

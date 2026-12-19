@@ -281,7 +281,7 @@
         const te = TAG_EFFECTS[tag];
         const chance = TAG_EFFECT_CHANCE * (venom && te && te.type === 'poison' ? 1.4 : 1);
         if (te && Math.random() < chance) {
-          inflict(c, victim, te.type, { turns: te.turns, value: 1 + Math.floor(((enemy.tier || 1) - 1) / 3), source: enemy.id });
+          inflict(c, victim, te.type, { turns: te.turns, value: 1 + Math.floor((A.Balance.Tope.lvOld(enemy.tier || 1) - 1) / 3), source: enemy.id });
           break;
         }
       }
