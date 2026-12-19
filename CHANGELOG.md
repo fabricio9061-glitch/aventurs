@@ -8,6 +8,10 @@ Anibal: "puede ser que hayas achicado el campo para poner lo de las rondas? lo h
 
 - La **barra de turnos** ahora va **encima del escenario**, arriba a la izquierda, y ya no le quita lugar. El campo de pelea vuelve a ser alto (un poco más que antes de la barra).
 - Anibal: "cada ataque debería salir en la ronda". Si una criatura ataca varias veces en su turno (las cabezas de la Hidra, o una habilidad de varios golpes como las Tres mordidas), en la barra sale **una carita por cada ataque**, con su número (1, 2, 3...).
+## 3.252.0
+- Pedido de Anibal: se saca la aguja ("no es fiel a D&D"). Atacar, las técnicas y los hechizos vuelven a ser con dados nomás, como antes.
+- Pedido de Anibal: se saca Apuntar (costado, cabeza, patas): siempre pegás el golpe de siempre.
+- Pedido de Anibal: se saca el botón Cubrirse de la pelea.
 
 ## 3.251.0
 
