@@ -48,6 +48,7 @@
   ];
   const BEAST = { vital: 'Cabeza', freno: 'Patas', fx: 'prone', lado: 'Costado' };
   const FX_WORD = { prone: 'la derriba', slow: 'la vuelve lenta', weak: 'la debilita' };
+  const FX_SHORT = { prone: 'derriba', slow: 'frena', weak: 'debilita' };
   const FX_SAY = { prone: 'cae al suelo', slow: 'queda lenta', weak: 'queda débil' };
 
   function bodyOf(e) {
@@ -60,8 +61,8 @@
     const b = bodyOf(e);
     return [
       { id: 'lado', name: b.lado, hint: 'Normal', title: `${b.lado}: el golpe de siempre.` },
-      { id: 'vital', name: b.vital, hint: '−3 acierto · +35%', title: `${b.vital}: cuesta más acertar (−3), pero pega 35% más.` },
-      { id: 'freno', name: b.freno, hint: `−20% · ${FX_WORD[b.fx]}`, title: `${b.freno}: pega 20% menos, pero ${FX_WORD[b.fx]} un turno.` },
+      { id: 'vital', name: b.vital, hint: 'Difícil · +35%', title: `${b.vital}: cuesta más acertar (−3), pero pega 35% más.` },
+      { id: 'freno', name: b.freno, hint: `−20% · ${FX_SHORT[b.fx]}`, title: `${b.freno}: pega 20% menos, pero ${FX_WORD[b.fx]} un turno.` },
     ];
   }
 

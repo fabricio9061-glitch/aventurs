@@ -10,6 +10,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - **Leer al enemigo:** cada criatura muestra en su tarjeta lo que va a hacer en su turno (atacar, curarse, llamar ayuda, un aliento a todos...) y lo cumple. Si la aturdís, se le corta el plan. Botón nuevo **Cubrirse**: gastás el turno y hasta tu próximo turno los golpes te pegan la mitad.
   - **Puntos débiles:** al lado de Atacar elegís dónde pegar (teclas **Q, W, E**). Lo vital (cabeza, núcleo, ojo...) cuesta 3 más acertar pero pega 35% más; lo que la frena (patas, alas, engranajes...) pega 20% menos pero la deja derribada, lenta o débil un turno. Cada tipo de criatura tiene los suyos.
 - Nada queda encima de otra cosa: la aguja y el aviso de cubrirse salen en el lugar de la barra de botones, y lo que va a hacer cada criatura va adentro de su tarjeta.
+- Con el mismo marco de madera y bronce que la barra: la aguja tiene riel dorado y puntas, el aviso de cubrirse trae un escudo y un reloj que se llena hasta la marca dorada al mismo tiempo que se cierra el anillo, y "Apuntar" tiene un dibujito por cada punto.
 - En grupo, cada uno frena la aguja y el anillo en su compu. **Actualicen todos (F5).**
 
 ## 3.242.0

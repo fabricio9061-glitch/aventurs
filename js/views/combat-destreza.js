@@ -25,6 +25,7 @@
   let seen = null;      // última llegada que ya se mostró
   let watch = null;
 
+  function icon(name, size) { return A.ItemSprites && A.ItemSprites.icon ? A.ItemSprites.icon(name, { size }) : ''; }
   function esc(s) { return A.Utils.escapeHtml(String(s == null ? '' : s)); }
   function now() { return performance.now(); }
   function me() { return A.State.me ? A.State.me() : A.State.player; }
@@ -68,11 +69,12 @@
     if (!target || !A.Combat.aimsFor) return '';
     const sel = currentAim();
     const keys = ['Q', 'W', 'E'];
+    const ics = { lado: 'shield', vital: 'target', freno: 'boot' };
     const chips = A.Combat.aimsFor(target).map((a, i) => `
       <button type="button" class="dx-aim ${a.id === sel ? 'is-on' : ''} is-${a.id}" data-dx-aim="${a.id}" title="${esc(a.title)} (tecla ${keys[i]})" ${off ? 'disabled' : ''}>
-        <kbd>${keys[i]}</kbd><b>${esc(a.name)}</b><small>${esc(a.hint)}</small>
+        <span class="dx-aim-ic">${icon(ics[a.id], 16)}</span><b>${esc(a.name)}</b><small>${esc(a.hint)}</small><kbd>${keys[i]}</kbd>
       </button>`).join('');
-    return `<div class="dx-aimsel" role="group" aria-label="Dónde pegar">${chips}</div>`;
+    return `<div class="dx-aimsel" role="group" aria-label="Dónde pegar"><span class="dx-aim-title">Apuntar</span>${chips}</div>`;
   }
 
   // ---------- A. Golpe a tiempo ----------
@@ -86,12 +88,23 @@
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const el = document.createElement('div');
     el.className = 'dx-bar-wrap';
+    const g = GOLD * 100, gr = GREEN * 100;
     el.innerHTML = `
-      <div class="dx-bar-tip">Apretá <kbd>ESPACIO</kbd> (o hacé clic) cuando la aguja pase por el dorado</div>
-      <div class="dx-bar" style="--gold:${GOLD * 200}%;--green:${GREEN * 200}%">
-        <i class="dx-z is-green"></i><i class="dx-z is-gold"></i><span class="dx-needle"></span>
+      <div class="dx-panel-head">${icon('swords', 18)}<b>Golpe a tiempo</b><span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando la aguja pase por el dorado</span></div>
+      <div class="dx-rail">
+        <span class="dx-cap is-l"></span>
+        <div class="dx-bar" style="--gold:${g * 2}%;--green:${gr * 2}%">
+          <i class="dx-z is-green"></i><i class="dx-z is-gold"></i>
+          <i class="dx-ticks"></i>
+          <span class="dx-needle"><i></i></span>
+        </div>
+        <span class="dx-cap is-r"></span>
       </div>
-      <div class="dx-bar-legend"><span>roce −20%</span><span>normal</span><span class="is-gold">¡certero! +25%</span><span>normal</span><span>roce −20%</span></div>`;
+      <div class="dx-bar-legend">
+        <span style="left:${(50 - gr) / 2}%">Roce −20%</span><span style="left:${50 - (gr + g) / 2}%">Normal</span>
+        <span class="is-gold" style="left:50%">¡Certero! +25%</span>
+        <span style="left:${50 + (gr + g) / 2}%">Normal</span><span style="left:${100 - (50 - gr) / 2}%">Roce −20%</span>
+      </div>`;
     document.body.appendChild(el);
     placeOver(el, row, 0);
     const needle = el.querySelector('.dx-needle');
@@ -129,7 +142,7 @@
     const area = inc.hids.length > 1;
     const el = document.createElement('div');
     el.className = 'dx-ring-wrap';
-    el.innerHTML = '<i class="dx-ring-goal"></i><i class="dx-ring"></i>';
+    el.innerHTML = '<i class="dx-ring-glow"></i><i class="dx-ring-goal"></i><i class="dx-ring"></i>';
     document.body.appendChild(el);
     if (sp) placeOver(el, sp, 6);
     el.style.setProperty('--ms', `${inc.ms}ms`);
@@ -139,16 +152,21 @@
       prompt.className = 'dx-guard';
       const who = esc(foe ? foe.displayName : 'La criatura');
       const what = inc.name && inc.name !== 'Ataque' ? `: ${esc(inc.name)}` : '';
-      prompt.innerHTML = `<b>¡${who} ${area ? 'ataca a todos' : 'te ataca'}${what}!</b>
-        <span>Apretá <kbd>ESPACIO</kbd> (o hacé clic acá) cuando el anillo rojo toque el dorado</span>
-        <small>justo: parada${inc.melee ? ' y contragolpe' : ''} (−50%) · cerca: −25% · tarde o antes: daño entero</small>`;
+      prompt.innerHTML = `
+        <span class="dx-guard-ic">${icon('shield', 34)}</span>
+        <div class="dx-guard-txt">
+          <b>¡${who} ${area ? 'ataca a todos' : 'te ataca'}${what}!</b>
+          <span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando el anillo rojo toque el dorado</span>
+          <div class="dx-guard-meter" style="--ms:${inc.ms}ms"><i></i><u></u></div>
+          <small><em>Justo:</em> parada${inc.melee ? ' y contragolpe' : ''} −50% · <em>Cerca:</em> −25% · <em>Antes o tarde:</em> daño entero</small>
+        </div>`;
       document.body.appendChild(prompt);
       placeOver(prompt, row, 0);
       prompt.addEventListener('pointerdown', (ev) => { ev.preventDefault(); pressRing(); });
     }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     ring = { id: inc.id, el, prompt, t0: now(), ms: inc.ms, pressed: false };
-    requestAnimationFrame(() => el.classList.add('is-closing'));
+    requestAnimationFrame(() => { el.classList.add('is-closing'); if (prompt) prompt.classList.add('is-closing'); });
     ring.timer = setTimeout(() => { if (ring && ring.id === inc.id && !ring.pressed) { flash('Muy tarde', 'is-red', sp); hideRing(); } }, inc.ms + GOOD_MS);
   }
   function hideRing() {
