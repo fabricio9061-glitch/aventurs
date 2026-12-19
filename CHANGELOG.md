@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.256.0
+
+Anibal: "al hacer click sobre estos números que te diga el daño, por ejemplo de 2 a 12", "que te dé el promedio" y "también al hacer click en un buff o debuff que explique qué hace".
+
+- **Al pasar el mouse o hacer clic sobre un daño con dados** (2d6+5 en tu ficha, en las criaturas, en los objetos, en la pelea) sale un cartelito: "7 a 17 de daño · promedio 12".
+- **Al pasar el mouse o hacer clic en una chapita de mejora o de mal** (Fuerza, Veneno, Derribado...) te explica qué hace y cuántos turnos le quedan. Las mejoras ahora dicen qué suben (antes decía solo "Fuerza"; ahora "+2 de daño y +1 de precisión").
+
 ## 3.251.0
 
 Anibal: "la hidra casi no me golpeó, yo tengo una defensa de 25" y "no solo los jefes, debe pasar lo mismo con las demás criaturas".
