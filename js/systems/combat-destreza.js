@@ -113,9 +113,14 @@
   // ------------------------------------------------------------
   // B. Cubrirse a tiempo (y la acción Cubrirse)
   // ------------------------------------------------------------
-  const GUARD_MS = 1100;       // lo que tarda el anillo en cerrarse
-  const GRACE_SOLO = 160;      // un poquito más, por si apretaste justo al final
-  const GRACE_PARTY = 800;     // en grupo, lo que tarda el aviso en ir y volver
+  // v3.245.0: el anillo lo maneja la pantalla de cada héroe: espera a que termine lo anterior, avisa
+  // "se prepara", cierra el anillo y responde (apretó o se le pasó). La criatura actúa apenas
+  // responden todos; si alguien no responde (otra pestaña, se cortó), a los segundos de FAILSAFE.
+  // v3.245.0, pedido de Anibal: "es muy fácil parar los golpes, casi nunca me pegan": el anillo queda apagado
+  const RING_ON = false;
+  const GUARD_MS = 1400;       // lo que tarda el anillo en cerrarse
+  const FAILSAFE_SOLO = 6000;
+  const FAILSAFE_PARTY = 7500;
   const GUARD = { perfect: 0.5, good: 0.75 };
   let pending = null;          // { id, run }
 
@@ -123,15 +128,17 @@
   function incomingStart(c, enemy, target, run) {
     c.incoming = null;
     pending = null;
+    if (!RING_ON) return 0;
     const it = enemy && enemy._intent;
-    if (!it || !it.hurts || enemy.submerged || !target) return 0;
-    const heroes = C.heroesOf ? C.heroesOf(c).filter((h) => h.hp > 0) : [target];
+    if (!it || !(it.hurts || it.resist) || enemy.submerged || !target) return 0;
+    const out = C.outHids ? C.outHids(c) : [];
+    const heroes = (C.heroesOf ? C.heroesOf(c) : [target]).filter((h) => h.hp > 0 && !out.includes(hidOf(h)));
     const hids = (it.hurts === 2 ? heroes : [target]).map(hidOf);
     if (!hids.length) return 0;
     const id = `${c.round}:${c.currentActorIdx}:${enemy.instanceId}`;
-    c.incoming = { id, enemy: enemy.instanceId, hids, ms: GUARD_MS, melee: !!it.melee, name: it.name, q: {}, said: {}, back: {} };
+    c.incoming = { id, enemy: enemy.instanceId, hids, ms: GUARD_MS, melee: !!it.melee, area: it.hurts === 2, resist: !it.hurts && !!it.resist, name: it.name, q: {}, said: {}, back: {} };
     pending = { id, run };
-    return GUARD_MS + (c.party ? GRACE_PARTY : GRACE_SOLO);
+    return c.party ? FAILSAFE_PARTY : FAILSAFE_SOLO;
   }
   /** Corre el turno de la criatura una sola vez (por el reloj o porque ya respondieron todos). */
   function incomingRun(c, id) {
@@ -156,8 +163,9 @@
   }
 
   /** Cuánto del golpe le llega al héroe de turno (Cubrirse y el anillo). Dice una vez qué pasó. */
-  function guardCut(c, enemy, p, dmg) {
+  function guardCut(c, enemy, p, dmg, o) {
     if (!c || !p || !(dmg > 0)) return dmg;
+    if (o && o.pet && !(c.incoming && c.incoming.area)) return dmg; // a la mascota solo la cubrís en los ataques a todos
     const hid = hidOf(p);
     let m = 1;
     const covered = !!(c.cover && c.cover[hid] != null);
@@ -171,7 +179,8 @@
     if (!inc || !inc.said[key]) {
       if (inc) inc.said[key] = true;
       const parts = [];
-      if (q === 'perfect') parts.push('¡Parada perfecta!');
+      if (o && o.pet) parts.push(`Cubrís a ${p.pet ? p.pet.name : 'tu mascota'}.`);
+      else if (q === 'perfect') parts.push('¡Parada perfecta!');
       else if (q === 'good') parts.push('Te cubrís a tiempo.');
       if (covered) parts.push('Estabas cubierto.');
       addLog(c, 'system', {
@@ -180,6 +189,23 @@
       });
     }
     return out;
+  }
+
+  /** v3.245.0: ¿apretó a tiempo contra una habilidad que se resiste? Devuelve perfect | good | null y lo dice. */
+  function guardSave(c, enemy, p) {
+    const inc = c && c.incoming;
+    if (!inc || !enemy || !p || inc.enemy !== enemy.instanceId) return null;
+    const hid = hidOf(p);
+    const q = inc.q[hid];
+    if (!GUARD[q]) return null;
+    if (!inc.said[`save:${hid}`]) {
+      inc.said[`save:${hid}`] = true;
+      addLog(c, 'system', {
+        text: `${c.party ? `${p.name}: ` : ''}${q === 'perfect' ? '¡Justo a tiempo! La resistís seguro.' : 'A tiempo: tirás dos dados y te quedás con el mejor.'}`,
+        fx: { kind: 'buff', target: 'player', label: q === 'perfect' ? '¡Resistís!' : 'A tiempo', icon: 'shield' },
+      });
+    }
+    return q;
   }
 
   /** Parada perfecta contra un golpe cuerpo a cuerpo: devolvés un golpe (una vez por turno de la criatura). */
@@ -212,6 +238,6 @@
 
   function aimName(e, aim) { const b = bodyOf(e); return (b[aim] || aim).toLowerCase(); }
 
-  Object.assign(C, { aimName, strikeMods, afterAimHit, refreshIntents, dropIntent, incomingStart, incomingRun, guardCut, maybeRiposte, uncover });
+  Object.assign(C, { guardSave, aimName, strikeMods, afterAimHit, refreshIntents, dropIntent, incomingStart, incomingRun, guardCut, maybeRiposte, uncover });
   A.Destreza = { AIM, TIMING, GUARD, GUARD_MS, aimsFor, bodyOf, playerGuard, playerCover, isCovered };
 })(window.Aventurs);
