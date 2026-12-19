@@ -504,8 +504,18 @@
       if (revealedLog(c).length < (c.log || []).length) return; // todavía rueda un dado
       const q = queuedAction;
       queuedAction = null;
-      if (q === 'attack') A.Combat.playerAttack();
+      if (q === 'attack') strikeNow(false);
     }, 150);
+  }
+
+  /** v3.243.0: atacar pasa por la aguja (golpe a tiempo) y lleva dónde pegás. */
+  function strikeNow(power) {
+    if (A.DexUI && A.DexUI.busy()) return;
+    const go = (timing) => {
+      const o = { aim: A.DexUI ? A.DexUI.currentAim() : 'lado', timing };
+      if (power) { if (A.Combat.playerPowerAttack) A.Combat.playerPowerAttack(o); } else A.Combat.playerAttack(o);
+    };
+    if (A.DexUI) A.DexUI.strike(go); else go('green');
   }
 
   // ============================================================
@@ -884,6 +894,7 @@
             </div>
             ${sub}
             <div class="cb-stats">${u.stats.join('')}</div>
+            ${u.intent || ''}
           </div>
         </div>
         ${u.dead ? `<div class="cb-dead-tag ${u.deadTag ? 'is-left' : ''}">${esc(u.deadTag || 'Caído')}</div>` : ''}
@@ -928,7 +939,7 @@
       dead: !!(o.gone || o.fled || o.yielded), deadTag: o.yielded ? 'Se rindió' : o.fled ? 'Huyó' : o.gone ? 'Se fue' : '',
       ko: !o.gone && !o.fled && !o.yielded && hp <= 0 && !!c.party,
       name: p.name, title: `${p.name} · ${race ? race.name : ''} de nivel ${p.level}${o.ally ? ' (tu compañero)' : ''}`,
-      badges: `${o.ally ? `<span class="cb-badge is-ally" title="Tu compañero">${c && c.duel ? 'Equipo' : 'Aliado'}</span>` : ''}${shieldBadge}${raceBadge}${blessBadge}<span class="cb-badge is-gold">Nv ${p.level}</span>`,
+      badges: `${o.ally ? `<span class="cb-badge is-ally" title="Tu compañero">${c && c.duel ? 'Equipo' : 'Aliado'}</span>` : ''}${c && !c.result && A.Destreza && A.Destreza.isCovered(c, p) ? `<span class="cb-badge is-cover" title="Cubierto: hasta su próximo turno, los golpes le pegan la mitad">${icon('shield', 12)}Cubierto</span>` : ''}${shieldBadge}${raceBadge}${blessBadge}<span class="cb-badge is-gold">Nv ${p.level}</span>`,
       sprite: A.Sprites ? A.Sprites.heroFor(p, { size: 128 }) : '',
       lk: A.Oficios && A.Oficios.frameCls ? A.Oficios.frameCls(p) : '', // v3.21.8: su marco
       hp, hpMax: p.maxHp, barCls: 'bar-hp',
@@ -1024,7 +1035,9 @@
     const fx = mods(e);
     // v2.5: envalentonado (+daño) o con miedo (-daño): se suma al dado ("2d4+1" -> "2d4+2")
     const dmgTxt = withFlat(String(e.damage || '1d3').replace(/\s+/g, ''), -(fx.damagePenalty || 0));
+    const intent = !dead && !o.arm ? intentHtml(e, dmgTxt) : '';
     return unitCard({
+      intent,
       kind: `${e.submerged ? 'enemy is-submerged' : 'enemy'}${o.arm ? ' is-arm' : ''}${o.lair ? ' is-lair-boss' : ''}${A.BossStage ? A.BossStage.unitCls(A.State.combat, e) : ''}`,
       key, targetId: e.instanceId, clickable: !e.submerged, i: idx + 2, d: o.d,
       cat, elite: !!e.elite, isTarget: isTarget && !dead, isActive, dead, vanish: o.vanish,
@@ -1049,6 +1062,19 @@
         stat('VEL', e.speed || 10, 'Velocidad: el más rápido actúa primero'),
       ],
     });
+  }
+
+  /** v3.243.0: lo que va a hacer en su turno (Leer al enemigo). Va adentro de la tarjeta: no tapa nada. */
+  function intentHtml(e, dmgTxt) {
+    const it = e._intent;
+    const c = A.State.combat;
+    if (!it || !c || c.result || e.submerged) return '<div class="cb-intent is-empty" aria-hidden="true"></div>';
+    const hurt = it.hurts > 0 || it.kind === 'attack';
+    const cls = hurt ? (it.hurts === 2 ? 'is-area' : 'is-hurt') : /cura/.test(it.what) ? 'is-heal' : 'is-other';
+    const ic = hurt ? (it.hurts === 2 ? 'fire' : 'swords') : /cura/.test(it.what) ? 'heart' : /llama/.test(it.what) ? 'skulls' : /cubre/.test(it.what) ? 'shield' : 'spark';
+    const what = it.kind === 'attack' ? dmgTxt : it.what;
+    const tip = `En su turno: ${it.name}${what ? ` (${what})` : ''}.${hurt ? ' Si te toca a vos, cubrite a tiempo con ESPACIO.' : ''} Si la aturdís, se le corta el plan.`;
+    return `<div class="cb-intent ${cls}${it.big ? ' is-big' : ''}" title="${esc(tip)}">${icon(ic, 12)}<b>${esc(it.name)}</b>${what ? `<i>${esc(what)}</i>` : ''}</div>`;
   }
 
   /** Lo que tenés que sacar en el D20 para pegarle (con tu ataque). */
@@ -1224,6 +1250,7 @@
             hint: need != null ? `Acierto ${hit != null ? `${Math.round(hit * 100)}% ` : ''}(${need}+)` : '',
             hint2: dmgRange ? `Daño ${rangeTxt(dmgRange)}` : '',
           })}
+          ${target && A.DexUI ? A.DexUI.aimHtml(target, false) : ''}
           ${power ? btn('power', icon('swords', 32), 'Golpe fuerte', {
             cls: power.ready ? 'is-power' : '',
             disabled: off || !power.ready,
@@ -1279,6 +1306,12 @@
             hint: tame.chance != null ? `${tame.chance}% de lograrlo` : 'no se puede',
             attrs: `data-tame-instance-id="${esc(tame.instanceId || '')}"`,
           }) : ''}
+          ${btn('cover', icon('shield', 32), 'Cubrirse', {
+            disabled: off,
+            title: 'Gastás el turno en cubrirte: hasta tu próximo turno, los golpes te pegan la mitad',
+            hint: 'Mitad de daño',
+            hint2: 'Hasta tu turno',
+          })}
           ${c.duel ? btn('flee', icon('flag', 32) || icon('boot', 32), 'Rendirse', {
             disabled: off,
             cls: 'is-yield',
@@ -1420,7 +1453,7 @@
     if (entry.dmg != null && (entry.dmg > 0 || entry.rawDmg > 0) && (entry.result === 'hit' || entry.result === 'crit' || (entry.fx && entry.fx.kind === 'spell'))) {
       const dice = entry.damageDice ? `<span class="dice-pill" title="Dado de daño">${esc(String(entry.damageDice).replace(/\s+/g, ''))}</span>` : '';
       // v3.11: lo que suman las pasivas después del dado (instinto, descarga, embestida, llama, Frenesí...)
-      const extras = (entry.extras || []).map((x) => `<span class="dice-pill is-extra">+${x.n} ${esc(x.label)}</span>`).join('');
+      const extras = (entry.extras || []).map((x) => `<span class="dice-pill is-extra${x.n < 0 ? ' is-minus' : ''}">${x.n < 0 ? '−' + (-x.n) : '+' + x.n} ${esc(x.label)}</span>`).join('');
       const blocked = entry.targetArmor && entry.rawDmg != null && entry.targetArmor >= entry.rawDmg;
       const arm = entry.targetArmor && entry.rawDmg != null
         ? `<span class="cb-r is-dim" title="${esc(`${entry.rawDmg} menos ${entry.targetArmor} de armadura${blocked ? (entry.dmg > 0 ? (entry.fx && entry.fx.kind === 'spell' ? ': la magia hace al menos 1' : ': mínimo 1 por crítico') : ': la armadura lo para') : ''}`)}">${entry.rawDmg} − ${entry.targetArmor} arm.</span>` : '';
@@ -1981,6 +2014,10 @@
     }
     const watchEl = ev.target.closest ? ev.target.closest('[data-fled-watch]') : null;
     if (watchEl && mainEl.contains(watchEl)) { watchEl.closest('.cb-fled-row').classList.add('is-watching'); return; }
+    // v3.243.0: dónde pegar
+    const aimEl = ev.target.closest ? ev.target.closest('[data-dx-aim]') : null;
+    if (aimEl && mainEl.contains(aimEl)) { if (!aimEl.disabled && A.DexUI) { A.DexUI.setAim(aimEl.dataset.dxAim); render(); } return; }
+    if (A.DexUI && A.DexUI.busy()) return; // la aguja está corriendo
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
       if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);
@@ -1994,6 +2031,7 @@
   function onKey(ev) {
     if (!mainEl || !mainEl.isConnected || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
     if (!/^[1-9]$/.test(ev.key)) return;
+    if (A.DexUI && A.DexUI.busy()) return;
     const t = ev.target;
     if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
     if (document.querySelector('.modal-overlay')) return;
@@ -2018,17 +2056,20 @@
     const c = A.State.combat;
     if (action === 'attack') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
-      if (ready) A.Combat.playerAttack();
+      if (ready) strikeNow(false);
       else { queuedAction = queuedAction === 'attack' ? null : 'attack'; render(); }
     } else if (action === 'power') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
-      if (ready && A.Combat.playerPowerAttack) A.Combat.playerPowerAttack();
+      if (ready && A.Combat.playerPowerAttack) strikeNow(true);
     } else if (action === 'technique') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
       if (ready && A.Combat.playerTechnique) A.Combat.playerTechnique();
     } else if (action === 'techs') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
       if (ready) A.State.openModal('combat-tech'); // v3.13
+    } else if (action === 'cover') {
+      const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
+      if (ready && A.Combat.playerCover) A.Combat.playerCover(); // v3.243.0
     } else if (action === 'flee') A.Combat.playerFlee();
     else if (action === 'spell') A.State.openModal('combat-spell');
     else if (action === 'item') A.State.openModal('combat-item');
@@ -2090,6 +2131,7 @@
     mainEl.removeEventListener('change', onChange);
     mainEl.removeEventListener('toggle', onTechToggle, true);
     document.removeEventListener('keydown', onKey);
+    if (A.DexUI) A.DexUI.detach();
   }
 
   function onTechToggle(ev) {
@@ -2109,6 +2151,7 @@
         mainEl.addEventListener('change', onChange);
         mainEl.addEventListener('toggle', onTechToggle, true);
         document.addEventListener('keydown', onKey);
+        if (A.DexUI) A.DexUI.attach(); // v3.243.0: aguja, anillo y puntos débiles
       }
       if (Fx()) Fx().mount(container, { rerender: render });
       window.removeEventListener('resize', onResize);

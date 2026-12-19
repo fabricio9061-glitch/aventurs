@@ -1,0 +1,245 @@
+/* ============================================================
+   Aventurs — Pelea: lo que se ve de la destreza (v3.243.0)
+   La aguja del golpe a tiempo, el anillo de cubrirse a tiempo y los botones de dónde pegar.
+   Las reglas están en js/systems/combat-destreza.js.
+
+   Para que nada quede encima de otra cosa: la aguja y el aviso de cubrirse ocupan el lugar de
+   la barra de botones (que en ese momento no se puede usar); el anillo rodea al héroe; los
+   puntos débiles son una columnita dentro de la barra, al lado de Atacar.
+   ============================================================ */
+
+(function (A) {
+  'use strict';
+
+  const SWEEP = 1200;     // ms de un lado al otro y vuelta
+  const AUTO = 2400;      // si no frenás, queda un golpe normal
+  const GOLD = 0.065;     // mitad del ancho del dorado (de 0 a 1)
+  const GREEN = 0.25;     // mitad del ancho del verde
+  const PERFECT_MS = 120; // anillo: tan cerca del final para la parada perfecta
+  const GOOD_MS = 300;
+
+  let aimSel = 'lado';
+  let aimCombat = null;
+  let bar = null;       // { el, t0, raf, done }
+  let ring = null;      // { id, el, prompt, t0, ms, pressed }
+  let seen = null;      // última llegada que ya se mostró
+  let watch = null;
+
+  function icon(name, size) { return A.ItemSprites && A.ItemSprites.icon ? A.ItemSprites.icon(name, { size }) : ''; }
+  function esc(s) { return A.Utils.escapeHtml(String(s == null ? '' : s)); }
+  function now() { return performance.now(); }
+  function me() { return A.State.me ? A.State.me() : A.State.player; }
+  function localHid() { return A.State.hidOf ? A.State.hidOf(me()) : 'me'; }
+  function rowEl() { return document.querySelector('.combat-view .cb-actions > .cb-action-row'); }
+  function heroSpriteEl(c) {
+    const key = c && c.party ? `hero:${localHid()}` : 'player';
+    return document.querySelector(`.combat-view .cb-unit[data-fx-key="${key}"] .cb-sprite`);
+  }
+  function placeOver(el, target, pad) {
+    const r = target.getBoundingClientRect();
+    const p = pad || 0;
+    el.style.left = `${Math.round(r.left - p)}px`;
+    el.style.top = `${Math.round(r.top - p)}px`;
+    el.style.width = `${Math.round(r.width + p * 2)}px`;
+    el.style.height = `${Math.round(r.height + p * 2)}px`;
+  }
+  function flash(text, cls, near) {
+    const el = document.createElement('div');
+    el.className = `dx-flash ${cls || ''}`;
+    el.textContent = text;
+    document.body.appendChild(el);
+    const t = near || rowEl();
+    if (t) {
+      const r = t.getBoundingClientRect();
+      el.style.left = `${Math.round(r.left + r.width / 2)}px`;
+      el.style.top = `${Math.round(r.top + (near ? r.height * 0.25 : 0))}px`;
+    }
+    setTimeout(() => el.remove(), 900);
+  }
+
+  // ---------- D. Dónde pegar ----------
+  function currentAim() {
+    const c = A.State.combat;
+    if (!c || c.id !== aimCombat) { aimCombat = c ? c.id : null; aimSel = 'lado'; }
+    return aimSel;
+  }
+  function setAim(id) { currentAim(); if (A.Destreza && A.Destreza.AIM[id]) aimSel = id; }
+  /** La columnita de dónde pegar (va adentro de la barra, al lado de Atacar). */
+  function aimHtml(target, off) {
+    if (!target || !A.Combat.aimsFor) return '';
+    const sel = currentAim();
+    const keys = ['Q', 'W', 'E'];
+    const ics = { lado: 'shield', vital: 'target', freno: 'boot' };
+    const chips = A.Combat.aimsFor(target).map((a, i) => `
+      <button type="button" class="dx-aim ${a.id === sel ? 'is-on' : ''} is-${a.id}" data-dx-aim="${a.id}" title="${esc(a.title)} (tecla ${keys[i]})" ${off ? 'disabled' : ''}>
+        <span class="dx-aim-ic">${icon(ics[a.id], 16)}</span><b>${esc(a.name)}</b><small>${esc(a.hint)}</small><kbd>${keys[i]}</kbd>
+      </button>`).join('');
+    return `<div class="dx-aimsel" role="group" aria-label="Dónde pegar"><span class="dx-aim-title">Apuntar</span>${chips}</div>`;
+  }
+
+  // ---------- A. Golpe a tiempo ----------
+  function posAt(t) { const ph = (t % SWEEP) / SWEEP; return ph < 0.5 ? ph * 2 : 2 - ph * 2; }
+  function zoneOf(pos) { const d = Math.abs(pos - 0.5); return d <= GOLD ? 'gold' : d <= GREEN ? 'green' : 'red'; }
+
+  /** Muestra la aguja; cuando la frenás (o se cansa), llama done(timing). */
+  function strike(done) {
+    const row = rowEl();
+    if (!row || bar) { done('green'); return; }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const el = document.createElement('div');
+    el.className = 'dx-bar-wrap';
+    const g = GOLD * 100, gr = GREEN * 100;
+    el.innerHTML = `
+      <div class="dx-panel-head">${icon('swords', 18)}<b>Golpe a tiempo</b><span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando la aguja pase por el dorado</span></div>
+      <div class="dx-rail">
+        <span class="dx-cap is-l"></span>
+        <div class="dx-bar" style="--gold:${g * 2}%;--green:${gr * 2}%">
+          <i class="dx-z is-green"></i><i class="dx-z is-gold"></i>
+          <i class="dx-ticks"></i>
+          <span class="dx-needle"><i></i></span>
+        </div>
+        <span class="dx-cap is-r"></span>
+      </div>
+      <div class="dx-bar-legend">
+        <span style="left:${(50 - gr) / 2}%">Roce −20%</span><span style="left:${50 - (gr + g) / 2}%">Normal</span>
+        <span class="is-gold" style="left:50%">¡Certero! +25%</span>
+        <span style="left:${50 + (gr + g) / 2}%">Normal</span><span style="left:${100 - (50 - gr) / 2}%">Roce −20%</span>
+      </div>`;
+    document.body.appendChild(el);
+    placeOver(el, row, 0);
+    const needle = el.querySelector('.dx-needle');
+    bar = { el, t0: now(), done: false };
+    const finish = (zone) => {
+      if (!bar || bar.done) return;
+      bar.done = true;
+      cancelAnimationFrame(bar.raf);
+      el.classList.add(`is-${zone}`, 'is-stopped');
+      const b = bar;
+      setTimeout(() => { b.el.remove(); if (bar === b) bar = null; }, 380);
+      if (zone === 'gold') flash('¡Certero!', 'is-gold');
+      else if (zone === 'red') flash('Roce', 'is-red');
+      done(zone);
+    };
+    bar.stop = () => finish(zoneOf(posAt(now() - bar.t0)));
+    el.addEventListener('pointerdown', (ev) => { ev.preventDefault(); bar && bar.stop(); });
+    const tick = () => {
+      if (!bar || bar.done) return;
+      const t = now() - bar.t0;
+      if (t >= AUTO) { needle.style.left = '50%'; finish('green'); return; }
+      needle.style.left = `${(posAt(t) * 100).toFixed(2)}%`;
+      bar.raf = requestAnimationFrame(tick);
+    };
+    bar.raf = requestAnimationFrame(tick);
+  }
+  function busy() { return !!(bar && !bar.done); }
+
+  // ---------- B. Cubrirse a tiempo ----------
+  function showRing(c, inc) {
+    hideRing();
+    const sp = heroSpriteEl(c);
+    const row = rowEl();
+    const foe = (c.enemies || []).find((e) => e.instanceId === inc.enemy);
+    const area = inc.hids.length > 1;
+    const el = document.createElement('div');
+    el.className = 'dx-ring-wrap';
+    el.innerHTML = '<i class="dx-ring-glow"></i><i class="dx-ring-goal"></i><i class="dx-ring"></i>';
+    document.body.appendChild(el);
+    if (sp) placeOver(el, sp, 6);
+    el.style.setProperty('--ms', `${inc.ms}ms`);
+    let prompt = null;
+    if (row) {
+      prompt = document.createElement('div');
+      prompt.className = 'dx-guard';
+      const who = esc(foe ? foe.displayName : 'La criatura');
+      const what = inc.name && inc.name !== 'Ataque' ? `: ${esc(inc.name)}` : '';
+      prompt.innerHTML = `
+        <span class="dx-guard-ic">${icon('shield', 34)}</span>
+        <div class="dx-guard-txt">
+          <b>¡${who} ${area ? 'ataca a todos' : 'te ataca'}${what}!</b>
+          <span>Apretá <kbd>ESPACIO</kbd> o hacé clic cuando el anillo rojo toque el dorado</span>
+          <div class="dx-guard-meter" style="--ms:${inc.ms}ms"><i></i><u></u></div>
+          <small><em>Justo:</em> parada${inc.melee ? ' y contragolpe' : ''} −50% · <em>Cerca:</em> −25% · <em>Antes o tarde:</em> daño entero</small>
+        </div>`;
+      document.body.appendChild(prompt);
+      placeOver(prompt, row, 0);
+      prompt.addEventListener('pointerdown', (ev) => { ev.preventDefault(); pressRing(); });
+    }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    ring = { id: inc.id, el, prompt, t0: now(), ms: inc.ms, pressed: false };
+    requestAnimationFrame(() => { el.classList.add('is-closing'); if (prompt) prompt.classList.add('is-closing'); });
+    ring.timer = setTimeout(() => { if (ring && ring.id === inc.id && !ring.pressed) { flash('Muy tarde', 'is-red', sp); hideRing(); } }, inc.ms + GOOD_MS);
+  }
+  function hideRing() {
+    if (!ring) return;
+    clearTimeout(ring.timer);
+    ring.el.remove();
+    if (ring.prompt) ring.prompt.remove();
+    ring = null;
+  }
+  function pressRing() {
+    if (!ring || ring.pressed) return;
+    ring.pressed = true;
+    const off = now() - ring.t0 - ring.ms;
+    const q = Math.abs(off) <= PERFECT_MS ? 'perfect' : Math.abs(off) <= GOOD_MS ? 'good' : 'miss';
+    const c = A.State.combat;
+    const sp = c ? heroSpriteEl(c) : null;
+    flash(q === 'perfect' ? '¡Parada perfecta!' : q === 'good' ? '¡Cubierto!' : off < 0 ? 'Muy pronto' : 'Muy tarde', q === 'miss' ? 'is-red' : 'is-gold', sp);
+    ring.el.classList.add(`is-${q}`);
+    const id = ring.id;
+    if (A.Combat.playerGuard) A.Combat.playerGuard(q, id);
+    setTimeout(() => { if (ring && ring.id === id) hideRing(); }, 260);
+  }
+
+  /** Mira si una criatura está por pegarle a tu héroe (anda igual solo y en grupo, con la foto del anfitrión). */
+  function poll() {
+    const c = A.State.combat;
+    const inc = c && !c.result ? c.incoming : null;
+    if (!inc || !document.querySelector('.combat-view')) { if (ring && (!inc || ring.id !== (inc && inc.id))) hideRing(); return; }
+    if (inc.id === seen) return;
+    seen = inc.id;
+    if (!(inc.hids || []).includes(localHid())) return;
+    if (inc.q && inc.q[localHid()]) return;
+    if (c.party && (c.fledHids || []).includes(localHid())) return;
+    showRing(c, inc);
+  }
+
+  function onKey(ev) {
+    const active = busy() || (ring && !ring.pressed);
+    if (ev.code === 'Space' || ev.key === ' ') {
+      if (!active) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      if (ev.type !== 'keydown' || ev.repeat) return;
+      if (busy()) bar.stop(); else pressRing();
+      return;
+    }
+    if (ev.type !== 'keydown' || active || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
+    const k = (ev.key || '').toLowerCase();
+    const map = { q: 'lado', w: 'vital', e: 'freno' };
+    if (!map[k]) return;
+    const t = ev.target;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName || ''))) return;
+    if (document.querySelector('.modal-overlay')) return;
+    const b = document.querySelector(`.combat-view [data-dx-aim="${map[k]}"]`);
+    if (!b || b.disabled) return;
+    ev.preventDefault();
+    b.click();
+  }
+
+  function attach() {
+    if (watch) return;
+    watch = setInterval(poll, 40);
+    document.addEventListener('keydown', onKey, true);
+    document.addEventListener('keyup', onKey, true);
+  }
+  function detach() {
+    clearInterval(watch);
+    watch = null;
+    document.removeEventListener('keydown', onKey, true);
+    document.removeEventListener('keyup', onKey, true);
+    hideRing();
+    if (bar) { cancelAnimationFrame(bar.raf); bar.el.remove(); bar = null; }
+  }
+
+  A.DexUI = { strike, busy, aimHtml, currentAim, setAim, attach, detach };
+})(window.Aventurs);

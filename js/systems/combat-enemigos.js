@@ -152,6 +152,7 @@
         addLog(c, 'system', { text: 'Contraataque.', fx: { kind: 'buff', target: 'player', label: 'Contraataque', icon: 'swords' }, say: { text: 'Lo esquivás y aprovechás el hueco para devolver el golpe.', tone: 'good' } });
         playerStrike(c, p, enemy, { counter: true });
       }
+      if (!targetPet && C.maybeRiposte) C.maybeRiposte(c, enemy, p); // v3.243.0: parada perfecta
       return { hit: false, toPet: targetPet };
     }
     C._victim = targetPet ? pet : p; // v3.95.0: para lo que pega distinto según a quién (identidad.js)
@@ -183,6 +184,7 @@
       pet.health = Math.max(0, pet.health - finalDmg);
     } else {
       finalDmg = sturdyCut(p, finalDmg, r.crit); // v3.13: Fortaleza ancestral
+      if (C.guardCut) finalDmg = C.guardCut(c, enemy, p, finalDmg); // v3.243.0: Cubrirse y el anillo
       const ab = shieldPlayer(c, p, finalDmg);
       finalDmg = ab.dmg;
       passive = ab.passive;
@@ -287,6 +289,7 @@
       }
     }
     if (targetPet && pet.health <= 0) petKnockedOut(c, pet);
+    if (!targetPet && C.maybeRiposte) C.maybeRiposte(c, enemy, p); // v3.243.0: parada perfecta
     return { hit: true, crit: r.crit, dmg: finalDmg, toPet: targetPet };
   }
 
@@ -394,7 +397,8 @@
       if (opts.element === 'shock') dmg = Math.round(dmg * 1.5);
       else if (opts.element === 'fire') dmg = Math.max(1, Math.round(dmg / 2));
     }
-    const ab = shieldPlayer(c, p, sturdyCut(p, Math.max(0, dmg), false)); // v3.13: Fortaleza ancestral
+    const cut = sturdyCut(p, Math.max(0, dmg), false); // v3.13: Fortaleza ancestral
+    const ab = shieldPlayer(c, p, C.guardCut ? C.guardCut(c, enemy, p, cut) : cut); // v3.243.0: Cubrirse y el anillo
     A.State.damagePlayer(ab.dmg);
     if (ab.dmg > 0 && A.Ident) A.Ident.wake(c, p); // v3.95.0: el golpe te despierta
     let say = opts.say ? A.Skills.fill(opts.say, enemy, { d: ab.dmg }) : '';
