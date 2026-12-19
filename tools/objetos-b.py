@@ -9,6 +9,7 @@ Cada celda (192 px en una imagen de 768) se pasa por rembg (isnet-general-use),
 se recorta al dibujo, se centra en un cuadro de 96x96 (lado mayor al 90%)
 y se guarda en assets/objetos-b/<id>.png con 128 colores.
 Un id vacío ("-") salta esa celda.
+--suave (v3.226.0): bordes suaves y todos los colores (no pixelado), --tam=128 cambia el tamaño.
 """
 import sys, os, io
 from PIL import Image
@@ -18,8 +19,10 @@ from scipy import ndimage
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'assets', 'objetos-b')
 solo = set()
+sinhalo = set()
 escala = {}
 SIZE = 96
+SUAVE = False
 
 def fondo(px):
     """Máscara del fondo: píxeles parecidos al gris de las esquinas y conectados al borde."""
@@ -70,10 +73,14 @@ def main():
     opts = dict(a[2:].split('=', 1) for a in sys.argv[1:] if a.startswith('--') and '=' in a)
     alfa = int(opts.get('alfa', 110))
     fino = set(opts.get('fino', '').split(','))
-    global solo, escala
+    global solo, escala, SIZE, SUAVE
+    SIZE = int(opts.get('tam', SIZE))
+    SUAVE = '--suave' in sys.argv
     # --escala=id:0.7,id2:0.8 achica el dibujo (pociones menores más chicas que las mayores)
     escala = {k: float(v) for k, v in (x.split(':') for x in opts.get('escala', '').split(',') if ':' in x)}
-    solo = set(opts.get('solo-rembg', '').split(','))  # ids donde el fondo no es gris parejo
+    solo = set(opts.get('solo-rembg', '').split(','))
+    global sinhalo
+    sinhalo = set(opts.get('sin-halo', '').split(','))  # ids donde el fondo no es gris parejo
     from rembg import remove, new_session
     ses = new_session('isnet-general-use')
     for grid, ids in zip(args[0::2], args[1::2]):
@@ -99,7 +106,8 @@ def cortar(grid, ids, ses, remove, alfa, fino):
         if iid not in solo:
             a |= ~fondo(np.array(cell).astype(int))
         # brillos y auras claras alrededor del dibujo (sobre el gris del fondo) también son fondo
-        a &= ~halo(np.array(cell).astype(int))
+        if iid not in sinhalo:  # --sin-halo=ids: hojas de acero, vidrio y plata (grises como el fondo)
+            a &= ~halo(np.array(cell).astype(int))
         a = ndimage.binary_opening(a, iterations=1)
         a &= ~rayas(a, np.array(cell).astype(int))
         # las líneas de la grilla quedan pegadas al borde de la celda: se borra una franja
@@ -109,6 +117,9 @@ def cortar(grid, ids, ses, remove, alfa, fino):
             sizes = ndimage.sum(a, lab, range(1, nl + 1))
             keep = [i + 1 for i, v in enumerate(sizes) if v >= max(40, sizes.max() * 0.02)]
             a = np.isin(lab, keep)
+        if SUAVE:
+            suave(cell, a, iid)
+            continue
         # colores de la imagen original (rembg pone negro donde cree que es fondo)
         cut = cell.convert('RGBA')
         cut.putalpha(Image.fromarray((a * 255).astype('uint8')))
@@ -127,6 +138,29 @@ def cortar(grid, ids, ses, remove, alfa, fino):
         out.paste(cut, ((SIZE - cut.width) // 2, (SIZE - cut.height) // 2), cut)
         out.save(os.path.join(OUT, iid + '.png'), optimize=True)
         print('ok', iid)
+
+
+def suave(cell, a, iid):
+    """v3.226.0: recorte sin pixelado. Los colores del borde se estiran hacia afuera
+    (así el borde suave no mezcla gris del fondo) y la máscara se difumina apenas."""
+    px = np.array(cell.convert('RGB'))
+    _, (iy, ix) = ndimage.distance_transform_edt(~a, return_indices=True)
+    px = px[iy, ix]  # cada píxel de afuera toma el color del dibujo más cercano
+    al = ndimage.gaussian_filter(a.astype(float) * 255, 1.0)
+    al[al < 10] = 0
+    img = Image.fromarray(px.astype('uint8')).convert('RGBA')
+    img.putalpha(Image.fromarray(al.clip(0, 255).astype('uint8')))
+    box = img.getchannel('A').getbbox()
+    if not box:
+        print('vacío:', iid); return
+    img = img.crop(box)
+    w, h = img.size
+    f = (SIZE * 0.9 * escala.get(iid, 1)) / max(w, h)
+    img = img.resize((max(1, round(w * f)), max(1, round(h * f))), Image.LANCZOS)
+    out = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
+    out.paste(img, ((SIZE - img.width) // 2, (SIZE - img.height) // 2))
+    out.save(os.path.join(OUT, iid + '.png'), optimize=True)
+    print('ok', iid)
 
 if __name__ == '__main__' and '--lista' not in sys.argv:
     main()

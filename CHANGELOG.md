@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.228.0
+
+- Pedido de Anibal: los objetos nuevos no tenían dibujo. Ahora los 316 que faltaban tienen el suyo: armas, armaduras, materiales, trofeos y comida del Vacío, Nácar, el Jardín de los Titanes, El Otro Lado, el norte (Ginnungagap y Asgard), Camelot, el Infierno y el Espacio.
+- Los dibujos nuevos tienen bordes suaves, no se ven pixelados y no tienen fondo ni halo gris alrededor.
+- Ningún dibujo de objeto se ve pixelado en ninguna ventana (antes algunas ventanas los mostraban con cuadraditos).
+
 ## 3.227.0
 
 - Pedido de Anibal: no se veía ninguna animación del Escudo de fe de Dios. El escudo sí se dibujaba, pero si Dios llamaba a un ángel justo cuando le pegabas, las tarjetas se corrían y el escudo quedaba en el lugar viejo (encima del ángel). Ahora los efectos siguen a la criatura aunque se corra.
