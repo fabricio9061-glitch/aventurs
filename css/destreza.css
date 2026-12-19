@@ -149,7 +149,7 @@
 .dx-guard-meter i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 3px; background: linear-gradient(90deg, #7a2017, #ff5a3c); }
 .dx-guard.is-closing .dx-guard-meter i { width: 78%; transition: width var(--ms, 1100ms) linear; }
 .dx-guard-meter u { position: absolute; left: 78%; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px; background: #ffd76a; box-shadow: 0 0 8px #ffd76a; }
-.dx-guard.is-closing { animation: dx-in .16s ease-out, dx-pulse .5s .16s ease-in-out infinite alternate; }
+.dx-guard.is-closing { animation: dx-pulse .5s ease-in-out infinite alternate; }
 @keyframes dx-pulse { from { border-color: #d0624a; } to { border-color: #ffb08a; } }
 
 .dx-ring-wrap { position: fixed; z-index: 79; pointer-events: none; }
@@ -175,3 +175,17 @@
 
 /* La cuenta del golpe: lo que restó el roce */
 .dice-pill.is-extra.is-minus { color: #ffb4a4; }
+
+/* v3.245.0: "se prepara" antes de que se cierre el anillo (para que se entienda cuándo cubrirse) */
+.dx-ring-wrap.is-windup .dx-ring { opacity: 0; }
+.dx-ring-wrap.is-windup .dx-ring-goal { animation: dx-blink .32s ease-in-out infinite alternate; }
+@keyframes dx-blink { from { opacity: .35; } to { opacity: 1; } }
+.dx-guard.is-windup { border-color: #e0a040; }
+.dx-guard.is-windup .dx-guard-now { color: #ffd98f; }
+.dx-guard.is-closing .dx-guard-now { color: #fff; font-weight: 700; }
+.dx-guard.is-resist { border-color: #9a7ad0;
+  background: radial-gradient(ellipse at 50% 0%, rgba(190, 140, 255, .16), transparent 60%), linear-gradient(125deg, #2c1d3e, #17101f 50%, #281a36); }
+.dx-guard.is-resist b { color: #e3cfff; }
+/* la criatura que se prepara: su tarjeta brilla en rojo */
+.combat-view .cb-unit.dx-winding .cb-plate { box-shadow: 0 0 0 2px #ff6a4a, 0 0 16px #ff6a4acc; animation: dx-wind .35s ease-in-out infinite alternate; }
+@keyframes dx-wind { from { filter: brightness(1); } to { filter: brightness(1.12); } }

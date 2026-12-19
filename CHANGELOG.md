@@ -6,6 +6,12 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 
 - Pedido de Anibal: **el botón de Cerrar es igual en todas las ventanas.** Antes había cinco distintos (cuadrado, redondo claro, sin borde, con la palabra "Cerrar"...). Ahora todas tienen la misma X redonda de cuero con borde dorado, arriba a la derecha: diario, grupo, bestiario, comercio, habitantes, objetos, menú, reglas, magia, viaje, inventario, el cinturón de la pelea y los avisos.
 
+## 3.245.0
+- Pedido de Anibal: se saca el anillo para cubrirse a tiempo, porque era muy fácil parar los golpes y casi nunca te pegaban. Las criaturas vuelven a pegar como antes.
+- Siguen la aguja, lo que va a hacer cada criatura, la acción Cubrirse (te pegan la mitad hasta tu próximo turno) y los puntos débiles.
+- La aguja ahora también sale cuando usás técnicas y hechizos de daño, también los de área: si parás en el dorado pegan más fuerte a todos.
+- En grupo: actualicen los dos (F5).
+
 ## 3.244.0
 
 - Pedido de Anibal: **explorar ya no es solo tocar un botón.**

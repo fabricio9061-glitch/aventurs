@@ -1768,7 +1768,7 @@
           // v3.2: Curación: primero a quién
           if (needsAllyPick('spell', A.Data.getById('spells', b.dataset.castSpell))) { A.State.openModal('combat-spell', { pick: b.dataset.castSpell }); return; }
           A.State.closeModal();
-          A.Combat.playerSpell(b.dataset.castSpell);
+          if (A.DexUI) A.DexUI.castSpell(b.dataset.castSpell); else A.Combat.playerSpell(b.dataset.castSpell); // v3.245.0: con la aguja
         });
       });
     }
@@ -1778,7 +1778,7 @@
         if (b.disabled) return;
         b.addEventListener('click', () => {
           A.State.closeModal();
-          A.Combat.playerTechnique(b.dataset.useTech);
+          if (A.DexUI) A.DexUI.useTech(b.dataset.useTech); else A.Combat.playerTechnique(b.dataset.useTech); // v3.245.0: con la aguja
         });
       });
     }
@@ -1799,7 +1799,7 @@
         b.addEventListener('click', () => {
           const on = b.dataset.allyTarget;
           A.State.closeModal();
-          if (id === 'combat-spell') A.Combat.playerSpell(payload.pick, on);
+          if (id === 'combat-spell') { if (A.DexUI) A.DexUI.castSpell(payload.pick, on); else A.Combat.playerSpell(payload.pick, on); }
           else A.Combat.playerUseItem(payload.pick, on);
         });
       });

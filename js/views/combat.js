@@ -1073,7 +1073,7 @@
     const cls = hurt ? (it.hurts === 2 ? 'is-area' : 'is-hurt') : /cura/.test(it.what) ? 'is-heal' : 'is-other';
     const ic = hurt ? (it.hurts === 2 ? 'fire' : 'swords') : /cura/.test(it.what) ? 'heart' : /llama/.test(it.what) ? 'skulls' : /cubre/.test(it.what) ? 'shield' : 'spark';
     const what = it.kind === 'attack' ? dmgTxt : it.what;
-    const tip = `En su turno: ${it.name}${what ? ` (${what})` : ''}.${hurt ? ' Si te toca a vos, cubrite a tiempo con ESPACIO.' : ''} Si la aturdís, se le corta el plan.`;
+    const tip = `En su turno: ${it.name}${what ? ` (${what})` : ''}.${hurt ? ' Podés usar Cubrirse para que te pegue la mitad.' : ''} Si la aturdís, se le corta el plan.`;
     return `<div class="cb-intent ${cls}${it.big ? ' is-big' : ''}" title="${esc(tip)}">${icon(ic, 12)}<b>${esc(it.name)}</b>${what ? `<i>${esc(what)}</i>` : ''}</div>`;
   }
 
@@ -2063,7 +2063,7 @@
       if (ready && A.Combat.playerPowerAttack) strikeNow(true);
     } else if (action === 'technique') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
-      if (ready && A.Combat.playerTechnique) A.Combat.playerTechnique();
+      if (ready && A.Combat.playerTechnique) { if (A.DexUI) A.DexUI.useTech(); else A.Combat.playerTechnique(); } // v3.245.0: con la aguja
     } else if (action === 'techs') {
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
       if (ready) A.State.openModal('combat-tech'); // v3.13
