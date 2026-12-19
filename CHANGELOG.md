@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.255.0
+
+Anibal: "creo que tendríamos que regular la precisión y la defensa" y "la idea es que los jefes sean difíciles teniendo en cuenta que hay ítems que te aplican mejoras y pociones".
+
+- **Precisión y defensa parejas.** Antes cada número crecía a su ritmo: tu precisión llegaba a +52 y la defensa de las criaturas a 58, y con buen equipo casi nadie te pegaba. Ahora todos (vos, tu mascota, las criaturas y los jefes) suben 1 de precisión y 1 de defensa cada 2 niveles.
+- **El equipo suma, pero con tope**: arma, armadura, accesorio, forja y mascota suman hasta +4 de precisión y +4 de defensa; las pociones y pergaminos de mejora, hasta +2 más mientras duran. Ningún equipo te hace intocable.
+- Contra alguien de tu nivel: le pegás a un jefe 40-70% de las veces (según tu equipo) y él a vos 50-80%. A una criatura normal, 50-80%, y ella a vos 40-70%.
+- **Jefes difíciles de verdad**: se midieron contra un héroe de su mismo nivel con 3 pociones, accesorio, forja al tope y mascota. Antes le ganaba 80% de las veces; ahora, 57%. Cada jefe se afinó por separado moviendo su precisión, su defensa o su vida: a ninguno se le bajó la vida ni el daño.
+- Las criaturas comunes pegan más seguido y con el mismo daño; para que las peleas no se alarguen tienen un poco menos de vida. Sin equipo cuestan más que antes; con tus cosas, poco.
+- Al subir de nivel ahora dice "+1 precisión, +1 defensa" cada 2 niveles. La ayuda de "¿Qué es cada uno?" explica los topes.
+
 ## 3.254.0
 
 Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3 cabezas, están mal las pasivas".

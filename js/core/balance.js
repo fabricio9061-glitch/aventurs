@@ -278,8 +278,9 @@
       if (p.hasMagic) p.maxMana += g.maxMana;
       p.hp = p.maxHp;
       p.mana = p.maxMana;
-      const parts = [`+${g.maxHp} vida`, `+${g.precision} precisión`];
-      if (g.dodge) parts.push(`+${g.dodge} esquiva`);
+      const parts = [`+${g.maxHp} vida`];
+      // v3.255.0: precisión y defensa acotadas: suben 1 cada 2 niveles (Acotada.bono)
+      if (Acotada.bono(p.level) > Acotada.bono(p.level - 1)) parts.push('+1 precisión', '+1 defensa');
       if (g.damage) parts.push(`+${g.damage} daño`);
       if (g.maxMana) parts.push(`+${g.maxMana} maná`);
       // v3.91.0: la panza crece con el nivel (+1 cada 2 niveles)
@@ -536,6 +537,41 @@
     return armor && armor.magic ? SPELL_WARD : 0;
   }
 
+  // ---------- v3.255.0: precisión y defensa acotadas ----------
+  // Pedido de Anibal ("hay que regular la precisión y la defensa"). Antes cada número crecía a su ritmo
+  // (la precisión del héroe ~1,3 por nivel, su defensa ~0,7, la de las criaturas ~0,6) y el buen equipo
+  // sumaba +8 de defensa: vos pegabas 75-95% y ellos 15-60%. Ahora todos suman la mitad del nivel,
+  // la raza mueve un poco y el equipo suma con tope. Contra alguien de tu nivel el acierto queda
+  // entre 40% y 80% de los dos lados (plan en docs/precision-acotada.md).
+  const Acotada = {
+    GEAR_MAX: 4,   // lo que suma el equipo (arma, armadura, accesorio, forja, mascota)
+    TEMP_MAX: 2,   // pociones y pergaminos de mejora, mientras duran
+    BASE_DEF: 10,
+    // criaturas: precisión = nivel/2 + ATK; defensa = nivel/2 + DEF (cada especie ±1)
+    ATK: { weak: 2, normal: 3, strong: 4, boss: 5 },
+    DEF: { weak: 10, normal: 11, strong: 12, boss: 13 },
+    bono(level) { return Math.floor(Math.max(1, Math.min(40, Math.round(level || 1))) / 2); },
+    raceBase(p) { return (A.Seed && A.Seed.statsForRace && p && p.raceId ? A.Seed.statsForRace(p.raceId) : null) || { precision: 2, dodge: 6 }; },
+    racePrec(p) { // 0 a +3 (pasivas de puntería: elfo, goliat)
+      const b = Acotada.raceBase(p);
+      const pas = A.Passives && A.Passives.precisionBonus ? A.Passives.precisionBonus(p) : 0;
+      return Math.max(-1, Math.min(3, (b.precision || 2) - 1 + (pas > 0 ? 1 : 0)));
+    },
+    raceDef(p) { // −1 a +2 (hada y dríade esquivan más; enano, orco y robot menos)
+      const b = Acotada.raceBase(p);
+      return Math.max(-1, Math.min(2, (b.dodge || 6) - 6));
+    },
+    clampGear(g) { return Math.min(Acotada.GEAR_MAX, g || 0); },
+    clampTemp(t) { return Math.min(Acotada.TEMP_MAX, t || 0); },
+    heroAttack(p, o) { return Acotada.bono(p && p.level) + Acotada.racePrec(p) + Acotada.clampGear(o.gear) + Acotada.clampTemp(o.temp) - (o.minus || 0); },
+    heroDefense(p, o) { return Acotada.BASE_DEF + Acotada.bono(p && p.level) + Acotada.raceDef(p) + Acotada.clampGear(o.gear) + Acotada.clampTemp(o.temp) - (o.minus || 0); },
+    enemyAttack(level, category) { return Acotada.bono(level) + (Acotada.ATK[category] != null ? Acotada.ATK[category] : Acotada.ATK.normal); },
+    enemyDefense(level, category) { return Acotada.bono(level) + (Acotada.DEF[category] != null ? Acotada.DEF[category] : Acotada.DEF.normal); },
+    // mascotas: como una criatura normal de su nivel; la rareza suma (rara +1, legendaria +2)
+    petAttack(level, rarAtk) { return Acotada.bono(level) + 2 + Math.min(2, rarAtk || 0); },
+    petDefense(level, speed) { return Acotada.BASE_DEF + Acotada.bono(level) + Math.max(-1, Math.min(2, Math.floor((speed || 10) / 3) - 3)); },
+  };
+
   function playerCombatStats(p) {
     if (!p) return null;
     const weapon = p.equipment && p.equipment.weapon ? A.Data.getById('weapons', p.equipment.weapon) : null;
@@ -568,8 +604,9 @@
       fit,
       mods,
       forge: fg,
-      attack: (p.stats.precision || 0) + fit.atk + weaponPrec + acc('precision') + bm.precision - fx.attackPenalty + (A.Passives && A.Passives.precisionBonus ? A.Passives.precisionBonus(p) : 0) + (bond.precision || 0) + ex.precision,
-      defense: 8 + (p.stats.dodge || 0) + (armor && armor.dodge ? armor.dodge : 0) + acc('defense') + bm.defense - pen('dodge') - fx.defensePenalty + (bond.defense || 0) + ex.defense,
+      // v3.255.0: precisión y defensa acotadas (Acotada): nivel/2 + raza + equipo con tope, así nadie queda intocable
+      attack: Acotada.heroAttack(p, { gear: fit.atk + weaponPrec + acc('precision') + (bond.precision || 0) + ex.precision, temp: bm.precision, minus: fx.attackPenalty }),
+      defense: Acotada.heroDefense(p, { gear: (armor && armor.dodge ? armor.dodge : 0) + acc('defense') + (bond.defense || 0) + ex.defense, temp: bm.defense, minus: pen('dodge') + fx.defensePenalty }),
       // v2.5: el ácido de las criaturas te baja la armadura
       armor: Math.max(0, (p.stats.armor || 0) + (armor ? armor.defense || 0 : 0) + acc('armor') + bm.armor + (A.Passives && A.Passives.armorBonus ? A.Passives.armorBonus(p) : 0) - (fx.armorPenalty || 0) + (bond.armor || 0) + ex.armor),
       // v1.9.2: + Furia del orco (v3.3: con tres cuartos de la vida o menos) · v2.0: + maestría del guerrero · v2.5: - miedo
@@ -992,6 +1029,7 @@
     partyScale,
     partyShare,
     CATEGORY,
+    Acotada,
     ELITE,
     RARITY,
     Enemy,
