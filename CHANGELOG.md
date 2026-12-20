@@ -9,6 +9,7 @@ Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barr
 - **La pelea ocupa toda la pantalla.** La escena va de borde a borde y termina arriba de una franja propia con las acciones, Terminar turno, la cajita de dados y la tarjeta de la cuenta. Nada tapa a las criaturas.
 - **El nombre y la vida van arriba de cada figura**, sin tarjeta: el dado de defensa, el nombre, el nivel, la vida y el maná. Abajo de la vida, la precisión, el daño, la armadura y la velocidad.
 - **El objetivo se ve sin flechita**: un aro blanco que late en el piso, a sus pies, y su barra de vida con borde blanco.
+- **JEFE, SUPREMO, CAMPEÓN, ALFA y FUERTE** van en la misma línea del nombre, después del nivel, en color (ya no en una cajita arriba).
 - **Los buffs y debuffs van arriba del nombre**: borde verde si ayudan y rojo si perjudican, los turnos que quedan en la esquina, "x2" si se apilaron y lo que hacen escrito abajo.
 ## 3.296.0
 - Todas las habilidades se lanzan igual: tocás el botón y después tirás el dado. Antes Encantar (y las curas y mejoras) salían con un solo click.

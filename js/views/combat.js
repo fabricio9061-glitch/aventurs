@@ -914,14 +914,14 @@
         </div>
         <div class="cb-plate${hasDc ? ' has-def' : ''}">
           ${effectsHtml(u.effects)}
-          ${tagBadges ? `<span class="cb-tags">${tagBadges}</span>` : ''}
           ${u.ribbon && !hasDc ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
           ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
           <div class="cb-plate-main">
             <div class="cb-plate-head">
               <span class="cb-name">${esc(u.name)}</span>
-              ${u.ribbon && hasDc ? `<span class="cb-ribbon is-inline ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
               <span class="cb-badges">${lvlBadge}</span>
+              ${tagBadges ? `<span class="cb-tags">${tagBadges}</span>` : ''}
+              ${u.ribbon && hasDc ? `<span class="cb-ribbon is-inline ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
             </div>
             <div class="cb-hp">
               <div class="bar ${u.barCls} ${hpState}"><i class="bar-lag" style="width:${hpP}%"></i><span data-bar-key="hp:${esc(u.key)}" data-bar-owner="${esc(u.key)}" style="width:${hpP}%"></span></div>
