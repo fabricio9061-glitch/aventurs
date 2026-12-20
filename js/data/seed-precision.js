@@ -18,9 +18,9 @@
   // Jefes medidos con la regla acotada contra un héroe de SU nivel con todo (3 pociones, accesorio, forja al tope y
   // mascota épica): meta 50-75% de victorias. A los que quedaban muy difíciles se les baja la precisión (atk, hasta −3)
   // y después la defensa (def); a los fáciles se les sube la vida (hp, hasta ×1,4) y después el daño (dmg).
-  // A ningún jefe se le baja la vida ni el daño. La Hidra se midió con sus siete cabezas (v3.254.0); en v3.258.0 sus mordidas
-  // atraviesan media armadura y, para no bajarle la vida (lo eligió Anibal), se le baja más la precisión (atk −7). (ver docs/precision-acotada.md)
-  const FIX = /*FIX*/{ rey_goblin: { atk: -3, def: -6 }, lich: { atk: -3, def: -2 }, fenix_ancestral: { atk: -3, def: -3 }, golem_primordial: { atk: -3, def: -2 }, mordred: { atk: -3, def: -1 }, narvex: { hp: 1.08 }, pecado_envidia: { atk: -2 }, reina_roja: { atk: -2 }, bramor: { atk: -1 }, reina_valquirias: { atk: -1 }, primer_silencio: { hp: 1.26 }, reina_arana: { atk: -3, def: -2 }, senor_vampiro: { atk: -3, def: -6 }, hidra: { atk: -7, def: -8 }, tirano_rey: { atk: -3, def: -2 }, caballero_verde: { atk: -3, def: -4 }, bastiron: { atk: -2 }, emperador_marciano: { atk: -2 }, pecado_lujuria: { atk: -3, def: -2 }, pecado_ira: { atk: -3, def: -3 }, reina_reves: { atk: -2 }, tarrasca: { atk: -2 }, aurelion_sol: { atk: -2 }, nidhogg: { atk: -1 }, fenrir: { atk: -2 }, rey_alfheim: { atk: -2 }, cthulhu: { hp: 1.4, dmg: 1.62 }, surtr: { hp: 1.08 }, ent_anciano: { atk: -3, def: -6 }, kraken: { atk: -3, def: -6 }, balrog: { atk: -3, def: -1 }, omega: { hp: 1.08 }, morgana: { atk: -1 }, mente_colmena: { hp: 1.4, dmg: 1.15 }, pecado_gula: { atk: -3, def: -4 }, vitrea: { atk: -3, def: -3 }, leviatan: { atk: -2 }, freyr: { atk: -3, def: -1 }, sindri: { atk: -2 }, devorador: { hp: 1.4, dmg: 1.15 }, odin: { hp: 1.4, dmg: 1.07 }, kyubi: { atk: -3, def: -5 }, reina_sombras: { hp: 1.4, dmg: 1.32 }, titan: { atk: -3, def: -3 }, thalvorn: { hp: 1.08 }, pecado_pereza: { atk: -2 }, pecado_soberbia: { atk: -3, def: -1 }, heimdall: { hp: 1.26 }, dios: { hp: 1.27 }, ojo_universo: { hp: 1.08 } }/*FIX*/;
+  // A ningún jefe se le baja la vida ni el daño, salvo la Hidra (v3.267.0, lo eligió Anibal): para que todos sus números
+  // superen a los de la Hidra joven (precisión, defensa, armadura y daño) tiene la mitad de la vida.
+  const FIX = /*FIX*/{ rey_goblin: { atk: -3, def: -6 }, lich: { atk: -3, def: -2 }, fenix_ancestral: { atk: -3, def: -3 }, golem_primordial: { atk: -3, def: -2 }, mordred: { atk: -3, def: -1 }, narvex: { hp: 1.08 }, pecado_envidia: { atk: -2 }, reina_roja: { atk: -2 }, bramor: { atk: -1 }, reina_valquirias: { atk: -1 }, primer_silencio: { hp: 1.26 }, reina_arana: { atk: -3, def: -2 }, senor_vampiro: { atk: -3, def: -6 }, hidra: { atk: 0, def: 0, dmg: 1.7, hp: 0.5 }, tirano_rey: { atk: -3, def: -2 }, caballero_verde: { atk: -3, def: -4 }, bastiron: { atk: -2 }, emperador_marciano: { atk: -2 }, pecado_lujuria: { atk: -3, def: -2 }, pecado_ira: { atk: -3, def: -3 }, reina_reves: { atk: -2 }, tarrasca: { atk: -2 }, aurelion_sol: { atk: -2 }, nidhogg: { atk: -1 }, fenrir: { atk: -2 }, rey_alfheim: { atk: -2 }, cthulhu: { hp: 1.4, dmg: 1.62 }, surtr: { hp: 1.08 }, ent_anciano: { atk: -3, def: -6 }, kraken: { atk: -3, def: -6 }, balrog: { atk: -3, def: -1 }, omega: { hp: 1.08 }, morgana: { atk: -1 }, mente_colmena: { hp: 1.4, dmg: 1.15 }, pecado_gula: { atk: -3, def: -4 }, vitrea: { atk: -3, def: -3 }, leviatan: { atk: -2 }, freyr: { atk: -3, def: -1 }, sindri: { atk: -2 }, devorador: { hp: 1.4, dmg: 1.15 }, odin: { hp: 1.4, dmg: 1.07 }, kyubi: { atk: -3, def: -5 }, reina_sombras: { hp: 1.4, dmg: 1.32 }, titan: { atk: -3, def: -3 }, thalvorn: { hp: 1.08 }, pecado_pereza: { atk: -2 }, pecado_soberbia: { atk: -3, def: -1 }, heimdall: { hp: 1.26 }, dios: { hp: 1.27 }, ojo_universo: { hp: 1.08 } }/*FIX*/;
   const sign1 = (v) => Math.max(-1, Math.min(1, Math.round(v)));
   // Héroe típico de cada nivel (promedio de las 18 razas con el equipo del simulador), medido con el motor:
   // antes (OLD_*) y con la regla acotada (NEW_*). Como ahora les pegás menos seguido, las criaturas comunes tienen
@@ -55,6 +55,21 @@
     const L = Math.min(40, t) - 1;
     const kHp = Math.sqrt(hitA(NEW_PREC[L], e.difficulty) / hitA(OLD_PREC[L], oldD));
     if (e.health != null && isFinite(kHp) && kHp > 0) e.health = Math.max(3, Math.round(e.health * kHp));
+  }
+  // v3.267.0: Anibal: "la hidra joven sigue teniendo mejores estadísticas que la hidra". La joven queda por debajo de
+  // la Hidra en precisión, defensa, armadura y daño. Como le pegás más seguido, sube un poco su vida (igual que arriba),
+  // así la pelea dura parecido.
+  const all = (A.Seed && A.Seed.enemies) || [];
+  const hb = all.find((e) => e && e.id === 'hidra'), hj = all.find((e) => e && e.id === 'hidra_joven');
+  if (hb && hj) {
+    const L = Math.min(40, Math.round(hj.tier || 1)) - 1;
+    const oldD = hj.difficulty;
+    hj.attack = Math.max(0, Math.min(hj.attack, hb.attack - 1));
+    hj.difficulty = Math.max(5, Math.min(hj.difficulty, hb.difficulty - 1));
+    hj.armor = Math.max(0, Math.min(hj.armor || 0, (hb.armor || 0) - 1));
+    if (B.avgOf(hj.damage) >= B.avgOf(hb.damage)) hj.damage = B.damageToNotation(B.avgOf(hb.damage) * 0.85);
+    const k = Math.sqrt(hitA(NEW_PREC[L], hj.difficulty) / hitA(NEW_PREC[L], oldD));
+    if (hj.health != null && isFinite(k) && k > 0) hj.health = Math.round(hj.health * k);
   }
   // Las curvas que usan las criaturas que suben de nivel al aparecer (y las que no tienen ficha): acotadas también.
   // Con la categoría que suma encounter/combat (débil −1, normal 0, fuerte +1, jefe +2) da 2, 3, 4 y 5.
