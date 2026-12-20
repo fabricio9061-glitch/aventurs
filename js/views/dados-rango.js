@@ -130,6 +130,8 @@
   document.addEventListener('click', (e) => {
     const el = findTarget(e.target);
     if (el) show(el); else hide();
+    // tocar una chapita de la pelea solo explica: no elige a la criatura ni ataca
+    if (el && el.matches && el.matches('.cb-fx')) { e.stopPropagation(); e.preventDefault(); }
   }, true);
   window.addEventListener('scroll', hide, true);
   window.addEventListener('blur', hide);

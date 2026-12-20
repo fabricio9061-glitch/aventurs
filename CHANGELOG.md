@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.265.0
+
+Anibal: "cuando pongo el click sobre los buff o debuff en las batallas no me da información de qué hacen".
+
+- **Ahora sí: tocá o pasá el mouse por una chapita de mejora o de mal en la pelea** (arriba de tu héroe o de la criatura) y te explica qué hace y cuántos turnos le quedan. Antes el clic pasaba de largo a la criatura.
+- Tocar la chapita solo explica: no elige a la criatura ni ataca.
+
 ## 3.263.0
 
 Anibal: "la barra de turnos tapa los buff".
