@@ -8,6 +8,14 @@ Anibal: "debería ir cambiando acorde a quien le toque atacar, debe ir avanzando
 
 - La **barra de turnos ahora avanza con lo que ves**. Antes saltaba enseguida a tu turno mientras las criaturas todavía estaban tirando los dados y pegando. Ahora la carita grande es la del que está atacando en ese momento, y la ronda cambia cuando empieza de verdad.
 - Con la **Hidra**, la carita grande va pasando de cabeza en cabeza (1, 2, 3... 7) a medida que cada una muerde, y las que ya mordieron se van de la barra.
+## 3.258.0
+
+Anibal: "la hidra quedó muy débil, incluso creo que la hidra joven es más fuerte".
+
+- Tenía razón: la Hidra te sacaba unos 8 de vida por ronda y la Hidra joven 14. Las siete mordidas eran chicas y tu armadura se comía casi todo.
+- **Las cabezas de la Hidra buscan los huecos de la armadura:** cada mordida atraviesa la mitad y pega más fuerte. Ahora te saca unos 14 por ronda, como la joven, pero conserva toda su vida (218, tres veces la de la joven), así que la pelea es mucho más larga.
+- Para que se pueda ganar, apunta un poco peor. Con pociones, accesorio, forja y mascota, de tu nivel, se gana 51% (meta de los jefes: 50-75%).
+
 ## 3.257.0
 
 Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de tu héroe, te muestre los botones de tu mascota.
@@ -17,7 +25,6 @@ Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de t
 - En la barra de turnos tu mascota va siempre pegada detrás de tu héroe.
 - En grupo, cada uno le da las órdenes a su propia mascota. **Los dos tienen que recargar (F5).**
 - Equilibrio medido con las 60 mascotas en los niveles 6, 12 y 20: con un jugador que usa sus habilidades, se gana entre 1 y 3 puntos más que antes en promedio (cada mascota entre −8 y +11). Si nunca le das órdenes, igual ayuda: protege y le pegan a ella.
-
 
 ## 3.256.0
 
