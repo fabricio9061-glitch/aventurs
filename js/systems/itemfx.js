@@ -77,7 +77,7 @@
 
   /** Suma de las mejoras activas de alguien. */
   function buffMods(entity) {
-    const out = { damage: 0, armor: 0, precision: 0, defense: 0, speed: 0, regen: 0, reflect: 0, invisible: false, immune: false, invincible: false, thornproof: false, resist: [] };
+    const out = { damage: 0, spell: 0, armor: 0, precision: 0, defense: 0, speed: 0, regen: 0, reflect: 0, invisible: false, immune: false, invincible: false, thornproof: false, resist: [] };
     for (const b of buffsOf(entity)) {
       for (const k of Object.keys(b.mods || {})) {
         const v = b.mods[k];
@@ -196,6 +196,7 @@
     const sg = (n) => `${n > 0 ? '+' : ''}${n}`;
     switch (k) {
       case 'damage': return `${sg(Number(v))} de daño`;
+      case 'spell': return `${sg(Number(v))} de poder mágico`;
       case 'armor': return `${sg(Number(v))} de armadura`;
       case 'precision': return `${sg(Number(v))} de precisión`;
       case 'defense': case 'dodge': return `${sg(Number(v))} de defensa`;

@@ -45,7 +45,7 @@
       const d = A.Data.getById('items', s.itemId);
       if (!d) return null;
       const sum = A.ItemFx ? A.ItemFx.summary(d) : d.description || '';
-      const free = A.Combat.freeItem ? A.Combat.freeItem(d) : d.subtype !== 'scroll';
+      const free = A.Combat.freeItem ? A.Combat.freeItem(d) : true;
       return {
         kind: 'item', id: s.itemId, d, name: d.name, count: `×${s.qty}`, rar: d.rarity || 'common', g: itemGroup(d),
         short: itemShort(d, sum), sum, off: free && !left, offWhy: 'Ya usaste 3 objetos en este turno',
@@ -158,7 +158,7 @@
       </div>`).join('');
     const left = A.Combat.itemsLeft ? A.Combat.itemsLeft() : 3;
     const head = kind === 'item'
-      ? `<span class="cbt-free" title="Pociones, comida y hierbas no gastan tu turno: hasta 3 por turno. Los pergaminos sí lo gastan.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
+      ? `<span class="cbt-free" title="Pociones, comida, hierbas y pergaminos no gastan tu turno: hasta 3 por turno.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
       : `<span class="cbt-mana">${ico('spell', 16)} Maná ${bar(p().mana, p().maxMana, 'is-mana')}</span>`;
     const desc = sel.kind === 'spell' ? sel.descHtml : `<span>${esc(sel.sum)}</span>`;
     // v3.101.2: todo en una sola barra, en el lugar de los botones: casilleros a la izquierda y la ficha del elegido a la derecha
@@ -314,7 +314,7 @@
     const title = kind === 'item' ? 'Objetos' : 'Hechizos';
     const left = A.Combat.itemsLeft ? A.Combat.itemsLeft() : 3;
     const meter = kind === 'item'
-      ? `<span class="cbt-free" title="Pociones, comida y hierbas no gastan tu turno: hasta 3 por turno. Los pergaminos sí lo gastan.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
+      ? `<span class="cbt-free" title="Pociones, comida, hierbas y pergaminos no gastan tu turno: hasta 3 por turno.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
       : `<span class="cbt-mana">${ico('spell', 14)} Maná ${bar(p().mana, p().maxMana, 'is-mana')}</span>`;
     const back = `<button type="button" class="cbb-back" data-belt-close title="Volver a los botones de siempre (Esc)">‹ Volver</button>`;
     if (!list.length) {

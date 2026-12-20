@@ -617,7 +617,7 @@
       weightPenalty: w.penalty,
       weapon,
       armorItem: armor,
-      spellPower: spellPowerOf(p, weapon) + (bond.spell || 0),
+      spellPower: spellPowerOf(p, weapon) + (bond.spell || 0) + (bm.spell || 0), // v3.278.0: mejoras de poder mágico (Elixir de fuerza)
       bond,
     };
   }
