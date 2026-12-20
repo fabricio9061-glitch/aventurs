@@ -1932,7 +1932,7 @@
     if (!pet) return [];
     return activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal).map((sk) => {
       const why = petWhyNot(pet, sk, target);
-      return { id: sk.id, name: sk.name, icon: sk.icon, text: sk.text || '', act: sk.act, cd: sk.cd || 0, ready: !why, why };
+      return { id: sk.id, name: sk.name, icon: sk.icon, text: sk.petText || sk.text || '', act: sk.act, cd: sk.cd || 0, ready: !why, why };
     });
   }
   /** Usa una habilidad que le ordenaste. Devuelve true si la usó. */
@@ -1945,6 +1945,7 @@
     if (!target && !['heal', 'guard', 'rally'].includes(sk.act)) return false;
     markUsed(pet, sk);
     withSign(sk.id, () => PET[sk.act](sk, pet, target, k));
+    petSelf(sk, pet, target, k);
     return true;
   }
   /** Lo que haría la mascota sola (como antes): la usan los simuladores. */
@@ -1963,7 +1964,33 @@
     const sk = opts[Math.floor(Math.random() * opts.length)];
     markUsed(pet, sk);
     withSign(sk.id, () => PET[sk.act](sk, pet, target, k));
+    petSelf(sk, pet, target, k);
     return true;
+  }
+
+  /**
+   * v3.273.0: lo que la habilidad deja después (sk.self, de firmas-mundos.js) también cuando la usa
+   * tu mascota. Antes solo lo hacían las salvajes: Cuerpo de humo de mascota daba la defensa
+   * pero el humo nunca encantaba a nadie. 'foe' va al enemigo (o a todos, si anima a los suyos)
+   * y, como los otros estados de mascota, la mitad de las veces lo resiste.
+   */
+  function petSelf(sk, pet, t, k) {
+    const f = sk && sk.self;
+    if (!f || !pet || pet.health <= 0) return;
+    const tier = (speciesOf(pet) || {}).tier || 1;
+    if (f.type === 'foe') {
+      const list = sk.act === 'rally' || !t || t.hp <= 0 ? k.alive().filter((e) => e.hp > 0) : [t];
+      for (const e of list) {
+        if (immune(e, f.status)) continue;
+        if (Math.random() < 0.5) petStatusOn(e, f.status, f.turns || 2, tier, k, sk.id);
+        else k.log('pet', { text: `${e.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(e), resisted: true, src: sk.id }, say: { text: `${cap(noun(e))} lo resiste.`, tone: 'neutral' } });
+      }
+      return;
+    }
+    if (f.type === 'heal') { if (pet.health < pet.maxHealth) k.healPet(Math.max(1, Math.round(pet.maxHealth * f.value)), { say: `${sk.name}: ${noun(pet)} recupera {n} de vida.` }); return; }
+    if (f.type === 'cleanse') { pet.effects = (pet.effects || []).filter((e) => !['fire', 'poison', 'bleed', 'cold', 'corrode', 'curse', 'weak', 'shred', 'blind', 'fear', 'prone', 'grab', 'slow', 'wet', 'petrify', 'exposed', 'silence', 'noheal', 'shock'].includes(e.type)); return; }
+    if (f.type === 'exposed') { k.status(pet, 'exposed', { turns: f.turns || 1, value: f.value || 2, source: sk.id }); return; }
+    if (f.type === 'guard' || f.type === 'rally') A.Balance.stackEffect(pet, f.type, f.turns || 2, f.value || 1, sk.id);
   }
 
   const SPECIAL_DEBUFF = { manaburn: true, dispel: true };

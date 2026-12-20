@@ -330,6 +330,13 @@
   // (8 que solo encandilaban, 19 escudos iguales...): cada una suma algo suyo.
   // La primera de cada grupo queda como estaba. t: lo que se suma al texto.
   // ============================================================
+  // v3.273.0: qué le hace al enemigo cuando la usa tu mascota (texto de la orden)
+  const PET_FOE = {
+    charm: 'lo encanta: no le puede pegar a tu mascota', blind: 'lo encandila', shred: 'le rompe la armadura (−2)', shock: 'lo sacude una descarga',
+    weak: 'lo deja débil (−2 de daño)', grab: 'lo deja atrapado', poison: 'lo envenena', wet: 'lo deja empapado', slow: 'lo deja lento',
+    exposed: 'lo deja expuesto (menos defensa)', silence: 'le corta la magia', prone: 'lo tira al suelo', fear: 'lo asusta',
+    bleed: 'lo hace sangrar', cold: 'lo congela', curse: 'lo maldice', fire: 'lo prende fuego', stun: 'le hace perder su turno',
+  };
   const F = (status, save, turns) => ({ type: 'foe', status, save, turns: turns || 2 });
   const TWIST = {
     // golpes con más precisión o que no cuentan la armadura
@@ -359,7 +366,7 @@
     runas_giro: { self: F('silence', 'ingenio', 1), t: 'Las runas te tapan la magia: si no lo resistís, no podés usar magia un turno.' },
     reacomodar: { self: { type: 'heal', value: 0.06 }, t: 'Se pega piedras sueltas y recupera un poco de vida.' },
     enterrarse: { self: F('prone', 'agilidad', 1), t: 'El suelo se hunde bajo tus pies: si no lo resistís, caés.' },
-    zorro_humo: { self: F('charm', 'ingenio', 1), t: 'El humo de colores te encanta: si no lo resistís, no le podés pegar.' },
+    zorro_humo: { self: F('blind', 'agilidad', 1), t: 'El humo de colores te nubla la vista: si no lo resistís, quedás encandilado (−4 de precisión).', pt: 'El humo de colores le nubla la vista al enemigo: si no lo resiste, queda encandilado (−4 de precisión).' }, // v3.273.0: antes encantaba, igual que Encantar (Anibal: dos poderes no deberían hacer lo mismo)
     tabla_barco: { self: F('bleed', 'agilidad', 2), t: 'Le saltan astillas: si no lo resistís, sangrás.' },
     escudo_abismo: { self: F('fear', 'ingenio', 2), t: 'Mirar ese escudo da miedo: si no lo resistís, te asustás.' },
     tinta_espesa: { self: F('blind', 'agilidad', 1), t: 'La tinta te llega a los ojos: si no lo resistís, quedás encandilado.' },
@@ -661,7 +668,10 @@
       if (tw.turns) sk.turns = tw.turns;
       if (tw.text) sk.text = tw.text;
       if ('on2' in tw && !tw.on2) sk.onHit2 = undefined;
-      if (tw.t) sk.text = `${String(sk.text || '').replace(/\.?\s*$/, '.')} ${tw.t}`;
+      const base = String(sk.text || '').replace(/\.?\s*$/, '.');
+      if (tw.t) sk.text = `${base} ${tw.t}`;
+      // v3.273.0: de mascota, lo de 'foe' le cae al enemigo: el texto lo dice desde tu lado
+      if (tw.self && tw.self.type === 'foe' && PET_FOE[tw.self.status]) sk.petText = `${base} ${tw.pt || `Al enemigo, si no lo resiste, ${PET_FOE[tw.self.status]}.`}`;
     }
     Object.assign(A.Firmas.SIGN, SIGN);
     const list = (A.Seed && A.Seed.enemies) || [];
