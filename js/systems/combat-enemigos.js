@@ -59,12 +59,43 @@
    *   say(kind, info) frases propias, onHit(victim, info) lo que deja si pega.
    * Devuelve { hit, crit, dmg, toPet }.
    */
+  /** v3.272.0: la criatura encantada no le hace nada al que la encantó (se avisa una vez por turno suyo). */
+  function charmHold(c, enemy, who) {
+    const k = `${c.round}:${C._actTick || 0}:${who}`;
+    if (enemy._charmSaid !== k) {
+      enemy._charmSaid = k;
+      const E = A.Skills ? A.Skills.noun(enemy) : enemy.displayName;
+      addLog(c, 'enemy', {
+        text: `${enemy.displayName} está encantado: no le hace daño a ${who}.`,
+        actor: enemy.displayName, target: who, dmg: 0, result: 'miss',
+        fx: { kind: 'note', actor: fxKey(enemy) },
+        say: { text: `${E.charAt(0).toUpperCase() + E.slice(1)} está encantado: no se anima a hacerle daño a ${who}.`, tone: 'good' },
+      });
+    }
+    return { hit: false, crit: false, dmg: 0, toPet: false, charmed: true };
+  }
   function enemyStrike(c, enemy, opts = {}) {
     const p = State().player;
+    // v3.272.0: encantada: no le pega al que la encantó; va contra la mascota (o el aliado) si puede
+    if (C.spares && (C.spares(enemy, 'hero', p) || C.spares(enemy, 'pet', p))) {
+      const sMe = C.spares(enemy, 'hero', p);
+      const sPet = C.spares(enemy, 'pet', p);
+      const petOk = !!(p.pet && p.pet.health > 0 && !sPet);
+      if (opts.forcePlayer && sMe) return charmHold(c, enemy, p.name);
+      if (opts.forcePet && sPet) return charmHold(c, enemy, p.pet.name);
+      if (sMe) {
+        if (petOk) opts = { ...opts, forcePet: true, forcePlayer: false };
+        else {
+          const al = C.spares(enemy, 'ally', p) ? null : alliesOf(c, p)[0];
+          if (al) return strikeAlly(c, enemy, al, opts);
+          return charmHold(c, enemy, p.name);
+        }
+      } else opts = { ...opts, forcePlayer: true };
+    }
     // v3.179.0: Provocación (enano): con la provocación puesta, van contra vos (no contra la mascota ni el aliado)
     if (!opts.forcePet && (p.effects || []).some((e) => e.type === 'buff' && e.mods && e.mods.taunt > 0)) opts = { ...opts, forcePlayer: true };
     // v3.11: si el héroe tiene un aliado invocado (el lobo), a veces la criatura lo ataca a él
-    const ally = !opts.forcePlayer && !opts.forcePet ? alliesOf(c, p)[0] : null;
+    const ally = !opts.forcePlayer && !opts.forcePet && !(C.spares && C.spares(enemy, 'ally', p)) ? alliesOf(c, p)[0] : null;
     if (ally && Math.random() < ALLY_TARGET_CHANCE) return strikeAlly(c, enemy, ally, opts);
     const pet = p.pet;
     const petUp = !!(pet && pet.health > 0);
@@ -322,6 +353,11 @@
       return;
     }
     // v3.15: antes de actuar, una débil sola puede huir; un escolta cubre a su jefe
+    C._actTick = (C._actTick || 0) + 1; // v3.272.0: para avisar una sola vez que está encantada
+    C._acting = enemy;
+    try { actEnemy(c, enemy); } finally { C._acting = null; }
+  }
+  function actEnemy(c, enemy) {
     const before = A.Tactics ? A.Tactics.beforeTurn(c, enemy, kit) : null;
     if (before === 'fled' || before === 'back') { // v3.42: 'back' = retrocedió a cubrirse
       State().persist();
@@ -391,6 +427,7 @@
   /** Daño sin tirada de ataque (alientos, hechizos, temblores). Devuelve lo que te sacó. */
   function hurtPlayer(c, enemy, dmg, opts = {}) {
     const p = State().player;
+    if (dmg > 0 && C.spares && C.spares(enemy, 'hero', p)) { charmHold(c, enemy, p.name); return 0; } // v3.272.0
     // v3.182.0: invisible (Vuelo de dragón, pociones): los alientos, hechizos y temblores tampoco te encuentran
     if (dmg > 0 && unseenNow(p)) {
       addLog(c, 'enemy', { text: `${enemy.displayName} no te encuentra.`, actor: enemy.displayName, target: p.name, dmg: 0, result: 'miss',
@@ -438,6 +475,7 @@
   function hurtPet(c, enemy, dmg, opts = {}) {
     const pet = State().player.pet;
     if (!pet || pet.health <= 0) return 0;
+    if (dmg > 0 && C.spares && C.spares(enemy, 'pet', State().player)) { charmHold(c, enemy, pet.name); return 0; } // v3.272.0
     if (C.guardCut && dmg > 0) dmg = C.guardCut(c, enemy, State().player, dmg, { pet: true }); // v3.245.0: en un ataque a todos, al cubrirte cubrís también a tu mascota
     const got = Math.max(0, Math.min(pet.health, dmg));
     pet.health -= got;
@@ -498,12 +536,23 @@
     return inst;
   }
 
+  /** v3.272.0: lo que pone la que está actuando no le llega al que la encantó. */
+  function sparedByActing(victim) {
+    const x = C._acting;
+    const p = State().player;
+    if (!x || !C.spares || !victim || victim.instanceId) return false;
+    if (victim === p) return C.spares(x, 'hero', p);
+    if (p && victim === p.pet) return C.spares(x, 'pet', p);
+    return false;
+  }
+
   const kit = {
     strike: (enemy, opts) => enemyStrike(State().combat, enemy, opts),
     petStrike: (pet, target, opts) => petStrike(State().combat, pet, target, opts),
-    save: (enemy, stat, opts) => playerSave(State().combat, enemy, stat, opts),
+    // v3.272.0: la encantada no le tira nada al que la encantó (se lo "resiste" solo, sin dado)
+    save: (enemy, stat, opts) => (C.spares && C.spares(enemy, 'hero', State().player) ? (charmHold(State().combat, enemy, State().player.name), true) : playerSave(State().combat, enemy, stat, opts)),
     saveChance, // v3.68.0
-    status: (victim, type, opts) => inflict(State().combat, victim, type, opts),
+    status: (victim, type, opts) => (sparedByActing(victim) ? false : inflict(State().combat, victim, type, opts)),
     immune: (victim, type) => (victim === State().player ? immunityOf(victim, type) : (A.Skills ? A.Skills.immune(victim, type) : null)),
     log: (type, payload) => addLog(State().combat, type, payload),
     hurtPlayer: (enemy, dmg, opts) => hurtPlayer(State().combat, enemy, dmg, opts),

@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.272.0
+
+Anibal: "atacó al que lo encantó lanzando un ataque en área, arreglo general" (el Fénix Ancestral, encantado por una Kitsune, le tiró fuego a todos, también a la Kitsune).
+
+- **Una criatura encantada nunca le hace daño al que la encantó**: ni con su golpe, ni con ataques a todos (alientos, temblores, soles de fuego), ni con hechizos o estados. A los demás sí les pega. Si quien la encantó es tu mascota, te puede pegar a vos pero no a ella; si fuiste vos, va contra tu mascota o tu aliado, y si no hay nadie más, no hace nada. En la crónica dice "está encantado: no le hace daño a ...".
+- En grupo, la encantada elige a otro héroe en vez del que la encantó.
+- Al revés también: si vos estás encantado, tus ataques a todos (hechizos, técnicas, el rayo que salta del arma) ya no le llegan a la criatura que te encantó.
+- Probado con el código real: 300 turnos del Fénix encantado por la mascota = 0 de daño a la mascota (antes 5286); encantado por el héroe = 0 al héroe (antes 3515).
+
 ## 3.271.0
 
 Anibal: "el mapa se pega un poco porque?".
