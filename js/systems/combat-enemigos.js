@@ -93,6 +93,7 @@
     }
     if (opts.pierce) armor = 0;
     else if (A.Ident) armor = A.Ident.armorCut(enemy, armor); // v3.95.0: Ruptura
+    if (opts.halfArmor && armor > 0) armor = Math.floor(armor / 2); // v3.256.0: las cabezas de la Hidra buscan los huecos de la armadura
     const fullArmor = armor;
     if (learn.gap > 0 && armor > 0) armor = Math.max(0, armor - Math.ceil(armor * learn.gap));
     const r = attackRoll(atk, defense);
