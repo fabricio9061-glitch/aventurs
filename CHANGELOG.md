@@ -8,7 +8,7 @@ Anibal: "creo que es mejor ponerla a los pies como antes" y "lo que hay dentro d
 
 - **El nombre, la vida y los números vuelven a los pies de cada uno**, como antes, pero sin la tarjeta. Los buffs y debuffs vuelven arriba de la cabeza.
 - **Hechizos y Objetos con el mismo estilo que la barra nueva**: el texto del hechizo u objeto sin cuadro, botones más grandes y Lanzar/Usar redondo (lila para hechizos, rosa para objetos).
-- Con mucha gente en la pelea, la barra tampoco lleva el cuadro "Tu turno".
+- La barra es igual siempre, también con mucha gente y cuando le toca a otro: los botones, el lugar de los dados y la tarjeta de la cuenta (sin el texto "Turno de…").
 - **En grupo de 4 (con mascotas) todo entra**: con mucha gente el nombre, la vida y los números se achican y el nivel se esconde, así nada se pisa.
 
 ## 3.297.0

@@ -30,17 +30,26 @@
      El cuadro "Tu turno" repetía lo que ya dice Atacar (acierto y dado). Cuando te toca (a vos o a tu mascota) se saca
      y la franja queda: acciones | Terminar turno (o la cajita de dados, en el mismo lugar) | la tarjeta con la cuenta.
      La barra de Hechizos/Objetos (cinturón) queda como estaba: ahí el texto explica el hechizo. */
-  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots.is-your-turn:not(.cb-belt) {
+  .combat-view.cb section.cb-actions.has-slots:not(.cb-belt) {
     grid-template-columns: minmax(0, max-content) 268px minmax(260px, 400px);
     justify-content: center; column-gap: 18px;
   }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-turn-line { display: none; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-action-row { grid-column: 1; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 2; justify-self: center; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-roll-slot { grid-column: 3; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn .combat-action-label { font-size: 14px; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn-hint { font-size: 12px; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-turn-line { display: none; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-action-row { grid-column: 1; grid-row: 1; flex-wrap: nowrap; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 2; grid-row: 1; justify-self: center; }
+  .combat-view.cb .cb-actions.has-slots > .cb-dice-slot { display: grid; place-items: center; width: 268px; height: 96px; box-sizing: border-box; border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; }
+  .combat-view.cb .cb-actions.has-slots > .cb-dice-slot::after { content: 'Los dados'; color: #8a7a62; font-size: 11px; }
+  .combat-view.cb .cb-actions.has-slots:has(> .cb-pet-end) > .cb-dice-slot,
+  .combat-view.cb .cb-actions.has-slots.has-tray > .cb-dice-slot { display: none; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-roll-slot { grid-column: 3; grid-row: 1; }
+  .combat-view.cb .cb-actions.has-slots > .cb-roll-slot:not(.has-last) {
+    display: grid; place-items: center; align-self: stretch; min-height: 96px; box-sizing: border-box; padding: 8px;
+    border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; color: #8a7a62; font-size: 11px; text-align: center;
+  }
+  .combat-view.cb .cb-actions.has-slots > .cb-roll-slot.has-last { display: flex; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn .combat-action-label { font-size: 14px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn-hint { font-size: 12px; }
 
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end {
     clip-path: none; width: 96px; min-width: 96px; height: 96px; min-height: 96px; padding: 0;
@@ -56,11 +65,15 @@
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end:disabled { opacity: 0.65; filter: grayscale(0.7); }
 
   /* Hechizos y Objetos (cinturón) con el mismo estilo: el texto del hechizo sin cuadro, botones grandes y Lanzar/Usar redondo */
-  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots.cb-belt {
+  .combat-view.cb section.cb-actions.has-slots.cb-belt {
     grid-template-columns: minmax(170px, 300px) minmax(0, max-content) 268px minmax(260px, 400px);
     justify-content: center; column-gap: 18px;
   }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { justify-self: center; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > * { grid-row: 1; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-turn-line { grid-column: 1; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-action-row { grid-column: 2; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 3; justify-self: center; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-roll-slot { grid-column: 4; }
   .combat-view.cb .cb-actions.cb-belt > .cb-turn-line { background: none; border-left: 0; padding: 0 4px; }
   .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
   .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn .combat-action-label { font-size: 14px; }
@@ -79,6 +92,8 @@
   .combat-view.cb .cb-actions.cb-belt > .cb-belt-go:disabled { opacity: 0.65; filter: grayscale(0.7); }
   /* con mucha gente la barra de siempre tampoco lleva el cuadro de turno */
   .combat-view.cb.is-crowded .cb-actions.is-your-turn:not(.cb-belt) > .cb-turn-line { display: none; }
+  .combat-view.cb.is-crowded .cb-actions.has-slots:not(.cb-belt) .cb-btn { width: 140px; max-width: 140px; flex: none; }
+  .combat-view.cb.is-crowded .cb-actions.has-slots:not(.cb-belt) > .cb-action-row { display: flex; }
 
   /* ---------- cada figura: el nombre, la vida y los números a sus pies, sin tarjeta (v3.298.0: Anibal "a los pies como antes") ---------- */
   .combat-view.cb .cb-arena .cb-unit { display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
