@@ -1,0 +1,340 @@
+/* ============================================================
+   Aventurs — Tirar los dados arrastrando (v3.286.0)
+
+   Anibal mandó un video: "Este es el resultado que busco". El dado
+   espera quieto ("Arrastrá para tirar"), lo agarrás con el mouse y
+   lo lanzás con el gesto; rueda y rebota con física, al parar se
+   acerca y queda grande en el medio, y abajo sale el número, después
+   tu bono vuela y se suma, y al final el cartel. La DC queda arriba.
+
+   Lo usan la exploración (event.js) y la pelea (dados-mesa.js).
+   Solo es lo que se ve: la tirada la hace el motor igual.
+
+     const t = A.DiceThrow.start({
+       area,              // el elemento donde ruedan (rebotan contra sus bordes)
+       dice,              // [{ sides: 20, main: true }, { sides: 6 }, ...]
+       at,                // { x, y } de dónde salen (pantalla); si no, abajo al medio del área
+       held,              // true: ya los tenés agarrados (vienen de la cajita)
+       header,            // { label, bonus, dc, dcLabel } arriba del área
+       hint,              // 'Arrastrá para tirar'
+       onThrow,           // al soltar (ahí se tira de verdad)
+       onDone,            // cuando se van
+     });
+     t.land({ roll, faces: [{ s, f }], bonus, total, dc, ok, verdict, tone, dmg })
+     t.close(now)
+   ============================================================ */
+
+(function (A) {
+  'use strict';
+
+  const SIZE = 150;          // el tamaño del dado grande (al final); rodando se ve más chico
+  const ROLL_SCALE = 0.56;
+  const SETTLE_MS = 650;     // girar hasta la cara que salió y acercarse
+  const COUNT_MS = 900;      // número, bono y cartel
+  const HOLD_MS = 1300;      // cuánto queda a la vista al final
+  const MIN_ROLL_MS = 850;   // rueda por lo menos esto
+  const MAX_ROLL_MS = 1500;  // y como mucho esto
+  const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let cur = null;
+
+  /** Cuánto tarda desde que soltás hasta que se ve lo que salió (combat-fx espera esto). */
+  function landWait() { return MAX_ROLL_MS - 250 + SETTLE_MS + COUNT_MS - 200; }
+
+  function start(o) {
+    if (!A.Dado3D || !o || !o.area) return null;
+    if (typeof o.area !== 'function' && !o.area.isConnected) return null;
+    if (cur) cur.close(true);
+    const root = document.createElement('div');
+    root.className = 'dthrow';
+    root.innerHTML = `
+      ${o.header ? `<div class="dt-head"><b>${esc(o.header.label || 'Tirada')}</b><span>${o.header.bonus != null ? `<em class="${o.header.bonus < 0 ? 'is-neg' : ''}">${o.header.bonus < 0 ? '−' : '+'}${Math.abs(o.header.bonus)}</em> · ` : ''}${esc(o.header.dcLabel || 'DC')} ${o.header.dc != null ? o.header.dc : '?'}</span></div>` : ''}
+      <div class="dt-hint">${esc(o.hint || 'Arrastrá para tirar')}</div>
+      <div class="dt-count" hidden><b class="dt-num"></b><span class="dt-verdict"></span><span class="dt-dmg"></span></div>`;
+    document.body.appendChild(root);
+    // el área puede cambiar (la escena se vuelve a dibujar al elegir): se busca cada vez y se guarda la última buena
+    let lastRect = null;
+    const ar = () => {
+      const el = typeof o.area === 'function' ? o.area() : o.area;
+      const r = el && el.isConnected ? el.getBoundingClientRect() : null;
+      if (r && r.width > 40 && r.height > 40) lastRect = r;
+      return lastRect || { left: 0, top: 0, right: innerWidth, bottom: innerHeight, width: innerWidth, height: innerHeight };
+    };
+    const r0 = ar();
+    const head = root.querySelector('.dt-head');
+    const hint = root.querySelector('.dt-hint');
+    const count = root.querySelector('.dt-count');
+    const placeUi = () => {
+      const r = ar();
+      if (head) { head.style.left = `${r.left + r.width / 2}px`; head.style.top = `${r.top + 10}px`; }
+      hint.style.left = `${r.left + r.width / 2}px`; hint.style.top = `${r.top + r.height - 34}px`;
+    };
+    placeUi();
+
+    const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 7);
+    if (!list.some((d) => d.main)) list[0].main = true;
+    const startAt = o.at || { x: r0.left + r0.width / 2, y: r0.top + r0.height * 0.62 };
+    const dice = list.map((d, i) => {
+      const wrap = document.createElement('span');
+      wrap.className = `dt-die ${d.main ? 'is-main' : 'is-dmg'}`;
+      const cv = document.createElement('canvas');
+      wrap.appendChild(cv);
+      root.appendChild(wrap);
+      const die = A.Dado3D.make(cv, { sides: d.sides, size: SIZE, restTone: o.enemy ? 'enemy' : d.main ? 'base' : 'dmg' });
+      const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+      const off = { x: k * SIZE * ROLL_SCALE * 0.78, y: i ? SIZE * 0.1 : 0 };
+      const x = { d, wrap, die, off, x: startAt.x + off.x, y: startAt.y + off.y, vx: 0, vy: 0, scale: d.main ? ROLL_SCALE : ROLL_SCALE * 0.8 };
+      die.idle();
+      return x;
+    });
+    const R = (x) => SIZE * x.scale * 0.42; // radio para chocar
+    const put = (x) => { x.wrap.style.transform = `translate(${(x.x - SIZE / 2).toFixed(1)}px, ${(x.y - SIZE / 2).toFixed(1)}px) scale(${x.scale.toFixed(3)})`; };
+    dice.forEach(put);
+
+    const t = { phase: 'ready', root, res: null, thrownAt: 0, raf: 0, hist: [], done: false };
+    cur = t;
+
+    // ---------- Agarrar ----------
+    function grab(ev) {
+      if (t.phase !== 'ready') return;
+      t.phase = 'held';
+      root.classList.add('is-held');
+      dice.forEach((x) => x.die.shake());
+      if (ev) follow(ev);
+      window.addEventListener('pointermove', follow);
+      window.addEventListener('pointerup', release, { once: true });
+      window.addEventListener('pointercancel', release, { once: true });
+      loop();
+    }
+    function follow(ev) {
+      const now = performance.now();
+      t.hist.push({ x: ev.clientX, y: ev.clientY, t: now });
+      while (t.hist.length > 2 && now - t.hist[0].t > 90) t.hist.shift();
+      t.px = ev.clientX; t.py = ev.clientY;
+    }
+    function release() {
+      if (t.phase !== 'held') return;
+      window.removeEventListener('pointermove', follow);
+      t.phase = 'rolling';
+      t.thrownAt = performance.now();
+      root.classList.remove('is-held');
+      root.classList.add('is-rolling');
+      // la velocidad del gesto (px/s)
+      let vx = 0, vy = 0;
+      const h = t.hist;
+      if (h.length >= 2) {
+        const a = h[0], b = h[h.length - 1];
+        const dt = Math.max(16, b.t - a.t);
+        vx = (b.x - a.x) / dt * 1000; vy = (b.y - a.y) / dt * 1000;
+      }
+      let sp = Math.hypot(vx, vy);
+      const r = ar();
+      if (sp < 380) {
+        // un toque sin gesto: sale para el medio del área
+        const tx = r.left + r.width * (0.3 + Math.random() * 0.4) - (t.px || startAt.x);
+        const ty = r.top + r.height * 0.4 - (t.py || startAt.y);
+        const l = Math.hypot(tx, ty) || 1;
+        sp = 1100 + Math.random() * 400;
+        vx = tx / l * sp; vy = ty / l * sp;
+      } else if (sp > 2600) { vx *= 2600 / sp; vy *= 2600 / sp; sp = 2600; }
+      dice.forEach((x, i) => {
+        x.entered = !o.held; // los que esperaban adentro rebotan desde ya; los de la cajita, cuando entran
+        const j = 0.12;
+        x.vx = vx * (1 + (Math.random() - 0.5) * j) + (Math.random() - 0.5) * 160 * (i ? 1 : 0.3);
+        x.vy = vy * (1 + (Math.random() - 0.5) * j) + (Math.random() - 0.5) * 160 * (i ? 1 : 0.3);
+        x.sa = (Math.random() < 0.5 ? -1 : 1); x.sb = (Math.random() < 0.5 ? -1 : 1);
+      });
+      if (A.Sound && A.Sound.scene) A.Sound.scene('dice');
+      const go = o.onThrow; o.onThrow = null;
+      if (go) go();
+      t.failAt = setTimeout(() => { if (!t.res) close(); }, 5500);
+    }
+
+    // ---------- Rodar ----------
+    let last = performance.now();
+    function loop() {
+      if (t.raf) return;
+      last = performance.now();
+      const step = (now) => {
+        t.raf = 0;
+        if (t.done) return;
+        const dt = Math.min(0.04, (now - last) / 1000); last = now;
+        const r = ar();
+        if (t.phase === 'held') {
+          dice.forEach((x) => {
+            const tx = (t.px != null ? t.px : x.x) + x.off.x * 0.7, ty = (t.py != null ? t.py : x.y) + x.off.y * 0.7;
+            x.x += (tx - x.x) * Math.min(1, dt * 18); x.y += (ty - x.y) * Math.min(1, dt * 18);
+            put(x);
+          });
+        } else if (t.phase === 'rolling') {
+          const el = now - t.thrownAt;
+          for (const x of dice) {
+            const rad = R(x);
+            const inside = x.x > r.left + rad && x.x < r.right - rad && x.y > r.top + rad && x.y < r.bottom - rad;
+            if (!inside && !x.entered) {
+              // viene de afuera (la cajita): lo lleva para adentro
+              const cx = r.left + r.width / 2 - x.x, cy = r.top + r.height * 0.5 - x.y;
+              const l = Math.hypot(cx, cy) || 1;
+              x.vx += cx / l * 5200 * dt; x.vy += cy / l * 5200 * dt;
+            } else x.entered = true;
+            x.x += x.vx * dt; x.y += x.vy * dt;
+            const fr = Math.exp(-dt * 2.4);
+            x.vx *= fr; x.vy *= fr;
+            if (x.entered) {
+              if (x.x < r.left + rad) { x.x = r.left + rad; x.vx = Math.abs(x.vx) * 0.62; }
+              if (x.x > r.right - rad) { x.x = r.right - rad; x.vx = -Math.abs(x.vx) * 0.62; }
+              if (x.y < r.top + rad + 30) { x.y = r.top + rad + 30; x.vy = Math.abs(x.vy) * 0.62; }
+              if (x.y > r.bottom - rad) { x.y = r.bottom - rad; x.vy = -Math.abs(x.vy) * 0.62; }
+            }
+          }
+          // chocan entre ellos
+          for (let i = 0; i < dice.length; i++) for (let j = i + 1; j < dice.length; j++) {
+            const a = dice[i], b = dice[j];
+            const dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 0.01, m = R(a) + R(b);
+            if (d < m) {
+              const nx = dx / d, ny = dy / d, push = (m - d) / 2;
+              a.x -= nx * push; a.y -= ny * push; b.x += nx * push; b.y += ny * push;
+              const rel = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+              if (rel < 0) { a.vx += rel * nx * 0.8; a.vy += rel * ny * 0.8; b.vx -= rel * nx * 0.8; b.vy -= rel * ny * 0.8; }
+            }
+          }
+          for (const x of dice) {
+            const v = Math.hypot(x.vx, x.vy);
+            const w = v / (SIZE * x.scale * 0.5) / 1000; // rad/ms: rueda según lo rápido que va
+            x.die.tumble(x.sa * (x.vy / (v || 1)) * w + 0.0006, x.sb * (x.vx / (v || 1)) * w + 0.0004, w * 0.25);
+            put(x);
+          }
+          const slow = dice.every((x) => Math.hypot(x.vx, x.vy) < 140);
+          if (t.res && ((el > MIN_ROLL_MS && slow) || el > MAX_ROLL_MS)) settle();
+        }
+        if (t.phase === 'held' || t.phase === 'rolling') t.raf = requestAnimationFrame(step);
+      };
+      t.raf = requestAnimationFrame(step);
+    }
+
+    // ---------- Caer y contar ----------
+    function settle() {
+      if (t.phase !== 'rolling') return;
+      t.phase = 'landed';
+      clearTimeout(t.failAt);
+      const res = t.res;
+      root.classList.remove('is-rolling');
+      root.classList.add('is-landed');
+      const r = ar();
+      const main = dice.find((x) => x.d.main);
+      const rest = dice.filter((x) => x !== main);
+      const faces = (res.faces || []).slice();
+      // los de daño: lo que salió en cada uno (si no pegó, caen apagados)
+      rest.forEach((x, i) => {
+        const f = faces.find((y) => y && y.s === x.d.sides) || faces[i];
+        if (f) faces.splice(faces.indexOf(f), 1);
+        const n = f ? f.f : 1 + Math.floor(Math.random() * x.d.sides);
+        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: SETTLE_MS, drop: 0, turns: 1 });
+      });
+      const n = res.roll != null ? res.roll : 1 + Math.floor(Math.random() * 20);
+      const tone = res.roll == null ? 'dim' : n === 20 ? 'crit' : n === 1 ? 'fumble' : undefined;
+      if (main) main.die.land(n, { tone, ms: SETTLE_MS, drop: 0, turns: 1 });
+      // se acercan: el de 20 grande en el medio, los de daño a los costados
+      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.48;
+      const big = Math.min(1, (r.height * 0.62) / SIZE);
+      const order = main ? [main].concat(rest) : rest;
+      order.forEach((x, i) => {
+        x.wrap.classList.add('is-zoom');
+        const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
+        const sc = x === main ? big : big * 0.62;
+        x.scale = sc;
+        x.x = cx + (x === main ? 0 : k * (SIZE * big * 0.5 + SIZE * sc * 0.55 + (Math.abs(k) - 1) * SIZE * sc * 0.95));
+        x.y = cy + (x === main ? 0 : SIZE * big * 0.12);
+        put(x);
+      });
+      // la cuenta, abajo del dado
+      const num = count.querySelector('.dt-num');
+      const ver = count.querySelector('.dt-verdict');
+      const dmg = count.querySelector('.dt-dmg');
+      count.style.left = `${cx}px`; count.style.top = `${cy + SIZE * big * 0.5 + 6}px`;
+      setTimeout(() => {
+        if (t.done) return;
+        count.hidden = false;
+        num.textContent = res.roll != null ? String(n) : '';
+        num.className = `dt-num ${tone ? `is-${tone}` : ''} is-pop`;
+        if (res.roll == null) ver.textContent = res.verdict || '';
+        const bonus = res.bonus || 0;
+        const total = res.total != null ? res.total : n + bonus;
+        const after = () => {
+          if (t.done) return;
+          ver.textContent = res.verdict || '';
+          ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
+          if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
+          setTimeout(() => close(), HOLD_MS);
+        };
+        if (res.roll != null && bonus) {
+          setTimeout(() => {
+            if (t.done) return;
+            // el bono vuela desde arriba (o desde el costado) hasta el número
+            const chip = document.createElement('span');
+            chip.className = `dt-bonus ${bonus < 0 ? 'is-neg' : ''}`;
+            chip.textContent = `${bonus < 0 ? '−' : '+'}${Math.abs(bonus)}`;
+            root.appendChild(chip);
+            const from = head ? head.querySelector('em') || head : null;
+            const fr = from ? from.getBoundingClientRect() : { left: cx - 160, top: cy, width: 0, height: 0 };
+            const to = num.getBoundingClientRect();
+            const sx = fr.left + fr.width / 2, sy = fr.top + fr.height / 2, tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+            chip.style.left = `${sx}px`; chip.style.top = `${sy}px`;
+            const anim = chip.animate ? chip.animate([
+              { transform: 'translate(-50%,-50%) scale(.7)', opacity: 0 },
+              { transform: 'translate(-50%,-50%) scale(1.25)', opacity: 1, offset: 0.25 },
+              { transform: `translate(calc(-50% + ${tx - sx}px), calc(-50% + ${ty - sy}px)) scale(.8)`, opacity: 1 },
+            ], { duration: 520, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }) : null;
+            const sum = () => { chip.remove(); num.textContent = String(total); num.classList.remove('is-pop'); void num.offsetWidth; num.classList.add('is-pop'); setTimeout(after, 260); };
+            if (anim) anim.onfinish = sum; else sum();
+          }, 380);
+        } else setTimeout(after, 380);
+      }, SETTLE_MS - 80);
+    }
+
+    function land(res) {
+      if (t.done || !res) return;
+      t.res = res;
+      // lo de arriba con lo que de verdad se tiró (bono y defensa)
+      if (head && (res.dc != null || res.bonus)) {
+        const sp = head.querySelector('span');
+        const b = res.bonus || 0;
+        if (sp) sp.innerHTML = `${b ? `<em class="${b < 0 ? 'is-neg' : ''}">${b < 0 ? '−' : '+'}${Math.abs(b)}</em> · ` : ''}${esc((o.header && o.header.dcLabel) || 'DC')} ${res.dc != null ? res.dc : '?'}`;
+      }
+      if (t.phase === 'ready' || t.phase === 'held') return; // todavía no lo soltaste
+      if (reduce() && t.phase === 'rolling') settle();
+    }
+
+    function close(now) {
+      if (t.done) return;
+      t.done = true;
+      clearTimeout(t.failAt);
+      if (t.raf) cancelAnimationFrame(t.raf);
+      window.removeEventListener('pointermove', follow);
+      if (t.keys) document.removeEventListener('keydown', t.keys, true);
+      dice.forEach((x) => x.die.stop());
+      if (cur === t) cur = null;
+      const fin = () => { root.remove(); if (o.onDone) o.onDone(); };
+      if (now) fin();
+      else { root.classList.add('is-leaving'); setTimeout(fin, 380); }
+    }
+
+    // agarrar: apretando sobre cualquiera de los dados (o ya agarrados, si vienen de la cajita)
+    dice.forEach((x) => x.wrap.addEventListener('pointerdown', (ev) => { if (ev.button === 0) { ev.preventDefault(); grab(ev); } }));
+    t.keys = (ev) => {
+      if (t.phase !== 'ready' || (ev.key !== ' ' && ev.key !== 'Enter')) return;
+      ev.preventDefault(); grab(null); release();
+    };
+    document.addEventListener('keydown', t.keys, true);
+    t.close = close;
+    t.land = land;
+    t.grab = grab;
+    t.release = release;
+    if (o.held) grab(o.pointer || null);
+    return t;
+  }
+
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+  A.DiceThrow = { start, landWait, active: () => cur };
+})(window.Aventurs);

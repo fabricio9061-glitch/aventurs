@@ -402,7 +402,33 @@
         // v3.280.0: si hay tirada, el dado 3D espera abajo de la escena y se tira con el click
         const throwDie = (extra) => {
           const stage = overlay.querySelector('.enc-stage');
-          if (!opt || !opt.check || sc.party || !stage || !A.EscenaViva || !A.EscenaViva.waitDie || !A.Dado3D) { go(extra); return; }
+          if (!opt || !opt.check || sc.party || !stage) { go(extra); return; }
+          // v3.286.0: como el video de Anibal: lo arrastrás y lo tirás, rueda, se acerca y suma el bono
+          if (A.DiceThrow) {
+            const p = A.State.player;
+            const st = (A.Explore.STATS || {})[opt.check.stat] || { label: 'Tirada' };
+            const skill = (extra && extra.skill) || 0;
+            let bonus = null, dc = null;
+            try { bonus = A.Explore.statMod(opt.check.stat, p, opt.check) + skill; dc = A.Explore.dcFor(opt.check, sc.tier); } catch (e) { /* sin datos: no se muestran */ }
+            document.body.classList.add('dt-hold');
+            const t = A.DiceThrow.start({
+              area: () => document.querySelector('.encounter .enc-stage') || stage,
+              dice: [{ sides: 20, main: true }],
+              header: { label: st.label, bonus, dc },
+              hint: 'Arrastrá el dado para tirar',
+              onThrow: () => {
+                go(extra || {});
+                const now = A.Explore.current();
+                const r = now && now.result && now.result.roll;
+                if (!r) { t.close(true); return; }
+                t.land({ roll: r.d, bonus: r.mod, total: r.total, ok: r.success, verdict: r.d === 20 ? '¡Éxito crítico!' : r.d === 1 ? 'Pifia' : r.success ? '¡Éxito!' : 'Fallaste' });
+              },
+              onDone: () => document.body.classList.remove('dt-hold'),
+            });
+            if (t) return;
+            document.body.classList.remove('dt-hold');
+          }
+          if (!A.EscenaViva || !A.EscenaViva.waitDie || !A.Dado3D) { go(extra); return; }
           stage.insertAdjacentHTML('beforeend', A.EscenaViva.waitDie());
           const die = stage.querySelector('[data-dado3d-wait]');
           if (!die) { go(extra); return; }

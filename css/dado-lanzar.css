@@ -1,0 +1,40 @@
+/* ============================================================
+   v3.286.0: tirar los dados arrastrando (js/views/dado-lanzar.js).
+   Como el video de Anibal: "Arrastrá para tirar", rueda, se acerca
+   y abajo sale el número, el bono que se suma y el cartel.
+   ============================================================ */
+.dthrow { position: fixed; inset: 0; z-index: 9000; pointer-events: none; }
+.dthrow.is-leaving { opacity: 0; transition: opacity .38s ease; }
+.dt-die { position: absolute; left: 0; top: 0; width: 150px; height: 150px; transform-origin: 50% 50%; pointer-events: auto; cursor: grab; touch-action: none; filter: drop-shadow(0 10px 14px rgba(0, 0, 20, .55)); }
+.dt-die canvas { display: block; }
+.dthrow.is-held .dt-die { cursor: grabbing; }
+.dthrow.is-rolling .dt-die, .dthrow.is-landed .dt-die { pointer-events: none; }
+.dt-die.is-zoom { transition: transform .65s cubic-bezier(.2, .8, .25, 1); }
+.dthrow:not(.is-held):not(.is-rolling):not(.is-landed) .dt-die.is-main { animation: dt-wait 1.6s ease-in-out infinite; }
+@keyframes dt-wait { 50% { filter: drop-shadow(0 0 16px rgba(140, 160, 255, .75)) drop-shadow(0 10px 14px rgba(0, 0, 20, .55)); } }
+
+.dt-head { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 16px 7px; border-radius: 8px; background: rgba(8, 10, 32, .72); color: #eef0ff; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, .35); }
+.dt-head b { font: 700 15px/1.1 var(--font-display, Georgia, serif); letter-spacing: .12em; text-transform: uppercase; }
+.dt-head span { font-size: 13px; color: #c9cdf2; }
+.dt-head em { font-style: normal; font-weight: 700; color: #7ff0b4; }
+.dt-head em.is-neg { color: #ff9a8a; }
+.dt-hint { position: absolute; transform: translateX(-50%); padding: 4px 12px; border-radius: 6px; background: rgba(8, 10, 32, .6); color: #e9ecff; font: 600 13px/1.2 var(--font-display, Georgia, serif); letter-spacing: .06em; white-space: nowrap; }
+.dthrow.is-held .dt-hint, .dthrow.is-rolling .dt-hint, .dthrow.is-landed .dt-hint { opacity: 0; transition: opacity .2s; }
+
+.dt-count { position: absolute; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; text-shadow: 0 2px 8px rgba(0, 0, 20, .85), 0 0 2px #000; }
+.dt-num { font: 700 46px/1 var(--font-display, Georgia, serif); color: #fff; }
+.dt-num.is-crit { color: #ffd76a; }
+.dt-num.is-fumble { color: #ff8b76; }
+.dt-verdict { font: 700 16px/1.2 var(--font-display, Georgia, serif); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
+.dt-verdict.is-ok { color: #9ff0b8; }
+.dt-verdict.is-crit { color: #ffd76a; }
+.dt-verdict.is-bad { color: #ffab9c; }
+.dt-dmg { font: 600 14px/1.2 var(--font-display, Georgia, serif); color: #e6dcff; }
+.is-pop { animation: dt-pop .32s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes dt-pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.dt-bonus { position: absolute; font: 700 26px/1 var(--font-display, Georgia, serif); color: #7ff0b4; text-shadow: 0 2px 8px rgba(0, 0, 20, .85); }
+.dt-bonus.is-neg { color: #ff9a8a; }
+
+/* mientras ruedan, el resultado de la escena espera (que no se adelante) */
+body.dt-hold .encounter .enc-actions > :not(h3), body.dt-hold .ev-stage-die3d { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .dt-die.is-zoom { transition: none; } }

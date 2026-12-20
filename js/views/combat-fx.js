@@ -351,6 +351,7 @@
   }
 
   function showDice(entry, startAt) {
+    if (entry._thrown) return; // v3.286.0: lo tiraste al campo arrastrando: ahí mismo se ve la cuenta
     later(startAt - now(), () => {
       if (!layer || !root) return;
       const r = diceAnchor();

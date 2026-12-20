@@ -524,6 +524,7 @@
     removeStatus,
     effectLabel,
     hitChanceVs,
+    attackBonus: () => playerStats().attack, // v3.286.0: el bono que se ve arriba del campo al tirar
     // v2.5
     canFlee,
     enemyStats,
