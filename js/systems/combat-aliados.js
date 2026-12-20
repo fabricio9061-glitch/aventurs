@@ -187,6 +187,9 @@
   function playerEndTurn() {
     const c = State().combat;
     if (!c || c.result || !isPlayerTurn(c)) return false;
+    // v3.289.0 (pedido de Anibal): "que no puedas terminar turno si al menos no atacaste".
+    // Hace falta una acción que gaste el turno (atacar, técnica, hechizo, domar, objeto que gasta). Solo en el juego.
+    if (C.MANUAL_END && !c.acted) return false;
     c.acted = false;
     State().persist();
     nextActor();

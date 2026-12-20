@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.289.0
+
+Anibal: "que no puedas terminar turno si al menos no atacaste".
+
+- **Terminar turno pide que hagas algo primero.** El botón queda apagado (dice "Primero atacá") hasta que atacás, usás una técnica, un hechizo, domás o usás un objeto que gasta el turno. Los objetos que no gastan el turno no alcanzan.
+- Si estás aturdido el turno se sigue pasando solo, como antes. Huir y fallar también termina el turno.
+- El "Terminar turno" de la mascota no cambia: ella puede quedarse defendiendo.
+- En grupo todos tienen que actualizar (F5).
+
 ## 3.287.0
 
 Anibal: "casi no me pega la hidra".
