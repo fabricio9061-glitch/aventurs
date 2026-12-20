@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.268.0
+
+Anibal: "no me gusta que cuando termina la batalla aparezca eso abajo y si morí por qué me sigue atacando la hidra" (y que sea un arreglo general, no solo la hidra).
+
+- **Al terminar la pelea ya no aparece la barra vacía abajo.** Se ven las últimas animaciones y después sale el cartel del resultado, sin nada más.
+- **Si caés, tu vida baja al ritmo de los golpes que se ven.** Antes la barra quedaba en 0 desde el primer golpe de la tanda y parecía que la criatura te seguía pegando estando caído. En realidad nadie le pega a un héroe caído: eran los golpes de antes que todavía se estaban mostrando. Vale para todas las criaturas, solo o en grupo.
+
 ## 3.267.0
 
 Anibal: "la hidra joven sigue teniendo mejores estadísticas que la hidra".
