@@ -373,16 +373,16 @@
     // v3.3: Cazador de sombras (elfo oscuro): más daño a lo que ya tiene algo malo encima
     const shadow = P() && P().shadowBonusVs ? P().shadowBonusVs(p, target) : 0;
     rawDmg += shadow;
-    if (pw) rawDmg *= pw.mult;
-    if (opts.mult) rawDmg = Math.max(1, Math.round(rawDmg * opts.mult)); // v3.10: técnicas (barrido, cornada)
-    const dxExtras = [];
+    const dxExtras = []; // v3.277.0: cada cosa que cambia la tirada va a la crónica (para que los números cierren)
+    if (shadow) dxExtras.push({ label: 'sombras', n: shadow });
+    if (pw) { const b = rawDmg; rawDmg *= pw.mult; if (rawDmg !== b) dxExtras.push({ label: 'golpe fuerte', n: Math.round(rawDmg - b) }); }
+    if (opts.mult) { const b = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * opts.mult)); if (rawDmg !== Math.round(b)) dxExtras.push({ label: opts.multLabel || 'técnica', n: rawDmg - Math.round(b) }); } // v3.10: técnicas (barrido, cornada)
     if (dx && (dx.aimMult !== 1 || dx.timeMult !== 1)) {
       const was = rawDmg;
       if (dx.aimMult !== 1) { const b = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dx.aimMult)); const pt = C.aimName ? C.aimName(target, dx.aim) : dx.aim; if (rawDmg !== b) dxExtras.push({ label: pt, n: rawDmg - b }); }
       if (dx.timeMult !== 1) { const b = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dx.timeMult)); if (rawDmg !== b) dxExtras.push({ label: A.Destreza.TIMING[dx.timing].label, n: rawDmg - b }); }
-      if (rawDmg === was) dxExtras.length = 0;
     }
-    if (r.crit) rawDmg = Math.round(rawDmg * (P() ? P().critMult(p) : 2));
+    if (r.crit) { const b = rawDmg; rawDmg = Math.round(rawDmg * (P() ? P().critMult(p) : 2)); dxExtras.push({ label: 'crítico', n: rawDmg - Math.round(b), crit: true }); }
     // v3.9: después del crítico (no se duplican): Frenesí vampírico, forma bestial y la marca del Dardo arcano
     const frenzy = P() && P().frenzyDamage ? P().frenzyDamage(c, p) : 0;
     const beast = P() && P().beastDamage ? P().beastDamage(c, p) : 0;
@@ -771,17 +771,21 @@
         // v3.3: Cazador de sombras también con hechizos
         const shadowS = P() && P().shadowBonusVs ? P().shadowBonusVs(p, t) : 0;
         rawDmg += shadowS;
-        rawDmg += P() && P().fairyVs ? P().fairyVs(p, t) : 0; // v3.236.0: Polvo de hada contra lo mareado o dormido
+        const sWhy = []; // v3.277.0: lo que cambia la tirada, para la crónica
+        if (shadowS) sWhy.push({ label: 'sombras', n: shadowS });
+        const fairyN = P() && P().fairyVs ? P().fairyVs(p, t) : 0; // v3.236.0: Polvo de hada contra lo mareado o dormido
+        rawDmg += fairyN;
+        if (fairyN) sWhy.push({ label: 'polvo de hada', n: fairyN });
         // v3.14: más daño contra lo que ya tiene un estado (Daga de sombra, Bobina de Tesla) o tu sello (Estocada sellada)
         const vsS = spell.vsStatus && (t.effects || []).some((e) => spell.vsStatus.types.includes(e.type));
         const vsM = spell.vsMarked && personalMark(c, p, t);
         const dmgMult = (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1) * (pactB ? pactB.spellMult : 1);
-        if (dmgMult !== 1) rawDmg = Math.max(1, Math.round(rawDmg * dmgMult));
+        if (dmgMult !== 1) { const b0 = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dmgMult)); if (rawDmg !== b0) sWhy.push({ label: luckyHit ? 'suerte' : 'contra su estado', n: rawDmg - b0 }); }
         // v3.245.0: la aguja (golpe a tiempo) también en los hechizos de daño, a cada blanco del área
         const tm = C.dexCtx && A.Destreza && A.Destreza.TIMING[C.dexCtx.timing] ? A.Destreza.TIMING[C.dexCtx.timing] : null;
         let timedN = 0;
         if (tm && tm.mult !== 1) { const b0 = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * tm.mult)); timedN = rawDmg - b0; }
-        if (tcrit) rawDmg *= 2;
+        if (tcrit) { sWhy.push({ label: 'crítico', n: rawDmg, crit: true }); rawDmg *= 2; }
         rawDmg += flame; // v3.11: Llama interior, después del crítico
         const sfocus = B().focusBonus ? B().focusBonus(p, c, 'spell') : 0; // v3.63.0: Concentración (magos) y Ritmo (híbridos)
         rawDmg += sfocus;
@@ -803,7 +807,7 @@
           actor: p.name, target: t.displayName, actorIcon: '',
           rawDmg, targetArmor: armor, dmg: finalDmg, hpAfter: t.hp, hpMax: t.maxHp,
           damageDice: power ? `${tDice}+${power}` : tDice,
-          extras: flame || det || sfocus || timedN ? [timedN ? { label: tm.label, n: timedN } : null, flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null, sfocus ? { label: A.Balance.classOf(p) === 'mage' ? 'concentración' : 'ritmo', n: sfocus } : null].filter(Boolean) : undefined,
+          extras: sWhy.length || flame || det || sfocus || timedN ? sWhy.concat([timedN ? { label: tm.label, n: timedN } : null, flame ? { label: 'llama', n: flame } : null, det ? { label: 'explosión', n: det } : null, sfocus ? { label: A.Balance.classOf(p) === 'mage' ? 'concentración' : 'ritmo', n: sfocus } : null].filter(Boolean)) : undefined,
           spell: spell.name, ...roll, result: tcrit ? 'crit' : 'hit',
           fx: { kind: 'spell', actor: 'player', target: fxKey(t), element: spellElement(spell), icon: '', crit: tcrit, chain: i > 0 },
           spellId: spell.id,

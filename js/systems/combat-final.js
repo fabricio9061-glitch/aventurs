@@ -387,6 +387,16 @@
       const t = A.Utils.takeDice(diceOf);
       if (t) { entry.rolled = t.g; if (t.rest) entry.rolledRest = t.rest; }
     }
+    // v3.277.0: Anibal: "explicame cómo es posible que sumando 5d10 = 33 dé 14 de daño". Lo que salió en los dados más las
+    // fichas de lo que lo cambió (crítico, cada cabeza, furia, técnica...) tiene que dar justo el daño. Si algo no está
+    // nombrado, va como "otros" para que la cuenta cierre siempre.
+    if (entry.damageDice != null && Array.isArray(entry.rolled) && entry.rawDmg != null) {
+      const sum = entry.rolled.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+      const known = (entry.extras || []).reduce((t, x) => t + (x.n || 0), 0);
+      const diff = Math.round(entry.rawDmg - sum - known);
+      const critPill = entry.result === 'crit' && diff > 0 && !(entry.extras || []).some((x) => x.crit);
+      if (diff) entry.extras = (entry.extras || []).concat([critPill ? { label: 'crítico', n: diff, crit: true } : { label: 'otros', n: diff }]);
+    }
     if (C.signCtx && entry.fx && !entry.sign) entry.sign = C.signCtx; // v3.69.0: de qué hechizo es (efecto propio)
     // v1.9.1: el narrador cuenta la acción con palabras (se elige una sola vez)
     // v2.4: si la acción trae su propia frase (objetos, accesorios), se usa esa
