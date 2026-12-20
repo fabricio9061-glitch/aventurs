@@ -166,3 +166,22 @@
 .modal.encounter .scene-opt .ui-check{gap:6px;padding:6px 8px}
 .modal.scene-modal.encounter .scene-opt{grid-template-columns:minmax(0,1fr) 196px}
 .modal.encounter .scene-opt .ui-check.is-cost>span{white-space:normal}
+
+/* ---------- v3.280.0: el dado 3D, abajo de la escena, que se tira con el click ---------- */
+.ev-stage-die3d{position:absolute;right:1%;bottom:1%;z-index:5;display:grid;place-items:center}
+.dado3d{position:relative;display:inline-grid;place-items:center;flex:none;--d3-glow:transparent;filter:drop-shadow(0 0 12px var(--d3-glow));transition:filter .3s}
+.dado3d canvas{display:block}
+.dado3d .d3-num{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.dado3d.is-landed.is-ok{--d3-glow:#8fdc5acc}
+.dado3d.is-landed.is-fail{--d3-glow:#ff6a4a99}
+.dado3d.is-landed.is-crit{--d3-glow:#ffd24aee}
+.dado3d.is-landed.is-fumble{--d3-glow:#ff3a2aaa}
+.dado3d.is-waiting{cursor:pointer;--d3-glow:#ffe1a066;animation:d3-call 1.6s ease-in-out infinite}
+.dado3d.is-waiting:hover,.dado3d.is-waiting:focus-visible{--d3-glow:#ffe8b0cc;outline:none}
+.dado3d.is-thrown{cursor:default;animation:none}
+@keyframes d3-call{50%{--d3-glow:#ffe1a0bb}}
+.dado3d .d3-hint{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);white-space:nowrap;
+  font:600 13px/1 var(--font-ui,system-ui);color:#fff4d8;background:#2b170bd9;border:1px solid #c9a46699;
+  border-radius:999px;padding:5px 10px;pointer-events:none;box-shadow:0 2px 6px #0008}
+.dado3d.is-thrown .d3-hint{opacity:0;transition:opacity .15s}
+@media (prefers-reduced-motion: reduce){.dado3d.is-waiting{animation:none}}
