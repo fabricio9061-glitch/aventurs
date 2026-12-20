@@ -907,7 +907,9 @@
     const dmg = composed ? (A.Utils.compactDice ? A.Utils.compactDice(composed.expression) : String(composed.expression).replace(/\s+/g, '')) : '1d3';
     const dmgTip = composed && composed.components ? composed.components.map((x) => `${x.label}: ${x.expr}`).join(' · ') : 'Daño de tu arma';
     const base = (p.effects || []).length && A.Balance && A.Balance.playerCombatStats ? playerBase(p) : null;
-    const hp = c && c.result === 'defeat' ? 0 : shown(key, p.hp);
+    // v3.268.0: si caíste, la vida baja al ritmo de los golpes que se ven (antes quedaba en 0 desde el primer golpe
+    // y parecía que te seguían pegando estando caído); cuando ya se vio todo, 0 (aunque el rescate te deje con 1)
+    const hp = c && c.result === 'defeat' ? shown(key, 0) : shown(key, p.hp);
     const mana = shown(o.key ? key.replace(/^hero:/, 'mana:') : 'mana', p.mana);
     // v3.1: blindaje del Robot que queda en esta pelea
     const shield = c && !c.result && A.Passives && A.Passives.shieldLeft ? A.Passives.shieldLeft(c, p) : 0;
@@ -1196,7 +1198,8 @@
 
   function actionsHtml(c, frozen, ready, busy) {
     if (frozen) {
-      return `<section class="cb-actions is-waiting" data-sec="actions"><div class="cb-turn-line">&nbsp;</div><div class="cb-action-row is-empty"></div></section>`;
+      // v3.268.0: pedido de Anibal: al terminar la pelea no se ve la barra vacía de abajo (queda su lugar para que nada salte)
+      return `<section class="cb-actions is-waiting is-over" data-sec="actions" aria-hidden="true"><div class="cb-turn-line">&nbsp;</div><div class="cb-action-row is-empty"></div></section>`;
     }
     // v3.3: si huiste (y sos el que lleva el grupo), mirás cómo termina
     if (iFled(c)) {
