@@ -212,6 +212,6 @@
 .craft-elsewhere p { margin: 0; line-height: 1.35; }
 .craft-elsewhere b { color: #2a1d0c; }
 
-/* v3.278.0: los talleres no se aprietan a cuadrícula; si no entran, van en hojas con las flechitas */
+/* v3.279.0: los talleres no se aprietan a cuadrícula; si no entran, van en hojas con las flechitas */
 .market .craft3 .ix-list .book-foot:has(.book-pager:not([hidden])) { display: flex; }
 .market .craft3 .ix-list .book-pager-n { color: var(--mk-muted); }

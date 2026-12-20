@@ -1366,7 +1366,7 @@
       empty.hidden = vis.length > 0;
       const allSteps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4', 'fit-5']; // v3.173.0: fit-5 = cuadrícula con el nombre en un renglón
       allSteps.forEach((c) => c && box.classList.remove(c));
-      // v3.278.0, Anibal: "porque son diferentes los casis, debe ser un arreglo general, me gusta más el
+      // v3.279.0, Anibal: "porque son diferentes los casis, debe ser un arreglo general, me gusta más el
       // diseño de la herrera". Los talleres ya no se aprietan a cuadrícula cuando hay muchas recetas:
       // siempre el renglón entero (materiales → lo que sale) y, si no entran, en hojas con las flechitas.
       const listOnly = sp.classList.contains('craft3');
