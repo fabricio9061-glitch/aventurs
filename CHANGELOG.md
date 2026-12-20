@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.280.0
+
+- **El dado de explorar ahora es 3D.** Es un dado de 20 caras de verdad, con el 1 al 20 en sus caras. Cuando elegís algo que pide tirada, el dado aparece abajo de la escena y espera: **tocalo (o apretá Enter) para tirarlo**. Gira en el aire, rebota y cae con el número que salió mirando de frente. Brilla verde si alcanzó, rojo si no, dorado con el 20.
+- Si tenés prendidas las pruebas, primero hacés la prueba y después tirás el dado.
+- En grupo el dado rueda solo, como antes, para no hacer esperar a los compañeros.
+
 ## 3.279.0
 - Los talleres se ven todos igual: en Casi, Listos y las demás secciones cada receta es un renglón con sus materiales → lo que sale, como en la herrera. Antes, si había muchas recetas, se apretaban en cuadritos sin los materiales.
 - Si no entran todas, van en hojas: pasalas con las flechitas de abajo.
