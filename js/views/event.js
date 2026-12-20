@@ -421,7 +421,7 @@
                 const now = A.Explore.current();
                 const r = now && now.result && now.result.roll;
                 if (!r) { t.close(true); return; }
-                t.land({ roll: r.d, bonus: r.mod, total: r.total, ok: r.success, verdict: r.d === 20 ? '¡Éxito crítico!' : r.d === 1 ? 'Pifia' : r.success ? '¡Éxito!' : 'Fallaste' });
+                t.land({ roll: r.d, bonus: r.mod, total: r.total, dc: r.dc, ok: r.success, verdict: r.d === 20 ? '¡Éxito crítico!' : r.d === 1 ? 'Pifia' : r.success ? '¡Éxito!' : 'Fallaste' });
               },
               onDone: () => document.body.classList.remove('dt-hold'),
             });

@@ -25,6 +25,9 @@
 .dt-num { font: 700 46px/1 var(--font-display, Georgia, serif); color: #fff; }
 .dt-num.is-crit { color: #ffd76a; }
 .dt-num.is-fumble { color: #ff8b76; }
+.dt-math { font: 600 14px/1.2 var(--font-display, Georgia, serif); color: #dfe3ff; }
+.dt-math:empty { display: none; }
+.dt-math b { color: #fff; }
 .dt-verdict { font: 700 16px/1.2 var(--font-display, Georgia, serif); letter-spacing: .14em; text-transform: uppercase; color: #fff; }
 .dt-verdict.is-ok { color: #9ff0b8; }
 .dt-verdict.is-crit { color: #ffd76a; }

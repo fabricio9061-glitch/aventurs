@@ -50,7 +50,7 @@
     root.innerHTML = `
       ${o.header ? `<div class="dt-head"><b>${esc(o.header.label || 'Tirada')}</b><span>${o.header.bonus != null ? `<em class="${o.header.bonus < 0 ? 'is-neg' : ''}">${o.header.bonus < 0 ? '−' : '+'}${Math.abs(o.header.bonus)}</em> · ` : ''}${esc(o.header.dcLabel || 'DC')} ${o.header.dc != null ? o.header.dc : '?'}</span></div>` : ''}
       <div class="dt-hint">${esc(o.hint || 'Arrastrá para tirar')}</div>
-      <div class="dt-count" hidden><b class="dt-num"></b><span class="dt-verdict"></span><span class="dt-dmg"></span></div>`;
+      <div class="dt-count" hidden><b class="dt-num"></b><span class="dt-math"></span><span class="dt-verdict"></span><span class="dt-dmg"></span></div>`;
     document.body.appendChild(root);
     // el área puede cambiar (la escena se vuelve a dibujar al elegir): se busca cada vez y se guarda la última buena
     let lastRect = null;
@@ -263,6 +263,13 @@
         const after = () => {
           if (t.done) return;
           ver.textContent = res.verdict || '';
+          // la cuenta entera, para que se vea que el bono se sumó
+          const math = count.querySelector('.dt-math');
+          if (math && res.roll != null) {
+            const dcl = esc((o.header && o.header.dcLabel) || 'DC');
+            math.innerHTML = `${n}${bonus ? ` ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)}` : ''} = <b>${total}</b>${res.dc != null ? ` · ${dcl} ${res.dc}` : ''}`;
+            math.classList.add('is-pop');
+          }
           ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
           if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
           setTimeout(() => close(), HOLD_MS);
