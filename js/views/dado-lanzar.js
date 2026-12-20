@@ -59,7 +59,7 @@
     root.innerHTML = `
       ${o.header ? `<div class="dt-head"><b>${esc(o.header.label || 'Tirada')}</b><span>${o.header.bonus != null ? `<em class="${o.header.bonus < 0 ? 'is-neg' : ''}">${o.header.bonus < 0 ? '−' : '+'}${Math.abs(o.header.bonus)}</em> · ` : ''}${esc(o.header.dcLabel || 'DC')} ${o.header.dc != null ? o.header.dc : '?'}</span></div>` : ''}
       <div class="dt-hint">${esc(o.hint || 'Arrastrá para tirar')}</div>
-      <div class="dt-count" hidden><b class="dt-num"></b><span class="dt-math"></span><span class="dt-verdict"></span><span class="dt-dmg"></span></div>`;
+      <div class="dt-count" hidden><div class="dt-cl"><div class="dt-chead"></div><b class="dt-num"></b><span class="dt-math"></span><span class="dt-verdict"></span><span class="dt-dmg"></span></div><div class="dt-rows"></div></div>`;
     document.body.appendChild(root);
     // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): en la pelea ruedan dentro de la cajita de abajo.
     // o.felt(): el lugar de la cajita (si no hay una de verdad, se dibuja un paño ahí mismo)
@@ -92,6 +92,26 @@
       hint.style.left = `${r.left + r.width / 2}px`; hint.style.top = `${r.top + r.height - 34}px`;
     };
     placeUi();
+    // v3.292.0 (Anibal: boceto C, "que forme parte de los botones, todo abajo", "junto a su mesita del lado derecho"):
+    // la cuenta va en una tarjeta dentro de la barra, a la derecha de la cajita (o.card() da ese lugar)
+    const cardEl = C && o.card ? o.card() : null;
+    const asCard = !!(cardEl && cardEl.isConnected);
+    const placeCard = () => {
+      if (!asCard) return;
+      const el = o.card();
+      const cr = el && el.isConnected ? el.getBoundingClientRect() : null;
+      if (!cr || cr.width < 60) return;
+      Object.assign(count.style, { left: `${cr.left}px`, top: `${cr.top}px`, width: `${cr.width}px`, height: `${cr.height}px` });
+    };
+    if (asCard) {
+      root.classList.add('has-card');
+      count.classList.add('is-card');
+      const ch = count.querySelector('.dt-chead');
+      if (ch && head) ch.innerHTML = head.innerHTML;
+      count.hidden = false;
+      placeCard();
+      cardsOn(1);
+    }
 
     const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 17);
     if (!list.some((d) => d.main)) list[0].main = true;
@@ -311,7 +331,8 @@
       const num = count.querySelector('.dt-num');
       const ver = count.querySelector('.dt-verdict');
       const dmg = count.querySelector('.dt-dmg');
-      if (C) {
+      if (asCard) placeCard();
+      else if (C) {
         // la cuenta, arriba de la cajita (abajo del cartel de quién tira)
         count.style.left = `${cx}px`; count.style.top = `${r.top - (head ? head.offsetHeight + 10 : 6)}px`;
         count.classList.add('is-above');
@@ -319,7 +340,7 @@
       setTimeout(() => {
         if (t.done) return;
         count.hidden = false;
-        keepIn(count);
+        if (!asCard) keepIn(count);
         num.textContent = res.roll != null ? String(n) : '';
         num.className = `dt-num ${tone ? `is-${tone}` : ''} is-pop`;
         if (res.roll == null) ver.textContent = res.verdict || '';
@@ -332,12 +353,16 @@
           const math = count.querySelector('.dt-math');
           if (math && res.roll != null) {
             const dcl = esc((o.header && o.header.dcLabel) || 'DC');
-            math.innerHTML = `${n}${bonus ? ` ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)}` : ''} = <b>${total}</b>${res.dc != null ? ` · ${dcl} ${res.dc}` : ''}`;
+            math.innerHTML = `${n}${bonus ? ` ${bonus < 0 ? '−' : '+'} ${Math.abs(bonus)}` : ''} = <b>${total}</b>${res.dc != null && !asCard ? ` · ${dcl} ${res.dc}` : ''}`; // en la tarjeta la defensa ya está arriba
             math.classList.add('is-pop');
           }
           ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
-          if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
-          keepIn(count);
+          const rowsEl = count.querySelector('.dt-rows');
+          if (asCard && rowsEl && Array.isArray(res.rows) && res.rows.length) {
+            rowsEl.innerHTML = res.rows.map((x) => `<div class="dt-row${x.big ? ' is-total' : ''}${x.neg ? ' is-neg' : ''}"><span>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ''}</span><b>${esc(String(x.val))}</b></div>`).join('');
+            rowsEl.classList.add('is-pop'); rowsEl.classList.toggle('is-many', res.rows.length > 5);
+          } else if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
+          if (!asCard) keepIn(count);
           setTimeout(() => close(), T.hold);
         };
         if (res.roll != null && bonus) {
@@ -388,7 +413,7 @@
       dice.forEach((x) => x.die.stop());
       if (cur === t) cur = null;
       const li = live.indexOf(t); if (li >= 0) live.splice(li, 1);
-      const fin = () => { root.remove(); if (o.onDone) o.onDone(); };
+      const fin = () => { root.remove(); if (asCard) cardsOn(-1); if (o.onDone) o.onDone(); };
       if (now) fin();
       else { root.classList.add('is-leaving'); setTimeout(fin, 380); }
     }
@@ -415,6 +440,10 @@
   }
 
   /** Que no se salga de la pantalla por los costados (la cajita está pegada a la derecha). */
+  // mientras hay una tarjeta a la vista, el rótulo vacío de su lugar no se ve
+  let cards = 0;
+  function cardsOn(d) { cards = Math.max(0, cards + d); document.body.classList.toggle('dt-card-on', cards > 0); }
+
   function keepIn(el) {
     if (!el || !el.isConnected) return;
     el.style.marginLeft = '0px';
@@ -430,5 +459,34 @@
   /** Cuántas hay rodando ahora (combat-fx las acorta si se juntan muchas). */
   function busy() { return live.length; }
 
-  A.DiceThrow = { start, landWait, busy, active: () => cur };
+  /**
+   * v3.292.0: la tarjeta de al lado de la cajita: cuánto salió en los dados de daño, lo que se sumó y lo que paró la armadura.
+   * Sale de la misma tirada de la crónica (entry.rolled, entry.extras, entry.rawDmg, entry.targetArmor, entry.dmg).
+   */
+  function rowsOf(entry) {
+    if (!entry || !(entry.result === 'hit' || entry.result === 'crit') || !Array.isArray(entry.rolled)) return [];
+    const rows = [];
+    let sum = 0;
+    for (const g of entry.rolled) {
+      if (Array.isArray(g.f) && g.f.length) {
+        const neg = String(g.e || '').startsWith('-');
+        const v = g.f.reduce((a, b) => a + b, 0);
+        sum += neg ? -v : v;
+        rows.push({ label: `${neg ? '−' : ''}${g.f.length}d${g.s}`, val: neg ? -v : v, small: g.f.length > 1 ? g.f.join(' + ') : '' });
+      } else if (g.v) { sum += g.v; rows.push({ label: 'Bono', val: `${g.v > 0 ? '+' : '−'}${Math.abs(g.v)}`, neg: g.v < 0 }); }
+    }
+    if (!rows.length) return [];
+    const rest = parseInt(entry.rolledRest, 10) || 0;
+    if (rest) { sum += rest; rows.push({ label: 'Bono', val: `${rest > 0 ? '+' : '−'}${Math.abs(rest)}`, neg: rest < 0 }); }
+    const extras = entry.extras || [];
+    if (entry.result === 'crit' && entry.rawDmg != null && !extras.some((x) => x.crit) && sum > 0 && entry.rawDmg >= sum * 2) {
+      rows.push({ label: 'Crítico', val: `×${Math.floor(entry.rawDmg / sum)}` });
+    }
+    for (const x of extras) if (x && x.n) rows.push({ label: x.label ? x.label.charAt(0).toUpperCase() + x.label.slice(1) : 'Extra', val: `${x.n > 0 ? '+' : '−'}${Math.abs(x.n)}`, neg: x.n < 0 });
+    if (entry.targetArmor && entry.rawDmg != null) rows.push({ label: 'Armadura', val: `−${entry.targetArmor}`, neg: true });
+    rows.push({ label: 'Daño', val: entry.dmg != null ? entry.dmg : (entry.rawDmg != null ? entry.rawDmg : sum), big: true });
+    return rows;
+  }
+
+  A.DiceThrow = { start, landWait, busy, active: () => cur, rowsOf };
 })(window.Aventurs);

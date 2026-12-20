@@ -377,8 +377,12 @@
     const sum = faces.reduce((t, x) => t + x.f, 0);
     // v3.290.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan en una cajita abajo a la derecha, donde está la tuya
     const felt = () => {
-      const box = document.querySelector('.combat-view .cdt-box');
-      if (box) return box.getBoundingClientRect();
+      // v3.292.0: la cajita, o su lugar fijo en la barra (o el botón Terminar turno, que está en ese mismo lugar)
+      for (const sel of ['.cdt-box', '.cb-actions > .cb-dice-slot', '.cb-actions > .cb-pet-end']) {
+        const el = document.querySelector(`.combat-view ${sel}`);
+        const br = el && el.getBoundingClientRect();
+        if (br && br.width > 60 && br.height > 40) return br;
+      }
       const sec = root && root.querySelector('.cb-actions');
       const sr = sec ? sec.getBoundingClientRect() : { right: ar.right, top: ar.bottom - 110, height: 100 };
       const h = 96, w = 268;
@@ -387,7 +391,7 @@
     const fr = felt();
     const dir = Math.random() < 0.5 ? -1 : 1;
     A.DiceThrow.start({
-      felt, compact: true,
+      felt, compact: true, card: A.DiceTray && A.DiceTray.rollSlot,
       dice, at: { x: fr.left + fr.width / 2 - dir * fr.width * 0.3, y: fr.top + fr.height / 2 }, auto: true, enemy, quick: !!entry._quick,
       velocity: { x: dir * (700 + Math.random() * 400), y: (Math.random() - 0.5) * 300 },
       header: { label: who, bonus: entry.bonus || 0, dc: entry.vs, dcLabel },
@@ -396,6 +400,7 @@
         roll: entry.roll, bonus: entry.bonus || 0, total: entry.total, dc: entry.vs,
         ok: save && !fx.foe && !enemy ? entry.result === 'hit' : ok, faces, dmgDim: !ok,
         verdict: v.text, dmg: ok && faces.length ? `Daño en los dados: ${sum}` : '',
+        rows: A.DiceThrow.rowsOf ? A.DiceThrow.rowsOf(entry) : [],
       },
     });
   }

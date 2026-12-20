@@ -78,3 +78,22 @@
 .cb-dice-tray.is-thrown .cdt-hint b, .cb-dice-tray.is-landed .cdt-hint b { color: #fff1d3; }
 /* v3.286.0: los dados salieron de la cajita (se arrastran y ruedan por el campo) */
 .cb-dice-tray.is-out .cdt-dice { visibility: hidden; }
+
+/* v3.292.0: la barra guarda el lugar de la cajita y, a su derecha, el de la tarjeta con la cuenta (nada queda encima de nada) */
+.cb-dice-slot, .cb-roll-slot { display: none; }
+@media (min-width: 981px) {
+  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots { grid-template-columns: minmax(150px, 1fr) minmax(0, max-content) auto 250px; column-gap: 10px; }
+  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots > * { grid-row: 1; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-turn-line { grid-column: 1; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-action-row { grid-column: 2; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-pet-end,
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-dice-tray,
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-dice-slot { grid-column: 3; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-dice-slot { display: block; width: 268px; height: 96px; }
+  .combat-view.cb .cb-actions.has-slots:has(> .cb-pet-end) > .cb-dice-slot,
+  .combat-view.cb .cb-actions.has-slots.has-tray > .cb-dice-slot { display: none; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots > .cb-roll-slot {
+    grid-column: 4; display: grid; place-items: center; align-self: stretch; min-height: 96px; box-sizing: border-box; padding: 8px;
+    border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; color: #8a7a62; font-size: 11px; text-align: center;
+  }
+}

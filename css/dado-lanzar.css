@@ -57,3 +57,35 @@
 /* mientras ruedan, el resultado de la escena espera (que no se adelante) */
 body.dt-hold .encounter .enc-actions > :not(h3), body.dt-hold .ev-stage-die3d { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .dt-die.is-zoom { transition: none; } }
+
+/* v3.292.0 (boceto C, dentro de la barra): la tarjeta con la cuenta va a la derecha de la cajita */
+.dt-cl { display: contents; }
+.dt-chead:empty, .dt-rows:empty { display: none; }
+.dthrow:not(.has-card) .dt-chead { display: none; }
+.dthrow.has-card .dt-head { display: none; }
+body.dt-card-on .combat-view .cb-roll-slot > span { visibility: hidden; }
+.dthrow .dt-count.is-card { transform: none; box-sizing: border-box; display: flex; flex-direction: row; align-items: stretch; gap: 10px; text-align: left; white-space: normal;
+  padding: 6px 10px; border-radius: 10px; background: linear-gradient(125deg, #332c24, #221b14 48%, #2a231c); border: 1px solid #ac874b;
+  box-shadow: inset 0 0 0 2px #18140f, 0 5px 18px #0008; text-shadow: 0 1px 2px #000; }
+.dt-count.is-card .dt-cl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: 0 0 96px; min-width: 0; text-align: center; }
+.dt-count.is-card .dt-chead { display: flex; flex-direction: column; align-items: center; font: 12px/1.2 var(--font, system-ui, sans-serif); color: #dfd6ce; }
+.dt-count.is-card .dt-chead b { font: 700 11px/1.3 var(--font-display, Georgia, serif); letter-spacing: .1em; text-transform: uppercase; color: #f5ca7a; }
+.dt-count.is-card .dt-chead em { font-style: normal; color: #9ff0b8; font-weight: 700; }
+.dt-count.is-card .dt-chead em.is-neg { color: #ffab9c; }
+.dt-count.is-card .dt-num { font-size: 30px; }
+.dt-count.is-card .dt-num:empty::before { content: '…'; color: #bba98a; }
+.dt-count.is-card .dt-math { font-size: 12px; }
+.dt-count.is-card .dt-verdict { font-size: 12px; letter-spacing: .1em; }
+.dt-count.is-card .dt-dmg { font-size: 12px; }
+.dt-count.is-card .dt-rows { flex: 1 1 auto; min-width: 0; margin: 0; padding: 0 0 0 10px; border-top: 0; border-left: 1px solid #ac874b66; justify-content: center; }
+.dt-rows { display: flex; flex-direction: column; gap: 0; font: 12px/1.25 var(--font, system-ui, sans-serif); color: #f3e6c8; }
+.dt-row { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.dt-row > span { min-width: 0; }
+.dt-row b { font-variant-numeric: tabular-nums; color: #fff; }
+.dt-row small { display: block; font-size: 10px; line-height: 1.15; color: #bba98a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dt-row.is-neg b { color: #ffab9c; }
+.dt-row.is-total { margin-top: 2px; padding-top: 2px; border-top: 1px solid #ac874b66; font: 700 14px/1.2 var(--font-display, Georgia, serif); color: #ffd98a; }
+.dt-row.is-total b { font-size: 18px; color: #ffd98a; }
+.dt-rows.is-many { font-size: 11px; line-height: 1.15; }
+.dt-rows.is-many small { display: none; }
+.dt-rows.is-many .dt-row.is-total b { font-size: 16px; }

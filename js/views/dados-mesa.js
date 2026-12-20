@@ -149,7 +149,7 @@
       st.dt = A.DiceThrow.start({
         // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan dentro de la cajita
         area: () => (st && st.el && st.el.isConnected && st.el.querySelector('.cdt-box')) || document.querySelector('.combat-view .cdt-box'),
-        compact: true,
+        compact: true, card: rollSlot,
         dice: list,
         at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
         held: true,
@@ -318,6 +318,7 @@
         roll: entry.roll != null ? entry.roll : null, bonus: entry.bonus || 0, total: entry.total, dc: entry.vs,
         ok, faces, dmgDim: !ok, verdict: verdictFor(entry),
         dmg: ok && faces.length ? `Daño en los dados: ${sum}` : '',
+        rows: A.DiceThrow && A.DiceThrow.rowsOf ? A.DiceThrow.rowsOf(entry) : [],
       });
       return;
     }
@@ -435,5 +436,19 @@
     A.Bus.on('combat:ended', () => close(true));
   }
 
-  A.DiceTray = { gate, mount, claim, landWait, close, active, waiting, parseDice };
+  /**
+   * v3.292.0 (Anibal: "que nada quede sobrepuesto" y "la información del dado junto a su mesita, del lado derecho"):
+   * la barra de abajo guarda dos lugares fijos: el de la cajita (cuando no está la tuya, ahí caen los dados de los demás)
+   * y a su derecha el de la tarjeta con la cuenta.
+   */
+  function rollSlot() {
+    const el = document.querySelector('.combat-view .cb-actions > .cb-roll-slot');
+    return el && el.getBoundingClientRect().width > 60 ? el : null;
+  }
+
+  function slotsHtml() {
+    return '<div class="cb-dice-slot" aria-hidden="true"></div><div class="cb-roll-slot" aria-hidden="true"><span>La cuenta de los dados</span></div>';
+  }
+
+  A.DiceTray = { gate, mount, claim, landWait, close, active, waiting, parseDice, slotsHtml, rollSlot };
 })(window.Aventurs);
