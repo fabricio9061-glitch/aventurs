@@ -93,7 +93,7 @@
     };
     placeUi();
 
-    const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 7);
+    const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 9);
     if (!list.some((d) => d.main)) list[0].main = true;
     const startAt = o.at || { x: r0.left + r0.width / 2, y: r0.top + r0.height * 0.62 };
     // en la cajita los dados son chicos (entran todos); en la escena, grandes
@@ -270,7 +270,27 @@
         x.wrap.classList.add('is-zoom');
         const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
         let sc = x === main ? big : big * 0.62;
-        if (C) {
+        if (C && order.length > 5 && x !== main && main) {
+          // muchos (hasta 8d12): el de 20 a la izquierda y los de daño en dos filas a su lado
+          const m = order.length - 1, cols = Math.ceil(m / 2), j = order.indexOf(x) - 1;
+          const mainW = Math.min(SIZE * big * 0.8, r.height * 0.9);
+          const cell = Math.min((r.height - 8) / 2, (r.width - 20 - mainW) / cols);
+          const total = mainW + 4 + cols * cell;
+          const left = cx - total / 2 + mainW + 4;
+          const row = j % 2, col = Math.floor(j / 2);
+          const inCol = col === cols - 1 && m % 2 ? 1 : 2; // la última columna puede tener uno solo
+          x.scale = cell / (SIZE * 0.8);
+          x.x = left + col * cell + cell / 2;
+          x.y = inCol === 1 ? cy : cy + (row ? cell / 2 : -cell / 2);
+        } else if (C && order.length > 5 && x === main) {
+          const m = order.length - 1, cols = Math.ceil(m / 2);
+          const mainW = Math.min(SIZE * big * 0.8, r.height * 0.9);
+          const cell = Math.min((r.height - 8) / 2, (r.width - 20 - mainW) / cols);
+          const total = mainW + 4 + cols * cell;
+          x.scale = mainW / (SIZE * 0.8);
+          x.x = cx - total / 2 + mainW / 2;
+          x.y = cy;
+        } else if (C) {
           // todos en fila dentro de la cajita
           const n = order.length;
           const room = r.width - 16;

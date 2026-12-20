@@ -30,7 +30,7 @@
   const LAND_MS = 900;      // lo que tardan en caer (rodando) una vez en el campo
   const HOLD_MS = 1700;     // lo que quedan a la vista después de caer
   const WAIT_MS = 4500;     // si no llega la tirada (en grupo, por la red), se guardan
-  const MAX_DMG = 6;        // dados de daño que entran en la cajita
+  const MAX_DMG = 8;        // dados de daño que entran en la cajita (v3.290.0: hasta 8d12 de las pasivas)
 
   let st = null;            // { key, who, spec, go, phase: 'ready'|'held'|'thrown'|'landed', el, dice: [], entry }
 
@@ -49,6 +49,7 @@
 
   function sizeFor(n, isD20) {
     // todos tienen que entrar en la cajita
+    if (n > 5) return isD20 ? 64 : 40; // muchos: los de daño en dos filas
     if (isD20) return n > 4 ? 60 : 68;
     return n > 4 ? 44 : n > 2 ? 50 : 56;
   }
@@ -92,6 +93,7 @@
     st.dice.forEach((x) => x.d.idle());
     const more = parseDice(st.spec.dice).length;
     st.el.classList.toggle('is-many', more > 3);
+    host.classList.toggle('is-grid', n > 5);
   }
 
   /** Empieza la espera: los dados aparecen en la cajita. */

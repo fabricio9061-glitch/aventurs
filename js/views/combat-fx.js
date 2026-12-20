@@ -369,13 +369,13 @@
       dmgExpr = e && e.damage;
     }
     const dmgSides = faces.length ? faces.map((x) => x.s) : (A.DiceTray && dmgExpr ? A.DiceTray.parseDice(dmgExpr) : []);
-    const dice = [{ sides: 20, main: true }].concat(dmgSides.slice(0, 6).map((n) => ({ sides: n })));
+    const dice = [{ sides: 20, main: true }].concat(dmgSides.slice(0, 8).map((n) => ({ sides: n })));
     const save = fx.kind === 'save';
     const v = verdictOf(entry);
     const who = save && fx.foe ? 'Resiste' : save ? 'Resistir' : fx.kind === 'flee' ? 'Huir' : fx.kind === 'tame' ? 'Domar' : (entry.actor || (enemy ? 'La criatura' : 'Tirada'));
     const dcLabel = entry.vsLabel === 'defensa' ? 'Defensa' : 'DC';
     const sum = faces.reduce((t, x) => t + x.f, 0);
-    // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan en una cajita abajo a la derecha, donde está la tuya
+    // v3.290.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan en una cajita abajo a la derecha, donde está la tuya
     const felt = () => {
       const box = document.querySelector('.combat-view .cdt-box');
       if (box) return box.getBoundingClientRect();
