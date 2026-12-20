@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.288.0
+
+Anibal: "Sube el daño a la hidra a 4d8+6".
+
+- **Cada mordida de la Hidra pega 4d8+6** (de 10 a 38, promedio 24). Antes 3d6+3. Contra armadura 5, unos 19 por mordida, y muerde 7 veces por turno.
+- La vida (63), la precisión (+11) y la defensa (19) no cambian.
+- Es mucho más difícil: con un héroe de su mismo nivel y todo (pociones, accesorio, forja y mascota) se le gana 6 de cada 100 veces; con 2 niveles más, 43.
+- En grupo todos tienen que actualizar (F5).
+
 ## 3.287.0
 
 Anibal: "casi no me pega la hidra".

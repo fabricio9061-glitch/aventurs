@@ -67,7 +67,7 @@
   // la Hidra en precisión, defensa, armadura y daño. Como le pegás más seguido, sube un poco su vida (igual que arriba),
   // así la pelea dura parecido.
   const all = (A.Seed && A.Seed.enemies) || [];
-  const HEAD_DICE = { hidra: '3d6+3', hidra_joven: '2d10+4' }; // v3.270.0: dados de cada mordida. v3.287.0: la Hidra 3d6+3 (antes 2d6+2), el ×1,5 de los jefes D&D que el dado de cabeza le pisaba
+  const HEAD_DICE = { hidra: '4d8+6', hidra_joven: '2d10+4' }; // v3.270.0: dados de cada mordida. v3.287.0: el ×1,5 de los jefes D&D que el dado de cabeza le pisaba. v3.288.0: 4d8+6, lo pidió Anibal (antes 3d6+3)
   const hb = all.find((e) => e && e.id === 'hidra'), hj = all.find((e) => e && e.id === 'hidra_joven');
   if (hb && hj) {
     const L = Math.min(40, Math.round(hj.tier || 1)) - 1;
