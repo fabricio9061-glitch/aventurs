@@ -84,7 +84,7 @@
         e.hidden = true;
       }
       // v3.254.0: la Hidra tiene siete cabezas y la Hidra joven tres
-      for (const hid of ['siete_cabezas', 'tres_cabezas']) if (ids.includes(hid)) { const hs = SK().get(hid) || {}; e.heads = hs.hits || 3; e.headMult = hs.mult || 0.6; break; }
+      for (const hid of ['siete_cabezas', 'tres_cabezas']) if (ids.includes(hid)) { const hs = SK().get(hid) || {}; e.heads = hs.hits || 3; e.headMult = 1; break; } // v3.270.0: cada cabeza tira el daño entero
       // v3.11: lo que más pesa de los jefes en una pelea larga (como en el juego: skills.js y combat.js)
       if (ids.includes('curarse')) e.selfHeal = { amount: 0.25, uses: 2, cd: 0 };
       if (ids.includes('venenoso')) e.venom = true;

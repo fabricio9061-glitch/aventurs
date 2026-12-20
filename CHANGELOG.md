@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.270.0
+
+Anibal: "lo importante era lo de los dados. Quiero que cada cabeza pegue lo que saca en sus dados".
+
+- **Cada cabeza tira sus propios dados y pega exactamente lo que sale** (menos tu armadura entera). Antes la Hidra tiraba 5d10 y cada cabeza pegaba una parte (33 → 9), por eso la suma no coincidía.
+- **Hidra: 7 mordidas de 2d6+2.** Con "Cabezas que rebrotan" cada mordida suma +2 (y +2 más con un cuarto de la vida). La ficha y el cartel de lo que va a hacer dicen "7 × 2d6+2".
+- **Hidra joven: 3 mordidas de 2d10+4.** Cada mordida suya pega más que una de la Hidra, pero la Hidra pega más por ronda (unos 63 contra 33 antes de la armadura).
+- Las mordidas no se multiplican por nada (ni la furia): lo que ves en los dados es lo que pega. El crítico sigue duplicando (se ve ×2).
+- Medido con 60 peleas por raza: la Hidra y la joven se ganan más o menos igual que antes.
+
 ## 3.269.0
 
 Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño −2 de armadura cuando tengo 5 de armadura. No quiero que la hidra ni ninguna criatura atraviese la armadura al menos que sea una pasiva o una activa" (y que el arreglo sea general).

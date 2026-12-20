@@ -60,6 +60,7 @@
   // la Hidra en precisión, defensa, armadura y daño. Como le pegás más seguido, sube un poco su vida (igual que arriba),
   // así la pelea dura parecido.
   const all = (A.Seed && A.Seed.enemies) || [];
+  const HEAD_DICE = { hidra: '2d6+2', hidra_joven: '2d10+4' }; // v3.270.0: dados de cada mordida
   const hb = all.find((e) => e && e.id === 'hidra'), hj = all.find((e) => e && e.id === 'hidra_joven');
   if (hb && hj) {
     const L = Math.min(40, Math.round(hj.tier || 1)) - 1;
@@ -67,7 +68,10 @@
     hj.attack = Math.max(0, Math.min(hj.attack, hb.attack - 1));
     hj.difficulty = Math.max(5, Math.min(hj.difficulty, hb.difficulty - 1));
     hj.armor = Math.max(0, Math.min(hj.armor || 0, (hb.armor || 0) - 1));
-    if (B.avgOf(hj.damage) >= B.avgOf(hb.damage)) hj.damage = B.damageToNotation(B.avgOf(hb.damage) * 0.85);
+    // v3.270.0: Anibal: "quiero que cada cabeza pegue lo que saca en sus dados". El daño de las dos es lo que tira
+    // CADA cabeza (la Hidra 7 mordidas, la joven 3): la Hidra pega más por ronda, la joven más por mordida.
+    hb.damage = HEAD_DICE.hidra;
+    hj.damage = HEAD_DICE.hidra_joven;
     const k = Math.sqrt(hitA(NEW_PREC[L], hj.difficulty) / hitA(NEW_PREC[L], oldD));
     if (hj.health != null && isFinite(k) && k > 0) hj.health = Math.round(hj.health * k);
   }

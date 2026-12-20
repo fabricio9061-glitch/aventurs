@@ -236,14 +236,14 @@
     },
     // v3.11: jefes con mecánica propia
     tres_cabezas: {
-      kind: 'passive', name: 'Tres cabezas', icon: 'swords', hits: 3, mult: 0.6,
-      text: 'Sus tres cabezas muerden una tras otra en cada turno (cada mordida pega un poco menos; en grupo, cada una elige a quién).',
+      kind: 'passive', name: 'Tres cabezas', icon: 'swords', hits: 3, // v3.270.0: cada mordida pega lo que sale en sus dados (antes 0,6)
+      text: 'Sus tres cabezas muerden una tras otra en cada turno: cada una tira sus propios dados de daño (en grupo, cada una elige a quién).',
       use: ['Las tres cabezas de {e} atacan una tras otra.', '{E} lanza sus tres cabezas al ataque.', 'Tres bocas, tres mordidas: {e} no da respiro.'],
     },
     // v3.254.0: pedido de Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3"
     siete_cabezas: {
-      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.28, // v3.269.0: ya no atraviesa armadura (Anibal: solo si una pasiva/activa lo dice); para que siga igual de difícil cada mordida pega 0,28 de lo que sale en los 5d10 (antes 0,16 con media armadura; medido con tools/jefes.js)
-      text: 'Sus siete cabezas muerden una tras otra en cada turno: cada mordida pega una parte de su daño y tu armadura la frena entera (en grupo, cada una elige a quién).',
+      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, // v3.270.0: cada mordida pega lo que sale en sus dados (el daño de la Hidra es el de UNA cabeza: seed-precision.js HEAD_DICE). v3.269.0: sin atravesar armadura
+      text: 'Sus siete cabezas muerden una tras otra en cada turno: cada una tira sus propios dados de daño y tu armadura frena cada mordida entera (en grupo, cada una elige a quién).',
       use: ['Las siete cabezas de {e} atacan una tras otra.', '{E} lanza sus siete cabezas al ataque.', 'Siete bocas, siete mordidas: {e} no da respiro.'],
     },
     ocho_tentaculos: {
@@ -1435,21 +1435,31 @@
   }
   /** Cuántas cabezas tiene (0 si no es de cabezas). No cambia en la pelea: lo que crece es la fuerza de cada mordida. */
   function headsOf(x) { const sk = x && headSkill(x); return sk ? sk.hits : 0; }
-  /** Cuánto pega cada mordida: con "Cabezas que rebrotan" (x._headUp) cada paso suma un tercio. */
-  function headMult(x) { const sk = headSkill(x); return sk ? sk.mult * (1 + (x._headUp || 0) / 3) : 0; }
+  /** v3.270.0: los dados de cada mordida (el daño de la criatura). Con "Cabezas que rebrotan" (x._headUp) cada paso suma +2 al dado. */
+  function headDice(x) {
+    const base = String((x && x.damage) || '1d3').replace(/\s+/g, '');
+    const up = 2 * (x && x._headUp || 0);
+    if (!up) return base;
+    const m = /^(\d+d\d+)([+-]\d+)?$/.exec(base);
+    if (!m) return base;
+    const n = (parseInt(m[2] || '0', 10) || 0) + up;
+    return n ? `${m[1]}${n > 0 ? '+' : ''}${n}` : m[1];
+  }
+  /** Compatibilidad (editor): cuánto pega cada mordida comparado con el daño de la ficha. Desde v3.270.0, entero. */
+  function headMult(x) { return headSkill(x) ? 1 : 0; }
 
   /** v3.11: las cabezas de la Hidra (su ataque de cada turno). En grupo, cada cabeza elige a un héroe. */
   function headsAttack(x, k) {
     const sk = headSkill(x);
     const nh = sk.hits;
     k.log('enemy', { text: `${x.displayName} ataca con sus ${nh} cabezas.`, fx: { kind: 'note', actor: k.fxKey(x), skill: sk.id }, say: { text: fill(sk.use, x), tone: 'bad' } });
-    const mult = headMult(x);
+    const dice = headDice(x);
     for (let i = 0; i < nh; i++) {
       if (x.hp <= 0) break;
       const up = (k.heroes() || []).filter((h) => h.hp > 0);
       if (!up.length) break;
       const h = up[Math.floor(Math.random() * up.length)];
-      A.State.withHero(h, () => k.strike(x, { mult, skill: sk.id, multi: true, halfArmor: !!sk.halfArmor }));
+      A.State.withHero(h, () => k.strike(x, { bite: dice, skill: sk.id, multi: true, halfArmor: !!sk.halfArmor }));
     }
     return true;
   }
@@ -1549,7 +1559,7 @@
   function describeIntent(x, sk, o) {
     if (!sk) {
       const nh = o.heads ? headsOf(x) : 0;
-      return { kind: 'attack', name: nh ? `Ataca con ${nh} cabezas` : 'Ataque', what: String(x.damage || '1d3').replace(/\s+/g, ''), hurts: 1, melee: true };
+      return { kind: 'attack', name: nh ? `Ataca con ${nh} cabezas` : 'Ataque', what: nh ? `${nh} × ${headDice(x)}` : String(x.damage || '1d3').replace(/\s+/g, ''), hurts: 1, melee: true };
     }
     const breath = sk.act === 'breath' && has(x, 'toma_aire') && !x._windup;
     return {
@@ -2070,7 +2080,7 @@
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
     enemyTurn, petTurn, petTick, petOrders, petUse, forecast, // v3.243.0: forecast · v3.257.0: petTick/petOrders/petUse
-    headsOf, headMult, // v3.254.0: cuántas cabezas tiene (Hidra 7, Hidra joven 3) y cuánto pega cada una
+    headsOf, headMult, headDice, // v3.254.0: cuántas cabezas tiene (Hidra 7, Hidra joven 3) y cuánto pega cada una
     // v3.95.0: para identidad.js (usar una habilidad ya, sin dado, y cuánto aguanta un escudo)
     act: (sk, x) => { const k = kit(); if (sk && k && ACTS[sk.act] && x && x.hp > 0) withSign(sk.id, () => ACTS[sk.act](sk, x, k)); },
     shieldOf,

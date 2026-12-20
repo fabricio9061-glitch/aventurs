@@ -124,7 +124,7 @@
       if (fb) { fb.mods = { ...fb.mods, dodgeNext: fb.mods.dodgeNext - 1 }; r.hit = false; r.crit = false; fortune = fb.name || true; } // v3.177.0: Espejismo (hada) tiene varias copias
     }
     const enemyIcon = '';
-    const damageNotation = enemy.damage;
+    const damageNotation = opts.bite || enemy.damage;
     const E = A.Narrator && A.Narrator.enemyNoun ? A.Narrator.enemyNoun(enemy) : enemy.displayName;
     const capE = E.charAt(0).toUpperCase() + E.slice(1);
     const sayFn = typeof opts.say === 'function' ? opts.say : null;
@@ -156,7 +156,7 @@
       return { hit: false, toPet: targetPet };
     }
     C._victim = targetPet ? pet : p; // v3.95.0: para lo que pega distinto según a quién (identidad.js)
-    let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1 });
+    let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1, bite: opts.bite });
     if (r.crit) rawDmg *= 2;
     // v3.178.0: Cambiazo (mediano): el golpe que te iba a dar se lo come el que lo tiró
     if (!targetPet && mods.swapNext > 0 && enemy.hp > 0) {
