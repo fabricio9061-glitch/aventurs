@@ -908,7 +908,7 @@
       </div>`;
   }
 
-  /** "Casi": ya tenés algo de la receta pero todavía no alcanza. v3.274.0, Anibal: "en Casi deberían
+  /** "Casi": ya tenés algo de la receta pero todavía no alcanza. v3.276.0, Anibal: "en Casi deberían
    *  salir los objetos que se pueden craftear con lo que tienes en el inventario" (antes solo salían las
    *  que te faltaban por un material, y casi siempre quedaba vacío). Se ordenan por lo que falta. */
   function isNear(r) {
@@ -1389,7 +1389,7 @@
         if (low <= box.clientHeight - 2) break;
       }
     };
-    // v3.274.0: en "Casi" primero lo que está más cerca de salir; en las demás, el orden de siempre.
+    // v3.276.0: en "Casi" primero lo que está más cerca de salir; en las demás, el orden de siempre.
     const order = () => {
       if (!rows.some((r) => r.dataset.miss)) return;
       const list = st.cat === 'near' ? rows.slice().sort((a, b) => (+a.dataset.miss || 0) - (+b.dataset.miss || 0)) : rows;
