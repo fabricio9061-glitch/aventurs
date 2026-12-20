@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.290.0
+
+Anibal: "no me gustan los dados en el medio de la pantalla, ¿mejor en su cajita?".
+
+- **En la pelea los dados quedan en su cajita.** Los tirás arrastrando como antes, pero ruedan y caen dentro de la cajita verde de abajo, no en el medio de la arena. La cuenta (número, bonus y si pega) sale justo arriba de la cajita.
+- Las tiradas del enemigo y de tus compañeros también caen en la cajita.
+- Los dados de 6 ya no se ven como un cuadrado plano: caen de costado y se ve que son un cubo.
+- **Entran hasta 16 dados de daño** (las pasivas de 8d12 y las armas grandes de 16d6): el de 20 queda a la izquierda y los de daño en dos o tres filas al lado, tanto esperando en la cajita como después de tirar.
+- Explorar no cambia.
+
 ## 3.289.0
 
 Anibal: "que no puedas terminar turno si al menos no atacaste".
