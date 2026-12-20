@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.295.0
+## 3.297.0
 
 Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barra de turnos de siempre arriba).
 
@@ -10,6 +10,10 @@ Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barr
 - **El nombre y la vida van arriba de cada figura**, sin tarjeta: el dado de defensa, el nombre, el nivel, la vida y el maná. Abajo de la vida, la precisión, el daño, la armadura y la velocidad.
 - **El objetivo se ve sin flechita**: un aro blanco que late en el piso, a sus pies, y su barra de vida con borde blanco.
 - **Los buffs y debuffs van arriba del nombre**: borde verde si ayudan y rojo si perjudican, los turnos que quedan en la esquina, "x2" si se apilaron y lo que hacen escrito abajo.
+## 3.296.0
+- Todas las habilidades se lanzan igual: tocás el botón y después tirás el dado. Antes Encantar (y las curas y mejoras) salían con un solo click.
+- En Encantar y las demás que la criatura puede resistir, el dado que tirás es el de la criatura: arriba dice "DC resistir 11" y abajo si lo resiste o no.
+- Las curas y mejoras que no se resisten dicen "Siempre funciona" y al caer el dado, "¡Listo!".
 
 ## 3.294.0
 

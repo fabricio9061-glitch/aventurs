@@ -493,7 +493,7 @@
     const size = Math.max(96, Math.min(256, Math.floor((feet - 18) / 32) * 32));
     // v3.70.0: el dibujo justo arriba de su tarjeta; la tarjeta, lo más al medio posible de la fila
     // (se prueba cuántas criaturas poner a su izquierda y se queda la que deja la tarjeta más al centro)
-    // v3.295.0: se centra con la figura del jefe en la fila (su nombre y vida ahora van arriba de su dibujo)
+    // v3.297.0: se centra con la figura del jefe en la fila (su nombre y vida ahora van arriba de su dibujo)
     const plate = boss;
     const minions = [...arenaEl.querySelectorAll('.cb-unit.is-minion')];
     const place = (n) => minions.forEach((m, i) => { m.classList.toggle('g-left', i < n); m.classList.toggle('g-right', i >= n); });
