@@ -113,6 +113,12 @@
       A.DiceTray.gate({ key: `pet:${key}:${order}`, who: 'pet', dice: dmg, d20: !['breath', 'quake'].includes(kind) }, send);
       return true;
     }
+    // v3.296.0 (Anibal): las demás (Encantar, curas, mejoras) también piden tirar el dado, así todas son dos clicks.
+    // Si la criatura tira para resistir, ese es el dado que tirás vos.
+    if (act && A.DiceTray) {
+      A.DiceTray.gate({ key: `pet:${key}:${order}`, who: 'pet', dice: '', label: act.name, save: kind === 'debuff', noRoll: kind !== 'debuff' }, send);
+      return true;
+    }
     if (A.DiceTray && A.DiceTray.waiting()) A.DiceTray.close(true);
     send();
     return true;

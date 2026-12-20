@@ -306,15 +306,24 @@
     return comp ? comp.expression : '1d4';
   }
   function spellHurts(id) { const sp = A.Data.getById('spells', id); return !!(sp && sp.damage && !sp.heal); }
+  /** v3.296.0: habilidad sin tirada (cura, mejora): pasa igual por la cajita y al caer dice "¡Listo!". */
+  function quiet(key, go) {
+    if (!A.DiceTray) { go(); return; }
+    const [kind, id] = key.split(':');
+    const d = id && A.Data && A.Data.getById ? A.Data.getById(kind === 'spell' ? 'spells' : 'techniques', id) : null;
+    const T = !d && kind === 'tech' && A.Techniques ? (id && A.Techniques.get ? A.Techniques.get(id) : A.Techniques.of && A.Techniques.of(A.State.player)) : null;
+    A.DiceTray.gate({ key, who: 'hero', dice: '', noRoll: true, label: (d && d.name) || (T && T.name) || 'Habilidad' }, go);
+  }
   function useTech(techId) {
     if (busy()) return;
-    if (!techHurts(techId)) { A.Combat.playerTechnique(techId); return; }
+    // v3.296.0 (Anibal: todas las habilidades piden dos clicks): las que no pegan también esperan que tires el dado
+    if (!techHurts(techId)) { quiet(`tech:${techId || ''}`, () => A.Combat.playerTechnique(techId)); return; }
     strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }), 1 + (currentAim() !== 'lado' ? 1 : 0), { key: `tech:${techId || ''}`, dice: weaponDice() });
   }
   function castSpell(id, on, onGo) {
     if (busy()) return;
     // v3.283.0: onGo corre justo antes de lanzarlo (la barra de hechizos se cierra recién cuando tirás los dados)
-    if (!spellHurts(id)) { if (onGo) onGo(); A.Combat.playerSpell(id, on); return; }
+    if (!spellHurts(id)) { quiet(`spell:${id}`, () => { if (onGo) onGo(); A.Combat.playerSpell(id, on); }); return; }
     const sp = A.Data.getById('spells', id);
     strike((t) => { if (onGo) onGo(); A.Combat.playerSpell(id, on, { timing: t }); }, sp && sp.area ? 2 : 1, { key: `spell:${id}`, dice: (sp && (A.Schools && A.Schools.diceOf ? A.Schools.diceOf(sp, A.State.player) : sp.damage)) || '' }); // v3.283.0: el dado de su tramo (2d6, no 1d6)
   }
