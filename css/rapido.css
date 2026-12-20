@@ -4,7 +4,10 @@
 /* Mapa: mientras arrastrás o usás la rueda, el dibujo se corre como una foto
    (lo maneja paintView en js/views/map.js); al soltar se pinta una vez. */
 .map2-svg { transform-origin: 0 0; }
-.map2-svg.is-moving { overflow: visible; will-change: transform; }
+/* v3.271.0 (Anibal: "el mapa se pega"): el mapa queda siempre en su propia capa y sin recorte
+   (el marco .map2-stage ya recorta). Antes la capa se armaba al empezar cada arrastre o ruedita
+   y el navegador tenía que volver a pintar el mapa entero dos veces (al empezar y al soltar). */
+.map2-svg { overflow: visible; will-change: transform; }
 
 /* Ventanas: el fondo se ve borroso detrás de la ventana. Si las figuras de atrás
    siguen moviéndose (respiran, parpadean), el navegador rehace el borroso en cada
