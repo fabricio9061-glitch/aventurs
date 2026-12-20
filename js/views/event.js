@@ -372,6 +372,7 @@
   // v3.22.2: si la lista de opciones cambió (o se pasó del resultado a elegir), los clicks
   // esperan un momento: el segundo click de un doble click caía en la opción que quedó ahí
   let lastOptsSig = '';
+  const groupThrown = new Set(); // v3.286.0: las tiradas del grupo que ya rodaron en esta pantalla
   let armAt = 0;
   function bind(overlay, sc) {
     const panel = overlay.querySelector('.scene-modal.encounter');
@@ -469,6 +470,32 @@
     if (sc && sc.stage === 'result' && sc.result) {
       const rk = `${sc.regionId}|${sc.title}|${sc.stepNo || 1}|${sc.result.label}|${sc.result.text}`;
       if (A.Dado) A.Dado.play(overlay, rk);
+      // v3.286.0 (Anibal: "igual la exploración cuando todos tienen que decidir"): en grupo el dado de la
+      // decisión rueda solo en la pantalla de todos, con la misma cuenta (una vez por tirada)
+      const gr = sc.party && sc.result.roll;
+      if (gr && A.DiceThrow && !groupThrown.has(rk)) {
+        groupThrown.add(rk);
+        if (groupThrown.size > 30) groupThrown.delete(groupThrown.values().next().value);
+        const stage = overlay.querySelector('.enc-stage');
+        if (stage) {
+          const sr = stage.getBoundingClientRect();
+          const st = (A.Explore.STATS || {})[sc.result.check && sc.result.check.stat] || { label: 'Tirada' };
+          const by = gr.by || sc.result.by;
+          document.body.classList.add('dt-hold');
+          const tt = A.DiceThrow.start({
+            area: () => document.querySelector('.encounter .enc-stage') || stage,
+            dice: [{ sides: 20, main: true }],
+            at: { x: sr.left + sr.width * 0.5, y: sr.bottom - 30 },
+            auto: true,
+            velocity: { x: (Math.random() - 0.5) * 1400, y: -1300 - Math.random() * 400 },
+            header: { label: by ? `${st.label} · ${by}` : st.label, bonus: gr.mod, dc: gr.dc },
+            hint: '',
+            result: { roll: gr.d, bonus: gr.mod, total: gr.total, dc: gr.dc, ok: gr.success, verdict: gr.d === 20 ? '¡Éxito crítico!' : gr.d === 1 ? 'Pifia' : gr.success ? '¡Éxito!' : 'Fallaron' },
+            onDone: () => document.body.classList.remove('dt-hold'),
+          });
+          if (!tt) document.body.classList.remove('dt-hold');
+        }
+      }
       if (A.Dado3D) A.Dado3D.play(overlay, rk);
       if (A.EscenaViva) A.EscenaViva.fly(overlay, sc);
     }

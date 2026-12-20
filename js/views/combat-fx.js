@@ -383,7 +383,7 @@
     const sum = faces.reduce((t, x) => t + x.f, 0);
     A.DiceThrow.start({
       area: () => (root && root.querySelector('.cb-arena')) || arena,
-      dice, at: from, auto: true, enemy,
+      dice, at: from, auto: true, enemy, quick: !!entry._quick,
       velocity: { x: (to.x - from.x) / l * sp, y: (to.y - from.y) / l * sp },
       header: { label: who, bonus: entry.bonus || 0, dc: entry.vs, dcLabel },
       hint: '',
@@ -490,8 +490,15 @@
       const tray = !!(A.DiceTray && A.DiceTray.claim(entry));
       // v3.286.0 (Anibal: "el dado del enemigo tiene las animaciones viejas"): los demás dados también ruedan por el campo
       const auto = !tray && !!(A.DiceThrow && root && root.querySelector('.cb-arena'));
-      if (auto) entry._auto = true;
-      const rollMs = tray ? 140 : auto ? A.DiceThrow.landWait() : DICE_ROLL_MS;
+      if (auto) {
+        entry._auto = true;
+        // v3.286.0: en grupo (hasta 4), lo que no es tuyo ni contra vos va rápido; y si se juntan muchas, todas rápido
+        const me = A.State.me ? A.State.hidOf(A.State.me()) : null;
+        const mineKeys = ['player', 'pet'].concat(me ? [`hero:${me}`] : []);
+        const aboutMe = (mine(entry) && (fx.actor === 'player' || fx.actor === 'pet')) || mineKeys.includes(fx.target);
+        entry._quick = !aboutMe || diceFreeAt - t > 2500;
+      }
+      const rollMs = tray ? 140 : auto ? A.DiceThrow.landWait(entry._quick) : DICE_ROLL_MS;
       const startAt = Math.max(tray ? t + A.DiceTray.landWait() : t, diceFreeAt, minAt - rollMs - addMs);
       entry._diceAt = startAt;
       entry._addMs = addMs;

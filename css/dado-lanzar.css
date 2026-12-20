@@ -10,6 +10,8 @@
 .dthrow.is-held .dt-die { cursor: grabbing; }
 .dthrow.is-rolling .dt-die, .dthrow.is-landed .dt-die { pointer-events: none; }
 .dt-die.is-zoom { transition: transform .65s cubic-bezier(.2, .8, .25, 1); }
+.dthrow.is-quick .dt-die.is-zoom { transition-duration: .42s; }
+.dthrow.is-quick .dt-head { opacity: .85; }
 .dthrow:not(.is-held):not(.is-rolling):not(.is-landed) .dt-die.is-main { animation: dt-wait 1.6s ease-in-out infinite; }
 @keyframes dt-wait { 50% { filter: drop-shadow(0 0 16px rgba(140, 160, 255, .75)) drop-shadow(0 10px 14px rgba(0, 0, 20, .55)); } }
 

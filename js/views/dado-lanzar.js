@@ -36,15 +36,24 @@
   const MAX_ROLL_MS = 1500;  // y como mucho esto
   const reduce = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  let cur = null;
+  let cur = null;            // la tuya (la que agarrás con la mano)
+  const live = [];           // todas las que están en pantalla
+
+  // v3.286.0 (Anibal: "optimizá esto para el multijugador, hasta 4 personas"): las tiradas que no son tuyas
+  // (ni contra vos) van rápido, para que con 4 jugadores la pelea no se atrase
+  const QUICK = { min: 380, max: 750, settle: 420, count: 520, hold: 650, step: 220 };
+  const FULL = { min: MIN_ROLL_MS, max: MAX_ROLL_MS, settle: SETTLE_MS, count: COUNT_MS, hold: HOLD_MS, step: 380 };
 
   /** Cuánto tarda desde que soltás hasta que se ve lo que salió (combat-fx espera esto). */
-  function landWait() { return MAX_ROLL_MS - 250 + SETTLE_MS + COUNT_MS - 200; }
+  function landWait(quick) { const T = quick ? QUICK : FULL; return T.max - 250 + T.settle + T.count - 200; }
 
   function start(o) {
     if (!A.Dado3D || !o || !o.area) return null;
     if (typeof o.area !== 'function' && !o.area.isConnected) return null;
-    if (cur) cur.close(true);
+    const T = o.quick ? QUICK : FULL;
+    // una tirada que sale sola no te saca los dados de la mano: solo reemplaza a otra que salió sola
+    for (const old of live.slice()) if (old.auto || !o.auto) old.close(true);
+    if (live.length >= 3) live[0].close(true);
     const root = document.createElement('div');
     root.className = 'dthrow';
     root.innerHTML = `
@@ -91,8 +100,10 @@
     const put = (x) => { x.wrap.style.transform = `translate(${(x.x - SIZE / 2).toFixed(1)}px, ${(x.y - SIZE / 2).toFixed(1)}px) scale(${x.scale.toFixed(3)})`; };
     dice.forEach(put);
 
-    const t = { phase: 'ready', root, res: null, thrownAt: 0, raf: 0, hist: [], done: false };
-    cur = t;
+    const t = { phase: 'ready', root, res: null, thrownAt: 0, raf: 0, hist: [], done: false, auto: !!o.auto };
+    if (!o.auto) cur = t;
+    live.push(t);
+    if (o.quick) root.classList.add('is-quick');
 
     // ---------- Agarrar ----------
     function grab(ev) {
@@ -206,7 +217,7 @@
             put(x);
           }
           const slow = dice.every((x) => Math.hypot(x.vx, x.vy) < 140);
-          if (t.res && ((el > MIN_ROLL_MS && slow) || el > MAX_ROLL_MS)) settle();
+          if (t.res && ((el > T.min && slow) || el > T.max)) settle();
         }
         if (t.phase === 'held' || t.phase === 'rolling') t.raf = requestAnimationFrame(step);
       };
@@ -230,11 +241,11 @@
         const f = faces.find((y) => y && y.s === x.d.sides) || faces[i];
         if (f) faces.splice(faces.indexOf(f), 1);
         const n = f ? f.f : 1 + Math.floor(Math.random() * x.d.sides);
-        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: SETTLE_MS, drop: 0, turns: 1, flat: true });
+        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: T.settle, drop: 0, turns: 1, flat: true });
       });
       const n = res.roll != null ? res.roll : 1 + Math.floor(Math.random() * 20);
       const tone = res.roll == null ? 'dim' : n === 20 ? 'crit' : n === 1 ? 'fumble' : undefined;
-      if (main) main.die.land(n, { tone, ms: SETTLE_MS, drop: 0, turns: 1, flat: true });
+      if (main) main.die.land(n, { tone, ms: T.settle, drop: 0, turns: 1, flat: true });
       // se acercan: el de 20 grande en el medio, los de daño a los costados
       const cx = r.left + r.width / 2, cy = r.top + r.height * 0.48;
       const big = Math.min(1, (r.height * 0.62) / SIZE);
@@ -273,7 +284,7 @@
           }
           ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
           if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
-          setTimeout(() => close(), HOLD_MS);
+          setTimeout(() => close(), T.hold);
         };
         if (res.roll != null && bonus) {
           setTimeout(() => {
@@ -295,9 +306,9 @@
             ], { duration: 520, easing: 'cubic-bezier(.5,0,.6,1)', fill: 'forwards' }) : null;
             const sum = () => { chip.remove(); num.textContent = String(total); num.classList.remove('is-pop'); void num.offsetWidth; num.classList.add('is-pop'); setTimeout(after, 260); };
             if (anim) anim.onfinish = sum; else sum();
-          }, 380);
-        } else setTimeout(after, 380);
-      }, SETTLE_MS - 80);
+          }, T.step);
+        } else setTimeout(after, T.step);
+      }, T.settle - 80);
     }
 
     function land(res) {
@@ -322,6 +333,7 @@
       if (t.keys) document.removeEventListener('keydown', t.keys, true);
       dice.forEach((x) => x.die.stop());
       if (cur === t) cur = null;
+      const li = live.indexOf(t); if (li >= 0) live.splice(li, 1);
       const fin = () => { root.remove(); if (o.onDone) o.onDone(); };
       if (now) fin();
       else { root.classList.add('is-leaving'); setTimeout(fin, 380); }
@@ -350,5 +362,8 @@
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-  A.DiceThrow = { start, landWait, active: () => cur };
+  /** Cuántas hay rodando ahora (combat-fx las acorta si se juntan muchas). */
+  function busy() { return live.length; }
+
+  A.DiceThrow = { start, landWait, busy, active: () => cur };
 })(window.Aventurs);
