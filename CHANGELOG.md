@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.280.0
+
+Anibal: "hay que equilibrar tanto héroes como criaturas y daños, defensa, todo como en D&D".
+
+- **Peleas de jefe más cortas y más peligrosas, como en D&D.** Todos los jefes tienen la mitad de la vida y pegan 1,5 veces más fuerte. Antes una pelea de jefe duraba 15 a 35 rondas; ahora unas 10 a 17.
+- Siguen igual de difíciles: con un héroe de su nivel, 3 pociones, accesorio, forja y mascota se les gana entre 50% y 75% de las veces (cada jefe medido aparte).
+- La armadura queda como estaba: sigue restando daño a cada golpe.
+
 ## 3.279.0
 - Los talleres se ven todos igual: en Casi, Listos y las demás secciones cada receta es un renglón con sus materiales → lo que sale, como en la herrera. Antes, si había muchas recetas, se apretaban en cuadritos sin los materiales.
 - Si no entran todas, van en hojas: pasalas con las flechitas de abajo.
