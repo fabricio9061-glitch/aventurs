@@ -1019,13 +1019,11 @@
     svg = svg || (mainEl && mainEl.querySelector('.map2-svg'));
     if (!svg) return;
     svg.setAttribute('viewBox', `${view.x} ${view.y} ${view.w} ${view.h}`);
-    svg.classList.remove('is-moving');
     svg.style.transform = '';
     shown = { x: view.x, y: view.y, w: view.w, h: view.h };
   }
   function paintView(svg) {
     if (!gesture || !shown) { commitView(svg); return; }
-    if (!svg.classList.contains('is-moving')) svg.classList.add('is-moving');
     const rw = svg.clientWidth; const rh = svg.clientHeight;
     if (!rw || !rh) { commitView(svg); return; }
     const s = Math.min(rw / shown.w, rh / shown.h);

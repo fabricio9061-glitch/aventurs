@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.271.0
+
+Anibal: "el mapa se pega un poco porque?".
+
+- **El mapa ya no se traba al moverlo ni al acercar/alejar con la ruedita.** Cada vez que empezabas a arrastrar o girabas la ruedita, el juego armaba el mapa de cero y lo volvía a pintar entero, y otra vez al soltar. Ahora el mapa queda armado todo el tiempo: se corre y se agranda sin rehacerse, y solo se repinta una vez cuando parás. Con la ruedita se ven el doble de cuadros por segundo y la mitad de tirones.
+
 ## 3.270.0
 
 Anibal: "lo importante era lo de los dados. Quiero que cada cabeza pegue lo que saca en sus dados".
