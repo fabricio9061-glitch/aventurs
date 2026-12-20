@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.287.0
+
+Anibal: "casi no me pega la hidra".
+
+- **La Hidra pega de verdad.** Cuando los jefes pasaron a pegar 1,5 veces más fuerte (3.281.0), a la Hidra no le llegó: sus mordidas seguían en 2d6+2 y tu armadura las dejaba en 3 o 4. Ahora **cada mordida es 3d6+3** (de 6 a 21): contra armadura 5, más o menos el doble que antes.
+- Para que siga siendo de 50-75% de victorias tiene menos vida (63). Apunta igual que antes (+11).
+- La Hidra joven no cambia.
+- En grupo todos tienen que actualizar (F5).
+
 ## 3.286.0
 
 - **Los dados se tiran como en tu video.** En la exploración y en la pelea:
