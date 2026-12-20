@@ -27,7 +27,8 @@
     if (!info) return '';
     const pet = info.pet;
     const t = info.target;
-    const off = !ready;
+    const acted = !!c.petActed; // v3.285.0
+    const off = !ready || acted;
     let keyN = 0;
     const btn = (order, iconHtml, label, opts = {}) => { keyN += 1; return `
       <button type="button" class="combat-action-btn cb-btn cb-pet-btn ${opts.cls || ''}" data-pet-order="${esc(order)}" data-key="${keyN}" ${opts.disabled ? 'disabled' : ''} title="${esc(opts.title || label)} (tecla ${keyN})">
@@ -56,16 +57,23 @@
         hint: o.ready ? (o.cd ? `Recarga: ${o.cd} turnos` : 'Lista') : esc(o.why),
       }));
     }
-    const end = `
+    // v3.285.0: después de actuar espera el botón Terminar turno (ya no se defiende)
+    const end = acted ? `
+      <button type="button" class="cb-pet-end" data-pet-order="defend" ${!ready ? 'disabled' : ''} title="Termina el turno de ${esc(pet.name)}">
+        <span class="cb-pet-end-text">Terminar turno</span>
+        <span class="cb-pet-end-hint">Ya actuó</span>
+      </button>` : `
       <button type="button" class="cb-pet-end" data-pet-order="defend" ${off ? 'disabled' : ''} title="Tu mascota no hace nada más que defenderse: +${info.defend} de defensa hasta su próximo turno">
         <span class="cb-pet-end-text">Terminar turno</span>
         <span class="cb-pet-end-hint">${icon('shield', 16)} Se defiende (+${info.defend} DEF)</span>
       </button>`;
-    const line = ready
+    const line = ready && acted
+      ? `<strong>${esc(pet.name)} ya actuó</strong><span class="cb-aim-name">Tocá Terminar turno</span><small>El turno sigue hasta que lo termines vos.</small>`
+      : ready
       ? `<strong>Turno de ${esc(pet.name)}</strong><span class="cb-aim-name">Elegí qué hace${t ? ` contra ${esc(t.displayName)}` : ''}</span><small>${info.hungry ? 'Tiene hambre: pega la mitad y no usa sus habilidades. ' : ''}Si terminás el turno sin darle una orden, se defiende.</small>`
       : `Turno de ${esc(pet.name)}…`;
     return `
-      <section class="cb-actions cb-pet-orders ${ready ? 'is-your-turn' : 'is-waiting'}" data-sec="actions">
+      <section class="cb-actions cb-pet-orders ${ready ? 'is-your-turn' : 'is-waiting'}${acted ? ' is-done' : ''}" data-sec="actions">
         <div class="cb-turn-line">${line}</div>
         <div class="combat-action-row cb-action-row">${buttons.join('')}</div>
         ${end}
@@ -80,12 +88,12 @@
     if (el.disabled) return true;
     const c = A.State.combat;
     if (!isMine(c)) return true;
-    const key = `${c.round}:${c.currentActorIdx}`;
+    const key = `${c.round}:${c.currentActorIdx}:${c.petActed ? 1 : 0}`; // v3.285.0: después de actuar, Terminar turno es otra orden
     if (sentFor === key && c.party) return true; // en grupo: no mandar dos órdenes mientras llega la respuesta
     const order = el.dataset.petOrder;
     const send = () => {
       const now = A.State.combat;
-      if (!isMine(now) || `${now.round}:${now.currentActorIdx}` !== key) return;
+      if (!isMine(now) || `${now.round}:${now.currentActorIdx}:${now.petActed ? 1 : 0}` !== key) return;
       sentFor = key;
       const r = A.Combat.petCommand(order);
       if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }

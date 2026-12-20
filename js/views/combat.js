@@ -126,6 +126,7 @@
 
   function render() {
     if (!mainEl) return;
+    if (A.Combat && A.Combat.manualEnd) A.Combat.manualEnd(true); // v3.285.0: el turno lo terminás vos con el botón
     const c = A.State.combat;
     if (!c) {
       layout = 'empty';
@@ -1264,7 +1265,14 @@
     const power = A.Combat.powerInfo ? A.Combat.powerInfo() : null;
     const attackIcon = p.equipment && p.equipment.weapon && A.ItemSprites
       ? A.ItemSprites.html(p.equipment.weapon, { size: 32 }) : icon('fist', 32);
-    const off = !ready;
+    // v3.285.0: después de actuar el turno sigue siendo tuyo: objetos y el botón Terminar turno
+    const done = !!(ready && c.acted);
+    const off = !ready || done;
+    const endBtn = ready ? `
+      <button type="button" class="cb-pet-end cb-end-turn" data-combat-action="end-turn" title="${done ? 'Termina tu turno' : 'Pasás el turno sin hacer nada'}">
+        <span class="cb-pet-end-text">Terminar turno</span>
+        <span class="cb-pet-end-hint">${done ? 'Ya actuaste' : 'Pasás sin actuar'}</span>
+      </button>` : '';
 
     // v3.72.0: barra de ranuras; cada botón con su tecla (1, 2, 3...)
     let keyN = 0;
@@ -1280,8 +1288,8 @@
       </button>`; };
 
     return `
-      <section class="cb-actions ${ready ? 'is-your-turn' : 'is-waiting'}" data-sec="actions">
-        <div class="cb-turn-line">${ready ? yourTurnText(c, p, target, need, hit) : waitingText(c, busy)}</div>
+      <section class="cb-actions ${ready ? 'is-your-turn has-end' : 'is-waiting'}${done ? ' is-done' : ''}" data-sec="actions">
+        <div class="cb-turn-line">${done ? '<strong>Ya actuaste</strong><span class="cb-aim-name">Podés usar un objeto</span><small>Cuando quieras, tocá Terminar turno.</small>' : ready ? yourTurnText(c, p, target, need, hit) : waitingText(c, busy)}</div>
         <div class="combat-action-row cb-action-row">
           ${queuedAction === 'attack' && !ready ? btn('attack', attackIcon, 'Atacar', {
             cls: 'is-primary is-queued',
@@ -1289,7 +1297,7 @@
             hint: 'Sale apenas te toque',
             hint2: 'Tocá de nuevo para cancelar',
           }) : btn('attack', attackIcon, A.Balance.classOf(p) === 'mage' ? 'Disparo mágico' : 'Atacar', {
-            cls: 'is-primary',
+            cls: 'is-primary', disabled: done, // v3.285.0: ya actuaste
             title: ready ? (A.Balance.classOf(p) === 'mage' ? 'Un disparo con tu bastón (no gasta maná): si acierta, te devuelve maná' : 'Atacar al objetivo marcado') : 'Tocalo ahora y atacás apenas te toque',
             hint: need != null ? `Acierto ${hit != null ? `${Math.round(hit * 100)}% ` : ''}(${need}+)` : '',
             hint2: dmgRange ? `Daño ${rangeTxt(dmgRange)}` : '',
@@ -1337,7 +1345,7 @@
             });
           })() : ''}
           ${btn('item', icon('potion', 32), 'Objeto', {
-            disabled: off || items.length === 0,
+            disabled: !ready || items.length === 0 || (done && A.Combat.itemsLeft && !A.Combat.itemsLeft()),
             // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3)
             title: items.length === 0 ? 'No tenés pociones, comida ni pergaminos' : 'Pociones, comida, hierbas y pergaminos no gastan tu turno (hasta 3).',
             hint: items.length ? `${items.length} a mano` : 'nada a mano',
@@ -1364,6 +1372,7 @@
             hint2: flee.ok && alone ? 'Te vas vos solo' : '',
           })}
         </div>
+        ${endBtn}
       </section>`;
   }
 
@@ -2135,6 +2144,7 @@
       if (A.BeltUI) { A.BeltUI.open(action); render(); } // v3.261.0: en la barra de abajo
       else A.State.openModal(action === 'spell' ? 'combat-spell' : 'combat-item');
     }
+    else if (action === 'end-turn') { if (A.BeltUI) A.BeltUI.close(); A.Combat.playerEndTurn(); render(); } // v3.285.0
     else if (action === 'show-full-log') A.State.openModal('combat-full-log');
     else if (action === 'toggle-log') {
       logOpen = !logOpen;

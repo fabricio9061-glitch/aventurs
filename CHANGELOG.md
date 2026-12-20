@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.285.0
+
+- **El turno ya no se termina solo: lo terminás vos con el botón Terminar turno.**
+  - Después de atacar (o lanzar un hechizo, usar una técnica...) el turno sigue siendo tuyo. Podés tomar una poción o comer algo, y cuando quieras tocás **Terminar turno** (abajo a la derecha).
+  - Lo mismo con tu mascota: después de su orden, esperá a tocar Terminar turno. Si lo tocás sin darle una orden, se defiende como antes.
+  - Si querés pasar sin hacer nada, también podés tocar Terminar turno.
+  - Si no pudiste huir, el turno sí se termina solo (la criatura te aprovecha).
+- En grupo los dos tienen que actualizar (F5).
+
 ## 3.284.0
 
 - **Las habilidades de tu mascota tiran dados, como en D&D.**

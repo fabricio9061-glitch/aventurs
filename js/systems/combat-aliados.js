@@ -146,10 +146,10 @@
     if (p.hp <= 0) {
       // v3.0: en grupo, si queda alguien en pie la pelea sigue
       if (checkEnd()) return;
-      afterPlayerAction();
+      afterPlayerAction({ end: true });
       return;
     }
-    afterPlayerAction();
+    afterPlayerAction({ end: true }); // v3.285.0: si no pudiste huir, el turno se termina solo
   }
 
   /** v3.3: usaste una poción, comida, hierba o pergamino (v3.278.0): el turno sigue siendo tuyo. */
@@ -160,14 +160,37 @@
     A.Bus.emit('combat:turn', { actor: 'player', round: c.round, keep: true });
   }
 
-  function afterPlayerAction() {
+  /**
+   * v3.285.0 (pedido de Anibal): "quiero que terminar turno sea un botón y que no termine el turno si tú no le das".
+   * En el juego (la vista pone C.MANUAL_END) después de actuar el turno sigue siendo tuyo: podés usar objetos
+   * y lo terminás con el botón Terminar turno. Los simuladores no lo ponen y el turno pasa solo, como antes.
+   */
+  C.MANUAL_END = false;
+  function afterPlayerAction(opts = {}) {
     const c = State().combat;
     if (!c) return;
     if (A.ItemFx) A.ItemFx.tickBuffs(State().player); // v2.4: las mejoras duran tantos turnos tuyos
     State().persist();
     A.Bus.emit('combat:action', { actor: 'player' });
     if (checkEnd()) return;
+    const p = State().player;
+    if (C.MANUAL_END && !opts.end && p && p.hp > 0 && isPlayerTurn(c)) {
+      c.acted = true;
+      State().persist();
+      A.Bus.emit('combat:turn', { actor: 'player', round: c.round, keep: true });
+      return;
+    }
+    c.acted = false;
     nextActor();
+  }
+  /** v3.285.0: el botón Terminar turno de tu héroe. */
+  function playerEndTurn() {
+    const c = State().combat;
+    if (!c || c.result || !isPlayerTurn(c)) return false;
+    c.acted = false;
+    State().persist();
+    nextActor();
+    return true;
   }
 
   // ============================================================
@@ -221,6 +244,8 @@
   function petTurnStart(pet) {
     if (!pet) return;
     pet._defending = false;
+    const c = State().combat;
+    if (c) c.petActed = false; // v3.285.0
     if (A.Skills && A.Skills.petTick) A.Skills.petTick(pet);
   }
   /** Le toca a la mascota: los simuladores deciden solos; en el juego se espera la orden del dueño. */
@@ -246,6 +271,14 @@
     const target = petTarget();
     const PN = A.Narrator && A.Narrator.petNoun ? A.Narrator.petNoun(pet) : pet.name;
     const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+    // v3.285.0: si ya actuó, Terminar turno solo pasa el turno (no se defiende)
+    if (order === 'defend' && c.petActed) {
+      c.petActed = false;
+      State().persist();
+      nextActor();
+      return { ok: true };
+    }
+    if (c.petActed) return { ok: false, error: 'Tu mascota ya actuó: tocá Terminar turno.' };
     if (order === 'defend' || !target) {
       pet._defending = true;
       addLog(c, 'pet', { text: `${pet.name} se defiende.`, fx: { kind: 'status', target: 'pet', effect: 'guard' }, say: { text: `${cap(PN)} se queda a tu lado y se defiende: hasta su próximo turno cuesta más pegarle.`, tone: 'neutral' } });
@@ -258,6 +291,13 @@
     State().persist();
     A.Bus.emit('combat:action', { actor: 'pet' });
     if (checkEnd()) return { ok: true };
+    if (C.MANUAL_END && order !== 'defend' && target && pet.health > 0 && isPetTurn(c)) {
+      c.petActed = true; // v3.285.0: espera el botón Terminar turno
+      State().persist();
+      A.Bus.emit('combat:turn', { actor: 'pet', round: c.round, keep: true });
+      return { ok: true };
+    }
+    c.petActed = false;
     nextActor();
     return { ok: true };
   }
@@ -436,5 +476,5 @@
   }
 
 
-  Object.assign(C, { othersStanding, leaveFight, everyoneFlees, canFlee, playerFlee, keepTurnAfterItem, afterPlayerAction, petKnockedOut, petTarget, executePetAction, petCommand, petOrderInfo, petTurnStart, isPetTurn, PET_DEFEND: DEFEND, rollPetDamage, petStrike, allyKey, allyOwnerKey, alliesOf, summonAlly, executeAllyAction, lowerFirst, allyStrike, strikeAlly, ALLY_TARGET_CHANCE });
+  Object.assign(C, { othersStanding, leaveFight, everyoneFlees, canFlee, playerFlee, keepTurnAfterItem, afterPlayerAction, playerEndTurn, petKnockedOut, petTarget, executePetAction, petCommand, petOrderInfo, petTurnStart, isPetTurn, PET_DEFEND: DEFEND, rollPetDamage, petStrike, allyKey, allyOwnerKey, alliesOf, summonAlly, executeAllyAction, lowerFirst, allyStrike, strikeAlly, ALLY_TARGET_CHANCE });
 })(window.Aventurs);
