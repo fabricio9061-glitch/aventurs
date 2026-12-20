@@ -73,10 +73,11 @@
       ? `<strong>Turno de ${esc(pet.name)}</strong><span class="cb-aim-name">Elegí qué hace${t ? ` contra ${esc(t.displayName)}` : ''}</span><small>${info.hungry ? 'Tiene hambre: pega la mitad y no usa sus habilidades. ' : ''}Si terminás el turno sin darle una orden, se defiende.</small>`
       : `Turno de ${esc(pet.name)}…`;
     return `
-      <section class="cb-actions cb-pet-orders ${ready ? 'is-your-turn' : 'is-waiting'}${acted ? ' is-done' : ''}" data-sec="actions">
+      <section class="cb-actions cb-pet-orders has-slots ${ready ? 'is-your-turn' : 'is-waiting'}${acted ? ' is-done' : ''}" data-sec="actions">
         <div class="cb-turn-line">${line}</div>
         <div class="combat-action-row cb-action-row">${buttons.join('')}</div>
         ${end}
+        ${A.DiceTray && A.DiceTray.slotsHtml ? A.DiceTray.slotsHtml() : ''}
       </section>`;
   }
 

@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.292.0
+
+Anibal: "son muchos dados para sumar el daño, dejaría una tarjeta explicando todo", "que forme parte de los botones, todo abajo", "que nada quede sobrepuesto".
+
+- **La cuenta de los dados va en una tarjeta abajo, a la derecha de la cajita.** Ahí sale quién tira, el número del d20 con su bono y si pega, y después la cuenta del daño: cuánto sumaron los dados (y qué salió en cada uno), los bonos, lo que agregan las pasivas, lo que para la armadura y el daño final.
+- La cajita tiene su lugar fijo en la barra: cuando no es tu turno, los dados del enemigo y de tus compañeros caen ahí, sin tapar Huir ni otros botones.
+- Ya no queda nada encima de la pelea: el cartel y la cuenta que salían arriba de la cajita ahora están en la tarjeta.
+
 ## 3.291.0
 
 Anibal: "Quiero que le devuelvas la vida a todos".

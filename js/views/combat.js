@@ -1288,7 +1288,7 @@
       </button>`; };
 
     return `
-      <section class="cb-actions ${ready ? 'is-your-turn has-end' : 'is-waiting'}${done ? ' is-done' : ''}" data-sec="actions">
+      <section class="cb-actions has-slots ${ready ? 'is-your-turn has-end' : 'is-waiting'}${done ? ' is-done' : ''}" data-sec="actions">
         <div class="cb-turn-line">${done ? '<strong>Ya actuaste</strong><span class="cb-aim-name">Podés usar un objeto</span><small>Cuando quieras, tocá Terminar turno.</small>' : ready ? yourTurnText(c, p, target, need, hit) : waitingText(c, busy)}</div>
         <div class="combat-action-row cb-action-row">
           ${queuedAction === 'attack' && !ready ? btn('attack', attackIcon, 'Atacar', {
@@ -1373,6 +1373,7 @@
           })}
         </div>
         ${endBtn}
+        ${A.DiceTray && A.DiceTray.slotsHtml ? A.DiceTray.slotsHtml() : ''}
       </section>`;
   }
 
