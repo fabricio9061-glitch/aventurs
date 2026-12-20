@@ -358,14 +358,23 @@
       const side = entry.fx && String(entry.fx.actor || '').startsWith('enemy') ? 'enemy' : 'ally';
       const v = verdictOf(entry);
       const addMs = entry._addMs || 0;
-      const el = spawn(`fx-dice is-rolling is-${side}`, r.left + r.width / 2, r.top + r.height / 2,
-        `<div class="fx-dice-die">${D20_SVG}<span class="fx-dice-num">${1 + Math.floor(Math.random() * 20)}</span></div>
-         <div class="fx-dice-caption"></div>`, DICE_ROLL_MS + addMs + DICE_HOLD_MS + 400);
+      const ROLL = entry._rollMs != null ? entry._rollMs : DICE_ROLL_MS;
+      // v3.282.0: el dado del medio es un D20 en 3D (js/views/dado3d.js); si no está, el dibujo de antes
+      const d3 = !!(A.Dado3D && A.Dado3D.make);
+      const el = spawn(`fx-dice is-rolling is-${side} ${d3 ? 'is-3d' : ''}`, r.left + r.width / 2, r.top + r.height / 2,
+        `<div class="fx-dice-die">${d3 ? '<canvas class="fx-d3" aria-hidden="true"></canvas>' : D20_SVG}<span class="fx-dice-num">${1 + Math.floor(Math.random() * 20)}</span></div>
+         <div class="fx-dice-caption"></div>`, ROLL + addMs + DICE_HOLD_MS + 400);
       if (!el) return;
       currentDice = el;
       const numEl = el.querySelector('.fx-dice-num');
       const capEl = el.querySelector('.fx-dice-caption');
-      rollTimer = setInterval(() => { numEl.textContent = 1 + Math.floor(Math.random() * 20); }, 60);
+      const cv = el.querySelector('canvas.fx-d3');
+      if (cv) {
+        const rest = side === 'enemy' ? 'enemy' : 'base';
+        const tone = entry.roll === 20 ? 'crit' : entry.roll === 1 && side !== 'enemy' ? 'fumble' : rest;
+        const die = A.Dado3D.make(cv, { sides: 20, size: 96, restTone: rest });
+        if (ROLL < DICE_ROLL_MS) die.show(entry.roll, { tone }); else die.land(entry.roll, { tone, ms: ROLL, drop: 0.25 });
+      } else rollTimer = setInterval(() => { numEl.textContent = 1 + Math.floor(Math.random() * 20); }, 60);
       const reveal = () => {
         if (!el.isConnected) return;
         if (addMs) numEl.textContent = entry.total;
@@ -376,7 +385,7 @@
         const vs = entry.vs != null ? ` <span class="fx-dice-vs">vs ${entry.vsLabel === 'DC huida' ? 'huida' : entry.vsLabel === 'rescate' ? 'rescate' : 'dificultad'} ${entry.vs}</span>` : '';
         capEl.innerHTML = `<div class="fx-dice-verdict">${v.text}</div><div class="fx-dice-math"><b>${entry.roll}</b>${bonus}${vs}</div>`;
       };
-      later(DICE_ROLL_MS, () => {
+      later(ROLL, () => {
         clearInterval(rollTimer);
         if (!el.isConnected) return;
         numEl.textContent = entry.roll;
@@ -387,8 +396,8 @@
         capEl.innerHTML = `<div class="fx-dice-math is-raw">Sacaste <b>${entry.roll}</b>${entry.vs != null ? ` <span class="fx-dice-vs">· necesita ${entry.vs}</span>` : ''}</div>`;
         flyBonus(entry, el, numEl, addMs);
       });
-      if (addMs) later(DICE_ROLL_MS + addMs, reveal);
-      later(DICE_ROLL_MS + addMs + DICE_HOLD_MS, () => el.classList.add('is-leaving'));
+      if (addMs) later(ROLL + addMs, reveal);
+      later(ROLL + addMs + DICE_HOLD_MS, () => el.classList.add('is-leaving'));
     });
   }
 
@@ -426,10 +435,14 @@
     // v3.3: los hechizos de daño también tiran el dado
     if (entry.roll != null && (fx.kind === 'attack' || fx.kind === 'flee' || fx.kind === 'save' || fx.kind === 'spell' || fx.kind === 'tame')) {
       const addMs = addMsFor(entry);
-      const startAt = Math.max(t, diceFreeAt, minAt - DICE_ROLL_MS - addMs);
+      // v3.282.0: si lo tiraste con la cajita de abajo, el dado grande espera que caigan y aparece ya caído
+      const tray = !!(A.DiceTray && A.DiceTray.claim(entry));
+      const rollMs = tray ? 140 : DICE_ROLL_MS;
+      const startAt = Math.max(tray ? t + A.DiceTray.landWait() : t, diceFreeAt, minAt - rollMs - addMs);
       entry._diceAt = startAt;
       entry._addMs = addMs;
-      entry._at = startAt + DICE_ROLL_MS + addMs;
+      entry._rollMs = rollMs;
+      entry._at = startAt + rollMs + addMs;
       diceFreeAt = entry._at + DICE_GAP_MS;
     } else if (fx.kind === 'spell') {
       // v3.3: en los de área, las demás criaturas reciben el golpe después del dado

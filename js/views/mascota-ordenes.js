@@ -82,9 +82,24 @@
     if (!isMine(c)) return true;
     const key = `${c.round}:${c.currentActorIdx}`;
     if (sentFor === key && c.party) return true; // en grupo: no mandar dos órdenes mientras llega la respuesta
-    sentFor = key;
-    const r = A.Combat.petCommand(el.dataset.petOrder);
-    if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }
+    const order = el.dataset.petOrder;
+    const send = () => {
+      const now = A.State.combat;
+      if (!isMine(now) || `${now.round}:${now.currentActorIdx}` !== key) return;
+      sentFor = key;
+      const r = A.Combat.petCommand(order);
+      if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }
+    };
+    // v3.282.0: el ataque de la mascota también se tira con la cajita de dados
+    if (order === 'attack' && A.DiceTray) {
+      const info = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+      const pet = info && info.pet;
+      const dmg = pet ? ((A.Combat.petStats && A.Combat.petStats(pet).damage) || pet.damage || '') : '';
+      A.DiceTray.gate({ key: `pet:${key}`, who: 'pet', dice: dmg }, send);
+      return true;
+    }
+    if (A.DiceTray && A.DiceTray.waiting()) A.DiceTray.close(true);
+    send();
     return true;
   }
 

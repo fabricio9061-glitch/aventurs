@@ -245,6 +245,7 @@
       const n = mainEl.querySelector('[data-sec="narrator"]');
       if (n && say.key !== 'none') n.classList.add('is-new');
     }
+    if (A.DiceTray) A.DiceTray.mount(mainEl, ready); // v3.282.0: la cajita de dados vuelve a su lugar
     if (Fx()) Fx().afterRender();
     if (ready) maybeRunQueued();
   }
@@ -550,7 +551,8 @@
       const o = { aim: A.DexUI ? A.DexUI.currentAim() : 'lado', timing };
       if (power) { if (A.Combat.playerPowerAttack) A.Combat.playerPowerAttack(o); } else A.Combat.playerAttack(o);
     };
-    if (A.DexUI) A.DexUI.strike(go, A.DexUI.attackLevel(power)); else go('green');
+    if (A.DexUI) A.DexUI.strike(go, A.DexUI.attackLevel(power), { key: power ? 'power' : 'attack', dice: A.DexUI.weaponDice ? A.DexUI.weaponDice() : '' }); // v3.282.0: la cajita de dados
+    else go('green');
   }
 
   // ============================================================

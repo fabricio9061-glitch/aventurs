@@ -93,8 +93,10 @@
 
   /** Muestra la aguja; cuando la frenás (o se cansa), llama done(timing).
    *  lvl 0 fácil, 1 medio, 2 difícil (según lo complicado del golpe). */
-  function strike(done, lvl) {
+  function strike(done, lvl, dice) {
     const row = rowEl();
+    // v3.282.0: sin aguja, los dados esperan en la cajita de abajo (agarrar y soltar)
+    if (!BAR_ON && dice && A.DiceTray && !bar) { A.DiceTray.gate(dice, () => done('green')); return; }
     if (!BAR_ON || !row || bar) { done('green'); return; }
     const T = TIERS[Math.max(0, Math.min(TIERS.length - 1, lvl | 0))];
     // el tamaño también cambia cada vez: dorado y verde entre 70% y 130% de lo normal (el rojo es lo que sobra)
@@ -297,18 +299,24 @@
     const T = techId ? (A.Techniques && A.Techniques.get ? A.Techniques.get(techId) : null) : (A.Techniques && A.Techniques.of && p ? A.Techniques.of(p) : null);
     return !!(T && (T.strike || T.area || T.sweep || T.splash || T.random || T.hits || T.multi || T.mult));
   }
+  /** v3.282.0: los dados de daño de tu arma (para la cajita) */
+  function weaponDice() {
+    const p = A.State.player;
+    const comp = p && A.Combat.composePlayerDamage ? A.Combat.composePlayerDamage(p) : null;
+    return comp ? comp.expression : '1d4';
+  }
   function spellHurts(id) { const sp = A.Data.getById('spells', id); return !!(sp && sp.damage && !sp.heal); }
   function useTech(techId) {
     if (busy()) return;
     if (!techHurts(techId)) { A.Combat.playerTechnique(techId); return; }
-    strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }), 1 + (currentAim() !== 'lado' ? 1 : 0));
+    strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }), 1 + (currentAim() !== 'lado' ? 1 : 0), { key: `tech:${techId || ''}`, dice: weaponDice() });
   }
   function castSpell(id, on) {
     if (busy()) return;
     if (!spellHurts(id)) { A.Combat.playerSpell(id, on); return; }
     const sp = A.Data.getById('spells', id);
-    strike((t) => A.Combat.playerSpell(id, on, { timing: t }), sp && sp.area ? 2 : 1);
+    strike((t) => A.Combat.playerSpell(id, on, { timing: t }), sp && sp.area ? 2 : 1, { key: `spell:${id}`, dice: (sp && sp.damage) || '' });
   }
 
-  A.DexUI = { useTech, castSpell, strike, attackLevel, busy, aimHtml, currentAim, setAim, attach, detach };
+  A.DexUI = { weaponDice, useTech, castSpell, strike, attackLevel, busy, aimHtml, currentAim, setAim, attach, detach };
 })(window.Aventurs);
