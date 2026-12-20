@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.298.0
+
+Anibal: "creo que es mejor ponerla a los pies como antes" y "lo que hay dentro de los demás botones no lo vas a poner con el mismo estilo?".
+
+- **El nombre, la vida y los números vuelven a los pies de cada uno**, como antes, pero sin la tarjeta. Los buffs y debuffs vuelven arriba de la cabeza.
+- **Hechizos y Objetos con el mismo estilo que la barra nueva**: el texto del hechizo u objeto sin cuadro, botones más grandes y Lanzar/Usar redondo (lila para hechizos, rosa para objetos).
+- Con mucha gente en la pelea, la barra tampoco lleva el cuadro "Tu turno".
+
 ## 3.297.0
 
 Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barra de turnos de siempre arriba).

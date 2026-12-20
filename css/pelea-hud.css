@@ -14,7 +14,7 @@
   .combat-view.cb.is-arena.log-drawer { row-gap: 0 !important; gap: 0 !important; }
   .combat-view.cb.is-arena > .cb-stage > .cb-arena {
     border: 0; border-radius: 0; box-shadow: none; outline: 0;
-    padding-bottom: 46px;
+    padding-bottom: 10px;
   }
   .combat-view.cb.is-arena > .cb-header.has-turnbar { left: 14px; top: 12px; }
 
@@ -55,10 +55,33 @@
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end:not(:disabled) { border-color: #9fe08a; box-shadow: 0 0 0 2px #000, 0 0 16px rgba(140, 230, 120, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.7); }
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end:disabled { opacity: 0.65; filter: grayscale(0.7); }
 
-  /* ---------- cada figura: el nombre y la vida arriba ---------- */
+  /* Hechizos y Objetos (cinturón) con el mismo estilo: el texto del hechizo sin cuadro, botones grandes y Lanzar/Usar redondo */
+  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots.cb-belt {
+    grid-template-columns: minmax(170px, 300px) minmax(0, max-content) 268px minmax(260px, 400px);
+    justify-content: center; column-gap: 18px;
+  }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { justify-self: center; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-turn-line { background: none; border-left: 0; padding: 0 4px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn .combat-action-label { font-size: 14px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn-hint { font-size: 12px; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go {
+    clip-path: none; width: 96px; min-width: 96px; height: 96px; min-height: 96px; padding: 0;
+    border-radius: 50%; align-items: center; justify-content: center; text-align: center;
+    border: 3px solid var(--go, #a77ff0); color: #f6e3b4;
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--go, #a77ff0) 30%, #2a1d12), #1d150d 72%);
+    box-shadow: 0 0 0 2px #000, 0 0 16px color-mix(in srgb, var(--go, #a77ff0) 60%, transparent), inset 0 0 12px rgba(0, 0, 0, 0.7);
+    animation: none;
+  }
+  .combat-view.cb .cb-actions.cb-belt.is-item > .cb-belt-go { --go: #e8718a; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go .cb-pet-end-text { font-size: 15px; text-shadow: 0 2px 0 #000; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go .cb-pet-end-hint { display: none; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go:disabled { opacity: 0.65; filter: grayscale(0.7); }
+  /* con mucha gente la barra de siempre tampoco lleva el cuadro de turno */
+  .combat-view.cb.is-crowded .cb-actions.is-your-turn:not(.cb-belt) > .cb-turn-line { display: none; }
+
+  /* ---------- cada figura: el nombre, la vida y los números a sus pies, sin tarjeta (v3.298.0: Anibal "a los pies como antes") ---------- */
   .combat-view.cb .cb-arena .cb-unit { display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
-  .combat-view.cb .cb-arena .cb-unit > .cb-plate { order: -1; }
-  .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { order: -2; }
 
   .combat-view.cb .cb-arena .cb-plate,
   .combat-view.cb .cb-arena .cb-plate.has-def {
@@ -72,7 +95,7 @@
     min-width: min(100% - 12px, 190px);
     max-width: max(100% - 12px, 150px);
     align-self: center;
-    margin: 0 auto 2px;
+    margin: 2px auto 0;
     padding: 0;
     background: none;
     border: 0;
@@ -182,14 +205,6 @@
   .combat-view.cb .cb-arena .cb-fx.is-dot,
   .combat-view.cb .cb-arena .cb-fx.is-ctrl { --c: #d8513a; }
 
-  /* el jefe parado en el fondo (arena llena): su nombre y su vida arriba de su dibujo, no abajo en la fila */
-  .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss > .cb-plate {
-    position: absolute; z-index: 4;
-    left: calc(var(--gb-left, 0px) + var(--gb-size, 160px) / 2);
-    top: calc(var(--gb-top, -200px) + 6px);
-    transform: translate(-50%, -100%) !important;
-    width: max-content; min-width: 190px; max-width: 300px;
-  }
 
   /* "Caído", arriba como el nombre */
   .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { position: static; transform: none; margin: 0 auto 2px; }

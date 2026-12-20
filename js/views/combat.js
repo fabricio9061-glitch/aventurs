@@ -907,13 +907,13 @@
     return `
       <${tag} ${attrs}>
         <div class="cb-sprite">
+          ${effectsHtml(u.effects)}
           ${u.sprite}
           ${auraHtml(u.effects, u.dead)}
           <span class="cb-shadow"></span>
           ${u.isTarget && !u.dead ? '<span class="cb-target-mark" aria-label="objetivo">▼</span>' : ''}
         </div>
         <div class="cb-plate${hasDc ? ' has-def' : ''}">
-          ${effectsHtml(u.effects)}
           ${u.ribbon && !hasDc ? `<span class="cb-ribbon ${u.ribbon.cls}" title="${esc(u.ribbon.title)}">${esc(u.ribbon.text)}</span>` : ''}
           ${hasDc ? `<div class="cb-def" title="${esc(u.dcTitle || '')}">${A.ItemSprites.dcBadge(u.dc, { size: 40, cls: `cb-dc${u.dcMod ? ` is-${u.dcMod}` : ''}`, title: u.dcTitle })}<i>Defensa</i></div>` : ''}
           <div class="cb-plate-main">
