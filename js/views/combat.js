@@ -2073,7 +2073,10 @@
     if (A.BeltUI && A.BeltUI.onClick(ev, mainEl, render)) return; // v3.261.0: hechizos y objetos
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
-      if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);
+      // v3.283.0: otra acción con los dados esperando en la cajita: se guardan (Atacar y Golpe fuerte cambian los suyos)
+      const act = actEl.dataset.combatAction;
+      if (!actEl.disabled && A.DiceTray && A.DiceTray.waiting() && !['attack', 'power', 'toggle-log', 'show-full-log'].includes(act)) A.DiceTray.close(true);
+      if (!actEl.disabled) doAction(act, actEl);
       return;
     }
     const tEl = ev.target.closest ? ev.target.closest('[data-target]') : null;

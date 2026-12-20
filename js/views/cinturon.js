@@ -376,8 +376,10 @@
   }
 
   function useNow(kind, id, on) {
+    // v3.283.0: con la cajita de dados, la barra sigue abierta mientras esperan (así podés cambiar de hechizo)
+    if (kind === 'spell' && A.DexUI) { A.DexUI.castSpell(id, on, () => close()); return; }
     close();
-    if (kind === 'spell') { if (A.DexUI) A.DexUI.castSpell(id, on); else A.Combat.playerSpell(id, on); }
+    if (kind === 'spell') A.Combat.playerSpell(id, on);
     else A.Combat.playerUseItem(id, on);
   }
   function selected() {
@@ -399,13 +401,15 @@
     const el = ev.target.closest ? ev.target.closest('[data-belt-slot],[data-belt-go],[data-belt-ally],[data-belt-close],[data-belt-more]') : null;
     if (!el || !mainEl.contains(el)) return false;
     if (el.disabled) return true;
-    if (el.hasAttribute('data-belt-close')) { close(); rerender(); return true; }
+    // v3.283.0: si los dados esperaban en la cajita y cambiás de hechizo (o volvés), se guardan
+    const trayOff = () => { if (A.DiceTray && A.DiceTray.waiting()) A.DiceTray.close(true); };
+    if (el.hasAttribute('data-belt-close')) { trayOff(); close(); rerender(); return true; }
     if (el.hasAttribute('data-belt-more')) { ui.page += 1; rerender(); return true; }
     if (el.hasAttribute('data-belt-go')) { useSelected(); return true; }
     if (el.dataset.beltAlly) { const x = selected(); if (x && !x.off) useNow(ui.kind, x.id, el.dataset.beltAlly); return true; }
     const id = el.dataset.beltSlot;
     if (id === ui.sel[ui.kind]) { if (!useSelected()) rerender(); }
-    else { ui.sel[ui.kind] = id; rerender(); }
+    else { trayOff(); ui.sel[ui.kind] = id; rerender(); }
     return true;
   }
   /** Enter usa, Esc vuelve. */

@@ -311,11 +311,12 @@
     if (!techHurts(techId)) { A.Combat.playerTechnique(techId); return; }
     strike((t) => A.Combat.playerTechnique(techId, { aim: currentAim(), timing: t }), 1 + (currentAim() !== 'lado' ? 1 : 0), { key: `tech:${techId || ''}`, dice: weaponDice() });
   }
-  function castSpell(id, on) {
+  function castSpell(id, on, onGo) {
     if (busy()) return;
-    if (!spellHurts(id)) { A.Combat.playerSpell(id, on); return; }
+    // v3.283.0: onGo corre justo antes de lanzarlo (la barra de hechizos se cierra recién cuando tirás los dados)
+    if (!spellHurts(id)) { if (onGo) onGo(); A.Combat.playerSpell(id, on); return; }
     const sp = A.Data.getById('spells', id);
-    strike((t) => A.Combat.playerSpell(id, on, { timing: t }), sp && sp.area ? 2 : 1, { key: `spell:${id}`, dice: (sp && sp.damage) || '' });
+    strike((t) => { if (onGo) onGo(); A.Combat.playerSpell(id, on, { timing: t }); }, sp && sp.area ? 2 : 1, { key: `spell:${id}`, dice: (sp && (A.Schools && A.Schools.diceOf ? A.Schools.diceOf(sp, A.State.player) : sp.damage)) || '' }); // v3.283.0: el dado de su tramo (2d6, no 1d6)
   }
 
   A.DexUI = { weaponDice, useTech, castSpell, strike, attackLevel, busy, aimHtml, currentAim, setAim, attach, detach };

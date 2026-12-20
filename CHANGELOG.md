@@ -5,7 +5,9 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 ## 3.283.0
 
 - **Los dados se tiran como en el Monopoly.** Agarrás los dados de la cajita (mantené apretado el clic o ESPACIO) y al soltar **salen volando al medio del campo de pelea**, grandes, ruedan, rebotan y caen ahí con lo que salió. El cartel de si pegaste aparece abajo del dado.
-- Las habilidades de golpe de tu mascota (no solo Atacar) también se tiran con la cajita.
+- Con los dados esperando en la cajita **podés cambiar de hechizo** (o volver, o elegir otra acción): los dados se guardan y salen los del nuevo.
+- Los dados de un hechizo son los de su nivel: si dice 2d6, salen dos dados de 6 (más el de 20 para ver si acierta).
+- Si los dados anteriores quedaron trabados en el aire, el clic de tu mascota ya no se pierde.
 
 ## 3.282.0
 

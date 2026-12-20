@@ -93,7 +93,8 @@
     // v3.282.0: el ataque de la mascota también se tira con la cajita de dados
     const info0 = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
     const act = info0 && (info0.orders || []).find((o) => o.id === order);
-    const hits = order === 'attack' || (act && ['strike', 'multi', 'bolt'].includes(act.act)); // v3.283.0: sus golpes también
+    // solo lo que tira dados de verdad (sus habilidades hoy no tiran: pegan o hacen efecto directo)
+    const hits = order === 'attack' || !!(act && act.rolls);
     if (hits && A.DiceTray) {
       const info = info0;
       const pet = info && info.pet;
