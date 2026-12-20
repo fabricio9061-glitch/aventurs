@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.262.0
+
+Anibal: "bug" (el cartel de 5d8+12 decía "1274055 a 1274090 de daño").
+
+- **Arreglado el cartel del daño en la crónica de la pelea.** Al pasar el mouse por un golpe, juntaba los dados con los números que salieron (7 2 8 2 2) y hacía cuentas locas. Ahora 5d8+12 dice bien: "17 a 52 de daño · promedio 34,5".
+
 ## 3.261.0
 
 Pedido de Anibal: que los botones de hechizos y objetos se vean como los de la mascota.

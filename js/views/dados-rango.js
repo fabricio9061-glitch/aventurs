@@ -26,6 +26,17 @@
 
   function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ','); }
 
+  /** v3.262.0: los dados se buscan dentro de UN texto, no en el texto de todo el cuadro junto.
+   * Antes, en la crónica, "5d8+12" seguido de los dados que salieron (7 2 8 2 2) y "+12" se leía
+   * pegado como "5d8+1272822+1228" y el cartel decía "1274055 a 1274090 de daño". */
+  function diceText(el) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = w.nextNode(); n; n = w.nextNode()) {
+      if (DICE.test(n.nodeValue || '')) return n.nodeValue;
+    }
+    return '';
+  }
+
   const FX_SEL = '.cb-fx, .sb-fx';
 
   function fxTarget(el) {
@@ -41,7 +52,7 @@
       if (el.closest && el.closest('input, textarea, select, .dado-rango-tip')) return null;
       const t = (el.textContent || '').trim();
       if (t.length > MAX_TXT) return null;
-      if (DICE.test(t)) return el;
+      if (diceText(el)) return el;
     }
     return null;
   }
@@ -76,7 +87,7 @@
       [main, subTxt] = fxLines(el.getAttribute('data-explica'));
       wide = true;
     } else {
-      const d = parse(el.textContent);
+      const d = parse(diceText(el));
       if (!d) return;
       main = d.min === d.max ? `${d.min} de daño` : `${d.min} a ${d.max} de daño`;
       subTxt = `${d.expr} · promedio ${fmt(d.avg)}`;
