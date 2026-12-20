@@ -165,7 +165,33 @@
     if (!c || !owner || !owner.pet) return;
     const hid = c.party ? hidOf(owner) : undefined;
     const has = c.initiative.some((a) => a.kind === 'pet' && (!c.party || a.hid === hid));
-    if (!has) c.initiative.push({ kind: 'pet', id: c.party ? `pet:${hid}` : 'pet', hid, name: owner.pet.name, speed: owner.pet.speed || 10, tieRoll: 0 });
+    if (has) return;
+    // v3.257.0: vuelve justo detrás de su dueño (si su dueño ya jugó esta ronda, juega en la próxima)
+    const entry = { kind: 'pet', id: c.party ? `pet:${hid}` : 'pet', hid, name: owner.pet.name, speed: owner.pet.speed || 10, tieRoll: 0 };
+    const oi = c.initiative.findIndex((a) => a.kind === 'player' && (!c.party || a.hid === hid));
+    if (oi < 0) { c.initiative.push(entry); return; }
+    c.initiative.splice(oi + 1, 0, entry);
+    if (oi + 1 <= c.currentActorIdx) c.currentActorIdx += 1;
+  }
+  /**
+   * v3.257.0 (pedido de Anibal): la mascota no tiene turno propio: juega justo después de su dueño,
+   * que le da la orden. Acomoda el orden para que cada mascota quede detrás de su héroe.
+   */
+  function gluePets(init) {
+    if (!init || !init.some((a) => a.kind === 'pet')) return init;
+    const pets = init.filter((a) => a.kind === 'pet');
+    const rest = init.filter((a) => a.kind !== 'pet');
+    const out = [];
+    for (const a of rest) {
+      out.push(a);
+      if (a.kind === 'player') {
+        const pe = pets.find((x) => x.hid === a.hid);
+        if (pe) { out.push(pe); pets.splice(pets.indexOf(pe), 1); }
+      }
+    }
+    out.push(...pets); // sin dueño en el orden (no debería pasar)
+    init.splice(0, init.length, ...out);
+    return init;
   }
   function joinY(list) {
     if (list.length <= 1) return list.join('');
@@ -384,7 +410,7 @@
         // v2.5: las habilidades de la mascota arrancan listas en cada pelea
         h.pet._cds = {}; h.pet._used = {}; h.pet._uses = {}; h.pet._turns = 0; h.pet._regenUsed = 0;
         h.pet.tails = 0; h.pet._ambushDone = false; // v3.8: las colas del kitsune vuelven a las de siempre
-        h.pet._softened = false; h.pet._slipped = false; h.pet._illusions = 0; h.pet._hideSaid = false; // v3.9: pasivas de defensa
+        h.pet._defending = false; h.pet._softened = false; h.pet._slipped = false; h.pet._illusions = 0; h.pet._hideSaid = false; // v3.9: pasivas de defensa
       }
     }
     if (party) { scaleForParty(instances, heroes.length); assignLabels(instances); }
@@ -415,6 +441,7 @@
       }
     }
     initiative.sort((a, b) => (b.speed - a.speed) || (b.tieRoll - a.tieRoll));
+    gluePets(initiative); // v3.257.0
 
     const combat = {
       id: `cb${Date.now().toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
@@ -584,5 +611,5 @@
   }
 
 
-  Object.assign(C, { State, B, P, freeItem, hidOf, ctxHid, outHids, heroesOf, heroOfEntry, pickTargetHero, forEachHero, allyTargets, allyTarget, healAlly, petBackInFight, joinY, swapHero, dropHero, scaleForParty, scaleBossForPets, prepareGroup, later, fxKey, spellElement, start, normalizeInstance, applyOpening, currentTurnKind, isPlayerTurn, HERO_FIELDS, FREE_ITEMS, STUN_CHANCE, PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, MAX_STACKS, WARRIOR_SAVE, QUEST_DROP_CHANCE, ENEMY_DELAY, PET_DELAY, NEXT_DELAY });
+  Object.assign(C, { State, B, P, freeItem, hidOf, ctxHid, outHids, heroesOf, heroOfEntry, pickTargetHero, forEachHero, allyTargets, allyTarget, healAlly, petBackInFight, gluePets, joinY, swapHero, dropHero, scaleForParty, scaleBossForPets, prepareGroup, later, fxKey, spellElement, start, normalizeInstance, applyOpening, currentTurnKind, isPlayerTurn, HERO_FIELDS, FREE_ITEMS, STUN_CHANCE, PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, MAX_STACKS, WARRIOR_SAVE, QUEST_DROP_CHANCE, ENEMY_DELAY, PET_DELAY, NEXT_DELAY });
 })(window.Aventurs);

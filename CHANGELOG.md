@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.257.0
+
+Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de tu héroe, te muestre los botones de tu mascota.
+
+- **Vos le das las órdenes a tu mascota.** Ya no tiene turno propio ni ataca sola: juega justo después de tu héroe. Cuando tu héroe termina, abajo aparecen sus botones: **Atacar** y cada una de sus habilidades (las que están en espera salen apagadas y dicen cuántos turnos les faltan).
+- A la derecha está el botón grande **Terminar turno**: si lo tocás sin darle una orden, tu mascota se defiende (+4 de defensa hasta su próximo turno).
+- En la barra de turnos tu mascota va siempre pegada detrás de tu héroe.
+- En grupo, cada uno le da las órdenes a su propia mascota. **Los dos tienen que recargar (F5).**
+- Equilibrio medido con las 60 mascotas en los niveles 6, 12 y 20: con un jugador que usa sus habilidades, se gana entre 1 y 3 puntos más que antes en promedio (cada mascota entre −8 y +11). Si nunca le das órdenes, igual ayuda: protege y le pegan a ella.
+
+
 ## 3.256.0
 
 Anibal: "al hacer click sobre estos números que te diga el daño, por ejemplo de 2 a 12", "que te dé el promedio" y "también al hacer click en un buff o debuff que explique qué hace".
