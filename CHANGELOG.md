@@ -2,6 +2,10 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.278.0
+- Los talleres se ven todos igual: en Casi, Listos y las demás secciones cada receta es un renglón con sus materiales → lo que sale, como en la herrera. Antes, si había muchas recetas, se apretaban en cuadritos sin los materiales.
+- Si no entran todas, van en hojas: pasalas con las flechitas de abajo.
+
 ## 3.276.0
 
 Anibal: "en Casi deberían salir los objetos que se pueden craftear con lo que tienes en el inventario".
