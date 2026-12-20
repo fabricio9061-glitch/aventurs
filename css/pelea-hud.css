@@ -186,6 +186,28 @@
   .combat-view.cb .cb-arena .cb-unit.is-elite:not(.cat-boss) .cb-plate-head .cb-tags .cb-badge { color: #d9c2ff; }
   .combat-view.cb .cb-arena .cb-plate-head .cb-ribbon.is-inline.is-strong { color: #ff9a7a; }
 
+  /* ---------- muchos en la pelea (grupo de 4 con mascotas): todo más chico para que nada se pise ---------- */
+  .combat-view.cb .cb-arena.is-packed .cb-plate,
+  .combat-view.cb .cb-arena.is-packed .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon),
+  .combat-view.cb.is-crowded .cb-arena .cb-plate,
+  .combat-view.cb.is-crowded .cb-arena .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon) {
+    min-width: 0; width: calc(100% - 6px); max-width: calc(100% - 6px); column-gap: 2px;
+  }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate > .cb-plate-main { min-width: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate .cb-def .cb-dc { width: 24px !important; height: 24px !important; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-plate-head { height: auto; flex-wrap: wrap; justify-content: center; column-gap: 3px; row-gap: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-name { font-size: 11.5px; max-width: 100%; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-badges { display: none; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-head :is(.cb-tags .cb-badge, .cb-ribbon.is-inline) { font-size: 12px; line-height: 11px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-head :is(.cb-tags, .cb-ribbon.is-inline)::before { content: none; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp,
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp .bar { height: 11px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp-num,
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp-num small { font-size: 9.5px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stats { gap: 4px; font-size: 9.5px; flex-wrap: wrap; row-gap: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stat b { font-size: 9.5px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stat-ic :is(.px-icon, .px-sprite, svg) { width: 9px !important; height: 9px !important; }
+
   /* ---------- buffs y debuffs: arriba del nombre ----------
      Van afuera del flujo (no cambian el alto de la figura: el dibujo no salta de tamaño cuando aparece uno). */
   .combat-view.cb .cb-arena .cb-plate > .cb-fx-row {
