@@ -622,6 +622,8 @@
   // drop: se saca · add: se suma (además de su propia, que llega por SIGN)
   const REMAP = {
     // poderes de ángel en los dioses del norte
+    // v3.256.0: el Archimago cambia el hechizo común por su Lluvia arcana (pega a todos)
+    archimago: { drop: ['hechizo'], add: ['lluvia_arcana'] },
     odin: { drop: ['escudo_fe', 'juicio', 'vista_aguda'], add: ['ojo_mimir'] },
     heimdall: { drop: ['escudo_fe', 'juicio', 'vista_aguda'], add: ['vigia'] },
     freyr: { drop: ['escudo_fe'] },

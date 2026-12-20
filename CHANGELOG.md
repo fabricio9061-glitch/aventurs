@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.258.0
+
+Anibal: "el archimago me parece muy débil" y "las vidas que tienen los enemigos en el bestiario no son las mismas que en la batalla".
+
+- **El Archimago ahora pelea como un archimago.** Cambia su hechizo común por la **Lluvia arcana**: estrellas de magia que le pegan a todos, héroes y mascotas. Suma **Detener el tiempo**: si no lo resistís, perdés tu próximo turno (antes su antimagia no le hacía nada al que no usa magia). A media vida, además de los espejos, cada 4 turnos los espejos tiran una Lluvia arcana. Tiene un poco más de vida (de 72 a 90). Con tus cosas y mascota, a su mismo nivel, antes le ganabas 64% de las veces; ahora, 52%.
+- **El bestiario muestra la vida de la pelea.** Los jefes tienen más vida en la pelea que en el dato (un 30% más siempre, y más con mascotas o en grupo), y el bestiario mostraba la del dato. Ahora muestra la que tiene si vas solo, y abajo cuánto tiene con tu mascota y de a dos con mascotas. Los enemigos no suben con tu nivel: nunca lo hicieron.
+
 ## 3.257.0
 
 Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de tu héroe, te muestre los botones de tu mascota.
