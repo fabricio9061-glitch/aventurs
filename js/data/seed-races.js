@@ -32,7 +32,7 @@
    nivel (manaLevel); combatType queda solo como "estilo" interno para lo que la raza
    no dice (ver profileOf en js/core/balance.js). En pantalla ya no hay clases.
 
-   v3.264.0 (pedido de Anibal: "equilibrar las estadísticas de los héroes al comienzo"): los
+   v3.266.0 (pedido de Anibal: "equilibrar las estadísticas de los héroes al comienzo"): los
    puntos de raza ya no se cuentan con COST (con la precisión y la defensa acotadas de v3.255.0
    dejaron de valer lo mismo); se midió cada raza con el simulador al nivel 1, 3 y 6
    (tools/equilibrio.js: 1v1, nv1, nv3, nv6) y se le subió lo que le faltaba, casi siempre

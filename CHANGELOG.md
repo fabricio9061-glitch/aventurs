@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.264.0
+## 3.266.0
 
 Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su precisión, defensa, maná, armadura, todo al comienzo del juego".
 
@@ -11,6 +11,13 @@ Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su prec
 - **Humano y elfo bajan 1 de precisión**: eran los que más ganaban. El elfo sigue siendo el que mejor apunta.
 - Al nivel 1 la precisión va de +1 a +3 (antes de 0 a +4), la defensa de 9 a 12 y la armadura de 1 a 3. El maná no se tocó: en las pruebas no cambiaba quién ganaba.
 - **La ficha de "Nueva aventura" muestra los números de verdad.** Mostraba precisión y defensa viejas (al elfo le decía +6 de precisión y a todos defensa 14); ahora muestra lo mismo que usa la pelea, y el daño cuenta el +1 del arma.
+
+## 3.265.0
+
+Anibal: "cuando pongo el click sobre los buff o debuff en las batallas no me da información de qué hacen".
+
+- **Ahora sí: tocá o pasá el mouse por una chapita de mejora o de mal en la pelea** (arriba de tu héroe o de la criatura) y te explica qué hace y cuántos turnos le quedan. Antes el clic pasaba de largo a la criatura.
+- Tocar la chapita solo explica: no elige a la criatura ni ataca.
 
 ## 3.263.0
 
