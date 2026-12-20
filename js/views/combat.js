@@ -173,7 +173,7 @@
     // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
     const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
     const secs = withShownEffects(c, efSnap, () => ({
-      header: headerHtml(c, frozen, snap),
+      header: headerHtml(c, frozen, snap, busy ? shown : null),
       arena: arenaHtml(c, frozen, snap),
       narrator: say.html,
       actions: actionsHtml(c, frozen, ready, busy),
@@ -549,10 +549,10 @@
     return `<span class="cb-fallen" title="${esc(title)}">${icon('skull', 14, 'px-soft')}<b>${fallen.length}</b> ${fallen.length === 1 ? 'caído' : 'caídos'}</span>`;
   }
 
-  function headerHtml(c, frozen, snap) {
+  function headerHtml(c, frozen, snap, shown) {
     return `
       <header class="cb-header has-turnbar" data-sec="header">
-        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid }) : turnQueueHtml(c, frozen, snap)}
+        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid, shown }) : turnQueueHtml(c, frozen, snap)}
         ${fallenChip(c, snap)}
       </header>`;
   }
