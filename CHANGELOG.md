@@ -7,7 +7,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barra de turnos de siempre arriba).
 
 - **La pelea ocupa toda la pantalla.** La escena va de borde a borde y termina arriba de una franja propia con las acciones, Terminar turno, la cajita de dados y la tarjeta de la cuenta. Nada tapa a las criaturas.
-- **El nombre y la vida van arriba de cada figura**, sin tarjeta: el dado de defensa, el nombre, el nivel, la vida y el maná. Los números de ataque, daño y armadura salen al pasar el mouse.
+- **El nombre y la vida van arriba de cada figura**, sin tarjeta: el dado de defensa, el nombre, el nivel, la vida y el maná. Abajo de la vida, la precisión, el daño, la armadura y la velocidad.
 - **El objetivo se ve sin flechita**: un aro blanco que late en el piso, a sus pies, y su barra de vida con borde blanco.
 - **Los buffs y debuffs van arriba del nombre**: borde verde si ayudan y rojo si perjudican, los turnos que quedan en la esquina, "x2" si se apilaron y lo que hacen escrito abajo.
 

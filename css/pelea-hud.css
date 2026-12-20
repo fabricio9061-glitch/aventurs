@@ -105,17 +105,17 @@
   }
   @keyframes hud-target { 0%, 100% { opacity: 0.8; transform: translateX(-50%) scale(0.94); } 50% { opacity: 1; transform: translateX(-50%) scale(1.04); } }
 
-  /* los números (precisión, daño, armadura...) solo al pasar el mouse, abajo del nombre */
+  /* los números (precisión, daño, armadura, velocidad) abajo de la vida, siempre a la vista */
   .combat-view.cb .cb-arena .cb-plate-main .cb-stats {
-    position: absolute; left: 50%; top: calc(100% + 4px); z-index: 6;
-    transform: translateX(-50%);
-    gap: 8px; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
-    background: rgba(26, 18, 11, 0.92); border: 1px solid #8a6630; color: #f3e6c8;
-    opacity: 0; visibility: hidden; transition: opacity 120ms ease;
-    pointer-events: none;
+    justify-content: center; gap: 8px; margin-top: 1px; white-space: nowrap;
+    font-size: 11px; color: #f3e6c8;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
   }
-  .combat-view.cb .cb-arena .cb-unit:hover .cb-plate-main .cb-stats { opacity: 1; visibility: visible; }
-  .combat-view.cb .cb-arena .cb-plate-main .cb-stat b { color: #f3e6c8; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat b { color: #f3e6c8; font-size: 11px; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat-ic .px-icon,
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat-ic .px-sprite,
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat-ic svg { width: 12px !important; height: 12px !important; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat-ic { filter: drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000); }
 
   /* las chapitas (Aliado, élite, FUERTE, JEFE) arriba del nombre, en la misma línea que los buffs */
   .combat-view.cb .cb-arena .cb-plate.has-def > .cb-tags { top: auto; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); }
