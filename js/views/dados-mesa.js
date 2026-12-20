@@ -96,7 +96,13 @@
   /** Empieza la espera: los dados aparecen en la cajita. */
   function gate(spec, go) {
     if (!A.Dado3D || !go) { if (go) go(); return; }
-    if (st && (st.phase === 'thrown' || st.phase === 'held')) return; // todavía están en el aire
+    // v3.283.0: si los anteriores siguen en el aire hace rato (la tirada no llegó), no se traga el clic:
+    // se guardan y salen los nuevos. Si recién se tiraron, la acción sale igual, sin cajita.
+    if (st && (st.phase === 'thrown' || st.phase === 'held')) {
+      if (st.phase === 'held' || Date.now() - (st.thrownAt || 0) < 1500) { go(); return; }
+      settleFromLog();
+      close(true);
+    }
     // el mismo botón otra vez: se tiran enseguida
     if (st && st.phase === 'ready' && st.key === spec.key) { st.go = go; grab(); release(); return; }
     close(true);
@@ -131,7 +137,11 @@
     const mine = st;
     // si la tirada no llega (no era tu turno, se cortó la red), se guardan solos
     mine.timer = setTimeout(() => { if (st === mine && !mine.entry) settle(null); }, WAIT_MS);
+    const c0 = A.State.combat;
+    mine.logFrom = c0 && c0.log ? c0.log.length : 0;
     try { go(); } catch (e) { console.error('[dados]', e); settle(null); }
+    // si el dado grande no la pidió (algunas habilidades), se busca en la crónica
+    setTimeout(() => { if (st === mine && !mine.entry) settleFromLog(); }, 700);
   }
 
   // ---------- Al campo, como en el Monopoly ----------
@@ -217,6 +227,17 @@
     setTimeout(() => settle(entry), wait);
     return true;
   }
+  /** La tirada nueva de tu lado en la crónica (si combat-fx no la reclamó). */
+  function settleFromLog() {
+    if (!st || st.entry) return;
+    const c = A.State.combat;
+    const log = (c && c.log) || [];
+    const e = log.slice(st.logFrom || 0).find((x) => x && (x.roll != null || Array.isArray(x.rolled)) && !String((x.fx && x.fx.actor) || '').startsWith('enemy'));
+    if (!e) return;
+    st.entry = e;
+    settle(e);
+  }
+
   /** Cuánto falta para que caigan (el dado grande del medio espera esto). */
   function landWait() { return FLY_MS + LAND_MS + 150; }
 
@@ -232,7 +253,7 @@
     const roll = entry && entry.roll != null ? entry.roll : 1 + Math.floor(Math.random() * 20);
     const fly = st.fly || [];
     const d20 = fly.find((x) => x.isD20);
-    const tone = roll === 20 ? 'crit' : roll === 1 ? 'fumble' : 'base';
+    const tone = !(entry && entry.roll != null) ? 'dim' : roll === 20 ? 'crit' : roll === 1 ? 'fumble' : 'base';
     if (d20) dropOn(d20, roll, { tone, ms: LAND_MS });
     // los de daño: lo que salió en cada uno (si pegó); si no pegó, caen apagados
     const faces = [];
