@@ -1269,9 +1269,9 @@
     const done = !!(ready && c.acted);
     const off = !ready || done;
     const endBtn = ready ? `
-      <button type="button" class="cb-pet-end cb-end-turn" data-combat-action="end-turn" title="${done ? 'Termina tu turno' : 'Pasás el turno sin hacer nada'}">
+      <button type="button" class="cb-pet-end cb-end-turn" data-combat-action="end-turn" ${done ? '' : 'disabled'} title="${done ? 'Termina tu turno' : 'Primero tenés que atacar, usar una técnica o un hechizo'}">
         <span class="cb-pet-end-text">Terminar turno</span>
-        <span class="cb-pet-end-hint">${done ? 'Ya actuaste' : 'Pasás sin actuar'}</span>
+        <span class="cb-pet-end-hint">${done ? 'Ya actuaste' : 'Primero atacá'}</span>
       </button>` : '';
 
     // v3.72.0: barra de ranuras; cada botón con su tecla (1, 2, 3...)
