@@ -2,6 +2,16 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.257.0
+
+Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su precisión, defensa, maná, armadura, todo al comienzo del juego".
+
+- **Las 18 razas arrancan más parejas.** Se midió cada una en las primeras peleas (nivel 1, 3 y 6) y a las que quedaban atrás se les subió lo que les faltaba. Antes, al nivel 6, los guerreros ganaban 35% de las rachas y los híbridos 55%; ahora 49% y 56%, y los magos 47%.
+- **Casi todas suben +1 de armadura** al empezar (el humano, el dracónido, el elfo oscuro y la dríade quedan igual porque ya andaban bien). Además: orco, robot, gnomo, ángel y hada +6 de vida; enano +4 de vida; vampiro, robot y goliat +1 de daño; minotauro y licántropo +1 de precisión.
+- **Humano y elfo bajan 1 de precisión**: eran los que más ganaban. El elfo sigue siendo el que mejor apunta.
+- Al nivel 1 la precisión va de +1 a +3 (antes de 0 a +4), la defensa de 9 a 12 y la armadura de 1 a 3. El maná no se tocó: en las pruebas no cambiaba quién ganaba.
+- **La ficha de "Nueva aventura" muestra los números de verdad.** Mostraba precisión y defensa viejas (al elfo le decía +6 de precisión y a todos defensa 14); ahora muestra lo mismo que usa la pelea, y el daño cuenta el +1 del arma.
+
 ## 3.256.0
 
 Anibal: "al hacer click sobre estos números que te diga el daño, por ejemplo de 2 a 12", "que te dé el promedio" y "también al hacer click en un buff o debuff que explique qué hace".

@@ -265,17 +265,36 @@
       </div>`;
   }
 
+  /**
+   * v3.257.0: precisión, defensa, armadura y daño de arranque con las mismas cuentas de la pelea
+   * (A.Balance.playerCombatStats, con su arma y la Túnica de cuero). Antes la ficha mostraba los números
+   * viejos (precisión +6 al elfo, defensa 14) que no eran los que usa la pelea desde v3.255.0.
+   */
+  function startCombat(race, st, magic) {
+    try {
+      const fake = {
+        raceId: race.id, level: 1, hasMagic: magic, hp: st.maxHp, maxHp: st.maxHp, mana: st.maxMana, maxMana: st.maxMana,
+        stats: { speed: st.speed, precision: st.precision, armor: st.armor, damage: st.damage, dodge: st.dodge },
+        equipment: { weapon: race.startWeapon || (race.combatType === 'mage' ? 'varita' : 'daga'), armor: 'tunica_cuero', accessory: null },
+        effects: [], inventory: [], pet: null,
+      };
+      const c = A.Balance.playerCombatStats(fake);
+      return { attack: c.attack, defense: c.defense, armor: c.armor, dmgBonus: c.damageBonus, dice: (c.weapon && c.weapon.damage) || '1d4' };
+    } catch (e) {
+      const tunic = A.Data.getById('armors', 'tunica_cuero');
+      return { attack: st.precision, defense: 8 + st.dodge, armor: st.armor + (tunic ? (tunic.defense || 0) : 0), dmgBonus: st.damage + (race.combatType === 'warrior' ? 1 : 0), dice: '1d4' };
+    }
+  }
+
   function detailHtml(race) {
     const st = A.Seed.statsForRace(race.id);
     const magic = A.Seed.raceHasMagic ? A.Seed.raceHasMagic(race.id) : race.combatType !== 'warrior';
     const pas = passiveOf(race);
     const rg = ranges();
-    const mastery = race.combatType === 'warrior' ? 1 : 0;
-    const dmgBonus = st.damage + mastery;
-    const dmg = dmgBonus > 0 ? `1d4+${dmgBonus}` : '1d4';
+    const cs = startCombat(race, st, magic);
+    const dmgBonus = cs.dmgBonus;
+    const dmg = dmgBonus > 0 ? `${cs.dice}+${dmgBonus}` : cs.dice;
     const dmgRange = A.Balance && A.Balance.rangeOf ? A.Balance.rangeOf(dmg) : { min: 1, max: 4 };
-    const tunic = A.Data.getById('armors', 'tunica_cuero');
-    const startArmor = tunic ? (tunic.defense || 0) : 0;
     const type = race.combatType || 'hybrid';
     const classBox = `
       <div class="cc-passive cc-class">
@@ -302,10 +321,10 @@
         ${bar('Comida', stomach, rg.stomach, '#c8913a')}
       </div>
       <div class="cc-b-stats cc-stats">
-        <div class="cc-stat" title="Se suma al dado para acertar"><span>Precisión</span><b>+${st.precision + (A.Passives && A.Passives.precisionBonus ? A.Passives.precisionBonus({ raceId: race.id, level: 1 }) : 0)}</b><small>Se suma al dado para acertar</small></div>
+        <div class="cc-stat" title="Se suma al dado para acertar"><span>Precisión</span><b>+${cs.attack}</b><small>Se suma al dado para acertar</small></div>
         <div class="cc-stat" title="Lo que sacás al acertar"><span>Daño</span><b>${dmg}</b><small>Al acertar: ${dmgRange.min}&nbsp;a&nbsp;${dmgRange.max}</small></div>
-        <div class="cc-stat" title="Lo que el enemigo necesita sacar para pegarte"><span>Defensa</span><b>${8 + st.dodge}</b><small>Lo que necesitan para pegarte</small></div>
-        <div class="cc-stat" title="Se resta de cada golpe que recibís"><span>Armadura</span><b>${st.armor + startArmor}</b><small>Se resta de cada golpe</small></div>
+        <div class="cc-stat" title="Lo que el enemigo necesita sacar para pegarte"><span>Defensa</span><b>${cs.defense}</b><small>Lo que necesitan para pegarte</small></div>
+        <div class="cc-stat" title="Se resta de cada golpe que recibís"><span>Armadura</span><b>${cs.armor}</b><small>Se resta de cada golpe</small></div>
       </div>
       <div class="cc-b-powers">
         ${pas ? `
