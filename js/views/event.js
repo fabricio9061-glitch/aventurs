@@ -394,15 +394,36 @@
         const idx = A.Explore.optionIndex(sc, key);
         const opt = idx >= 0 ? sc.options[idx] : null;
         const host = overlay.querySelector('.enc-actions');
+        const go = (extra) => {
+          const r = A.Explore.choose(key, extra);
+          // si no se pudo elegir (la escena cambió), se vuelve a dibujar como está
+          if (r == null && extra && A.Explore.current()) A.State.openModal('event', A.Explore.current());
+        };
+        // v3.280.0: si hay tirada, el dado 3D espera abajo de la escena y se tira con el click
+        const throwDie = (extra) => {
+          const stage = overlay.querySelector('.enc-stage');
+          if (!opt || !opt.check || sc.party || !stage || !A.EscenaViva || !A.EscenaViva.waitDie || !A.Dado3D) { go(extra); return; }
+          stage.insertAdjacentHTML('beforeend', A.EscenaViva.waitDie());
+          const die = stage.querySelector('[data-dado3d-wait]');
+          if (!die) { go(extra); return; }
+          A.Dado3D.play(stage);
+          setTimeout(() => { try { die.focus({ preventScroll: true }); } catch (e) {} }, 30);
+          let thrown = false;
+          const fire = () => {
+            if (thrown) return;
+            thrown = true;
+            A.Dado3D.roll(die);
+            // un instante girando rápido en el aire, y después sale el resultado (el dado cae ahí)
+            setTimeout(() => go(extra || {}), 140);
+          };
+          die.addEventListener('click', fire);
+          die.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fire(); } });
+        };
         if (A.Pruebas && host && A.Pruebas.wants(opt)) {
-          A.Pruebas.run(host, opt).then((skill) => {
-            const r = A.Explore.choose(key, { skill });
-            // si no se pudo elegir (la escena cambió), se vuelve a dibujar como está
-            if (r == null && A.Explore.current()) A.State.openModal('event', A.Explore.current());
-          });
+          A.Pruebas.run(host, opt).then((skill) => throwDie({ skill }));
           return;
         }
-        A.Explore.choose(key);
+        throwDie();
       });
     });
     // v3.1: si el compañero no vota, a los 20 segundos se puede decidir sin esperar
@@ -422,6 +443,7 @@
     if (sc && sc.stage === 'result' && sc.result) {
       const rk = `${sc.regionId}|${sc.title}|${sc.stepNo || 1}|${sc.result.label}|${sc.result.text}`;
       if (A.Dado) A.Dado.play(overlay, rk);
+      if (A.Dado3D) A.Dado3D.play(overlay, rk);
       if (A.EscenaViva) A.EscenaViva.fly(overlay, sc);
     }
     const tog = overlay.querySelector('[data-pruebas-toggle]');

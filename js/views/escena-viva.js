@@ -48,7 +48,10 @@
   /** El dado grande sobre la escena (solo en el resultado con tirada). */
   function stageDie(sc) {
     const r = sc.stage === 'result' && sc.result && sc.result.roll;
-    if (!r || !A.Dado) return '';
+    if (!r) return '';
+    // v3.280.0: el dado 3D, abajo de la escena (rueda y cae en lo que salió)
+    if (A.Dado3D) return `<span class="ev-stage-die3d">${A.Dado3D.html(r.d, { size: 104, ok: r.success })}</span>`;
+    if (!A.Dado) return '';
     return `<span class="ev-stage-die">${A.Dado.html(r.d, { size: 92, ok: r.success, roll: true })}</span>`;
   }
 
@@ -186,5 +189,10 @@
       </div>`;
   }
 
-  A.EscenaViva = { chipsLabel, endButtons, bgUrl, heroesHtml, stageDie, rachaBar, resultExtras, rachaActions, fly, secretsHtml, zoneRachaHtml, BG_OF };
+  /** v3.280.0: el dado 3D que espera el click, abajo de la escena. */
+  function waitDie() {
+    return A.Dado3D ? `<span class="ev-stage-die3d">${A.Dado3D.html(0, { size: 104, wait: true })}</span>` : '';
+  }
+
+  A.EscenaViva = { waitDie, chipsLabel, endButtons, bgUrl, heroesHtml, stageDie, rachaBar, resultExtras, rachaActions, fly, secretsHtml, zoneRachaHtml, BG_OF };
 })(window.Aventurs);

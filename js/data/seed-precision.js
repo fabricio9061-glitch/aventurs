@@ -18,12 +18,12 @@
   // Jefes medidos con la regla acotada contra un héroe de SU nivel con todo (3 pociones, accesorio, forja al tope y
   // mascota épica): meta 50-75% de victorias. A los que quedaban muy difíciles se les baja la precisión (atk, hasta −3)
   // y después la defensa (def); a los fáciles se les sube la vida (hp, hasta ×1,4) y después el daño (dmg).
-  // v3.280.0 (combate estilo D&D, Anibal eligió el plan): todos los jefes tienen la mitad de la vida y 1,5 veces el daño
+  // v3.281.0 (combate estilo D&D, Anibal eligió el plan): todos los jefes tienen la mitad de la vida y 1,5 veces el daño
   // (DND_BOSS) y el FIX se volvió a medir encima de eso. Para los difíciles, dmg puede bajar hasta 0,67 (= el daño de antes).
   // Antes: a ningún jefe se le bajaba la vida ni el daño, salvo la Hidra (v3.267.0, lo eligió Anibal): para que todos sus números
   // superen a los de la Hidra joven (precisión, defensa, armadura y daño) tiene la mitad de la vida.
   const FIX = /*FIX*/{ rey_goblin: { atk: -3, def: -6, dmg: 0.7 }, lich: { atk: -3, def: -2 }, fenix_ancestral: { atk: -3, def: -3 }, golem_primordial: { atk: -3, def: -2 }, mordred: { atk: -3, def: -1 }, narvex: { hp: 1.08 }, pecado_envidia: { atk: -2, hp: 1.54 }, reina_roja: { atk: -2 }, bramor: { atk: -1 }, reina_valquirias: { atk: -1 }, primer_silencio: { hp: 1.26 }, reina_arana: { atk: -3, def: -2 }, senor_vampiro: { atk: -3, def: -6 }, hidra: { dmg: 1.7, hp: 1.23 }, tirano_rey: { atk: -3, def: -2, hp: 1.28 }, caballero_verde: { atk: -3, def: -4 }, bastiron: { atk: -2 }, emperador_marciano: { atk: -2 }, pecado_lujuria: { atk: -3, def: -2, dmg: 0.87 }, pecado_ira: { atk: -3, def: -3 }, reina_reves: { atk: -2, hp: 1.17 }, tarrasca: { atk: -2 }, aurelion_sol: { atk: -2 }, nidhogg: { atk: -1 }, fenrir: { atk: -2, hp: 1.17 }, rey_alfheim: { atk: -2, hp: 1.53 }, cthulhu: { hp: 1.4, dmg: 1.62 }, surtr: { hp: 1.6 }, ent_anciano: { atk: -3, def: -6, hp: 1.41 }, kraken: { atk: -3, def: -6 }, balrog: { atk: -3, def: -1 }, omega: { hp: 1.08 }, morgana: { atk: -1 }, mente_colmena: { hp: 1.6, dmg: 1.28 }, pecado_gula: { atk: -3, def: -4 }, vitrea: { atk: -3, def: -3, hp: 1.43 }, leviatan: { atk: -2 }, freyr: { atk: -3, def: -1, hp: 1.19 }, sindri: { atk: -2, hp: 1.29 }, devorador: { hp: 1.4, dmg: 1.15 }, odin: { hp: 1.4, dmg: 1.07 }, kyubi: { atk: -3, def: -5 }, reina_sombras: { hp: 1.4, dmg: 1.32 }, titan: { atk: -3, def: -3 }, thalvorn: { hp: 1.08 }, pecado_pereza: { atk: -2 }, pecado_soberbia: { atk: -3, def: -1 }, heimdall: { hp: 1.26 }, dios: { hp: 1.6, dmg: 1.27 }, ojo_universo: { hp: 1.6 }, gorrak: { hp: 1.57 }, reina_enjambre: { hp: 1.51 }, ratatoskr: { hp: 1.25 }, tres_nornas: { hp: 1.24 }, tsunagor: { hp: 1.29 }, morgru: { hp: 1.16 }, satanas: { hp: 1.29 }, reina_ahogada: { dmg: 0.91 }, tejedora_vacio: { hp: 1.13 }, jormungandr: { hp: 1.58 }, ysera: { dmg: 0.78, hp: 1.19 }, pecado_avaricia: { dmg: 0.86 }, sinmara: { hp: 1.22 }, ommoth: { hp: 1.19 } }/*FIX*/;
-  const DND_BOSS = { hp: 0.5, dmg: 1.5 }; // v3.280.0
+  const DND_BOSS = { hp: 0.5, dmg: 1.5 }; // v3.281.0
   const sign1 = (v) => Math.max(-1, Math.min(1, Math.round(v)));
   // Héroe típico de cada nivel (promedio de las 18 razas con el equipo del simulador), medido con el motor:
   // antes (OLD_*) y con la regla acotada (NEW_*). Como ahora les pegás menos seguido, las criaturas comunes tienen
@@ -48,7 +48,7 @@
     e.attack = Math.max(0, K.enemyAttack(t, cat) + offA);
     e.difficulty = K.enemyDefense(t, cat) + offD;
     if (cat === 'boss') {
-      // v3.280.0: combate estilo D&D (Anibal eligió "todo el plan"): los jefes dejan de ser esponjas de 25 rondas.
+      // v3.281.0: combate estilo D&D (Anibal eligió "todo el plan"): los jefes dejan de ser esponjas de 25 rondas.
       // La mitad de la vida y más daño por golpe: la pelea dura la mitad y es igual de difícil.
       if (e.health != null) e.health = Math.max(10, Math.round(e.health * DND_BOSS.hp));
       if (e.damage != null) e.damage = B.damageToNotation(B.avgOf(e.damage) * DND_BOSS.dmg);

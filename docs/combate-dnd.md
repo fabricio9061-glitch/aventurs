@@ -1,4 +1,4 @@
-# Combate estilo D&D (v3.280.0)
+# Combate estilo D&D (v3.281.0)
 
 Pedido de Anibal: "hay que equilibrar tanto héroes como criaturas y daños, defensa, todo como en D&D".
 Propuesta completa: `combate-dnd/propuesta.md` en los archivos del proyecto.

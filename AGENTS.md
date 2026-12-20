@@ -47,7 +47,7 @@ Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquie
   La mascota solo se revive con hierba de la vida.
 - **Jefes**: no bajarles la vida para compensar invocaciones más fuertes.
 - **Precisión y defensa acotadas** (v3.255.0): todos suman la mitad del nivel; el equipo suma hasta +4 y las mejoras temporales hasta +2 (`A.Balance.Acotada`). Criaturas: precisión nivel/2 + 2/3/4/5 y defensa nivel/2 + 10/11/12/13 (débil/normal/fuerte/jefe), puestas en `js/data/seed-precision.js`. No sumar precisión ni defensa por fuera de esa regla. Detalle en [docs/precision-acotada.md](docs/precision-acotada.md).
-- **Jefes estilo D&D** (v3.280.0, Anibal eligió el plan): todos los jefes tienen la mitad de la vida y 1,5 veces el daño (`DND_BOSS` en `js/data/seed-precision.js`), así la pelea dura la mitad (unas 10-17 rondas con todo) y sigue en 50-75%. La armadura **queda como está** (resta daño): Anibal dijo "armadura dejalo como está". Detalle en [docs/combate-dnd.md](docs/combate-dnd.md).
+- **Jefes estilo D&D** (v3.281.0, Anibal eligió el plan): todos los jefes tienen la mitad de la vida y 1,5 veces el daño (`DND_BOSS` en `js/data/seed-precision.js`), así la pelea dura la mitad (unas 10-17 rondas con todo) y sigue en 50-75%. La armadura **queda como está** (resta daño): Anibal dijo "armadura dejalo como está". Detalle en [docs/combate-dnd.md](docs/combate-dnd.md).
 - **Duelos**: no quitan vida real: al terminar, la vida y el maná vuelven a como estaban antes del duelo (v3.176.0; antes, desde v3.84.0, quedaban como terminó).
 - **Plaza (mundo compartido) es con PeerJS.** No volver a proponer Firebase ni servidor propio salvo
   que él lo pida.
