@@ -127,6 +127,7 @@
         const dt = Math.max(16, b.t - a.t);
         vx = (b.x - a.x) / dt * 1000; vy = (b.y - a.y) / dt * 1000;
       }
+      if (o.velocity) { vx = o.velocity.x; vy = o.velocity.y; } // v3.286.0: la tira la criatura (sin mano)
       let sp = Math.hypot(vx, vy);
       const r = ar();
       if (sp < 380) {
@@ -338,6 +339,12 @@
     t.grab = grab;
     t.release = release;
     if (o.held) grab(o.pointer || null);
+    // v3.286.0: las tiradas de las criaturas (y las que no tirás vos) salen solas
+    if (o.auto) {
+      dice.forEach((x) => { x.wrap.style.pointerEvents = 'none'; });
+      grab(null); release();
+      if (o.result) land(o.result);
+    }
     return t;
   }
 

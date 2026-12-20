@@ -11,6 +11,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - Abajo sale el **número**, después **tu bono vuela y se suma**, y al final el **cartel** (¡Éxito!, ¡Crítico!, Esquiva...). Arriba queda **qué se tira y la DC** (o la defensa de la criatura).
   - Al explorar: "Arrastrá el dado para tirar". En la pelea los agarrás de la cajita de abajo (también con ESPACIO).
   - Si solo hacés clic sin arrastrar, el dado sale igual para el medio.
+  - **Los dados de las criaturas también**: salen solos de su carta, ruedan por el campo (rojos) y hacen la misma cuenta abajo: el número, su bono que se suma y contra tu defensa. Lo mismo tus tiradas para resistir.
 
 ## 3.285.0
 

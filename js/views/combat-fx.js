@@ -350,8 +350,46 @@
     });
   }
 
+  /** v3.286.0: la tirada sale sola de la carta de quien tira, rueda por el campo y hace la cuenta abajo. */
+  function autoThrow(entry) {
+    if (!root || !A.DiceThrow) return;
+    const arena = root.querySelector('.cb-arena');
+    if (!arena) return;
+    const fx = entry.fx || {};
+    const enemy = String(fx.actor || '').startsWith('enemy');
+    const ar = arena.getBoundingClientRect();
+    const card = fx.actor ? findEl(fx.actor) : null;
+    const cr = card ? card.getBoundingClientRect() : null;
+    const from = cr ? { x: cr.left + cr.width / 2, y: Math.min(ar.bottom - 60, cr.top + cr.height / 2) } : { x: enemy ? ar.right - 80 : ar.left + 80, y: ar.bottom - 80 };
+    const to = { x: ar.left + ar.width * (0.4 + Math.random() * 0.2), y: ar.top + ar.height * 0.42 };
+    const l = Math.hypot(to.x - from.x, to.y - from.y) || 1;
+    const sp = 1300 + Math.random() * 500;
+    const ok = entry.result === 'hit' || entry.result === 'crit';
+    const faces = [];
+    if (Array.isArray(entry.rolled) && ok) for (const g of entry.rolled) if (Array.isArray(g.f)) g.f.forEach((f) => faces.push({ s: g.s, f }));
+    const dice = [{ sides: 20, main: true }].concat(faces.slice(0, 6).map((x) => ({ sides: x.s })));
+    const save = fx.kind === 'save';
+    const v = verdictOf(entry);
+    const who = save && fx.foe ? 'Resiste' : save ? 'Resistir' : fx.kind === 'flee' ? 'Huir' : fx.kind === 'tame' ? 'Domar' : (entry.actor || (enemy ? 'La criatura' : 'Tirada'));
+    const dcLabel = entry.vsLabel === 'defensa' ? 'Defensa' : 'DC';
+    const sum = faces.reduce((t, x) => t + x.f, 0);
+    A.DiceThrow.start({
+      area: () => (root && root.querySelector('.cb-arena')) || arena,
+      dice, at: from, auto: true, enemy,
+      velocity: { x: (to.x - from.x) / l * sp, y: (to.y - from.y) / l * sp },
+      header: { label: who, bonus: entry.bonus || 0, dc: entry.vs, dcLabel },
+      hint: '',
+      result: {
+        roll: entry.roll, bonus: entry.bonus || 0, total: entry.total, dc: entry.vs,
+        ok: save && !fx.foe && !enemy ? entry.result === 'hit' : ok, faces, dmgDim: !ok,
+        verdict: v.text, dmg: ok && faces.length ? `Daño en los dados: ${sum}` : '',
+      },
+    });
+  }
+
   function showDice(entry, startAt) {
     if (entry._thrown) return; // v3.286.0: lo tiraste al campo arrastrando: ahí mismo se ve la cuenta
+    if (entry._auto) { later(startAt - now(), () => autoThrow(entry)); return; }
     later(startAt - now(), () => {
       if (!layer || !root) return;
       const r = diceAnchor();
@@ -439,10 +477,13 @@
     } else
     // v3.3: los hechizos de daño también tiran el dado
     if (entry.roll != null && (fx.kind === 'attack' || fx.kind === 'flee' || fx.kind === 'save' || fx.kind === 'spell' || fx.kind === 'tame')) {
-      const addMs = addMsFor(entry);
+      const addMs = A.DiceThrow && root && root.querySelector('.cb-arena') ? 0 : addMsFor(entry); // v3.286.0: la suma la hace el dado del campo
       // v3.282.0: si lo tiraste con la cajita de abajo, el dado grande espera que caigan y aparece ya caído
       const tray = !!(A.DiceTray && A.DiceTray.claim(entry));
-      const rollMs = tray ? 140 : DICE_ROLL_MS;
+      // v3.286.0 (Anibal: "el dado del enemigo tiene las animaciones viejas"): los demás dados también ruedan por el campo
+      const auto = !tray && !!(A.DiceThrow && root && root.querySelector('.cb-arena'));
+      if (auto) entry._auto = true;
+      const rollMs = tray ? 140 : auto ? A.DiceThrow.landWait() : DICE_ROLL_MS;
       const startAt = Math.max(tray ? t + A.DiceTray.landWait() : t, diceFreeAt, minAt - rollMs - addMs);
       entry._diceAt = startAt;
       entry._addMs = addMs;
