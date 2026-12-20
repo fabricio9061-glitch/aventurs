@@ -121,6 +121,19 @@
   .combat-view.cb .cb-arena .cb-plate.has-def > .cb-tags { top: auto; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%); }
   .combat-view.cb .cb-arena .cb-plate-main .cb-ribbon.is-inline { top: -17px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; padding: 0 6px; }
 
+  /* chapitas (CAMPEÓN, FUERTE, JEFE, Aliado...) sin cajita: letra de píxel con borde, como lo escrito en los buffs */
+  .combat-view.cb .cb-arena .cb-plate.has-def > .cb-tags .cb-badge,
+  .combat-view.cb .cb-arena .cb-plate-main .cb-ribbon.is-inline {
+    background: none !important; border: 0 !important; box-shadow: none !important; border-radius: 0;
+    padding: 0; gap: 3px;
+    font-family: 'Jersey 10', monospace; font-weight: 400; font-size: 16px; line-height: 14px;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: #ffd76a;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000, 0 0 8px rgba(255, 200, 80, 0.45);
+  }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-ribbon.is-inline:not(.is-boss) { color: #ff9a7a; text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 0 #000; }
+  .combat-view.cb .cb-arena .cb-plate.has-def > .cb-tags .cb-elite-ic { width: 16px !important; height: 16px !important; margin: 0; filter: drop-shadow(0 1px 0 #000) drop-shadow(0 0 1px #000); }
+
   /* ---------- buffs y debuffs: arriba del nombre ----------
      Van afuera del flujo (no cambian el alto de la figura: el dibujo no salta de tamaño cuando aparece uno). */
   .combat-view.cb .cb-arena .cb-plate > .cb-fx-row {
