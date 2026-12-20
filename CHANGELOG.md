@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.289.0
+
+Anibal: "Quiero que le devuelvas la vida a todos".
+
+- **Todas las criaturas tienen la vida de antes.** Las comunes (débiles, normales y fuertes) vuelven a la vida que tenían antes de la 3.255.0: entre 14% y 22% más que ayer.
+- **Los jefes vuelven a la vida que tenían antes de la 3.281.0** (el doble que ayer). Siguen pegando 1,5 veces más fuerte, así que **son mucho más difíciles**: con un héroe de su nivel y todo, se les gana en promedio 20 de cada 100 veces.
+- La Hidra vuelve a 84 de vida.
+- En grupo todos tienen que actualizar (F5).
+
 ## 3.288.0
 
 Anibal: "Sube el daño a la hidra a 4d8+6".
