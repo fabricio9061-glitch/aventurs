@@ -64,7 +64,7 @@ body.dt-hold .encounter .enc-actions > :not(h3), body.dt-hold .ev-stage-die3d { 
 .dthrow:not(.has-card) .dt-chead { display: none; }
 .dthrow.has-card .dt-head { display: none; }
 body.dt-card-on .combat-view .cb-roll-slot > span { visibility: hidden; }
-.dthrow .dt-count.is-card { transform: none; box-sizing: border-box; display: flex; flex-direction: row; align-items: stretch; gap: 10px; text-align: left; white-space: normal;
+.dthrow .dt-count.is-card, .cb-roll-last.dt-count.is-card { transform: none; box-sizing: border-box; display: flex; flex-direction: row; align-items: stretch; gap: 10px; text-align: left; white-space: normal;
   padding: 6px 10px; border-radius: 10px; background: linear-gradient(125deg, #332c24, #221b14 48%, #2a231c); border: 1px solid #ac874b;
   box-shadow: inset 0 0 0 2px #18140f, 0 5px 18px #0008; text-shadow: 0 1px 2px #000; }
 .dt-count.is-card .dt-cl { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: 0 0 96px; min-width: 0; text-align: center; }

@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.293.0
+
+Anibal: "lancé el ataque y ni vi el resultado, la tarjeta no aparece".
+
+- **La cuenta queda en la tarjeta.** Antes la tarjeta de la derecha mostraba la cuenta un ratito y se vaciaba ("La cuenta de los dados"). Ahora la última tirada se queda ahí hasta la próxima, así la podés leer tranquilo después del golpe.
+- La tarjeta sigue a la barra cuando cambia (sale la cajita y vuelve Terminar turno), así no queda corrida.
+
 ## 3.292.0
 
 Anibal: "son muchos dados para sumar el daño, dejaría una tarjeta explicando todo", "que forme parte de los botones, todo abajo", "que nada quede sobrepuesto".

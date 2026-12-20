@@ -97,3 +97,7 @@
     border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; color: #8a7a62; font-size: 11px; text-align: center;
   }
 }
+
+/* v3.293.0: la última cuenta se queda en la tarjeta hasta la próxima tirada */
+.combat-view.cb .cb-actions > .cb-roll-slot.has-last { padding: 0; border: 0; background: none; display: flex; }
+.cb-roll-slot .cb-roll-last.dt-count.is-card { position: relative; left: auto; top: auto; width: 100%; height: auto; min-height: 96px; transform: none; opacity: .92; }
