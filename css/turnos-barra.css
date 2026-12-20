@@ -192,3 +192,12 @@
   transform: none;
 }
 .turn-bar .tb-it.is-active .tb-hit { left: 2px; bottom: 4px; }
+
+/* v3.263.0 (Anibal: "la barra de turnos tapa los buff"): la barra queda del lado de los héroes,
+   así no tapa los íconos de efectos que van arriba de las criaturas (a la derecha). Lo que no entra se desvanece. */
+.combat-view.cb.is-arena > .cb-header.has-turnbar { justify-self: start; max-width: 50%; }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .turn-bar { width: 100%; }
+.combat-view.cb.is-arena > .cb-header.has-turnbar .tb-row {
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent);
+  mask-image: linear-gradient(90deg, #000 80%, transparent);
+}
