@@ -13,6 +13,8 @@ Anibal: "El elixir de fuerza no solo debería aumentar la fuerza física sino ta
 
 - **El Elixir de fuerza ahora también sube la magia:** +2 de daño y +2 de poder mágico por 5 turnos. Los hechizos de daño pegan 2 más (y las curaciones curan 1 más).
 
+## 3.277.0
+
 Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño" y "hacé un arreglo general".
 
 - **En la crónica, los dados siempre cierran con el daño.** Al lado de lo que salió en los dados aparece una ficha por cada cosa que lo cambió: **crítico**, **furia**, **enfurecida**, el **truco propio** de un jefe, **emboscada**, la habilidad que usó (por ejemplo **mordida cruzada** o **látigo de llamas**), **encogida**, y en tus golpes **golpe fuerte**, la **técnica**, **sombras**, **suerte**, etc. Dados + fichas = el daño antes de la armadura, para criaturas, jefes, aliados y héroes.
