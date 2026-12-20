@@ -1467,15 +1467,8 @@
     const rest = entry.rolledRest ? String(entry.rolledRest).replace(/^\+/, '+').replace(/^-/, '−') : '';
     if (rest) out.push(`<span class="cb-face-op">${esc(rest)}</span>`);
     // el crítico multiplica lo que salió
-    const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
-    if (entry.share && entry.rawDmg != null && sum > 0) {
-      // v3.269.0: golpes que pegan solo una parte de lo que salió (cada cabeza de la hidra): 33 → 9 por cabeza
-      const crit = entry.result === 'crit';
-      const base = crit ? Math.round(entry.rawDmg / 2) : entry.rawDmg;
-      const heads = /cabezas/.test(entry.skill || '');
-      out.push(`<span class="cb-face-op is-share" title="${esc(`Salió ${sum}; ${heads ? 'cada cabeza' : 'este golpe'} pega una parte: ${base}`)}">= ${sum} → ${base}${heads ? ' por cabeza' : ''}</span>`);
-      if (crit) out.push('<span class="cb-face-op is-crit">×2</span>');
-    } else if (entry.result === 'crit' && entry.rawDmg != null) {
+    if (entry.result === 'crit' && entry.rawDmg != null && !(entry.extras || []).some((x) => x.crit)) { // v3.277.0: si ya va la ficha del crítico, no se repite
+      const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
       if (sum > 0 && entry.rawDmg >= sum * 2) out.push(`<span class="cb-face-op is-crit">×${Math.floor(entry.rawDmg / sum)}</span>`);
     }
     return `<span class="cb-faces" title="Lo que salió en cada dado">${out.join('')}</span>`;
@@ -1500,7 +1493,7 @@
       const extras = (entry.extras || []).map((x) => `<span class="dice-pill is-extra${x.n < 0 ? ' is-minus' : ''}">${x.n < 0 ? '−' + (-x.n) : '+' + x.n} ${esc(x.label)}</span>`).join('');
       const blocked = entry.targetArmor && entry.rawDmg != null && entry.targetArmor >= entry.rawDmg;
       const arm = entry.targetArmor && entry.rawDmg != null
-        ? `<span class="cb-r is-dim" title="${esc(`${entry.rawDmg} menos ${entry.targetArmor} de armadura${blocked ? (entry.dmg > 0 ? (entry.fx && entry.fx.kind === 'spell' ? ': la magia hace al menos 1' : ': mínimo 1 por crítico') : ': la armadura lo para') : ''}`)}">${entry.rawDmg} − ${entry.targetArmor} arm.</span>` : '';
+        ? `<span class="cb-r is-dim" title="${esc(`${entry.rawDmg} menos ${entry.targetArmor} de armadura${blocked ? (entry.dmg > 0 ? (entry.fx && entry.fx.kind === 'spell' ? ': la magia hace al menos 1' : ': mínimo 1 por crítico') : ': la armadura lo para') : ''}`)}${entry.armorOf != null ? ` (tu armadura es ${entry.armorOf}; este golpe atraviesa parte por una habilidad)` : ''}">${entry.rawDmg} − ${entry.targetArmor} arm.${entry.armorOf != null ? ` de ${entry.armorOf}` : ''}</span>` : '';
       const life = entry.hpAfter != null ? `<span class="cb-r is-dim">queda ${entry.hpAfter}/${entry.hpMax}</span>` : '';
       parts.push(`<span class="cb-rg">${dice}${facesHtml(entry)}${extras}<span class="cb-r"><b>${entry.dmg}</b> de daño</span>${arm}${life}</span>`);
     }

@@ -1389,7 +1389,7 @@
       { title: 'Pociones y comida', list: items.filter((s) => { const d = A.Data.getById('items', s.itemId); return d && d.subtype !== 'scroll'; }) },
       { title: 'Pergaminos', list: items.filter((s) => { const d = A.Data.getById('items', s.itemId); return d && d.subtype === 'scroll'; }) },
     ].filter((g) => g.list.length);
-    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3) · v3.277.0: los pergaminos tampoco
+    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3) · v3.278.0: los pergaminos tampoco
     const left = A.Combat.itemsLeft ? A.Combat.itemsLeft() : 3;
     const free = (d) => (A.Combat.freeItem ? A.Combat.freeItem(d) : false);
     const body = `

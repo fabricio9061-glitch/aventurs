@@ -53,17 +53,25 @@
     };
   }
 
-  /** v2.5: daño de un golpe de criatura (miedo, envalentonado, Furia, élite y lo que pida la habilidad). */
+  /** v2.5: daño de un golpe de criatura (miedo, envalentonado, Furia, élite y lo que pida la habilidad).
+   *  v3.277.0: deja en C.lastEnemyWhy cada cosa que cambió la tirada (para que la crónica muestre de dónde sale el daño). */
   function rollEnemyDamage(enemy, opts = {}) {
     // v3.270.0: Anibal: "quiero que cada cabeza pegue lo que saca en sus dados": la mordida es lo que sale, sin multiplicar
-    if (opts.bite) return Math.max(1, rollDamage(opts.bite));
+    if (opts.bite) { C.lastEnemyWhy = []; return Math.max(1, rollDamage(opts.bite)); }
     const fx = B().statusMods(enemy);
-    let raw = rollDamage(enemy.damage) + (opts.flat || 0) - (fx.damagePenalty || 0);
-    if (A.Ident) raw = raw * A.Ident.dmgMult(enemy) + A.Ident.flatDmg(enemy); // v3.95.0: trucos de jefes, enjambre, mole, rastreo, dormido
-    if (enemy.dmgMult) raw *= enemy.dmgMult;
+    const why = [];
+    let raw = rollDamage(enemy.damage);
+    const step = (label, next) => { const d = next - raw; raw = next; if (d) why.push({ label, d }); };
+    if (opts.flat) step(opts.flatLabel || 'habilidad', raw + opts.flat);
+    if (fx.damagePenalty) step('debilitada', raw - fx.damagePenalty);
+    if (A.Ident) { // v3.95.0: trucos de jefes, enjambre, mole, rastreo, dormido
+      step('truco propio', raw * A.Ident.dmgMult(enemy));
+      step('truco propio', raw + A.Ident.flatDmg(enemy));
+    }
+    if (enemy.dmgMult) step(enemy.enraged ? 'enfurecida' : 'más fuerte', raw * enemy.dmgMult);
     const fury = A.Skills ? A.Skills.damageMult(enemy) : 1;
     if (fury > 1) {
-      raw *= fury;
+      step('furia', raw * fury);
       const c = State().combat;
       if (c && !enemy._furySaid) {
         enemy._furySaid = true;
@@ -73,16 +81,30 @@
     }
     // v3.8: las colas del kitsune y la Emboscada
     const bonus = A.Skills && A.Skills.bonusDamage ? A.Skills.bonusDamage(enemy) : { mult: 1 };
-    raw *= bonus.mult;
+    step(bonus.ambush ? 'emboscada' : 'colas', raw * bonus.mult);
     if (bonus.ambush) {
       const c = State().combat;
       const n = A.Skills.noun(enemy);
       if (c) addLog(c, 'system', { text: `${enemy.displayName} ataca por sorpresa.`, fx: { kind: 'note', actor: fxKey(enemy), skill: 'emboscada' }, say: { text: `${n.charAt(0).toUpperCase()}${n.slice(1)} ataca por sorpresa: el golpe viene con todo.`, tone: 'bad' } });
     }
-    if (opts.mult) raw *= opts.mult;
+    if (opts.mult && opts.mult !== 1) step(opts.multLabel || 'habilidad', raw * opts.mult);
     // v3.177.0: Encoger (hada): pega la mitad mientras dura
-    if ((enemy.effects || []).some((e) => e.type === 'shrunk')) raw *= enemy.category === 'boss' ? 0.75 : 0.5; // a los jefes, un cuarto menos
-    return Math.max(1, Math.round(raw));
+    if ((enemy.effects || []).some((e) => e.type === 'shrunk')) step('encogida', raw * (enemy.category === 'boss' ? 0.75 : 0.5)); // a los jefes, un cuarto menos
+    const total = Math.max(1, Math.round(raw));
+    C.lastEnemyWhy = whyPills(why, total);
+    return total;
+  }
+
+  /** v3.277.0: pasa los cambios de la tirada (con decimales) a fichas enteras que suman justo lo que dio el golpe.
+   *  base: lo que salió en los dados; total: el daño final antes de la armadura. */
+  function whyPills(why, total) {
+    const base = Math.round(why.length ? total - why.reduce((t, w) => t + w.d, 0) : total);
+    const merged = [];
+    for (const w of why) { const m = merged.find((x) => x.label === w.label); if (m) m.d += w.d; else merged.push({ label: w.label, d: w.d }); }
+    const out = merged.map((w) => ({ label: w.label, n: Math.round(w.d) })).filter((x) => x.n);
+    const rest = total - base - out.reduce((t, x) => t + x.n, 0);
+    if (rest && out.length) { const big = out.reduce((a, b) => (Math.abs(b.n) > Math.abs(a.n) ? b : a)); big.n += rest; }
+    return out.filter((x) => x.n);
   }
 
   /**
@@ -457,5 +479,5 @@
   }
 
 
-  Object.assign(C, { playerStats, effectivePlayerSpeed, petStats, enemyStats, rollEnemyDamage, composePlayerDamage, rollPlayerDamage, attackRoll, playerRollOpts, shieldPlayer, announceGuard, immunityOf, maybeAnnounceFury, rollDamage, pickOne, mitigate, applyStatus, removeStatus, effectLabel, inflict, immuneNote, weaponBane, weaponSpecials, maybeInflictStatusOnHit, targetName, startOfTurn, STATUS_NOUN, IMMUNE_LINE });
+  Object.assign(C, { playerStats, effectivePlayerSpeed, petStats, enemyStats, rollEnemyDamage, whyPills, composePlayerDamage, rollPlayerDamage, attackRoll, playerRollOpts, shieldPlayer, announceGuard, immunityOf, maybeAnnounceFury, rollDamage, pickOne, mitigate, applyStatus, removeStatus, effectLabel, inflict, immuneNote, weaponBane, weaponSpecials, maybeInflictStatusOnHit, targetName, startOfTurn, STATUS_NOUN, IMMUNE_LINE });
 })(window.Aventurs);

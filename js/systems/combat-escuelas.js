@@ -423,7 +423,7 @@
     if (!A.ItemFx) return false;
     const ally = on && on !== 'self' && on !== 'player' ? allyTarget(on) : null;
     if (on && on !== 'self' && on !== 'player' && !ally) return false;
-    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno) · v3.277.0: los pergaminos tampoco
+    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno) · v3.278.0: los pergaminos tampoco
     const free = freeItem(item);
     if (free && (c.itemsTurn || 0) >= FREE_ITEMS) {
       addLog(c, 'system', { text: `Ya usaste ${FREE_ITEMS} objetos en este turno: ahora atacá, lanzá un hechizo o huí.`, fx: { kind: 'note' } });
