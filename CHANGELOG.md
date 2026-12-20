@@ -6,6 +6,17 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Los talleres se ven todos igual: en Casi, Listos y las demás secciones cada receta es un renglón con sus materiales → lo que sale, como en la herrera. Antes, si había muchas recetas, se apretaban en cuadritos sin los materiales.
 - Si no entran todas, van en hojas: pasalas con las flechitas de abajo.
 
+## 3.278.0
+
+Anibal: "Ningun pergamino deberia agotar el turno".
+
+- **Los pergaminos ya no gastan tu turno.** Funcionan como las pociones: los rompés y seguís pudiendo atacar o lanzar un hechizo. Cuentan dentro de los 3 objetos por turno.
+- El Pergamino de escape te sigue sacando de la pelea como siempre.
+
+Anibal: "El elixir de fuerza no solo debería aumentar la fuerza física sino también la mágica".
+
+- **El Elixir de fuerza ahora también sube la magia:** +2 de daño y +2 de poder mágico por 5 turnos. Los hechizos de daño pegan 2 más (y las curaciones curan 1 más).
+
 ## 3.277.0
 
 Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño" y "hacé un arreglo general".

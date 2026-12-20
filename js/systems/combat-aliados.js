@@ -152,7 +152,7 @@
     afterPlayerAction();
   }
 
-  /** v3.3: usaste una poción, comida o hierba: el turno sigue siendo tuyo. */
+  /** v3.3: usaste una poción, comida, hierba o pergamino (v3.278.0): el turno sigue siendo tuyo. */
   function keepTurnAfterItem(c) {
     c.itemsTurn = (c.itemsTurn || 0) + 1;
     State().persist();
