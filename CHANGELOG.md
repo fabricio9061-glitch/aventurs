@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.259.0
+
+Anibal: "debería ir cambiando acorde a quien le toque atacar, debe ir avanzando".
+
+- La **barra de turnos ahora avanza con lo que ves**. Antes saltaba enseguida a tu turno mientras las criaturas todavía estaban tirando los dados y pegando. Ahora la carita grande es la del que está atacando en ese momento, y la ronda cambia cuando empieza de verdad.
+- Con la **Hidra**, la carita grande va pasando de cabeza en cabeza (1, 2, 3... 7) a medida que cada una muerde, y las que ya mordieron se van de la barra.
 ## 3.258.0
 
 Anibal: "la hidra quedó muy débil, incluso creo que la hidra joven es más fuerte".
