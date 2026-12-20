@@ -292,7 +292,7 @@
         actor: pet.name, target: target.displayName, actorIcon: '',
         roll: r.roll, bonus: atk, total: r.total, vs: es.defense, vsLabel: 'defensa',
         result: r.fumble ? 'fumble' : 'evaded',
-        fx: { kind: 'attack', actor: 'pet', target: fxKey(target) },
+        fx: { kind: 'attack', actor: 'pet', target: fxKey(target), element: opts.element || undefined },
       };
       if (dodge) miss.say = { text: dodge.say.replace(/^Tu golpe/, 'El golpe'), tone: 'neutral' };
       else if (typeof opts.say === 'function' && !r.fumble) { const ms = opts.say('miss', {}); if (ms) miss.say = ms; } // v3.9: la activa que falla también se nombra
@@ -312,7 +312,7 @@
       rawDmg, targetArmor: opts.pierce ? 0 : es.armor, dmg: finalDmg, hpAfter: target.hp, hpMax: target.maxHp,
       result: r.crit ? 'crit' : 'hit',
       softened: soft.skill,
-      fx: { kind: 'attack', actor: 'pet', target: fxKey(target) },
+      fx: { kind: 'attack', actor: 'pet', target: fxKey(target), element: opts.element || undefined },
     };
     const s = typeof opts.say === 'function' ? opts.say('hit', { crit: r.crit, dmg: finalDmg }) : null;
     if (s && finalDmg > 0) entry.say = s; // v3.9: si la armadura lo paró, lo cuenta el narrador

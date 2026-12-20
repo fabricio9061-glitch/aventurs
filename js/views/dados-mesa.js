@@ -86,8 +86,9 @@
     host.innerHTML = '';
     st.dice = [];
     const dmg = parseDice(st.spec.dice);
-    st.dice.push(addDie(20, sizeFor(dmg.length + 1, true), true));
-    dmg.forEach((s) => st.dice.push(addDie(s, sizeFor(dmg.length + 1, false), false)));
+    const n = dmg.length + (st.spec.d20 === false ? 0 : 1);
+    if (st.spec.d20 !== false) st.dice.push(addDie(20, sizeFor(n, true), true)); // v3.284.0: las de área tiran solo el daño
+    dmg.forEach((s) => st.dice.push(addDie(s, sizeFor(n, false), false)));
     st.dice.forEach((x) => x.d.idle());
     const more = parseDice(st.spec.dice).length;
     st.el.classList.toggle('is-many', more > 3);
@@ -202,8 +203,8 @@
       else {
         // los del daño, al costado del de 20, de a uno de cada lado
         side += 1;
-        const k = Math.ceil(side / 2) * (side % 2 ? 1 : -1);
-        to = { x: spot.x + k * (bigSize(false, dmgN) * 0.95 + 14) + (k > 0 ? 18 : -18), y: spot.y + 16 + (Math.random() * 16 - 8) };
+        const k = slot(side, !st.dice.some((d) => d.isD20));
+        to = { x: spot.x + k * (bigSize(false, dmgN) * 0.95 + 14) + (k > 0 ? 18 : k < 0 ? -18 : 0), y: spot.y + 16 + (Math.random() * 16 - 8) };
       }
       x.wrap.style.visibility = 'hidden';
       return flyer(x.sides, x.isD20, bigSize(x.isD20, dmgN), from, to, i * 40);
@@ -214,6 +215,12 @@
     f.value = n;
     f.drop = () => f.d.land(n, Object.assign({ drop: 0.35 }, o));
     if (f.arrived) f.drop();
+  }
+
+  /** Lugar de cada dado de daño al costado del de 20 (sin dado de 20, el primero va al medio). */
+  function slot(n, noD20) {
+    const i = noD20 ? n - 1 : n;
+    return i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
   }
 
   /** combat-fx pregunta, antes de mostrar un dado de 20: ¿es el que acabás de tirar? */
@@ -270,8 +277,8 @@
         dmg.forEach((x) => x.wrap.remove());
         const sz = bigSize(false, shown.length);
         dmg = shown.map((x, i) => {
-          const k = Math.ceil((i + 1) / 2) * ((i + 1) % 2 ? 1 : -1);
-          const to = { x: spot.x + k * (sz * 0.95 + 14) + (k > 0 ? 18 : -18), y: spot.y + 16 };
+          const k = slot(i + 1, !d20);
+          const to = { x: spot.x + k * (sz * 0.95 + 14) + (k > 0 ? 18 : k < 0 ? -18 : 0), y: spot.y + 16 };
           return flyer(x.s, false, sz, { x: to.x, y: to.y - 60 }, to, 0);
         });
         st.fly = (d20 ? [d20] : []).concat(dmg);
@@ -284,7 +291,9 @@
     if (hint) {
       const ok = hitOf(entry);
       const sum = faces.reduce((t, x) => t + x.f, 0);
-      hint.innerHTML = entry
+      hint.innerHTML = entry && !d20 && st.spec.d20 === false
+        ? `<b>Daño en los dados: ${sum}</b><span>Cada criatura tira para esquivar</span>`
+        : entry
         ? `<b>${roll === 20 ? '¡Veinte!' : roll === 1 ? 'Uno…' : `Salió ${roll}`}</b><span>${ok && faces.length ? `Daño en los dados: ${sum}` : ok ? '¡Acertaste!' : 'No pegó: el daño no cuenta'}</span>`
         : '<b>Los dados se guardan</b><span>No se pudo tirar ahora</span>';
     }

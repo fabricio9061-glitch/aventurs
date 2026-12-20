@@ -1982,8 +1982,7 @@
       const list = sk.act === 'rally' || !t || t.hp <= 0 ? k.alive().filter((e) => e.hp > 0) : [t];
       for (const e of list) {
         if (immune(e, f.status)) continue;
-        if (Math.random() < 0.5) petStatusOn(e, f.status, f.turns || 2, tier, k, sk.id);
-        else k.log('pet', { text: `${e.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(e), resisted: true, src: sk.id }, say: { text: `${cap(noun(e))} lo resiste.`, tone: 'neutral' } });
+        if (!foeSave(e, sk, k)) petStatusOn(e, f.status, f.turns || 2, tier, k, sk.id);
       }
       return;
     }
@@ -1991,6 +1990,25 @@
     if (f.type === 'cleanse') { pet.effects = (pet.effects || []).filter((e) => !['fire', 'poison', 'bleed', 'cold', 'corrode', 'curse', 'weak', 'shred', 'blind', 'fear', 'prone', 'grab', 'slow', 'wet', 'petrify', 'exposed', 'silence', 'noheal', 'shock'].includes(e.type)); return; }
     if (f.type === 'exposed') { k.status(pet, 'exposed', { turns: f.turns || 1, value: f.value || 2, source: sk.id }); return; }
     if (f.type === 'guard' || f.type === 'rally') A.Balance.stackEffect(pet, f.type, f.turns || 2, f.value || 1, sk.id);
+  }
+
+  /**
+   * v3.284.0: Anibal eligió "d20 para acertar y daño": lo que la mascota le hace a la criatura se resiste
+   * como en D&D, con la criatura tirando su d20 (antes era una moneda al aire, sin dado).
+   * Necesita 11 o más (la misma mitad de antes). Devuelve true si lo resistió.
+   */
+  const PET_SAVE_DC = 11;
+  function foeSave(e, sk, k, what) {
+    const roll = A.Utils.dice(20);
+    const ok = roll >= PET_SAVE_DC;
+    const name = (sk && sk.name) || 'la habilidad';
+    k.log('pet', {
+      text: `${e.displayName} tira para resistir ${name}: ${ok ? 'lo resiste' : 'no lo resiste'}.`,
+      roll, bonus: 0, total: roll, vs: PET_SAVE_DC, vsLabel: 'DC resistir', result: ok ? 'hit' : 'miss',
+      fx: { kind: 'save', actor: k.fxKey(e), target: k.fxKey(e), foe: true, stat: 'para resistir', src: sk && sk.id },
+      say: { text: ok ? `${cap(noun(e))} ${what || 'lo resiste'}.` : `${cap(noun(e))} no lo resiste.`, tone: ok ? 'neutral' : 'good' },
+    });
+    return ok;
   }
 
   const SPECIAL_DEBUFF = { manaburn: true, dispel: true };
@@ -2021,7 +2039,7 @@
           // v3.108.0: las criaturas no gastan maná: a ellas les corta la magia un turno
           if (sk.manaBurn && t.hp > 0 && Math.random() < 0.5) petStatusOn(t, 'silence', 1, tier, k, sk.id);
           const oh = sk.onHit;
-          if (oh && t.hp > 0 && Math.random() < (oh.save ? 0.5 : oh.chance || 1)) petStatusOn(t, oh.type, oh.turns, tier, k, sk.id);
+          if (oh && t.hp > 0 && (oh.save ? !foeSave(t, sk, k) : Math.random() < (oh.chance || 1))) petStatusOn(t, oh.type, oh.turns, tier, k, sk.id);
         },
       });
     },
@@ -2038,9 +2056,14 @@
     bolt(sk, pet, t, k) {
       const b = sk.bolt || boltKind(speciesOf(pet) || {});
       const tier = (speciesOf(pet) || {}).tier || 1;
-      const dmg = Math.max(1, k.rollPetDamage(pet, 1.1) - (t.armor || 0)); // v3.77.0: armadura entera
-      k.hurtEnemy(t, dmg, { actor: 'pet', element: b.element, say: fill(b.own, t, { d: dmg, e: noun(t) }) });
-      if (t.hp > 0 && b.status && Math.random() < 0.5) petStatusOn(t, b.status, b.turns, tier, k, sk.id);
+      // v3.284.0: como un ataque de D&D: d20 para acertar y los dados de daño (antes pegaba siempre, sin dado)
+      k.petStrike(pet, t, {
+        mult: 1.1, skill: sk.id, element: b.element,
+        say: (kind, info) => (kind === 'hit'
+          ? { text: fill(b.own, t, { d: info.dmg, e: noun(t) }), tone: info.crit ? 'crit' : 'good' }
+          : kind === 'miss' ? { text: `${cap(noun(pet))} usa ${sk.name.toLowerCase()}, pero ${noun(t)} lo esquiva.`, tone: 'neutral' } : null),
+        onHit: () => { if (t.hp > 0 && b.status && !foeSave(t, sk, k)) petStatusOn(t, b.status, b.turns, tier, k, sk.id); },
+      });
     },
     debuff(sk, pet, t, k) {
       const tier = (speciesOf(pet) || {}).tier || 1;
@@ -2048,8 +2071,7 @@
       // v3.95.0: las de a todos (Chillido, Rugido, Oscuridad...) le llegan a cada criatura (cada una tira por su lado)
       const list = sk.area ? k.alive().filter((e) => e.hp > 0) : [t];
       for (const e of list) {
-        if (Math.random() < 0.5) petStatusOn(e, sk.status, sk.turns, tier, k, sk.id);
-        else k.log('pet', { text: `${e.displayName} resiste.`, fx: { kind: 'note', target: k.fxKey(e), resisted: true, src: sk.id }, say: { text: `${cap(noun(e))} lo resiste.`, tone: 'neutral' } });
+        if (!foeSave(e, sk, k)) petStatusOn(e, sk.status, sk.turns, tier, k, sk.id); // v3.284.0: la criatura tira su d20
       }
     },
     heal(sk, pet, t, k) {
@@ -2085,10 +2107,12 @@
 
   function petArea(sk, pet, k, half) {
     const tier = (speciesOf(pet) || {}).tier || 1;
-    k.log('pet', { text: `${pet.name} usa ${sk.name}.`, fx: { kind: 'cast', actor: 'pet', element: sk.element, skill: sk.id }, say: { text: fill(sk.ownUse || `{P} usa ${sk.name.toLowerCase()}.`, null), tone: 'good' } });
+    // v3.284.0: los dados de daño se tiran una vez (se ven en la crónica) y cada criatura tira su d20
+    // para esquivar, como un aliento de D&D: si lo saca, recibe la mitad (aliento) o nada (temblor)
     const base = k.rollPetDamage(pet, sk.mult || 1);
+    k.log('pet', { text: `${pet.name} usa ${sk.name}: ${base} de daño en los dados.`, damageDice: pet.damage, rawDmg: base, result: 'hit', fx: { kind: 'cast', actor: 'pet', element: sk.element, skill: sk.id }, say: { text: fill(sk.ownUse || `{P} usa ${sk.name.toLowerCase()}.`, null), tone: 'good' } });
     for (const t of k.alive()) {
-      const lucky = Math.random() < 0.5;
+      const lucky = foeSave(t, sk, k, half ? 'se cubre a medias' : 'lo esquiva');
       if (lucky && !half) continue;
       const raw = lucky ? Math.floor(base / 2) : base;
       const dmg = Math.max(1, raw - (half ? Math.floor((t.armor || 0) / 2) : t.armor || 0));

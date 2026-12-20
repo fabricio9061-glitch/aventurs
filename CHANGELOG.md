@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.284.0
+
+- **Las habilidades de tu mascota tiran dados, como en D&D.**
+  - Las que pegan (Fuego de zorro, rayos, mordidas, zarpazos...) tiran el **d20 para acertar y sus dados de daño**. Se tiran con la cajita de abajo, igual que Atacar. Si no acierta, no pega.
+  - Las que pegan a todos (alientos, temblores) tiran **solo los dados de daño**, y **cada criatura tira su d20 para esquivar**: si lo saca, el aliento le hace la mitad y el temblor nada.
+  - Las que solo hacen un efecto (Encantar, dormir, asustar...) no las tirás vos: **la criatura tira su d20 para resistir** (el dado rojo en el medio). Necesita 11 o más.
+- En grupo los dos tienen que actualizar (F5).
+
 ## 3.283.0
 
 - **Los dados se tiran como en el Monopoly.** Agarrás los dados de la cajita (mantené apretado el clic o ESPACIO) y al soltar **salen volando al medio del campo de pelea**, grandes, ruedan, rebotan y caen ahí con lo que salió. El cartel de si pegaste aparece abajo del dado.

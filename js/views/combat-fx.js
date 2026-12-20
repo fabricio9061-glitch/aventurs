@@ -279,6 +279,8 @@
     // v3.3: el dado de rescate (al perder una pelea)
     if (entry.fx && entry.fx.kind === 'save' && entry.fx.rescue) return entry.result === 'hit' ? { cls: 'hit', text: mine(entry) ? '¡Te encuentran!' : '¡Lo encuentran!' } : { cls: 'miss', text: 'Nadie viene…' };
     // v2.5: tirada para resistir una habilidad
+    // v3.284.0: la criatura tira para resistir lo que le hizo tu mascota
+    if (entry.fx && entry.fx.kind === 'save' && entry.fx.foe) return entry.result === 'hit' ? { cls: 'miss', text: '¡Resiste!' } : { cls: 'hit', text: 'No resiste' };
     if (entry.fx && entry.fx.kind === 'save') return entry.result === 'hit' ? { cls: 'hit', text: '¡Resistís!' } : { cls: 'miss', text: 'No resistís' };
     // v3.9: el dado de la doma
     if (entry.fx && entry.fx.kind === 'tame') return entry.result === 'hit' ? { cls: 'crit', text: '¡Se deja domar!' } : { cls: 'miss', text: 'Desconfía' };
@@ -600,6 +602,7 @@
         later(at - t, () => {
           // v3.3: el dado de rescate
           if (fx.rescue) floatText(me, entry.result === 'hit' ? '¡Rescate!' : 'Nadie viene…', entry.result === 'hit' ? 'is-status is-buff' : 'is-miss', -20, entry.result === 'hit' ? 'heart' : 'skull');
+          else if (fx.foe) { if (entry.result === 'hit') floatText(fx.target, '¡Resiste!', 'is-status is-buff', -20, 'shield'); }
           else if (entry.result === 'hit') {
             floatText(me, mine(entry) ? '¡Resistís!' : '¡Resiste!', 'is-status is-buff', -20, 'shield');
             if (fx.src && A.SkillFx) A.SkillFx.resist(me, fx.src); // v3.52: se deshace antes de tocarte
