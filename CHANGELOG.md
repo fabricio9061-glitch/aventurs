@@ -7,8 +7,8 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 Anibal: "la hidra quedó muy débil, incluso creo que la hidra joven es más fuerte".
 
 - Tenía razón: la Hidra te sacaba unos 8 de vida por ronda y la Hidra joven 14. Las siete mordidas eran chicas y tu armadura se comía casi todo.
-- **Las cabezas de la Hidra buscan los huecos de la armadura:** cada mordida atraviesa la mitad, y pegan más fuerte. Ahora te saca unos 24 por ronda (casi el doble que la joven).
-- Para que se pueda ganar, tiene menos vida (de 218 a 153, igual el doble que la joven). Con pociones, accesorio, forja y mascota, de tu nivel, se gana 67% (meta de los jefes: 50-75%).
+- **Las cabezas de la Hidra buscan los huecos de la armadura:** cada mordida atraviesa la mitad y pega más fuerte. Ahora te saca unos 14 por ronda, como la joven, pero conserva toda su vida (218, tres veces la de la joven), así que la pelea es mucho más larga.
+- Para que se pueda ganar, apunta un poco peor. Con pociones, accesorio, forja y mascota, de tu nivel, se gana 51% (meta de los jefes: 50-75%).
 
 ## 3.257.0
 
