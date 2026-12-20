@@ -8,6 +8,11 @@ Anibal: "la barra de turnos tapa los buff".
 
 - La **barra de turnos** ya no cruza toda la pelea: ocupa como mucho la mitad izquierda, del lado de tus personajes. Así no tapa los íconos de efectos que aparecen arriba de las criaturas grandes (como la Hidra). Si hay muchos turnos, los últimos se desvanecen.
 - Anibal: "al atacar la hidra cambia por completo la barra". Cuando la Hidra atacaba, desaparecían sus otras cabezas de la barra. Ahora siguen ahí y se van de a una a medida que muerden, también en la ronda siguiente.
+## 3.262.0
+
+Anibal: "bug" (el cartel de 5d8+12 decía "1274055 a 1274090 de daño").
+
+- **Arreglado el cartel del daño en la crónica de la pelea.** Al pasar el mouse por un golpe, juntaba los dados con los números que salieron (7 2 8 2 2) y hacía cuentas locas. Ahora 5d8+12 dice bien: "17 a 52 de daño · promedio 34,5".
 
 ## 3.261.0
 
