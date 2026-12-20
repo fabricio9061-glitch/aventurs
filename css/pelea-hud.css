@@ -1,0 +1,135 @@
+/* Aventurs · pantalla de pelea nueva (v3.295.0, boceto "A + C" que eligió Anibal).
+   - La escena va de borde a borde y termina arriba de una franja propia (acciones, Terminar turno, dados y la cuenta):
+     nada tapa a las criaturas.
+   - El nombre, el nivel, la defensa y la vida (y el maná) van ARRIBA de cada figura, sin tarjeta, sobre la escena.
+   - Los buffs y debuffs, arriba del nombre: el cuadrito con su dibujo, los turnos que quedan, "x2" si se apiló y
+     lo que hace escrito abajo. Pasando el mouse, el detalle (y los números de ataque, daño y armadura).
+   - Arriba a la izquierda queda la barra de turnos de siempre (la chapa de la ronda y las caritas). */
+
+@media (min-width: 981px) {
+  /* ---------- la escena de borde a borde ---------- */
+  .game-shell.is-combat-mode .shell-body.is-combat { max-width: none; padding: 0; }
+  .game-shell.is-combat-mode .shell-body.is-combat .shell-main { padding: 0; }
+  .game-shell.is-combat-mode .shell-body.is-combat .shell-main-content { max-width: none; width: 100%; }
+  .combat-view.cb.is-arena.log-drawer { row-gap: 0 !important; gap: 0 !important; }
+  .combat-view.cb.is-arena > .cb-stage > .cb-arena {
+    border: 0; border-radius: 0; box-shadow: none; outline: 0;
+    padding-bottom: 46px;
+  }
+  .combat-view.cb.is-arena > .cb-header.has-turnbar { left: 14px; top: 12px; }
+
+  /* ---------- la franja de abajo ---------- */
+  .combat-view.cb.is-arena > .cb-actions {
+    margin: 0; padding: 10px 24px 12px;
+    background: linear-gradient(180deg, #2a1d12, #1a120b);
+    border-top: 2px solid #8a6630;
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.45);
+  }
+
+  /* ---------- cada figura: el nombre y la vida arriba ---------- */
+  .combat-view.cb .cb-arena .cb-unit { display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
+  .combat-view.cb .cb-arena .cb-unit > .cb-plate { order: -1; }
+  .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { order: -2; }
+
+  .combat-view.cb .cb-arena .cb-plate,
+  .combat-view.cb .cb-arena .cb-plate.has-def {
+    position: relative;
+    container-type: normal; /* si no, el ancho no sigue al nombre */
+    display: grid;
+    grid-template-columns: auto minmax(0, max-content);
+    align-items: center;
+    column-gap: 4px;
+    width: max-content;
+    min-width: min(100% - 12px, 190px);
+    max-width: max(100% - 12px, 150px);
+    align-self: center;
+    margin: 0 auto 2px;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none !important;
+    outline: 0 !important;
+    color: #fff3dc;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  /* un enemigo solo tiene lugar de sobra: el nombre entero */
+  .combat-view.cb .cb-arena.enemies-1 .cb-enemies .cb-plate { max-width: 300px; }
+  .combat-view.cb .cb-arena .cb-plate::before,
+  .combat-view.cb .cb-arena .cb-plate::after { display: none; }
+  .combat-view.cb .cb-arena .cb-plate > .cb-plate-main { grid-column: 2; gap: 3px; min-width: 140px; }
+  .combat-view.cb .cb-arena .cb-plate-main { overflow: visible; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-plate-head { max-width: 100%; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-name { flex: 0 1 auto; overflow: hidden; text-overflow: ellipsis; min-width: 2.5em; }
+  .combat-view.cb .cb-arena .cb-plate:not(.has-def) > .cb-plate-main { grid-column: 1 / -1; }
+
+  /* el dado de defensa, chico, a la izquierda de la vida */
+  .combat-view.cb .cb-arena .cb-plate .cb-def { grid-column: 1; padding: 0; border: 0; gap: 0; }
+  .combat-view.cb .cb-arena .cb-plate .cb-def > i { display: none; }
+  .combat-view.cb .cb-arena .cb-plate .cb-def .cb-dc { width: 32px !important; height: 32px !important; filter: drop-shadow(0 1px 2px #000) drop-shadow(0 0 1px #000); }
+
+  /* nombre · nivel */
+  .combat-view.cb .cb-arena .cb-plate-main .cb-plate-head { height: 16px; justify-content: center; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-name {
+    flex: 0 1 auto; color: #fff3dc; font-size: 13px; letter-spacing: 0;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000, 0 2px 3px #000;
+  }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-badge.is-gold,
+  .combat-view.cb .cb-arena .cb-plate-main .cb-badge.is-green,
+  .combat-view.cb .cb-arena .cb-plate-main .cb-badge.is-lvl {
+    color: #f0d9a8; font-size: 11px;
+    text-shadow: -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000, 1px 1px 0 #000;
+  }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-badges::before { content: '·'; margin-right: 2px; color: #f0d9a8; font-weight: 800; text-shadow: 0 0 2px #000; }
+
+  /* la vida y el maná, con borde oscuro para que se lean sobre cualquier fondo */
+  .combat-view.cb .cb-arena .cb-plate-main .cb-hp .bar { box-shadow: 0 0 0 2px rgba(10, 6, 3, 0.9), 0 2px 4px rgba(0, 0, 0, 0.6); background: #24150c; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-subbar { height: 5px; box-shadow: 0 0 0 1.5px rgba(10, 6, 3, 0.9); background: #1a1420; }
+
+  /* quién juega y a quién le pegás */
+  .combat-view.cb .cb-arena .cb-unit.is-active:not(.is-dead) .cb-name { color: #ffd76a; }
+  .combat-view.cb .cb-arena .cb-unit.is-active:not(.is-dead) .cb-plate-main .cb-hp .bar { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 3.5px #f2c45a, 0 0 10px rgba(255, 200, 90, 0.6); }
+  .combat-view.cb .cb-arena .cb-unit.is-target:not(.is-dead) .cb-plate-main .cb-hp .bar { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 3.5px #e0482c, 0 0 10px rgba(240, 80, 50, 0.6); }
+  .combat-view.cb .cb-arena button.cb-unit:not(:disabled):hover .cb-name { color: #ffe9a8; }
+
+  /* los números (precisión, daño, armadura...) solo al pasar el mouse, abajo del nombre */
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stats {
+    position: absolute; left: 50%; top: calc(100% + 4px); z-index: 6;
+    transform: translateX(-50%);
+    gap: 8px; padding: 3px 8px; border-radius: 6px; white-space: nowrap;
+    background: rgba(26, 18, 11, 0.92); border: 1px solid #8a6630; color: #f3e6c8;
+    opacity: 0; visibility: hidden; transition: opacity 120ms ease;
+    pointer-events: none;
+  }
+  .combat-view.cb .cb-arena .cb-unit:hover .cb-plate-main .cb-stats { opacity: 1; visibility: visible; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-stat b { color: #f3e6c8; }
+
+  /* las chapitas (Aliado, élite, FUERTE, JEFE) arriba del nombre, en la misma línea que los buffs */
+  .combat-view.cb .cb-arena .cb-plate.has-def > .cb-tags { top: auto; bottom: calc(100% + 2px); left: 0; }
+  .combat-view.cb .cb-arena .cb-plate-main .cb-ribbon.is-inline { top: -17px; left: 50%; right: auto; transform: translateX(-50%); width: max-content; padding: 0 6px; }
+
+  /* ---------- buffs y debuffs: arriba del nombre ----------
+     Van afuera del flujo (no cambian el alto de la figura: el dibujo no salta de tamaño cuando aparece uno). */
+  .combat-view.cb .cb-arena .cb-plate > .cb-fx-row {
+    position: absolute; left: 50%; right: auto; top: auto;
+    bottom: calc(100% + 4px);
+    transform: translateX(-50%);
+    width: max-content; max-width: 236px;
+    display: flex; flex-wrap: wrap-reverse; justify-content: center; align-items: flex-end;
+    gap: 6px; row-gap: 4px;
+    z-index: 5;
+  }
+  .combat-view.cb .cb-arena .cb-plate:has(> .cb-tags) > .cb-fx-row,
+  .combat-view.cb .cb-arena .cb-plate:has(.cb-ribbon) > .cb-fx-row { bottom: calc(100% + 22px); }
+  .combat-view.cb .cb-arena .cb-plate > .cb-fx-row > .cb-fx { animation: fx-b-float 2.8s ease-in-out infinite; }
+  .combat-view.cb .cb-arena .cb-plate > .cb-fx-row > .cb-fx:nth-child(2n) { animation-delay: -0.9s; }
+  /* bueno = borde verde, malo = borde rojo (como en el boceto) */
+  .combat-view.cb .cb-arena .cb-fx.is-good { --c: #5fc25a; }
+  .combat-view.cb .cb-arena .cb-fx.is-bad,
+  .combat-view.cb .cb-arena .cb-fx.is-dot,
+  .combat-view.cb .cb-arena .cb-fx.is-ctrl { --c: #d8513a; }
+
+  /* "Caído", arriba como el nombre */
+  .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { position: static; transform: none; margin: 0 auto 2px; }
+}
