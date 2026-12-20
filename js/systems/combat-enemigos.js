@@ -76,7 +76,7 @@
     const targetPet = opts.forcePet ? true : (!opts.forcePlayer && petUp && Math.random() < Math.min(0.8, petChance * petEase));
     if (petUp && !opts.forcePet && !opts.forcePlayer && A.Tactics) A.Tactics.notePetTarget(c, enemy, targetPet);
     const es = enemyStats(enemy);
-    // v3.23: te estudia (precisión) y busca el hueco de la armadura (js/systems/tactics.js)
+    // v3.23: te estudia (precisión; js/systems/tactics.js). v3.269.0: ya no busca el hueco de la armadura
     const learn = A.Tactics && A.Tactics.strikeMods ? A.Tactics.strikeMods(c, enemy, targetPet, !!opts.multi) : { atk: 0, gap: 0 };
     const atk = es.attack + (opts.atkMod || 0) + learn.atk;
     if (learn.flank && !c._flankSaid) {
@@ -93,9 +93,8 @@
     }
     if (opts.pierce) armor = 0;
     else if (A.Ident) armor = A.Ident.armorCut(enemy, armor); // v3.95.0: Ruptura
-    if (opts.halfArmor && armor > 0) armor = Math.floor(armor / 2); // v3.256.0: las cabezas de la Hidra buscan los huecos de la armadura
-    const fullArmor = armor;
-    if (learn.gap > 0 && armor > 0) armor = Math.max(0, armor - Math.ceil(armor * learn.gap));
+    if (opts.halfArmor && armor > 0) armor = Math.floor(armor / 2); // solo si una habilidad lo pide (ninguna lo pide desde v3.269.0)
+    const fullArmor = armor; // v3.269.0: aprender de tu armadura ya no la atraviesa (tactics.js da precisión)
     const r = attackRoll(atk, defense);
     // v3.11: lo que la desequilibró (Embestida arrolladora, Polvo de hada) le dura hasta este ataque
     if ((enemy.effects || []).some((e) => e.type === 'stagger')) removeStatus(enemy, 'stagger');
@@ -172,7 +171,7 @@
       }
     }
     let finalDmg = mitigate(rawDmg, armor, r.crit);
-    const learnInfo = { hit: true, toPet: targetPet, raw: rawDmg, dmg: finalDmg, armor: fullArmor, gap: learn.gap > 0 && armor < fullArmor };
+    const learnInfo = { hit: true, toPet: targetPet, raw: rawDmg, dmg: finalDmg, armor: fullArmor, gap: false, multi: !!opts.multi };
     let passive = null;
     let guard = null;
     let absorbed = 0;
@@ -204,6 +203,7 @@
       actor: enemy.displayName, target: targetName, actorIcon: enemyIcon, damageDice: damageNotation,
       roll: r.roll, bonus: atk, total: r.total, vs: defense, vsLabel: 'defensa',
       rawDmg, targetArmor: armor, dmg: finalDmg, passive, absorbed, ...guardNotes,
+      share: opts.mult && opts.mult !== 1 ? opts.mult : undefined, // v3.269.0: el registro muestra que solo pega una parte de lo que salió (cabezas de la hidra)
       hpAfter: targetPet ? pet.health : p.hp, hpMax: targetPet ? pet.maxHealth : p.maxHp,
       result: r.crit ? 'crit' : 'hit',
       fx: { kind: 'attack', actor: fxKey(enemy), target: targetPet ? 'pet' : 'player' },

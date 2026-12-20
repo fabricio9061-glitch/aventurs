@@ -1432,8 +1432,15 @@
     const rest = entry.rolledRest ? String(entry.rolledRest).replace(/^\+/, '+').replace(/^-/, '−') : '';
     if (rest) out.push(`<span class="cb-face-op">${esc(rest)}</span>`);
     // el crítico multiplica lo que salió
-    if (entry.result === 'crit' && entry.rawDmg != null) {
-      const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+    const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+    if (entry.share && entry.rawDmg != null && sum > 0) {
+      // v3.269.0: golpes que pegan solo una parte de lo que salió (cada cabeza de la hidra): 33 → 9 por cabeza
+      const crit = entry.result === 'crit';
+      const base = crit ? Math.round(entry.rawDmg / 2) : entry.rawDmg;
+      const heads = /cabezas/.test(entry.skill || '');
+      out.push(`<span class="cb-face-op is-share" title="${esc(`Salió ${sum}; ${heads ? 'cada cabeza' : 'este golpe'} pega una parte: ${base}`)}">= ${sum} → ${base}${heads ? ' por cabeza' : ''}</span>`);
+      if (crit) out.push('<span class="cb-face-op is-crit">×2</span>');
+    } else if (entry.result === 'crit' && entry.rawDmg != null) {
       if (sum > 0 && entry.rawDmg >= sum * 2) out.push(`<span class="cb-face-op is-crit">×${Math.floor(entry.rawDmg / sum)}</span>`);
     }
     return `<span class="cb-faces" title="Lo que salió en cada dado">${out.join('')}</span>`;

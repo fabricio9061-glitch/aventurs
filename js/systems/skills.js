@@ -242,8 +242,8 @@
     },
     // v3.254.0: pedido de Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3"
     siete_cabezas: {
-      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.16, halfArmor: true, // v3.267.0: con 5d10 cada mordida pega ~0,16 del daño de la ficha (Anibal quiere que sus números superen a los de la joven)
-      text: 'Sus siete cabezas muerden una tras otra en cada turno y buscan los huecos de la armadura: cada mordida atraviesa la mitad (en grupo, cada una elige a quién).',
+      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.28, // v3.269.0: ya no atraviesa armadura (Anibal: solo si una pasiva/activa lo dice); para que siga igual de difícil cada mordida pega 0,28 de lo que sale en los 5d10 (antes 0,16 con media armadura; medido con tools/jefes.js)
+      text: 'Sus siete cabezas muerden una tras otra en cada turno: cada mordida pega una parte de su daño y tu armadura la frena entera (en grupo, cada una elige a quién).',
       use: ['Las siete cabezas de {e} atacan una tras otra.', '{E} lanza sus siete cabezas al ataque.', 'Siete bocas, siete mordidas: {e} no da respiro.'],
     },
     ocho_tentaculos: {

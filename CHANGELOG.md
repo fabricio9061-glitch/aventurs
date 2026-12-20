@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.269.0
+
+Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño −2 de armadura cuando tengo 5 de armadura. No quiero que la hidra ni ninguna criatura atraviese la armadura al menos que sea una pasiva o una activa" (y que el arreglo sea general).
+
+- **Ninguna criatura atraviesa tu armadura con su ataque normal.** Antes, si tu armadura les paraba la mitad del golpe, "buscaban las junturas" y el golpe siguiente no contaba parte de tu armadura (un cuarto, la mitad o tres cuartos según lo lista que fuera). Eso se sacó para todas: ahora solo cambian de plan (usan más habilidades). Solo atraviesan armadura las pasivas y activas que lo dicen (Disparo certero, Garra de hoz, Ruptura...).
+- **Las siete cabezas de la Hidra ya no atraviesan media armadura:** tu armadura frena entera cada mordida. Para que siga igual de difícil, cada mordida pega 0,28 de lo que sale en los 5d10 (antes 0,16).
+- **El registro muestra la cuenta de cada mordida:** `5d10 8 10 7 3 5 = 33 → 9 por cabeza ×2` y después `18 − 5 arm.` Antes saltaba de 33 a 14 sin explicar que cada cabeza pega solo una parte.
+- Medido: la Hidra se gana más o menos igual que antes (tools/jefes.js); contra criaturas comunes las razas ganan unos puntos más porque la armadura ya no se saltea.
+
 ## 3.268.0
 
 Anibal: "no me gusta que cuando termina la batalla aparezca eso abajo y si morí por qué me sigue atacando la hidra" (y que sea un arreglo general, no solo la hidra).
