@@ -369,7 +369,7 @@
       dmgExpr = e && e.damage;
     }
     const dmgSides = faces.length ? faces.map((x) => x.s) : (A.DiceTray && dmgExpr ? A.DiceTray.parseDice(dmgExpr) : []);
-    const dice = [{ sides: 20, main: true }].concat(dmgSides.slice(0, 8).map((n) => ({ sides: n })));
+    const dice = [{ sides: 20, main: true }].concat(dmgSides.slice(0, 16).map((n) => ({ sides: n })));
     const save = fx.kind === 'save';
     const v = verdictOf(entry);
     const who = save && fx.foe ? 'Resiste' : save ? 'Resistir' : fx.kind === 'flee' ? 'Huir' : fx.kind === 'tame' ? 'Domar' : (entry.actor || (enemy ? 'La criatura' : 'Tirada'));

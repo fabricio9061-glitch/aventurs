@@ -34,6 +34,8 @@
 /* v3.290.0: muchos dados (hasta 8d12): el de 20 a la izquierda y los de daño en dos filas */
 .cdt-dice.is-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 40px); align-content: center; justify-content: center; }
 .cdt-dice.is-grid .is-d20 { grid-row: span 2; margin-right: 2px; }
+.cdt-dice.is-grid3 { grid-template-rows: repeat(3, 27px); }
+.cdt-dice.is-grid3 .is-d20 { grid-row: span 3; }
 .cb-dice-tray.is-held .cdt-dice.is-grid .cdt-die + .cdt-die { margin-left: 0; }
 .cdt-die { display: grid; place-items: center; margin: 0 -2px; transition: transform .18s; }
 .cdt-die canvas { display: block; }
