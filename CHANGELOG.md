@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.267.0
+
+Anibal: "la hidra joven sigue teniendo mejores estadísticas que la hidra".
+
+- **La Hidra supera a la Hidra joven en todos sus números:** precisión 11 (joven 10), defensa 19 (joven 18), armadura 7 (joven 6) y daño 5d10 (joven 4d10). Antes tenía precisión 4, defensa 11, armadura 5 y 4d6+2.
+- Para que se le pueda ganar, tiene la mitad de la vida: 109 (antes 218; la joven tiene 73). Cada una de sus siete mordidas pega una parte del 5d10 y atraviesa media armadura.
+- Te saca unos 17 de vida por ronda (la joven 12). Con pociones, accesorio, forja y mascota, de tu nivel, se gana 57% (meta de los jefes: 50-75%).
+- La Hidra joven no cambia.
+
 ## 3.266.0
 
 Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su precisión, defensa, maná, armadura, todo al comienzo del juego".
