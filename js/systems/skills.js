@@ -242,8 +242,8 @@
     },
     // v3.254.0: pedido de Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3"
     siete_cabezas: {
-      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.38,
-      text: 'Sus siete cabezas muerden una tras otra en cada turno (cada mordida pega poco, pero son siete; en grupo, cada una elige a quién).',
+      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.45, halfArmor: true, // v3.258.0: Anibal: "la hidra quedó muy débil, la joven es más fuerte" (pegaba 7,8 por ronda; ahora ~14, como la joven, con su vida entera)
+      text: 'Sus siete cabezas muerden una tras otra en cada turno y buscan los huecos de la armadura: cada mordida atraviesa la mitad (en grupo, cada una elige a quién).',
       use: ['Las siete cabezas de {e} atacan una tras otra.', '{E} lanza sus siete cabezas al ataque.', 'Siete bocas, siete mordidas: {e} no da respiro.'],
     },
     ocho_tentaculos: {
@@ -1449,7 +1449,7 @@
       const up = (k.heroes() || []).filter((h) => h.hp > 0);
       if (!up.length) break;
       const h = up[Math.floor(Math.random() * up.length)];
-      A.State.withHero(h, () => k.strike(x, { mult, skill: sk.id, multi: true }));
+      A.State.withHero(h, () => k.strike(x, { mult, skill: sk.id, multi: true, halfArmor: !!sk.halfArmor }));
     }
     return true;
   }
@@ -1893,13 +1893,55 @@
 
   const PET_ACTS = ['strike', 'multi', 'breath', 'quake', 'bolt', 'debuff', 'heal', 'guard', 'rally'];
 
-  function petTurn(c, pet, target) {
+  /**
+   * v3.257.0: la mascota ya no juega sola: su dueño le da la orden (estilo compañero del explorador).
+   * petTick corre una vez al empezar el turno de la mascota (recargas y escudos).
+   */
+  function petTick(pet) {
     const k = kit();
-    if (!k || !pet || pet.health <= 0 || !target) return false;
-    if (pet.food != null && pet.food <= 0) return false; // v3.9: con hambre no usa sus habilidades
+    if (!pet) return;
     pet._turns = (pet._turns || 0) + 1;
     tickCds(pet);
     rechargePassives(pet, k); // v3.46.4: también las de tu mascota
+  }
+  /** Por qué una habilidad de la mascota no se puede usar ahora ('' = se puede). */
+  function petWhyNot(pet, sk, target) {
+    if (pet.food != null && pet.food <= 0) return 'Tiene hambre'; // v3.9: con hambre no usa sus habilidades
+    if (!ready(pet, sk)) {
+      if (sk.once && pet._used && pet._used[sk.id]) return 'Ya la usó';
+      if (sk.max && pet._uses && (pet._uses[sk.id] || 0) >= sk.max) return 'Ya no le quedan';
+      const cd = (pet._cds && pet._cds[sk.id]) || 0;
+      return `En espera (${cd})`;
+    }
+    if (sk.when === 'hurt' || sk.act === 'heal') { if (!hurt(pet)) return 'Con poca vida'; }
+    if (sk.act === 'debuff' && target && immune(target, sk.status)) return 'No le hace efecto';
+    return '';
+  }
+  /** Las habilidades que la mascota puede recibir como orden (listas o no). */
+  function petOrders(pet, target) {
+    if (!pet) return [];
+    return activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal).map((sk) => {
+      const why = petWhyNot(pet, sk, target);
+      return { id: sk.id, name: sk.name, icon: sk.icon, text: sk.text || '', act: sk.act, cd: sk.cd || 0, ready: !why, why };
+    });
+  }
+  /** Usa una habilidad que le ordenaste. Devuelve true si la usó. */
+  function petUse(c, pet, target, id) {
+    const k = kit();
+    if (!k || !pet || pet.health <= 0) return false;
+    const sk = get(id);
+    if (!sk || sk.kind !== 'active' || !PET_ACTS.includes(sk.act) || sk.steal || !idsOf(pet).includes(id)) return false;
+    if (petWhyNot(pet, sk, target)) return false;
+    if (!target && !['heal', 'guard', 'rally'].includes(sk.act)) return false;
+    markUsed(pet, sk);
+    withSign(sk.id, () => PET[sk.act](sk, pet, target, k));
+    return true;
+  }
+  /** Lo que haría la mascota sola (como antes): la usan los simuladores. */
+  function petTurn(c, pet, target) {
+    const k = kit();
+    if (!k || !pet || pet.health <= 0 || !target) return false;
+    if (pet.food != null && pet.food <= 0) return false;
     const opts = activesOf(pet).filter((sk) => PET_ACTS.includes(sk.act) && !sk.steal && ready(pet, sk)).filter((sk) => {
       if (sk.when === 'hurt' || sk.act === 'heal') return hurt(pet);
       // v3.44.5: los efectos se acumulan (sin tope desde v3.45.2)
@@ -2027,7 +2069,7 @@
     tailsOf, growTails, TAILS_MAX,
     dodgeHit, softenHit, reactions, tryRevive,
     saveDC, valueFor, fill, noun,
-    enemyTurn, petTurn, forecast, // v3.243.0: forecast
+    enemyTurn, petTurn, petTick, petOrders, petUse, forecast, // v3.243.0: forecast · v3.257.0: petTick/petOrders/petUse
     headsOf, headMult, // v3.254.0: cuántas cabezas tiene (Hidra 7, Hidra joven 3) y cuánto pega cada una
     // v3.95.0: para identidad.js (usar una habilidad ya, sin dado, y cuánto aguanta un escudo)
     act: (sk, x) => { const k = kit(); if (sk && k && ACTS[sk.act] && x && x.hp > 0) withSign(sk.id, () => ACTS[sk.act](sk, x, k)); },

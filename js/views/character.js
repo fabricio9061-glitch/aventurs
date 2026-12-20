@@ -266,7 +266,7 @@
   }
 
   /**
-   * v3.257.0: precisión, defensa, armadura y daño de arranque con las mismas cuentas de la pelea
+   * v3.264.0: precisión, defensa, armadura y daño de arranque con las mismas cuentas de la pelea
    * (A.Balance.playerCombatStats, con su arma y la Túnica de cuero). Antes la ficha mostraba los números
    * viejos (precisión +6 al elfo, defensa 14) que no eran los que usa la pelea desde v3.255.0.
    */

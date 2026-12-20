@@ -173,7 +173,7 @@
     // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
     const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
     const secs = withShownEffects(c, efSnap, () => ({
-      header: headerHtml(c, frozen, snap),
+      header: headerHtml(c, frozen, snap, busy ? shown : null),
       arena: arenaHtml(c, frozen, snap),
       narrator: say.html,
       actions: actionsHtml(c, frozen, ready, busy),
@@ -549,10 +549,10 @@
     return `<span class="cb-fallen" title="${esc(title)}">${icon('skull', 14, 'px-soft')}<b>${fallen.length}</b> ${fallen.length === 1 ? 'caído' : 'caídos'}</span>`;
   }
 
-  function headerHtml(c, frozen, snap) {
+  function headerHtml(c, frozen, snap, shown) {
     return `
       <header class="cb-header has-turnbar" data-sec="header">
-        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid }) : turnQueueHtml(c, frozen, snap)}
+        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid, shown }) : turnQueueHtml(c, frozen, snap)}
         ${fallenChip(c, snap)}
       </header>`;
   }
@@ -1142,9 +1142,9 @@
     else if (c && c.party && me() && me().hp <= 0) txt = 'Caíste: tus compañeros siguen peleando. Si ganan, te levantan (y con una hierba de la vida, ya mismo). Si pierden todos, se tira el dado de rescate.';
     else if (allyTurn && cur.kind === 'player' && c.duel && A.Duelo && A.Duelo.isRival(c, cur.hid)) txt = `Turno de ${esc(cur.name)} (rival): está eligiendo qué hacer…`; // v3.51
     else if (allyTurn && cur.kind === 'player') txt = `Turno de ${esc(cur.name)}: le toca elegir qué hacer…`;
-    else if (allyTurn && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, la mascota de ${esc(owner ? owner.name : 'tu compañero')}…`;
+    else if (allyTurn && cur.kind === 'pet') txt = `${esc(owner ? owner.name : 'Tu compañero')} le está dando una orden a ${esc(cur.name)}, su mascota…`; // v3.257.0
     else if (cur && cur.kind === 'player') txt = busy ? 'Ya casi es tu turno…' : 'Tu turno.';
-    else if (cur && cur.kind === 'pet') txt = `Turno de ${esc(cur.name)}, tu mascota…`;
+    else if (cur && cur.kind === 'pet') txt = busy ? `Ya casi le toca a ${esc(cur.name)}, tu mascota…` : `Turno de ${esc(cur.name)}, tu mascota.`;
     else if (cur && cur.kind === 'ally') txt = `Turno de ${esc(cur.name)}…`;
     else if (cur && cur.kind === 'enemy') {
       const inst = c.enemies.find((e) => e.instanceId === cur.id);
@@ -1202,6 +1202,13 @@
     if (iFled(c)) {
       // v3.10: después de huir en grupo, elegís: seguir mirando o volver a tus cosas (la pelea sigue sin vos)
       return `<section class="cb-actions is-waiting is-fled" data-sec="actions"><div class="cb-turn-line">${icon('boot', 18)} ${waitingText(c, busy)}</div><div class="cb-action-row cb-fled-row"><button class="btn-ghost" data-fled-watch>${icon('eye', 16)}<span>Seguir mirando</span></button><button class="btn-primary" data-fled-leave>${icon('boot', 16)}<span>Volver a ${esc(placeName())}</span></button></div></section>`;
+    }
+    // v3.257.0: cuando termina tu héroe, los botones de tu mascota (ella no juega sola)
+    if (A.PetOrdersUI && A.PetOrdersUI.isMine(c)) return A.PetOrdersUI.html(c, !busy);
+    // v3.261.0: hechizos y objetos en la misma barra, con botones como los de la mascota
+    if (A.BeltUI && A.BeltUI.kind()) {
+      if (ready) return A.BeltUI.html();
+      A.BeltUI.close();
     }
     const p = A.State.player;
     const spells = A.Combat.availableSpells();
@@ -2010,6 +2017,8 @@
     const aimEl = ev.target.closest ? ev.target.closest('[data-dx-aim]') : null;
     if (aimEl && mainEl.contains(aimEl)) { if (!aimEl.disabled && A.DexUI) { A.DexUI.setAim(aimEl.dataset.dxAim); render(); } return; }
     if (A.DexUI && A.DexUI.busy()) return; // la aguja está corriendo
+    if (A.PetOrdersUI && A.PetOrdersUI.onClick(ev, mainEl)) return; // v3.257.0: órdenes a la mascota
+    if (A.BeltUI && A.BeltUI.onClick(ev, mainEl, render)) return; // v3.261.0: hechizos y objetos
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
       if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);
@@ -2022,6 +2031,10 @@
   /** v3.72.0: las teclas 1, 2, 3... tocan los botones de la barra (si no hay un cartel abierto ni estás escribiendo). */
   function onKey(ev) {
     if (!mainEl || !mainEl.isConnected || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
+    if ((ev.key === 'Enter' || ev.key === 'Escape') && A.BeltUI && A.BeltUI.kind() && !document.querySelector('.modal-overlay')) {
+      const t0 = ev.target;
+      if (!(t0 && (t0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t0.tagName || '')))) { A.BeltUI.onKey(ev, render); return; }
+    }
     if (!/^[1-9]$/.test(ev.key)) return;
     if (A.DexUI && A.DexUI.busy()) return;
     const t = ev.target;
@@ -2063,8 +2076,10 @@
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
       if (ready && A.Combat.playerCover) A.Combat.playerCover(); // v3.243.0
     } else if (action === 'flee') A.Combat.playerFlee();
-    else if (action === 'spell') A.State.openModal('combat-spell');
-    else if (action === 'item') A.State.openModal('combat-item');
+    else if (action === 'spell' || action === 'item') {
+      if (A.BeltUI) { A.BeltUI.open(action); render(); } // v3.261.0: en la barra de abajo
+      else A.State.openModal(action === 'spell' ? 'combat-spell' : 'combat-item');
+    }
     else if (action === 'show-full-log') A.State.openModal('combat-full-log');
     else if (action === 'toggle-log') {
       logOpen = !logOpen;
@@ -2091,7 +2106,7 @@
   }
 
   function subscribe() {
-    unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; render(); introIfNew(); }));
+    unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; if (A.BeltUI) A.BeltUI.close(); render(); introIfNew(); }));
     unsubs.push(A.Bus.on('combat:turn', render));
     unsubs.push(A.Bus.on('combat:action', (entry0) => {
       const entry = A.Duelo ? A.Duelo.forViewer(entry0) : entry0; // v3.51: el rival, del lado de los enemigos

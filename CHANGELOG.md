@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.257.0
+## 3.264.0
 
 Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su precisión, defensa, maná, armadura, todo al comienzo del juego".
 
@@ -11,6 +11,58 @@ Anibal: "me gustaría que equilibraras las estadísticas de los héroes, su prec
 - **Humano y elfo bajan 1 de precisión**: eran los que más ganaban. El elfo sigue siendo el que mejor apunta.
 - Al nivel 1 la precisión va de +1 a +3 (antes de 0 a +4), la defensa de 9 a 12 y la armadura de 1 a 3. El maná no se tocó: en las pruebas no cambiaba quién ganaba.
 - **La ficha de "Nueva aventura" muestra los números de verdad.** Mostraba precisión y defensa viejas (al elfo le decía +6 de precisión y a todos defensa 14); ahora muestra lo mismo que usa la pelea, y el daño cuenta el +1 del arma.
+
+## 3.263.0
+
+Anibal: "la barra de turnos tapa los buff".
+
+- La **barra de turnos** ya no cruza toda la pelea: ocupa como mucho la mitad izquierda, del lado de tus personajes. Así no tapa los íconos de efectos que aparecen arriba de las criaturas grandes (como la Hidra). Si hay muchos turnos, los últimos se desvanecen.
+- Anibal: "al atacar la hidra cambia por completo la barra". Cuando la Hidra atacaba, desaparecían sus otras cabezas de la barra. Ahora siguen ahí y se van de a una a medida que muerden, también en la ronda siguiente.
+## 3.262.0
+
+Anibal: "bug" (el cartel de 5d8+12 decía "1274055 a 1274090 de daño").
+
+- **Arreglado el cartel del daño en la crónica de la pelea.** Al pasar el mouse por un golpe, juntaba los dados con los números que salieron (7 2 8 2 2) y hacía cuentas locas. Ahora 5d8+12 dice bien: "17 a 52 de daño · promedio 34,5".
+
+## 3.261.0
+
+Pedido de Anibal: que los botones de hechizos y objetos se vean como los de la mascota.
+
+- **Hechizos y Objetos ahora son botones grandes**, como los de tu mascota: cada uno con su dibujo, su nombre y lo que hace (el daño, la cura o el efecto). Arriba a la derecha dice el maná que cuesta o cuántos te quedan.
+- Ya no se abre un cartel aparte: la barra de abajo cambia a tus hechizos (u objetos). A la izquierda dice cuál elegiste y qué hace, y a la derecha está la flecha grande **Lanzar** (o **Usar**) que dice a quién va.
+- Se usa igual que antes: un toque lo elige y el segundo toque (o Enter, o la flecha) lo usa. Las teclas 1 a 9 siguen andando. **Volver** (o Esc) te deja otra vez en los botones de siempre.
+- Si tenés muchos, van en dos filas y el último botón, **Más**, muestra los que siguen.
+
+## 3.260.0
+
+Anibal: "el archimago me parece muy débil" y "las vidas que tienen los enemigos en el bestiario no son las mismas que en la batalla".
+
+- **El Archimago ahora pelea como un archimago.** Cambia su hechizo común por la **Lluvia arcana**: estrellas de magia que le pegan a todos, héroes y mascotas. Suma **Detener el tiempo**: si no lo resistís, perdés tu próximo turno (antes su antimagia no le hacía nada al que no usa magia). A media vida, además de los espejos, cada 4 turnos los espejos tiran una Lluvia arcana. Tiene un poco más de vida (de 72 a 90). Con tus cosas y mascota, a su mismo nivel, antes le ganabas 64% de las veces; ahora, 52%.
+- **El bestiario muestra la vida de la pelea.** Los jefes tienen más vida en la pelea que en el dato (un 30% más siempre, y más con mascotas o en grupo), y el bestiario mostraba la del dato. Ahora muestra la que tiene si vas solo, y abajo cuánto tiene con tu mascota y de a dos con mascotas. Los enemigos no suben con tu nivel: nunca lo hicieron.
+
+## 3.259.0
+
+Anibal: "debería ir cambiando acorde a quien le toque atacar, debe ir avanzando".
+
+- La **barra de turnos ahora avanza con lo que ves**. Antes saltaba enseguida a tu turno mientras las criaturas todavía estaban tirando los dados y pegando. Ahora la carita grande es la del que está atacando en ese momento, y la ronda cambia cuando empieza de verdad.
+- Con la **Hidra**, la carita grande va pasando de cabeza en cabeza (1, 2, 3... 7) a medida que cada una muerde, y las que ya mordieron se van de la barra.
+## 3.258.0
+
+Anibal: "la hidra quedó muy débil, incluso creo que la hidra joven es más fuerte".
+
+- Tenía razón: la Hidra te sacaba unos 8 de vida por ronda y la Hidra joven 14. Las siete mordidas eran chicas y tu armadura se comía casi todo.
+- **Las cabezas de la Hidra buscan los huecos de la armadura:** cada mordida atraviesa la mitad y pega más fuerte. Ahora te saca unos 14 por ronda, como la joven, pero conserva toda su vida (218, tres veces la de la joven), así que la pelea es mucho más larga.
+- Para que se pueda ganar, apunta un poco peor. Con pociones, accesorio, forja y mascota, de tu nivel, se gana 51% (meta de los jefes: 50-75%).
+
+## 3.257.0
+
+Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de tu héroe, te muestre los botones de tu mascota.
+
+- **Vos le das las órdenes a tu mascota.** Ya no tiene turno propio ni ataca sola: juega justo después de tu héroe. Cuando tu héroe termina, abajo aparecen sus botones: **Atacar** y cada una de sus habilidades (las que están en espera salen apagadas y dicen cuántos turnos les faltan).
+- A la derecha está el botón grande **Terminar turno**: si lo tocás sin darle una orden, tu mascota se defiende (+4 de defensa hasta su próximo turno).
+- En la barra de turnos tu mascota va siempre pegada detrás de tu héroe.
+- En grupo, cada uno le da las órdenes a su propia mascota. **Los dos tienen que recargar (F5).**
+- Equilibrio medido con las 60 mascotas en los niveles 6, 12 y 20: con un jugador que usa sus habilidades, se gana entre 1 y 3 puntos más que antes en promedio (cada mascota entre −8 y +11). Si nunca le das órdenes, igual ayuda: protege y le pegan a ella.
 
 ## 3.256.0
 
