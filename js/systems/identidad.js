@@ -158,7 +158,7 @@
   //     halfWhileAllies · execute (× contra el que tiene media vida) · vsCold · dread · chain · hive · lastStand
   // ============================================================
   const PHASE = {
-    archimago: { name: 'Torre de espejos', text: 'Con la mitad de la vida se llena de reflejos: desde ahí, 2 de cada 10 golpes o hechizos le pegan a un espejo.', mods: { dodge: 0.2 },
+    archimago: { name: 'Torre de espejos', text: 'Con la mitad de la vida se llena de reflejos: desde ahí, 2 de cada 10 golpes o hechizos le pegan a un espejo, y cada 4 turnos los espejos hacen llover estrellas sobre todos.', mods: { dodge: 0.2, every: { n: 4, skill: 'lluvia_arcana' } },
       say: '{E} levanta las manos y la sala se llena de espejos: ya no sabés cuál es el de verdad.' },
     lich: { name: 'Filacteria', text: 'Con la mitad de la vida esconde el alma en su filacteria: la primera vez que cae vuelve con un octavo de la vida.', mods: { revive: 0.12 },
       say: '{E} se arranca un pedazo del alma y lo esconde en su filacteria. Se ríe: "No me vas a matar dos veces".' },

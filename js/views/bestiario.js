@@ -45,6 +45,13 @@
     return names.filter((n, i) => names.indexOf(n) === i).join(', ') || '???';
   }
 
+  // v3.256.0: la vida que tiene en la pelea (antes mostraba la del dato, y el jefe en pelea tenía más)
+  function fightHp(e, o) { return A.Balance && A.Balance.fightHp ? A.Balance.fightHp(e, o) : e.health; }
+  function hpNote(e) {
+    if (e.category !== 'boss') return `Con un compañero: ${fightHp(e, { heroes: 2 })}.`;
+    return `Vida en pelea: solo ${fightHp(e)} · con tu mascota ${fightHp(e, { pets: 1 })} · de a dos con mascotas ${fightHp(e, { heroes: 2, pets: 2 })}`;
+  }
+
   // ---------- la ficha del costado ----------
   function side(e) {
     if (!e) return `<div class="bstv-empty">${ic('skulls', 40)}<p>Elegí una criatura de la vitrina.</p></div>`;
@@ -77,12 +84,13 @@
       <h3 class="bstv-name">${esc(e.name)}${studied ? ` <span class="bstv-star" title="La conocés a fondo">${ic('star', 16)}</span>` : ''}</h3>
       <small class="bstv-meta">Nivel ${e.tier || 1} · ${CAT_NAME[e.category] || ''}${famTx ? ` · ${esc(famTx)}` : ''}</small>
       <div class="bstv-stats">
-        <span>${ic('heart')}<b>${e.health}</b><small>Vida</small></span>
+        <span title="${esc(hpNote(e))}">${ic('heart')}<b>${fightHp(e)}</b><small>Vida</small></span>
         <span>${ic('swords')}<b>${esc(e.damage)}</b><small>Daño</small></span>
         <span>${ic('target')}<b>+${e.attack || 0}</b><small>Precisión</small></span>
         <span>${ic('shield')}<b>${e.armor}</b><small>Armadura</small></span>
         <span>${ic('boot')}<b>${e.speed}</b><small>Velocidad</small></span>
       </div>
+      ${e.category === 'boss' ? `<p class="bstv-hpnote">${esc(hpNote(e))}</p>` : ''}
       <p class="bstv-where">${ic('pin', 14)}<span>${esc(regionsText(e))}${tl ? ` · ${esc(tl)}` : ''}</span></p>
       <p class="bstv-kills">${bk.killed ? `${bk.killed} ${bk.killed === 1 ? 'vencida' : 'vencidas'}` : 'Vista, todavía sin vencer'}</p>
       ${deep}

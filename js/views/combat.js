@@ -173,7 +173,7 @@
     // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
     const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
     const secs = withShownEffects(c, efSnap, () => ({
-      header: headerHtml(c, frozen, snap),
+      header: headerHtml(c, frozen, snap, busy ? shown : null),
       arena: arenaHtml(c, frozen, snap),
       narrator: say.html,
       actions: actionsHtml(c, frozen, ready, busy),
@@ -549,10 +549,10 @@
     return `<span class="cb-fallen" title="${esc(title)}">${icon('skull', 14, 'px-soft')}<b>${fallen.length}</b> ${fallen.length === 1 ? 'caído' : 'caídos'}</span>`;
   }
 
-  function headerHtml(c, frozen, snap) {
+  function headerHtml(c, frozen, snap, shown) {
     return `
       <header class="cb-header has-turnbar" data-sec="header">
-        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid }) : turnQueueHtml(c, frozen, snap)}
+        ${A.TurnBar ? A.TurnBar.html(c, frozen, snap, { isActorDead, heroOf, localHid, shown }) : turnQueueHtml(c, frozen, snap)}
         ${fallenChip(c, snap)}
       </header>`;
   }
@@ -1205,7 +1205,7 @@
     }
     // v3.257.0: cuando termina tu héroe, los botones de tu mascota (ella no juega sola)
     if (A.PetOrdersUI && A.PetOrdersUI.isMine(c)) return A.PetOrdersUI.html(c, !busy);
-    // v3.260.0: hechizos y objetos en la misma barra, con botones como los de la mascota
+    // v3.261.0: hechizos y objetos en la misma barra, con botones como los de la mascota
     if (A.BeltUI && A.BeltUI.kind()) {
       if (ready) return A.BeltUI.html();
       A.BeltUI.close();
@@ -2018,7 +2018,7 @@
     if (aimEl && mainEl.contains(aimEl)) { if (!aimEl.disabled && A.DexUI) { A.DexUI.setAim(aimEl.dataset.dxAim); render(); } return; }
     if (A.DexUI && A.DexUI.busy()) return; // la aguja está corriendo
     if (A.PetOrdersUI && A.PetOrdersUI.onClick(ev, mainEl)) return; // v3.257.0: órdenes a la mascota
-    if (A.BeltUI && A.BeltUI.onClick(ev, mainEl, render)) return; // v3.260.0: hechizos y objetos
+    if (A.BeltUI && A.BeltUI.onClick(ev, mainEl, render)) return; // v3.261.0: hechizos y objetos
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
       if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);
@@ -2077,7 +2077,7 @@
       if (ready && A.Combat.playerCover) A.Combat.playerCover(); // v3.243.0
     } else if (action === 'flee') A.Combat.playerFlee();
     else if (action === 'spell' || action === 'item') {
-      if (A.BeltUI) { A.BeltUI.open(action); render(); } // v3.260.0: en la barra de abajo
+      if (A.BeltUI) { A.BeltUI.open(action); render(); } // v3.261.0: en la barra de abajo
       else A.State.openModal(action === 'spell' ? 'combat-spell' : 'combat-item');
     }
     else if (action === 'show-full-log') A.State.openModal('combat-full-log');

@@ -264,7 +264,7 @@
   }
 
   // ============================================================
-  // v3.260.0, pedido de Anibal: "que los botones de hechizos y objetos se vean
+  // v3.261.0, pedido de Anibal: "que los botones de hechizos y objetos se vean
   // como los de la mascota". Ya no es un cartel aparte: la barra de abajo de la
   // pelea cambia a los hechizos (u objetos) como botones grandes con nombre,
   // dibujo y lo que hacen, y a la derecha el botón con forma de flecha para

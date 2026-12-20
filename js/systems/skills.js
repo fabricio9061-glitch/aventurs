@@ -242,8 +242,8 @@
     },
     // v3.254.0: pedido de Anibal: "la hidra jefe tiene 7 cabezas no 3, la hidra joven tiene 3"
     siete_cabezas: {
-      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.38,
-      text: 'Sus siete cabezas muerden una tras otra en cada turno (cada mordida pega poco, pero son siete; en grupo, cada una elige a quién).',
+      kind: 'passive', name: 'Siete cabezas', icon: 'swords', hits: 7, mult: 0.45, halfArmor: true, // v3.258.0: Anibal: "la hidra quedó muy débil, la joven es más fuerte" (pegaba 7,8 por ronda; ahora ~14, como la joven, con su vida entera)
+      text: 'Sus siete cabezas muerden una tras otra en cada turno y buscan los huecos de la armadura: cada mordida atraviesa la mitad (en grupo, cada una elige a quién).',
       use: ['Las siete cabezas de {e} atacan una tras otra.', '{E} lanza sus siete cabezas al ataque.', 'Siete bocas, siete mordidas: {e} no da respiro.'],
     },
     ocho_tentaculos: {
@@ -1449,7 +1449,7 @@
       const up = (k.heroes() || []).filter((h) => h.hp > 0);
       if (!up.length) break;
       const h = up[Math.floor(Math.random() * up.length)];
-      A.State.withHero(h, () => k.strike(x, { mult, skill: sk.id, multi: true }));
+      A.State.withHero(h, () => k.strike(x, { mult, skill: sk.id, multi: true, halfArmor: !!sk.halfArmor }));
     }
     return true;
   }
