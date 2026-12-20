@@ -229,11 +229,11 @@
         const f = faces.find((y) => y && y.s === x.d.sides) || faces[i];
         if (f) faces.splice(faces.indexOf(f), 1);
         const n = f ? f.f : 1 + Math.floor(Math.random() * x.d.sides);
-        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: SETTLE_MS, drop: 0, turns: 1 });
+        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: SETTLE_MS, drop: 0, turns: 1, flat: true });
       });
       const n = res.roll != null ? res.roll : 1 + Math.floor(Math.random() * 20);
       const tone = res.roll == null ? 'dim' : n === 20 ? 'crit' : n === 1 ? 'fumble' : undefined;
-      if (main) main.die.land(n, { tone, ms: SETTLE_MS, drop: 0, turns: 1 });
+      if (main) main.die.land(n, { tone, ms: SETTLE_MS, drop: 0, turns: 1, flat: true });
       // se acercan: el de 20 grande en el medio, los de daño a los costados
       const cx = r.left + r.width / 2, cy = r.top + r.height * 0.48;
       const big = Math.min(1, (r.height * 0.62) / SIZE);

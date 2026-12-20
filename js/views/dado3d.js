@@ -289,7 +289,7 @@
       return 0;
     }
     const TL = shape.tilt;
-    const faceTo = (i) => { const f = shape.faces[i]; return mul(TL, [f.right, f.up, f.n]); };
+    const faceTo = (i, flat) => { const f = shape.faces[i]; return flat ? [f.right, f.up, f.n] : mul(TL, [f.right, f.up, f.n]); };
 
     function frame(now) {
       st.raf = 0;
@@ -343,7 +343,7 @@
       /** Cae en n. o: tone ('crit'|'fumble'|'dim'), ms, drop (qué tan alto cae), onLand */
       land(n, o = {}) {
         cv.style.transform = '';
-        st.target = faceTo(faceIndexFor(n));
+        st.target = faceTo(faceIndexFor(n), o.flat); // v3.286.0: flat = la cara de frente y derecha (como el video de Anibal)
         st.tone = o.tone || restTone;
         st.ms = o.ms || LAND_MS;
         st.drop = o.drop != null ? o.drop : 0.55;
