@@ -9,6 +9,10 @@ Anibal: "Ningun pergamino deberia agotar el turno".
 - **Los pergaminos ya no gastan tu turno.** Funcionan como las pociones: los rompés y seguís pudiendo atacar o lanzar un hechizo. Cuentan dentro de los 3 objetos por turno.
 - El Pergamino de escape te sigue sacando de la pelea como siempre.
 
+Anibal: "El elixir de fuerza no solo debería aumentar la fuerza física sino también la mágica".
+
+- **El Elixir de fuerza ahora también sube la magia:** +2 de daño y +2 de poder mágico por 5 turnos. Los hechizos de daño pegan 2 más (y las curaciones curan 1 más).
+
 ## 3.268.0
 
 Anibal: "no me gusta que cuando termina la batalla aparezca eso abajo y si morí por qué me sigue atacando la hidra" (y que sea un arreglo general, no solo la hidra).
