@@ -492,11 +492,9 @@
       const auto = !tray && !!(A.DiceThrow && root && root.querySelector('.cb-arena'));
       if (auto) {
         entry._auto = true;
-        // v3.286.0: en grupo (hasta 4), lo que no es tuyo ni contra vos va rápido; y si se juntan muchas, todas rápido
-        const me = A.State.me ? A.State.hidOf(A.State.me()) : null;
-        const mineKeys = ['player', 'pet'].concat(me ? [`hero:${me}`] : []);
-        const aboutMe = (mine(entry) && (fx.actor === 'player' || fx.actor === 'pet')) || mineKeys.includes(fx.target);
-        entry._quick = !aboutMe || diceFreeAt - t > 2500;
+        // v3.286.0: todas se ven completas (Anibal); el juego espera a que terminen (C.rollsUntil).
+        // Solo si la pantalla quedó muy atrasada (se cortó la red un rato) van rápido para alcanzar.
+        entry._quick = diceFreeAt - t > 8000;
       }
       const rollMs = tray ? 140 : auto ? A.DiceThrow.landWait(entry._quick) : DICE_ROLL_MS;
       const startAt = Math.max(tray ? t + A.DiceTray.landWait() : t, diceFreeAt, minAt - rollMs - addMs);

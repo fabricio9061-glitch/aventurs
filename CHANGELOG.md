@@ -11,7 +11,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
   - Abajo sale el **número**, después **tu bono vuela y se suma**, y al final el **cartel** (¡Éxito!, ¡Crítico!, Esquiva...). Arriba queda **qué se tira y la DC** (o la defensa de la criatura).
   - Al explorar: "Arrastrá el dado para tirar". En la pelea los agarrás de la cajita de abajo (también con ESPACIO).
   - Si solo hacés clic sin arrastrar, el dado sale igual para el medio.
-  - **En grupo (hasta 4):** tus tiradas y las que van contra vos se ven completas; las de tus compañeros y las de las criaturas contra ellos van más rápido, y si se juntan muchas tiradas se aceleran todas, para que la pelea no se atrase. Una tirada de otro nunca te saca los dados de la mano.
+  - **En grupo (hasta 4):** todas las tiradas se ven completas en la pantalla de todos, y la pelea espera a que termine cada dado antes de seguir con el próximo, así nadie se atrasa. Una tirada de otro nunca te saca los dados de la mano.
   - **Al explorar en grupo**, cuando todos deciden, el dado de la tirada rueda solo en la pantalla de todos, con quién tira, su bono y la DC.
   - **Los dados de las criaturas también**: salen solos de su carta, ruedan por el campo (rojos) y hacen la misma cuenta abajo: el número, su bono que se suma y contra tu defensa. Lo mismo tus tiradas para resistir.
 
