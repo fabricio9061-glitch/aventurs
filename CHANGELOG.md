@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.291.0
+
+Anibal: "Quiero que le devuelvas la vida a todos".
+
+- **Todas las criaturas tienen la vida de antes.** Las comunes (débiles, normales y fuertes) vuelven a la vida que tenían antes de la 3.255.0: entre 16% y 22% más que ayer.
+- **Los jefes vuelven a la vida que tenían antes de la 3.281.0** (el doble que ayer). Siguen pegando 1,5 veces más fuerte, así que **son mucho más difíciles**: con un héroe de su nivel y todo, se les gana en promedio 20 de cada 100 veces.
+- La Hidra vuelve a 84 de vida.
+- En grupo todos tienen que actualizar (F5).
 ## 3.290.0
 
 Anibal: "no me gustan los dados en el medio de la pantalla, ¿mejor en su cajita?".
@@ -19,6 +27,15 @@ Anibal: "que no puedas terminar turno si al menos no atacaste".
 - **Terminar turno pide que hagas algo primero.** El botón queda apagado (dice "Primero atacá") hasta que atacás, usás una técnica, un hechizo, domás o usás un objeto que gasta el turno. Los objetos que no gastan el turno no alcanzan.
 - Si estás aturdido el turno se sigue pasando solo, como antes. Huir y fallar también termina el turno.
 - El "Terminar turno" de la mascota no cambia: ella puede quedarse defendiendo.
+- En grupo todos tienen que actualizar (F5).
+
+## 3.288.0
+
+Anibal: "Sube el daño a la hidra a 4d8+6".
+
+- **Cada mordida de la Hidra pega 4d8+6** (de 10 a 38, promedio 24). Antes 3d6+3. Contra armadura 5, unos 19 por mordida, y muerde 7 veces por turno.
+- La vida (63), la precisión (+11) y la defensa (19) no cambian.
+- Es mucho más difícil: con un héroe de su mismo nivel y todo (pociones, accesorio, forja y mascota) se le gana 6 de cada 100 veces; con 2 niveles más, 43.
 - En grupo todos tienen que actualizar (F5).
 
 ## 3.287.0
