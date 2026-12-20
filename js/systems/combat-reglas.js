@@ -36,7 +36,7 @@
     return {
       // v3.255.0: acotadas, como una criatura normal de su nivel (la rareza suma un poco)
       attack: B().Acotada.petAttack(pet.level || 1, ((B().Pet.RARITY[pet.rarity] || {}).attack) || 0) - fx.attackPenalty + sk.attack,
-      defense: B().Acotada.petDefense(pet.level || 1, pet.speed) - fx.defensePenalty + sk.defense,
+      defense: B().Acotada.petDefense(pet.level || 1, pet.speed) - fx.defensePenalty + sk.defense + (pet._defending ? (C.PET_DEFEND || 4) : 0), // v3.257.0: se defiende si no le diste orden
       armor: Math.max(0, (pet.armor || 0) - (fx.armorPenalty || 0) + sk.armor),
     };
   }

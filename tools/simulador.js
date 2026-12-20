@@ -57,6 +57,7 @@ function createGame() {
   }
   const A = sandbox.Aventurs;
   A.Data.init();
+  if (A._pelea) A._pelea.petBrain = (c, pet) => petAI({ A }, c, pet); // v3.257.0: la mascota espera órdenes
   function drain(limit = 100000) {
     let n = 0;
     while (queue.length && n < limit) { queue.shift()(); n++; }
@@ -264,6 +265,34 @@ function playerAI(G) {
   // v2.1.1: los guerreros usan el golpe fuerte apenas está listo
   if (pw && pw.ready) { A.Combat.playerPowerAttack(); return; }
   A.Combat.playerAttack();
+}
+
+/**
+ * v3.257.0: la orden que le daría una persona a su mascota.
+ *  - MASCOTA_IA=vieja: como jugaba sola antes (a veces una habilidad al azar, si no ataca).
+ *  - MASCOTA_IA=defender: nunca le da órdenes (solo se defiende).
+ *  - Por defecto: usa una habilidad lista (curar o cubrirse solo con poca vida); si no, ataca.
+ */
+function petAI(G, c, pet) {
+  const { A } = G;
+  const mode = process.env.MASCOTA_IA || '';
+  if (mode === 'defender') { A.Combat.petCommand('defend'); return; }
+  if (mode === 'vieja') {
+    const t = A._pelea.petTarget();
+    const used = A.Skills.petTurn(c, pet, t);
+    if (used) { // ya la usó: solo falta pasar el turno
+      A.State.persist(); A.Bus.emit('combat:action', { actor: 'pet' });
+      if (!A._pelea.checkEnd()) A._pelea.nextActor();
+      return;
+    }
+    A.Combat.petCommand('attack');
+    return;
+  }
+  const info = A.Combat.petOrderInfo();
+  const hurt = pet.health <= pet.maxHealth / 2;
+  const pick = info && info.orders.find((o) => o.ready && (o.act !== 'guard' || hurt));
+  const r = pick ? A.Combat.petCommand(pick.id) : null;
+  if (!r || r.ok === false) A.Combat.petCommand('attack');
 }
 
 /**
@@ -555,4 +584,4 @@ if (require.main === module) {
   report(process.argv[2]);
 }
 
-module.exports = { createGame, newCharacter, runFight, spawn, reportRaces, setLevel, gearForLevel, playerAI, bestPotion };
+module.exports = { createGame, newCharacter, runFight, spawn, reportRaces, setLevel, gearForLevel, playerAI, petAI, bestPotion };
