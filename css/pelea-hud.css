@@ -92,6 +92,14 @@
   .combat-view.cb .cb-arena .cb-unit.is-active:not(.is-dead) .cb-plate-main .cb-hp .bar { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 3.5px #f2c45a, 0 0 10px rgba(255, 200, 90, 0.6); }
   .combat-view.cb .cb-arena .cb-unit.is-target:not(.is-dead) .cb-plate-main .cb-hp .bar { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 3.5px #e0482c, 0 0 10px rgba(240, 80, 50, 0.6); }
   .combat-view.cb .cb-arena button.cb-unit:not(:disabled):hover .cb-name { color: #ffe9a8; }
+  /* el objetivo: sin flechita; su vida late en rojo y el nombre se pone rojo claro */
+  .combat-view.cb .cb-arena .cb-target-mark { display: none !important; }
+  .combat-view.cb .cb-arena .cb-unit.is-target:not(.is-dead) .cb-name { color: #ffb4a0; }
+  .combat-view.cb .cb-arena .cb-unit.is-target:not(.is-dead) .cb-plate-main .cb-hp .bar { animation: hud-target 1.4s ease-in-out infinite; }
+  @keyframes hud-target {
+    0%, 100% { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 3.5px #e0482c, 0 0 8px rgba(240, 80, 50, 0.5); }
+    50% { box-shadow: 0 0 0 2px #1a0f06, 0 0 0 4px #ff6a48, 0 0 18px rgba(255, 90, 60, 0.95); }
+  }
 
   /* los números (precisión, daño, armadura...) solo al pasar el mouse, abajo del nombre */
   .combat-view.cb .cb-arena .cb-plate-main .cb-stats {
