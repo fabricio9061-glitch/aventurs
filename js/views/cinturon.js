@@ -263,6 +263,161 @@
     };
   }
 
+  // ============================================================
+  // v3.260.0, pedido de Anibal: "que los botones de hechizos y objetos se vean
+  // como los de la mascota". Ya no es un cartel aparte: la barra de abajo de la
+  // pelea cambia a los hechizos (u objetos) como botones grandes con nombre,
+  // dibujo y lo que hacen, y a la derecha el botón con forma de flecha para
+  // lanzar (o usar). Se elige igual que antes: un toque elige, el segundo (o
+  // Enter, o la flecha) lo usa. Esc o "Volver" vuelve a los botones de siempre.
+  // ============================================================
+  const PER = 12; // hasta 2 filas de 6; si hay más, el último botón pasa de página
+  const ui = { kind: null, page: 0, sel: { item: null, spell: null } };
+
+  function openKind(kind) { ui.kind = kind; ui.page = 0; }
+  function close() { ui.kind = null; }
+  function cut(t, n) { t = String(t || ''); return t.length > n ? `${t.slice(0, n - 1).replace(/[ ,]+\S*$/, '')}…` : t; }
+
+  /** A quién va lo elegido (texto para la flecha). */
+  function goHint(x) {
+    if (x.off) return x.offWhy || 'No se puede ahora';
+    const d = x.d || {};
+    if (x.kind === 'spell') {
+      if (d.area) return d.maxTargets ? `A ${d.maxTargets} enemigos` : 'A todos los enemigos';
+      if (x.enemyPick) { const t = A.Combat.getTarget ? A.Combat.getTarget() : null; return t ? `A ${t.displayName}` : 'Al enemigo marcado'; }
+      if (d.partyHeal || d.partyBuff) return 'A todo tu grupo';
+    }
+    const list = M().needsAllyPick(x.kind, x.d) ? M().pickTargets(x.kind, x.d) : [];
+    if (list.length) return 'Elegí a quién';
+    return 'A vos';
+  }
+
+  function allyChips(x) {
+    const list = M().needsAllyPick(x.kind, x.d) ? M().pickTargets(x.kind, x.d) : [];
+    if (!list.length) return '';
+    const revive = x.kind === 'item' && A.ItemFx && A.ItemFx.isRevive && A.ItemFx.isRevive(x.d);
+    return `<span class="cbb-tgs">${list.map((t) => {
+      const isPet = t.kind === 'pet';
+      const cur = Math.max(0, (isPet ? t.ref.health : t.ref.hp) || 0);
+      const max = (isPet ? t.ref.maxHealth : t.ref.maxHp) || 1;
+      const down = cur <= 0;
+      const dis = x.off || (revive ? !down : down);
+      return `<button type="button" class="cbb-tg ${down ? 'is-down' : ''}" data-belt-ally="${esc(t.on)}" ${dis ? 'disabled' : ''} title="${esc(down ? (isPet ? 'Inconsciente' : 'Caído') : `${t.self ? 'Vos' : t.name}: ${cur}/${max} de vida`)}">
+        <b>${esc(t.self ? 'Vos' : t.name)}</b>${bar(cur, max)}</button>`;
+    }).join('')}</span>`;
+  }
+
+  /** La barra entera (va en lugar de los botones del héroe). */
+  function html() {
+    const kind = ui.kind;
+    const list = kind === 'item' ? items() : spells();
+    const title = kind === 'item' ? 'Objetos' : 'Hechizos';
+    const left = A.Combat.itemsLeft ? A.Combat.itemsLeft() : 3;
+    const meter = kind === 'item'
+      ? `<span class="cbt-free" title="Pociones, comida y hierbas no gastan tu turno: hasta 3 por turno. Los pergaminos sí lo gastan.">Sin gastar el turno ${[0, 1, 2].map((i) => `<i class="${i < left ? 'on' : ''}"></i>`).join('')} <b>${left} de 3</b></span>`
+      : `<span class="cbt-mana">${ico('spell', 14)} Maná ${bar(p().mana, p().maxMana, 'is-mana')}</span>`;
+    const back = `<button type="button" class="cbb-back" data-belt-close title="Volver a los botones de siempre (Esc)">‹ Volver</button>`;
+    if (!list.length) {
+      return `
+      <section class="cb-actions cb-pet-orders cb-belt is-${kind} is-your-turn" data-sec="actions">
+        <div class="cb-turn-line"><strong>${title} ${back}</strong><small>${kind === 'item' ? 'No tenés pociones, comida ni pergaminos a mano.' : 'No conocés hechizos todavía.'}</small></div>
+      </section>`;
+    }
+    const sel = list.find((x) => x.id === ui.sel[kind]) || list.find((x) => !x.off) || list[0];
+    ui.sel[kind] = sel.id;
+    // páginas: si no entran, el último botón muestra los que siguen
+    const pages = list.length <= PER ? [list] : [];
+    if (!pages.length) for (let i = 0; i < list.length; i += PER - 1) pages.push(list.slice(i, i + PER - 1));
+    if (ui.page >= pages.length) ui.page = 0;
+    const shown = pages[ui.page];
+    let k = 0;
+    const btns = shown.map((x) => {
+      k += 1;
+      const key = k <= 9 ? k : '';
+      const hint = x.off ? x.offWhy : cut(x.short || x.note, 24);
+      return `
+        <button type="button" class="combat-action-btn cb-btn cb-belt-slot r-${esc(x.rar || '')} ${x === sel ? 'is-primary' : ''} ${x.off ? 'is-off' : ''}" data-belt-slot="${esc(x.id)}" ${key ? `data-key="${key}"` : ''} aria-pressed="${x === sel}" title="${esc(`${x.name}${x.short ? `: ${x.short}` : ''}${x.note ? ` (${x.note})` : ''}${x.off && x.offWhy ? ` · ${x.offWhy}` : ''}`)}${key ? ` (tecla ${key})` : ''}">
+          ${key ? `<span class="cb-key" aria-hidden="true">${key}</span>` : ''}
+          <span class="cbb-n ${x.isMana ? 'is-mana' : ''}">${esc(x.count)}</span>
+          <span class="cb-btn-icon">${x.icon(32)}</span>
+          <span class="cb-btn-text">
+            <span class="combat-action-label">${esc(x.name)}</span>
+            <span class="cb-btn-hint">${esc(hint || ' ')}</span>
+          </span>
+        </button>`;
+    });
+    if (pages.length > 1) {
+      btns.push(`
+        <button type="button" class="combat-action-btn cb-btn cb-belt-more" data-belt-more title="Ver ${ui.page + 1 < pages.length ? 'los que siguen' : 'los primeros'}">
+          <span class="cb-btn-icon"><b class="cbb-more">›</b></span>
+          <span class="cb-btn-text"><span class="combat-action-label">Más</span><span class="cb-btn-hint">${ui.page + 1} de ${pages.length}</span></span>
+        </button>`);
+    }
+    const rows = btns.length > 6 ? 2 : 1;
+    const cols = Math.ceil(btns.length / rows);
+    const chips = allyChips(sel);
+    const what = sel.kind === 'spell' ? (sel.d.description || '') : (sel.sum || '');
+    const line = `<strong>${title} ${back}</strong>${meter}
+      <span class="cb-aim-name">${esc(sel.name)}</span>
+      ${sel.short ? `<span class="cbb-big">${esc(sel.short)}</span>` : ''}
+      ${chips || `<small class="cbb-desc" title="${esc(what)}">${esc(sel.note)}</small>`}`;
+    const verb = kind === 'item' ? 'Usar' : 'Lanzar';
+    const go = `
+      <button type="button" class="cb-pet-end cb-belt-go" data-belt-go ${sel.off || chips ? 'disabled' : ''} title="${esc(sel.off ? sel.offWhy : chips ? 'Tocá a quién en la lista de la izquierda' : `${verb} ${sel.name} (Enter)`)}">
+        <span class="cb-pet-end-text">${verb}</span>
+        <span class="cb-pet-end-hint">${sel.icon(16)} ${esc(cut(goHint(sel), 26))}</span>
+      </button>`;
+    return `
+      <section class="cb-actions cb-pet-orders cb-belt is-${kind} is-your-turn" data-sec="actions">
+        <div class="cb-turn-line">${line}</div>
+        <div class="combat-action-row cb-action-row ${rows === 2 ? 'is-2rows' : ''}" style="--cbb-cols:${cols}">${btns.join('')}</div>
+        ${go}
+      </section>`;
+  }
+
+  function useNow(kind, id, on) {
+    close();
+    if (kind === 'spell') { if (A.DexUI) A.DexUI.castSpell(id, on); else A.Combat.playerSpell(id, on); }
+    else A.Combat.playerUseItem(id, on);
+  }
+  function selected() {
+    const list = ui.kind === 'item' ? items() : spells();
+    return list.find((x) => x.id === ui.sel[ui.kind]) || null;
+  }
+  /** Usar lo elegido (si no hay que elegir a quién). */
+  function useSelected() {
+    const x = selected();
+    if (!x || x.off) return false;
+    if (M().needsAllyPick(x.kind, x.d)) return false;
+    useNow(ui.kind, x.id);
+    return true;
+  }
+
+  /** Clic dentro de la barra. Devuelve true si lo atendió. `rerender` redibuja la pelea. */
+  function onClick(ev, mainEl, rerender) {
+    if (!ui.kind) return false;
+    const el = ev.target.closest ? ev.target.closest('[data-belt-slot],[data-belt-go],[data-belt-ally],[data-belt-close],[data-belt-more]') : null;
+    if (!el || !mainEl.contains(el)) return false;
+    if (el.disabled) return true;
+    if (el.hasAttribute('data-belt-close')) { close(); rerender(); return true; }
+    if (el.hasAttribute('data-belt-more')) { ui.page += 1; rerender(); return true; }
+    if (el.hasAttribute('data-belt-go')) { useSelected(); return true; }
+    if (el.dataset.beltAlly) { const x = selected(); if (x && !x.off) useNow(ui.kind, x.id, el.dataset.beltAlly); return true; }
+    const id = el.dataset.beltSlot;
+    if (id === ui.sel[ui.kind]) { if (!useSelected()) rerender(); }
+    else { ui.sel[ui.kind] = id; rerender(); }
+    return true;
+  }
+  /** Enter usa, Esc vuelve. */
+  function onKey(ev, rerender) {
+    if (!ui.kind) return false;
+    if (ev.key === 'Escape') { ev.preventDefault(); close(); rerender(); return true; }
+    if (ev.key === 'Enter') { ev.preventDefault(); useSelected(); return true; }
+    return false;
+  }
+
+  A.BeltUI = { open: openKind, close, kind: () => ui.kind, html, onClick, onKey };
+
   A.ModalViews = A.ModalViews || {};
   A.ModalViews['combat-item'] = { render: (payload) => render('item', payload || {}), bind: bind('item') };
   A.ModalViews['combat-spell'] = { render: (payload) => render('spell', payload || {}), bind: bind('spell') };

@@ -1205,6 +1205,11 @@
     }
     // v3.257.0: cuando termina tu héroe, los botones de tu mascota (ella no juega sola)
     if (A.PetOrdersUI && A.PetOrdersUI.isMine(c)) return A.PetOrdersUI.html(c, !busy);
+    // v3.260.0: hechizos y objetos en la misma barra, con botones como los de la mascota
+    if (A.BeltUI && A.BeltUI.kind()) {
+      if (ready) return A.BeltUI.html();
+      A.BeltUI.close();
+    }
     const p = A.State.player;
     const spells = A.Combat.availableSpells();
     const items = A.Combat.availableItems();
@@ -2013,6 +2018,7 @@
     if (aimEl && mainEl.contains(aimEl)) { if (!aimEl.disabled && A.DexUI) { A.DexUI.setAim(aimEl.dataset.dxAim); render(); } return; }
     if (A.DexUI && A.DexUI.busy()) return; // la aguja está corriendo
     if (A.PetOrdersUI && A.PetOrdersUI.onClick(ev, mainEl)) return; // v3.257.0: órdenes a la mascota
+    if (A.BeltUI && A.BeltUI.onClick(ev, mainEl, render)) return; // v3.260.0: hechizos y objetos
     const actEl = ev.target.closest ? ev.target.closest('[data-combat-action]') : null;
     if (actEl && mainEl.contains(actEl)) {
       if (!actEl.disabled) doAction(actEl.dataset.combatAction, actEl);
@@ -2025,6 +2031,10 @@
   /** v3.72.0: las teclas 1, 2, 3... tocan los botones de la barra (si no hay un cartel abierto ni estás escribiendo). */
   function onKey(ev) {
     if (!mainEl || !mainEl.isConnected || ev.ctrlKey || ev.altKey || ev.metaKey || ev.repeat) return;
+    if ((ev.key === 'Enter' || ev.key === 'Escape') && A.BeltUI && A.BeltUI.kind() && !document.querySelector('.modal-overlay')) {
+      const t0 = ev.target;
+      if (!(t0 && (t0.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t0.tagName || '')))) { A.BeltUI.onKey(ev, render); return; }
+    }
     if (!/^[1-9]$/.test(ev.key)) return;
     if (A.DexUI && A.DexUI.busy()) return;
     const t = ev.target;
@@ -2066,8 +2076,10 @@
       const ready = c && !c.result && isPlayerTurnLocal(c) && revealedLog(c).length === (c.log || []).length;
       if (ready && A.Combat.playerCover) A.Combat.playerCover(); // v3.243.0
     } else if (action === 'flee') A.Combat.playerFlee();
-    else if (action === 'spell') A.State.openModal('combat-spell');
-    else if (action === 'item') A.State.openModal('combat-item');
+    else if (action === 'spell' || action === 'item') {
+      if (A.BeltUI) { A.BeltUI.open(action); render(); } // v3.260.0: en la barra de abajo
+      else A.State.openModal(action === 'spell' ? 'combat-spell' : 'combat-item');
+    }
     else if (action === 'show-full-log') A.State.openModal('combat-full-log');
     else if (action === 'toggle-log') {
       logOpen = !logOpen;
@@ -2094,7 +2106,7 @@
   }
 
   function subscribe() {
-    unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; render(); introIfNew(); }));
+    unsubs.push(A.Bus.on('combat:started', () => { queuedAction = null; if (A.BeltUI) A.BeltUI.close(); render(); introIfNew(); }));
     unsubs.push(A.Bus.on('combat:turn', render));
     unsubs.push(A.Bus.on('combat:action', (entry0) => {
       const entry = A.Duelo ? A.Duelo.forViewer(entry0) : entry0; // v3.51: el rival, del lado de los enemigos

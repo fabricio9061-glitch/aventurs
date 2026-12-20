@@ -1,0 +1,87 @@
+/* v3.260.0, pedido de Anibal: hechizos y objetos con botones como los de la mascota.
+   La barra de abajo de la pelea cambia a los hechizos (u objetos): a la izquierda qué
+   elegiste, al medio los botones (nombre, dibujo y lo que hacen) y a la derecha la flecha
+   grande para lanzar o usar. Usa las clases de la barra de la mascota (mascota-ordenes.css). */
+.combat-view.cb .cb-belt .cb-action-row { border-color: #ac874b; }
+.combat-view.cb .cb-belt.is-spell .cb-turn-line { border-left-color: #a77ff0; }
+.combat-view.cb .cb-belt.is-spell .cb-turn-line > strong { color: #d6c0ff; }
+.combat-view.cb .cb-belt.is-item .cb-turn-line { border-left-color: #e8718a; }
+.combat-view.cb .cb-belt.is-item .cb-turn-line > strong { color: #ffc0cb; }
+.combat-view.cb .cb-belt .cb-turn-line > strong { display: flex; align-items: center; gap: 10px; }
+.combat-view.cb .cb-belt .cb-turn-line .cbt-mana,
+.combat-view.cb .cb-belt .cb-turn-line .cbt-free { display: flex; margin: 2px 0 1px; font-size: 11.5px; color: #d9cfc6; }
+.combat-view.cb .cb-belt .cb-turn-line .cbt-hp { width: 100px; height: 12px; }
+.combat-view.cb .cb-belt .cb-turn-line .cbt-hp b { line-height: 12px; }
+.combat-view.cb .cb-belt .cb-aim-name { font-size: 15px; line-height: 1.25; }
+.combat-view.cb .cb-belt .cbb-big { display: block; color: #a1e2ba; font: 700 12.5px/1.25 var(--font); }
+.combat-view.cb .cb-belt .cbb-desc {
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  margin-top: 2px; color: #c7bfb7; font-size: 10.5px;
+}
+.combat-view.cb .cbb-back {
+  margin-left: auto; padding: 1px 8px; border: 1px solid #8c7350; border-radius: 4px;
+  background: #1b130cd9; color: #f0e1c4; font: 600 11px/1.4 var(--font); letter-spacing: 0; text-transform: none; cursor: pointer;
+}
+.combat-view.cb .cbb-back:hover, .combat-view.cb .cbb-back:focus-visible { border-color: #ffe39a; color: #fff3d3; }
+
+/* a quién (pociones y curas con compañeros o mascota) */
+.combat-view.cb .cbb-tgs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.combat-view.cb .cbb-tg {
+  display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 74px; padding: 3px 6px;
+  border: 1px solid #8c7350; border-radius: 5px; background: #24170e; color: #f3e5c8;
+  font: 600 11px/1.15 var(--font); text-align: left; cursor: pointer;
+}
+.combat-view.cb .cbb-tg b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.combat-view.cb .cbb-tg .cbt-hp { width: 100%; height: 10px; }
+.combat-view.cb .cbb-tg .cbt-hp b { font-size: 8.5px; line-height: 10px; }
+.combat-view.cb .cbb-tg:hover:not([disabled]) { border-color: #ffe39a; background: #3a2615; }
+.combat-view.cb .cbb-tg[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* los botones */
+.combat-view.cb .cb-belt.is-spell .cb-belt-slot { --tone: 167, 112, 255; }
+.combat-view.cb .cb-belt.is-item .cb-belt-slot { --tone: 245, 80, 113; }
+.combat-view.cb .cb-belt-slot.r-uncommon { box-shadow: inset 0 0 0 2px #24140a, inset 0 -4px #5a9a4a; }
+.combat-view.cb .cb-belt-slot.r-rare { box-shadow: inset 0 0 0 2px #24140a, inset 0 -4px #4a7ac8; }
+.combat-view.cb .cb-belt-slot.r-epic { box-shadow: inset 0 0 0 2px #24140a, inset 0 -4px #9a5ad0; }
+.combat-view.cb .cb-belt-slot.r-legendary { box-shadow: inset 0 0 0 2px #24140a, inset 0 -4px #e0962a; }
+.combat-view.cb .cb-belt-slot.is-off { filter: saturate(.35); }
+.combat-view.cb .cb-belt-slot.is-off .cb-btn-icon { opacity: .6; }
+.combat-view.cb .cb-belt-slot.is-off .cb-btn-hint { color: #ffb3a0; }
+.combat-view.cb .cbb-n {
+  position: absolute; right: 4px; top: 4px; z-index: 1; padding: 1px 4px; border: 1px solid #756044; border-radius: 4px;
+  background: #100e1cee; color: #fff; font: 700 10px/1.2 var(--font);
+}
+.combat-view.cb .cbb-n.is-mana { color: #b8ccff; }
+.combat-view.cb .cbb-n.is-mana::after { content: " ✦"; font-size: 8px; }
+.combat-view.cb .cbb-more { font: 700 30px/1 var(--font-display); color: #ffe4ae; }
+
+/* con muchos: dos filas parejas, botones más bajos */
+.combat-view.cb .cb-belt .cb-action-row.is-2rows {
+  display: grid; grid-template-columns: repeat(var(--cbb-cols, 6), minmax(0, 138px)); gap: 5px; padding: 7px;
+}
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn {
+  width: auto; max-width: none; min-height: 56px; flex-direction: row; justify-content: flex-start; gap: 6px; padding: 4px 6px 4px 8px; text-align: left;
+}
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn-icon { width: 32px; height: 32px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn-text { align-items: flex-start; min-width: 0; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .combat-action-label { font-size: 11.5px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn-hint { font-size: 10px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-key { top: 2px; left: 2px; font-size: 9px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cbb-n { top: 2px; right: 2px; font-size: 9px; }
+
+/* la flecha: violeta para hechizos, roja para objetos */
+.combat-view.cb .cb-belt.is-spell .cb-belt-go {
+  border-color: #d9c6ff; background: linear-gradient(180deg, #a988ef, #6c4cb8); color: #170c2c; box-shadow: inset 0 -4px #4b3288;
+}
+.combat-view.cb .cb-belt.is-spell .cb-belt-go .cb-pet-end-hint { background: #1d1236d9; color: #ece3ff; }
+.combat-view.cb .cb-belt.is-item .cb-belt-go {
+  border-color: #ffc9d3; background: linear-gradient(180deg, #ea8197, #b04860); color: #2a0b12; box-shadow: inset 0 -4px #7c2c3e;
+}
+.combat-view.cb .cb-belt.is-item .cb-belt-go .cb-pet-end-hint { background: #2e0f17d9; color: #ffe6eb; }
+.combat-view.cb .cb-belt-go .cb-pet-end-hint { max-width: 190px; }
+.combat-view.cb .cb-belt-go .cb-pet-end-hint img, .combat-view.cb .cb-belt-go .cb-pet-end-hint .px-sprite { width: 16px; height: 16px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows { grid-template-columns: repeat(var(--cbb-cols, 6), minmax(0, 152px)); }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn { padding-left: 6px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cbb-n { top: auto; right: auto; left: 2px; bottom: 3px; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .combat-action-label { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: normal; }
+.combat-view.cb .cb-belt .cb-action-row.is-2rows .cb-btn-hint { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; overflow-wrap: normal; }

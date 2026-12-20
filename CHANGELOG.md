@@ -2,6 +2,15 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.260.0
+
+Pedido de Anibal: que los botones de hechizos y objetos se vean como los de la mascota.
+
+- **Hechizos y Objetos ahora son botones grandes**, como los de tu mascota: cada uno con su dibujo, su nombre y lo que hace (el daño, la cura o el efecto). Arriba a la derecha dice el maná que cuesta o cuántos te quedan.
+- Ya no se abre un cartel aparte: la barra de abajo cambia a tus hechizos (u objetos). A la izquierda dice cuál elegiste y qué hace, y a la derecha está la flecha grande **Lanzar** (o **Usar**) que dice a quién va.
+- Se usa igual que antes: un toque lo elige y el segundo toque (o Enter, o la flecha) lo usa. Las teclas 1 a 9 siguen andando. **Volver** (o Esc) te deja otra vez en los botones de siempre.
+- Si tenés muchos, van en dos filas y el último botón, **Más**, muestra los que siguen.
+
 ## 3.257.0
 
 Pedido de Anibal: que la mascota no ataque sola y que, al terminar el turno de tu héroe, te muestre los botones de tu mascota.
