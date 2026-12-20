@@ -36,7 +36,8 @@
   function checkEnd(...a) { return C.checkEnd(...a); }
   function enemyDown(...a) { return C.enemyDown(...a); }
   function getTarget(...a) { return C.getTarget(...a); }
-  function hittableEnemies(...a) { return C.hittableEnemies(...a); }
+  // v3.272.0: encantado: ni con ataques a todos le pegás al que te encantó
+  function hittableEnemies() { const p = C.State().player; return C.hittableEnemies().filter((e) => !(C.charmedBy && C.charmedBy(p, e))); }
   function SC(...a) { return C.SC(...a); }
   function addBuffTo(...a) { return A.ItemFx.addBuffTo(...a); } // v3.22.4
   function personalMark(...a) { return C.personalMark(...a); }
@@ -700,7 +701,7 @@
       }
     } else if (spell.damage) {
       let targets = spell.area ? hittableEnemies() : [getTarget()].filter(Boolean);
-      // v3.234.0: encantado: el hechizo a uno no sale contra el que te encantó (los de área sí le llegan)
+      // v3.234.0: encantado: el hechizo a uno no sale contra el que te encantó (v3.272.0: los de área tampoco le llegan)
       if (!spell.area && C.charmedBy && targets[0] && C.charmedBy(p, targets[0])) {
         addLog(c, 'player', { text: `Estás encantado: no le lanzás nada a ${targets[0].displayName}.`, fx: { kind: 'note', actor: 'player' } });
         targets = [];

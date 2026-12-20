@@ -25,9 +25,9 @@
    - Te estudian: cada ronda que les esquivás les da +1 de precisión contra
      vos (simples hasta +1, normales hasta +2, listas hasta +3). Cuando
      aciertan pierden 1.
-   - Buscan el hueco: si tu armadura les para la mitad del golpe o más, el
-     próximo va a una juntura y no cuenta parte de tu armadura (simples un
-     cuarto, normales la mitad, listas tres cuartos).
+   - Si tu armadura les para la mitad del golpe o más, cambian de plan (ver
+     abajo). v3.269.0: ya NO buscan el hueco ni atraviesan armadura (Anibal:
+     solo una pasiva o activa que lo diga puede atravesarla).
    - Te rodean: si sos duro de pegar y son varias, las que piensan (y las
      manadas) se reparten los lados: +1 de precisión si queda otra en pie.
    - Cambian de plan: si no te pueden pegar, usan más alientos, hechizos,
@@ -344,7 +344,6 @@
     const m = memo(x);
     const k = keyOf(null, toPet);
     out.atk = Math.min(capOf(x), m.miss[k] || 0);
-    if (m.gap[k] && !multi) out.gap = Math.min(1, GAP[n] + (styleOf(x) === 'aplastar' ? 0.25 : 0)); // los golpes seguidos (tres cabezas, ráfagas) no apuntan
     // te rodean: si sos duro de pegar, los que piensan (y las manadas) se reparten los lados
     const swarm = styleOf(x) === 'enjambre'; // v3.42: los insectos te rodean siempre
     if (c && !toPet && (swarm || ((n >= 1 || hunts(c, x)) && hitChance(enemyAtk(x), defOf(A.State.player)) < FLANK_HIT))) {
@@ -381,16 +380,16 @@
       return;
     }
     if (styleOf(x) !== 'implacable') m.miss[key] = Math.max(0, Math.min(STUDY[n], m.miss[key] || 0) - 1); // no se olvida de golpe (los no muertos, nunca)
-    if (info.gap) m.gap[key] = 0; // ya usó el hueco: lo tiene que volver a buscar
-    // la armadura le paró casi todo: busca el hueco para el próximo
+    if (m.gap[key] && !info.multi) m.gap[key] = 0; // v3.269.0: gap = "tu armadura le aguantó el último golpe" (solo para cambiar de plan, ver tough())
+    // la armadura le paró casi todo: lo anota para cambiar de plan (no la atraviesa)
     if (info.armor > 0 && info.raw > 0 && info.dmg <= Math.max(1, info.raw * (styleOf(x) === 'aplastar' ? 0.7 : 0.5))) {
       m.gap[key] = 1;
       if (!m.said['gap' + key] && k && x.hp > 0) {
         m.said['gap' + key] = true;
         k.log('enemy', {
-          text: `${x.displayName} busca un hueco en la armadura.`,
+          text: `${x.displayName} cambia de plan.`,
           fx: { kind: 'note', actor: k.fxKey(x) },
-          say: { text: A.Skills.fill(name === 'pet' ? '{E} ve que no le hace nada a {p} y busca dónde no la protege nada.' : '{E} ve que tu armadura aguanta y busca las junturas.', x), tone: 'bad' },
+          say: { text: A.Skills.fill(name === 'pet' ? '{E} ve que no le hace nada a {p} y busca otra forma de lastimarla.' : '{E} ve que tu armadura aguanta y busca otra forma de lastimarte.', x), tone: 'bad' },
         });
       }
     }
@@ -433,7 +432,7 @@
     implacable:{ name: 'Implacable', text: 'No suelta a su presa: no se olvida de lo que aprendió y casi no mira a tu mascota.' },
     tactica:   { name: 'Táctica', text: 'Va primero contra el mago y el que cura, y cubre a los suyos heridos.' },
     arcana:    { name: 'Hechicera', text: 'Prefiere sus hechizos y lo que no depende de tu defensa.' },
-    aplastar:  { name: 'Rompe armaduras', text: 'Encuentra el hueco de la armadura más rápido y lo aprovecha más.' },
+    aplastar:  { name: 'Rompe armaduras', text: 'Si tu armadura le para los golpes, cambia de plan antes que las demás (no la atraviesa).' },
     altiva:    { name: 'Orgullosa', text: 'Va contra el más fuerte del grupo.' },
     cruel:     { name: 'Cruel', text: 'Va contra el más débil y contra el que tiene miedo.' },
     acecho:    { name: 'Acechadora', text: 'Usa más el miedo, la ceguera y el sueño.' },

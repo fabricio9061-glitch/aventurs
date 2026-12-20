@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.269.0
+## 3.277.0
 
 Anibal: "Ningun pergamino deberia agotar el turno".
 
@@ -12,6 +12,63 @@ Anibal: "Ningun pergamino deberia agotar el turno".
 Anibal: "El elixir de fuerza no solo debería aumentar la fuerza física sino también la mágica".
 
 - **El Elixir de fuerza ahora también sube la magia:** +2 de daño y +2 de poder mágico por 5 turnos. Los hechizos de daño pegan 2 más (y las curaciones curan 1 más).
+
+## 3.276.0
+
+Anibal: "en Casi deberían salir los objetos que se pueden craftear con lo que tienes en el inventario".
+
+- **"Casi" ahora muestra todo lo que ya empezaste a juntar**: cualquier receta del taller para la que tengas al menos uno de sus materiales (antes solo salían las que te faltaban por un material, y casi siempre quedaba vacío). Por ejemplo, con un Corazón del Fénix en la mochila te sale la Espada del Fénix y ves qué más pide.
+- Arriba van las que están más cerca de salir (las que te faltan menos materiales).
+
+## 3.275.0
+
+Anibal: "hay lag en las batallas", "mientras más turnos más lento el combate" y "bug en la barra".
+
+- **La pelea ya no se pone más lenta con cada ronda.** La crónica guardaba un dibujito animado de cada personaje por cada ronda, y todos seguían moviéndose aunque la crónica estuviera cerrada; además se volvía a armar entera con cada golpe. Ahora las caritas de la crónica están quietas, con la crónica cerrada no se arma, y al abrirla solo se agrega lo nuevo. Medido: a la ronda 17 la compu trabajaba más del doble que al empezar; ahora trabaja lo mismo en la ronda 1 que en la 23.
+- **Menos tirones en los turnos de las criaturas** (sobre todo con la Hidra y peleas grandes): la arena se acomodaba de nuevo con cada cosa que pasaba; ahora se acomoda una sola vez por cuadro.
+- **Usar objeto: las barras de vida de cada compañero ya no se salen de su cuadro.**
+
+## 3.273.0
+
+Anibal, sobre Cuerpo de humo de la Kitsune: "lo último que dice no lo hace" y "no tiene mucho sentido que dos poderes hagan lo mismo".
+
+- **Lo que una habilidad deja después ahora también pasa cuando la usa tu mascota.** Antes solo lo hacían las criaturas salvajes: tu Kitsune se volvía humo y ganaba la defensa, pero el resto del texto no pasaba nunca. Vale para todas las habilidades que dicen algo más al final (te deja expuesto, se cura un poco, anima a los suyos, etc.).
+- **Cuerpo de humo ya no encanta** (para eso la Kitsune tiene Encantar): ahora el humo de colores le nubla la vista al enemigo y, si no lo resiste, queda encandilado (−4 de precisión).
+- El texto de las órdenes de tu mascota habla del enemigo ("si no lo resiste, queda encandilado"), no de vos.
+
+## 3.272.0
+
+Anibal: "atacó al que lo encantó lanzando un ataque en área, arreglo general" (el Fénix Ancestral, encantado por una Kitsune, le tiró fuego a todos, también a la Kitsune).
+
+- **Una criatura encantada nunca le hace daño al que la encantó**: ni con su golpe, ni con ataques a todos (alientos, temblores, soles de fuego), ni con hechizos o estados. A los demás sí les pega. Si quien la encantó es tu mascota, te puede pegar a vos pero no a ella; si fuiste vos, va contra tu mascota o tu aliado, y si no hay nadie más, no hace nada. En la crónica dice "está encantado: no le hace daño a ...".
+- En grupo, la encantada elige a otro héroe en vez del que la encantó.
+- Al revés también: si vos estás encantado, tus ataques a todos (hechizos, técnicas, el rayo que salta del arma) ya no le llegan a la criatura que te encantó.
+- Probado con el código real: 300 turnos del Fénix encantado por la mascota = 0 de daño a la mascota (antes 5286); encantado por el héroe = 0 al héroe (antes 3515).
+
+## 3.271.0
+
+Anibal: "el mapa se pega un poco porque?".
+
+- **El mapa ya no se traba al moverlo ni al acercar/alejar con la ruedita.** Cada vez que empezabas a arrastrar o girabas la ruedita, el juego armaba el mapa de cero y lo volvía a pintar entero, y otra vez al soltar. Ahora el mapa queda armado todo el tiempo: se corre y se agranda sin rehacerse, y solo se repinta una vez cuando parás. Con la ruedita se ven el doble de cuadros por segundo y la mitad de tirones.
+
+## 3.270.0
+
+Anibal: "lo importante era lo de los dados. Quiero que cada cabeza pegue lo que saca en sus dados".
+
+- **Cada cabeza tira sus propios dados y pega exactamente lo que sale** (menos tu armadura entera). Antes la Hidra tiraba 5d10 y cada cabeza pegaba una parte (33 → 9), por eso la suma no coincidía.
+- **Hidra: 7 mordidas de 2d6+2.** Con "Cabezas que rebrotan" cada mordida suma +2 (y +2 más con un cuarto de la vida). La ficha y el cartel de lo que va a hacer dicen "7 × 2d6+2".
+- **Hidra joven: 3 mordidas de 2d10+4.** Cada mordida suya pega más que una de la Hidra, pero la Hidra pega más por ronda (unos 63 contra 33 antes de la armadura).
+- Las mordidas no se multiplican por nada (ni la furia): lo que ves en los dados es lo que pega. El crítico sigue duplicando (se ve ×2).
+- Medido con 60 peleas por raza: la Hidra y la joven se ganan más o menos igual que antes.
+
+## 3.269.0
+
+Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño −2 de armadura cuando tengo 5 de armadura. No quiero que la hidra ni ninguna criatura atraviese la armadura al menos que sea una pasiva o una activa" (y que el arreglo sea general).
+
+- **Ninguna criatura atraviesa tu armadura con su ataque normal.** Antes, si tu armadura les paraba la mitad del golpe, "buscaban las junturas" y el golpe siguiente no contaba parte de tu armadura (un cuarto, la mitad o tres cuartos según lo lista que fuera). Eso se sacó para todas: ahora solo cambian de plan (usan más habilidades). Solo atraviesan armadura las pasivas y activas que lo dicen (Disparo certero, Garra de hoz, Ruptura...).
+- **Las siete cabezas de la Hidra ya no atraviesan media armadura:** tu armadura frena entera cada mordida. Para que siga igual de difícil, cada mordida pega 0,28 de lo que sale en los 5d10 (antes 0,16).
+- **El registro muestra la cuenta de cada mordida:** `5d10 8 10 7 3 5 = 33 → 9 por cabeza ×2` y después `18 − 5 arm.` Antes saltaba de 33 a 14 sin explicar que cada cabeza pega solo una parte.
+- Medido: la Hidra se gana más o menos igual que antes (tools/jefes.js); contra criaturas comunes las razas ganan unos puntos más porque la armadura ya no se saltea.
 
 ## 3.268.0
 

@@ -172,13 +172,16 @@
 
     // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
     const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
+    // v3.275.0: con la crónica escondida (cajón cerrado) no se vuelve a armar: crecía con cada ronda
+    // y se rehacía entera en cada golpe aunque nadie la viera. Se arma al abrirla.
+    const logHidden = layout === 'arena' && lastHtml.loglist != null && drawerMode() && !logOpen;
     const secs = withShownEffects(c, efSnap, () => ({
       header: headerHtml(c, frozen, snap, busy ? shown : null),
       arena: arenaHtml(c, frozen, snap),
       narrator: say.html,
       actions: actionsHtml(c, frozen, ready, busy),
       loghead: logHeadHtml(),
-      loglist: `<div class="combat-log-list" id="combat-log-list" data-sec="loglist">${chronicleHtml(shown, { rolls: showRolls, combat: c })}</div>`,
+      loglist: logHidden ? lastHtml.loglist : `<div class="combat-log-list" id="combat-log-list" data-sec="loglist">${chronicleHtml(shown, { rolls: showRolls, combat: c, cache: true })}</div>`,
     }));
 
     const root = layout === 'arena' ? mainEl.querySelector('.combat-view.cb') : null;
@@ -214,8 +217,9 @@
         } else if (k === 'loglist') {
           const stick = old.scrollTop + old.clientHeight >= old.scrollHeight - 40;
           const prevTop = old.scrollTop;
-          old.replaceWith(fresh);
-          fresh.scrollTop = stick ? fresh.scrollHeight : prevTop;
+          // v3.275.0: solo se cambian las rondas nuevas o que cambiaron (antes se rehacía toda la crónica)
+          patchList(old, fresh);
+          old.scrollTop = stick ? old.scrollHeight : prevTop;
         } else {
           if (k === 'arena') markHtml(fresh);
           old.replaceWith(fresh);
@@ -229,86 +233,12 @@
     // v3.122.0: si no cambió nada de lo dibujado (ni la ventana), no se vuelve a medir la arena:
     // cada medida obliga al navegador a recalcular todo y eso hacía ir la pelea a tirones
     const fitKey = `${c.id}|${window.innerWidth}x${window.innerHeight}|${logOpen}|${unitCount(c)}|${crowdedFor}`;
-    const refit = changedAny || fitKey !== lastFitKey;
+    const shapeChanged = fitKey !== lastFitKey || !root;
     lastFitKey = fitKey;
-    const view = refit ? mainEl.querySelector('.combat-view.cb.is-arena') : null;
-    if (view) {
-      // v3.19.2: crónica escondida a la derecha (se abre con la flecha)
-      const drawer = drawerMode();
-      view.classList.toggle('log-drawer', drawer);
-      view.classList.toggle('is-log-open', drawer && logOpen);
-      const said = shown.filter((e) => e.say && e.say.text).length;
-      if (!drawer || logOpen) logSeen = said;
-      const tab = view.querySelector('.cb-log-tab');
-      if (tab) {
-        tab.title = logOpen ? 'Esconder la crónica' : 'Ver la crónica del combate';
-        const nb = tab.querySelector('.cb-log-tab-new');
-        const unseen = Math.max(0, said - logSeen);
-        if (nb) { nb.hidden = logOpen || !unseen; nb.textContent = unseen > 9 ? '9+' : String(unseen); }
-      }
-      // v3.18.1: la crónica va al costado hasta 6 en la pelea (antes, hasta 3); si igual no entra, abajo
-      const crowded = unitCount(c) > 6 || crowdedFor === c.id;
-      view.classList.toggle('is-crowded', crowded);
-      // v3.2: grupos de 3 o 4 (hasta 15 en la arena): tarjetas más bajas
-      view.classList.toggle('is-packed', unitCount(c) >= 10);
-      // v3.18.1: con la crónica al costado, las tarjetas se achican para entrar en una sola fila;
-      // si quedarían muy angostas, la crónica va abajo
-      if (!crowded && window.innerWidth >= 1200) {
-        const arenaEl = view.querySelector('.cb-arena');
-        const n = unitCount(c);
-        if (arenaEl) {
-          const fit = Math.floor((arenaEl.clientWidth - 44 - 70 - (n - 1) * 10) / n);
-          if (fit < 136) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
-          else {
-            let cardW = Math.min(drawer ? 236 : 200, fit);
-            view.style.setProperty('--card-fit', `${cardW}px`);
-            // v3.44.3: en grupo cada equipo tiene su marco (borde y espacio) que la cuenta no ve; si un lado
-            // se parte en dos filas, la de arriba quedaba afuera de la arena (héroes cortados): se achica hasta que entre
-            while (sideWraps(arenaEl) && cardW > 136) {
-              cardW -= 8;
-              view.style.setProperty('--card-fit', `${cardW}px`);
-            }
-            if (sideWraps(arenaEl)) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
-            // el dibujo, lo más grande que entre (a lo ancho de la tarjeta y a lo alto de la arena), en múltiplos del lienzo de 64 px cuando hay espacio
-            const plate = arenaEl.querySelector('.cb-plate');
-            const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 64;
-            const sp = Math.max(96, Math.floor(Math.min(cardW + 10, room, drawer ? 256 : 224) / 64) * 64);
-            view.style.setProperty('--sprite-fit', `${sp}px`);
-          }
-        }
-      }
-      // v3.24.2: 4 equipos que no entran en una fila: de a dos (2 y 2, no 3 y 1)
-      const teamSide = view.querySelector('.cb-allies.teams-4');
-      if (teamSide) {
-        const tops = [...teamSide.querySelectorAll('.cb-team')].map((t) => t.offsetTop);
-        if (new Set(tops).size > 1) teamSide.classList.add('is-2x2');
-      }
-      fitArenaRows(view);
-      // v3.24.0: el jefe con escena, más grande (usa el alto que sobra arriba); presentación al empezar
-      if (A.BossStage) {
-        const arenaEl = view.querySelector('.cb-arena.has-scene');
-        if (arenaEl && hasMinions(c) && view.classList.contains('is-crowded') && !arenaEl.classList.contains('is-stacked')) { arenaEl.classList.add('is-stacked'); fitArenaRows(view); }
-        if (arenaEl) {
-          A.BossStage.keepTime(c, arenaEl);
-          const plate = arenaEl.querySelector('.cb-plate');
-          const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 70;
-          const big = Math.max(128, Math.floor(Math.min(room, window.innerWidth < 761 ? 192 : 352) / 64) * 64);
-          arenaEl.style.setProperty('--boss-fit', `${big}px`);
-          if (A.BossStage.ground) A.BossStage.ground(c, arenaEl); // v3.54.2: el jefe parado en el piso
-          A.BossStage.intro(c, view.querySelector('.cb-stage') || view);
-        }
-      }
-      if (!view.classList.contains('is-crowded') && window.innerWidth >= 1200) {
-        requestAnimationFrame(() => {
-          const act = view.querySelector('.cb-actions');
-          if (act && act.getBoundingClientRect().bottom > window.innerHeight + 2) {
-            crowdedFor = c.id;
-            view.classList.add('is-crowded');
-            fitArenaRows(view);
-          }
-        });
-      }
-    }
+    // v3.275.0: si cambió solo lo de adentro (vida, textos), se mide una sola vez antes del próximo cuadro
+    // (en un turno de criaturas se dibuja muchas veces seguidas y cada medida obligaba a recalcular todo)
+    if (shapeChanged) { cancelFit(); refitView(c, shown); }
+    else if (changedAny) queueFit(c, shown);
 
     if (say.key !== lastSayKey) {
       lastSayKey = say.key;
@@ -317,6 +247,98 @@
     }
     if (Fx()) Fx().afterRender();
     if (ready) maybeRunQueued();
+  }
+
+  /** v3.275.0: mide la arena (tarjetas, dibujos, crónica al costado o abajo). */
+  function refitView(c, shown) {
+    const view = mainEl && mainEl.querySelector('.combat-view.cb.is-arena');
+    if (!view) return;
+    // v3.19.2: crónica escondida a la derecha (se abre con la flecha)
+    const drawer = drawerMode();
+    view.classList.toggle('log-drawer', drawer);
+    view.classList.toggle('is-log-open', drawer && logOpen);
+    const said = shown.filter((e) => e.say && e.say.text).length;
+    if (!drawer || logOpen) logSeen = said;
+    const tab = view.querySelector('.cb-log-tab');
+    if (tab) {
+      tab.title = logOpen ? 'Esconder la crónica' : 'Ver la crónica del combate';
+      const nb = tab.querySelector('.cb-log-tab-new');
+      const unseen = Math.max(0, said - logSeen);
+      if (nb) { nb.hidden = logOpen || !unseen; nb.textContent = unseen > 9 ? '9+' : String(unseen); }
+    }
+    // v3.18.1: la crónica va al costado hasta 6 en la pelea (antes, hasta 3); si igual no entra, abajo
+    const crowded = unitCount(c) > 6 || crowdedFor === c.id;
+    view.classList.toggle('is-crowded', crowded);
+    // v3.2: grupos de 3 o 4 (hasta 15 en la arena): tarjetas más bajas
+    view.classList.toggle('is-packed', unitCount(c) >= 10);
+    // v3.18.1: con la crónica al costado, las tarjetas se achican para entrar en una sola fila;
+    // si quedarían muy angostas, la crónica va abajo
+    if (!crowded && window.innerWidth >= 1200) {
+      const arenaEl = view.querySelector('.cb-arena');
+      const n = unitCount(c);
+      if (arenaEl) {
+        const fit = Math.floor((arenaEl.clientWidth - 44 - 70 - (n - 1) * 10) / n);
+        if (fit < 136) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
+        else {
+          let cardW = Math.min(drawer ? 236 : 200, fit);
+          view.style.setProperty('--card-fit', `${cardW}px`);
+          // v3.44.3: en grupo cada equipo tiene su marco (borde y espacio) que la cuenta no ve; si un lado
+          // se parte en dos filas, la de arriba quedaba afuera de la arena (héroes cortados): se achica hasta que entre
+          while (sideWraps(arenaEl) && cardW > 136) {
+            cardW -= 8;
+            view.style.setProperty('--card-fit', `${cardW}px`);
+          }
+          if (sideWraps(arenaEl)) { crowdedFor = c.id; view.classList.add('is-crowded'); view.style.removeProperty('--card-fit'); }
+          // el dibujo, lo más grande que entre (a lo ancho de la tarjeta y a lo alto de la arena), en múltiplos del lienzo de 64 px cuando hay espacio
+          const plate = arenaEl.querySelector('.cb-plate');
+          const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 64;
+          const sp = Math.max(96, Math.floor(Math.min(cardW + 10, room, drawer ? 256 : 224) / 64) * 64);
+          view.style.setProperty('--sprite-fit', `${sp}px`);
+        }
+      }
+    }
+    // v3.24.2: 4 equipos que no entran en una fila: de a dos (2 y 2, no 3 y 1)
+    const teamSide = view.querySelector('.cb-allies.teams-4');
+    if (teamSide) {
+      const tops = [...teamSide.querySelectorAll('.cb-team')].map((t) => t.offsetTop);
+      if (new Set(tops).size > 1) teamSide.classList.add('is-2x2');
+    }
+    fitArenaRows(view);
+    // v3.24.0: el jefe con escena, más grande (usa el alto que sobra arriba); presentación al empezar
+    if (A.BossStage) {
+      const arenaEl = view.querySelector('.cb-arena.has-scene');
+      if (arenaEl && hasMinions(c) && view.classList.contains('is-crowded') && !arenaEl.classList.contains('is-stacked')) { arenaEl.classList.add('is-stacked'); fitArenaRows(view); }
+      if (arenaEl) {
+        A.BossStage.keepTime(c, arenaEl);
+        const plate = arenaEl.querySelector('.cb-plate');
+        const room = arenaEl.clientHeight - (plate ? plate.offsetHeight : 110) - 70;
+        const big = Math.max(128, Math.floor(Math.min(room, window.innerWidth < 761 ? 192 : 352) / 64) * 64);
+        arenaEl.style.setProperty('--boss-fit', `${big}px`);
+        if (A.BossStage.ground) A.BossStage.ground(c, arenaEl); // v3.54.2: el jefe parado en el piso
+        A.BossStage.intro(c, view.querySelector('.cb-stage') || view);
+      }
+    }
+    if (!view.classList.contains('is-crowded') && window.innerWidth >= 1200) {
+      requestAnimationFrame(() => {
+        const act = view.querySelector('.cb-actions');
+        if (act && act.getBoundingClientRect().bottom > window.innerHeight + 2) {
+          crowdedFor = c.id;
+          view.classList.add('is-crowded');
+          fitArenaRows(view);
+        }
+      });
+    }
+  }
+  let fitRaf = 0; let fitArgs = null;
+  function cancelFit() { if (fitRaf) cancelAnimationFrame(fitRaf); fitRaf = 0; fitArgs = null; }
+  function queueFit(c, shown) {
+    fitArgs = [c, shown];
+    if (fitRaf) return;
+    fitRaf = requestAnimationFrame(() => {
+      fitRaf = 0;
+      const a = fitArgs; fitArgs = null;
+      if (a && A.State.combat === a[0] && layout === 'arena') refitView(a[0], a[1]);
+    });
   }
 
   /**
@@ -412,6 +434,19 @@
     });
     old.__html = fresh.outerHTML;
     return true;
+  }
+  /** v3.275.0: la crónica: deja las rondas que no cambiaron, cambia las otras y agrega las nuevas. */
+  function patchList(old, fresh) {
+    const olds = [...old.children];
+    const frs = [...fresh.children];
+    frs.forEach((f, i) => {
+      const o = olds[i];
+      const fh = f.outerHTML;
+      if (o && (o.__html || o.outerHTML) === fh) { o.__html = fh; return; }
+      f.__html = fh;
+      if (o) o.replaceWith(f); else old.appendChild(f);
+    });
+    for (let i = frs.length; i < olds.length; i++) olds[i].remove();
   }
   function patchArena(old, fresh) {
     if (!old.__html) return false; // primera vez: se pone entera (y se anota para la próxima)
@@ -1432,8 +1467,15 @@
     const rest = entry.rolledRest ? String(entry.rolledRest).replace(/^\+/, '+').replace(/^-/, '−') : '';
     if (rest) out.push(`<span class="cb-face-op">${esc(rest)}</span>`);
     // el crítico multiplica lo que salió
-    if (entry.result === 'crit' && entry.rawDmg != null) {
-      const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+    const sum = g.reduce((t, x) => t + (Array.isArray(x.f) ? x.f.reduce((a, b) => a + b, 0) * (String(x.e || '').startsWith('-') ? -1 : 1) : (x.v || 0)), 0) + (parseInt(entry.rolledRest, 10) || 0);
+    if (entry.share && entry.rawDmg != null && sum > 0) {
+      // v3.269.0: golpes que pegan solo una parte de lo que salió (cada cabeza de la hidra): 33 → 9 por cabeza
+      const crit = entry.result === 'crit';
+      const base = crit ? Math.round(entry.rawDmg / 2) : entry.rawDmg;
+      const heads = /cabezas/.test(entry.skill || '');
+      out.push(`<span class="cb-face-op is-share" title="${esc(`Salió ${sum}; ${heads ? 'cada cabeza' : 'este golpe'} pega una parte: ${base}`)}">= ${sum} → ${base}${heads ? ' por cabeza' : ''}</span>`);
+      if (crit) out.push('<span class="cb-face-op is-crit">×2</span>');
+    } else if (entry.result === 'crit' && entry.rawDmg != null) {
       if (sum > 0 && entry.rawDmg >= sum * 2) out.push(`<span class="cb-face-op is-crit">×${Math.floor(entry.rawDmg / sum)}</span>`);
     }
     return `<span class="cb-faces" title="Lo que salió en cada dado">${out.join('')}</span>`;
@@ -1684,6 +1726,12 @@
   }
   const EFFECT_WORD = { bleed: 'Sangrado', poison: 'Veneno', fire: 'Fuego', burn: 'Fuego', shock: 'Descarga', cold: 'Frío', frost: 'Frío', regen: 'Regeneración', curse: 'Maldición', thorns: 'Espinas' };
 
+  let roundCache = { c: null, k: '', map: null };
+  function roundCacheFor(c, opts) {
+    const k = `${c.id || c.startedAt}|${opts.rolls ? 1 : 0}|${localHid() || ''}`;
+    if (roundCache.c !== c || roundCache.k !== k) roundCache = { c, k, map: new Map() };
+    return roundCache.map;
+  }
   function chronicleHtml(entries, opts = {}) {
     const c = opts.combat || A.State.combat;
     const list = entries || [];
@@ -1698,9 +1746,15 @@
     }
     const out = [];
     if (intro.length) out.push(storyHtml(intro, { ...opts, combat: c }));
+    // v3.275.0: una ronda que ya terminó no cambia: se arma una vez y se guarda (antes se armaban todas en cada golpe)
+    const cache = opts.cache && c ? roundCacheFor(c, opts) : null;
     rounds.forEach((r, i) => {
       const end = (rounds[i + 1] && rounds[i + 1].head._hp) || (r.items.length ? r.items[r.items.length - 1]._hp : null) || r.head._hp;
-      out.push(roundHtml(r, r.head._hp || {}, end || {}, c, opts));
+      const key = cache && rounds[i + 1] ? `${i}|${r.n}|${r.items.length}|${r.tail.length}` : null;
+      if (key && cache.has(key)) { out.push(cache.get(key)); return; }
+      const h = roundHtml(r, r.head._hp || {}, end || {}, c, opts);
+      if (key) cache.set(key, h);
+      out.push(h);
       if (r.tail.length) out.push(storyHtml(r.tail, { ...opts, combat: c }));
     });
     return out.join('');

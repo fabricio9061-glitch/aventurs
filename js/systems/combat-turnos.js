@@ -498,6 +498,26 @@
   function charmedBy(p, e) {
     return !!(p && e && (p.effects || []).some((ef) => ef.type === 'charm' && ef.source === e.id));
   }
+  /**
+   * v3.272.0: quién encantó a una criatura ('hero:<hid>', 'pet:<hid>', 'ally:<hid>').
+   * La encantada no le hace daño a ese (ni con golpes ni con ataques a todos); a los demás, sí.
+   */
+  function charmKey(kind, hero) { return `${kind}:${A.State.hidOf ? A.State.hidOf(hero) : (hero && hero.name)}`; }
+  function charmerNow(c) {
+    const t = c && c.turn;
+    return charmKey(t === 'pet' ? 'pet' : t === 'ally' ? 'ally' : 'hero', State().player);
+  }
+  function spares(enemy, kind, hero) {
+    if (!enemy || !hero || !enemy.effects) return false;
+    const key = charmKey(kind, hero);
+    return enemy.effects.some((ef) => ef.type === 'charm' && (ef.by || []).includes(key));
+  }
+  /** ¿A este héroe (o a su mascota o aliado) la criatura le puede pegar? */
+  function canHitHero(c, enemy, h) {
+    if (!spares(enemy, 'hero', h)) return true;
+    if (h.pet && h.pet.health > 0 && !spares(enemy, 'pet', h)) return true;
+    return !spares(enemy, 'ally', h) && !!(C.alliesOf && C.alliesOf(c, h).length);
+  }
   function getTarget() {
     const c = State().combat;
     if (!c) return null;
@@ -524,5 +544,5 @@
   function hittableEnemies() { return aliveEnemies().filter((e) => !e.submerged); }
 
 
-  Object.assign(C, { charmedBy, addTurnHeader, blessingRound, checkEnd, advanceIfNotPlayer, playerTurnPassives, creatureTurnPassives, cap1, maybeDive, surfaceIfNoTargets, tailPassive, enemyDown, bossOpening, surfaceIfFree, nextActor, assignLabels, setTarget, getTarget, aliveEnemies, hittableEnemies, TENTACLES });
+  Object.assign(C, { charmedBy, charmKey, charmerNow, spares, canHitHero, addTurnHeader, blessingRound, checkEnd, advanceIfNotPlayer, playerTurnPassives, creatureTurnPassives, cap1, maybeDive, surfaceIfNoTargets, tailPassive, enemyDown, bossOpening, surfaceIfFree, nextActor, assignLabels, setTarget, getTarget, aliveEnemies, hittableEnemies, TENTACLES });
 })(window.Aventurs);

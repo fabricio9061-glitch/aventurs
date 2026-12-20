@@ -83,7 +83,7 @@
 
   // v3.3: en tu turno podés usar hasta 3 pociones, comidas o hierbas sin perderlo
   const FREE_ITEMS = 3;
-  function freeItem(item) { return !!item && (item.subtype === 'potion' || item.subtype === 'food' || item.subtype === 'scroll'); } // v3.269.0: los pergaminos tampoco gastan el turno (pedido de Anibal)
+  function freeItem(item) { return !!item && (item.subtype === 'potion' || item.subtype === 'food' || item.subtype === 'scroll'); } // v3.277.0: los pergaminos tampoco gastan el turno (pedido de Anibal)
 
   function hidOf(h) { return A.State.hidOf(h); }
   function ctxHid() { return hidOf(State().player); }
@@ -104,8 +104,10 @@
   }
   /** A quién ataca una criatura: a uno de los héroes en pie (en solitario, a vos). */
   function pickTargetHero(c, enemy) {
-    const up = heroesOf(c).filter((h) => h.hp > 0);
+    let up = heroesOf(c).filter((h) => h.hp > 0);
     if (!up.length) return State().player;
+    // v3.272.0: encantada: no va contra el que la encantó (si tiene a otro a quien pegarle)
+    if (enemy && C.canHitHero) { const ok = up.filter((h) => C.canHitHero(c, enemy, h)); if (ok.length) up = ok; }
     // v3.15: las criaturas que piensan eligen (el más herido, el que cura, el de menos armadura)
     if (enemy && A.Tactics) return A.Tactics.pickHero(c, enemy, up) || up[0];
     return up[Math.floor(Math.random() * up.length)];

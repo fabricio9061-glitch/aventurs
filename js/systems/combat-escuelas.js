@@ -28,7 +28,8 @@
   function enemyDown(...a) { return C.enemyDown(...a); }
   function getTarget(...a) { return C.getTarget(...a); }
   function aliveEnemies(...a) { return C.aliveEnemies(...a); }
-  function hittableEnemies(...a) { return C.hittableEnemies(...a); }
+  // v3.272.0: encantado: ni con ataques a todos le pegás al que te encantó
+  function hittableEnemies() { const p = C.State().player; return C.hittableEnemies().filter((e) => !(C.charmedBy && C.charmedBy(p, e))); }
   function othersStanding(...a) { return C.othersStanding(...a); }
   function leaveFight(...a) { return C.leaveFight(...a); }
   function everyoneFlees(...a) { return C.everyoneFlees(...a); }
@@ -422,7 +423,7 @@
     if (!A.ItemFx) return false;
     const ally = on && on !== 'self' && on !== 'player' ? allyTarget(on) : null;
     if (on && on !== 'self' && on !== 'player' && !ally) return false;
-    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno) · v3.269.0: los pergaminos tampoco
+    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno) · v3.277.0: los pergaminos tampoco
     const free = freeItem(item);
     if (free && (c.itemsTurn || 0) >= FREE_ITEMS) {
       addLog(c, 'system', { text: `Ya usaste ${FREE_ITEMS} objetos en este turno: ahora atacá, lanzá un hechizo o huí.`, fx: { kind: 'note' } });
