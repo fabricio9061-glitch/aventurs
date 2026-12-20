@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.273.0
+
+Anibal, sobre Cuerpo de humo de la Kitsune: "lo último que dice no lo hace" y "no tiene mucho sentido que dos poderes hagan lo mismo".
+
+- **Lo que una habilidad deja después ahora también pasa cuando la usa tu mascota.** Antes solo lo hacían las criaturas salvajes: tu Kitsune se volvía humo y ganaba la defensa, pero el resto del texto no pasaba nunca. Vale para todas las habilidades que dicen algo más al final (te deja expuesto, se cura un poco, anima a los suyos, etc.).
+- **Cuerpo de humo ya no encanta** (para eso la Kitsune tiene Encantar): ahora el humo de colores le nubla la vista al enemigo y, si no lo resiste, queda encandilado (−4 de precisión).
+- El texto de las órdenes de tu mascota habla del enemigo ("si no lo resiste, queda encandilado"), no de vos.
+
 ## 3.272.0
 
 Anibal: "atacó al que lo encantó lanzando un ataque en área, arreglo general" (el Fénix Ancestral, encantado por una Kitsune, le tiró fuego a todos, también a la Kitsune).
