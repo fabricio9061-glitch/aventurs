@@ -155,6 +155,15 @@
   .combat-view.cb .cb-arena .cb-fx.is-dot,
   .combat-view.cb .cb-arena .cb-fx.is-ctrl { --c: #d8513a; }
 
+  /* el jefe parado en el fondo (arena llena): su nombre y su vida arriba de su dibujo, no abajo en la fila */
+  .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss > .cb-plate {
+    position: absolute; z-index: 4;
+    left: calc(var(--gb-left, 0px) + var(--gb-size, 160px) / 2);
+    top: calc(var(--gb-top, -200px) + 6px);
+    transform: translate(-50%, -100%) !important;
+    width: max-content; min-width: 190px; max-width: 300px;
+  }
+
   /* "Caído", arriba como el nombre */
   .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { position: static; transform: none; margin: 0 auto 2px; }
 }
