@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.286.0
+
+- **Los dados se tiran como en tu video.** En la exploración y en la pelea:
+  - El dado es **azul oscuro con números blancos y brillo** (los de daño, violetas; los de las criaturas siguen rojos).
+  - **Lo agarrás con el mouse y lo arrastrás**: el dado te sigue, y al soltarlo **sale volando para el lado que lo tiraste**. Cuanto más rápido el gesto, más rueda. Rebota contra los bordes y entre ellos.
+  - Cuando para, **se acerca y queda grande en el medio**, con lo que salió para arriba.
+  - Abajo sale el **número**, después **tu bono vuela y se suma**, y al final el **cartel** (¡Éxito!, ¡Crítico!, Esquiva...). Arriba queda **qué se tira y la DC** (o la defensa de la criatura).
+  - Al explorar: "Arrastrá el dado para tirar". En la pelea los agarrás de la cajita de abajo (también con ESPACIO).
+  - Si solo hacés clic sin arrastrar, el dado sale igual para el medio.
+  - **En grupo (hasta 4):** todas las tiradas se ven completas en la pantalla de todos, y la pelea espera a que termine cada dado antes de seguir con el próximo, así nadie se atrasa. Una tirada de otro nunca te saca los dados de la mano.
+  - **Al explorar en grupo**, cuando todos deciden, el dado de la tirada rueda solo en la pantalla de todos, con quién tira, su bono y la DC.
+  - **Los dados de las criaturas también**: salen solos de su carta, ruedan por el campo (rojos) y hacen la misma cuenta abajo: el número, su bono que se suma y contra tu defensa. Lo mismo tus tiradas para resistir.
+
 ## 3.285.0
 
 - **El turno ya no se termina solo: lo terminás vos con el botón Terminar turno.**

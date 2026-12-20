@@ -70,3 +70,5 @@
 .cdt-flyer.is-leaving { opacity: 0; transition: opacity .3s; }
 .fx-dice.is-tray .fx-dice-die { visibility: hidden; }
 .cb-dice-tray.is-thrown .cdt-hint b, .cb-dice-tray.is-landed .cdt-hint b { color: #fff1d3; }
+/* v3.286.0: los dados salieron de la cajita (se arrastran y ruedan por el campo) */
+.cb-dice-tray.is-out .cdt-dice { visibility: hidden; }

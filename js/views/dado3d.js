@@ -38,6 +38,24 @@
   const ry = (t) => { const c = Math.cos(t), s = Math.sin(t); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; };
   const rz = (t) => { const c = Math.cos(t), s = Math.sin(t); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; };
   const spin = (a, b, c) => mul(mul(rx(a), ry(b)), rz(c));
+  /** Giro de ángulo t alrededor del eje u (unitario). */
+  const rotAxis = (u, t) => {
+    const c = Math.cos(t), s = Math.sin(t), C = 1 - c, [x, y, z] = u;
+    return [[c + x * x * C, x * y * C - z * s, x * z * C + y * s], [y * x * C + z * s, c + y * y * C, y * z * C - x * s], [z * x * C - y * s, z * y * C + x * s, c + z * z * C]];
+  };
+  /** Eje y ángulo de una rotación. */
+  const axisAngle = (m) => {
+    const tr = m[0][0] + m[1][1] + m[2][2];
+    const th = Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2)));
+    if (th < 1e-4) return { u: [0, 0, 1], th: 0 };
+    if (Math.PI - th < 1e-3) {
+      const d = [Math.sqrt(Math.max(0, (m[0][0] + 1) / 2)), Math.sqrt(Math.max(0, (m[1][1] + 1) / 2)), Math.sqrt(Math.max(0, (m[2][2] + 1) / 2))];
+      if (m[0][1] < 0) d[1] = -d[1];
+      if (m[0][2] < 0) d[2] = -d[2];
+      return { u: norm(d), th };
+    }
+    return { u: norm([m[2][1] - m[1][2], m[0][2] - m[2][0], m[1][0] - m[0][1]]), th };
+  };
   // Un poco inclinado, para que se vean las caras de alrededor y se note que es 3D
   const TILT = mul(rx(-0.32), ry(0.22));
 
@@ -156,17 +174,21 @@
   }
 
   // ---------- Colores ----------
+  // v3.286.0: el tuyo es azul oscuro con números blancos y brillo, como el del video de Anibal
   const TONES = {
-    base: { hi: [255, 246, 222], lo: [176, 136, 76], edge: '#5a3c18', num: '#2b170b' },
+    base: { hi: [104, 122, 214], lo: [10, 14, 44], edge: '#05071a', num: '#f6f7ff', spec: 1 },
+    bone: { hi: [255, 246, 222], lo: [176, 136, 76], edge: '#5a3c18', num: '#2b170b' },
     crit: { hi: [255, 244, 186], lo: [206, 146, 24], edge: '#6e4a06', num: '#3a2200' },
     fumble: { hi: [226, 150, 130], lo: [96, 28, 18], edge: '#2a0a05', num: '#fff2e6' },
     dim: { hi: [150, 140, 126], lo: [70, 62, 54], edge: '#24201a', num: '#2e2a24' },
     // el de las criaturas: rojo oscuro con números claros
     enemy: { hi: [214, 104, 84], lo: [92, 22, 12], edge: '#2a0604', num: '#ffeede' },
     // los de daño: rojizos, para que se distingan del de 20
-    dmg: { hi: [255, 226, 206], lo: [170, 72, 46], edge: '#4e1608', num: '#2b0a03' },
+    dmg: { hi: [150, 112, 214], lo: [26, 10, 52], edge: '#0b0418', num: '#fbf6ff', spec: 1 },
   };
+  for (const k of ['crit', 'fumble', 'enemy']) TONES[k].spec = 0.8;
   const LIGHT = norm([-0.45, 0.6, 0.85]);
+  const HALF = norm(add(LIGHT, [0, 0, 1]));
   const mix = (a, b, k) => `rgb(${a.map((x, i) => Math.round(b[i] + (x - b[i]) * k)).join(',')})`;
 
   function draw(ctx, S, dpr, shape, labels, R, toneName, yOff, numAlpha) {
@@ -191,12 +213,23 @@
     ctx.lineJoin = 'round';
     for (const { f, n } of vis) {
       const pts = f.v.map((i) => scr(P[i]));
-      const k = 0.28 + 0.72 * Math.max(0, dot(n, LIGHT));
+      const k = 0.22 + 0.78 * Math.max(0, dot(n, LIGHT));
       ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
       for (let j = 1; j < pts.length; j++) ctx.lineTo(pts[j][0], pts[j][1]);
       ctx.closePath();
-      ctx.fillStyle = mix(T.hi, T.lo, k); ctx.fill();
+      // v3.286.0: cada cara con un degradé (más clara del lado de la luz) y un brillo
+      const C2 = scr(ap(R, f.c));
+      const L2 = [LIGHT[0] * s * f.inr, -LIGHT[1] * s * f.inr];
+      const g = ctx.createLinearGradient(C2[0] + L2[0], C2[1] + L2[1], C2[0] - L2[0], C2[1] - L2[1]);
+      g.addColorStop(0, mix(T.hi, T.lo, Math.min(1, k + 0.12)));
+      g.addColorStop(1, mix(T.hi, T.lo, Math.max(0, k - 0.12)));
+      ctx.fillStyle = g; ctx.fill();
+      if (T.spec) {
+        const sp = Math.pow(Math.max(0, dot(n, HALF)), 18) * 0.55 * T.spec;
+        if (sp > 0.02) { ctx.fillStyle = `rgba(255,255,255,${sp.toFixed(3)})`; ctx.fill(); }
+      }
       ctx.strokeStyle = T.edge; ctx.lineWidth = Math.max(1, S / 90); ctx.stroke();
+      if (T.spec) { ctx.strokeStyle = `rgba(190,205,255,${(0.08 + 0.18 * k).toFixed(3)})`; ctx.lineWidth = Math.max(0.6, S / 200); ctx.stroke(); }
     }
     // los números, pegados a cada cara
     const K = 100;
@@ -256,7 +289,7 @@
       return 0;
     }
     const TL = shape.tilt;
-    const faceTo = (i) => { const f = shape.faces[i]; return mul(TL, [f.right, f.up, f.n]); };
+    const faceTo = (i, flat) => { const f = shape.faces[i]; return flat ? [f.right, f.up, f.n] : mul(TL, [f.right, f.up, f.n]); };
 
     function frame(now) {
       st.raf = 0;
@@ -276,11 +309,15 @@
         st.a += dt * 0.011; st.b += dt * 0.014; st.c += dt * 0.006;
         const hop = Math.abs(Math.sin(T / 190 + st.seed)) * S * 0.22;
         draw(ctx, S, dpr, shape, labels, curR(), restTone, -hop, 0.45);
+      } else if (st.mode === 'free') {
+        // v3.286.0: rueda por la mesa (quien lo tira le pone la velocidad con spinRate)
+        st.a += dt * st.wa; st.b += dt * st.wb; st.c += dt * st.wc;
+        draw(ctx, S, dpr, shape, labels, curR(), restTone, 0, 1);
       } else if (st.mode === 'land') {
         const t = Math.min(1, T / st.ms);
         const k = 1 - ease(t);
-        const rot = mul(mul(mul(TL, rx(st.sx * k)), ry(st.sy * k)), rz(st.sz * k));
-        const R = mul(mul(rot, transpose(TL)), st.target);
+        const rot = mul(mul(mul(st.from || TL, rx(st.sx * k)), ry(st.sy * k)), rz(st.sz * k));
+        const R = st.qa ? mul(rotAxis(st.qa.u, st.qa.th * k), st.target) : mul(mul(rot, transpose(TL)), st.target);
         draw(ctx, S, dpr, shape, labels, R, t > 0.6 ? st.tone : restTone, bounce(t) * S * st.drop, t > 0.55 ? 1 : 0.55);
         if (t > 0.6 && !st.landed) { st.landed = true; if (st.onLand) st.onLand(); }
         if (t >= 1) { st.mode = 'still'; return; }
@@ -306,15 +343,24 @@
       /** Cae en n. o: tone ('crit'|'fumble'|'dim'), ms, drop (qué tan alto cae), onLand */
       land(n, o = {}) {
         cv.style.transform = '';
-        st.target = faceTo(faceIndexFor(n));
+        st.target = faceTo(faceIndexFor(n), o.flat); // v3.286.0: flat = la cara de frente y derecha (como el video de Anibal)
         st.tone = o.tone || restTone;
         st.ms = o.ms || LAND_MS;
         st.drop = o.drop != null ? o.drop : 0.55;
         st.onLand = o.onLand || null;
         st.landed = false;
-        st.sx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2) * Math.PI;
-        st.sy = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 2) * Math.PI;
-        st.sz = (Math.random() - 0.5) * 2 * Math.PI;
+        const sp = o.spins != null ? o.spins : 1;
+        st.from = null;
+        // v3.286.0: si venía rodando por la mesa, sigue desde donde estaba (sin saltos) y da unas vueltas más
+        st.qa = null;
+        if (st.mode === 'free' || o.fromHere) {
+          const q = axisAngle(mul(curR(), transpose(st.target)));
+          q.th += 2 * Math.PI * (o.turns != null ? o.turns : 1);
+          st.qa = q;
+        }
+        st.sx = (Math.random() < 0.5 ? -1 : 1) * (4 + Math.random() * 2) * Math.PI * sp;
+        st.sy = (Math.random() < 0.5 ? -1 : 1) * (3 + Math.random() * 2) * Math.PI * sp;
+        st.sz = (Math.random() - 0.5) * 2 * Math.PI * sp;
         if (reduce()) { st.mode = 'still'; if (st.onLand) st.onLand(); } else { st.mode = 'land'; st.t0 = performance.now(); st.last = st.t0; }
         if (!st.raf) st.raf = requestAnimationFrame(frame);
         return api;
@@ -324,6 +370,14 @@
         st.target = faceTo(faceIndexFor(n));
         st.tone = o.tone || restTone;
         st.mode = 'still';
+        if (!st.raf) st.raf = requestAnimationFrame(frame);
+        return api;
+      },
+      /** v3.286.0: rueda libre (rad/ms en cada eje); llamalo de nuevo para frenarlo de a poco. */
+      tumble(wa, wb, wc) {
+        cv.style.transform = '';
+        st.wa = wa || 0; st.wb = wb || 0; st.wc = wc || 0;
+        if (st.mode !== 'free') { st.mode = 'free'; st.last = performance.now(); }
         if (!st.raf) st.raf = requestAnimationFrame(frame);
         return api;
       },
@@ -361,7 +415,8 @@
     });
     const dice = root.querySelectorAll('[data-dado3d]');
     if (!dice.length) return;
-    const already = key && rolled.has(key);
+    // v3.286.0: si lo acabás de tirar arrastrando, el de la escena ya aparece caído
+    const already = (key && rolled.has(key)) || document.body.classList.contains('dt-hold');
     if (key) { rolled.add(key); if (rolled.size > 40) rolled.delete(rolled.values().next().value); }
     dice.forEach((el) => {
       const cv = el.querySelector('canvas');

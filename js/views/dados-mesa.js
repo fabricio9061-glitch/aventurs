@@ -65,7 +65,7 @@
       </div>
       <div class="cdt-hint"><b>Agarrá los dados</b><span>Mantené apretado y soltá para tirar</span></div>`;
     const box = el.querySelector('.cdt-box');
-    box.addEventListener('pointerdown', (ev) => { if (ev.button === 0) { ev.preventDefault(); grab(); } });
+    box.addEventListener('pointerdown', (ev) => { if (ev.button === 0) { ev.preventDefault(); grab(ev); } });
     box.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); grab(); release(); } });
     return el;
   }
@@ -113,12 +113,48 @@
     place();
   }
 
-  function grab() {
+  /** v3.286.0: lo de arriba del campo: qué se tira y contra qué defensa. */
+  function headerFor(spec) {
+    try {
+      const t = A.Combat.getTarget ? A.Combat.getTarget() : null;
+      const dc = t && A.Combat.enemyStats ? A.Combat.enemyStats(t).defense : null;
+      if (spec.who === 'pet') {
+        const pet = A.State.player && A.State.player.pet;
+        const b = pet && A.Combat.petStats ? A.Combat.petStats(pet).attack : null;
+        return { label: pet ? pet.name : 'Tu mascota', bonus: spec.d20 === false ? null : b, dc: spec.d20 === false ? null : dc, dcLabel: 'Defensa' };
+      }
+      const plain = spec.key === 'attack' || spec.key === 'power';
+      return { label: spec.key === 'power' ? 'Golpe fuerte' : plain ? 'Ataque' : 'Tirada', bonus: plain && A.Combat.attackBonus ? A.Combat.attackBonus() : null, dc, dcLabel: 'Defensa' };
+    } catch (e) { return { label: 'Tirada', dcLabel: 'Defensa' }; }
+  }
+
+  function grab(ev) {
     if (!st || st.phase !== 'ready') return;
     st.phase = 'held';
     st.el.classList.remove('is-ready');
     st.el.classList.add('is-held');
     st.dice.forEach((x) => x.d.shake());
+    // v3.286.0: como el video de Anibal: los agarrás de la cajita, los arrastrás y los tirás al campo
+    if (A.DiceThrow && document.querySelector('.combat-view .cb-arena')) {
+      const box = st.el.querySelector('.cdt-box').getBoundingClientRect();
+      const me = st;
+      const list = [];
+      if (st.spec.d20 !== false) list.push({ sides: 20, main: true });
+      parseDice(st.spec.dice).forEach((n) => list.push({ sides: n }));
+      if (!list.length) list.push({ sides: 20, main: true });
+      st.dt = A.DiceThrow.start({
+        area: () => document.querySelector('.combat-view .cb-arena'),
+        dice: list,
+        at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
+        held: true,
+        pointer: ev || null,
+        header: headerFor(st.spec),
+        hint: '',
+        onThrow: () => { if (st === me) release(); },
+        onDone: () => { if (st === me) close(); },
+      });
+      if (st.dt) st.el.classList.add('is-out');
+    }
     window.addEventListener('pointerup', release, { once: true });
     window.addEventListener('pointercancel', release, { once: true });
   }
@@ -131,7 +167,7 @@
     st.el.classList.add('is-thrown');
     const hint = st.el.querySelector('.cdt-hint');
     if (hint) hint.innerHTML = '<b>¡Al campo!</b><span>Los dados están rodando</span>';
-    throwToTable();
+    if (st.dt) st.dt.release(); else throwToTable();
     if (A.Sound && A.Sound.scene) A.Sound.scene('dice');
     const go = st.go;
     st.go = null;
@@ -229,6 +265,7 @@
     const actor = entry.fx && String(entry.fx.actor || '');
     if (actor && actor.startsWith('enemy')) return false;
     st.entry = entry;
+    if (st.dt) { entry._thrown = true; settle(entry); return true; } // v3.286.0: la cuenta la hace el dado del campo
     // un instante en el aire, y caen (la tirada ya está hecha)
     const wait = Math.max(0, 200 - (Date.now() - st.thrownAt));
     setTimeout(() => settle(entry), wait);
@@ -246,13 +283,38 @@
   }
 
   /** Cuánto falta para que caigan (el dado grande del medio espera esto). */
-  function landWait() { return FLY_MS + LAND_MS + 150; }
+  function landWait() { return st && st.dt && A.DiceThrow ? A.DiceThrow.landWait() : FLY_MS + LAND_MS + 150; }
 
   function hitOf(entry) { return entry && (entry.result === 'hit' || entry.result === 'crit'); }
+
+  function verdictFor(e) {
+    if (!e) return '';
+    if (e.fx && e.fx.kind === 'save') return e.result === 'hit' ? '¡Resistís!' : 'No resistís';
+    if (e.roll == null) return e.dmg != null || Array.isArray(e.rolled) ? 'Daño' : '';
+    if (e.result === 'crit') return '¡Crítico!';
+    if (e.result === 'hit') return e.power ? '¡Golpe fuerte!' : '¡Impacto!';
+    if (e.result === 'fumble') return 'Pifia';
+    return 'Esquiva';
+  }
 
   function settle(entry) {
     if (!st) return;
     clearTimeout(st.timer);
+    // v3.286.0: los dados que tiraste al campo caen y hacen la cuenta (número, el bono que se suma y el cartel)
+    if (st.dt) {
+      st.phase = 'landed';
+      if (!entry) { st.dt.close(); return; }
+      const ok = hitOf(entry);
+      const faces = [];
+      if (Array.isArray(entry.rolled) && ok) for (const g of entry.rolled) if (Array.isArray(g.f)) g.f.forEach((f) => faces.push({ s: g.s, f }));
+      const sum = faces.reduce((t, x) => t + x.f, 0);
+      st.dt.land({
+        roll: entry.roll != null ? entry.roll : null, bonus: entry.bonus || 0, total: entry.total, dc: entry.vs,
+        ok, faces, dmgDim: !ok, verdict: verdictFor(entry),
+        dmg: ok && faces.length ? `Daño en los dados: ${sum}` : '',
+      });
+      return;
+    }
     const me = st;
     st.phase = 'landed';
     st.el.classList.remove('is-thrown');
@@ -312,6 +374,7 @@
     if (watcher) { watcher.disconnect(); watcher = null; }
     // los dados del campo se desvanecen
     (old.fly || []).forEach((f) => { f.wrap.classList.add('is-leaving'); setTimeout(() => f.wrap.remove(), 320); });
+    if (old.dt) old.dt.close(now);
     const sec = old.el.parentElement;
     if (sec) sec.classList.remove('has-tray');
     if (now) { old.el.remove(); return; }

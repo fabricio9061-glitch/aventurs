@@ -382,6 +382,7 @@
     if (typeof payload === 'string') entry.text = payload;
     else Object.assign(entry, payload);
     // v3.83.0: cuánto salió en cada dado del daño o de la curación
+    if (entry.roll != null && C.noteRoll) C.noteRoll(c); // v3.286.0: el próximo espera a que se vea este dado
     const diceOf = entry.healDice || entry.damageDice;
     if (diceOf != null && !entry.rolled && A.Utils.takeDice) {
       const t = A.Utils.takeDice(diceOf);
@@ -524,6 +525,7 @@
     removeStatus,
     effectLabel,
     hitChanceVs,
+    attackBonus: () => playerStats().attack, // v3.286.0: el bono que se ve arriba del campo al tirar
     // v2.5
     canFlee,
     enemyStats,

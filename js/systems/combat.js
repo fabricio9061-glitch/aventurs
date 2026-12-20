@@ -318,8 +318,21 @@
    * v1.9.2: programa una acción del combate solo si cuando llegue el momento
    * sigue siendo el MISMO combate (si terminó y empezó otro, se descarta).
    */
+  /**
+   * v3.286.0 (Anibal: "que esté bien programado para jugar 4 personas"): cada tirada con dado se ve entera
+   * (rueda por el campo, se acerca y hace la cuenta), así que el que resuelve la pelea espera a que termine
+   * antes de seguir con el próximo. Así las pantallas de los 4 no se atrasan. Solo en el juego (C.MANUAL_END);
+   * los simuladores no esperan.
+   */
+  const ROLL_SHOW_MS = 3000;
+  function noteRoll(c) {
+    if (!c || !C.MANUAL_END) return;
+    const n = Date.now();
+    c.rollsUntil = Math.max(n, c.rollsUntil || 0) + ROLL_SHOW_MS;
+  }
   function later(c, fn, ms) {
-    setTimeout(() => { if (State().combat === c) fn(); }, ms);
+    const wait = Math.max(ms, ((c && c.rollsUntil) || 0) - Date.now());
+    setTimeout(() => { if (State().combat === c) fn(); }, wait);
   }
 
   const STUN_CHANCE = 0.35;
@@ -613,5 +626,5 @@
   }
 
 
-  Object.assign(C, { State, B, P, freeItem, hidOf, ctxHid, outHids, heroesOf, heroOfEntry, pickTargetHero, forEachHero, allyTargets, allyTarget, healAlly, petBackInFight, gluePets, joinY, swapHero, dropHero, scaleForParty, scaleBossForPets, prepareGroup, later, fxKey, spellElement, start, normalizeInstance, applyOpening, currentTurnKind, isPlayerTurn, HERO_FIELDS, FREE_ITEMS, STUN_CHANCE, PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, MAX_STACKS, WARRIOR_SAVE, QUEST_DROP_CHANCE, ENEMY_DELAY, PET_DELAY, NEXT_DELAY });
+  Object.assign(C, { noteRoll, ROLL_SHOW_MS, State, B, P, freeItem, hidOf, ctxHid, outHids, heroesOf, heroOfEntry, pickTargetHero, forEachHero, allyTargets, allyTarget, healAlly, petBackInFight, gluePets, joinY, swapHero, dropHero, scaleForParty, scaleBossForPets, prepareGroup, later, fxKey, spellElement, start, normalizeInstance, applyOpening, currentTurnKind, isPlayerTurn, HERO_FIELDS, FREE_ITEMS, STUN_CHANCE, PET_TARGET_CHANCE, TAG_EFFECTS, TAG_EFFECT_CHANCE, MAX_STACKS, WARRIOR_SAVE, QUEST_DROP_CHANCE, ENEMY_DELAY, PET_DELAY, NEXT_DELAY });
 })(window.Aventurs);

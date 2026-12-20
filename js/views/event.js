@@ -372,6 +372,7 @@
   // v3.22.2: si la lista de opciones cambió (o se pasó del resultado a elegir), los clicks
   // esperan un momento: el segundo click de un doble click caía en la opción que quedó ahí
   let lastOptsSig = '';
+  const groupThrown = new Set(); // v3.286.0: las tiradas del grupo que ya rodaron en esta pantalla
   let armAt = 0;
   function bind(overlay, sc) {
     const panel = overlay.querySelector('.scene-modal.encounter');
@@ -402,7 +403,33 @@
         // v3.280.0: si hay tirada, el dado 3D espera abajo de la escena y se tira con el click
         const throwDie = (extra) => {
           const stage = overlay.querySelector('.enc-stage');
-          if (!opt || !opt.check || sc.party || !stage || !A.EscenaViva || !A.EscenaViva.waitDie || !A.Dado3D) { go(extra); return; }
+          if (!opt || !opt.check || sc.party || !stage) { go(extra); return; }
+          // v3.286.0: como el video de Anibal: lo arrastrás y lo tirás, rueda, se acerca y suma el bono
+          if (A.DiceThrow) {
+            const p = A.State.player;
+            const st = (A.Explore.STATS || {})[opt.check.stat] || { label: 'Tirada' };
+            const skill = (extra && extra.skill) || 0;
+            let bonus = null, dc = null;
+            try { bonus = A.Explore.statMod(opt.check.stat, p, opt.check) + skill; dc = A.Explore.dcFor(opt.check, sc.tier); } catch (e) { /* sin datos: no se muestran */ }
+            document.body.classList.add('dt-hold');
+            const t = A.DiceThrow.start({
+              area: () => document.querySelector('.encounter .enc-stage') || stage,
+              dice: [{ sides: 20, main: true }],
+              header: { label: st.label, bonus, dc },
+              hint: 'Arrastrá el dado para tirar',
+              onThrow: () => {
+                go(extra || {});
+                const now = A.Explore.current();
+                const r = now && now.result && now.result.roll;
+                if (!r) { t.close(true); return; }
+                t.land({ roll: r.d, bonus: r.mod, total: r.total, dc: r.dc, ok: r.success, verdict: r.d === 20 ? '¡Éxito crítico!' : r.d === 1 ? 'Pifia' : r.success ? '¡Éxito!' : 'Fallaste' });
+              },
+              onDone: () => document.body.classList.remove('dt-hold'),
+            });
+            if (t) return;
+            document.body.classList.remove('dt-hold');
+          }
+          if (!A.EscenaViva || !A.EscenaViva.waitDie || !A.Dado3D) { go(extra); return; }
           stage.insertAdjacentHTML('beforeend', A.EscenaViva.waitDie());
           const die = stage.querySelector('[data-dado3d-wait]');
           if (!die) { go(extra); return; }
@@ -443,6 +470,32 @@
     if (sc && sc.stage === 'result' && sc.result) {
       const rk = `${sc.regionId}|${sc.title}|${sc.stepNo || 1}|${sc.result.label}|${sc.result.text}`;
       if (A.Dado) A.Dado.play(overlay, rk);
+      // v3.286.0 (Anibal: "igual la exploración cuando todos tienen que decidir"): en grupo el dado de la
+      // decisión rueda solo en la pantalla de todos, con la misma cuenta (una vez por tirada)
+      const gr = sc.party && sc.result.roll;
+      if (gr && A.DiceThrow && !groupThrown.has(rk)) {
+        groupThrown.add(rk);
+        if (groupThrown.size > 30) groupThrown.delete(groupThrown.values().next().value);
+        const stage = overlay.querySelector('.enc-stage');
+        if (stage) {
+          const sr = stage.getBoundingClientRect();
+          const st = (A.Explore.STATS || {})[sc.result.check && sc.result.check.stat] || { label: 'Tirada' };
+          const by = gr.by || sc.result.by;
+          document.body.classList.add('dt-hold');
+          const tt = A.DiceThrow.start({
+            area: () => document.querySelector('.encounter .enc-stage') || stage,
+            dice: [{ sides: 20, main: true }],
+            at: { x: sr.left + sr.width * 0.5, y: sr.bottom - 30 },
+            auto: true,
+            velocity: { x: (Math.random() - 0.5) * 1400, y: -1300 - Math.random() * 400 },
+            header: { label: by ? `${st.label} · ${by}` : st.label, bonus: gr.mod, dc: gr.dc },
+            hint: '',
+            result: { roll: gr.d, bonus: gr.mod, total: gr.total, dc: gr.dc, ok: gr.success, verdict: gr.d === 20 ? '¡Éxito crítico!' : gr.d === 1 ? 'Pifia' : gr.success ? '¡Éxito!' : 'Fallaron' },
+            onDone: () => document.body.classList.remove('dt-hold'),
+          });
+          if (!tt) document.body.classList.remove('dt-hold');
+        }
+      }
       if (A.Dado3D) A.Dado3D.play(overlay, rk);
       if (A.EscenaViva) A.EscenaViva.fly(overlay, sc);
     }
