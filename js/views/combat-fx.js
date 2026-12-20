@@ -279,6 +279,8 @@
     // v3.3: el dado de rescate (al perder una pelea)
     if (entry.fx && entry.fx.kind === 'save' && entry.fx.rescue) return entry.result === 'hit' ? { cls: 'hit', text: mine(entry) ? '¡Te encuentran!' : '¡Lo encuentran!' } : { cls: 'miss', text: 'Nadie viene…' };
     // v2.5: tirada para resistir una habilidad
+    // v3.284.0: la criatura tira para resistir lo que le hizo tu mascota
+    if (entry.fx && entry.fx.kind === 'save' && entry.fx.foe) return entry.result === 'hit' ? { cls: 'miss', text: '¡Resiste!' } : { cls: 'hit', text: 'No resiste' };
     if (entry.fx && entry.fx.kind === 'save') return entry.result === 'hit' ? { cls: 'hit', text: '¡Resistís!' } : { cls: 'miss', text: 'No resistís' };
     // v3.9: el dado de la doma
     if (entry.fx && entry.fx.kind === 'tame') return entry.result === 'hit' ? { cls: 'crit', text: '¡Se deja domar!' } : { cls: 'miss', text: 'Desconfía' };
@@ -361,7 +363,9 @@
       const ROLL = entry._rollMs != null ? entry._rollMs : DICE_ROLL_MS;
       // v3.282.0: el dado del medio es un D20 en 3D (js/views/dado3d.js); si no está, el dibujo de antes
       const d3 = !!(A.Dado3D && A.Dado3D.make);
-      const el = spawn(`fx-dice is-rolling is-${side} ${d3 ? 'is-3d' : ''}`, r.left + r.width / 2, r.top + r.height / 2,
+      // v3.283.0: si lo tiraste con la cajita, el dado ya está caído en el campo: acá solo va el cartel
+      const fromTray = ROLL < DICE_ROLL_MS;
+      const el = spawn(`fx-dice is-rolling is-${side} ${d3 ? 'is-3d' : ''} ${fromTray ? 'is-tray' : ''}`, r.left + r.width / 2, r.top + r.height / 2,
         `<div class="fx-dice-die">${d3 ? '<canvas class="fx-d3" aria-hidden="true"></canvas>' : D20_SVG}<span class="fx-dice-num">${1 + Math.floor(Math.random() * 20)}</span></div>
          <div class="fx-dice-caption"></div>`, ROLL + addMs + DICE_HOLD_MS + 400);
       if (!el) return;
@@ -598,6 +602,7 @@
         later(at - t, () => {
           // v3.3: el dado de rescate
           if (fx.rescue) floatText(me, entry.result === 'hit' ? '¡Rescate!' : 'Nadie viene…', entry.result === 'hit' ? 'is-status is-buff' : 'is-miss', -20, entry.result === 'hit' ? 'heart' : 'skull');
+          else if (fx.foe) { if (entry.result === 'hit') floatText(fx.target, '¡Resiste!', 'is-status is-buff', -20, 'shield'); }
           else if (entry.result === 'hit') {
             floatText(me, mine(entry) ? '¡Resistís!' : '¡Resiste!', 'is-status is-buff', -20, 'shield');
             if (fx.src && A.SkillFx) A.SkillFx.resist(me, fx.src); // v3.52: se deshace antes de tocarte

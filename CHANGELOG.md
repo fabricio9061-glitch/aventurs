@@ -2,6 +2,21 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.284.0
+
+- **Las habilidades de tu mascota tiran dados, como en D&D.**
+  - Las que pegan (Fuego de zorro, rayos, mordidas, zarpazos...) tiran el **d20 para acertar y sus dados de daño**. Se tiran con la cajita de abajo, igual que Atacar. Si no acierta, no pega.
+  - Las que pegan a todos (alientos, temblores) tiran **solo los dados de daño**, y **cada criatura tira su d20 para esquivar**: si lo saca, el aliento le hace la mitad y el temblor nada.
+  - Las que solo hacen un efecto (Encantar, dormir, asustar...) no las tirás vos: **la criatura tira su d20 para resistir** (el dado rojo en el medio). Necesita 11 o más.
+- En grupo los dos tienen que actualizar (F5).
+
+## 3.283.0
+
+- **Los dados se tiran como en el Monopoly.** Agarrás los dados de la cajita (mantené apretado el clic o ESPACIO) y al soltar **salen volando al medio del campo de pelea**, grandes, ruedan, rebotan y caen ahí con lo que salió. El cartel de si pegaste aparece abajo del dado.
+- Con los dados esperando en la cajita **podés cambiar de hechizo** (o volver, o elegir otra acción): los dados se guardan y salen los del nuevo.
+- Los dados de un hechizo son los de su nivel: si dice 2d6, salen dos dados de 6 (más el de 20 para ver si acierta).
+- Si los dados anteriores quedaron trabados en el aire, el clic de tu mascota ya no se pierde.
+
 ## 3.282.0
 
 - **Los dados de la pelea ahora son 3D y los tirás vos.** Cuando elegís Atacar (o Golpe fuerte, una técnica, un hechizo que pega, o Atacar de tu mascota), los dados aparecen en una **cajita abajo a la derecha**, donde está el botón Terminar turno: el de 20 para acertar y todos los del daño (si tu arma pega 2d6, salen los dos).

@@ -11,6 +11,9 @@
      - Mantené apretado el clic (o ESPACIO): los agarrás y tiemblan.
      - Soltá: salen volando y caen en lo que salió de verdad.
      - Tocar de nuevo el mismo botón los tira enseguida.
+   v3.283.0 (Anibal: "que se puedan agarrar y tirar como en el Monopoly"):
+   al soltar, los dados salen de la cajita y vuelan al medio del campo
+   de pelea, grandes, ruedan, rebotan y caen ahí.
    Las reglas no cambian: la tirada la hace el juego como siempre
    (también en grupo); la cajita solo espera tu mano y muestra lo que
    salió. El dado grande del medio ya no vuelve a rodar: aparece caído.
@@ -23,7 +26,8 @@
 (function (A) {
   'use strict';
 
-  const LAND_MS = 900;      // lo que tardan en caer los dados de la cajita
+  const FLY_MS = 620;       // lo que tardan en llegar volando de la cajita al campo
+  const LAND_MS = 900;      // lo que tardan en caer (rodando) una vez en el campo
   const HOLD_MS = 1700;     // lo que quedan a la vista después de caer
   const WAIT_MS = 4500;     // si no llega la tirada (en grupo, por la red), se guardan
   const MAX_DMG = 6;        // dados de daño que entran en la cajita
@@ -82,8 +86,9 @@
     host.innerHTML = '';
     st.dice = [];
     const dmg = parseDice(st.spec.dice);
-    st.dice.push(addDie(20, sizeFor(dmg.length + 1, true), true));
-    dmg.forEach((s) => st.dice.push(addDie(s, sizeFor(dmg.length + 1, false), false)));
+    const n = dmg.length + (st.spec.d20 === false ? 0 : 1);
+    if (st.spec.d20 !== false) st.dice.push(addDie(20, sizeFor(n, true), true)); // v3.284.0: las de área tiran solo el daño
+    dmg.forEach((s) => st.dice.push(addDie(s, sizeFor(n, false), false)));
     st.dice.forEach((x) => x.d.idle());
     const more = parseDice(st.spec.dice).length;
     st.el.classList.toggle('is-many', more > 3);
@@ -92,7 +97,13 @@
   /** Empieza la espera: los dados aparecen en la cajita. */
   function gate(spec, go) {
     if (!A.Dado3D || !go) { if (go) go(); return; }
-    if (st && (st.phase === 'thrown' || st.phase === 'held')) return; // todavía están en el aire
+    // v3.283.0: si los anteriores siguen en el aire hace rato (la tirada no llegó), no se traga el clic:
+    // se guardan y salen los nuevos. Si recién se tiraron, la acción sale igual, sin cajita.
+    if (st && (st.phase === 'thrown' || st.phase === 'held')) {
+      if (st.phase === 'held' || Date.now() - (st.thrownAt || 0) < 1500) { go(); return; }
+      settleFromLog();
+      close(true);
+    }
     // el mismo botón otra vez: se tiran enseguida
     if (st && st.phase === 'ready' && st.key === spec.key) { st.go = go; grab(); release(); return; }
     close(true);
@@ -118,14 +129,98 @@
     st.thrownAt = Date.now();
     st.el.classList.remove('is-held');
     st.el.classList.add('is-thrown');
-    st.dice.forEach((x) => x.d.air());
+    const hint = st.el.querySelector('.cdt-hint');
+    if (hint) hint.innerHTML = '<b>¡Al campo!</b><span>Los dados están rodando</span>';
+    throwToTable();
     if (A.Sound && A.Sound.scene) A.Sound.scene('dice');
     const go = st.go;
     st.go = null;
     const mine = st;
     // si la tirada no llega (no era tu turno, se cortó la red), se guardan solos
     mine.timer = setTimeout(() => { if (st === mine && !mine.entry) settle(null); }, WAIT_MS);
+    const c0 = A.State.combat;
+    mine.logFrom = c0 && c0.log ? c0.log.length : 0;
     try { go(); } catch (e) { console.error('[dados]', e); settle(null); }
+    // si el dado grande no la pidió (algunas habilidades), se busca en la crónica
+    setTimeout(() => { if (st === mine && !mine.entry) settleFromLog(); }, 700);
+  }
+
+  // ---------- Al campo, como en el Monopoly ----------
+  let table = null;
+  function tableEl() {
+    if (table && table.isConnected) return table;
+    table = document.createElement('div');
+    table.className = 'cdt-table';
+    document.body.appendChild(table);
+    return table;
+  }
+  /** Dónde caen: el medio de la arena (donde sale el dado grande). */
+  function landingSpot() {
+    const vs = document.querySelector('.combat-view .cb-vs');
+    const ar = document.querySelector('.combat-view .cb-arena');
+    const r = (vs && vs.offsetParent ? vs : ar) ? (vs && vs.offsetParent ? vs : ar).getBoundingClientRect() : null;
+    if (!r) return { x: window.innerWidth / 2, y: window.innerHeight * 0.45 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 - 34 };
+  }
+  function bigSize(isD20, n) { return isD20 ? 112 : n > 4 ? 72 : 84; }
+  /** Un dado grande volando por la pantalla (de "from" a "to"). */
+  function flyer(sides, isD20, size, from, to, delay) {
+    const wrap = document.createElement('span');
+    wrap.className = `cdt-flyer ${isD20 ? 'is-d20' : 'is-dmg'}`;
+    const cv = document.createElement('canvas');
+    wrap.appendChild(cv);
+    tableEl().appendChild(wrap);
+    const d = A.Dado3D.make(cv, { sides, size, restTone: isD20 ? 'base' : 'dmg' }).air();
+    const f = { d, wrap, sides, isD20, size, to, arrived: false, value: null };
+    const put = (x, y, sc) => { wrap.style.transform = `translate(${(x - size / 2).toFixed(1)}px, ${(y - size / 2).toFixed(1)}px) scale(${sc.toFixed(3)})`; };
+    put(from.x, from.y, 0.55);
+    const t0 = performance.now() + (delay || 0);
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const step = (now) => {
+      if (!wrap.isConnected) return;
+      const t = reduce ? 1 : Math.max(0, Math.min(1, (now - t0) / FLY_MS));
+      const e = 1 - Math.pow(1 - t, 2);
+      const x = from.x + (to.x - from.x) * e;
+      const arc = Math.sin(Math.PI * t) * Math.min(220, Math.abs(from.y - to.y) * 0.45 + 90);
+      const y = from.y + (to.y - from.y) * e - arc;
+      put(x, y, 0.55 + 0.45 * e);
+      if (t < 1) { requestAnimationFrame(step); return; }
+      f.arrived = true;
+      if (f.value != null) f.drop();
+    };
+    requestAnimationFrame(step);
+    return f;
+  }
+  function throwToTable() {
+    const spot = landingSpot();
+    const dmgN = st.dice.filter((x) => !x.isD20).length;
+    let side = 0;
+    st.fly = st.dice.map((x, i) => {
+      const r = x.wrap.getBoundingClientRect();
+      const from = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      let to;
+      if (x.isD20) to = { x: spot.x, y: spot.y };
+      else {
+        // los del daño, al costado del de 20, de a uno de cada lado
+        side += 1;
+        const k = slot(side, !st.dice.some((d) => d.isD20));
+        to = { x: spot.x + k * (bigSize(false, dmgN) * 0.95 + 14) + (k > 0 ? 18 : k < 0 ? -18 : 0), y: spot.y + 16 + (Math.random() * 16 - 8) };
+      }
+      x.wrap.style.visibility = 'hidden';
+      return flyer(x.sides, x.isD20, bigSize(x.isD20, dmgN), from, to, i * 40);
+    });
+  }
+  /** Cae en n (si todavía está volando, cae apenas llega). */
+  function dropOn(f, n, o) {
+    f.value = n;
+    f.drop = () => f.d.land(n, Object.assign({ drop: 0.35 }, o));
+    if (f.arrived) f.drop();
+  }
+
+  /** Lugar de cada dado de daño al costado del de 20 (sin dado de 20, el primero va al medio). */
+  function slot(n, noD20) {
+    const i = noD20 ? n - 1 : n;
+    return i === 0 ? 0 : Math.ceil(i / 2) * (i % 2 ? 1 : -1);
   }
 
   /** combat-fx pregunta, antes de mostrar un dado de 20: ¿es el que acabás de tirar? */
@@ -135,12 +230,23 @@
     if (actor && actor.startsWith('enemy')) return false;
     st.entry = entry;
     // un instante en el aire, y caen (la tirada ya está hecha)
-    const wait = Math.max(0, 260 - (Date.now() - st.thrownAt));
+    const wait = Math.max(0, 200 - (Date.now() - st.thrownAt));
     setTimeout(() => settle(entry), wait);
     return true;
   }
+  /** La tirada nueva de tu lado en la crónica (si combat-fx no la reclamó). */
+  function settleFromLog() {
+    if (!st || st.entry) return;
+    const c = A.State.combat;
+    const log = (c && c.log) || [];
+    const e = log.slice(st.logFrom || 0).find((x) => x && (x.roll != null || Array.isArray(x.rolled)) && !String((x.fx && x.fx.actor) || '').startsWith('enemy'));
+    if (!e) return;
+    st.entry = e;
+    settle(e);
+  }
+
   /** Cuánto falta para que caigan (el dado grande del medio espera esto). */
-  function landWait() { return LAND_MS + 300; }
+  function landWait() { return FLY_MS + LAND_MS + 150; }
 
   function hitOf(entry) { return entry && (entry.result === 'hit' || entry.result === 'crit'); }
 
@@ -152,41 +258,48 @@
     st.el.classList.remove('is-thrown');
     st.el.classList.add('is-landed');
     const roll = entry && entry.roll != null ? entry.roll : 1 + Math.floor(Math.random() * 20);
-    const d20 = st.dice.find((x) => x.isD20);
-    const tone = roll === 20 ? 'crit' : roll === 1 ? 'fumble' : 'base';
-    if (d20) d20.d.land(roll, { tone, ms: LAND_MS, drop: 0.35 });
+    const fly = st.fly || [];
+    const d20 = fly.find((x) => x.isD20);
+    const tone = !(entry && entry.roll != null) ? 'dim' : roll === 20 ? 'crit' : roll === 1 ? 'fumble' : 'base';
+    if (d20) dropOn(d20, roll, { tone, ms: LAND_MS });
     // los de daño: lo que salió en cada uno (si pegó); si no pegó, caen apagados
     const faces = [];
     if (entry && Array.isArray(entry.rolled) && hitOf(entry)) {
       for (const g of entry.rolled) if (Array.isArray(g.f)) g.f.forEach((f) => faces.push({ s: g.s, f }));
     }
-    let dmg = st.dice.filter((x) => !x.isD20);
+    let dmg = fly.filter((x) => !x.isD20);
     if (faces.length) {
-      // si salieron otros dados que los que mostraba la cajita, se cambian (están en el aire, no se nota)
+      // si salieron otros dados que los que se tiraron, se cambian (están en el aire, no se nota)
       const shown = faces.slice(0, MAX_DMG);
-      const same = shown.length === dmg.length && shown.every((x, i) => (A.Dado3D.shapeFor(x.s) === A.Dado3D.shapeFor(dmg[i].sides)) && x.s === dmg[i].sides);
+      const same = shown.length === dmg.length && shown.every((x, i) => x.s === dmg[i].sides);
       if (!same) {
+        const spot = d20 ? d20.to : landingSpot();
         dmg.forEach((x) => x.wrap.remove());
-        st.dice = st.dice.filter((x) => x.isD20);
-        const sz = sizeFor(shown.length + 1, false);
-        dmg = shown.map((x) => { const nd = addDie(x.s, sz, false); nd.d.air(); st.dice.push(nd); return nd; });
+        const sz = bigSize(false, shown.length);
+        dmg = shown.map((x, i) => {
+          const k = slot(i + 1, !d20);
+          const to = { x: spot.x + k * (sz * 0.95 + 14) + (k > 0 ? 18 : k < 0 ? -18 : 0), y: spot.y + 16 };
+          return flyer(x.s, false, sz, { x: to.x, y: to.y - 60 }, to, 0);
+        });
+        st.fly = (d20 ? [d20] : []).concat(dmg);
       }
-      dmg.forEach((x, i) => setTimeout(() => x.d.land(shown[i].f, { ms: LAND_MS - 120, drop: 0.3 }), 60 + i * 50));
-      st.el.classList.toggle('is-many', dmg.length > 3);
+      dmg.forEach((x, i) => dropOn(x, shown[i].f, { ms: LAND_MS - 100 + i * 40 }));
     } else {
-      dmg.forEach((x, i) => setTimeout(() => x.d.land(1 + Math.floor(Math.random() * x.sides), { tone: 'dim', ms: LAND_MS - 120, drop: 0.3 }), 60 + i * 50));
+      dmg.forEach((x, i) => dropOn(x, 1 + Math.floor(Math.random() * x.sides), { tone: 'dim', ms: LAND_MS - 100 + i * 40 }));
     }
     const hint = st.el.querySelector('.cdt-hint');
     if (hint) {
       const ok = hitOf(entry);
       const sum = faces.reduce((t, x) => t + x.f, 0);
-      hint.innerHTML = entry
+      hint.innerHTML = entry && !d20 && st.spec.d20 === false
+        ? `<b>Daño en los dados: ${sum}</b><span>Cada criatura tira para esquivar</span>`
+        : entry
         ? `<b>${roll === 20 ? '¡Veinte!' : roll === 1 ? 'Uno…' : `Salió ${roll}`}</b><span>${ok && faces.length ? `Daño en los dados: ${sum}` : ok ? '¡Acertaste!' : 'No pegó: el daño no cuenta'}</span>`
         : '<b>Los dados se guardan</b><span>No se pudo tirar ahora</span>';
     }
     st.el.classList.toggle('is-hit', !!(entry && hitOf(entry)));
     st.el.classList.toggle('is-miss', !!(entry && !hitOf(entry)));
-    setTimeout(() => { if (st === me) close(); }, LAND_MS + HOLD_MS);
+    setTimeout(() => { if (st === me) close(); }, FLY_MS + LAND_MS + HOLD_MS);
   }
 
   /** Se va la cajita (y vuelve el botón Terminar turno). */
@@ -197,6 +310,8 @@
     clearTimeout(old.timer);
     detachKeys();
     if (watcher) { watcher.disconnect(); watcher = null; }
+    // los dados del campo se desvanecen
+    (old.fly || []).forEach((f) => { f.wrap.classList.add('is-leaving'); setTimeout(() => f.wrap.remove(), 320); });
     const sec = old.el.parentElement;
     if (sec) sec.classList.remove('has-tray');
     if (now) { old.el.remove(); return; }

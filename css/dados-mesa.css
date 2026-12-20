@@ -62,3 +62,11 @@
 .fx-dice.is-3d .fx-dice-die canvas { display: block; }
 .fx-dice.is-3d .fx-dice-num { display: none; }
 .fx-dice.is-3d.is-rolling .fx-dice-die { animation: none; }
+
+/* v3.283.0: los dados vuelan de la cajita al campo, como en el Monopoly */
+.cdt-table { position: fixed; inset: 0; pointer-events: none; z-index: 60; }
+.cdt-flyer { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 10px 10px #0009); }
+.cdt-flyer canvas { display: block; }
+.cdt-flyer.is-leaving { opacity: 0; transition: opacity .3s; }
+.fx-dice.is-tray .fx-dice-die { visibility: hidden; }
+.cb-dice-tray.is-thrown .cdt-hint b, .cb-dice-tray.is-landed .cdt-hint b { color: #fff1d3; }

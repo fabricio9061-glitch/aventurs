@@ -91,11 +91,17 @@
       if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }
     };
     // v3.282.0: el ataque de la mascota también se tira con la cajita de dados
-    if (order === 'attack' && A.DiceTray) {
-      const info = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+    const info0 = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+    const act = info0 && (info0.orders || []).find((o) => o.id === order);
+    // v3.284.0: las habilidades que pegan también tiran (d20 para acertar y daño); las de área tiran solo el daño
+    // (cada criatura tira su d20 para esquivar). Las que solo hacen efecto (Encantar) las resiste la criatura con su dado.
+    const kind = act && act.act;
+    const hits = order === 'attack' || ['strike', 'multi', 'bolt', 'breath', 'quake'].includes(kind);
+    if (hits && A.DiceTray) {
+      const info = info0;
       const pet = info && info.pet;
       const dmg = pet ? ((A.Combat.petStats && A.Combat.petStats(pet).damage) || pet.damage || '') : '';
-      A.DiceTray.gate({ key: `pet:${key}`, who: 'pet', dice: dmg }, send);
+      A.DiceTray.gate({ key: `pet:${key}:${order}`, who: 'pet', dice: dmg, d20: !['breath', 'quake'].includes(kind) }, send);
       return true;
     }
     if (A.DiceTray && A.DiceTray.waiting()) A.DiceTray.close(true);
