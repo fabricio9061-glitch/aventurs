@@ -96,6 +96,7 @@
     // la cuenta va en una tarjeta dentro de la barra, a la derecha de la cajita (o.card() da ese lugar)
     const cardEl = C && o.card ? o.card() : null;
     const asCard = !!(cardEl && cardEl.isConnected);
+    let cardTimer = 0;
     const placeCard = () => {
       if (!asCard) return;
       const el = o.card();
@@ -111,6 +112,7 @@
       count.hidden = false;
       placeCard();
       cardsOn(1);
+      cardTimer = setInterval(placeCard, 150); // la barra se rehace (sale la cajita, vuelve Terminar turno): la tarjeta la sigue
     }
 
     const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 17);
@@ -413,6 +415,9 @@
       dice.forEach((x) => x.die.stop());
       if (cur === t) cur = null;
       const li = live.indexOf(t); if (li >= 0) live.splice(li, 1);
+      // la tarjeta no se borra: la cuenta queda en la barra hasta la próxima tirada
+      clearInterval(cardTimer);
+      if (asCard && t.res && !count.hidden && A.DiceTray && A.DiceTray.keepCard) { A.DiceTray.keepCard(count.innerHTML); count.style.visibility = 'hidden'; }
       const fin = () => { root.remove(); if (asCard) cardsOn(-1); if (o.onDone) o.onDone(); };
       if (now) fin();
       else { root.classList.add('is-leaving'); setTimeout(fin, 380); }

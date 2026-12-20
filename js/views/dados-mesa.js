@@ -432,8 +432,8 @@
   function waiting() { return !!(st && (st.phase === 'ready' || st.phase === 'held')); }
 
   if (A.Bus) {
-    A.Bus.on('combat:started', () => close(true));
-    A.Bus.on('combat:ended', () => close(true));
+    A.Bus.on('combat:started', () => { close(true); lastCard = ''; });
+    A.Bus.on('combat:ended', () => { close(true); lastCard = ''; });
   }
 
   /**
@@ -446,9 +446,17 @@
     return el && el.getBoundingClientRect().width > 60 ? el : null;
   }
 
-  function slotsHtml() {
-    return '<div class="cb-dice-slot" aria-hidden="true"></div><div class="cb-roll-slot" aria-hidden="true"><span>La cuenta de los dados</span></div>';
+  // v3.293.0 (Anibal: "lancé el ataque y ni vi el resultado"): la última cuenta se queda en la tarjeta hasta la próxima tirada
+  let lastCard = '';
+  function keepCard(html) {
+    lastCard = String(html || '').replace(/\s?is-pop/g, '');
+    const el = document.querySelector('.combat-view .cb-actions > .cb-roll-slot');
+    if (el) { el.innerHTML = lastCard ? `<div class="cb-roll-last dt-count is-card">${lastCard}</div>` : '<span>La cuenta de los dados</span>'; el.classList.toggle('has-last', !!lastCard); }
   }
 
-  A.DiceTray = { gate, mount, claim, landWait, close, active, waiting, parseDice, slotsHtml, rollSlot };
+  function slotsHtml() {
+    return `<div class="cb-dice-slot" aria-hidden="true"></div><div class="cb-roll-slot${lastCard ? ' has-last' : ''}">${lastCard ? `<div class="cb-roll-last dt-count is-card">${lastCard}</div>` : '<span>La cuenta de los dados</span>'}</div>`;
+  }
+
+  A.DiceTray = { gate, mount, claim, landWait, close, active, waiting, parseDice, slotsHtml, rollSlot, keepCard };
 })(window.Aventurs);
