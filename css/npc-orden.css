@@ -211,3 +211,7 @@
 .craft-elsewhere { display: flex; gap: 10px; align-items: flex-start; margin-top: 10px; padding: 10px 12px; border: 1px solid #c9a86a; border-radius: 8px; background: #f7ecd3; color: #4a3418; }
 .craft-elsewhere p { margin: 0; line-height: 1.35; }
 .craft-elsewhere b { color: #2a1d0c; }
+
+/* v3.279.0: los talleres no se aprietan a cuadrícula; si no entran, van en hojas con las flechitas */
+.market .craft3 .ix-list .book-foot:has(.book-pager:not([hidden])) { display: flex; }
+.market .craft3 .ix-list .book-pager-n { color: var(--mk-muted); }

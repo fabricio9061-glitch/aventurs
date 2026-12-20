@@ -1330,20 +1330,7 @@
     const paginate = () => {
       const vis = rows.filter((r) => (r.dataset.cats || '').split(' ').includes(st.cat));
       rows.forEach((r) => { r.hidden = !vis.includes(r); });
-      const H = box.clientHeight;
-      pages = [[]];
-      let used = 0;
-      vis.forEach((r) => {
-        const h = r.getBoundingClientRect().height;
-        if (used + h > H + 0.5 && pages[pages.length - 1].length) {
-          const cur = pages[pages.length - 1];
-          const carry = cur.length && cur[cur.length - 1].classList.contains('ix-sep') ? [cur.pop()] : [];
-          pages.push(carry);
-          used = carry.reduce((n, x) => n + x.getBoundingClientRect().height, 0);
-        }
-        pages[pages.length - 1].push(r);
-        used += h;
-      });
+      split(vis);
       empty.hidden = vis.length > 0;
       empty.textContent = vis.length ? '' : (IX_EMPTY[st.cat] || 'No hay nada acá.');
     };
@@ -1377,17 +1364,48 @@
       rows.forEach((r) => { r.hidden = !vis.includes(r); r.style.display = ''; });
       pager.hidden = true;
       empty.hidden = vis.length > 0;
-      const steps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4', 'fit-5']; // v3.173.0: fit-5 = cuadrícula con el nombre en un renglón
-      steps.forEach((c) => c && box.classList.remove(c));
-      for (const c of steps) {
-        if (c) box.classList.add(c);
+      const allSteps = ['', 'fit-1', 'fit-2', 'fit-3', 'fit-4', 'fit-5']; // v3.173.0: fit-5 = cuadrícula con el nombre en un renglón
+      allSteps.forEach((c) => c && box.classList.remove(c));
+      // v3.279.0, Anibal: "porque son diferentes los casis, debe ser un arreglo general, me gusta más el
+      // diseño de la herrera". Los talleres ya no se aprietan a cuadrícula cuando hay muchas recetas:
+      // siempre el renglón entero (materiales → lo que sale) y, si no entran, en hojas con las flechitas.
+      const listOnly = sp.classList.contains('craft3');
+      const steps = listOnly ? [''] : allSteps;
+      const fits = () => {
         // v3.171.2: deja 2px de aire; si queda justo, cualquier pixel de más hace aparecer la barra
         // de scroll, la lista se angosta, cambia de columnas y el objeto se va de abajo del mouse
-        if (box.scrollHeight > box.clientHeight + 1) continue;
+        if (box.scrollHeight > box.clientHeight + 1) return false;
         const top = box.getBoundingClientRect().top;
         const low = vis.reduce((m, r) => Math.max(m, r.getBoundingClientRect().bottom - top), 0);
-        if (low <= box.clientHeight - 2) break;
+        return low <= box.clientHeight - 2;
+      };
+      let ok = false;
+      for (const c of steps) {
+        if (c) box.classList.add(c);
+        if ((ok = fits())) break;
       }
+      if (!listOnly || ok) return false;
+      pager.hidden = false; // se mide con las flechitas puestas, así la última fila no queda tapada
+      split(vis);
+      return true;
+    };
+    // reparte los renglones en hojas del alto de la lista
+    const split = (vis) => {
+      const H = box.clientHeight;
+      const gap = parseFloat(getComputedStyle(box).rowGap) || 0; // el aire entre renglones también ocupa
+      pages = [[]];
+      let used = 0;
+      vis.forEach((r) => {
+        const h = r.getBoundingClientRect().height + (used ? gap : 0);
+        if (used + h > H + 0.5 && pages[pages.length - 1].length) {
+          const cur = pages[pages.length - 1];
+          const carry = cur.length && cur[cur.length - 1].classList.contains('ix-sep') ? [cur.pop()] : [];
+          pages.push(carry);
+          used = carry.reduce((n, x) => n + x.getBoundingClientRect().height, 0);
+        }
+        pages[pages.length - 1].push(r);
+        used += h;
+      });
     };
     // v3.276.0: en "Casi" primero lo que está más cerca de salir; en las demás, el orden de siempre.
     const order = () => {
@@ -1399,7 +1417,15 @@
     const draw = (jump) => {
       sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.classList.toggle('is-on', b.dataset.ixCat === st.cat));
       order();
-      if (sp.classList.contains('is-fit')) { fit(); return; }
+      if (sp.classList.contains('is-fit')) {
+        if (!fit()) return;
+        if (jump) {
+          const selRow = rows.find((r) => r.classList.contains('is-selected') && !r.hidden);
+          if (selRow) st.page = Math.max(0, pages.findIndex((pg) => pg.includes(selRow)));
+        }
+        show();
+        return;
+      }
       rows.forEach((r) => { r.style.display = ''; });
       pager.hidden = false; // se mide con las flechitas puestas, así la última fila no queda tapada
       paginate();
@@ -1415,6 +1441,7 @@
       filter.text = input.value;
       filter.pay = !!pay?.checked;
       box.scrollTop = 0;
+      st.page = 0;
       draw(false);
     };
     input.addEventListener('input', search);
