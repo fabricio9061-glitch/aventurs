@@ -40,6 +40,20 @@
 .dt-bonus { position: absolute; font: 700 26px/1 var(--font-display, Georgia, serif); color: #7ff0b4; text-shadow: 0 2px 8px rgba(0, 0, 20, .85); }
 .dt-bonus.is-neg { color: #ff9a8a; }
 
+/* v3.288.0: en la pelea ruedan dentro de la cajita de abajo; la cuenta sale arriba de ella */
+.dt-felt { position: absolute; box-sizing: border-box; border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 35%, #2f6b45, #1b4229 70%, #133020);
+  box-shadow: 0 0 0 7px #5a3516, 0 0 0 9px #2a170a, inset 0 3px 8px #000b, 0 6px 16px #000a; animation: dt-felt-in .2s ease-out both; }
+@keyframes dt-felt-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.dthrow.is-compact .dt-die { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .55)); }
+.dthrow.is-compact .dt-head { transform: translate(-50%, -100%); flex-direction: row; align-items: baseline; gap: 8px; padding: 4px 12px; white-space: nowrap; }
+.dthrow.is-compact .dt-head b { font-size: 13px; }
+.dthrow.is-compact .dt-count { flex-direction: column; align-items: center; gap: 1px; padding: 4px 14px 6px; border-radius: 8px; background: rgba(8, 10, 32, .78); white-space: nowrap; box-shadow: 0 4px 14px rgba(0, 0, 0, .4); }
+.dt-count.is-above { transform: translate(-50%, -100%); }
+.dthrow.is-compact .dt-num { font-size: 32px; }
+.dthrow.is-compact .dt-verdict { font-size: 14px; }
+.dthrow.is-compact .dt-dmg { font-size: 13px; }
+
 /* mientras ruedan, el resultado de la escena espera (que no se adelante) */
 body.dt-hold .encounter .enc-actions > :not(h3), body.dt-hold .ev-stage-die3d { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .dt-die.is-zoom { transition: none; } }

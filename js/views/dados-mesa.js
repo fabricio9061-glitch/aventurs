@@ -30,7 +30,7 @@
   const LAND_MS = 900;      // lo que tardan en caer (rodando) una vez en el campo
   const HOLD_MS = 1700;     // lo que quedan a la vista después de caer
   const WAIT_MS = 4500;     // si no llega la tirada (en grupo, por la red), se guardan
-  const MAX_DMG = 6;        // dados de daño que entran en la cajita
+  const MAX_DMG = 16;       // dados de daño que entran en la cajita (v3.290.0: hasta 16d6 de las armas grandes)
 
   let st = null;            // { key, who, spec, go, phase: 'ready'|'held'|'thrown'|'landed', el, dice: [], entry }
 
@@ -49,6 +49,8 @@
 
   function sizeFor(n, isD20) {
     // todos tienen que entrar en la cajita
+    if (n > 9) return isD20 ? 56 : 28; // muchísimos: tres filas
+    if (n > 5) return isD20 ? 64 : 40; // muchos: los de daño en dos filas
     if (isD20) return n > 4 ? 60 : 68;
     return n > 4 ? 44 : n > 2 ? 50 : 56;
   }
@@ -92,6 +94,8 @@
     st.dice.forEach((x) => x.d.idle());
     const more = parseDice(st.spec.dice).length;
     st.el.classList.toggle('is-many', more > 3);
+    host.classList.toggle('is-grid', n > 5);
+    host.classList.toggle('is-grid3', n > 9);
   }
 
   /** Empieza la espera: los dados aparecen en la cajita. */
@@ -143,7 +147,9 @@
       parseDice(st.spec.dice).forEach((n) => list.push({ sides: n }));
       if (!list.length) list.push({ sides: 20, main: true });
       st.dt = A.DiceThrow.start({
-        area: () => document.querySelector('.combat-view .cb-arena'),
+        // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan dentro de la cajita
+        area: () => (st && st.el && st.el.isConnected && st.el.querySelector('.cdt-box')) || document.querySelector('.combat-view .cdt-box'),
+        compact: true,
         dice: list,
         at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
         held: true,
@@ -166,7 +172,7 @@
     st.el.classList.remove('is-held');
     st.el.classList.add('is-thrown');
     const hint = st.el.querySelector('.cdt-hint');
-    if (hint) hint.innerHTML = '<b>¡Al campo!</b><span>Los dados están rodando</span>';
+    if (hint) hint.innerHTML = '<b>¡Rodando!</b><span>Mirá lo que sale</span>';
     if (st.dt) st.dt.release(); else throwToTable();
     if (A.Sound && A.Sound.scene) A.Sound.scene('dice');
     const go = st.go;

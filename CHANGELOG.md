@@ -10,6 +10,15 @@ Anibal: "Quiero que le devuelvas la vida a todos".
 - **Los jefes vuelven a la vida que tenían antes de la 3.281.0** (el doble que ayer). Siguen pegando 1,5 veces más fuerte, así que **son mucho más difíciles**: con un héroe de su nivel y todo, se les gana en promedio 20 de cada 100 veces.
 - La Hidra vuelve a 84 de vida.
 - En grupo todos tienen que actualizar (F5).
+## 3.290.0
+
+Anibal: "no me gustan los dados en el medio de la pantalla, ¿mejor en su cajita?".
+
+- **En la pelea los dados quedan en su cajita.** Los tirás arrastrando como antes, pero ruedan y caen dentro de la cajita verde de abajo, no en el medio de la arena. La cuenta (número, bonus y si pega) sale justo arriba de la cajita.
+- Las tiradas del enemigo y de tus compañeros también caen en la cajita.
+- Los dados de 6 ya no se ven como un cuadrado plano: caen de costado y se ve que son un cubo.
+- **Entran hasta 16 dados de daño** (las pasivas de 8d12 y las armas grandes de 16d6): el de 20 queda a la izquierda y los de daño en dos o tres filas al lado, tanto esperando en la cajita como después de tirar.
+- Explorar no cambia.
 
 ## 3.289.0
 
