@@ -817,7 +817,8 @@
     const kinds = (A.ArenaBg && A.ArenaBg.kinds) || [];
     const bgKind = e.category === 'boss' && kinds.includes(`jefe-${e.id}`) ? `jefe-${e.id}` : (BG[(e.biome || [])[0]] || (kinds.includes((e.biome || [])[0]) ? e.biome[0] : 'bosque'));
     const bgUrl = A.ArenaBg ? A.ArenaBg.url(bgKind) : '';
-    const stats = [['heart', 'Vida', e.health], ['swords', 'Daño', e.damage], ['target', 'Precisión', `+${e.attack != null ? e.attack : '?'}`], ['shield', 'Armadura', e.armor], ['boot', 'Velocidad', e.speed]];
+    const stats = [['heart', 'Vida', A.Balance && A.Balance.fightHp ? A.Balance.fightHp(e) : e.health], // v3.256.0: la vida de la pelea (solo)
+      ['swords', 'Daño', e.damage], ['target', 'Precisión', `+${e.attack != null ? e.attack : '?'}`], ['shield', 'Armadura', e.armor], ['boot', 'Velocidad', e.speed]];
     // dado
     const dc = e.difficulty != null ? e.difficulty : 10;
     const p = A.State.player;

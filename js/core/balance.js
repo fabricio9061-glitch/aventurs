@@ -800,6 +800,22 @@
     };
   }
 
+  /**
+   * v3.256.0 (Anibal: "la vida del bestiario no es la misma que en la batalla"): la vida que
+   * tiene una criatura al empezar la pelea. heroes: cuántos van juntos; pets: mascotas en pie.
+   * Jefes: ×BOSS.hp siempre, ×(1 + PET_BOSS.hp por mascota) y el grupo (bossHp). Las demás, solo el grupo (hp).
+   * No cuenta la forma suprema ni las brillantes (salen de vez en cuando).
+   */
+  function fightHp(e, o = {}) {
+    if (!e) return 0;
+    let hp = e.health || e.maxHp || 1;
+    const boss = e.category === 'boss';
+    const ps = partyScale(o.heroes || 1);
+    if (boss) hp = hp * (BOSS.hp || 1) * (1 + (PET_BOSS.hp || 0) * (o.pets || 0)) * ps.bossHp;
+    else hp *= ps.hp;
+    return Math.max(1, Math.round(hp));
+  }
+
   const ELITE = {
     chanceSolo: 0.05,  // si aparece sola
     chanceGroup: 0.09, // si viene en grupo (una sola del grupo)
@@ -1027,6 +1043,7 @@
     WIN_HEAL,
     NOHEAL_CUT,
     partyScale,
+    fightHp,
     partyShare,
     CATEGORY,
     Acotada,
