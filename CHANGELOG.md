@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.283.0
+
+- **Los dados se tiran como en el Monopoly.** Agarrás los dados de la cajita (mantené apretado el clic o ESPACIO) y al soltar **salen volando al medio del campo de pelea**, grandes, ruedan, rebotan y caen ahí con lo que salió. El cartel de si pegaste aparece abajo del dado.
+- Las habilidades de golpe de tu mascota (no solo Atacar) también se tiran con la cajita.
+
 ## 3.282.0
 
 - **Los dados de la pelea ahora son 3D y los tirás vos.** Cuando elegís Atacar (o Golpe fuerte, una técnica, un hechizo que pega, o Atacar de tu mascota), los dados aparecen en una **cajita abajo a la derecha**, donde está el botón Terminar turno: el de 20 para acertar y todos los del daño (si tu arma pega 2d6, salen los dos).

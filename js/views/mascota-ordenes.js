@@ -91,8 +91,11 @@
       if (r && r.ok === false) { sentFor = null; if (r.error && A.Views && A.Views.Party && A.Views.Party.toast) A.Views.Party.toast(r.error, 'bad'); }
     };
     // v3.282.0: el ataque de la mascota también se tira con la cajita de dados
-    if (order === 'attack' && A.DiceTray) {
-      const info = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+    const info0 = A.Combat.petOrderInfo ? A.Combat.petOrderInfo() : null;
+    const act = info0 && (info0.orders || []).find((o) => o.id === order);
+    const hits = order === 'attack' || (act && ['strike', 'multi', 'bolt'].includes(act.act)); // v3.283.0: sus golpes también
+    if (hits && A.DiceTray) {
+      const info = info0;
       const pet = info && info.pet;
       const dmg = pet ? ((A.Combat.petStats && A.Combat.petStats(pet).damage) || pet.damage || '') : '';
       A.DiceTray.gate({ key: `pet:${key}`, who: 'pet', dice: dmg }, send);

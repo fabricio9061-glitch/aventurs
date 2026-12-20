@@ -361,7 +361,9 @@
       const ROLL = entry._rollMs != null ? entry._rollMs : DICE_ROLL_MS;
       // v3.282.0: el dado del medio es un D20 en 3D (js/views/dado3d.js); si no está, el dibujo de antes
       const d3 = !!(A.Dado3D && A.Dado3D.make);
-      const el = spawn(`fx-dice is-rolling is-${side} ${d3 ? 'is-3d' : ''}`, r.left + r.width / 2, r.top + r.height / 2,
+      // v3.283.0: si lo tiraste con la cajita, el dado ya está caído en el campo: acá solo va el cartel
+      const fromTray = ROLL < DICE_ROLL_MS;
+      const el = spawn(`fx-dice is-rolling is-${side} ${d3 ? 'is-3d' : ''} ${fromTray ? 'is-tray' : ''}`, r.left + r.width / 2, r.top + r.height / 2,
         `<div class="fx-dice-die">${d3 ? '<canvas class="fx-d3" aria-hidden="true"></canvas>' : D20_SVG}<span class="fx-dice-num">${1 + Math.floor(Math.random() * 20)}</span></div>
          <div class="fx-dice-caption"></div>`, ROLL + addMs + DICE_HOLD_MS + 400);
       if (!el) return;
