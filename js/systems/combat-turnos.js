@@ -164,6 +164,7 @@
             }
           }
           c.itemsTurn = 0;
+          c.acted = false; // v3.285.0: todavía no actuaste en este turno
           if (C.uncover) C.uncover(c, entity); // v3.243.0: Cubrirse dura hasta tu próximo turno
           playerTurnPassives(c, entity);
         } else if (cur.kind !== 'ally') {

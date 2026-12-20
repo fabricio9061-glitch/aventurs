@@ -35,3 +35,12 @@
   .combat-view.cb .cb-actions.cb-pet-orders { grid-template-columns: minmax(0, 1fr); }
   .combat-view.cb .cb-pet-end { justify-self: center; }
 }
+
+/* v3.285.0: tu héroe también tiene el botón Terminar turno (el turno no se termina solo) */
+.combat-view.cb .cb-actions.has-end { grid-template-columns: minmax(190px, 285px) minmax(0, max-content) auto; }
+.combat-view.cb .cb-actions.is-done .cb-turn-line small { display: block; margin-top: 3px; color: #c7bfb7; font-size: 10.5px; }
+.combat-view.cb .cb-actions.is-done .cb-pet-end:not(:disabled) { animation: cb-end-glow 1.6s ease-in-out infinite; }
+@keyframes cb-end-glow { 50% { filter: brightness(1.18); } }
+@media (max-width: 980px) {
+  .combat-view.cb .cb-actions.has-end { grid-template-columns: minmax(0, 1fr); }
+}

@@ -513,6 +513,8 @@
     playerUseItem,
     playerTame,
     playerFlee,
+    playerEndTurn: (...a) => C.playerEndTurn(...a), // v3.285.0
+    manualEnd: (on) => { C.MANUAL_END = !!on; }, // v3.285.0: lo pone la vista (los simuladores no)
     endCombatTamed,
     availableSpells,
     availableItems,
@@ -554,6 +556,20 @@
     _enemyDown: enemyDown, // v3.12: para las pruebas (estallido, dividirse)
     _enemyStrikeForTest: enemyStrike, _hurtPlayerForTest: hurtPlayer, // v3.13: para las pruebas (escuelas)
   };
+
+  // v3.285.0: después de actuar, solo objetos que no gastan el turno (y el botón Terminar turno)
+  for (const f of ['playerAttack', 'playerPowerAttack', 'playerTechnique', 'playerSpell', 'playerTame', 'playerFlee', 'playerCover']) {
+    const orig = A.Combat[f];
+    A.Combat[f] = function (...a) { const c = State().combat; if (c && c.acted && !c.result) return null; return orig.apply(this, a); };
+  }
+  {
+    const origUse = A.Combat.playerUseItem;
+    A.Combat.playerUseItem = function (itemId, ...a) {
+      const c = State().combat;
+      if (c && c.acted && !c.result && !freeItem(A.Data.getById('items', itemId))) return false;
+      return origUse.call(this, itemId, ...a);
+    };
+  }
 
   Object.assign(C, { grantRewards, onVictory, endCombatTamed, onDefeat, finish, addLog, hpSnapshot, availableSpells, availableItems, hitChanceVs });
 })(window.Aventurs);
