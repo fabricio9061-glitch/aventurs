@@ -2,6 +2,17 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.282.0
+
+- **Los dados de la pelea ahora son 3D y los tirás vos.** Cuando elegís Atacar (o Golpe fuerte, una técnica, un hechizo que pega, o Atacar de tu mascota), los dados aparecen en una **cajita abajo a la derecha**, donde está el botón Terminar turno: el de 20 para acertar y todos los del daño (si tu arma pega 2d6, salen los dos).
+  - **Mantené apretado el clic** sobre la cajita (o ESPACIO): agarrás los dados y tiemblan en la mano.
+  - **Soltá** y salen volando, rebotan y caen en lo que salió. Si no pegaste, los del daño quedan apagados.
+  - Tocar de nuevo el mismo botón (o su número) los tira enseguida.
+  - Cuando terminan de caer, la cajita se va y vuelve el botón Terminar turno.
+- Hay dados de 4, 6, 8, 10, 12 y 20 caras, como los de mesa.
+- **El dado grande del medio también es 3D**: el tuyo color hueso, el de las criaturas rojo. Si lo tiraste con la cajita, aparece ya caído (no se tira dos veces).
+- Las reglas no cambian: la tirada la hace el juego igual que antes, también en grupo.
+
 ## 3.281.0
 
 Anibal: "hay que equilibrar tanto héroes como criaturas y daños, defensa, todo como en D&D".

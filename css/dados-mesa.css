@@ -1,0 +1,64 @@
+/* ============================================================
+   v3.282.0: dados 3D en la pelea.
+   La cajita de dados abajo a la derecha (donde está Terminar turno)
+   y el dado grande del medio en 3D. Ver js/views/dados-mesa.js.
+   ============================================================ */
+
+/* La barra de abajo deja lugar a la derecha para la cajita */
+.combat-view.cb .cb-actions.has-tray { grid-template-columns: minmax(190px, 285px) minmax(0, max-content) auto; }
+.combat-view.cb .cb-actions.has-tray > .cb-pet-end { display: none; }
+.combat-view.cb .cb-actions.has-tray > .cb-dice-tray { grid-row: 1; grid-column: 3; }
+
+.cb-dice-tray { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.cb-dice-tray.is-new { animation: cdt-in .22s ease-out both; }
+@keyframes cdt-in { from { opacity: 0; transform: translateY(10px) scale(.96); } to { opacity: 1; transform: none; } }
+.cb-dice-tray.is-leaving { opacity: 0; transform: translateY(6px); transition: opacity .25s, transform .25s; }
+
+/* La cajita: madera por fuera, paño verde por dentro */
+.cdt-box {
+  position: relative; width: 268px; height: 96px; box-sizing: border-box; padding: 7px;
+  border-radius: 12px; cursor: grab; touch-action: none; user-select: none;
+  background: linear-gradient(160deg, #8a5a2c, #5a3516 55%, #432710);
+  box-shadow: inset 0 0 0 2px #2a170a, inset 0 2px 0 3px #b07a43, 0 6px 16px #000a, 0 0 0 1px #c9a46655;
+  outline: none;
+}
+.cdt-felt {
+  position: absolute; inset: 7px; border-radius: 7px;
+  background: radial-gradient(ellipse at 50% 35%, #2f6b45, #1b4229 70%, #133020);
+  box-shadow: inset 0 3px 8px #000b, inset 0 0 0 1px #0c1f14;
+}
+.cdt-dice {
+  position: relative; z-index: 1; height: 100%;
+  display: flex; align-items: center; justify-content: center; gap: 0;
+}
+.cdt-die { display: grid; place-items: center; margin: 0 -2px; transition: transform .18s; }
+.cdt-die canvas { display: block; }
+.cb-dice-tray.is-ready .cdt-box { animation: cdt-call 1.5s ease-in-out infinite; }
+@keyframes cdt-call { 50% { box-shadow: inset 0 0 0 2px #2a170a, inset 0 2px 0 3px #b07a43, 0 6px 16px #000a, 0 0 0 3px #ffd98a88, 0 0 18px #ffd98a55; } }
+.cdt-box:hover, .cdt-box:focus-visible { filter: brightness(1.1); }
+/* agarrados: se juntan en la mano */
+.cb-dice-tray.is-held .cdt-box { cursor: grabbing; animation: none; filter: brightness(1.08); }
+.cb-dice-tray.is-held .cdt-die { transform: scale(.9); }
+.cb-dice-tray.is-held .cdt-dice { gap: 0; }
+.cb-dice-tray.is-held .cdt-die + .cdt-die { margin-left: -14px; }
+.cb-dice-tray.is-thrown .cdt-box, .cb-dice-tray.is-landed .cdt-box { cursor: default; animation: none; }
+.cb-dice-tray.is-landed.is-hit .cdt-box { box-shadow: inset 0 0 0 2px #2a170a, inset 0 2px 0 3px #b07a43, 0 6px 16px #000a, 0 0 0 2px #8fdc5aaa, 0 0 16px #8fdc5a66; }
+.cb-dice-tray.is-landed.is-miss .cdt-box { box-shadow: inset 0 0 0 2px #2a170a, inset 0 2px 0 3px #b07a43, 0 6px 16px #000a, 0 0 0 2px #ff6a4a99; }
+
+.cdt-hint {
+  display: flex; flex-direction: column; align-items: center; line-height: 1.2; text-align: center;
+  font-size: 11px; color: #e0d7ce; pointer-events: none;
+}
+.cdt-hint b { font: 700 13px/1.2 var(--font-display); color: #ffe4ae; letter-spacing: .02em; }
+
+@media (max-width: 980px) {
+  .combat-view.cb .cb-actions.has-tray { grid-template-columns: minmax(0, 1fr); }
+  .combat-view.cb .cb-actions.has-tray > .cb-dice-tray { grid-row: auto; grid-column: 1; justify-self: center; }
+}
+@media (prefers-reduced-motion: reduce) { .cb-dice-tray.is-ready .cdt-box { animation: none; } }
+
+/* El dado grande del medio, en 3D */
+.fx-dice.is-3d .fx-dice-die { width: 96px; height: 96px; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.55)); }
+.fx-dice.is-3d .fx-dice-die canvas { display: block; }
+.fx-dice.is-3d .fx-dice-num { display: none; }
+.fx-dice.is-3d.is-rolling .fx-dice-die { animation: none; }
