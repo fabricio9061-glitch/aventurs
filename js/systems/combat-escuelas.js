@@ -407,7 +407,7 @@
     return true;
   }
 
-  /** Usa una poción, comida o pergamino (gasta el turno). Devuelve true si se usó. v3.2: on = a quién. */
+  /** Usa una poción, comida o pergamino (no gasta el turno, hasta 3; el de escape te saca de la pelea). Devuelve true si se usó. v3.2: on = a quién. */
   function playerUseItem(itemId, on) {
     const c = State().combat;
     if (!c || c.result) return false;
@@ -422,7 +422,7 @@
     if (!A.ItemFx) return false;
     const ally = on && on !== 'self' && on !== 'player' ? allyTarget(on) : null;
     if (on && on !== 'self' && on !== 'player' && !ally) return false;
-    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno)
+    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3 por turno) · v3.269.0: los pergaminos tampoco
     const free = freeItem(item);
     if (free && (c.itemsTurn || 0) >= FREE_ITEMS) {
       addLog(c, 'system', { text: `Ya usaste ${FREE_ITEMS} objetos en este turno: ahora atacá, lanzá un hechizo o huí.`, fx: { kind: 'note' } });

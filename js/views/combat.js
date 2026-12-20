@@ -1302,7 +1302,7 @@
           ${btn('item', icon('potion', 32), 'Objeto', {
             disabled: off || items.length === 0,
             // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3)
-            title: items.length === 0 ? 'No tenés pociones ni comida' : 'Pociones, comida y hierbas no gastan tu turno (hasta 3). Los pergaminos sí.',
+            title: items.length === 0 ? 'No tenés pociones, comida ni pergaminos' : 'Pociones, comida, hierbas y pergaminos no gastan tu turno (hasta 3).',
             hint: items.length ? `${items.length} a mano` : 'nada a mano',
             hint2: items.length && A.Combat.itemsLeft ? (A.Combat.itemsLeft() < 3 ? `Quedan ${A.Combat.itemsLeft()} este turno` : 'No gasta el turno') : '',
           })}

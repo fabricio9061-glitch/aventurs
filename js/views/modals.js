@@ -557,7 +557,7 @@
 
         <h3>Equipo y objetos</h3>
         <p>Llevás un arma, una armadura, un <b>accesorio</b> (anillos, amuletos, botas, capas: cada uno con un efecto propio) y una mochila. Todo tiene <b>rareza</b>: común, poco común, raro, épico y legendario; mientras más rara, más cuesta y menos se encuentra. Lo que vendés te lo pagan a la mitad de su precio.</p>
-        <p>Las pociones curan o te dan una mejora por unos turnos. Los <b>pergaminos</b> los puede usar cualquiera, una sola vez y en combate: dañan, paralizan, maldicen o te protegen, y no fallan; muchos se pueden aprender como hechizo. En tu turno podés usar <b>hasta 3 pociones, comidas o hierbas sin perderlo</b>; un pergamino, en cambio, gasta el turno. Si una misión te pide algo que sueltan las criaturas, mientras te falte lo vas a encontrar más seguido.</p>
+        <p>Las pociones curan o te dan una mejora por unos turnos. Los <b>pergaminos</b> los puede usar cualquiera, una sola vez y en combate: dañan, paralizan, maldicen o te protegen, y no fallan; muchos se pueden aprender como hechizo. En tu turno podés usar <b>hasta 3 pociones, comidas, hierbas o pergaminos sin perderlo</b>. Si una misión te pide algo que sueltan las criaturas, mientras te falte lo vas a encontrar más seguido.</p>
 
         <h3>Explorar</h3>
         <p>Cada vez que explorás pasa algo: aparece una criatura (y elegís cómo encararla) o te toca una escena con dos o tres caminos. Explorar hace pasar el tiempo y da hambre.</p>
@@ -1389,14 +1389,14 @@
       { title: 'Pociones y comida', list: items.filter((s) => { const d = A.Data.getById('items', s.itemId); return d && d.subtype !== 'scroll'; }) },
       { title: 'Pergaminos', list: items.filter((s) => { const d = A.Data.getById('items', s.itemId); return d && d.subtype === 'scroll'; }) },
     ].filter((g) => g.list.length);
-    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3); los pergaminos, sí
+    // v3.3: pociones, comida y hierbas no gastan el turno (hasta 3) · v3.269.0: los pergaminos tampoco
     const left = A.Combat.itemsLeft ? A.Combat.itemsLeft() : 3;
     const free = (d) => (A.Combat.freeItem ? A.Combat.freeItem(d) : false);
     const body = `
       <div class="combat-item-modal">
         <p class="combat-item-rule ${left ? '' : 'is-out'}">${left
-          ? `Pociones, comida y hierbas no gastan tu turno: podés usar ${left === 3 ? 'hasta 3' : `${left} más`} en este turno. Los pergaminos sí lo gastan.`
-          : 'Ya usaste 3 objetos en este turno: ahora atacá, lanzá un hechizo o huí. Los pergaminos todavía se pueden usar (gastan el turno).'}</p>
+          ? `Pociones, comida, hierbas y pergaminos no gastan tu turno: podés usar ${left === 3 ? 'hasta 3' : `${left} más`} en este turno.`
+          : 'Ya usaste 3 objetos en este turno: ahora atacá, lanzá un hechizo o huí.'}</p>
         ${groups.map((g) => `
           ${groups.length > 1 ? `<div class="combat-item-group dim">${g.title}</div>` : ''}
           <div class="combat-item-list">

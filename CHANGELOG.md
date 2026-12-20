@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.269.0
+
+Anibal: "Ningun pergamino deberia agotar el turno".
+
+- **Los pergaminos ya no gastan tu turno.** Funcionan como las pociones: los rompés y seguís pudiendo atacar o lanzar un hechizo. Cuentan dentro de los 3 objetos por turno.
+- El Pergamino de escape te sigue sacando de la pelea como siempre.
+
 ## 3.268.0
 
 Anibal: "no me gusta que cuando termina la batalla aparezca eso abajo y si morí por qué me sigue atacando la hidra" (y que sea un arreglo general, no solo la hidra).

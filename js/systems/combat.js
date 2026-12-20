@@ -83,7 +83,7 @@
 
   // v3.3: en tu turno podés usar hasta 3 pociones, comidas o hierbas sin perderlo
   const FREE_ITEMS = 3;
-  function freeItem(item) { return !!item && (item.subtype === 'potion' || item.subtype === 'food'); }
+  function freeItem(item) { return !!item && (item.subtype === 'potion' || item.subtype === 'food' || item.subtype === 'scroll'); } // v3.269.0: los pergaminos tampoco gastan el turno (pedido de Anibal)
 
   function hidOf(h) { return A.State.hidOf(h); }
   function ctxHid() { return hidOf(State().player); }
