@@ -172,7 +172,7 @@
 
     // v3.50.1: mientras el golpe no llegó, las chapitas (veneno, aturdido, −DEF...) son las de antes
     const efSnap = busy && shown.length ? shown[shown.length - 1]._ef || null : null;
-    // v3.274.0: con la crónica escondida (cajón cerrado) no se vuelve a armar: crecía con cada ronda
+    // v3.275.0: con la crónica escondida (cajón cerrado) no se vuelve a armar: crecía con cada ronda
     // y se rehacía entera en cada golpe aunque nadie la viera. Se arma al abrirla.
     const logHidden = layout === 'arena' && lastHtml.loglist != null && drawerMode() && !logOpen;
     const secs = withShownEffects(c, efSnap, () => ({
@@ -217,7 +217,7 @@
         } else if (k === 'loglist') {
           const stick = old.scrollTop + old.clientHeight >= old.scrollHeight - 40;
           const prevTop = old.scrollTop;
-          // v3.274.0: solo se cambian las rondas nuevas o que cambiaron (antes se rehacía toda la crónica)
+          // v3.275.0: solo se cambian las rondas nuevas o que cambiaron (antes se rehacía toda la crónica)
           patchList(old, fresh);
           old.scrollTop = stick ? old.scrollHeight : prevTop;
         } else {
@@ -235,7 +235,7 @@
     const fitKey = `${c.id}|${window.innerWidth}x${window.innerHeight}|${logOpen}|${unitCount(c)}|${crowdedFor}`;
     const shapeChanged = fitKey !== lastFitKey || !root;
     lastFitKey = fitKey;
-    // v3.274.0: si cambió solo lo de adentro (vida, textos), se mide una sola vez antes del próximo cuadro
+    // v3.275.0: si cambió solo lo de adentro (vida, textos), se mide una sola vez antes del próximo cuadro
     // (en un turno de criaturas se dibuja muchas veces seguidas y cada medida obligaba a recalcular todo)
     if (shapeChanged) { cancelFit(); refitView(c, shown); }
     else if (changedAny) queueFit(c, shown);
@@ -249,7 +249,7 @@
     if (ready) maybeRunQueued();
   }
 
-  /** v3.274.0: mide la arena (tarjetas, dibujos, crónica al costado o abajo). */
+  /** v3.275.0: mide la arena (tarjetas, dibujos, crónica al costado o abajo). */
   function refitView(c, shown) {
     const view = mainEl && mainEl.querySelector('.combat-view.cb.is-arena');
     if (!view) return;
@@ -435,7 +435,7 @@
     old.__html = fresh.outerHTML;
     return true;
   }
-  /** v3.274.0: la crónica: deja las rondas que no cambiaron, cambia las otras y agrega las nuevas. */
+  /** v3.275.0: la crónica: deja las rondas que no cambiaron, cambia las otras y agrega las nuevas. */
   function patchList(old, fresh) {
     const olds = [...old.children];
     const frs = [...fresh.children];
@@ -1746,7 +1746,7 @@
     }
     const out = [];
     if (intro.length) out.push(storyHtml(intro, { ...opts, combat: c }));
-    // v3.274.0: una ronda que ya terminó no cambia: se arma una vez y se guarda (antes se armaban todas en cada golpe)
+    // v3.275.0: una ronda que ya terminó no cambia: se arma una vez y se guarda (antes se armaban todas en cada golpe)
     const cache = opts.cache && c ? roundCacheFor(c, opts) : null;
     rounds.forEach((r, i) => {
       const end = (rounds[i + 1] && rounds[i + 1].head._hp) || (r.items.length ? r.items[r.items.length - 1]._hp : null) || r.head._hp;

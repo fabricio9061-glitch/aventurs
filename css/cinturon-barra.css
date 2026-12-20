@@ -32,7 +32,7 @@
   font: 600 11px/1.15 var(--font); text-align: left; cursor: pointer;
 }
 .combat-view.cb .cbb-tg b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-/* v3.274.0: la barra de vida de cada uno entra en su cuadro (la regla de la línea de turno, de 100 px, le ganaba) */
+/* v3.275.0: la barra de vida de cada uno entra en su cuadro (la regla de la línea de turno, de 100 px, le ganaba) */
 .combat-view.cb .cbb-tg .cbt-hp, .combat-view.cb .cb-belt .cb-turn-line .cbb-tg .cbt-hp { display: block; width: 100%; min-width: 0; height: 10px; }
 .combat-view.cb .cbb-tg .cbt-hp b, .combat-view.cb .cb-belt .cb-turn-line .cbb-tg .cbt-hp b { font-size: 8.5px; line-height: 10px; }
 .combat-view.cb .cbb-tg:hover:not([disabled]) { border-color: #ffe39a; background: #3a2615; }

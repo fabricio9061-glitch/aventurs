@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.274.0
+## 3.275.0
 
 Anibal: "hay lag en las batallas", "mientras más turnos más lento el combate" y "bug en la barra".
 
