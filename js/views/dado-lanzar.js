@@ -57,7 +57,7 @@
     const root = document.createElement('div');
     root.className = 'dthrow';
     root.innerHTML = `
-      ${o.header ? `<div class="dt-head"><b>${esc(o.header.label || 'Tirada')}</b><span>${o.header.bonus != null ? `<em class="${o.header.bonus < 0 ? 'is-neg' : ''}">${o.header.bonus < 0 ? '−' : '+'}${Math.abs(o.header.bonus)}</em> · ` : ''}${esc(o.header.dcLabel || 'DC')} ${o.header.dc != null ? o.header.dc : '?'}</span></div>` : ''}
+      ${o.header ? `<div class="dt-head"><b>${esc(o.header.label || 'Tirada')}</b><span>${o.header.note ? esc(o.header.note) : `${o.header.bonus != null ? `<em class="${o.header.bonus < 0 ? 'is-neg' : ''}">${o.header.bonus < 0 ? '−' : '+'}${Math.abs(o.header.bonus)}</em> · ` : ''}${esc(o.header.dcLabel || 'DC')} ${o.header.dc != null ? o.header.dc : '?'}`}</span></div>` : ''}
       <div class="dt-hint">${esc(o.hint || 'Arrastrá para tirar')}</div>
       <div class="dt-count" hidden><div class="dt-cl"><div class="dt-chead"></div><b class="dt-num"></b><span class="dt-math"></span><span class="dt-verdict"></span><span class="dt-dmg"></span></div><div class="dt-rows"></div></div>`;
     document.body.appendChild(root);

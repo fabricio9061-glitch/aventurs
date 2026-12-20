@@ -19,6 +19,10 @@
    salió. El dado grande del medio ya no vuelve a rodar: aparece caído.
 
      A.DiceTray.gate({ key, dice: '2d6+5', who: 'hero'|'pet' }, go)
+     v3.296.0 (Anibal: todas las habilidades piden dos clicks, también Encantar):
+       spec.save   -> la habilidad no pega: la criatura tira para resistir y ese es el dado que tirás
+       spec.noRoll -> no hay tirada (curas, mejoras): tirás igual y al caer dice "¡Listo!"
+       spec.label  -> el nombre que sale arriba
      A.DiceTray.mount(view, ready)   -> después de cada dibujo de la pelea
      A.DiceTray.claim(entry)         -> la usa combat-fx: ¿esta tirada salió de la cajita?
    ============================================================ */
@@ -122,6 +126,8 @@
     try {
       const t = A.Combat.getTarget ? A.Combat.getTarget() : null;
       const dc = t && A.Combat.enemyStats ? A.Combat.enemyStats(t).defense : null;
+      if (spec.save) return { label: spec.label || 'Tirada', bonus: null, dc: 11, dcLabel: 'DC resistir' };
+      if (spec.noRoll) return { label: spec.label || 'Tirada', note: 'Siempre funciona' };
       if (spec.who === 'pet') {
         const pet = A.State.player && A.State.player.pet;
         const b = pet && A.Combat.petStats ? A.Combat.petStats(pet).attack : null;
@@ -187,7 +193,7 @@
     mine.logFrom = c0 && c0.log ? c0.log.length : 0;
     try { go(); } catch (e) { console.error('[dados]', e); settle(null); }
     // si el dado grande no la pidió (algunas habilidades), se busca en la crónica
-    setTimeout(() => { if (st === mine && !mine.entry) settleFromLog(); }, 700);
+    setTimeout(() => { if (st === mine && !mine.entry) { if (mine.spec.noRoll) settleDone(); else { settleFromLog(); if (st === mine && !mine.entry && mine.spec.save) settleDone(); } } }, 700);
   }
 
   // ---------- Al campo, como en el Monopoly ----------
@@ -269,10 +275,22 @@
   }
 
   /** combat-fx pregunta, antes de mostrar un dado de 20: ¿es el que acabás de tirar? */
+  /** ¿Esta tirada de la crónica es la que espera la cajita? */
+  function mineEntry(x) {
+    if (!st || !x || st.spec.noRoll) return false;
+    if (st.spec.save) return !!(x.fx && x.fx.kind === 'save' && x.fx.foe && x.roll != null);
+    return (x.roll != null || Array.isArray(x.rolled)) && !String((x.fx && x.fx.actor) || '').startsWith('enemy');
+  }
+  /** v3.296.0: habilidad sin tirada (cura, mejora): los dados caen y dice que salió. */
+  function settleDone() {
+    if (!st || st.entry) return;
+    st.entry = { done: true };
+    if (st.dt) { st.phase = 'landed'; clearTimeout(st.timer); st.dt.land({ roll: null, ok: true, faces: [], verdict: '¡Listo!', rows: [] }); return; }
+    settle(null);
+  }
   function claim(entry) {
     if (!st || st.phase !== 'thrown' || st.entry || !entry || entry.roll == null) return false;
-    const actor = entry.fx && String(entry.fx.actor || '');
-    if (actor && actor.startsWith('enemy')) return false;
+    if (!mineEntry(entry)) return false;
     st.entry = entry;
     if (st.dt) { entry._thrown = true; settle(entry); return true; } // v3.286.0: la cuenta la hace el dado del campo
     // un instante en el aire, y caen (la tirada ya está hecha)
@@ -285,7 +303,7 @@
     if (!st || st.entry) return;
     const c = A.State.combat;
     const log = (c && c.log) || [];
-    const e = log.slice(st.logFrom || 0).find((x) => x && (x.roll != null || Array.isArray(x.rolled)) && !String((x.fx && x.fx.actor) || '').startsWith('enemy'));
+    const e = log.slice(st.logFrom || 0).find(mineEntry);
     if (!e) return;
     st.entry = e;
     settle(e);
@@ -294,10 +312,13 @@
   /** Cuánto falta para que caigan (el dado grande del medio espera esto). */
   function landWait() { return st && st.dt && A.DiceThrow ? A.DiceThrow.landWait() : FLY_MS + LAND_MS + 150; }
 
-  function hitOf(entry) { return entry && (entry.result === 'hit' || entry.result === 'crit'); }
+  function foeSaveOf(entry) { return !!(entry && entry.fx && entry.fx.kind === 'save' && entry.fx.foe); }
+  // v3.296.0: si la criatura tira para resistir, te sale bien cuando no lo resiste
+  function hitOf(entry) { return entry && (foeSaveOf(entry) ? entry.result === 'miss' : entry.result === 'hit' || entry.result === 'crit'); }
 
   function verdictFor(e) {
     if (!e) return '';
+    if (foeSaveOf(e)) return e.result === 'hit' ? 'Lo resiste' : '¡No lo resiste!';
     if (e.fx && e.fx.kind === 'save') return e.result === 'hit' ? '¡Resistís!' : 'No resistís';
     if (e.roll == null) return e.dmg != null || Array.isArray(e.rolled) ? 'Daño' : '';
     if (e.result === 'crit') return '¡Crítico!';

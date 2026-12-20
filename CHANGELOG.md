@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.296.0
+- Todas las habilidades se lanzan igual: tocás el botón y después tirás el dado. Antes Encantar (y las curas y mejoras) salían con un solo click.
+- En Encantar y las demás que la criatura puede resistir, el dado que tirás es el de la criatura: arriba dice "DC resistir 11" y abajo si lo resiste o no.
+- Las curas y mejoras que no se resisten dicen "Siempre funciona" y al caer el dado, "¡Listo!".
+
 ## 3.294.0
 
 Anibal: "lancé un hechizo y volvió a desaparecer la tarjeta", "el problema es cuando ataco yo".
