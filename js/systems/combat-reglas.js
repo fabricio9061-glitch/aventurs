@@ -14,7 +14,8 @@
   function P(...a) { return C.P(...a); }
   function fxKey(...a) { return C.fxKey(...a); }
   function enemyDown(...a) { return C.enemyDown(...a); }
-  function hittableEnemies(...a) { return C.hittableEnemies(...a); }
+  // v3.272.0: encantado: ni con ataques a todos le pegás al que te encantó
+  function hittableEnemies() { const p = C.State().player; return C.hittableEnemies().filter((e) => !(C.charmedBy && C.charmedBy(p, e))); }
   function petKnockedOut(...a) { return C.petKnockedOut(...a); }
   function addLog(...a) { return C.addLog(...a); }
 
@@ -245,6 +246,11 @@
     if (ef && target.instanceId && HOLD_ON_ENEMY.includes(type)) ef.fresh = true;
     // v3.52: qué habilidad lo puso (para que se vea distinto: dormido, encantado, de piedra...)
     if (ef) ef.look = opts.look || (opts.source && opts.source !== 'unknown' ? opts.source : ef.look);
+    // v3.272.0: a una criatura encantada se le anota quién la encantó (no le va a poder hacer daño)
+    if (ef && type === 'charm' && target.instanceId && C.charmerNow) {
+      const key = opts.by || C.charmerNow(State().combat);
+      ef.by = (ef.by || []).includes(key) ? ef.by : (ef.by || []).concat(key);
+    }
     return true;
   }
   const HOLD_ON_ENEMY = ['prone', 'blind', 'fear', 'grab', 'curse', 'corrode', 'weak', 'shred', 'cold', 'exposed', 'silence', 'noheal'];

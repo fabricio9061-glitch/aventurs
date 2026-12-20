@@ -28,7 +28,8 @@
   function enemyDown(...a) { return C.enemyDown(...a); }
   function getTarget(...a) { return C.getTarget(...a); }
   function aliveEnemies(...a) { return C.aliveEnemies(...a); }
-  function hittableEnemies(...a) { return C.hittableEnemies(...a); }
+  // v3.272.0: encantado: ni con ataques a todos le pegás al que te encantó
+  function hittableEnemies() { const p = C.State().player; return C.hittableEnemies().filter((e) => !(C.charmedBy && C.charmedBy(p, e))); }
   function othersStanding(...a) { return C.othersStanding(...a); }
   function leaveFight(...a) { return C.leaveFight(...a); }
   function everyoneFlees(...a) { return C.everyoneFlees(...a); }
