@@ -143,7 +143,9 @@
       parseDice(st.spec.dice).forEach((n) => list.push({ sides: n }));
       if (!list.length) list.push({ sides: 20, main: true });
       st.dt = A.DiceThrow.start({
-        area: () => document.querySelector('.combat-view .cb-arena'),
+        // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan dentro de la cajita
+        area: () => (st && st.el && st.el.isConnected && st.el.querySelector('.cdt-box')) || document.querySelector('.combat-view .cdt-box'),
+        compact: true,
         dice: list,
         at: { x: box.left + box.width / 2, y: box.top + box.height / 2 },
         held: true,
@@ -166,7 +168,7 @@
     st.el.classList.remove('is-held');
     st.el.classList.add('is-thrown');
     const hint = st.el.querySelector('.cdt-hint');
-    if (hint) hint.innerHTML = '<b>¡Al campo!</b><span>Los dados están rodando</span>';
+    if (hint) hint.innerHTML = '<b>¡Rodando!</b><span>Mirá lo que sale</span>';
     if (st.dt) st.dt.release(); else throwToTable();
     if (A.Sound && A.Sound.scene) A.Sound.scene('dice');
     const go = st.go;

@@ -358,12 +358,6 @@
     const fx = entry.fx || {};
     const enemy = String(fx.actor || '').startsWith('enemy');
     const ar = arena.getBoundingClientRect();
-    const card = fx.actor ? findEl(fx.actor) : null;
-    const cr = card ? card.getBoundingClientRect() : null;
-    const from = cr ? { x: cr.left + cr.width / 2, y: Math.min(ar.bottom - 60, cr.top + cr.height / 2) } : { x: enemy ? ar.right - 80 : ar.left + 80, y: ar.bottom - 80 };
-    const to = { x: ar.left + ar.width * (0.4 + Math.random() * 0.2), y: ar.top + ar.height * 0.42 };
-    const l = Math.hypot(to.x - from.x, to.y - from.y) || 1;
-    const sp = 1300 + Math.random() * 500;
     const ok = entry.result === 'hit' || entry.result === 'crit';
     const faces = [];
     if (Array.isArray(entry.rolled) && ok) for (const g of entry.rolled) if (Array.isArray(g.f)) g.f.forEach((f) => faces.push({ s: g.s, f }));
@@ -381,10 +375,21 @@
     const who = save && fx.foe ? 'Resiste' : save ? 'Resistir' : fx.kind === 'flee' ? 'Huir' : fx.kind === 'tame' ? 'Domar' : (entry.actor || (enemy ? 'La criatura' : 'Tirada'));
     const dcLabel = entry.vsLabel === 'defensa' ? 'Defensa' : 'DC';
     const sum = faces.reduce((t, x) => t + x.f, 0);
+    // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): ruedan en una cajita abajo a la derecha, donde está la tuya
+    const felt = () => {
+      const box = document.querySelector('.combat-view .cdt-box');
+      if (box) return box.getBoundingClientRect();
+      const sec = root && root.querySelector('.cb-actions');
+      const sr = sec ? sec.getBoundingClientRect() : { right: ar.right, top: ar.bottom - 110, height: 100 };
+      const h = 96, w = 268;
+      return { left: sr.right - w - 12, top: sr.top + Math.max(0, (sr.height - h) / 2), width: w, height: h };
+    };
+    const fr = felt();
+    const dir = Math.random() < 0.5 ? -1 : 1;
     A.DiceThrow.start({
-      area: () => (root && root.querySelector('.cb-arena')) || arena,
-      dice, at: from, auto: true, enemy, quick: !!entry._quick,
-      velocity: { x: (to.x - from.x) / l * sp, y: (to.y - from.y) / l * sp },
+      felt, compact: true,
+      dice, at: { x: fr.left + fr.width / 2 - dir * fr.width * 0.3, y: fr.top + fr.height / 2 }, auto: true, enemy, quick: !!entry._quick,
+      velocity: { x: dir * (700 + Math.random() * 400), y: (Math.random() - 0.5) * 300 },
       header: { label: who, bonus: entry.bonus || 0, dc: entry.vs, dcLabel },
       hint: '',
       result: {

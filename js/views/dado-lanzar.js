@@ -48,8 +48,8 @@
   function landWait(quick) { const T = quick ? QUICK : FULL; return T.max - 250 + T.settle + T.count - 200; }
 
   function start(o) {
-    if (!A.Dado3D || !o || !o.area) return null;
-    if (typeof o.area !== 'function' && !o.area.isConnected) return null;
+    if (!A.Dado3D || !o || (!o.area && !o.felt)) return null;
+    if (o.area && typeof o.area !== 'function' && !o.area.isConnected) return null;
     const T = o.quick ? QUICK : FULL;
     // una tirada que sale sola no te saca los dados de la mano: solo reemplaza a otra que salió sola
     for (const old of live.slice()) if (old.auto || !o.auto) old.close(true);
@@ -61,6 +61,19 @@
       <div class="dt-hint">${esc(o.hint || 'Arrastrá para tirar')}</div>
       <div class="dt-count" hidden><b class="dt-num"></b><span class="dt-math"></span><span class="dt-verdict"></span><span class="dt-dmg"></span></div>`;
     document.body.appendChild(root);
+    // v3.288.0 (Anibal: "¿y si mejor quedan en su cajita?"): en la pelea ruedan dentro de la cajita de abajo.
+    // o.felt(): el lugar de la cajita (si no hay una de verdad, se dibuja un paño ahí mismo)
+    const C = !!o.compact;
+    if (C) root.classList.add('is-compact');
+    let feltEl = null;
+    if (o.felt) {
+      feltEl = document.createElement('div');
+      feltEl.className = 'dt-felt';
+      root.insertBefore(feltEl, root.firstChild);
+      const fr = o.felt();
+      if (fr) Object.assign(feltEl.style, { left: `${fr.left}px`, top: `${fr.top}px`, width: `${fr.width}px`, height: `${fr.height}px` });
+      if (!o.area) o.area = feltEl;
+    }
     // el área puede cambiar (la escena se vuelve a dibujar al elegir): se busca cada vez y se guarda la última buena
     let lastRect = null;
     const ar = () => {
@@ -75,7 +88,7 @@
     const count = root.querySelector('.dt-count');
     const placeUi = () => {
       const r = ar();
-      if (head) { head.style.left = `${r.left + r.width / 2}px`; head.style.top = `${r.top + 10}px`; }
+      if (head) { head.style.left = `${r.left + r.width / 2}px`; head.style.top = `${C ? r.top - 6 : r.top + 10}px`; if (C) keepIn(head); }
       hint.style.left = `${r.left + r.width / 2}px`; hint.style.top = `${r.top + r.height - 34}px`;
     };
     placeUi();
@@ -83,6 +96,8 @@
     const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 7);
     if (!list.some((d) => d.main)) list[0].main = true;
     const startAt = o.at || { x: r0.left + r0.width / 2, y: r0.top + r0.height * 0.62 };
+    // en la cajita los dados son chicos (entran todos); en la escena, grandes
+    const rollScale = C ? Math.min(ROLL_SCALE, (r0.height * 0.7) / SIZE) : ROLL_SCALE;
     const dice = list.map((d, i) => {
       const wrap = document.createElement('span');
       wrap.className = `dt-die ${d.main ? 'is-main' : 'is-dmg'}`;
@@ -91,8 +106,8 @@
       root.appendChild(wrap);
       const die = A.Dado3D.make(cv, { sides: d.sides, size: SIZE, restTone: o.enemy ? 'enemy' : d.main ? 'base' : 'dmg' });
       const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-      const off = { x: k * SIZE * ROLL_SCALE * 0.78, y: i ? SIZE * 0.1 : 0 };
-      const x = { d, wrap, die, off, x: startAt.x + off.x, y: startAt.y + off.y, vx: 0, vy: 0, scale: d.main ? ROLL_SCALE : ROLL_SCALE * 0.8 };
+      const off = { x: k * SIZE * rollScale * 0.78, y: i && !C ? SIZE * 0.1 : 0 };
+      const x = { d, wrap, die, off, x: startAt.x + off.x, y: startAt.y + off.y, vx: 0, vy: 0, scale: d.main ? rollScale : rollScale * 0.8 };
       die.idle();
       return x;
     });
@@ -195,7 +210,7 @@
             if (x.entered) {
               if (x.x < r.left + rad) { x.x = r.left + rad; x.vx = Math.abs(x.vx) * 0.62; }
               if (x.x > r.right - rad) { x.x = r.right - rad; x.vx = -Math.abs(x.vx) * 0.62; }
-              if (x.y < r.top + rad + 30) { x.y = r.top + rad + 30; x.vy = Math.abs(x.vy) * 0.62; }
+              if (x.y < r.top + rad + (C ? 0 : 30)) { x.y = r.top + rad + (C ? 0 : 30); x.vy = Math.abs(x.vy) * 0.62; }
               if (x.y > r.bottom - rad) { x.y = r.bottom - rad; x.vy = -Math.abs(x.vy) * 0.62; }
             }
           }
@@ -241,32 +256,53 @@
         const f = faces.find((y) => y && y.s === x.d.sides) || faces[i];
         if (f) faces.splice(faces.indexOf(f), 1);
         const n = f ? f.f : 1 + Math.floor(Math.random() * x.d.sides);
-        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: T.settle, drop: 0, turns: 1, flat: true });
+        x.die.land(n, { tone: res.dmgDim ? 'dim' : undefined, ms: T.settle, drop: 0, turns: 1 }); // los de daño, un poco de costado (de frente el de 6 parecía un cuadrado)
       });
       const n = res.roll != null ? res.roll : 1 + Math.floor(Math.random() * 20);
       const tone = res.roll == null ? 'dim' : n === 20 ? 'crit' : n === 1 ? 'fumble' : undefined;
       if (main) main.die.land(n, { tone, ms: T.settle, drop: 0, turns: 1, flat: true });
       // se acercan: el de 20 grande en el medio, los de daño a los costados
-      const cx = r.left + r.width / 2, cy = r.top + r.height * 0.48;
-      const big = Math.min(1, (r.height * 0.62) / SIZE);
+      const cx = r.left + r.width / 2, cy = r.top + r.height * (C ? 0.5 : 0.48);
+      // en la cajita no se acercan: quedan en fila adentro, el de 20 un poco más grande
+      const big = C ? Math.min(1, (r.height * 0.84) / SIZE) : Math.min(1, (r.height * 0.62) / SIZE);
       const order = main ? [main].concat(rest) : rest;
       order.forEach((x, i) => {
         x.wrap.classList.add('is-zoom');
         const k = Math.ceil(i / 2) * (i % 2 ? 1 : -1);
-        const sc = x === main ? big : big * 0.62;
-        x.scale = sc;
-        x.x = cx + (x === main ? 0 : k * (SIZE * big * 0.5 + SIZE * sc * 0.55 + (Math.abs(k) - 1) * SIZE * sc * 0.95));
-        x.y = cy + (x === main ? 0 : SIZE * big * 0.12);
+        let sc = x === main ? big : big * 0.62;
+        if (C) {
+          // todos en fila dentro de la cajita
+          const n = order.length;
+          const room = r.width - 16;
+          const want = SIZE * big * 0.8 + (n - 1) * SIZE * big * 0.62 * 0.8;
+          const fit = Math.min(1, room / want);
+          const mainW = SIZE * big * 0.8 * fit, smallW = SIZE * big * 0.62 * 0.8 * fit;
+          const total = mainW + (n - 1) * smallW;
+          sc = (x === main ? big : big * 0.62) * fit;
+          const left = cx - total / 2;
+          x.x = x === main ? left + mainW / 2 : left + mainW + (order.indexOf(x) - 1) * smallW + smallW / 2;
+          x.y = cy;
+          x.scale = sc;
+        } else {
+          x.scale = sc;
+          x.x = cx + (x === main ? 0 : k * (SIZE * big * 0.5 + SIZE * sc * 0.55 + (Math.abs(k) - 1) * SIZE * sc * 0.95));
+          x.y = cy + (x === main ? 0 : SIZE * big * 0.12);
+        }
         put(x);
       });
       // la cuenta, abajo del dado
       const num = count.querySelector('.dt-num');
       const ver = count.querySelector('.dt-verdict');
       const dmg = count.querySelector('.dt-dmg');
-      count.style.left = `${cx}px`; count.style.top = `${cy + SIZE * big * 0.5 + 6}px`;
+      if (C) {
+        // la cuenta, arriba de la cajita (abajo del cartel de quién tira)
+        count.style.left = `${cx}px`; count.style.top = `${r.top - (head ? head.offsetHeight + 10 : 6)}px`;
+        count.classList.add('is-above');
+      } else { count.style.left = `${cx}px`; count.style.top = `${cy + SIZE * big * 0.5 + 6}px`; }
       setTimeout(() => {
         if (t.done) return;
         count.hidden = false;
+        keepIn(count);
         num.textContent = res.roll != null ? String(n) : '';
         num.className = `dt-num ${tone ? `is-${tone}` : ''} is-pop`;
         if (res.roll == null) ver.textContent = res.verdict || '';
@@ -284,6 +320,7 @@
           }
           ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
           if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
+          keepIn(count);
           setTimeout(() => close(), T.hold);
         };
         if (res.roll != null && bonus) {
@@ -358,6 +395,17 @@
       if (o.result) land(o.result);
     }
     return t;
+  }
+
+  /** Que no se salga de la pantalla por los costados (la cajita está pegada a la derecha). */
+  function keepIn(el) {
+    if (!el || !el.isConnected) return;
+    el.style.marginLeft = '0px';
+    const r = el.getBoundingClientRect();
+    let dx = 0;
+    if (r.right > innerWidth - 8) dx = innerWidth - 8 - r.right;
+    if (r.left + dx < 8) dx = 8 - r.left;
+    el.style.marginLeft = `${Math.round(dx)}px`;
   }
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
