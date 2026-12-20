@@ -543,7 +543,7 @@
   // v3.106.0: el índice (boceto A que eligió Anibal) para Comprar, Vender y los talleres.
   // A la izquierda las secciones, en el medio la lista en una sola columna (nombres enteros) y
   // a la derecha la ficha. En los talleres, primero "Listos" (lo que ya podés hacer con tu
-  // mochila, como un libro de recetas) y "Casi" (te falta un material).
+  // mochila, como un libro de recetas) y "Casi" (ya tenés algún material).
   // ============================================================
   const VERDICT_IC = { better: ['arrow-up', 'Mejor que lo tuyo'], worse: ['arrow-down', 'Peor que lo tuyo'], blocked: ['lock', 'No lo podés usar'], equipped: ['check', 'Lo tenés puesto'] };
   function verdictIc(v) {
@@ -908,12 +908,20 @@
       </div>`;
   }
 
-  /** "Casi": te falta un solo material y ya tenés algo de la receta. v3.247.1: antes una receta de un
-   *  solo material contaba aunque no tuvieras nada (salían en "Casi" cosas sin ningún material). */
+  /** "Casi": ya tenés algo de la receta pero todavía no alcanza. v3.274.0, Anibal: "en Casi deberían
+   *  salir los objetos que se pueden craftear con lo que tienes en el inventario" (antes solo salían las
+   *  que te faltaban por un material, y casi siempre quedaba vacío). Se ordenan por lo que falta. */
   function isNear(r) {
-    const ings = r.ingredients || [];
-    const missing = ings.filter((ing) => haveOf(ing.itemId) < ing.qty).length;
-    return missing === 1 && ings.some((ing) => haveOf(ing.itemId) > 0);
+    return (r.ingredients || []).some((ing) => haveOf(ing.itemId) > 0);
+  }
+  /** Cuánto te falta (para ordenar "Casi"): primero materiales que faltan, después unidades. */
+  function missScore(r) {
+    let mats = 0, units = 0;
+    (r.ingredients || []).forEach((ing) => {
+      const left = Math.max(0, ing.qty - haveOf(ing.itemId));
+      if (left) { mats++; units += left; }
+    });
+    return mats * 1000 + units;
   }
   /** Un renglón del taller, como en un libro de recetas: materiales → lo que sale. */
   function recipeRow(r, g, picked, tab, inspect, npc) {
@@ -931,7 +939,7 @@
       return `<span class="ix-slot ${have >= ing.qty ? 'is-ok' : 'is-miss'}" title="${U().esc(d.name)}: tenés ${have} de ${ing.qty}">${U().itemSprite(d, 24)}${ing.qty > 1 ? `<b class="num">${ing.qty}</b>` : ''}</span>`;
     }).join('<i class="ix-plus">+</i>');
     return `
-      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${away ? 'is-away' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-mk-ingredients="${U().esc(ings.map(i => U().itemData(i.itemId)?.name || '').join(' '))}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" title="${U().esc(res.name)}${away ? ` (${U().esc(npc.name.split(' ')[0])} no lo hace)` : ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
+      <button class="ix-row ix-recipe ${ok ? 'is-ready' : ''} ${away ? 'is-away' : ''} ${picked && picked.r.id === r.id ? 'is-selected' : ''}" data-mk-ingredients="${U().esc(ings.map(i => U().itemData(i.itemId)?.name || '').join(' '))}" data-craft-sel="${U().esc(r.id)}" data-craft-tab="${tab}" data-cats="${cats}" data-miss="${missScore(r)}" title="${U().esc(res.name)}${away ? ` (${U().esc(npc.name.split(' ')[0])} no lo hace)` : ok ? ' (lo podés hacer ya)' : missing ? ` (te ${missing === 1 ? 'falta 1 material' : `faltan ${missing} materiales`})` : ''}">
         <span class="ix-ings">${slots}</span>
         <span class="ix-arrow">→</span>
         <span class="ix-out">${U().itemSprite(res, 32)}${r.qty > 1 ? `<b class="num">${r.qty}</b>` : ''}</span>
@@ -1298,7 +1306,7 @@
   // v3.106.0: el índice. Cada renglón dice en qué secciones va (data-cats); se muestra la sección
   // elegida y, si no entra, se pasa de hoja con las flechitas. Se acuerda la sección por habitante y pestaña.
   const IX = {};
-  const IX_EMPTY = { ready: 'Todavía no te alcanza para nada. Fijate en "Casi": ahí está lo que te queda a un material.', near: 'Nada a un solo material por ahora.' };
+  const IX_EMPTY = { ready: 'Todavía no te alcanza para nada. Fijate en "Casi": ahí está lo que ya empezaste a juntar.', near: 'No tenés ningún material de estas recetas todavía.' };
   function setupIndex(overlay, payload) {
     const sp = overlay.querySelector('.book-spread.is-index');
     if (!sp) return;
@@ -1381,8 +1389,16 @@
         if (low <= box.clientHeight - 2) break;
       }
     };
+    // v3.274.0: en "Casi" primero lo que está más cerca de salir; en las demás, el orden de siempre.
+    const order = () => {
+      if (!rows.some((r) => r.dataset.miss)) return;
+      const list = st.cat === 'near' ? rows.slice().sort((a, b) => (+a.dataset.miss || 0) - (+b.dataset.miss || 0)) : rows;
+      if (list.every((r, i) => box.children[i] === r)) return;
+      list.forEach((r) => box.appendChild(r));
+    };
     const draw = (jump) => {
       sp.querySelectorAll('[data-ix-cat]').forEach((b) => b.classList.toggle('is-on', b.dataset.ixCat === st.cat));
+      order();
       if (sp.classList.contains('is-fit')) { fit(); return; }
       rows.forEach((r) => { r.style.display = ''; });
       pager.hidden = false; // se mide con las flechitas puestas, así la última fila no queda tapada

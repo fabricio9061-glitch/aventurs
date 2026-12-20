@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.274.0
+
+Anibal: "en Casi deberían salir los objetos que se pueden craftear con lo que tienes en el inventario".
+
+- **"Casi" ahora muestra todo lo que ya empezaste a juntar**: cualquier receta del taller para la que tengas al menos uno de sus materiales (antes solo salían las que te faltaban por un material, y casi siempre quedaba vacío). Por ejemplo, con un Corazón del Fénix en la mochila te sale la Espada del Fénix y ves qué más pide.
+- Arriba van las que están más cerca de salir (las que te faltan menos materiales).
+
 ## 3.273.0
 
 Anibal, sobre Cuerpo de humo de la Kitsune: "lo último que dice no lo hace" y "no tiene mucho sentido que dos poderes hagan lo mismo".
