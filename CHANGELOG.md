@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.274.0
+
+Anibal: "hay lag en las batallas", "mientras más turnos más lento el combate" y "bug en la barra".
+
+- **La pelea ya no se pone más lenta con cada ronda.** La crónica guardaba un dibujito animado de cada personaje por cada ronda, y todos seguían moviéndose aunque la crónica estuviera cerrada; además se volvía a armar entera con cada golpe. Ahora las caritas de la crónica están quietas, con la crónica cerrada no se arma, y al abrirla solo se agrega lo nuevo. Medido: a la ronda 17 la compu trabajaba más del doble que al empezar; ahora trabaja lo mismo en la ronda 1 que en la 23.
+- **Menos tirones en los turnos de las criaturas** (sobre todo con la Hidra y peleas grandes): la arena se acomodaba de nuevo con cada cosa que pasaba; ahora se acomoda una sola vez por cuadro.
+- **Usar objeto: las barras de vida de cada compañero ya no se salen de su cuadro.**
+
 ## 3.273.0
 
 Anibal, sobre Cuerpo de humo de la Kitsune: "lo último que dice no lo hace" y "no tiene mucho sentido que dos poderes hagan lo mismo".

@@ -97,3 +97,9 @@
 .cr-rollrow .cb-rg { white-space: normal; border-radius: 10px; }
 .cr-pas .cr-hit { flex-basis: 100%; flex-wrap: wrap; margin-right: 0; }
 .cr-dice { white-space: nowrap; }
+
+/* v3.274.0: las caritas de la crónica quietas. Eran cientos de animaciones (una por ronda y por
+   personaje) que seguían corriendo aunque la crónica estuviera cerrada: la pelea se ponía
+   más lenta con cada ronda. */
+.combat-log-list .px-sprite, .combat-log-list .px-sprite *,
+.combat-fulllog-modal .px-sprite, .combat-fulllog-modal .px-sprite * { animation: none !important; }
