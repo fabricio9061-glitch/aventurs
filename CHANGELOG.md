@@ -11,6 +11,9 @@ Anibal: "creo que es mejor ponerla a los pies como antes" y "lo que hay dentro d
 - La barra es igual siempre, también con mucha gente y cuando le toca a otro: los botones, el lugar de los dados y la tarjeta de la cuenta (sin el texto "Turno de…").
 - **A quién le das un objeto**: ahora son las caritas de cada uno (como en la barra de turnos) con su vida abajo, en vez de la lista de cuadritos.
 - **En grupo de 4 (con mascotas) todo entra**: con mucha gente el nombre, la vida y los números se achican y el nivel se esconde, así nada se pisa.
+- **En grupo de 4 todos parados en el piso**: la fila de atrás un poquito más chica, los enemigos en una sola fila y los números de cada uno en una sola línea.
+- **Todos los botones cuadrados**, también Terminar turno, Lanzar y Usar.
+- Las caritas de a quién le das un objeto son más grandes.
 
 ## 3.297.0
 
