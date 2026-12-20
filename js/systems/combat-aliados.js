@@ -425,11 +425,12 @@
       addLog(c, 'enemy', { ...base, text: `${enemy.displayName} ataca a ${a.name} pero falla`, result: r.fumble ? 'fumble' : 'evaded', say: { text: `${capE} se tira sobre ${lowerFirst(a.name)}, que lo esquiva de un salto.`, tone: 'good' } });
       return { hit: false, toPet: false, toAlly: true };
     }
-    let raw = rollEnemyDamage(enemy, { mult: opts.mult || 1 });
-    if (r.crit) raw *= 2;
+    let raw = rollEnemyDamage(enemy, { mult: opts.mult || 1, multLabel: opts.multLabel || 'habilidad' });
+    const why = (C.lastEnemyWhy || []).slice(); // v3.277.0: de dónde sale el daño
+    if (r.crit) { why.push({ label: 'crítico', n: raw, crit: true }); raw *= 2; }
     const dmg = mitigate(raw, opts.pierce ? 0 : a.armor, r.crit);
     a.hp = Math.max(0, a.hp - dmg);
-    addLog(c, 'enemy', { ...base, text: `${enemy.displayName} hiere a ${a.name}`, damageDice: enemy.damage, rawDmg: raw, targetArmor: a.armor, dmg, hpAfter: a.hp, hpMax: a.maxHp, result: r.crit ? 'crit' : 'hit', say: { text: `${capE} ${r.crit ? 'destroza' : 'hiere'} a ${lowerFirst(a.name)}: ${dmg} de daño.`, tone: 'bad' } });
+    addLog(c, 'enemy', { ...base, text: `${enemy.displayName} hiere a ${a.name}`, damageDice: enemy.damage, rawDmg: raw, targetArmor: a.armor, dmg, extras: why.length ? why : undefined, hpAfter: a.hp, hpMax: a.maxHp, result: r.crit ? 'crit' : 'hit', say: { text: `${capE} ${r.crit ? 'destroza' : 'hiere'} a ${lowerFirst(a.name)}: ${dmg} de daño.`, tone: 'bad' } });
     if (a.hp <= 0) addLog(c, 'system', { text: `${a.name} cayó.`, fx: { kind: 'death', target: allyKey(a) }, say: { text: `${a.name} cae y se deshace en sombras.`, tone: 'bad' } });
     return { hit: true, crit: r.crit, dmg, toPet: false, toAlly: true };
   }

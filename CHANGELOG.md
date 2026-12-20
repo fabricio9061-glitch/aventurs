@@ -6,6 +6,15 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 - Los talleres se ven todos igual: en Casi, Listos y las demás secciones cada receta es un renglón con sus materiales → lo que sale, como en la herrera. Antes, si había muchas recetas, se apretaban en cuadritos sin los materiales.
 - Si no entran todas, van en hojas: pasalas con las flechitas de abajo.
 
+## 3.277.0
+
+Anibal: "explicame cómo es posible que sumando 5d10 = 8+10+7+3+5 me haga 14 de daño" y "hacé un arreglo general".
+
+- **En la crónica, los dados siempre cierran con el daño.** Al lado de lo que salió en los dados aparece una ficha por cada cosa que lo cambió: **crítico**, **furia**, **enfurecida**, el **truco propio** de un jefe, **emboscada**, la habilidad que usó (por ejemplo **mordida cruzada** o **látigo de llamas**), **encogida**, y en tus golpes **golpe fuerte**, la **técnica**, **sombras**, **suerte**, etc. Dados + fichas = el daño antes de la armadura, para criaturas, jefes, aliados y héroes.
+- Si algo no tuviera nombre, sale como **otros** para que la cuenta cierre igual (probado en más de 3000 golpes: todos cierran).
+- Si una pasiva o activa atraviesa parte de tu armadura, dice "− 2 arm. de 5".
+- No cambia cuánto pega nadie: es solo lo que se ve.
+
 ## 3.276.0
 
 Anibal: "en Casi deberían salir los objetos que se pueden craftear con lo que tienes en el inventario".
