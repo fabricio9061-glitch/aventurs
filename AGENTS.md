@@ -41,6 +41,7 @@ Leé esto entero antes de tocar algo. Vale igual para Claude, ChatGPT o cualquie
   o protegen en grupo); no darles a todas lo mismo.
 - **Nada de daño que crece por ronda** (Concentración/Ritmo se sacaron en v3.74.0).
 - **Hechizos restan la armadura entera** (mínimo 1). Alientos/áreas con `o.half` siguen con media.
+- **Ninguna criatura atraviesa armadura sin una habilidad que lo diga** (v3.269.0). Solo pasivas/activas con `pierce`/`halfArmor` o fases de jefe con `mods.pierce` (y su texto lo dice). La IA (tactics.js) ya no "busca el hueco".
 - **Mascotas**: una más rara nunca puede tener peores números que una de rareza más baja al mismo
   nivel. Si una se pasa, se sube a las demás, no se baja a la fuerte (kitsune, unicornio).
   La mascota solo se revive con hierba de la vida.
