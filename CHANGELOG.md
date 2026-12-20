@@ -7,6 +7,7 @@ La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](RE
 Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barra de turnos de siempre arriba).
 
 - **La pelea ocupa toda la pantalla.** La escena va de borde a borde y termina arriba de una franja propia con las acciones, Terminar turno, la cajita de dados y la tarjeta de la cuenta. Nada tapa a las criaturas.
+- **La franja de abajo, más simple**: se sacó el cuadro "Tu turno" (repetía lo que dice Atacar), los botones de acción son más grandes y Terminar turno es un botón redondo que se ilumina en verde cuando ya actuaste. La cajita de dados sale en el mismo lugar del botón, así nada se corre.
 - **El nombre y la vida van arriba de cada figura**, sin tarjeta: el dado de defensa, el nombre, el nivel, la vida y el maná. Abajo de la vida, la precisión, el daño, la armadura y la velocidad.
 - **El objetivo se ve sin flechita**: un aro blanco que late en el piso, a sus pies, y su barra de vida con borde blanco.
 - **JEFE, SUPREMO, CAMPEÓN, ALFA y FUERTE** van en la misma línea del nombre, después del nivel, en color (ya no en una cajita arriba).
