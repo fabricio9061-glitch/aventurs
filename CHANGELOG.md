@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.288.0
+## 3.289.0
 
 Anibal: "que no puedas terminar turno si al menos no atacaste".
 
