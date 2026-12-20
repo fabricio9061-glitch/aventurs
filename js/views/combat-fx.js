@@ -367,7 +367,15 @@
     const ok = entry.result === 'hit' || entry.result === 'crit';
     const faces = [];
     if (Array.isArray(entry.rolled) && ok) for (const g of entry.rolled) if (Array.isArray(g.f)) g.f.forEach((f) => faces.push({ s: g.s, f }));
-    const dice = [{ sides: 20, main: true }].concat(faces.slice(0, 6).map((x) => ({ sides: x.s })));
+    // los de daño también salen aunque no pegue (caen apagados), como los tuyos (Anibal: "no me dio el 1d4")
+    let dmgExpr = entry.damageDice;
+    if (!dmgExpr && enemy && fx.kind === 'attack') {
+      const c = A.State.combat;
+      const e = c && (c.enemies || []).find((x) => `enemy:${x.instanceId}` === fx.actor);
+      dmgExpr = e && e.damage;
+    }
+    const dmgSides = faces.length ? faces.map((x) => x.s) : (A.DiceTray && dmgExpr ? A.DiceTray.parseDice(dmgExpr) : []);
+    const dice = [{ sides: 20, main: true }].concat(dmgSides.slice(0, 6).map((n) => ({ sides: n })));
     const save = fx.kind === 'save';
     const v = verdictOf(entry);
     const who = save && fx.foe ? 'Resiste' : save ? 'Resistir' : fx.kind === 'flee' ? 'Huir' : fx.kind === 'tame' ? 'Domar' : (entry.actor || (enemy ? 'La criatura' : 'Tirada'));
