@@ -128,7 +128,10 @@
         return { label: pet ? pet.name : 'Tu mascota', bonus: spec.d20 === false ? null : b, dc: spec.d20 === false ? null : dc, dcLabel: 'Defensa' };
       }
       const plain = spec.key === 'attack' || spec.key === 'power';
-      return { label: spec.key === 'power' ? 'Golpe fuerte' : plain ? 'Ataque' : 'Tirada', bonus: plain && A.Combat.attackBonus ? A.Combat.attackBonus() : null, dc, dcLabel: 'Defensa' };
+      // v3.294.0: el hechizo o la técnica con su nombre (antes decía "Tirada")
+      const [kind, id] = String(spec.key || '').split(':');
+      const named = id && A.Data && A.Data.getById ? A.Data.getById(kind === 'spell' ? 'spells' : kind === 'tech' ? 'techniques' : '', id) : null;
+      return { label: spec.key === 'power' ? 'Golpe fuerte' : plain ? 'Ataque' : (named && named.name) || 'Tirada', bonus: plain && A.Combat.attackBonus ? A.Combat.attackBonus() : null, dc, dcLabel: 'Defensa' };
     } catch (e) { return { label: 'Tirada', dcLabel: 'Defensa' }; }
   }
 

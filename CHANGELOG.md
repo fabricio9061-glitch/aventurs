@@ -2,6 +2,13 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.294.0
+
+Anibal: "lancé un hechizo y volvió a desaparecer la tarjeta", "el problema es cuando ataco yo".
+
+- **Los hechizos ahora llenan la tarjeta.** Cuando abrías la barra de Hechizos, esa barra no tenía el lugar de la tarjeta, así que la cuenta salía arriba de la cajita y no quedaba guardada. Ahora la barra de hechizos (y la de objetos) también tiene la tarjeta, y la cuenta queda ahí como con el ataque.
+- La tarjeta dice el nombre del hechizo (por ejemplo "Dardo arcano") en vez de "Tirada".
+
 ## 3.293.0
 
 Anibal: "lancé el ataque y ni vi el resultado, la tarjeta no aparece".

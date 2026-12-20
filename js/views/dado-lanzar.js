@@ -94,8 +94,9 @@
     placeUi();
     // v3.292.0 (Anibal: boceto C, "que forme parte de los botones, todo abajo", "junto a su mesita del lado derecho"):
     // la cuenta va en una tarjeta dentro de la barra, a la derecha de la cajita (o.card() da ese lugar)
-    const cardEl = C && o.card ? o.card() : null;
-    const asCard = !!(cardEl && cardEl.isConnected);
+    // v3.294.0 (Anibal: "el problema es cuando ataco yo"): con la barra de hechizos abierta todavía no está ese lugar;
+    // aparece cuando la barra vuelve a los botones de siempre, así que se busca otra vez mientras ruedan
+    let asCard = false;
     let cardTimer = 0;
     const placeCard = () => {
       if (!asCard) return;
@@ -104,16 +105,26 @@
       if (!cr || cr.width < 60) return;
       Object.assign(count.style, { left: `${cr.left}px`, top: `${cr.top}px`, width: `${cr.width}px`, height: `${cr.height}px` });
     };
-    if (asCard) {
+    const tryCard = () => {
+      if (asCard || !C || !o.card) return asCard;
+      const el = o.card();
+      if (!el || !el.isConnected) return false;
+      asCard = true;
       root.classList.add('has-card');
+      count.classList.remove('is-above');
       count.classList.add('is-card');
+      count.style.marginLeft = '0px';
       const ch = count.querySelector('.dt-chead');
       if (ch && head) ch.innerHTML = head.innerHTML;
       count.hidden = false;
       placeCard();
       cardsOn(1);
+      clearInterval(cardTimer);
       cardTimer = setInterval(placeCard, 150); // la barra se rehace (sale la cajita, vuelve Terminar turno): la tarjeta la sigue
-    }
+      return true;
+    };
+    tryCard();
+    if (C && o.card && !asCard) cardTimer = setInterval(tryCard, 150);
 
     const list = (o.dice || [{ sides: 20, main: true }]).slice(0, 17);
     if (!list.some((d) => d.main)) list[0].main = true;
@@ -333,6 +344,7 @@
       const num = count.querySelector('.dt-num');
       const ver = count.querySelector('.dt-verdict');
       const dmg = count.querySelector('.dt-dmg');
+      tryCard();
       if (asCard) placeCard();
       else if (C) {
         // la cuenta, arriba de la cajita (abajo del cartel de quién tira)

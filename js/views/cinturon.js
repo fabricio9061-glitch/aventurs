@@ -368,10 +368,11 @@
         <span class="cb-pet-end-hint">${sel.icon(16)} ${esc(cut(goHint(sel), 26))}</span>
       </button>`;
     return `
-      <section class="cb-actions cb-pet-orders cb-belt is-${kind} is-your-turn" data-sec="actions">
+      <section class="cb-actions cb-pet-orders cb-belt has-slots is-${kind} is-your-turn" data-sec="actions">
         <div class="cb-turn-line">${line}</div>
         <div class="combat-action-row cb-action-row ${rows === 2 ? 'is-2rows' : ''}" style="--cbb-cols:${cols}">${btns.join('')}</div>
         ${go}
+        ${A.DiceTray && A.DiceTray.slotsHtml ? A.DiceTray.slotsHtml() : ''}
       </section>`;
   }
 
