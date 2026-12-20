@@ -122,6 +122,7 @@
       const st = playerStats();
       defense = st.defense; armor = st.armor; targetName = p.name;
     }
+    const armorBase = armor; // v3.277.0: para mostrar "2 de 5" cuando una pasiva o activa atraviesa parte de la armadura
     if (opts.pierce) armor = 0;
     else if (A.Ident) armor = A.Ident.armorCut(enemy, armor); // v3.95.0: Ruptura
     if (opts.halfArmor && armor > 0) armor = Math.floor(armor / 2); // solo si una habilidad lo pide (ninguna lo pide desde v3.269.0)
@@ -187,8 +188,10 @@
       return { hit: false, toPet: targetPet };
     }
     C._victim = targetPet ? pet : p; // v3.95.0: para lo que pega distinto según a quién (identidad.js)
-    let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1, bite: opts.bite });
-    if (r.crit) rawDmg *= 2;
+    const skName = opts.skill && A.Skills && A.Skills.get(opts.skill) ? A.Skills.get(opts.skill).name : null;
+    let rawDmg = rollEnemyDamage(enemy, { mult: opts.mult || 1, bite: opts.bite, multLabel: opts.multLabel || (skName ? skName.toLowerCase() : 'habilidad') });
+    const dmgWhy = (C.lastEnemyWhy || []).slice(); // v3.277.0: de dónde sale el daño (se ve en la crónica)
+    if (r.crit) { dmgWhy.push({ label: 'crítico', n: rawDmg, crit: true }); rawDmg *= 2; }
     // v3.178.0: Cambiazo (mediano): el golpe que te iba a dar se lo come el que lo tiró
     if (!targetPet && mods.swapNext > 0 && enemy.hp > 0) {
       const sb = (p.effects || []).find((e) => e.type === 'buff' && e.mods && e.mods.swapNext > 0);
@@ -233,8 +236,7 @@
       skill: opts.skill || null,
       actor: enemy.displayName, target: targetName, actorIcon: enemyIcon, damageDice: damageNotation,
       roll: r.roll, bonus: atk, total: r.total, vs: defense, vsLabel: 'defensa',
-      rawDmg, targetArmor: armor, dmg: finalDmg, passive, absorbed, ...guardNotes,
-      share: opts.mult && opts.mult !== 1 ? opts.mult : undefined, // v3.269.0: el registro muestra que solo pega una parte de lo que salió (cabezas de la hidra)
+      rawDmg, targetArmor: armor, dmg: finalDmg, passive, absorbed, ...guardNotes, extras: dmgWhy.length ? dmgWhy : undefined, armorOf: armorBase !== armor ? armorBase : undefined,
       hpAfter: targetPet ? pet.health : p.hp, hpMax: targetPet ? pet.maxHealth : p.maxHp,
       result: r.crit ? 'crit' : 'hit',
       fx: { kind: 'attack', actor: fxKey(enemy), target: targetPet ? 'pet' : 'player' },
