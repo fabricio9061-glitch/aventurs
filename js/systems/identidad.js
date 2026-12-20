@@ -166,7 +166,7 @@
       say: '{E} se deshace en una nube de murciélagos y vuelve a armarse con los colmillos afuera: tiene hambre.' },
     demonio_mayor: { name: 'Pacto infernal', text: 'Con la mitad de la vida quema su propia sangre: pierde un poco de vida cada turno, pero pega 45% más.', mods: { dmg: 1.45, burnSelf: 0.03 },
       say: '{E} se clava las garras en el pecho y su sangre se prende fuego: va a pegar con todo lo que le queda.' },
-    hidra: { name: 'Cabezas que rebrotan', text: 'Tiene siete cabezas. Con la mitad de la vida, cada cuello cortado le vuelve a brotar más fuerte: sus mordidas pegan un tercio más, y con un cuarto de la vida, otro tercio (si no está en llamas).', mods: { headUp: 1 },
+    hidra: { name: 'Cabezas que rebrotan', text: 'Tiene siete cabezas. Con la mitad de la vida, cada cuello cortado le vuelve a brotar más fuerte: cada mordida suma +2 a sus dados, y con un cuarto de la vida, otros +2 (si no está en llamas).', mods: { headUp: 1 },
       say: 'Los cuellos cortados de {e} vuelven a brotar, más gruesos y con más dientes. ¡Las siete cabezas muerden más fuerte!' },
     balrog: { name: 'Látigo de llamas', text: 'Con la mitad de la vida azota con fuego a todos (si no lo resisten, se prenden) y desde ahí pega 15% más y 6 de cada 10 golpes te prenden fuego.', mods: { fireHit: 0.6, dmg: 1.15 }, start: 'fireAll',
       say: '{E} desenrolla un látigo de llamas y lo hace restallar sobre todos.' },

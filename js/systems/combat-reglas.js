@@ -54,6 +54,8 @@
 
   /** v2.5: daño de un golpe de criatura (miedo, envalentonado, Furia, élite y lo que pida la habilidad). */
   function rollEnemyDamage(enemy, opts = {}) {
+    // v3.270.0: Anibal: "quiero que cada cabeza pegue lo que saca en sus dados": la mordida es lo que sale, sin multiplicar
+    if (opts.bite) return Math.max(1, rollDamage(opts.bite));
     const fx = B().statusMods(enemy);
     let raw = rollDamage(enemy.damage) + (opts.flat || 0) - (fx.damagePenalty || 0);
     if (A.Ident) raw = raw * A.Ident.dmgMult(enemy) + A.Ident.flatDmg(enemy); // v3.95.0: trucos de jefes, enjambre, mole, rastreo, dormido
