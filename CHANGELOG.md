@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.263.0
+
+Anibal: "la barra de turnos tapa los buff".
+
+- La **barra de turnos** ya no cruza toda la pelea: ocupa como mucho la mitad izquierda, del lado de tus personajes. Así no tapa los íconos de efectos que aparecen arriba de las criaturas grandes (como la Hidra). Si hay muchos turnos, los últimos se desvanecen.
+
 ## 3.261.0
 
 Pedido de Anibal: que los botones de hechizos y objetos se vean como los de la mascota.
