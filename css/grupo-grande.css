@@ -78,21 +78,3 @@
   }
 }
 
-/* a quién le das el objeto o la cura: con el grupo grande (hasta 20 caritas) más chicas y en dos filas */
-@media (min-width: 981px) {
-  .combat-view.cb .cb-belt .cbb-tgs.is-many { width: 410px; max-width: 410px; gap: 3px 4px; margin-top: 4px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg { width: 37px; gap: 1px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-face { width: 32px; height: 32px; border-width: 1.5px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg > b { max-width: 39px; font-size: 8.5px; letter-spacing: -0.02em; }
-  /* con la barra de objetos o hechizos abierta la arena queda más baja: figuras más chicas */
-  .combat-view.cb.is-arena:has(.cb-actions.cb-belt) .cb-arena.is-horde { --hz-fig: 58px; --hz-foe: 76px; --hz-top: 100px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-hp { width: 32px; height: 4px; }
-}
-@media (min-width: 1600px) {
-  .combat-view.cb.is-arena:has(.cb-actions.cb-belt) .cb-arena.is-horde { --hz-fig: 110px; --hz-foe: 130px; --hz-top: 116px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many { width: 560px; max-width: 560px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg { width: 52px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-face { width: 42px; height: 42px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg > b { max-width: 52px; font-size: 10px; }
-  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-hp { width: 42px; }
-}

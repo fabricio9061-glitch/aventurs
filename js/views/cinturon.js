@@ -271,7 +271,9 @@
   // lanzar (o usar). Se elige igual que antes: un toque elige, el segundo (o
   // Enter, o la flecha) lo usa. Esc o "Volver" vuelve a los botones de siempre.
   // ============================================================
-  const PER = 12; // hasta 2 filas de 6; si hay más, el último botón pasa de página
+  // v3.300.0 (Anibal: "no me gusta que cambie de tamaño"): una sola fila, del mismo tamaño que Atacar, Hechizo...
+  // (antes hasta 2 filas de 6 y la franja crecía). Si no entran, el último botón pasa de página.
+  const perPage = () => (window.innerWidth < 1500 ? 4 : 6);
   const ui = { kind: null, page: 0, sel: { item: null, spell: null } };
 
   function openKind(kind) { ui.kind = kind; ui.page = 0; }
@@ -335,6 +337,7 @@
     const sel = list.find((x) => x.id === ui.sel[kind]) || list.find((x) => !x.off) || list[0];
     ui.sel[kind] = sel.id;
     // páginas: si no entran, el último botón muestra los que siguen
+    const PER = perPage();
     const pages = list.length <= PER ? [list] : [];
     if (!pages.length) for (let i = 0; i < list.length; i += PER - 1) pages.push(list.slice(i, i + PER - 1));
     if (ui.page >= pages.length) ui.page = 0;
@@ -362,13 +365,13 @@
           <span class="cb-btn-text"><span class="combat-action-label">Más</span><span class="cb-btn-hint">${ui.page + 1} de ${pages.length}</span></span>
         </button>`);
     }
-    const rows = btns.length > 6 ? 2 : 1;
+    const rows = 1;
     const cols = Math.ceil(btns.length / rows);
     const chips = allyChips(sel);
     const what = sel.kind === 'spell' ? (sel.d.description || '') : (sel.sum || '');
-    const line = `<strong>${title} ${back}</strong>${meter}
-      <span class="cb-aim-name">${esc(sel.name)}</span>
-      ${sel.short ? `<span class="cbb-big">${esc(sel.short)}</span>` : ''}
+    const line = `<span class="cbb-head"><strong>${title} ${back}</strong>${meter}</span>
+      <span class="cbb-sel"><span class="cb-aim-name">${esc(sel.name)}</span>
+      ${sel.short ? `<span class="cbb-big">${esc(sel.short)}</span>` : ''}</span>
       ${chips || `<small class="cbb-desc" title="${esc(what)}">${esc(sel.note)}</small>`}`;
     const verb = kind === 'item' ? 'Usar' : 'Lanzar';
     const go = `

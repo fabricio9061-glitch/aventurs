@@ -247,8 +247,26 @@
       if (n && say.key !== 'none') n.classList.add('is-new');
     }
     if (A.DiceTray) A.DiceTray.mount(mainEl, ready); // v3.282.0: la cajita de dados vuelve a su lugar
+    lockStrip(shapeChanged);
     if (Fx()) Fx().afterRender();
     if (ready) maybeRunQueued();
+  }
+
+  /**
+   * v3.300.0 (Anibal: "no me gusta que cambie de tamaño"): la franja de abajo mide siempre lo mismo.
+   * Se mide con los botones de siempre y Hechizos/Objetos usan ese alto (--strip-h, ver css/pelea-hud.css),
+   * así la escena y las figuras no se achican ni se mueven al abrirlos.
+   */
+  let stripH = 0;
+  function lockStrip(remeasure) {
+    const view = mainEl && mainEl.querySelector('.combat-view.cb.is-arena');
+    const s = view && view.querySelector(':scope > .cb-actions');
+    if (!s) return;
+    if ((remeasure || !stripH) && !s.classList.contains('cb-belt')) {
+      const h = Math.round(s.getBoundingClientRect().height);
+      if (h > 60) stripH = h;
+    }
+    if (stripH && view.style.getPropertyValue('--strip-h') !== `${stripH}px`) view.style.setProperty('--strip-h', `${stripH}px`);
   }
 
   /** v3.275.0: mide la arena (tarjetas, dibujos, crónica al costado o abajo). */
@@ -381,11 +399,14 @@
   function fitArenaRows(view) {
     const arenaEl = view.querySelector('.cb-arena');
     if (!arenaEl) return;
+    // v3.302.0 (bug de Anibal: todos chiquitos y arriba con 3 en el grupo y 6 criaturas): se mira si las figuras
+    // se salen de verdad (más de 16 px). Antes 8 px de sobra (la fila de atrás achicada) ya achicaba todo y lo subía.
     const over = () => {
       const box = arenaEl.getBoundingClientRect();
       let top = Infinity;
-      for (const s of arenaEl.querySelectorAll('.cb-side')) top = Math.min(top, s.getBoundingClientRect().top);
-      return top < box.top + 2 || arenaEl.scrollHeight > arenaEl.clientHeight + 2;
+      let bottom = -Infinity;
+      for (const s of arenaEl.querySelectorAll('.cb-side')) { const r = s.getBoundingClientRect(); top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+      return top < box.top + 2 || bottom > box.bottom + 16;
     };
     arenaEl.classList.remove('is-tight', 'is-scroll', 'is-roomy');
     if (arenaEl.classList.contains('is-horde')) return; // v3.299.0: el grupo grande tiene su cuadrícula (css/grupo-grande.css)
