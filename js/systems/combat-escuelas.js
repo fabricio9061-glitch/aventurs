@@ -137,6 +137,17 @@
     if (spell.shrink && t.hp > 0 && applyStatus(t, 'shrunk', { turns: spell.shrink.turns || 2, value: 1, source: spell.id })) {
       addLog(c, 'system', { text: `${t.displayName} se encoge: pega ${t.category === 'boss' ? 'un cuarto menos' : 'la mitad'} (${spell.shrink.turns || 2} turnos).`, fx: { kind: 'status', target: fxKey(t), effect: 'weak' }, say: { text: `${noun.charAt(0).toUpperCase()}${noun.slice(1)} ${t.category === 'boss' ? 'se achica un poco' : 'se achica hasta quedar del tamaño de un gato'}: sus golpes ahora pegan ${t.category === 'boss' ? 'un cuarto menos' : 'la mitad'}.`, tone: 'good' } });
     }
+    // v3.299.0: Cadenas del infierno (infernal): lo atan (pierde el turno y no se escapa); a los jefes, al descubierto
+    if (spell.chains && t.hp > 0) {
+      const CH = spell.chains;
+      if (t.category === 'boss' || (A.Skills && A.Skills.immune(t, 'stun'))) {
+        if (applyStatus(t, 'exposed', { turns: 2, value: CH.bossExpose || 4, source: spell.id })) addLog(c, 'system', { text: `Las cadenas no frenan a ${t.displayName}, pero queda al descubierto (−${CH.bossExpose || 4} de defensa).`, fx: { kind: 'status', target: fxKey(t), effect: 'exposed' } });
+      } else {
+        stunTarget(c, t, CH.stun || 1, spell);
+        applyStatus(t, 'grab', { turns: CH.grab || 2, value: 1, source: spell.id });
+        addLog(c, 'system', { text: `${t.displayName} queda encadenado.`, fx: { kind: 'status', target: fxKey(t), effect: 'grab' }, say: { text: `Las cadenas del infierno atan a ${noun} contra el suelo: no se puede mover.`, tone: 'good' } });
+      }
+    }
     if (spell.seal) {
       const dmg = SC().val(spell.seal.dmg, b);
       placePersonalMark(c, p, t, { prec: spell.seal.prec, dmg, turns: spell.seal.turns, label: 'sello' });
@@ -175,6 +186,7 @@
     if (mods.dodgeNext > 1) parts.push(`${mods.dodgeNext} copias tuyas se comen los próximos golpes`);
     else if (mods.dodgeNext) parts.push('el próximo golpe que te apunten falla');
     if (mods.advantage) parts.push('tirás dos dados y te quedás con el mejor');
+    if (mods.burnFeed) parts.push('lo que les saca la quemadura a tus enemigos vuelve a vos como vida');
     if (touch) parts.push('el que te toca se puede prender fuego');
     if (resist) parts.push('el fuego no te toca');
     return parts;
@@ -272,14 +284,24 @@
     }
     // v3.177.0: Pacto de fuego (infernal): pagás vida y tu próximo hechizo de daño pega más
     if (spell.firePact) {
-      const cost = Math.max(1, Math.round(p.maxHp * (spell.firePact.hpPct || 0.08)));
-      if (p.hp <= cost) why = `${spell.name}: te falta vida para pagar el pacto.`;
+      const FP = spell.firePact;
+      // v3.299.0: el Pacto del abismo lo paga el enemigo (hpPct 0: no cuesta vida)
+      const cost = FP.hpPct > 0 ? Math.max(1, Math.round(p.maxHp * FP.hpPct)) : 0;
+      if (cost && p.hp <= cost) why = `${spell.name}: te falta vida para pagar el pacto.`;
       else {
-        A.State.damagePlayer(cost);
+        if (cost) A.State.damagePlayer(cost);
         p.effects = (p.effects || []).filter((e) => !(e.type === 'buff' && e.source === spell.id));
-        const mult = spell.firePact.mult || 2;
-        p.effects.push({ type: 'buff', source: spell.id, name: spell.name, stat: 'damage', mods: {}, turns: spell.firePact.turns || 2, value: 1, fresh: true, school: true, spellMult: mult });
-        addLog(c, 'player', { text: `Lanzaste ${spell.name}: perdés ${cost} de vida y por ${spell.firePact.turns || 2} turnos tus hechizos de daño pegan x${mult}.`, dmg: cost, fx: { kind: 'buff', actor: 'player', target: 'player', label: spell.name, icon: 'fire' }, say: { text: `Le ofrecés tu sangre al fuego del abismo: por ${spell.firePact.turns || 2} turnos tus hechizos arden más.`, tone: 'crit' } });
+        const mult = FP.mult || 2;
+        const turns = FP.turns || 2;
+        const buff = { type: 'buff', source: spell.id, name: spell.name, stat: 'damage', mods: {}, turns, value: 1, fresh: true, school: true, spellMult: mult };
+        if (FP.contract) buff.contract = FP.contract; // v3.299.0: Contrato eterno: si te iban a matar, quedás en pie
+        p.effects.push(buff);
+        const pay = cost ? `perdés ${cost} de vida y ` : '';
+        const keep = FP.contract ? `; si te iban a matar, quedás en pie con el ${Math.round(FP.contract * 100)}% de tu vida (una vez por pelea)` : '';
+        const sayTxt = FP.foe ? `El alma que le arrancaste alimenta el abismo: por ${turns} turnos tus hechizos arden más.`
+          : FP.contract ? `Firmás el contrato con tu sangre: por ${turns} turnos tus hechizos arden más y el abismo no te deja morir.`
+          : `Le ofrecés tu sangre al fuego del abismo: por ${turns} turnos tus hechizos arden más.`;
+        addLog(c, 'player', { text: `${after ? spell.name : `Lanzaste ${spell.name}`}: ${pay}por ${turns} turnos tus hechizos de daño pegan x${mult}${keep}.`, ...(cost ? { dmg: cost } : {}), fx: { kind: 'buff', actor: 'player', target: 'player', label: spell.name, icon: 'fire' }, say: { text: sayTxt, tone: 'crit' } });
         ok = true;
       }
     }
