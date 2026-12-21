@@ -19,6 +19,17 @@ El Infernal tenía 13 poderes, pero eran solo 3 repetidos con más dados (4 lanz
 - Los niveles son los de la escuela (el 29, 33, 37, 45 y 49 se abren en el 26, 29, 31, 37 y 39).
 - Medido con `tools/jefes-todo.js` (40 peleas por jefe, con todo): el Infernal queda igual o un poco mejor que antes (del 26 al 30: 21% → 23%; del 31 al 35: 19% → 18%; del 36 al 40: 20% → 23%).
 - En grupo: actualicen los dos (F5).
+## 3.299.0
+
+Anibal: "puedes hacer que el grupo sea 10 personas?".
+
+- **El grupo ahora es de hasta 10.** Cualquiera abre el grupo y pueden entrar 9 más con el código.
+- **La pelea con muchos**: con 5 o más en el grupo, los héroes con sus mascotas van a la izquierda en filas de 4 (debajo de la barra de turnos) y las criaturas a la derecha. Cada uno sigue con su nombre, vida y números a los pies.
+- **Las criaturas suben con el grupo**: del 5.º en adelante cada uno suma más vida y daño a las criaturas y a los jefes. En la arena nunca hay más de 8 criaturas (lo demás lo pone la vida y el daño) y el Kraken no pasa de 14 tentáculos.
+- **El panel Grupo y la columna "Tu grupo"** entran sin scroll con 10: figuras más chicas y una fila finita por compañero.
+- **A quién le das un objeto**: con 10 (y sus mascotas) las caritas van más chicas, en dos filas.
+- En el mapa los compañeros que están en el mismo lugar van en filas de 3, y las votaciones con muchos dicen "Fabri, Lu, Tomi y 5 más".
+- **Todos tienen que recargar (F5)**: el grupo cambió y las compus tienen que tener la misma versión.
 
 ## 3.298.0
 

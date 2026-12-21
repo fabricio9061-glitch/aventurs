@@ -296,7 +296,8 @@
     const list = M().needsAllyPick(x.kind, x.d) ? M().pickTargets(x.kind, x.d) : [];
     if (!list.length) return '';
     const revive = x.kind === 'item' && A.ItemFx && A.ItemFx.isRevive && A.ItemFx.isRevive(x.d);
-    return `<span class="cbb-tgs">${list.map((t) => {
+    // v3.299.0: con el grupo de 10 (20 con las mascotas) las caritas van más chicas, en dos filas
+    return `<span class="cbb-tgs ${list.length > 8 ? 'is-many' : ''}">${list.map((t) => {
       const isPet = t.kind === 'pet';
       const cur = Math.max(0, (isPet ? t.ref.health : t.ref.hp) || 0);
       const max = (isPet ? t.ref.maxHealth : t.ref.maxHp) || 1;
