@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.300.0
+## 3.301.0
 
 Anibal: "la cajita no debería sobreponerse".
 
