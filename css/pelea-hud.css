@@ -368,3 +368,11 @@
   .combat-view.cb .cb-belt .cbb-tg-hp { width: 36px; }
   .combat-view.cb .cb-belt .cbb-tgs.is-many { max-width: 330px; }
 }
+
+/* v3.302.0 (bug de Anibal): si igual no entra, la arena ya no se desplaza ni sube todo arriba (quedaban chiquitos
+   encima de la barra de turnos y la escena vacía). Los dibujos se achican un poco más y siguen parados en el piso. */
+@media (min-width: 981px) {
+  .combat-view.cb.is-arena .cb-arena.is-packed.is-scroll { overflow: visible; align-items: end; }
+  .combat-view.cb.is-arena .cb-arena.is-packed.is-scroll .cb-sprite { height: 50px; }
+  .combat-view.cb.is-arena .cb-arena.is-packed.is-scroll .cb-sprite > .px-sprite { --px-size: 46px !important; }
+}

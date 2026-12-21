@@ -399,11 +399,14 @@
   function fitArenaRows(view) {
     const arenaEl = view.querySelector('.cb-arena');
     if (!arenaEl) return;
+    // v3.302.0 (bug de Anibal: todos chiquitos y arriba con 3 en el grupo y 6 criaturas): se mira si las figuras
+    // se salen de verdad (más de 16 px). Antes 8 px de sobra (la fila de atrás achicada) ya achicaba todo y lo subía.
     const over = () => {
       const box = arenaEl.getBoundingClientRect();
       let top = Infinity;
-      for (const s of arenaEl.querySelectorAll('.cb-side')) top = Math.min(top, s.getBoundingClientRect().top);
-      return top < box.top + 2 || arenaEl.scrollHeight > arenaEl.clientHeight + 2;
+      let bottom = -Infinity;
+      for (const s of arenaEl.querySelectorAll('.cb-side')) { const r = s.getBoundingClientRect(); top = Math.min(top, r.top); bottom = Math.max(bottom, r.bottom); }
+      return top < box.top + 2 || bottom > box.bottom + 16;
     };
     arenaEl.classList.remove('is-tight', 'is-scroll', 'is-roomy');
     if (arenaEl.classList.contains('is-horde')) return; // v3.299.0: el grupo grande tiene su cuadrícula (css/grupo-grande.css)
