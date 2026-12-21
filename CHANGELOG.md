@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.299.0
+
+Anibal: "puedes hacer que el grupo sea 10 personas?".
+
+- **El grupo ahora es de hasta 10.** Cualquiera abre el grupo y pueden entrar 9 más con el código.
+- **La pelea con muchos**: con 5 o más en el grupo, los héroes con sus mascotas van a la izquierda en filas de 4 (debajo de la barra de turnos) y las criaturas a la derecha. Cada uno sigue con su nombre, vida y números a los pies.
+- **Las criaturas suben con el grupo**: del 5.º en adelante cada uno suma más vida y daño a las criaturas y a los jefes. En la arena nunca hay más de 8 criaturas (lo demás lo pone la vida y el daño) y el Kraken no pasa de 14 tentáculos.
+- **El panel Grupo y la columna "Tu grupo"** entran sin scroll con 10: figuras más chicas y una fila finita por compañero.
+- **A quién le das un objeto**: con 10 (y sus mascotas) las caritas van más chicas, en dos filas.
+- En el mapa los compañeros que están en el mismo lugar van en filas de 3, y las votaciones con muchos dicen "Fabri, Lu, Tomi y 5 más".
+- **Todos tienen que recargar (F5)**: el grupo cambió y las compus tienen que tener la misma versión.
+
 ## 3.298.0
 
 Anibal: "creo que es mejor ponerla a los pies como antes" y "lo que hay dentro de los demás botones no lo vas a poner con el mismo estilo?".

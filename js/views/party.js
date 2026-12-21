@@ -3,7 +3,7 @@
 
    - Panel "Grupo" (A.ModalViews.party): crear un grupo y pasar el
      código, unirse con un código, ver a los compañeros, separarse,
-     volver a juntarse y salir. v3.2: de 2 a 4 jugadores.
+     volver a juntarse y salir. v3.2: de 2 a 4 jugadores. v3.299.0: de 2 a 10.
    - En la barra lateral, una fila finita por compañero (sidebar).
    - Avisos cortos abajo de la pantalla (toast).
    ============================================================ */
@@ -80,7 +80,7 @@
   function howItWorks() {
     return `
       <ul class="pt-how">
-        <li>${icon('party', 18)}<span><b>Juntos</b> (de 2 a 4): viajan, exploran y pelean a la par. Cualquiera propone a dónde viajar y salen cuando todos tocan "¡Listo!" (así nadie se queda comprando o comiendo); todos pueden explorar y descansar, y en las peleas cada uno juega su turno con su mascota.</span></li>
+        <li>${icon('party', 18)}<span><b>Juntos</b> (de 2 a 10): viajan, exploran y pelean a la par. Cualquiera propone a dónde viajar y salen cuando todos tocan "¡Listo!" (así nadie se queda comprando o comiendo); todos pueden explorar y descansar, y en las peleas cada uno juega su turno con su mascota.</span></li>
         <li>${icon('map', 18)}<span><b>Separados</b>: cada uno juega por su lado. Para volver a juntarse, "Ir con..." en este panel te lleva hasta donde está el grupo.</span></li>
         <li>${icon('coins', 18)}<span><b>Lo que ganan se reparte</b>: experiencia, monedas y hallazgos. Lo malo (una trampa, un ladrón) les toca a todos.</span></li>
         <li>${icon('bag', 18)}<span>Cada uno se queda con su personaje y su mochila. Para cambiar o regalar cosas, tocá "Intercambiar" arriba. Todo se guarda en la compu de cada uno.</span></li>
@@ -244,6 +244,8 @@
     }
     // el recuadro donde estás vos va primero
     camps.sort((a, b) => (b.people.some((m) => m.hid === me) ? 1 : 0) - (a.people.some((m) => m.hid === me) ? 1 : 0));
+    // v3.299.0: con más de 4 (hasta 10) cada uno más chico, para que el panel entre sin scroll
+    const big = ordered.length > 4;
     const cols = camps.map((c) => `${c.people.length}fr`).concat(room > 0 ? ['minmax(170px, .8fr)'] : []).join(' ');
     const out = camps.map((c) => {
       const n = regionName(c.region);
@@ -267,7 +269,7 @@
       return `
         <section class="pt-camp tone-${tone} ${c.people.some((m) => m.hid === me) ? 'is-mine' : ''}">
           <h3 class="pt-camp-title">${icon(ic, 16)}<span>${esc(title)}</span></h3>
-          <div class="pt-figs">${c.people.map((m) => campFig(m, m.hid === me)).join('')}</div>
+          <div class="pt-figs">${c.people.map((m) => campFig(m, m.hid === me, big)).join('')}</div>
           ${sub ? `<p class="pt-camp-sub">${esc(sub)}</p>` : ''}
         </section>`;
     });
@@ -279,10 +281,10 @@
           <p class="pt-camp-sub">Pasale el código <b>${esc(A.Link.prettyCode(P.code))}</b> a un amigo</p>
         </section>`);
     }
-    return `<div class="pt-camps" style="grid-template-columns:${cols}">${out.join('')}</div>`;
+    return `<div class="pt-camps ${big ? 'is-big' : ''}" style="grid-template-columns:${cols}">${out.join('')}</div>`;
   }
 
-  function campFig(m0, isMe) {
+  function campFig(m0, isMe, big) {
     const m = liveOf(m0);
     const pet = m.pet;
     const race = A.Data.getById('races', m.raceId);
@@ -292,8 +294,8 @@
       <div class="pt-fig ${isMe ? 'is-me' : ''} ${down ? 'is-down' : ''}">
         <span class="pt-plate"><b>${esc(m.name)}</b>${m0.host ? `<span class="pt-badge is-host">${icon('crown', 12)}Guía</span>` : ''}${isMe ? '<span class="pt-badge">Vos</span>' : ''}</span>
         <span class="pt-stand">
-          <span class="pt-fig-hero ${lk(m)}">${heroSprite(m, 104)}</span>
-          ${pet ? `<span class="pt-fig-pet ${pet.health <= 0 ? 'is-down' : ''}" title="${esc(`${pet.name} (nivel ${pet.level || 1}) ${pet.health}/${pet.maxHealth}`)}">${A.Sprites ? A.Sprites.petHtml({ species: pet.species, name: pet.name }, { size: 46 }) : ''}<span class="pt-pet-bar"><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></span></span>` : ''}
+          <span class="pt-fig-hero ${lk(m)}">${heroSprite(m, big ? 70 : 104)}</span>
+          ${pet ? `<span class="pt-fig-pet ${pet.health <= 0 ? 'is-down' : ''}" title="${esc(`${pet.name} (nivel ${pet.level || 1}) ${pet.health}/${pet.maxHealth}`)}">${A.Sprites ? A.Sprites.petHtml({ species: pet.species, name: pet.name }, { size: big ? 34 : 46 }) : ''}<span class="pt-pet-bar"><span style="width:${pct(pet.health, pet.maxHealth)}%"></span></span></span>` : ''}
         </span>
         <span class="pt-fig-bars">
           ${bar('is-hp', m.hp, m.maxHp, 'Vida')}
@@ -526,7 +528,7 @@
     }
     const total = mates.length + 1;
     return `
-      <section class="sb-party">
+      <section class="sb-party ${mates.length > 3 ? 'is-many' : ''}">
         <h3 class="sb-title"><span>Tu grupo</span><button class="sb-title-link mt2-count" data-action="party" title="Ver el grupo">${icon('party', 12)}<span>${total} de ${P.MAX_MEMBERS || 4}</span></button></h3>
         <div class="sb-mates">${mates.map(mateRow).join('')}</div>
         ${quickHtml()}

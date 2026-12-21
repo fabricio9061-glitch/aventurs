@@ -769,7 +769,7 @@
     const m = A.Party && A.Party.member ? A.Party.member(hid) : null;
     return (m && m.name) || 'Tu compañero';
   }
-  function namesYRoad(list) { return list.length <= 1 ? list.join('') : `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}`; }
+  function namesYRoad(list) { return list.length <= 1 ? list.join('') : list.length > 4 ? `${list.slice(0, 3).join(', ')} y ${list.length - 3} más` : `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}`; } // v3.299.0: más de 4, cortado
   function roadVoteTags(ev, choice) {
     if (!roadGroup() || !ev || !ev.votes) return '';
     const who = Object.keys(ev.votes).filter((h) => ev.votes[h] === choice);

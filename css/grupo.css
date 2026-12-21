@@ -259,3 +259,18 @@
 .mob-status .sb.sb-mobparty { position: static; max-height: none; overflow: visible; margin-top: 8px; padding: 8px 10px 10px; border-radius: 14px; }
 .mob-status .sb-mobparty .sb-party { padding: 0; border: 0; background: none; box-shadow: none; margin: 0; }
 .mob-status .sb-mobparty .sb-mates { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px; }
+
+/* v3.299.0: grupo grande (hasta 10): cada compañero en una fila finita, para que la columna entre sin scroll.
+   El "Con vos en…" se saca (el borde verde ya lo dice); si anda por su cuenta, sigue diciendo dónde. */
+.sb-party.is-many .sb-mates { gap: 4px; }
+.sb-party.is-many .mt2 { grid-template-columns: 32px minmax(0, 1fr) auto; grid-template-areas: "face id pet" "face vit vit" "place place place"; padding: 4px 8px 4px 6px; column-gap: 8px; row-gap: 1px; border-radius: 9px; }
+.sb-party.is-many .mt2-face { width: 30px; height: 30px; margin-bottom: 4px; border-width: 1.5px; }
+.sb-party.is-many .mt2-face .px-sprite, .sb-party.is-many .mt2-face canvas, .sb-party.is-many .mt2-face img, .sb-party.is-many .mt2-face svg { max-width: 26px; max-height: 26px; }
+.sb-party.is-many .mt2-lvl { font-size: 9px; line-height: 11px; bottom: -7px; padding: 0 3px; }
+.sb-party.is-many .mt2-lvl small { display: none; }
+.sb-party.is-many .mt2-sub { display: none; }
+.sb-party.is-many .mt2.is-near .mt2-place { display: none; }
+.sb-party.is-many .mt2-place { font-size: 10.5px; padding: 1px 6px; }
+.sb-party.is-many .mt2-pet .px-sprite { width: 18px; height: 18px; }
+.sb-party.is-many .mt2-vitals { gap: 1px; }
+.sb-party.is-many .mt2-num { min-width: 36px; font-size: 10px; }
