@@ -755,6 +755,10 @@
     // v3.2: la pelea se reparte más (antes 0.6 con dos): cada uno se lleva más o menos
     // 3/4 de lo que ganaría peleando solo (las peleas en grupo son más cortas y seguras).
     shares: { 3: 0.37, 4: 0.3 },
+    // v3.299.0: grupos de 5 a 10 (Anibal: "que el grupo sea 10 personas"): sigue la misma cuenta (1,2 / héroes)
+    maxEnemiesTop: 8,
+    // del 5.º al 10.º cada héroe suma esto en vez de perHero (son muchos golpes por ronda contra un solo jefe)
+    perHeroBig: { extra: 0.5, maxEnemies: 1, hp: 0.45, dmg: 0.2, bossHp: 1.35, bossDmg: 0.35 },
     // v3.2: grupos de hasta 4. Cada héroe de más (después del segundo) suma esto
     // (medido con el simulador: tres o cuatro pierden más o menos la vida que pierde uno solo)
     perHero: { extra: 0.5, maxEnemies: 1, hp: 0.35, dmg: 0.15, bossHp: 1.0, bossDmg: 0.25 },
@@ -785,18 +789,22 @@
     return Math.min(1, (1 + 0.2 * k) / (k + 1));
   }
   function partyScale(n) {
-    const heroes = Math.max(1, Math.min(4, Math.round(n || 1)));
+    const heroes = Math.max(1, Math.min(10, Math.round(n || 1)));
     if (heroes <= 1) return { extra: 0, maxEnemies: 99, hp: 1, dmg: 1, bossHp: 1, bossDmg: 1, share: 1 };
-    const more = heroes - 2;
+    const more = Math.min(2, heroes - 2);
+    const big = Math.max(0, heroes - 4);
     const ph = PARTY.perHero || {};
+    const pb = PARTY.perHeroBig || ph;
+    const add = (k) => (ph[k] || 0) * more + (pb[k] || 0) * big;
     return {
-      extra: PARTY.extra + (ph.extra || 0) * more,
-      maxEnemies: PARTY.maxEnemies + (ph.maxEnemies || 0) * more,
-      hp: PARTY.hp + (ph.hp || 0) * more,
-      dmg: PARTY.dmg + (ph.dmg || 0) * more,
-      bossHp: PARTY.bossHp + (ph.bossHp || 0) * more,
-      bossDmg: PARTY.bossDmg + (ph.bossDmg || 0) * more,
-      share: heroes === 2 ? PARTY.share : ((PARTY.shares || {})[heroes] || partyShare(heroes)),
+      extra: PARTY.extra + add('extra'),
+      // v3.299.0: grupos de hasta 10; en la arena no entran más de 8 criaturas (lo que falta lo ponen la vida y el daño)
+      maxEnemies: Math.min(PARTY.maxEnemiesTop || 8, PARTY.maxEnemies + add('maxEnemies')),
+      hp: PARTY.hp + add('hp'),
+      dmg: PARTY.dmg + add('dmg'),
+      bossHp: PARTY.bossHp + add('bossHp'),
+      bossDmg: PARTY.bossDmg + add('bossDmg'),
+      share: heroes === 2 ? PARTY.share : ((PARTY.shares || {})[heroes] || +(1.2 / heroes).toFixed(3)),
     };
   }
 

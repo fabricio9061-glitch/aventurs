@@ -62,3 +62,21 @@
 .pt-code-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #6b5434; padding: 4px 6px 4px 10px; border-radius: 9px; background: #efe2c2; border: 1px solid #d3bd8e; }
 .pt-code-chip b { font-size: 16px; letter-spacing: 1px; color: #2b2014; white-space: nowrap; }
 .pt-copy-ic { border: 0; background: #e0cc9c; border-radius: 6px; width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+
+/* v3.299.0: grupo grande (5 a 10): figuras más chicas, varias filas, sin scroll */
+.pt-camps.is-big .pt-camp { min-height: 0; padding: 8px 8px 8px; }
+.pt-camps.is-big .pt-figs { flex-wrap: wrap; gap: 4px 10px; align-content: flex-end; }
+.pt-camps.is-big .pt-fig { width: 112px; gap: 2px; }
+.pt-camps.is-big .pt-plate { font-size: 12.5px; padding: 1px 7px; }
+.pt-camps.is-big .pt-plate .pt-badge { font-size: 10px; padding: 0 5px; }
+.pt-camps.is-big .pt-stand { height: 74px; width: 74px; }
+.pt-camps.is-big .pt-fig-pet { right: -30px; }
+.pt-camps.is-big .pt-pet-bar { width: 30px; height: 5px; }
+.pt-camps.is-big .pt-fig-bars { width: 100px; gap: 2px; margin-top: 3px; }
+.pt-camps.is-big .pt-cbar { height: 11px; }
+.pt-camps.is-big .pt-cnum { font-size: 9.5px; line-height: 11px; }
+.pt-camps.is-big .pt-fig-sub { font-size: 11px; }
+.pt-camps.is-big .pt-fig-act { min-height: 28px; }
+.pt-camps.is-big .pt-trade-btn { padding: 2px 8px; font-size: 11.5px; min-height: 0; }
+.pt-camps.is-big .pt-trade-btn > span:last-child { display: none; }
+.pt-camps.is-big .pt-shadow { width: 50px; height: 70px; font-size: 26px; margin-bottom: 20px; }

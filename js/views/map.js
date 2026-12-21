@@ -609,7 +609,7 @@
   // v3.1: el compañero en el mapa
   // ============================================================
 
-  /** v3.2: los compañeros del grupo (hasta tres). */
+  /** v3.2: los compañeros del grupo (hasta nueve desde v3.299.0). */
   function mates() {
     if (!(A.Party && A.Party.isActive && A.Party.isActive())) return [];
     const list = A.Party.allies ? A.Party.allies() : [A.Party.ally ? A.Party.ally() : null];
@@ -639,8 +639,9 @@
       // v3.2: si hay varios en el mismo lugar, uno al lado del otro
       const key = spot.moving ? `${Math.round(spot.x)},${Math.round(spot.y)}` : spot.m.regionId;
       const i = seen[key] = seen[key] == null ? 0 : seen[key] + 1;
-      const x = spot.moving ? spot.x + i * 18 : spot.x + off[0] + Math.sign(off[0] || 1) * i * 30;
-      const y = spot.moving ? spot.y - 6 - i * 4 : spot.y + off[1];
+      // v3.299.0: con grupos de hasta 10, en filas de 3 (antes todos en una fila larga)
+      const x = spot.moving ? spot.x + (i % 3) * 18 : spot.x + off[0] + Math.sign(off[0] || 1) * (i % 3) * 30;
+      const y = spot.moving ? spot.y - 6 - (i % 3) * 4 - Math.floor(i / 3) * 30 : spot.y + off[1] + Math.floor(i / 3) * 40;
       return `
       <g class="map-ally ${spot.moving ? 'is-moving' : ''}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})">
         <circle class="map-ally-ring" r="17"/>

@@ -76,6 +76,8 @@
   }
   function namesY(list) {
     if (list.length <= 1) return list.join('');
+    // v3.299.0: con grupos de hasta 10, más de 4 nombres se cortan ("Fabri, Lu, Tomi y 5 más")
+    if (list.length > 4) return `${list.slice(0, 3).join(', ')} y ${list.length - 3} más`;
     return `${list.slice(0, -1).join(', ')} y ${list[list.length - 1]}`;
   }
   function voteBar(sc) {

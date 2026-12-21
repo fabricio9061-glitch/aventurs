@@ -410,12 +410,13 @@
   //   no se le puede pegar hasta cortarlos todos. Mientras tanto, no ataca: lo hacen ellos.
   // ============================================================
 
-  const TENTACLES = { base: 8, perHero: 2, id: 'tentaculo_kraken' };
+  // v3.299.0: con grupos de hasta 10, los tentáculos paran en 14 (los de 4 héroes): más no entran en la arena
+  const TENTACLES = { base: 8, perHero: 2, max: 14, id: 'tentaculo_kraken' };
   function bossOpening(c) {
     for (const boss of c.enemies.slice()) {
       if (boss.hp <= 0 || !(A.Skills && A.Skills.has(boss, 'ocho_tentaculos'))) continue;
       const heroes = c.party ? heroesOf(c).length : 1;
-      const n = TENTACLES.base + TENTACLES.perHero * Math.max(0, heroes - 1);
+      const n = Math.min(TENTACLES.max, TENTACLES.base + TENTACLES.perHero * Math.max(0, heroes - 1));
       let made = 0;
       for (let i = 0; i < n; i++) {
         const t = summonEnemy(c, boss, TENTACLES.id, {});

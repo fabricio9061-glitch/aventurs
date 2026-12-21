@@ -1,0 +1,98 @@
+/* Aventurs · grupo grande (v3.299.0, Anibal: "que el grupo sea 10 personas").
+   Con 5 equipos o más (héroe + mascota) la arena pasa a cuadrícula: los equipos a la izquierda, en filas de 4,
+   debajo de la barra de turnos; las criaturas a la derecha. Cada uno con su nombre, vida y números a los pies,
+   como siempre, pero más chico. La arena la marca js/views/combat.js con .is-horde, .ecols-N (columnas de criaturas)
+   y .trows-N (filas de equipos). Van como clases y no en style: la arena se actualiza por partes y pisaría el style. */
+@media (min-width: 981px) {
+  .cb-arena.is-horde.ecols-1 { --ecols: 1; } .cb-arena.is-horde.ecols-2 { --ecols: 2; }
+  .cb-arena.is-horde.ecols-3 { --ecols: 3; } .cb-arena.is-horde.ecols-4 { --ecols: 4; }
+  .cb-arena.is-horde.trows-2 { --trows: 2; } .cb-arena.is-horde.trows-3 { --trows: 3; }
+  .combat-view.cb.is-arena .cb-arena.is-horde { display: block !important; position: relative; overflow: visible; }
+  .combat-view.cb.is-arena .cb-arena.is-horde > .cb-vs { display: none !important; }
+
+  /* ---------- los héroes y sus mascotas ---------- */
+  .combat-view.cb.is-arena .cb-arena.is-horde > .cb-allies {
+    position: absolute !important; left: 10px; right: auto; top: var(--hz-top, 104px); bottom: 6px;
+    width: calc(62% - 10px); max-width: none; margin: 0; padding: 0;
+    display: grid !important; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(var(--trows, 3), minmax(0, 1fr));
+    column-gap: 8px; row-gap: 0; align-items: end; justify-items: stretch;
+    flex-wrap: initial; transform: none;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde > .cb-allies > .cb-team {
+    display: flex !important; flex-wrap: nowrap; align-items: flex-end; justify-content: center; gap: 2px;
+    min-width: 0; width: auto; margin: 0 !important; transform: none !important; padding: 0;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde .cb-allies .cb-unit,
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) .cb-enemies > .cb-unit {
+    flex: 1 1 0; min-width: 0; width: auto !important; max-width: none !important; margin: 0 !important;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde .cb-allies .cb-sprite { height: var(--hz-fig, 74px) !important; margin-bottom: -2px; }
+  .combat-view.cb.is-arena .cb-arena.is-horde .cb-allies .cb-sprite > .px-sprite { --px-size: var(--hz-fig, 74px) !important; }
+
+  /* ---------- las criaturas ---------- */
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) > .cb-enemies {
+    position: absolute !important; right: 54px; left: auto; top: 14px; bottom: 6px;
+    width: calc(38% - 66px); max-width: none; margin: 0; padding: 0;
+    display: grid !important; grid-template-columns: repeat(var(--ecols, 3), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+    column-gap: 8px; row-gap: 0; align-items: end; align-content: stretch;
+    flex-wrap: initial; transform: none;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) > .cb-enemies > .cb-unit { flex: none; }
+  /* el jefe con su lugar (Balrog, Kraken…): también a la derecha, más grande */
+  .combat-view.cb.is-arena .cb-arena.is-horde:is(.has-scene, .has-lair) > .cb-enemies {
+    position: absolute !important; right: 54px; left: auto; top: 14px; bottom: 6px;
+    width: calc(38% - 66px); max-width: none; margin: 0; padding: 0;
+    display: grid !important; grid-template-columns: repeat(var(--ecols, 1), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr);
+    align-items: end; justify-items: center; flex-wrap: initial; transform: none;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-scene .cb-enemies .cb-unit.cat-boss .cb-sprite { height: var(--hz-stage, 290px) !important; }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-scene .cb-enemies .cb-unit.cat-boss .cb-sprite > .px-sprite { --px-size: var(--hz-stage, 290px) !important; }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-scene .cb-enemies > .cb-unit { width: 100% !important; max-width: 220px !important; min-width: 150px; position: relative !important; left: auto !important; right: auto !important; top: auto !important; bottom: auto !important; transform: none !important; }
+  /* el Kraken: él al medio y sus tentáculos en dos filas a los costados, en la mitad derecha */
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-lair > .cb-allies { width: calc(54% - 10px); }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-lair > .cb-enemies { width: calc(46% - 60px); display: flex !important; align-items: flex-end; justify-content: center; }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-lair .cb-lair {
+    --arm-w: 48px !important; --arm-sp: 76px !important; --boss-w: 130px !important; --boss-sp: 190px !important; --rise: 10px !important;
+    gap: 8px; max-width: 100%; transform: none; scale: 1;
+  }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-lair .cb-lair-arms { gap: 4px; }
+  .combat-view.cb.is-arena .cb-arena.is-horde.has-lair .cb-lair .cb-unit.is-arm .cb-name { font-size: 10px; }
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) .cb-enemies .cb-sprite { height: var(--hz-foe, 96px) !important; }
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) .cb-enemies .cb-sprite > .px-sprite { --px-size: var(--hz-foe, 96px) !important; }
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) .cb-enemies .cb-unit.cat-boss .cb-sprite { height: var(--hz-boss, 150px) !important; }
+  .combat-view.cb.is-arena .cb-arena.is-horde:not(.has-scene, .has-lair) .cb-enemies .cb-unit.cat-boss .cb-sprite > .px-sprite { --px-size: var(--hz-boss, 150px) !important; }
+
+  /* ---------- los nombres y números, más chicos ---------- */
+  .combat-view.cb .cb-arena.is-horde .cb-plate,
+  .combat-view.cb .cb-arena.is-horde .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon) { min-width: 0; width: 100%; max-width: 100%; }
+  .combat-view.cb .cb-arena.is-horde .cb-enemies .cb-plate,
+  .combat-view.cb .cb-arena.is-horde .cb-enemies .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon) { max-width: 190px; margin-left: auto; margin-right: auto; }
+  .combat-view.cb .cb-arena.is-horde .cb-plate .cb-def .cb-dc { width: 20px !important; height: 20px !important; }
+  .combat-view.cb .cb-arena.is-horde .cb-plate-main .cb-name { font-size: 11px; }
+  .combat-view.cb .cb-arena.is-horde .cb-plate-main .cb-stats { font-size: 9px; gap: 2px; letter-spacing: -0.04em; }
+  .combat-view.cb .cb-arena.is-horde .cb-plate-main .cb-stat b { font-size: 9px; }
+
+  /* pantallas altas: más lugar para los dibujos */
+  @media (min-height: 900px) {
+    .combat-view.cb.is-arena .cb-arena.is-horde { --hz-fig: 132px; --hz-foe: 150px; --hz-boss: 260px; --hz-stage: 400px; --hz-top: 120px; }
+  }
+}
+
+/* a quién le das el objeto o la cura: con el grupo grande (hasta 20 caritas) más chicas y en dos filas */
+@media (min-width: 981px) {
+  .combat-view.cb .cb-belt .cbb-tgs.is-many { width: 410px; max-width: 410px; gap: 3px 4px; margin-top: 4px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg { width: 37px; gap: 1px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-face { width: 32px; height: 32px; border-width: 1.5px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg > b { max-width: 39px; font-size: 8.5px; letter-spacing: -0.02em; }
+  /* con la barra de objetos o hechizos abierta la arena queda más baja: figuras más chicas */
+  .combat-view.cb.is-arena:has(.cb-actions.cb-belt) .cb-arena.is-horde { --hz-fig: 58px; --hz-foe: 76px; --hz-top: 100px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-hp { width: 32px; height: 4px; }
+}
+@media (min-width: 1600px) {
+  .combat-view.cb.is-arena:has(.cb-actions.cb-belt) .cb-arena.is-horde { --hz-fig: 110px; --hz-foe: 130px; --hz-top: 116px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many { width: 560px; max-width: 560px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg { width: 52px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-face { width: 42px; height: 42px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg > b { max-width: 52px; font-size: 10px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-hp { width: 42px; }
+}

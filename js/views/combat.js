@@ -388,6 +388,7 @@
       return top < box.top + 2 || arenaEl.scrollHeight > arenaEl.clientHeight + 2;
     };
     arenaEl.classList.remove('is-tight', 'is-scroll', 'is-roomy');
+    if (arenaEl.classList.contains('is-horde')) return; // v3.299.0: el grupo grande tiene su cuadrícula (css/grupo-grande.css)
     if (!arenaEl.classList.contains('is-packed') && !arenaEl.classList.contains('is-stacked')) return;
     if (!over()) {
       // sobra mucho lugar (ej.: cayeron casi todos): los dibujos vuelven a crecer
@@ -727,9 +728,14 @@
     const stageCls = A.BossStage ? A.BossStage.arenaCls(c) : '';
     // v3.24.1: en grupo (más de una fila), el jefe va solo arriba, al medio, y sus criaturas abajo
     const stackCls = stageCls && hasMinions(c) && (unitCount(c) > 6 || crowdedFor === c.id) ? 'is-stacked' : '';
+    // v3.299.0 (Anibal: "que el grupo sea 10 personas"): con 5 equipos o más, la arena pasa a cuadrícula
+    // (los héroes con sus mascotas a la izquierda, en filas de 4 equipos; las criaturas a la derecha). Ver css/grupo-grande.css.
+    const horde = c.party && teams >= 5;
+    const foesUp = c.enemies.filter((e) => !(pile && isFallen(e, snap)) && vanishOf(c, e, snap) !== 'gone').length;
+    const ecols = foesUp <= 1 ? 1 : foesUp <= 4 ? 2 : foesUp <= 9 ? 3 : 4;
 
     return `
-      <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${c.duel ? 'is-duel' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}" data-sec="arena">
+      <div class="cb-arena ${arenaBg()} ${c.ambush ? 'is-ambush' : ''} ${c.party ? 'is-party' : ''} ${c.duel ? 'is-duel' : ''} ${units >= 10 ? 'is-packed' : ''} ${bossCls} ${stageCls} ${stackCls} units-${Math.min(units, 9)} enemies-${Math.min(n, 5)}${horde ? ` is-horde ecols-${ecols} trows-${Math.ceil(teams / 4)}` : ''}" data-sec="arena">
         ${bossArt(c, stageCls) || (stageCls ? '' : arenaArt())}${stageCls && A.BossStage ? A.BossStage.sceneHtml(c) : ''}
         <div class="cb-side cb-allies ${c.party ? `has-teams teams-${Math.min(teams, 4)}` : ''}">
           ${allies}
