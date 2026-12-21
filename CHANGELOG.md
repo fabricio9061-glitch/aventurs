@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.300.0
+## 3.303.0
 
 Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los objetos".
 

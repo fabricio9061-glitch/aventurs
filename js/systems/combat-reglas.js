@@ -162,7 +162,7 @@
   function playerRollOpts(p) {
     const base = P() ? { critMin: P().critMin(p), reroll1: P().rerollOnes(p) } : { critMin: 20 };
     // v2.4: Anillo del golpe certero: críticos desde más abajo
-    // v3.300.0: y las dagas (18-20), arcos, espadas y lanzas (19-20) también (A.Equilibrio)
+    // v3.303.0: y las dagas (18-20), arcos, espadas y lanzas (19-20) también (A.Equilibrio)
     const wpn = p && p.equipment && p.equipment.weapon ? A.Data.getById('weapons', p.equipment.weapon) : null;
     const extra = (A.Accessories ? A.Accessories.bonus(p, 'crit') : 0) + ((wpn && wpn.crit) || 0);
     if (extra > 0) base.critMin = Math.max(2, (base.critMin || 20) - extra);

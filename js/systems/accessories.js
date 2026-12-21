@@ -36,7 +36,7 @@
     return (it && it.acc) || EMPTY;
   }
 
-  // v3.300.0 (equilibrio de equipo): daño, armadura, regeneración y maná fijos suben con tu nivel,
+  // v3.303.0 (equilibrio de equipo): daño, armadura, regeneración y maná fijos suben con tu nivel,
   // así un accesorio de los primeros niveles sigue sirviendo al 40. Lo demás (porcentajes) queda igual.
   const SCALES = ['damage', 'armor', 'regen', 'mana'];
   function scaleOf(item, p) {
@@ -69,7 +69,7 @@
   // resta lo que dio (guardado en p.gearMana, así no se desfasa si cambian los números).
   function gearManaOf(item, p) {
     if (!item) return 0;
-    if (item.acc && typeof item.acc.mana === 'number') return scaled(item, 'mana', p || (A.State && A.State.player)); // v3.300.0: sube con el nivel
+    if (item.acc && typeof item.acc.mana === 'number') return scaled(item, 'mana', p || (A.State && A.State.player)); // v3.303.0: sube con el nivel
     if (typeof item.mana === 'number') return item.mana;
     return 0;
   }
@@ -93,7 +93,7 @@
   function describe(item) {
     const a = (item && item.acc) || {};
     const out = [];
-    // v3.300.0: con el número de tu nivel; "sube con tu nivel" si es fijo
+    // v3.303.0: con el número de tu nivel; "sube con tu nivel" si es fijo
     const me = A.State && A.State.player;
     const sv = (k) => scaled(item, k, me);
     const up = ' (sube con tu nivel)';

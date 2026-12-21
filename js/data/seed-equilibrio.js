@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Equilibrio de armas, armaduras y objetos (v3.300.0)
+   Aventurs — Equilibrio de armas, armaduras y objetos (v3.303.0)
 
    Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los objetos".
    Eligió "todo como está" en la propuesta (equilibrio-equipo/propuesta.md):
