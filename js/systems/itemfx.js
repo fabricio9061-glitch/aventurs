@@ -245,11 +245,11 @@
     switch (ef.type) {
       case 'heal':
         if (ef.pct) out.push(ef.pct >= 1 ? 'Te cura toda la vida' : `Te cura el ${pctTxt(ef.pct)} de tu vida`);
-        else if (ef.amount) out.push(`Te cura ${ef.amount} de vida (de ${rangeTxt(ef.amount)})`);
+        else if (ef.amount) out.push(`Te cura ${ef.amount} de vida (de ${rangeTxt(ef.amount)})${ef.minPct ? `, o el ${pctTxt(ef.minPct)} de tu vida si es más` : ''}`);
         if (ef.pet) out.push('También cura a tu mascota (si está despierta)');
         break;
       case 'mana':
-        out.push(`Te devuelve ${ef.amount} de maná (de ${rangeTxt(ef.amount)})`);
+        out.push(`Te devuelve ${ef.amount} de maná (de ${rangeTxt(ef.amount)})${ef.minPct ? `, o el ${pctTxt(ef.minPct)} de tu maná si es más` : ''}`);
         break;
       case 'food':
         if (ef.amount) out.push(`+${ef.amount} de comida`);
@@ -270,6 +270,7 @@
       case 'damage': {
         const el = ELEMENT_WORD[ef.element] ? ` ${ELEMENT_WORD[ef.element]}` : '';
         out.push(`${ef.dice} de daño${el} ${ef.all ? 'a todos los enemigos' : 'a un enemigo'} (de ${rangeTxt(ef.dice)}). No falla`);
+        { const k = scrollScale(item, A.State && A.State.player); out.push(k > 1.05 ? `Con tu nivel pega ×${String(Math.round(k * 10) / 10).replace('.', ',')} (sube con tu nivel, hasta el triple)` : 'Pega más si tu nivel pasa el del pergamino (hasta el triple)'); }
         if (ef.status) out.push(statusLine(ef.status));
         if (ef.stun) out.push(ef.stun === 1 ? 'Pierde su próximo turno' : `Pierde ${ef.stun} turnos`);
         if (ef.drain) out.push('Recuperás la vida que le sacás');
@@ -371,7 +372,7 @@
       return { hp: 0, mana: 0, cleaned: [], revived: false, why: `${target.name} está ${isPet ? 'inconsciente' : 'caído'}: para levantarlo en plena pelea hace falta una hierba de la vida.` };
     }
     let hp = 0;
-    if (ef.type === 'heal') hp += ef.pct ? Math.round(max * ef.pct) : A.Utils.rollDice(ef.amount);
+    if (ef.type === 'heal') hp += ef.pct ? Math.round(max * ef.pct) : Math.max(A.Utils.rollDice(ef.amount), Math.round(max * (ef.minPct || 0))); // v3.300.0: minPct
     if (ef.heal && ef.type !== 'heal') hp += A.Utils.rollDice(String(ef.heal));
     if (item.healAmount) hp += item.healAmount;
     if (ef.type === 'cleanse' && ef.pct) hp += Math.round(max * ef.pct);
@@ -388,7 +389,7 @@
     }
     if (!isPet && t.hasMagic) {
       let mana = 0;
-      if (ef.type === 'mana') mana += A.Utils.rollDice(ef.amount);
+      if (ef.type === 'mana') mana += Math.max(A.Utils.rollDice(ef.amount), Math.round((t.maxMana || 0) * (ef.minPct || 0)));
       if (ef.manaRestore) mana += A.Utils.rollDice(ef.manaRestore);
       if (ef.type === 'restore') mana = t.maxMana || 0;
       if (mana > 0 && (t.mana || 0) < (t.maxMana || 0)) {
@@ -419,7 +420,7 @@
     let hp = 0;
     let mana = 0;
     let food = 0;
-    if (ef.type === 'heal') hp += ef.pct ? Math.round(p.maxHp * ef.pct) : A.Utils.rollDice(ef.amount);
+    if (ef.type === 'heal') hp += ef.pct ? Math.round(p.maxHp * ef.pct) : Math.max(A.Utils.rollDice(ef.amount), Math.round(p.maxHp * (ef.minPct || 0))); // v3.300.0: minPct
     if (ef.heal && ef.type !== 'heal') hp += A.Utils.rollDice(String(ef.heal));
     // v3.83.0: con qué dados curó (para mostrar cada uno en el registro)
     const healDice = ef.type === 'heal' && !ef.pct && typeof ef.amount === 'string' && /d/i.test(ef.amount) ? ef.amount
@@ -441,7 +442,7 @@
     }
     if (diet && food > 0) food = Math.max(1, Math.round(food * diet.mult));
 
-    if (ef.type === 'mana') mana += A.Utils.rollDice(ef.amount);
+    if (ef.type === 'mana') mana += Math.max(A.Utils.rollDice(ef.amount), Math.round((p.maxMana || 0) * (ef.minPct || 0)));
     if (ef.manaRestore) mana += A.Utils.rollDice(ef.manaRestore);
     if (ef.type === 'restore') mana = p.maxMana || 0;
 
@@ -600,6 +601,13 @@
     });
   }
 
+  /** v3.300.0: un pergamino de daño pega más si tu nivel pasa el suyo, hasta el triple. */
+  function scrollScale(item, p) {
+    const L = (p && p.level) || 1;
+    const t = (item && item.tier) || 1;
+    return Math.min(3, Math.max(1, (L + 5) / (t + 5)));
+  }
+
   function scrollDamage(c, p, item, ctx) {
     const ef = item.effect;
     const targets = ef.all ? ctx.alive() : [ctx.target()].filter(Boolean);
@@ -607,7 +615,7 @@
     const lines = HIT_LINES[ef.element] || HIT_LINES.arcane;
     let drained = 0;
     targets.forEach((t, i) => {
-      const raw = A.Utils.rollDice(ef.dice);
+      const raw = Math.round(A.Utils.rollDice(ef.dice) * scrollScale(item, p)); // v3.300.0: sube con tu nivel
       const armor = A._pelea && A._pelea.enemyStats ? A._pelea.enemyStats(t).armor : t.armor || 0; // v3.77.0: armadura entera
       const dmg = Math.max(1, raw - armor);
       t.hp = Math.max(0, t.hp - dmg);
@@ -782,6 +790,7 @@
   function weaponSpecialLines(w) {
     const out = [];
     if (!w) return out;
+    if (w.crit) out.push(`crítico con ${20 - w.crit} o más en el dado`); // v3.300.0
     if (w.bane && w.bane.bonus) out.push(`+${w.bane.bonus} de daño contra ${(w.bane.families || []).map((f) => FAM_WORD[f] || f).join(' y ')}`);
     if (w.drain) out.push(`recuperás el ${Math.round(w.drain * 100)}% del daño que hacés como vida`);
     if (w.chain) out.push(`al pegar, un rayo salta a otra criatura y le hace ${w.chain}`);
@@ -810,7 +819,7 @@
 
   A.ItemFx = {
     BAD,
-    weaponEffectLine, weaponSpecialLines,
+    weaponEffectLine, weaponSpecialLines, scrollScale, // v3.300.0: scrollScale
     weaponProcLine,
     modsOf,
     buffMods,
