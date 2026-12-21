@@ -315,3 +315,56 @@
   .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-allies .cb-team:first-child,
   .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-allies .cb-team:nth-child(2) { transform: scale(0.86); transform-origin: 50% 100%; margin-bottom: -18px; }
 }
+
+/* v3.300.0 (Anibal: "no me gusta que cambie de tamaño"): Hechizos y Objetos usan el mismo alto que la franja de siempre
+   (--strip-h lo mide js/views/combat.js con los botones de siempre), así la escena no se achica al abrirlos.
+   Los botones de hechizos y objetos son cuadrados del mismo tamaño que Atacar, en una sola fila (si no entran, "Más"). */
+@media (min-width: 981px) {
+  .combat-view.cb.is-arena > .cb-actions.cb-belt {
+    height: var(--strip-h, 144px); min-height: 0; max-height: var(--strip-h, 144px); box-sizing: border-box;
+    overflow: hidden; align-items: center; padding-top: 8px; padding-bottom: 8px;
+  }
+  .combat-view.cb .cb-actions.has-slots.cb-belt .cb-action-row,
+  .combat-view.cb .cb-actions.has-slots.cb-belt .cb-action-row.is-2rows { display: flex; flex-wrap: nowrap; gap: 8px; grid-template-columns: none; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt .cb-action-row .cb-btn,
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn {
+    --sq: 112px;
+    width: var(--sq) !important; max-width: var(--sq) !important; min-width: var(--sq); height: var(--sq); min-height: var(--sq) !important;
+    flex: none; padding: 6px 5px;
+  }
+  .combat-view.cb:is(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row .cb-btn { --sq: 100px; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt .cb-action-row .cb-btn .combat-action-label { font-size: 12.5px !important; line-height: 1.1; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt .cb-action-row .cb-btn-hint { font-size: 11px !important; line-height: 1.15; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go { width: 100px; min-width: 100px; height: 100px; min-height: 100px; }
+
+  /* el texto de la izquierda, en menos líneas: "OBJETOS ‹Volver · Sin gastar el turno" y "Poción … +12–40 de vida" */
+  .combat-view.cb .cb-belt .cb-turn-line { display: flex; flex-direction: column; justify-content: flex-start; gap: 2px; max-height: 100%; overflow: hidden; }
+  .combat-view.cb .cb-belt .cbb-head { display: flex; align-items: center; flex-wrap: wrap; column-gap: 12px; row-gap: 0; }
+  .combat-view.cb .cb-belt .cbb-head .cbt-free, .combat-view.cb .cb-belt .cbb-head .cbt-mana { margin: 0; }
+  .combat-view.cb .cb-belt .cbb-sel { display: flex; align-items: baseline; flex-wrap: wrap; column-gap: 8px; }
+  .combat-view.cb .cb-belt .cbb-sel .cb-aim-name { display: inline; font-size: 14px; line-height: 1.2; margin: 0; }
+  .combat-view.cb .cb-belt .cbb-sel .cbb-big { display: inline; }
+  .combat-view.cb .cb-belt .cbb-tgs { margin-top: 2px; gap: 2px 6px; }
+  .combat-view.cb .cb-belt .cbb-tg { width: 52px; }
+  .combat-view.cb .cb-belt .cbb-tg-face { width: 40px; height: 40px; }
+  .combat-view.cb .cb-belt .cbb-tg > b { max-width: 52px; font-size: 10px; }
+  .combat-view.cb .cb-belt .cbb-tg-hp { width: 40px; height: 5px; }
+  /* grupo grande: caritas sin nombre (el nombre, al pasar el mouse), en dos filas */
+  .combat-view.cb .cb-belt .cbb-tgs.is-many { width: auto; max-width: 420px; gap: 3px 3px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg { width: 30px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-face { width: 28px; height: 28px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg > b { display: none; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many .cbb-tg-hp { width: 28px; height: 4px; }
+}
+@media (min-width: 981px) {
+  /* los botones nunca se aprietan: la columna de la cuenta es la que cede */
+  .combat-view.cb section.cb-actions.has-slots.cb-belt { grid-template-columns: max-content max-content max-content minmax(160px, 360px); column-gap: 16px; }
+}
+@media (min-width: 981px) and (max-width: 1499px) {
+  .combat-view.cb .cb-belt .cbb-tgs { max-width: 440px; gap: 2px 4px; }
+  .combat-view.cb .cb-belt .cbb-tg { width: 46px; }
+  .combat-view.cb .cb-belt .cbb-tg-face { width: 36px; height: 36px; }
+  .combat-view.cb .cb-belt .cbb-tg > b { max-width: 46px; font-size: 9.5px; }
+  .combat-view.cb .cb-belt .cbb-tg-hp { width: 36px; }
+  .combat-view.cb .cb-belt .cbb-tgs.is-many { max-width: 330px; }
+}

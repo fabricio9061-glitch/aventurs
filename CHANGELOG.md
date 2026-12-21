@@ -2,6 +2,14 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.300.0
+
+Anibal: "no me gusta que cambie de tamaño".
+
+- **La pelea ya no cambia de tamaño al abrir Objetos o Hechizos.** La franja de abajo queda siempre del mismo alto, así la escena y las figuras no se achican ni se corren.
+- Los botones de objetos y hechizos son cuadrados del **mismo tamaño que Atacar**, en una sola fila. Si no entran, el último botón ("Más") pasa a los que siguen.
+- El texto de la izquierda va en menos líneas y las caritas de a quién le das el objeto, en una fila (con el grupo grande, dos filas de caritas sin nombre; el nombre sale al pasar el mouse).
+
 ## 3.299.0
 
 Anibal: "puedes hacer que el grupo sea 10 personas?".
