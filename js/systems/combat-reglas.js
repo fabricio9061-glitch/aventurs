@@ -191,6 +191,8 @@
     if (tag === 'survivor') {
       const it = A.Data.getById('items', p.equipment && p.equipment.accessory);
       addLog(c, 'system', { text: `${it ? it.name : 'Tu amuleto'}: quedás con 1 de vida.`, fx: { kind: 'buff', target: 'player', label: '¡En pie!', icon: 'heart' }, say: { text: `¡Tu ${(it ? it.name : 'amuleto').toLowerCase()} brilla! El golpe que te iba a matar te deja con 1 de vida.`, tone: 'crit' } });
+    } else if (tag === 'contract') {
+      addLog(c, 'system', { text: `Contrato eterno: quedás en pie con ${p.hp} de vida.`, fx: { kind: 'buff', target: 'player', label: '¡En pie!', icon: 'fire' }, say: { text: `El golpe te iba a matar, pero el contrato no se rompe: el abismo te sostiene con ${p.hp} de vida.`, tone: 'crit' } });
     } else if (tag === 'resurrect') {
       addLog(c, 'system', { text: `Pergamino de resurrección: quedás con ${p.hp} de vida.`, fx: { kind: 'buff', target: 'player', label: '¡En pie!', icon: 'heart' }, say: { text: `¡La luz del pergamino te sostiene! Quedás en pie con ${p.hp} de vida.`, tone: 'crit' } });
     }
@@ -412,6 +414,23 @@
     return t.displayName || t.name;
   }
 
+  /** v3.299.0: Trono de fuego (infernal): lo que la quemadura le saca a una criatura vuelve como vida al que tiene el trono. */
+  function burnFeed(c, enemy, lost, fireTick) {
+    if (!fireTick || lost <= 0) return;
+    const share = Math.min(lost, fireTick);
+    if (share <= 0) return;
+    const p = State().player;
+    const heroes = C.heroesOf ? C.heroesOf(c) : [p];
+    for (const h of heroes) {
+      if (!h || h.hp <= 0 || h.hp >= h.maxHp || !(h.effects || []).some((e) => e.type === 'buff' && e.mods && e.mods.burnFeed)) continue;
+      const before = h.hp;
+      if (h === p) A.State.healHp(share);
+      else if (C.healAlly) C.healAlly({ kind: 'hero', ref: h }, share);
+      const got = h.hp - before;
+      if (got > 0) addLog(c, 'system', { text: `Trono de fuego: ${h === p ? 'recuperás' : `${h.name} recupera`} ${got} de vida.`, fx: { kind: 'heal', actor: 'player', target: 'player', amount: got }, say: { text: `El fuego que quema a ${A.Skills ? A.Skills.noun(enemy) : enemy.displayName} sube hasta tu trono: +${got} de vida.`, tone: 'good' } });
+    }
+  }
+
   /**
    * Procesa los efectos al empezar el turno de un combatiente.
    * Devuelve { skip: true } si queda aturdido o muere.
@@ -420,6 +439,7 @@
     if (!entity || !entity.effects || entity.effects.length === 0) return { skip: false };
     let dmg = 0;
     let tickType = null;
+    let fireTick = 0;
     const parts = [];
     let stunned = false;
     let stunLook = null; // v3.52
@@ -433,6 +453,7 @@
       if (ef.type === 'buff') continue;
       if (ef.type === 'bleed' || ef.type === 'poison' || ef.type === 'fire') {
         dmg += ef.value;
+        if (ef.type === 'fire') fireTick += ef.value; // v3.299.0: para el Trono de fuego
         if (!tickType) tickType = ef.type;
         parts.push(`${effectLabel(ef.type)}${ef.stacks > 1 ? ` x${ef.stacks}` : ''} ${ef.value}`);
       }
@@ -463,8 +484,10 @@
         addLog(c, 'system', { text: `${name} sufre ${parts.join(', ')} (-${dmg}, HP ${entity.health}/${entity.maxHealth})`, fx: { kind: 'tick', target: 'pet', amount: dmg, effect: tickType } });
         if (entity.health <= 0) { petKnockedOut(c, entity); return { skip: true }; }
       } else {
+        const hpBefore = entity.hp;
         entity.hp = Math.max(0, entity.hp - dmg);
         addLog(c, 'system', { text: `${name} sufre ${parts.join(', ')} (-${dmg}, HP ${entity.hp}/${entity.maxHp})`, fx: { kind: 'tick', target: fxKey(entity), amount: dmg, effect: tickType } });
+        if (kind === 'enemy') burnFeed(c, entity, hpBefore - entity.hp, fireTick);
         // v2.5: el fénix puede renacer acá también
         if (entity.hp <= 0 && enemyDown(c, entity, 'tick')) return { skip: true };
       }

@@ -15,6 +15,23 @@ Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los obj
 - Medido: los jefes con todo pasan de 20% a 29% de victorias en promedio (del 31 al 40, de 22% a 37%, casi todo por las pociones).
 - **Todos tienen que recargar (F5)**: cambiaron reglas del grupo.
 
+## 3.300.0
+
+Anibal: "revisa los poderes que hay algunos que son muy parecidos en el infernal y otros personajes".
+
+El Infernal tenía 13 poderes, pero eran solo 3 repetidos con más dados (4 lanzas que explotan, 5 lluvias de fuego a todos y 3 pactos de sangre). Ahora cada uno hace algo distinto:
+
+- **Infierno desatado** (17): ya no es otra lluvia: a todos los que ya se quemaban se les **explota la quemadura a la vez**. A los demás, a veces los prende fuego.
+- **Apocalipsis** (25): sigue siendo fuego a todos, pero es **un fuego que no se apaga**: la quemadura dura 4 turnos (las demás, 2).
+- **Diablillo del abismo** (29, era Lanza del infierno): **llamás a un diablillo** que pelea 3 turnos a tu lado y prende fuego lo que toca.
+- **Pacto del abismo** (33): **el pacto lo paga el enemigo**: le arrancás el alma (daño que no falla) y por 3 turnos tus hechizos pegan un 70% más. No te cuesta vida.
+- **Cadenas del infierno** (37, era Juicio de llamas): **cadenas al rojo atan a tu blanco**: pierde su turno, no se puede escapar y se quema. A los jefes no los frenan, pero los dejan al descubierto.
+- **Contrato eterno** (45): además de que tus hechizos pegan casi el doble, **si te iban a matar mientras dura, quedás en pie** con un cuarto de tu vida (una vez por pelea).
+- **Trono de fuego** (49): fuego a todos y **por 3 turnos la vida que les saca la quemadura pasa a vos**.
+- Siguen igual: Ascua, Sello de cenizas, Lluvia de azufre, Pacto de fuego, Lanza de azufre y Tridente infernal.
+- Los niveles son los de la escuela (el 29, 33, 37, 45 y 49 se abren en el 26, 29, 31, 37 y 39).
+- Medido con `tools/jefes-todo.js` (40 peleas por jefe, con todo): el Infernal queda igual o un poco mejor que antes (del 26 al 30: 21% → 23%; del 31 al 35: 19% → 18%; del 36 al 40: 20% → 23%).
+- En grupo: actualicen los dos (F5).
 ## 3.299.0
 
 Anibal: "puedes hacer que el grupo sea 10 personas?".

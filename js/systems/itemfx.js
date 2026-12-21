@@ -759,6 +759,15 @@
       if (keep > p.hp) A.State.healHp(keep - p.hp);
       return { dmg: 0, tag: 'resurrect' };
     }
+    // v3.299.0: Contrato eterno (infernal): mientras dura, el abismo no te deja morir (una vez por pelea)
+    const deal = !used.contract && (p.effects || []).find((e) => e.type === 'buff' && e.contract > 0);
+    if (deal) {
+      used.contract = true;
+      const keep = Math.max(1, Math.round(p.maxHp * deal.contract));
+      if (p.hp > keep) return { dmg: p.hp - keep, tag: 'contract' };
+      if (keep > p.hp) A.State.healHp(keep - p.hp);
+      return { dmg: 0, tag: 'contract' };
+    }
     return { dmg, tag: null };
   }
 
