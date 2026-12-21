@@ -2,6 +2,12 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.301.0
+
+Anibal: "la cajita no debería sobreponerse".
+
+- **En Hechizos y Objetos la cajita de los dados ya no se monta sobre los botones**: tiene su propio lugar al lado, y los hechizos quedan todos en una fila también en pantallas más chicas.
+
 ## 3.300.0
 
 Anibal: "revisa los poderes que hay algunos que son muy parecidos en el infernal y otros personajes".

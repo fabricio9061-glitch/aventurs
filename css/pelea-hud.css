@@ -66,7 +66,7 @@
 
   /* Hechizos y Objetos (cinturón) con el mismo estilo: el texto del hechizo sin cuadro, botones grandes y Lanzar/Usar redondo */
   .combat-view.cb section.cb-actions.has-slots.cb-belt {
-    grid-template-columns: minmax(170px, max-content) minmax(0, max-content) 200px minmax(240px, 360px);
+    grid-template-columns: minmax(170px, max-content) minmax(0, max-content) minmax(200px, max-content) minmax(240px, 360px);
     justify-content: center; column-gap: 18px;
   }
   .combat-view.cb .cb-actions.has-slots.cb-belt > * { grid-row: 1; }
@@ -277,6 +277,20 @@
   .combat-view.cb .cb-belt .cbb-tgs { max-width: 300px; gap: 4px 8px; }
   .combat-view.cb .cb-belt .cbb-tg { width: 58px; }
   .combat-view.cb .cb-belt .cbb-tg-face { width: 44px; height: 44px; }
+}
+
+/* La cajita de dados nunca se monta sobre los botones de Hechizos/Objetos (Anibal: "la cajita no debería sobreponerse") */
+@media (min-width: 981px) {
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-action-row:not(.is-2rows) { flex-wrap: nowrap; }
+}
+@media (min-width: 981px) and (max-width: 1500px) {
+  .combat-view.cb section.cb-actions.has-slots.cb-belt {
+    grid-template-columns: minmax(150px, 220px) max-content minmax(200px, max-content) minmax(150px, 1fr);
+    column-gap: 12px;
+  }
+  .combat-view.cb section.cb-actions.has-slots.cb-belt:has(.cbb-tgs) {
+    grid-template-columns: minmax(150px, max-content) max-content minmax(112px, max-content) minmax(150px, 1fr);
+  }
 }
 
 /* v3.298.0: todos los botones de la barra cuadrados y del mismo tamaño (Anibal: "haz todos los botones cuadrados").
