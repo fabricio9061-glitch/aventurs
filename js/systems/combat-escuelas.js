@@ -180,7 +180,8 @@
     if (mods.regen) parts.push(`+${mods.regen} de vida por turno`);
     if (mods.lifesteal) parts.push(`el ${Math.round(mods.lifesteal * 100)}% del daño de tus golpes vuelve como vida`);
     if (mods.reflect) parts.push(`el que te pega recibe el ${Math.round(mods.reflect * 100)}% del golpe`);
-    if (mods.swapNext) parts.push('el próximo golpe que te tiren se lo come el que lo tiró');
+    if (mods.swapNext > 1) parts.push(`los ${mods.swapNext} próximos golpes que te tiren se los come el que los tiró`);
+    else if (mods.swapNext) parts.push('el próximo golpe que te tiren se lo come el que lo tiró');
     if (mods.critNext) parts.push('tu próximo golpe a un maldito o ciego es crítico');
     if (mods.invisible) parts.push('no te ven hasta tu próximo turno');
     if (mods.dodgeNext > 1) parts.push(`${mods.dodgeNext} copias tuyas se comen los próximos golpes`);

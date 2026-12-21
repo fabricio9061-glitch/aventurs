@@ -779,8 +779,10 @@
         // v3.14: más daño contra lo que ya tiene un estado (Daga de sombra, Bobina de Tesla) o tu sello (Estocada sellada)
         const vsS = spell.vsStatus && (t.effects || []).some((e) => spell.vsStatus.types.includes(e.type));
         const vsM = spell.vsMarked && personalMark(c, p, t);
-        const dmgMult = (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1) * (pactB ? pactB.spellMult : 1);
-        if (dmgMult !== 1) { const b0 = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dmgMult)); if (rawDmg !== b0) sWhy.push({ label: luckyHit ? 'suerte' : 'contra su estado', n: rawDmg - b0 }); }
+        // v3.304.0: Ejecución en la sombra (elfo oscuro): al maldito o ciego con menos de media vida, pega más (execute.mult)
+        const exeS = spell.execute && t.hp < t.maxHp * (spell.execute.below || 0.5) && (t.effects || []).some((e) => spell.execute.types.includes(e.type));
+        const dmgMult = (exeS ? spell.execute.mult || 3 : 1) * (vsS ? spell.vsStatus.mult || 1.5 : 1) * (vsM ? spell.vsMarked : 1) * (luckyHit ? spell.lucky.mult || 2 : 1) * (pactB ? pactB.spellMult : 1);
+        if (dmgMult !== 1) { const b0 = rawDmg; rawDmg = Math.max(1, Math.round(rawDmg * dmgMult)); if (rawDmg !== b0) sWhy.push({ label: luckyHit ? 'suerte' : exeS ? 'ejecución' : 'contra su estado', n: rawDmg - b0 }); }
         // v3.245.0: la aguja (golpe a tiempo) también en los hechizos de daño, a cada blanco del área
         const tm = C.dexCtx && A.Destreza && A.Destreza.TIMING[C.dexCtx.timing] ? A.Destreza.TIMING[C.dexCtx.timing] : null;
         let timedN = 0;
