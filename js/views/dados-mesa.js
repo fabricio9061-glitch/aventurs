@@ -288,6 +288,15 @@
     if (st.dt) { st.phase = 'landed'; clearTimeout(st.timer); st.dt.land({ roll: null, ok: true, faces: [], verdict: '¡Listo!', rows: [] }); return; }
     settle(null);
   }
+  /** v3.304.0: la criatura tira para resistir el efecto de lo que acabás de tirar: va como renglón de tu tarjeta. */
+  function followUp(entry) {
+    if (!st || !st.dt || !st.dt.addRow || !st.entry || st.entry === entry || st.entry.done) return false;
+    if (!foeSaveOf(entry) || foeSaveOf(st.entry) || !hitOf(st.entry)) return false;
+    const resisted = entry.result === 'hit';
+    const m = /resistir (.+?):/.exec(entry.text || '');
+    st.dt.addRow({ label: resisted ? 'Resiste el efecto' : '¡No lo resiste!', small: `${m ? m[1] + ': ' : ''}sacó ${entry.roll}, necesita ${entry.vs}`, val: resisted ? '✗' : '✓', neg: resisted, effect: true });
+    return true;
+  }
   function claim(entry) {
     if (!st || st.phase !== 'thrown' || st.entry || !entry || entry.roll == null) return false;
     if (!mineEntry(entry)) return false;
@@ -482,5 +491,5 @@
     return `<div class="cb-dice-slot" aria-hidden="true"></div><div class="cb-roll-slot${lastCard ? ' has-last' : ''}">${lastCard ? `<div class="cb-roll-last dt-count is-card">${lastCard}</div>` : '<span>La cuenta de los dados</span>'}</div>`;
   }
 
-  A.DiceTray = { gate, mount, claim, landWait, close, active, waiting, parseDice, slotsHtml, rollSlot, keepCard };
+  A.DiceTray = { gate, mount, claim, followUp, landWait, close, active, waiting, parseDice, slotsHtml, rollSlot, keepCard };
 })(window.Aventurs);

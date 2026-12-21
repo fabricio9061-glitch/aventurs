@@ -371,11 +371,8 @@
             math.classList.add('is-pop');
           }
           ver.className = `dt-verdict ${res.ok ? 'is-ok' : 'is-bad'} ${tone === 'crit' && res.ok ? 'is-crit' : ''} is-pop`;
-          const rowsEl = count.querySelector('.dt-rows');
-          if (asCard && rowsEl && Array.isArray(res.rows) && res.rows.length) {
-            rowsEl.innerHTML = res.rows.map((x) => `<div class="dt-row${x.big ? ' is-total' : ''}${x.neg ? ' is-neg' : ''}"><span>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ''}</span><b>${esc(String(x.val))}</b></div>`).join('');
-            rowsEl.classList.add('is-pop'); rowsEl.classList.toggle('is-many', res.rows.length > 5);
-          } else if (res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
+          t.rowsShown = true;
+          if (!(asCard && paintRows()) && res.dmg) { dmg.textContent = res.dmg; dmg.classList.add('is-pop'); }
           if (!asCard) keepIn(count);
           setTimeout(() => close(), T.hold);
         };
@@ -402,6 +399,22 @@
           }, T.step);
         } else setTimeout(after, T.step);
       }, T.settle - 80);
+    }
+
+    /** Los renglones de la tarjeta (daño, bono, armadura y, v3.304.0, si la criatura resiste el efecto). */
+    function paintRows() {
+      const rows = t.res && Array.isArray(t.res.rows) ? t.res.rows : [];
+      const rowsEl = count.querySelector('.dt-rows');
+      if (!rowsEl || !rows.length) return false;
+      rowsEl.innerHTML = rows.map((x) => `<div class="dt-row${x.big ? ' is-total' : ''}${x.neg ? ' is-neg' : ''}${x.effect ? ' is-effect' : ''}"><span>${esc(x.label)}${x.small ? `<small>${esc(x.small)}</small>` : ''}</span><b>${esc(String(x.val))}</b></div>`).join('');
+      rowsEl.classList.add('is-pop'); rowsEl.classList.toggle('is-many', rows.length > 5);
+      return true;
+    }
+    /** v3.304.0: un renglón más en la tarjeta (llega después de que cayeron los dados). */
+    function addRow(row) {
+      if (t.done || !t.res || !row) return;
+      (t.res.rows = Array.isArray(t.res.rows) ? t.res.rows : []).push(row);
+      if (t.rowsShown && asCard) paintRows();
     }
 
     function land(res) {
@@ -444,6 +457,7 @@
     document.addEventListener('keydown', t.keys, true);
     t.close = close;
     t.land = land;
+    t.addRow = addRow;
     t.grab = grab;
     t.release = release;
     if (o.held) grab(o.pointer || null);
