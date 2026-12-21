@@ -2,7 +2,7 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
-## 3.299.0
+## 3.300.0
 
 Anibal: "revisa los poderes que hay algunos que son muy parecidos en el infernal y otros personajes".
 
