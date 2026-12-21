@@ -161,6 +161,6 @@
     </div>`;
   }
 
-  const TurnBar = { html };
+  const TurnBar = { html, face }; // v3.298.0: face también lo usa la barra de Objetos (a quién se lo das)
   A.TurnBar = TurnBar;
 })();

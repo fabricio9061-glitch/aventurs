@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.298.0
+
+Anibal: "creo que es mejor ponerla a los pies como antes" y "lo que hay dentro de los demás botones no lo vas a poner con el mismo estilo?".
+
+- **El nombre, la vida y los números vuelven a los pies de cada uno**, como antes, pero sin la tarjeta. Los buffs y debuffs vuelven arriba de la cabeza.
+- **Hechizos y Objetos con el mismo estilo que la barra nueva**: el texto del hechizo u objeto sin cuadro, botones más grandes y Lanzar/Usar redondo (lila para hechizos, rosa para objetos).
+- La barra es igual siempre, también con mucha gente y cuando le toca a otro: los botones, el lugar de los dados y la tarjeta de la cuenta (sin el texto "Turno de…").
+- **A quién le das un objeto**: ahora son las caritas de cada uno (como en la barra de turnos) con su vida abajo, en vez de la lista de cuadritos.
+- **En grupo de 4 (con mascotas) todo entra**: con mucha gente el nombre, la vida y los números se achican y el nivel se esconde, así nada se pisa.
+- **En grupo de 4 todos parados en el piso**: la fila de atrás un poquito más chica, los enemigos en una sola fila y los números de cada uno en una sola línea.
+- **Todos los botones cuadrados**, también Terminar turno, Lanzar y Usar.
+- Las caritas de a quién le das un objeto son más grandes.
+
 ## 3.297.0
 
 Anibal eligió la mezcla de los bocetos A y C ("me gusta más así", con la barra de turnos de siempre arriba).

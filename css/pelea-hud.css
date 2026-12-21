@@ -14,7 +14,7 @@
   .combat-view.cb.is-arena.log-drawer { row-gap: 0 !important; gap: 0 !important; }
   .combat-view.cb.is-arena > .cb-stage > .cb-arena {
     border: 0; border-radius: 0; box-shadow: none; outline: 0;
-    padding-bottom: 46px;
+    padding-bottom: 10px;
   }
   .combat-view.cb.is-arena > .cb-header.has-turnbar { left: 14px; top: 12px; }
 
@@ -30,17 +30,26 @@
      El cuadro "Tu turno" repetía lo que ya dice Atacar (acierto y dado). Cuando te toca (a vos o a tu mascota) se saca
      y la franja queda: acciones | Terminar turno (o la cajita de dados, en el mismo lugar) | la tarjeta con la cuenta.
      La barra de Hechizos/Objetos (cinturón) queda como estaba: ahí el texto explica el hechizo. */
-  .combat-view.cb:not(.is-crowded) section.cb-actions.has-slots.is-your-turn:not(.cb-belt) {
-    grid-template-columns: minmax(0, max-content) 268px minmax(260px, 400px);
+  .combat-view.cb section.cb-actions.has-slots:not(.cb-belt) {
+    grid-template-columns: minmax(0, max-content) 268px minmax(240px, 380px);
     justify-content: center; column-gap: 18px;
   }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-turn-line { display: none; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-action-row { grid-column: 1; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 2; justify-self: center; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) > .cb-roll-slot { grid-column: 3; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn .combat-action-label { font-size: 14px; }
-  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.is-your-turn:not(.cb-belt) .cb-btn-hint { font-size: 12px; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-turn-line { display: none; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-action-row { grid-column: 1; grid-row: 1; flex-wrap: nowrap; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 2; grid-row: 1; justify-self: center; }
+  .combat-view.cb .cb-actions.has-slots > .cb-dice-slot { display: grid; place-items: center; width: 268px; height: 96px; box-sizing: border-box; border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; }
+  .combat-view.cb .cb-actions.has-slots > .cb-dice-slot::after { content: 'Los dados'; color: #8a7a62; font-size: 11px; }
+  .combat-view.cb .cb-actions.has-slots:has(> .cb-pet-end) > .cb-dice-slot,
+  .combat-view.cb .cb-actions.has-slots.has-tray > .cb-dice-slot { display: none; }
+  .combat-view.cb .cb-actions.has-slots:not(.cb-belt) > .cb-roll-slot { grid-column: 3; grid-row: 1; }
+  .combat-view.cb .cb-actions.has-slots > .cb-roll-slot:not(.has-last) {
+    display: grid; place-items: center; align-self: stretch; min-height: 96px; box-sizing: border-box; padding: 8px;
+    border: 1px dashed #ac874b55; border-radius: 10px; background: #18140f66; color: #8a7a62; font-size: 11px; text-align: center;
+  }
+  .combat-view.cb .cb-actions.has-slots > .cb-roll-slot.has-last { display: flex; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn .combat-action-label { font-size: 14px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots:not(.cb-belt) .cb-btn-hint { font-size: 12px; }
 
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end {
     clip-path: none; width: 96px; min-width: 96px; height: 96px; min-height: 96px; padding: 0;
@@ -55,10 +64,39 @@
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end:not(:disabled) { border-color: #9fe08a; box-shadow: 0 0 0 2px #000, 0 0 16px rgba(140, 230, 120, 0.6), inset 0 0 12px rgba(0, 0, 0, 0.7); }
   .combat-view.cb .cb-actions:not(.cb-belt) > .cb-pet-end:disabled { opacity: 0.65; filter: grayscale(0.7); }
 
-  /* ---------- cada figura: el nombre y la vida arriba ---------- */
+  /* Hechizos y Objetos (cinturón) con el mismo estilo: el texto del hechizo sin cuadro, botones grandes y Lanzar/Usar redondo */
+  .combat-view.cb section.cb-actions.has-slots.cb-belt {
+    grid-template-columns: minmax(170px, max-content) minmax(0, max-content) 200px minmax(240px, 360px);
+    justify-content: center; column-gap: 18px;
+  }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > * { grid-row: 1; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-turn-line { grid-column: 1; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-action-row { grid-column: 2; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > :is(.cb-pet-end, .cb-dice-tray, .cb-dice-slot) { grid-column: 3; justify-self: center; }
+  .combat-view.cb .cb-actions.has-slots.cb-belt > .cb-roll-slot { grid-column: 4; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-turn-line { background: none; border-left: 0; padding: 0 4px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn { width: 168px; max-width: 168px; min-height: 100px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn .combat-action-label { font-size: 14px; }
+  .combat-view.cb:not(.is-crowded) .cb-actions.has-slots.cb-belt .cb-action-row:not(.is-2rows) .cb-btn-hint { font-size: 12px; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go {
+    clip-path: none; width: 96px; min-width: 96px; height: 96px; min-height: 96px; padding: 0;
+    border-radius: 50%; align-items: center; justify-content: center; text-align: center;
+    border: 3px solid var(--go, #a77ff0); color: #f6e3b4;
+    background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--go, #a77ff0) 30%, #2a1d12), #1d150d 72%);
+    box-shadow: 0 0 0 2px #000, 0 0 16px color-mix(in srgb, var(--go, #a77ff0) 60%, transparent), inset 0 0 12px rgba(0, 0, 0, 0.7);
+    animation: none;
+  }
+  .combat-view.cb .cb-actions.cb-belt.is-item > .cb-belt-go { --go: #e8718a; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go .cb-pet-end-text { font-size: 15px; text-shadow: 0 2px 0 #000; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go .cb-pet-end-hint { display: none; }
+  .combat-view.cb .cb-actions.cb-belt > .cb-belt-go:disabled { opacity: 0.65; filter: grayscale(0.7); }
+  /* con mucha gente la barra de siempre tampoco lleva el cuadro de turno */
+  .combat-view.cb.is-crowded .cb-actions.is-your-turn:not(.cb-belt) > .cb-turn-line { display: none; }
+  .combat-view.cb.is-crowded .cb-actions.has-slots:not(.cb-belt) .cb-btn { width: 140px; max-width: 140px; flex: none; }
+  .combat-view.cb.is-crowded .cb-actions.has-slots:not(.cb-belt) > .cb-action-row { display: flex; }
+
+  /* ---------- cada figura: el nombre, la vida y los números a sus pies, sin tarjeta (v3.298.0: Anibal "a los pies como antes") ---------- */
   .combat-view.cb .cb-arena .cb-unit { display: flex; flex-direction: column; justify-content: flex-end; overflow: visible; }
-  .combat-view.cb .cb-arena .cb-unit > .cb-plate { order: -1; }
-  .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { order: -2; }
 
   .combat-view.cb .cb-arena .cb-plate,
   .combat-view.cb .cb-arena .cb-plate.has-def {
@@ -72,7 +110,7 @@
     min-width: min(100% - 12px, 190px);
     max-width: max(100% - 12px, 150px);
     align-self: center;
-    margin: 0 auto 2px;
+    margin: 2px auto 0;
     padding: 0;
     background: none;
     border: 0;
@@ -163,6 +201,28 @@
   .combat-view.cb .cb-arena .cb-unit.is-elite:not(.cat-boss) .cb-plate-head .cb-tags .cb-badge { color: #d9c2ff; }
   .combat-view.cb .cb-arena .cb-plate-head .cb-ribbon.is-inline.is-strong { color: #ff9a7a; }
 
+  /* ---------- muchos en la pelea (grupo de 4 con mascotas): todo más chico para que nada se pise ---------- */
+  .combat-view.cb .cb-arena.is-packed .cb-plate,
+  .combat-view.cb .cb-arena.is-packed .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon),
+  .combat-view.cb.is-crowded .cb-arena .cb-plate,
+  .combat-view.cb.is-crowded .cb-arena .cb-plate:has(.cb-plate-head .cb-tags, .cb-plate-head .cb-ribbon) {
+    min-width: 0; width: calc(100% - 6px); max-width: calc(100% - 6px); column-gap: 2px;
+  }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate > .cb-plate-main { min-width: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate .cb-def .cb-dc { width: 24px !important; height: 24px !important; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-plate-head { height: auto; flex-wrap: wrap; justify-content: center; column-gap: 3px; row-gap: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-name { font-size: 11.5px; max-width: 100%; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-badges { display: none; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-head :is(.cb-tags .cb-badge, .cb-ribbon.is-inline) { font-size: 12px; line-height: 11px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-head :is(.cb-tags, .cb-ribbon.is-inline)::before { content: none; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp,
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp .bar { height: 11px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp-num,
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-hp-num small { font-size: 9.5px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stats { gap: 4px; font-size: 9.5px; flex-wrap: wrap; row-gap: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stat b { font-size: 9.5px; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stat-ic :is(.px-icon, .px-sprite, svg) { width: 9px !important; height: 9px !important; }
+
   /* ---------- buffs y debuffs: arriba del nombre ----------
      Van afuera del flujo (no cambian el alto de la figura: el dibujo no salta de tamaño cuando aparece uno). */
   .combat-view.cb .cb-arena .cb-plate > .cb-fx-row {
@@ -182,15 +242,76 @@
   .combat-view.cb .cb-arena .cb-fx.is-dot,
   .combat-view.cb .cb-arena .cb-fx.is-ctrl { --c: #d8513a; }
 
-  /* el jefe parado en el fondo (arena llena): su nombre y su vida arriba de su dibujo, no abajo en la fila */
-  .combat-view.cb.is-arena .cb-arena.has-scene.is-stacked.is-grounded .cb-unit.is-stage-boss.is-stage-boss > .cb-plate {
-    position: absolute; z-index: 4;
-    left: calc(var(--gb-left, 0px) + var(--gb-size, 160px) / 2);
-    top: calc(var(--gb-top, -200px) + 6px);
-    transform: translate(-50%, -100%) !important;
-    width: max-content; min-width: 190px; max-width: 300px;
-  }
 
   /* "Caído", arriba como el nombre */
   .combat-view.cb .cb-arena .cb-unit > .cb-dead-tag { position: static; transform: none; margin: 0 auto 2px; }
+}
+
+/* v3.298.0: a quién le das el objeto (o la cura): caritas redondas como en la barra de turnos, con la vida abajo */
+@media (min-width: 981px) {
+  .combat-view.cb .cb-belt .cbb-tgs { display: flex; flex-wrap: wrap; gap: 6px 10px; margin-top: 6px; max-width: 620px; }
+  .combat-view.cb .cb-belt .cb-turn-line:has(.cbb-tgs) { max-width: none; }
+  .combat-view.cb .cb-belt .cbb-tg {
+    flex: none; width: 64px; display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 0; border: 0; background: none; color: #f3e5c8; cursor: pointer;
+  }
+  .combat-view.cb .cb-belt .cbb-tg-face {
+    position: relative; display: block; width: 52px; height: 52px; overflow: hidden; border-radius: 50%;
+    border: 2px solid #6f97d6; background: radial-gradient(circle at 50% 35%, #2f4466, #121a28);
+    box-shadow: 0 0 0 1px #000, 0 2px 4px rgba(0, 0, 0, 0.6);
+  }
+  .combat-view.cb .cb-belt .cbb-tg.is-pet .cbb-tg-face { border-color: #79b052; background: radial-gradient(circle at 50% 35%, #33502a, #121c0f); }
+  .combat-view.cb .cb-belt .cbb-tg-face .tb-pic { position: absolute; inset: 0; display: block; background-repeat: no-repeat; image-rendering: pixelated; }
+  .combat-view.cb .cb-belt .cbb-tg-face .tb-pic.is-px { display: grid; place-items: center; }
+  .combat-view.cb .cb-belt .cbb-tg-face .tb-pic.is-px :is(.px-sprite, img) { max-width: 100%; max-height: 100%; }
+  .combat-view.cb .cb-belt .cbb-tg > b { max-width: 64px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 10.5px/1.1 var(--font); }
+  .combat-view.cb .cb-belt .cbb-tg-hp { display: block; width: 54px; height: 6px; border-radius: 3px; background: #24150c; box-shadow: 0 0 0 1px #0a0603; overflow: hidden; }
+  .combat-view.cb .cb-belt .cbb-tg-hp > s { display: block; height: 100%; background: linear-gradient(180deg, #8cc152, #4f8a26); text-decoration: none; }
+  .combat-view.cb .cb-belt .cbb-tg:hover:not([disabled]) .cbb-tg-face,
+  .combat-view.cb .cb-belt .cbb-tg:focus-visible .cbb-tg-face { border-color: #ffe39a; box-shadow: 0 0 0 1px #000, 0 0 10px rgba(255, 227, 154, 0.7); transform: translateY(-2px); }
+  .combat-view.cb .cb-belt .cbb-tg:hover:not([disabled]) > b { color: #ffe39a; }
+  .combat-view.cb .cb-belt .cbb-tg.is-down .cbb-tg-face { filter: grayscale(1) brightness(0.6); }
+  .combat-view.cb .cb-belt .cbb-tg[disabled] { opacity: 0.45; background: none; }
+}
+@media (min-width: 981px) and (max-width: 1500px) {
+  .combat-view.cb .cb-belt .cbb-tgs { max-width: 300px; gap: 4px 8px; }
+  .combat-view.cb .cb-belt .cbb-tg { width: 58px; }
+  .combat-view.cb .cb-belt .cbb-tg-face { width: 44px; height: 44px; }
+}
+
+/* v3.298.0: todos los botones de la barra cuadrados y del mismo tamaño (Anibal: "haz todos los botones cuadrados").
+   Terminar turno, Lanzar y Usar también: cuadrados, con su borde de color. */
+@media (min-width: 981px) {
+  .combat-view.cb .cb-actions.has-slots .cb-action-row:not(.is-2rows) .cb-btn {
+    --sq: 112px;
+    width: var(--sq) !important; max-width: var(--sq) !important; min-width: var(--sq); height: var(--sq); min-height: var(--sq) !important;
+    flex: none; padding: 6px 5px;
+  }
+  .combat-view.cb .cb-actions.has-slots .cb-action-row:not(.is-2rows) .cb-btn .combat-action-label { font-size: 12.5px !important; line-height: 1.1; }
+  .combat-view.cb .cb-actions.has-slots .cb-action-row:not(.is-2rows) .cb-btn-hint { font-size: 11px !important; line-height: 1.15; }
+  .combat-view.cb .cb-actions > .cb-pet-end {
+    width: 112px; min-width: 112px; height: 112px; min-height: 112px;
+    border-radius: 7px !important; clip-path: none !important;
+  }
+  .combat-view.cb .cb-actions > .cb-pet-end .cb-pet-end-text { max-width: 96px; font-size: 15px; }
+  .combat-view.cb .cb-actions > .cb-pet-end:not(.cb-belt-go) .cb-pet-end-text { font-size: 14px; }
+  .combat-view.cb:is(.is-crowded) .cb-actions.has-slots .cb-action-row:not(.is-2rows) .cb-btn { --sq: 100px; }
+  .combat-view.cb:is(.is-crowded) .cb-actions > .cb-pet-end { width: 100px; min-width: 100px; height: 100px; min-height: 100px; }
+}
+@media (min-width: 981px) and (max-height: 800px) {
+  .combat-view.cb .cb-actions.has-slots .cb-action-row:not(.is-2rows) .cb-btn { --sq: 100px; }
+  .combat-view.cb .cb-actions > .cb-pet-end { width: 100px; min-width: 100px; height: 100px; min-height: 100px; }
+}
+
+/* v3.298.0: grupo de 4 con mascotas (o muchas criaturas): todos parados en el piso.
+   Los enemigos en una sola fila; los números en una sola línea; las dos filas de héroes más juntas y abajo
+   (la de atrás un poco más chica, como más lejos). */
+@media (min-width: 981px) {
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-enemies { flex-wrap: nowrap !important; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-enemies > .cb-unit { flex: 1 1 0; min-width: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stats { flex-wrap: nowrap; gap: 3px; letter-spacing: -0.03em; overflow: visible; justify-content: center; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-plate-main .cb-stat { gap: 0; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-side { row-gap: 0 !important; }
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-allies .cb-team:first-child,
+  .combat-view.cb :is(.cb-arena.is-packed, .is-crowded .cb-arena) .cb-allies .cb-team:nth-child(2) { transform: scale(0.86); transform-origin: 50% 100%; margin-bottom: -18px; }
 }

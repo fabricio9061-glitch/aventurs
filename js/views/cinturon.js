@@ -302,8 +302,16 @@
       const max = (isPet ? t.ref.maxHealth : t.ref.maxHp) || 1;
       const down = cur <= 0;
       const dis = x.off || (revive ? !down : down);
-      return `<button type="button" class="cbb-tg ${down ? 'is-down' : ''}" data-belt-ally="${esc(t.on)}" ${dis ? 'disabled' : ''} title="${esc(down ? (isPet ? 'Inconsciente' : 'Caído') : `${t.self ? 'Vos' : t.name}: ${cur}/${max} de vida`)}">
-        <b>${esc(t.self ? 'Vos' : t.name)}</b>${bar(cur, max)}</button>`;
+      // v3.298.0: la carita de cada uno (como en la barra de turnos) con su vida abajo
+      let pic = '';
+      try {
+        const S = A.Sprites;
+        const sh = S ? (isPet ? S.petHtml(t.ref, { size: 64 }) : S.heroFor(t.ref, { size: 64 })) : '';
+        pic = A.TurnBar && A.TurnBar.face ? A.TurnBar.face(sh, 1.35) : '';
+      } catch (e) { pic = ''; }
+      const pct = Math.max(0, Math.min(100, Math.round((cur / max) * 100)));
+      return `<button type="button" class="cbb-tg ${isPet ? 'is-pet' : 'is-hero'} ${down ? 'is-down' : ''}${ui.ally === t.on ? ' is-picked' : ''}" data-belt-ally="${esc(t.on)}" ${dis ? 'disabled' : ''} title="${esc(down ? `${t.self ? 'Vos' : t.name}: ${isPet ? 'inconsciente' : 'caído'}` : `${t.self ? 'Vos' : t.name}: ${cur}/${max} de vida`)}">
+        <span class="cbb-tg-face">${pic}</span><b>${esc(t.self ? 'Vos' : t.name)}</b><i class="cbb-tg-hp"><s style="width:${pct}%"></s></i></button>`;
     }).join('')}</span>`;
   }
 
