@@ -276,6 +276,8 @@
       p.stats.dodge = (p.stats.dodge || 0) + g.dodge;
       p.stats.damage = (p.stats.damage || 0) + g.damage;
       if (p.hasMagic) p.maxMana += g.maxMana;
+      // v3.303.0: el maná del accesorio sube con el nivel: se vuelve a sumar con el número nuevo
+      if (p.hasMagic && A.Accessories && p.equipment && p.equipment.accessory) A.Accessories.applyGearMana(p, 'accessory', A.Data.getById('items', p.equipment.accessory));
       p.hp = p.maxHp;
       p.mana = p.maxMana;
       const parts = [`+${g.maxHp} vida`];

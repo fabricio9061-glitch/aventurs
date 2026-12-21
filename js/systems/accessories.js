@@ -36,9 +36,22 @@
     return (it && it.acc) || EMPTY;
   }
 
+  // v3.303.0 (equilibrio de equipo): daño, armadura, regeneración y maná fijos suben con tu nivel,
+  // así un accesorio de los primeros niveles sigue sirviendo al 40. Lo demás (porcentajes) queda igual.
+  const SCALES = ['damage', 'armor', 'regen', 'mana'];
+  function scaleOf(item, p) {
+    const L = (p && p.level) || 1;
+    const t = (item && item.tier) || 1;
+    return Math.max(1, (L + 5) / (t + 5));
+  }
+  function scaled(item, key, p) {
+    const v = item && item.acc ? item.acc[key] : null;
+    if (typeof v !== 'number') return 0;
+    return SCALES.includes(key) && v > 0 ? Math.round(v * scaleOf(item, p)) : v;
+  }
+
   function bonus(p, key) {
-    const v = of(p)[key];
-    return typeof v === 'number' ? v : 0;
+    return scaled(itemOf(p, 'accessory'), key, p);
   }
 
   function has(p, key) { return !!of(p)[key]; }
@@ -54,9 +67,9 @@
   // ---------- Maná del equipo ----------
   // El maná máximo se guarda en el personaje: al poner o sacar una pieza se suma o se
   // resta lo que dio (guardado en p.gearMana, así no se desfasa si cambian los números).
-  function gearManaOf(item) {
+  function gearManaOf(item, p) {
     if (!item) return 0;
-    if (item.acc && typeof item.acc.mana === 'number') return item.acc.mana;
+    if (item.acc && typeof item.acc.mana === 'number') return scaled(item, 'mana', p || (A.State && A.State.player)); // v3.303.0: sube con el nivel
     if (typeof item.mana === 'number') return item.mana;
     return 0;
   }
@@ -65,7 +78,7 @@
     if (!p || !p.hasMagic) return;
     p.gearMana = p.gearMana || {};
     const before = p.gearMana[slot] || 0;
-    const now = gearManaOf(item);
+    const now = gearManaOf(item, p);
     if (before === now) return;
     p.maxMana = Math.max(0, (p.maxMana || 0) - before + now);
     p.mana = Math.min(p.maxMana, Math.max(0, (p.mana || 0) + Math.max(0, now - before)));
@@ -80,13 +93,17 @@
   function describe(item) {
     const a = (item && item.acc) || {};
     const out = [];
+    // v3.303.0: con el número de tu nivel; "sube con tu nivel" si es fijo
+    const me = A.State && A.State.player;
+    const sv = (k) => scaled(item, k, me);
+    const up = ' (sube con tu nivel)';
     if (a.precision) out.push(`+${a.precision} de precisión`);
-    if (a.damage) out.push(`+${a.damage} de daño`);
-    if (a.armor) out.push(`+${a.armor} de armadura`);
+    if (a.damage) out.push(`+${sv('damage')} de daño${up}`);
+    if (a.armor) out.push(`+${sv('armor')} de armadura${up}`);
     if (a.defense) out.push(`+${a.defense} de defensa (te cuesta más que te peguen)`);
     if (a.speed) out.push(`+${a.speed} de velocidad`);
-    if (a.mana) out.push(`+${a.mana} de maná máximo (si usás magia)`);
-    if (a.regen) out.push(`Recuperás ${a.regen} de vida al empezar cada turno en combate`);
+    if (a.mana) out.push(`+${sv('mana')} de maná máximo (si usás magia)${up}`);
+    if (a.regen) out.push(`Recuperás ${sv('regen')} de vida al empezar cada turno en combate${up}`);
     if (a.crit) out.push(`Tus golpes son críticos con ${20 - a.crit} o más en el dado`);
     if (a.thorns) out.push(`El que te pega recibe el ${pct(a.thorns)} del golpe (mínimo 1)`);
     if (a.lifesteal) out.push(`Recuperás el ${pct(a.lifesteal)} del daño que hacés (mínimo 1)`);
@@ -102,5 +119,5 @@
     return out;
   }
 
-  A.Accessories = { of, bonus, has, immune, applyGearMana, gearManaOf, describe };
+  A.Accessories = { of, bonus, has, immune, applyGearMana, gearManaOf, describe, scaleOf, scaled, SCALES };
 })(window.Aventurs);

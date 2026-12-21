@@ -2,6 +2,18 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.303.0
+
+Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los objetos".
+
+- **Cada tipo de arma tiene lo suyo, como en D&D.** Las dagas hacen crítico con 18, 19 o 20; los arcos, espadas y lanzas con 19 o 20. Hachas y martillos siguen pegando más y pesando más. Ya no conviene siempre el hacha. Ninguna arma pega menos que antes.
+- **Armaduras del nivel 5 al 8**: las 20 que habían quedado atrás tienen +1 de armadura.
+- **Mantos legendarios**: los 7 que tenían tanta armadura como la mejor placa quedan un poco abajo (siguen con su esquiva y su maná).
+- **Accesorios que suben con tu nivel**: el daño, la armadura, la vida por turno y el maná de los accesorios crecen con tu nivel (el Guantelete de poder da +2 al 5 y +9 al 40).
+- **Pociones grandes**: la Curación suprema cura sus dados o el 30% de tu vida (lo que sea más), la divina el 40% y el Elixir eterno el 60%. Lo mismo con las de maná suprema (30%) y divina (40%).
+- **Pergaminos de daño**: pegan más si tu nivel pasa el del pergamino, hasta el triple.
+- Medido: los jefes con todo pasan de 20% a 29% de victorias en promedio (del 31 al 40, de 22% a 37%, casi todo por las pociones).
+- **Todos tienen que recargar (F5)**: cambiaron reglas del grupo.
 ## 3.302.0
 
 Anibal: "no me gusta que cambie de tamaño".
