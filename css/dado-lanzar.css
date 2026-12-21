@@ -86,6 +86,10 @@ body.dt-card-on .combat-view .cb-roll-slot > span { visibility: hidden; }
 .dt-row.is-neg b { color: #ffab9c; }
 .dt-row.is-total { margin-top: 2px; padding-top: 2px; border-top: 1px solid #ac874b66; font: 700 14px/1.2 var(--font-display, Georgia, serif); color: #ffd98a; }
 .dt-row.is-total b { font-size: 18px; color: #ffd98a; }
+.dt-row.is-effect { margin-top: 3px; padding-top: 3px; border-top: 1px dashed #ac874b55; color: #c9f0a8; }
+.dt-row.is-effect b { color: #9fe08a; }
+.dt-row.is-effect.is-neg { color: #ffcbbf; }
+.dt-row.is-effect.is-neg b { color: #ffab9c; }
 .dt-rows.is-many { font-size: 11px; line-height: 1.15; }
 .dt-rows.is-many small { display: none; }
 .dt-rows.is-many .dt-row.is-total b { font-size: 16px; }

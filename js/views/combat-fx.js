@@ -498,6 +498,11 @@
       const addMs = A.DiceThrow && root && root.querySelector('.cb-arena') ? 0 : addMsFor(entry); // v3.286.0: la suma la hace el dado del campo
       // v3.282.0: si lo tiraste con la cajita de abajo, el dado grande espera que caigan y aparece ya caído
       const tray = !!(A.DiceTray && A.DiceTray.claim(entry));
+      // v3.304.0 (Anibal: "los lanzo y como que no lanza la habilidad"): si la criatura tira para resistir el efecto
+      // de lo que acabás de tirar vos, no sale otra tirada que tape tu cuenta con "¡Resiste!": va como un renglón de tu tarjeta
+      if (!tray && fx.kind === 'save' && fx.foe && A.DiceTray && A.DiceTray.followUp && A.DiceTray.followUp(entry)) {
+        entry._at = Math.max(t, (impactAt.get(fx.target) || 0) + 260, minAt);
+      } else {
       // v3.286.0 (Anibal: "el dado del enemigo tiene las animaciones viejas"): los demás dados también ruedan por el campo
       const auto = !tray && !!(A.DiceThrow && root && root.querySelector('.cb-arena'));
       if (auto) {
@@ -513,6 +518,7 @@
       entry._rollMs = rollMs;
       entry._at = startAt + rollMs + addMs;
       diceFreeAt = entry._at + DICE_GAP_MS;
+      }
     } else if (fx.kind === 'spell') {
       // v3.3: en los de área, las demás criaturas reciben el golpe después del dado
       entry._at = Math.max(t + CAST_MS, impactAt.get(fx.target) || 0, fx.chain ? lastAt + 140 : 0);

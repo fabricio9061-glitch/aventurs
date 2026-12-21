@@ -2,6 +2,11 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.305.0
+
+Anibal: "a veces se bug los dados al lanzarlos" y "los lanzo y como que no lanza la habilidad".
+
+- **Tu habilidad ya no queda tapada por "¡Resiste!"**: cuando tu mascota (o vos) pegaba con una habilidad que además prende fuego, envenena o asusta, después salía otra tirada, la de la criatura para resistir el efecto, que borraba tu cuenta y dejaba un "¡Resiste!" grande, como si la habilidad no hubiera salido. Ahora tu tarjeta queda con tu golpe y su daño, y abajo un renglón dice si la criatura resistió el efecto o no.
 ## 3.304.0
 
 Anibal eligió la propuesta para que los poderes de cada raza no se repitan (después del Infernal, en la 3.300.0). Cada raza se queda con lo suyo una o dos veces y los repetidos ahora hacen otra cosa:
