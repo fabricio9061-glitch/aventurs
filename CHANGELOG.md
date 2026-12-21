@@ -10,6 +10,11 @@ Anibal: "no me gusta que cambie de tamaño".
 - Los botones de objetos y hechizos son cuadrados del **mismo tamaño que Atacar**, en una sola fila. Si no entran, el último botón ("Más") pasa a los que siguen.
 - El texto de la izquierda va en menos líneas y las caritas de a quién le das el objeto, en una fila (con el grupo grande, dos filas de caritas sin nombre; el nombre sale al pasar el mouse).
 - **Arreglado:** en grupo contra muchas criaturas, todos quedaban chiquitos y amontonados arriba de la pelea. Ahora se paran en el piso como siempre.
+## 3.301.0
+
+Anibal: "la cajita no debería sobreponerse".
+
+- **En Hechizos y Objetos la cajita de los dados ya no se monta sobre los botones**: tiene su propio lugar al lado, y los hechizos quedan todos en una fila también en pantallas más chicas.
 
 ## 3.300.0
 
