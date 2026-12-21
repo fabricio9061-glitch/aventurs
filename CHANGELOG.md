@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.304.0
+
+Anibal eligió la propuesta para que los poderes de cada raza no se repitan (después del Infernal, en la 3.300.0). Cada raza se queda con lo suyo una o dos veces y los repetidos ahora hacen otra cosa:
+
+- **Vampiro**: antes tenía cinco veces "+daño y robo de vida". **Sed eterna** (33) ahora es para todo el grupo. **Siervos de sangre** (37, era Rey de la sangre): levantás siervos que pelean a tu lado y te pasan vida. **Beso eterno** (45, era Noche sin fin): un mordisco grande que te cura y deja a la criatura hipnotizada un turno (los jefes no).
+- **Dracónido**: antes tenía seis veces "escamas: +armadura y +daño". **Rugido de dragón** (17, era Corazón de dragón): asusta a todos. **Escamas espejo** (33, era Escamas eternas): el que te pega recibe parte de su golpe y se puede quemar. **Picada del dragón** (37, era Dragón primordial): caés en picada sobre uno y lo tirás al suelo. **Escamas de diamante** (45): los dos próximos golpes rebotan contra el que los tiró.
+- **Elfo oscuro**: antes tenía cuatro veces "a todos, malditos y ciegos". **Sombras vivas** (33, era Manto de la noche): tu sombra pelea a tu lado y maldice lo que toca. **Ejecución en la sombra** (37, era Noche eterna): a uno, no falla, y si está maldito o ciego y casi muerto pega el doble.
+- **Dríade**: curaba casi igual que el Ángel. **Bosque eterno** (33): vida por turno más larga (5 turnos) y espinas para todo el grupo. **Primavera eterna** (45): el polen envenena a los enemigos y cura a los tuyos.
+- **Alienígena**: **Abducción masiva** (37, era Nave madre): la nave se lleva por el aire a las criaturas comunes un turno (a los jefes los marea). Antes era igual a la Luna llena del elfo.
+- Los niveles son los de la escuela (el 33, 37 y 45 se abren en el 29, 31 y 37).
+- Medido con `tools/jefes-todo.js` (con todo, contra todos los jefes): cada raza queda parecida a antes.
+- En grupo: actualicen los dos (F5).
+
 ## 3.303.0
 
 Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los objetos".
