@@ -14,6 +14,19 @@ Pedido de Anibal: "necesito que equilibres las armas y armaduras todas y los obj
 - **Pergaminos de daño**: pegan más si tu nivel pasa el del pergamino, hasta el triple.
 - Medido: los jefes con todo pasan de 20% a 29% de victorias en promedio (del 31 al 40, de 22% a 37%, casi todo por las pociones).
 - **Todos tienen que recargar (F5)**: cambiaron reglas del grupo.
+## 3.302.0
+
+Anibal: "no me gusta que cambie de tamaño".
+
+- **La pelea ya no cambia de tamaño al abrir Objetos o Hechizos.** La franja de abajo queda siempre del mismo alto, así la escena y las figuras no se achican ni se corren.
+- Los botones de objetos y hechizos son cuadrados del **mismo tamaño que Atacar**, en una sola fila. Si no entran, el último botón ("Más") pasa a los que siguen.
+- El texto de la izquierda va en menos líneas y las caritas de a quién le das el objeto, en una fila (con el grupo grande, dos filas de caritas sin nombre; el nombre sale al pasar el mouse).
+- **Arreglado:** en grupo contra muchas criaturas, todos quedaban chiquitos y amontonados arriba de la pelea. Ahora se paran en el piso como siempre.
+## 3.301.0
+
+Anibal: "la cajita no debería sobreponerse".
+
+- **En Hechizos y Objetos la cajita de los dados ya no se monta sobre los botones**: tiene su propio lugar al lado, y los hechizos quedan todos en una fila también en pantallas más chicas.
 
 ## 3.300.0
 
