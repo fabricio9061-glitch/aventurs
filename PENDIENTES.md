@@ -8,9 +8,9 @@ Escrito el 22/12/2026 con el juego en la v3.305.0. Si ya pasó tiempo, mirá `CH
 
 | # | Qué | Estado |
 |---|---|---|
-| 1 | Jefes nuevos de nivel bajo (1 al 15), para terminar de estabilizar los niveles | Pedido por Anibal. **Falta todo**; primero tiene que elegir la lista |
+| 1 | Jefes nuevos de nivel bajo (1 al 15) | **Hecho** en la v3.307.0 |
 | 2 | La pantalla que a veces se pone toda negra | Pedido por Anibal. Se buscó y no se encontró la causa |
-| 3 | Efectos de guarida para los otros 62 jefes | Aprobado por Anibal. Hechos 10 de 72 |
+| 3 | Efectos de guarida para los otros 62 jefes | Aprobado por Anibal. Hechos 17 de 79 |
 | 4 | Ideas que se le ofrecieron | **No empezar sin su ok** |
 
 ---
@@ -31,123 +31,13 @@ Antes de tocar nada leé `AGENTS.md` entero. Lo que más se olvida:
 
 ---
 
-## 1. Jefes nuevos de nivel bajo (estabilización de niveles)
+## 1. Jefes nuevos de nivel bajo — HECHO en la v3.307.0
 
-### Qué pidió Anibal
-- "Equilibra bien a los jefes casi todos son de nivel muy altos"
-- "tampoco me dejes sin jefes para las misiones de nivel bajo"
-- "Están mal distribuidos entonces"
-- **"Bien y hay que agregar más jefes de nivel 1-5 al 11-15"** ← esto es lo que falta
+Los 7 están en `js/data/seed-jefes-bajos.js` (guarida, botín, objeto único y misión): Colmillo Viejo (1), Rata Reina (2), Malvo el Tuerto (4), Mantícora Madre (7), Capitán Sal Negra (9), Bruja de la Ciénaga (12) y Basilisco Rey (14). Con ellos hay 5 jefes del 1 al 5, 6 del 6 al 10 y 8 del 11 al 15; en total, 79.
 
-### Lo que ya está hecho (no repetir)
-| Versión | Qué se hizo |
-|---|---|
-| v3.224.0 | El nivel de cada criatura y jefe sale de qué tan peligroso es |
-| v3.230.0 | El Demonio mayor quedó arriba del Balrog y se repartieron los jefes bajos |
-| v3.231.0 | El botín y la forja se acomodaron a los niveles nuevos |
-| v3.232.0 | El tope bajó de 50 a 40 y se reacomodó todo |
-| v3.233.0 | Los jefes del 21 al 40 se repartieron parejo (`js/data/seed-reparto.js`) |
-| v3.235.0 | La Kitsune bajó al 12 y el Balrog al 14 |
-
-Mover jefes ya no alcanza: abajo hay pocos. **Lo que falta es crear jefes nuevos.** No muevas a los que ya están.
-
-### Cómo están repartidos hoy los 72 jefes
-| Niveles | Cantidad | Jefes (nivel) |
-|---|---|---|
-| **1 a 5** | **2** | Rey Goblin (3), Reina Araña (5) |
-| **6 a 10** | **4** | Ent Anciano (6), Archimago (7), Lich (8), Señor vampiro (10) |
-| **11 a 15** | **6** | Kraken (11), Kitsune de nueve colas (12), Fénix Ancestral (12), Hidra (13), Balrog (14), Rey de la Escarcha (15) |
-| 16 a 20 | 7 | Gólem Primordial (16), Tiranosaurio Rey (16), Volibear (17), Reina de las Sombras (18), Ysera (19), Alamuerte (20), OMEGA (20) |
-| 21 a 25 | 14 | |
-| 26 a 30 | 12 | |
-| 31 a 35 | 14 | |
-| 36 a 40 | 13 | |
-
-Niveles sin ningún jefe: **1, 2, 4, 9**, 38 y 39. Anibal solo pidió la parte de abajo (1 a 15).
-
-### Lista propuesta: 7 jefes
-**Ojo: Anibal todavía no confirmó estos 7 nombres.** Mostrale la lista y esperá su ok antes de dibujar, porque los dibujos gastan créditos.
-
-"Dónde vive" es lo que se propuso. "Zona del juego" es una sugerencia sacada de los datos: cada jefe necesita su guarida nueva, conectada a esa zona.
-
-| Nivel | Jefe | Dónde vive | Zona del juego (id) | Ojo con |
-|---|---|---|---|---|
-| 1 | **Colmillo Viejo**, el jabalí de hierro | El bosque cerca del Pueblo | Bosque Sombrío (`bosque_sombrio`, nv 1-2) | Ya hay un "Jabalí rey" de nivel 21 en Camelot: que no se parezcan |
-| 2 | **La Rata Reina** de las cloacas | Debajo del Pueblo | Pueblo Inicial (`pueblo_inicial`) | No existe ninguna zona de cloacas: la guarida sería esa |
-| 4 | **Malvo el Tuerto**, jefe de bandidos | El camino | Camino Real (`camino_real`, nv 2-3) | Ya hay un tabernero "Tuerto Salvo" en Puerto Calavera: avisale a Anibal, los nombres se parecen |
-| 7 | **La Mantícora Madre** | Las colinas | Pradera de los Cíclopes (`pradera_ciclopes`, nv 7-8) | Las Colinas Rotas (`colinas_rotas`) son nv 3-4, quedan bajas. La mantícora común (nv 7) ya vive en la Pradera |
-| 9 | **Capitán Sal Negra** | Los piratas del puerto | Alta Mar (`alta_mar`, nv 6-7), que sale del Puerto | Ya hay un Capitán pirata común (nv 6) con su misión (`sq_capitan`) |
-| 12 | **La Bruja de la Ciénaga** | Las ciénagas | Ciénaga Primordial (`cienaga_primordial`, nv 13-15) | El Pantano (`pantano`) es nv 3-4, queda bajo. La Hidra también vive en la Ciénaga |
-| 14 | **El Basilisco Rey** | Una cueva | Bosque Petrificado (`bosque_petreo`, nv 11-13) | Ahí ya vive el basilisco común (nv 12) |
-
-Con estos 7 quedaría: 1 a 5 → **5** jefes, 6 a 10 → **6**, 11 a 15 → **8**. Se cubren los niveles 1, 2, 4 y 9.
-
-Cada uno lleva: **figura propia, escena de jefe, trofeo, objeto único y misión**.
-
-### Otra lista que también se le mostró: 12 jefes al estilo D&D
-Tampoco eligió. Sirve para sumar o para sacar ideas de habilidades. Varios son el mismo personaje que en la lista de 7 (ratas, bandidos, bruja, mantícora y basilisco): **no hagas los dos**.
-
-| Nivel | Jefe | Su truco |
-|---|---|---|
-| 1 | Madre de las ratas | Es un enjambre: las armas le hacen la mitad, los ataques en área le pegan completo |
-| 2 | Capitán de bandidos | Para un golpe por ronda |
-| 2 | Lobo alfa | Pelea en manada y te derriba |
-| 4 | Jefe orco | Grito de batalla: sus aliados tienen ventaja una ronda |
-| 4 | Bruja del pantano | Ilusiones |
-| 6 | Minotauro del laberinto | Embestida que derriba |
-| 7 | Mantícora | Lluvia de púas a todos |
-| 9 | Troll anciano | Se regenera, salvo que lo quemes o le tires ácido |
-| 9 | Medusa reina | Mirada que petrifica |
-| 10 | Faraón momia | Da miedo, su maldición no te deja curarte, y el fuego le duele más |
-| 12 | Basilisco rey | Petrifica en dos pasos |
-| 14 | Rey de la niebla | Tira rocas y a media vida se vuelve niebla |
-
-**Recomendación:** hacer los 7 de la primera lista y usar los trucos de la segunda (la Rata Reina como enjambre, Malvo con la parada, la Mantícora con las púas, el Basilisco petrificando en dos pasos).
-
-### Cómo se agrega un jefe, archivo por archivo
-El mejor ejemplo para copiar es la **Reina Araña**. Buscá `reina_arana` (el jefe) y `nido_reina_arana` (su guarida) en todo el proyecto y vas a ver cada lugar que hay que tocar.
-
-**Datos.** Conviene un archivo nuevo, por ejemplo `js/data/seed-jefes-bajos.js`, sumado en `index.html` después de `seed-espacio.js` y antes de `seed-amenaza.js`.
-1. **El jefe**: `category: 'boss'`, su `tier` (el nivel), vida, daño, habilidades, botín y `regions: ['<id de su guarida>']`. Ejemplo en `js/data/seed-enemies.js`.
-2. **La guarida**: una zona `type: 'lair'` con `boss: '<id>'`, `tier: [nivel, nivel]`, `connections` y `pos` (el lugar en el mapa). La zona de al lado también tiene que tener la guarida en sus `connections`. Ejemplo en `js/data/seed-regions.js`.
-3. **El trofeo**: un material legendario propio, como `mat_corazon_reina_arana` en `js/data/seed-items.js`.
-4. **El objeto único y su receta**: `js/data/seed-trofeos.js`.
-5. **La misión**: con `hunt: true`, quién la da y el nivel. Ejemplo: `sq_jefe_arana` en `js/data/seed-quests.js`. Para los de nivel 1 y 2 sirven los del Pueblo: Tomas el guardia (`npc_guardia_pueblo`), Maela (`npc_tabernero_pueblo`) o Borgan (`npc_mercader_pueblo`).
-
-**Pelea.**
-
-6. **Habilidad propia** que ninguna otra criatura tenga: `js/systems/firmas-criaturas.js`.
-7. **Truco a la mitad de la vida**: `PHASE` en `js/systems/identidad.js`.
-8. Si llama ayudantes: `summons` en el jefe y su texto en `js/systems/skills.js`.
-9. Efecto de guarida: `LAIRS` en `js/systems/guaridas-fx.js` (ver el punto 3 de este archivo).
-
-**Dibujos.**
-
-10. **Figura** en `assets/figuras-b/<id>.png`, 384 px, sin fondo. Después sumá el id en `js/core/figuras-b.js` (`ids`, `big` y `crop`).
-11. **Escena de jefe**: `js/views/jefes-escena.js`.
-12. **Fondo de pelea**: imagen en `assets/escenarios/` y su registro en `js/views/pelea-fondo.js`.
-13. **La guarida en el mapa**: `js/core/atlas.js`, `js/core/atlas-mini.js`, `js/core/zona-disenos.js` y `js/views/escenas-lugares.js`.
-14. **Íconos** del trofeo y del objeto único: `assets/objetos-b/` y `js/core/objetos-b.js`.
-
-El estilo de cada tipo de dibujo está en `AGENTS.md`.
-
-### Qué tan difíciles tienen que ser
-Medilos con `node tools/jefes-todo.js --jefes=<id>,<id>`. Simula un héroe del mismo nivel que el jefe, con pociones, mascota y equipo mejorado. Los números se ajustan en `FIX`, en `js/data/seed-precision.js`.
-
-- La meta escrita en el juego es ganar **entre 50 y 75 de cada 100** peleas.
-- Hoy los jefes están **más difíciles que eso**, porque en la v3.291.0 Anibal pidió devolverles la vida a todos. Medido el 22/12: Rey Goblin 24%, Reina Araña 22%, Ent Anciano 17%, Archimago 13%, Lich 24%, Señor vampiro 15%, Kraken 10%, Kitsune 10%, Fénix 13%, Hidra 3%, Balrog 24%, Rey de la Escarcha 12%.
-- **No les bajes la vida ni el daño a los que ya están sin preguntarle.**
-- Para los nuevos se recomienda la meta de 50 a 75, porque son los primeros jefes que ve alguien que recién empieza. Es una recomendación: confirmala con Anibal.
-- A todos los jefes el juego les multiplica el daño por 1,5 al cargar (`DND_BOSS`, en el mismo archivo). Tenelo en cuenta al elegir el daño.
-
-### Está terminado cuando
-- [ ] Anibal eligió la lista y los nombres.
-- [ ] Cada jefe tiene figura, escena, fondo, trofeo, objeto único, misión, habilidad propia y truco a media vida.
-- [ ] Se llega a la guarida caminando por el mapa y la misión se puede tomar, cumplir y entregar.
-- [ ] Están medidos y probados en una pelea real en el navegador, sin errores en la consola.
-- [ ] Changelog, versión y `VERSION` del grupo subidos.
-
----
+- Ganan entre 53 y 75 de cada 100 peleas (`tools/jefes-todo.js`). Los jefes viejos de ese tramo siguen más difíciles que eso (la v3.291.0 les devolvió la vida a pedido de Anibal): no los cambies sin preguntarle.
+- Para agregar otro jefe, copiá uno de estos: buscá su id (por ejemplo `rata_reina`) y el de su guarida (`cloacas_pueblo`) en todo el proyecto y vas a ver cada lugar que hay que tocar. Después corré `node tools/versionar.js`.
+- Arte: figura 384 px en `assets/figuras-b/` (y su id y recorte en `js/core/figuras-b.js`), fondo 1020×408 en `assets/escenarios/<guarida>.webp`, trofeo y objeto único en `assets/objetos-b/`.
 
 ## 2. La pantalla que se pone negra
 
@@ -166,7 +56,7 @@ Medilos con `node tools/jefes-todo.js --jefes=<id>,<id>`. Simula un héroe del m
 En la pelea con algunos jefes, el lugar hace algo cada 3 rondas y avisa una ronda antes (al Rey Goblin se le cae el techo de chatarra, por ejemplo). Anibal aprobó el plan ("me gusta asi hazlos"): empezar con 10 y sumar los demás de a poco.
 
 - **Hechos (10):** Rey Goblin, Reina Araña, Ent Anciano, Lich, Señor vampiro, Kraken, Fénix Ancestral, Rey de la Escarcha, Reina de las Sombras y Balrog.
-- **Faltan:** los otros 62, más los jefes nuevos.
+- **Faltan:** los otros 62. Los 7 jefes de la v3.307.0 ya lo tienen.
 - **Dónde:** `LAIRS` en `js/systems/guaridas-fx.js`. Cada uno es una entrada con nombre, aviso, golpe, qué pasa si no resistís y qué pasa si resistís.
 - Que cada efecto tenga que ver con el lugar y no se repita. Hacen más difícil la pelea: medí al jefe antes y después.
 

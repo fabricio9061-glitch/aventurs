@@ -53,31 +53,31 @@
   const BOSS = (o) => Object.assign({ icon: '', category: 'boss', spawn: { min: 1, max: 1, weight: 1, groupable: false }, tameable: false, autoLoot: false, _source: SRC }, B.enemyStats(o.tier, 'boss'), o);
   const bosses = [
     BOSS({ id: 'colmillo_viejo', name: 'Colmillo Viejo', tier: 1, family: ['beast'], tags: ['charge'], biome: ['forest'], speed: 11, regions: ['claro_colmillo'],
-      skills: ['piel_gruesa', 'enfurecer'], sprite: { t: 'jabali', b: '#4a4038', c: '#8a8a90' },
+      skills: ['piel_gruesa', 'enfurecer'],
       description: 'El jabalí de hierro. Tiene puntas de lanza oxidadas metidas en el lomo y un colmillo partido más largo que tu brazo.',
       drops: [own('mat_colmillo_hierro'), rel('mat_colmillo_jabali'), rel('mat_piel'), rel('carne_bestia', 0.5), uni('jb_espada_colmillo')] }),
     BOSS({ id: 'rata_reina', name: 'La Rata Reina', tier: 2, family: ['beast'], tags: ['swarm', 'poison'], biome: ['crypt'], speed: 12, regions: ['cloacas_pueblo'],
-      skills: ['infectar', 'invocar', 'enfurecer'], summons: { id: 'rata', count: 1 }, sprite: { t: 'rata', b: '#5a4a48', c: '#c08a80', e: '#ff4040' },
+      skills: ['infectar', 'invocar', 'enfurecer'], summons: { id: 'rata', count: 1 },
       description: 'Nadie la vio entera: es una rata enorme cubierta de otras ratas. Cuando se mueve, se mueve toda la cloaca.',
       drops: [own('mat_corona_ratas'), rel('mat_diente_rata'), rel('mat_pelo_rata'), rel('mat_cola_rata', 0.4), uni('jb_anillo_ratas')] }),
     BOSS({ id: 'malvo_tuerto', name: 'Malvo el Tuerto', tier: 4, family: ['humanoid'], tags: ['leader'], biome: ['ruins'], speed: 13, regions: ['guarida_malvo'],
-      skills: ['lider', 'robar', 'invocar', 'enfurecer'], summons: { id: 'bandido', count: 1, hp: 0.5 }, sprite: { t: 'bandido', b: '#5a3a2a', c: '#a03a2a' },
+      skills: ['lider', 'robar', 'invocar', 'enfurecer'], summons: { id: 'bandido', count: 1, hp: 0.5 },
       description: 'Jefe de los bandidos del Camino Real. Perdió un ojo en un duelo y desde entonces no volvió a perder ninguno.',
       drops: [own('mat_parche_malvo'), rel('mat_tela_panuelo_bandido'), rel('mat_oro'), rel('cuerda'), uni('jb_daga_malvo')] }),
     BOSS({ id: 'manticora_madre', name: 'La Mantícora Madre', tier: 7, family: ['beast', 'flying'], tags: ['flying', 'poison'], biome: ['mountain'], speed: 13, regions: ['cubil_manticora'],
-      skills: ['vuelo', 'picadura', 'rugido', 'enfurecer'], sprite: { t: 'manticora', b: '#8a4a2a', c: '#3a1a1a' },
+      skills: ['vuelo', 'picadura', 'rugido', 'enfurecer'],
       description: 'El doble de grande que las otras y con el doble de púas. Atrás de ella hay tres cachorros, y no va a dejar que te acerques.',
       drops: [own('mat_cola_manticora'), rel('mat_pua_manticora', 0.5), rel('mat_veneno'), rel('mat_garra'), uni('jb_arco_puas')] }),
     BOSS({ id: 'capitan_sal_negra', name: 'Capitán Sal Negra', tier: 9, family: ['humanoid'], tags: ['pirate', 'leader'], biome: ['sea'], speed: 12, regions: ['galeon_sal_negra'],
-      skills: ['lobo_mar', 'disparo', 'invocar', 'enfurecer'], summons: { id: 'grumete_pirata', count: 1, lift: 3 }, sprite: { t: 'pirata', b: '#1a1a24', c: '#d8dce0' },
+      skills: ['lobo_mar', 'disparo', 'invocar', 'enfurecer'], summons: { id: 'grumete_pirata', count: 1, lift: 3 },
       description: 'El mar lo devolvió tres veces y cada vez con más sal encima. Tiene la barba blanca y dura, y un cañón para cada visita.',
       drops: [own('mat_brujula_sal'), rel('doblon', 0.6), rel('ron_anejo'), rel('mat_perla'), uni('jb_sable_sal')] }),
     BOSS({ id: 'bruja_cienaga', name: 'La Bruja de la Ciénaga', tier: 12, family: ['humanoid', 'arcane'], tags: ['curse', 'poison'], biome: ['swamp'], speed: 11, regions: ['choza_bruja'],
-      skills: ['mente_arcana', 'maldicion', 'curarse', 'enfurecer'], sprite: { t: 'bruja', b: '#2a3a22', c: '#7ab04a' },
+      skills: ['mente_arcana', 'maldicion', 'curarse', 'enfurecer'],
       description: 'Vieja como el barro. Dice que le pone al caldero un poco de cada viajero, y te mira como quien elige verdura.',
       drops: [own('mat_ojo_caldero'), rel('mat_belladona', 0.5), rel('mat_hongo_rojo'), rel('pocion_mana'), uni('jb_baculo_cienaga')] }),
     BOSS({ id: 'basilisco_rey', name: 'El Basilisco Rey', tier: 14, family: ['reptile'], tags: ['gaze', 'poison', 'petrify'], biome: ['cave'], speed: 10, regions: ['gruta_basilisco'],
-      skills: ['mirada', 'venenoso', 'piel_gruesa', 'enfurecer'], sprite: { t: 'serpiente', s: 1.1, b: '#2a4a3a', c: '#a0b060', a: '#e0c040', e: '#ffd040', o: { big: true, crown: true } },
+      skills: ['mirada', 'venenoso', 'piel_gruesa', 'enfurecer'],
       description: 'Una cresta de hueso le hace de corona. Las estatuas de su gruta no las talló nadie.',
       drops: [own('mat_cresta_basilisco'), rel('mat_ojo_basilisco', 0.4), rel('mat_escama_ancestral', 0.5), rel('mat_esmeralda'), uni('jb_talisman_basilisco')] }),
   ];
@@ -87,7 +87,7 @@
   const M = (id, name, tier, ownOf, tint, description) => ({ id, name, type: 'item', subtype: 'material', rarity: 'legendary', value: B.Economy.materialValue(tier, 'legendary'), weight: 0, stack: 99, description, tint, ownOf, trophy: true, _src: SRC });
   const ACC = (o) => Object.assign({ type: 'item', subtype: 'accessory', icon: '', weight: 0, stack: 1, rarity: 'epic', value: gp(o.tier, 'epic'), _source: SRC }, o);
   S.items = (S.items || []).concat([
-    M('mat_colmillo_hierro', 'Colmillo de hierro', 1, 'colmillo_viejo', { b: '#8a8a94', c: '#d8dce4' }, 'Partido en la punta y pesado como un martillo. Tiene hierro de verdad adentro.'),
+    M('mat_colmillo_hierro', 'Colmillo de hierro', 1, 'colmillo_viejo', { b: '#8a8a94', c: '#d8dce4' }, 'Partido en la raíz y pesado como un martillo. Tiene hierro de verdad adentro.'),
     M('mat_corona_ratas', 'Corona de colas', 2, 'rata_reina', { b: '#a07068', c: '#e0a898' }, 'Colas de rata anudadas en círculo. La reina la llevaba puesta.'),
     M('mat_parche_malvo', 'Parche de Malvo', 4, 'malvo_tuerto', { b: '#2a1a14', c: '#a03a2a' }, 'Cuero negro con una costura roja. Del lado de adentro hay un mapa chiquito del Camino Real.'),
     M('mat_cola_manticora', 'Cola de la Mantícora Madre', 7, 'manticora_madre', { b: '#5a2a1a', c: '#e08a4a' }, 'Todavía tiene púas cargadas. Agarrala del lado que no pincha.'),
@@ -98,7 +98,7 @@
     ACC({ id: 'jb_anillo_ratas', name: 'Anillo de la Rata Reina', tier: 2, acc: { speed: 2, immune: ['noheal'] }, tint: { a: '#8a8078', g: '#ff5a5a' },
       description: 'Los ojos del anillo te siguen. +2 de velocidad, y las heridas sucias no te cortan la curación.' }),
     ACC({ id: 'jb_talisman_basilisco', name: 'Talismán del Basilisco Rey', tier: 14, acc: { armor: 3, thorns: 0.2, immune: ['petrify'] }, tint: { a: '#6a7a4a', g: '#ffd040' },
-      description: 'Un ojo cerrado, tallado en su propia escama. +3 de armadura, devuelve parte del daño y nadie te convierte en piedra.' }),
+      description: 'Un ojo amarillo tallado en su propia escama. +3 de armadura, devuelve parte del daño y nadie te convierte en piedra.' }),
   ]);
 
   // ---------- objetos únicos (las armas) ----------
