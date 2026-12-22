@@ -768,3 +768,17 @@ jf_talisman_leviatan|blue leviathan scale talisman
 jf_talisman_kyubi|fox talisman with nine tails
 jf_amuleto_cthulhu|green eldritch eye amulet with tentacles
 jf_colgante_hidra|hydra pendant with three snake heads
+mat_colmillo_hierro|huge curved iron-gray boar tusk, broken
+mat_corona_ratas|small crown of knotted pink rat tails
+mat_parche_malvo|black leather eyepatch with red stitching
+mat_cola_manticora|segmented manticore tail with bone spikes
+mat_brujula_sal|old brass compass crusted with white salt
+mat_ojo_caldero|big green eyeball dripping cauldron brew
+mat_cresta_basilisco|bone crest crown with green scales
+jb_espada_colmillo|short sword with a boar tusk blade
+jb_anillo_ratas|dark metal ring with a rat with red eyes
+jb_daga_malvo|curved bandit dagger with red leather grip
+jb_arco_puas|bow made of bone spikes and red-brown hide
+jb_sable_sal|pirate saber crusted with white salt
+jb_baculo_cienaga|twisted root staff with green light
+jb_talisman_basilisco|round scale talisman with a yellow eye

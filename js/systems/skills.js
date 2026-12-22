@@ -1176,6 +1176,12 @@
         dmg = nd;
       }
     }
+    // v3.307.0: Hecha de ratas (la Rata Reina): lo que no es de área le saca un tercio menos
+    if (has(target, 'cuerpo_ratas') && !opts.area) {
+      const nd = Math.max(1, Math.round(dmg * 2 / 3));
+      if (nd < dmg && !skill) skill = 'cuerpo_ratas';
+      dmg = nd;
+    }
     // v3.8: Piel gruesa: cada golpe de arma hace 1 menos (2 desde el nivel 8)
     if (has(target, 'piel_gruesa')) {
       const cut = (target.tier || 1) >= 8 ? 2 : 1;

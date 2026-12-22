@@ -2,6 +2,22 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.307.0
+
+Pedido de Anibal: "hay que agregar más jefes de nivel 1-5 al 11-15". Siete jefes nuevos, cada uno con su guarida, su misión, su trofeo y un objeto único que se puede forjar:
+
+- **Colmillo Viejo** (nivel 1), el jabalí de hierro, en el Claro del Jabalí (Bosque Sombrío). Te lleva por delante, y a media vida se le paran las lanzas del lomo. Misión de Borgan.
+- **La Rata Reina** (nivel 2), en las Cloacas del Pueblo. Está hecha de ratas: los golpes a uno solo le sacan un tercio menos, los de área le hacen todo. Misión de Maela.
+- **Malvo el Tuerto** (nivel 4), jefe de los bandidos, en una torre al lado del Camino Real. Para 1 de cada 5 golpes. Misión de Tomas.
+- **La Mantícora Madre** (nivel 7), pasando la Pradera de los Cíclopes. Hace llover púas sobre todos. Misión de Vasko.
+- **Capitán Sal Negra** (nivel 9), en su galeón de Alta Mar. Andanada de cañones, y sal en las heridas para que no te cures. Misión de Irena.
+- **La Bruja de la Ciénaga** (nivel 12), entre el Jardín Carmesí y la Ciénaga Primordial. A media vida son tres. Misión de Orsolya.
+- **El Basilisco Rey** (nivel 14), en una gruta del Bosque Petrificado. Te petrifica en dos pasos y pega más fuerte si ya te estás volviendo piedra. Misión de Seren.
+- Los siete tienen figura propia, fondo propio en su guarida y dibujo para sus 14 objetos (hechos con Higgsfield).
+- Con ellos hay 5 jefes del nivel 1 al 5, 6 del 6 al 10 y 8 del 11 al 15. En las siete guaridas el lugar también hace algo cada 3 rondas.
+- Medido con `tools/jefes-todo.js` (héroe del mismo nivel, con todo): se les gana entre 53 y 75 de cada 100 peleas.
+- En grupo: actualicen los dos (F5).
+
 ## 3.305.0
 
 Anibal: "a veces se bug los dados al lanzarlos" y "los lanzo y como que no lanza la habilidad".
