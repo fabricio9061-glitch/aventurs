@@ -134,6 +134,8 @@ Un mundo tiene varias zonas, una aldea/base con NPC (herrero, posada), 7-11 misi
 - En el seed del mundo, con su zona y nivel. Cada criatura necesita su figura (ver arte).
 - Las criaturas **miran a la izquierda** (el juego no las espeja); los héroes a la derecha.
 
+- **Botín con sentido** (v3.306.0, pedido de Anibal): cada criatura suelta partes suyas o algo que podría llevar encima; nunca una parte de otra criatura, huesos en bichos o moluscos, metal en animales sin armadura ni equipo muy por debajo de su nivel. Las correcciones están en `js/data/seed-botin.js` (corre después de `seed-forja.js` y antes de `seed-trofeos.js`: pisa lo que dice el seed de la criatura).
+
 ### Arte: "estilo B"
 Todo el arte nuevo es estilo B, hecho con IA (Higgsfield) y recortado sin fondo:
 - **Figuras** (criaturas, héroes, NPC): pixel art detallado de 32 bits, colores apagados y terrosos, contorno oscuro, cuerpo entero, fondo gris liso para recortar. PNG sin fondo en `assets/figuras-b/<id>.png`, **192 px** (lado mayor al 94%, apoyada abajo; voladoras al centro). Jefes y dragones a **384 px**. Después sumá el id en `js/core/figuras-b.js` (`ids`, `big` si es grande, y su recorte en `crop` para el círculo del mapa).
