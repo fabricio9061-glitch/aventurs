@@ -88,6 +88,7 @@
     reina_reves: 'mirror', reina_roja: 'king', reina_sombras: 'shadow', rey_escarcha: 'ice', rey_goblin: 'fortress',
     satanas: 'fire', senor_vampiro: 'blood', sinmara: 'fire', surtr: 'fire', tarrasca: 'fortress',
     tejedora_vacio: 'shadow', thalvorn: 'water', tirano_rey: 'beast', titan: 'earth', tsunagor: 'atomic',
+    colmillo_viejo: 'beast', rata_reina: 'poison', malvo_tuerto: 'earth', manticora_madre: 'beast', capitan_sal_negra: 'water', bruja_cienaga: 'mirror', basilisco_rey: 'poison',
     vitrea: 'ice', volibear: 'storm', ysera: 'dream',
   };
   /** Un jefe nuevo sin entrada en PHASE: el dibujo sale de sus etiquetas. */

@@ -1312,7 +1312,15 @@
     "jefe-caballero_verde": "capilla_verde",
     "jefe-dragon_vortigern": "pozo_vortigern",
     "jefe-morgana": "torre_morgana",
-    "jefe-mordred": "campo_camlann"
+    "jefe-mordred": "campo_camlann",
+    // v3.307.0: los jefes de nivel bajo
+    "jefe-colmillo_viejo": "claro_colmillo",
+    "jefe-rata_reina": "cloacas_pueblo",
+    "jefe-malvo_tuerto": "guarida_malvo",
+    "jefe-manticora_madre": "cubil_manticora",
+    "jefe-capitan_sal_negra": "galeon_sal_negra",
+    "jefe-bruja_cienaga": "choza_bruja",
+    "jefe-basilisco_rey": "gruta_basilisco"
 };
   // Los coros comparten los paisajes de su tramo del Cielo.
   // v3.225.0: los seis coros ya tienen su propio fondo (antes usaban el de Puertas, Salones o Empíreo)

@@ -50,6 +50,14 @@
       scene: () => el('sc-web') + el('sc-web is-2') + many('sc-egg', 7, { y: (k) => 74 + Math.round(rnd(k, 9) * 14), x: (k) => (k < 4 ? 4 + k * 7 : 70 + k * 4) }),
       back: () => el('bs-thread'),
     },
+    // v3.307.0: los siete jefes de nivel bajo
+    colmillo_viejo: { l: 'Ninguna lanza pudo con él', mode: 'flank', pose: 'giant', scene: () => many('sc-fall sc-leaf', 12) + many('sc-fall sc-dust', 6) },
+    rata_reina: { l: 'Debajo del Pueblo manda ella', mode: 'feet', pose: 'giant', scene: () => el('sc-mist is-green') + many('sc-rise sc-bubble is-green', 7, { y: () => 100 }) },
+    malvo_tuerto: { l: 'Por este camino se paga', mode: 'flank', pose: 'giant', scene: () => el('sc-torch is-l') + el('sc-torch is-r') + many('sc-rise sc-spark', 8, { y: () => 90 }) },
+    manticora_madre: { l: 'Nadie toca a sus cachorros', mode: 'flank', pose: 'giant', scene: () => many('sc-fall sc-dust', 14) },
+    capitan_sal_negra: { l: 'El mar lo devolvió tres veces', mode: 'flank', pose: 'giant', scene: () => many('sc-fall sc-rain', 24, { s: 1 }) + el('sc-flash') },
+    bruja_cienaga: { l: 'El caldero siempre está hirviendo', mode: 'flank', pose: 'giant', scene: () => el('sc-mist is-green') + many('sc-rise sc-bubble is-green', 12, { y: () => 100 }) + many('sc-twinkle sc-firefly', 8, { y: (k) => 30 + Math.round(rnd(k, 7) * 40) }) },
+    basilisco_rey: { l: 'No le sostengas la mirada', mode: 'flank', pose: 'giant', scene: () => many('sc-fall sc-dust', 16) },
     ent_anciano: {
       l: 'El bosque se despierta', mode: 'feet', pose: 'rooted',
       scene: () => el('sc-trees') + many('sc-fall sc-leaf', 16) + many('sc-twinkle sc-firefly', 12, { y: (k) => 40 + Math.round(rnd(k, 7) * 50) }),

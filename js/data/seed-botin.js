@@ -1,5 +1,5 @@
 /* ============================================================
-   Aventurs — Cada criatura suelta lo que tendría (v3.306.0)
+   Aventurs — Cada criatura suelta lo que tendría (v3.308.0)
 
    Pedido de Anibal: "fijate en los drops de las criaturas, que tengan
    sentido". Se revisaron las 405 una por una. Acá están solo las que
@@ -17,7 +17,7 @@
 (function (A) {
   'use strict';
   const S = A.Seed = A.Seed || {};
-  const SRC = 'v3306';
+  const SRC = 'v3308';
 
   const SWAP = [
     // --- partes de otra criatura ---
