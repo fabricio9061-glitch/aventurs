@@ -312,6 +312,21 @@
       say: '{E} levanta el cetro: "¡Guardia, a mí!".' },
     ojo_universo: { name: 'Lo ve todo', text: 'Con la mitad de la vida te mira por dentro: te saca todas las mejoras, y cada 3 turnos te clava la mirada de piedra.', mods: { every: { n: 3, skill: 'mirada' } }, start: 'dispelAll',
       say: 'El ojo se abre del todo. Sentís que te mira por dentro, hasta lo que todavía no pensaste.' },
+    // v3.307.0: los siete jefes de nivel bajo
+    colmillo_viejo: { name: 'Lomo de lanzas', text: 'Con la mitad de la vida se le eriza el lomo lleno de lanzas: 1 de cada 4 golpes que le das te los contesta.', mods: { counter: 0.25, counterSay: 'Una lanza vieja del lomo de {e} te raspa el brazo: {d} de daño.' },
+      say: '{E} resopla, y las lanzas que tiene clavadas se paran como púas.' },
+    rata_reina: { name: 'Salen de las paredes', text: 'Con la mitad de la vida chilla y salen dos ratas más de las paredes.', start: 'ratSwarm',
+      say: '{E} chilla. Las paredes empiezan a moverse.' },
+    malvo_tuerto: { name: 'Arena en los ojos', text: 'Con la mitad de la vida deja de pelear limpio: les tira arena a todos (el que no lo resiste casi no acierta) y desde ahí pega 10% más.', mods: { dmg: 1.1 }, start: 'sandAll',
+      say: '{E} se agacha, junta un puñado de tierra y sonríe: "Ahora estamos parejos".' },
+    manticora_madre: { name: 'Por sus cachorros', text: 'Con la mitad de la vida defiende a sus cachorros con todo: pega 15% más y cada 3 turnos hace llover púas.', mods: { dmg: 1.15, every: { n: 3, skill: 'lluvia_puas' } },
+      say: 'Un cachorro llora atrás de {e}. A ella se le paran todas las púas.' },
+    capitan_sal_negra: { name: 'Sal en la herida', text: 'Con la mitad de la vida les tira sal a todos: el que no lo resiste no se puede curar por 2 turnos, y desde ahí recupera un cuarto del daño que hace.', mods: { lifesteal: 0.25 }, start: 'saltAll',
+      say: '{E} mete la mano en la barba y la saca llena de sal negra.' },
+    bruja_cienaga: { name: 'Tres brujas', text: 'Con la mitad de la vida se vuelve tres: 1 de cada 4 golpes le pega a una de humo, y cada 3 turnos te tira un cucharón del caldero.', mods: { dodge: 0.25, dodgeSay: 'Le pegás a una de humo: {e} se ríe al lado tuyo.', every: { n: 3, skill: 'cucharon' } },
+      say: '{E} se ríe, y se ríen dos más. Ahora son tres y todas revuelven el caldero.' },
+    basilisco_rey: { name: 'Los ojos del rey', text: 'Con la mitad de la vida abre los ojos del todo: a todos los que no lo resisten los empieza a petrificar (si no se lo sacan, quedan de piedra un turno). Desde ahí tiene +2 de defensa.', mods: { def: 2 }, start: 'kingGaze',
+      say: '{E} levanta la cresta y abre los ojos del todo. Hasta el aire se pone gris.' },
   };
 
   // Habilidades que solo usan las fases (no están en ninguna criatura)
@@ -492,7 +507,7 @@
     let d = mods(target).dodge;
     if (!d && target && !isPet(target)) { // v3.236.0: pasivas que esquivan (el Fragmento errante)
       const g = gp(target).find((sk) => sk.dodge);
-      if (g && !r.crit && Math.random() < g.dodge) return { skill: g.id || 'partirse', say: `${cap(blow)} pasa entre los pedazos de ${S().noun(target)}.`, name: g.name };
+      if (g && !r.crit && Math.random() < g.dodge) return { skill: g.id || 'partirse', say: g.dodgeSay ? S().fill(g.dodgeSay, target) : `${cap(blow)} pasa entre los pedazos de ${S().noun(target)}.`, name: g.name };
       return null;
     }
     if (!d || r.crit || Math.random() >= d) return null;
@@ -1164,6 +1179,11 @@
       const g = k.summon(x, 'larva_colmena', { lift: 8, hp: 0.3 });
       if (g) k.log('enemy', { text: `Nace ${g.displayName}.`, fx: { kind: 'summon', actor: k.fxKey(x), target: k.fxKey(g) }, say: say(x, 'Se rompe un huevo de {e} y sale una larva babeando.') });
     },
+    // v3.307.0: los jefes de nivel bajo
+    ratSwarm: (x, k) => call(x, k, 'rata', 2, 1, 0.6),
+    sandAll: (x, k) => allSave(x, k, 'blind', 2, { name: 'Arena en los ojos', save: 'agilidad', resist: 'Te tapás la cara con el brazo.' }),
+    saltAll: (x, k) => allSave(x, k, 'noheal', 2, { name: 'Sal en la herida', save: 'fuerza', resist: 'Te sacudís la sal antes de que arda.' }),
+    kingGaze: (x, k) => allSave(x, k, 'petrify', 2, { name: 'Los ojos del rey', save: 'ingenio', resist: 'Mirás el piso justo a tiempo.', look: 'mirada' }),
     command: (x, k) => {
       const troops = k.alive().filter((e) => e !== x && e.hp > 0);
       k.log('enemy', { text: `${x.displayName} da una orden.`, fx: { kind: 'note', actor: k.fxKey(x), skill: `fase_${x.id}` }, say: say(x, troops.length ? '{E} baja el cetro: "¡Ahora!". Todos los suyos atacan juntos.' : '{E} baja el cetro, pero no le queda nadie que obedezca.') });

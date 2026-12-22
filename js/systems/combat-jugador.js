@@ -800,7 +800,7 @@
         let finalDmg = mitigate(rawDmg, armor, true);
         // v3.12: los escudos (de fe, de fuerza, de monedas) también frenan los hechizos
         // v3.60.0: y el caparazón, la piel gruesa, lo gelatinoso y la coraza de basalto (igual que a los golpes)
-        const shield = A.Skills && A.Skills.softenHit ? A.Skills.softenHit(t, finalDmg, { crit: tcrit }) : { dmg: finalDmg, skill: null };
+        const shield = A.Skills && A.Skills.softenHit ? A.Skills.softenHit(t, finalDmg, { crit: tcrit, area: !!spell.area }) : { dmg: finalDmg, skill: null };
         finalDmg = shield.dmg;
         t.hp = Math.max(0, t.hp - finalDmg);
         addLog(c, 'player', {

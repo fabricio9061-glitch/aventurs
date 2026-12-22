@@ -74,6 +74,42 @@
       hit: 'La grieta escupe lava para todos lados.',
       fail: 'La lava te salpica: {d} de daño.', resist: 'Te cubrís y solo te llega un poco: {d} de daño.',
     },
+    // v3.307.0: los siete jefes de nivel bajo
+    colmillo_viejo: {
+      name: 'Tronco podrido', save: 'agilidad', dmg: 0.4, element: 'earth',
+      warn: 'Un tronco comido a colmillazos se inclina sobre el claro.', hit: 'El tronco se viene abajo.',
+      fail: 'El tronco te pega de refilón: {d} de daño.', resist: 'Saltás y solo te llegan las ramas: {d} de daño.',
+    },
+    rata_reina: {
+      name: 'Baja el agua sucia', save: 'fuerza', status: 'poison', turns: 2,
+      warn: 'Atrás, en los túneles, se oye venir agua.', hit: 'Una ola de agua podrida llena la cloaca.',
+      fail: 'Tragás agua podrida: quedás envenenado.', resist: 'Cerrás la boca y aguantás.',
+    },
+    malvo_tuerto: {
+      name: 'Red de carga', save: 'agilidad', status: 'grab', turns: 1, one: true,
+      warn: 'Arriba, un bandido empieza a aflojar una soga.', hit: 'Cae una red llena de cosas robadas.',
+      fail: 'Quedás enredado en la red.', resist: 'Rodás y la red cae vacía.',
+    },
+    manticora_madre: {
+      name: 'Cornisa floja', save: 'fuerza', status: 'prone', turns: 1,
+      warn: 'La cornisa cruje bajo tus pies.', hit: 'Un pedazo de la cornisa se desprende.',
+      fail: 'Perdés pie y caés al suelo.', resist: 'Te agarrás de la roca y seguís parado.',
+    },
+    capitan_sal_negra: {
+      name: 'Golpe de mar', save: 'fuerza', status: 'wet', turns: 2,
+      warn: 'El galeón se inclina: viene una ola grande.', hit: 'La ola barre la cubierta.',
+      fail: 'Quedás empapado de agua salada.', resist: 'Te agarrás del mástil y la ola pasa.',
+    },
+    bruja_cienaga: {
+      name: 'Rebalsa el caldero', save: 'ingenio', status: 'silence', turns: 1,
+      warn: 'El caldero empieza a hacer burbujas más grandes que tu cabeza.', hit: 'El caldero rebalsa y la choza se llena de humo verde.',
+      fail: 'El humo te traba la lengua: no te sale la magia.', resist: 'Contenés la respiración hasta que se va el humo.',
+    },
+    basilisco_rey: {
+      name: 'Se quiebra una estatua', save: 'agilidad', dmg: 0.4, element: 'earth',
+      warn: 'Una de las estatuas empieza a rajarse.', hit: 'La estatua estalla en pedazos.',
+      fail: 'Los pedazos de piedra te golpean: {d} de daño.', resist: 'Te cubrís detrás de otra estatua: {d} de daño.',
+    },
   };
 
   function tickValue(boss) {

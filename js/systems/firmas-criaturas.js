@@ -207,7 +207,20 @@
     mordida_cria: { kind: 'active', name: 'Hambre de cría', icon: 'swords', cd: 4, act: 'strike', mult: 1.1, drain: 0.3, text: 'Tiene hambre y muerde todo: se cura un poco con el daño que hace.', hit: ['{E} te muerde con hambre de cría: {d} de daño.'], miss: ['{E} lo intenta, pero no te alcanza.'], own: ['{P} muerde con hambre a {e}: {d} de daño.'] },
   };
 
+  // v3.307.0: los siete jefes de nivel bajo (pedido de Anibal)
+  Object.assign(OWN, {
+    carga_hierro: { kind: 'active', name: 'Carga de hierro', icon: 'arrow-up', cd: 4, act: 'strike', mult: 1.2, onHit: { type: 'prone', save: 'agilidad', turns: 1 }, fail: 'Caés al suelo.', resist: 'Te tirás a un costado.', text: 'Baja la cabeza y carga con las lanzas viejas por delante: más daño, si no lo resistís, caés al suelo (−3 de defensa).', hit: ['{E} te lleva por delante: {d} de daño.'], miss: ['{E} pasa de largo y se lleva puesto un árbol.'], own: ['{P} carga contra {e}: {d} de daño.'] },
+    cuerpo_ratas: { kind: 'passive', name: 'Hecha de ratas', icon: 'skulls', text: 'Son cientos de ratas juntas: lo que le pega a una sola le saca un tercio menos. Lo que pega en área le hace todo el daño.' },
+    parada_malvo: { kind: 'passive', name: 'Parada', icon: 'swords', text: 'Nadie le gana un duelo fácil: para 1 de cada 5 golpes con la daga (los críticos no).', dodge: 0.2, dodgeSay: '{E} cruza la daga y te para el golpe.' },
+    lluvia_puas: { kind: 'active', name: 'Lluvia de púas', icon: 'poison', cd: 4, act: 'quake', mult: 0.7, save: 'agilidad', status: 'bleed', turns: 2, text: 'Sacude la cola y llueven púas sobre todos: daño a todos, y el que no lo esquiva sangra.', use: ['{E} sacude la cola y el cielo se llena de púas.'], fail: 'Las púas se te clavan: {d} de daño.', resist: 'Te cubrís y las púas se clavan en el suelo.', pet: 'Las púas alcanzan a {p}: {d} de daño.' },
+    andanada_sal: { kind: 'active', name: 'Andanada', icon: 'fire', cd: 5, act: 'quake', mult: 0.8, save: 'agilidad', status: 'exposed', turns: 2, text: 'Los cañones del galeón disparan todos juntos: daño a todos, y el que no lo esquiva queda abierto (le pegan más fácil).', use: ['{E} baja el sable: "¡Fuego!".'], fail: 'La andanada te revolea: {d} de daño.', resist: 'Te tirás a cubierta y pasa por arriba.', pet: 'La andanada alcanza a {p}: {d} de daño.' },
+    cucharon: { kind: 'active', name: 'Cucharón del caldero', icon: 'poison', cd: 4, act: 'bolt', mult: 1, save: 'agilidad', text: 'Te tira un cucharón de lo que hierve en el caldero: daño, y si no lo resistís te carcome el equipo.', bolt: { element: 'arcane', status: 'corrode', turns: 3, use: '{E} revuelve el caldero y te tira un cucharón.', fail: 'El caldo hirviendo te cae encima: {d} de daño.' } },
+    quebrar_estatua: { kind: 'active', name: 'Quebrar la estatua', icon: 'swords', cd: 4, act: 'strike', mult: 1.1, vsMult: { type: 'petrify', mult: 1.5 }, onHit: { type: 'shred', save: 'fuerza', turns: 2 }, fail: 'Te rompe la armadura (−2).', resist: 'La armadura aguanta.', text: 'Golpea con la cola como si fueras de piedra: contra el que se está petrificando pega la mitad más, y si no lo resistís te rompe la armadura (−2).', hit: ['{E} te golpea con la cola: {d} de daño.'], miss: ['La cola de {e} parte una estatua al lado tuyo.'], own: ['{P} golpea a {e} con la cola: {d} de daño.'] },
+  });
+
   const SIGN = {
+    colmillo_viejo: 'carga_hierro', rata_reina: 'cuerpo_ratas', malvo_tuerto: 'parada_malvo', manticora_madre: 'lluvia_puas',
+    capitan_sal_negra: 'andanada_sal', bruja_cienaga: 'cucharon', basilisco_rey: 'quebrar_estatua',
     murcielago: 'chupasangre',
     rata: 'roer',
     arana: 'capullo',
