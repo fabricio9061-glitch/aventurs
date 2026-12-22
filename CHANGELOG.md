@@ -2,6 +2,19 @@
 
 La más nueva arriba. Cómo correr el juego y cómo está armado: [README.md](README.md).
 
+## 3.308.0
+
+Pedido de Anibal: "fijate en los drops de las criaturas, que tengan sentido". Se revisaron las 405 y se corrigieron 35:
+
+- **Nadie suelta partes de otro**: la Naga ancestral y el Sacerdote profundo dejaban escamas de sirena, la Cocatriz ojos de basilisco, el Anquilosaurio placas de estegosaurio, el Leviatán tinta de kraken y los androides circuitos de perro robot. Ahora cada uno deja algo suyo.
+- **Nada que ese cuerpo no tenga**: la Araña colosal, el Ciempiés titán, el Calamar de la niebla y el Cangrejo titán ya no dejan huesos; el Kraken y el Leviatán no dejan caparazón; la anguila y el pez globo no dejan nácar; el Hombre lagarto no deja carne.
+- **Metal y hielo donde van**: en Camelot el acero lo llevan los que pelean con armas o armadura, ya no el jabalí, el cuervo, el gato, el afanc ni la cría de dragón. El Lagarto de brasa no deja escarcha, el Fénix Ancestral no deja oricalco y el Lobo de hierro deja hierro negro en vez de hilo dorado.
+- **Equipo que pega con quien lo lleva**: la espada Vengador sagrado ya no la tienen el Señor vampiro ni el Archimago: la lleva el Caballero de la muerte. El vampiro deja la Segadora de almas y el Archimago el Bastón sagrado. El Dracónido salvaje ya no anda con la Matadragones. El Pergamino de resurrección pasó del Demonio mayor al Ángel caído.
+- La Naga ancestral, el Dracónido de élite y el Caballero del abismo (niveles 14 a 17) dejaban equipo de nivel 6 a 9: ahora es de oricalco.
+- Casi todas las que perdieron un material caro dejan más seguido el suyo, para que cazarlas rinda parecido.
+- El Talismán del Leviatán se hace con escamas de serpiente marina y una perla.
+- En grupo: actualicen los dos (F5).
+
 ## 3.307.0
 
 Pedido de Anibal: "hay que agregar más jefes de nivel 1-5 al 11-15". Siete jefes nuevos, cada uno con su guarida, su misión, su trofeo y un objeto único que se puede forjar:

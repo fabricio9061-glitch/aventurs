@@ -449,7 +449,7 @@
       done: '"Cuatro menos. Pero los lobos no suben solos: algo los está echando de abajo. Y del lado del hielo hace un frío que no es de esta época."', reward: { xp: 25200, coins: coins(41, 0.5), items: [['asado_saehrimnir', 3]] } }),
     Q({ id: 'nd3_escarcha', giver: 'npc_herrero_hrafnvik', requires: 'nd2_lobos', minLevel: 42, turnIn: true, title: 'Hielo que no se derrite',
       offer: 'La escarcha del Ginnungagap se derrite cuando toca el fuego: así nació el mundo. Pero ahora hay escarcha que no se derrite más, ni en mi fragua. Eso quiere decir que alguien en Niflheim está juntando el frío. Traeme tres pedazos y te digo quién.',
-      text: 'Eitri necesita tres pedazos de escarcha eterna. La sueltan las brumas, los lobos, los draugr, los espectros de Hel y los lagartos de brasa.',
+      text: 'Eitri necesita tres pedazos de escarcha eterna. La sueltan las brumas, los lobos, los draugr y los espectros de Hel.',
       objectives: [{ type: 'collect', item: 'mat_escarcha_eterna', count: 3, text: 'Conseguí tres pedazos de escarcha eterna' }],
       done: 'Eitri tira la escarcha a la fragua y no pasa nada. La mira de cerca: adentro hay una runa. "Hrimgar. El rey de los jötnar se despertó, y está juntando el invierno para trepar el fresno."', reward: { xp: 27000, coins: coins(42, 0.5) } }),
     Q({ id: 'nd4_hrimgar', giver: 'npc_jarl_hrafnvik', requires: 'nd3_escarcha', minLevel: 42, turnIn: true, hunt: true, title: 'El rey del invierno',

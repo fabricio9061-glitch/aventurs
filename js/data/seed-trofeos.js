@@ -82,7 +82,7 @@
     ['ent_anciano', 'jf_hacha_ent', 2, [['mat_madera', 3], ['mat_hierro', 2]]],
     ['ent_anciano', 'jf_baculo_ent', 2, [['mat_esmeralda', 1], ['mat_madera', 2]]],
     ['ent_anciano', 'jf_amuleto_ent', 2, [['mat_esmeralda', 1]]],
-    ['leviatan', 'jf_talisman_leviatan', 3, [['mat_tinta_kraken', 1], ['mat_caparazon', 2]]],
+    ['leviatan', 'jf_talisman_leviatan', 3, [['mat_escama_serpiente_marina', 2], ['mat_perla', 1]]],
     ['kyubi', 'jf_talisman_kyubi', 3, [['mat_cola_kitsune', 3], ['polvo_hada', 2]]],
     ['cthulhu', 'jf_amuleto_cthulhu', 3, [['idolo_rlyeh', 1], ['mat_esencia_sombra', 1]]],
     ['hidra', 'jf_colgante_hidra', 3, [['mat_colmillo_hidra', 2], ['mat_escama_ancestral', 1]]],
