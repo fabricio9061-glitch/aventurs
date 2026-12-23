@@ -62,6 +62,15 @@ En la pelea con algunos jefes, el lugar hace algo cada 3 rondas y avisa una rond
 
 ---
 
+## 3b. Fondos de pelea propios para 33 lugares (faltan créditos de Higgsfield)
+
+Estos lugares usan una copia del fondo de otro lugar (mismo archivo). Anibal quiere que cada uno tenga el suyo, en estilo B. Cuesta 1 crédito cada uno (flux_3_image, 21:9, 768sq; prompt "Wide side-view 2D pixel art battle background ... bottom third wide flat open floor, empty in the middle ... No characters, no text, no UI"), recortado a 1020×408 en `assets/escenarios/<id>.webp`, y sumando `<id>: 7` en `NEW_ART` de `js/views/pelea-fondo.js` para que el navegador lo baje de nuevo.
+- Espacio: hangar_ruinas, conductos_ventilacion, laboratorio_contaminado, camara_huevos, puerto_orbital, campo_drones, torre_enlace, criaderos, selva_cristal, barranco_huesos, cementerio_trofeos, altar_sangre, observatorio_abandonado, estacion_cuarentena, senal_perdida, eclipse_perpetuo, fragmento_realidad, colonia_ares, canales_marte, minas_fobos, ciudad_marciana.
+- Asgard: alfheim, nidavellir, pozo_wyrd, puertas_valhalla, vanaheim, yggdrasil.
+- Jardín de los Titanes: puerta_jardin, huerta_titanes, lecho_titanes, estanque_rocio, nenufar_sapo, hormiguero_rojo.
+- Ya hechos en v3.309.0: nido_parasitario, templo_cazador, trono_marte, ojo_del_universo, estacion_abandonada, orbita_marte, planeta_caceria.
+- Para ver cuáles siguen repetidos: `md5sum assets/escenarios/*.webp | sort` y buscar huellas iguales.
+
 ## 4. Ofrecido a Anibal: no empezar sin su ok
 
 Son ideas que se le mostraron y que no pidió ni aprobó.
