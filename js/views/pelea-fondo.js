@@ -1383,7 +1383,7 @@
   }
   // v3.152.1: fondos cambiados después: otro ?v= para que nadie vea el viejo guardado
   // v3.155.0: todos los escenarios nuevos (estilo B, Higgsfield) → ?v=6 para todos (el de Cthulhu ya usaba 5)
-  const NEW_ART = {};
+  const NEW_ART = { nido_parasitario: 7, templo_cazador: 7, trono_marte: 7, ojo_del_universo: 7, estacion_abandonada: 7, orbita_marte: 7, planeta_caceria: 7 }; // v3.309.0: fondos propios (antes copiaban otro lugar)
   /** La dirección de la imagen de un fondo ('' si no hay o no se pudo pintar). */
   function url(kind, seed) {
     const id = landscape(kind, seed);
